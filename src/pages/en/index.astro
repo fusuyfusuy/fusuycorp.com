@@ -79,14 +79,28 @@ const toySandboxes = projects.filter(p => p.category === 'sandbox');
       </a>
     </div>
 
-    <p class="text-xs sm:text-sm font-mono text-neutral-600 mb-6 max-w-3xl">
-      <span class="bg-[#ffe600] px-1 py-0.5 border border-black font-bold text-black text-[11px] uppercase mr-1">Selected Specifically For You</span>
-      Zero-dependency client-side experiments running directly in your browser with HTML5 Canvas 2D physics, cellular automata emergence, and native WebAudio DSP synthesis.
-    </p>
+    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">
+      <p class="text-xs sm:text-sm font-mono text-neutral-600 max-w-2xl">
+        <span class="bg-[#ffe600] px-1 py-0.5 border border-black font-bold text-black text-[11px] uppercase mr-1">Selected Specifically For You</span>
+        Zero-dependency client-side experiments running directly in your browser with HTML5 Canvas 2D physics, cellular automata emergence, and native WebAudio DSP synthesis.
+      </p>
+      <button 
+        type="button" 
+        id="reshuffle-experiments-btn"
+        class="brutal-btn px-3 py-1.5 text-xs bg-white hover:bg-[#ffe600] text-black font-mono font-bold border-2 border-black shadow-[2px_2px_0px_0px_#000] cursor-pointer flex items-center space-x-1.5 self-start sm:self-auto select-none hover:translate-x-[-1px] hover:translate-y-[-1px]"
+      >
+        <span>🎲</span>
+        <span>RESHUFFLE</span>
+      </button>
+    </div>
 
-    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
-      {toySandboxes.slice(0, 6).map(sandbox => (
-        <div class="brutal-box p-6 bg-white flex flex-col justify-between border-3 border-black shadow-[6px_6px_0px_0px_#000] relative group">
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-6" id="directory-sandboxes-grid">
+      {toySandboxes.map((sandbox, idx) => (
+        <div 
+          class="dir-sandbox-card brutal-box p-6 bg-white flex flex-col justify-between border-3 border-black shadow-[6px_6px_0px_0px_#000] relative group"
+          style={idx >= 6 ? 'display: none;' : ''}
+          data-slug={sandbox.id}
+        >
           <!-- Top Accent Stripe -->
           <div 
             class="absolute top-0 left-0 right-0 h-2 border-b-2 border-black" 
@@ -156,6 +170,52 @@ const toySandboxes = projects.filter(p => p.category === 'sandbox');
       </a>
     </div>
   </section>
+
+  <script>
+    function shuffleDirectoryExperiments() {
+      const grid = document.getElementById('directory-sandboxes-grid');
+      if (!grid) return;
+
+      const cards = Array.from(grid.querySelectorAll('.dir-sandbox-card')) as HTMLElement[];
+      if (cards.length <= 6) return;
+
+      const indices = cards.map((_, i) => i);
+      for (let i = indices.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [indices[i], indices[j]] = [indices[j], indices[i]];
+      }
+
+      const pickedIndices = new Set(indices.slice(0, 6));
+
+      cards.forEach((card, idx) => {
+        if (pickedIndices.has(idx)) {
+          card.style.display = '';
+        } else {
+          card.style.display = 'none';
+        }
+      });
+
+      // Place 6 picked items first
+      indices.slice(0, 6).forEach(idx => {
+        grid.appendChild(cards[idx]);
+      });
+    }
+
+    function setupShuffleButton() {
+      const btn = document.getElementById('reshuffle-experiments-btn');
+      if (btn && !btn.dataset.initialized) {
+        btn.dataset.initialized = 'true';
+        btn.addEventListener('click', shuffleDirectoryExperiments);
+      }
+    }
+
+    shuffleDirectoryExperiments();
+    setupShuffleButton();
+    document.addEventListener('astro:page-load', () => {
+      shuffleDirectoryExperiments();
+      setupShuffleButton();
+    });
+  </script>
 
   <!-- Webzine Manifesto / Philosophy Callout -->
   <section class="mt-16">
