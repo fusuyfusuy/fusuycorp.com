@@ -70,7 +70,12 @@ Every row is tagged \`model + harness + harness_version + tool_access\` — an u
 
 ### What's Still Open
 
-Two things haven't shipped, and I'm not going to pretend they have. \`codex-cli\`'s JSON field-mapping in \`configs.py\` is docs-derived only — Codex isn't installed on this machine, so it's never actually been run for real. The raw-api harness and whatever's left of \`judge.py\` haven't been exercised live either, because \`ANTHROPIC_API_KEY\` isn't set in this environment. Both are sitting in \`.mimori/memory.md\` under Active Epics, not swept under anything.
+Two things haven't shipped, and I'm not going to pretend they have:
+
+1. **\`codex-cli\` Field Mapping**: The JSON field-mapping in \`configs.py\` is docs-derived only — Codex isn't installed on this machine, so it has never been executed against a real test run.
+2. **\`judge.py\` & Raw API Harness**: The raw API harness and the deprecated \`judge.py\` haven't been exercised live either, because \`ANTHROPIC_API_KEY\` isn't set in this environment.
+
+Both are tracked openly in \`.mimori/memory.md\` under Active Epics, not swept under anything.
 
 The whole point of a benchmark is that it doesn't get to grade its own homework. Turns out that rule applies to building the benchmark too.
 `

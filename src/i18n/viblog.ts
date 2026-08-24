@@ -59,9 +59,14 @@ Ve her satır \`model + harness + harness_version + tool_access\` etiketli — e
 
 ### Hâlâ Açık Olanlar
 
-İki şey henüz gitmedi, olmuş gibi davranmayacağım. \`codex-cli\`'nin \`configs.py\` içindeki JSON alan haritası sadece dokümandan çıkarıldı — Codex bu makinede kurulu değil, hiç gerçek anlamda çalıştırılmadı. raw-api harness'ı ve \`judge.py\`'den geriye kalan da canlı test edilmedi, çünkü bu ortamda \`ANTHROPIC_API_KEY\` set değil. İkisi de \`.mimori/memory.md\`'de Active Epics altında duruyor, halının altına süpürülmedi.
+İki şey henüz tamamlanmadı, olmuş gibi davranmayacağım:
 
-Benchmark'ın tüm amacı kendi ödevini kendi notlandırmaması. Meğer bu kural benchmark'ı inşa ederken de geçerliymiş.
+1. **\`codex-cli\` Alan Haritalaması**: \`configs.py\` içindeki JSON alan haritası sadece dokümantasyondan çıkarıldı — Codex bu makinede kurulu değil, dolayısıyla gerçek bir test koşusunda hiç çalıştırılmadı.
+2. **\`judge.py\` ve Ham API Harness'ı**: Ham API harness'ı ve kullanımdan kaldırılan \`judge.py\`'den geriye kalanlar da canlı test edilmedi, çünkü bu ortamda \`ANTHROPIC_API_KEY\` tanımlı değil.
+
+İkisi de \`.mimori/memory.md\` dosyasında Active Epics altında açıkça duruyor, halının altına süpürülmedi.
+
+Bir benchmark'ın tüm amacı kendi ödevini kendi notlandırmamasıdır. Meğer bu kural benchmark'ın kendisini inşa ederken de geçerliymiş.
 `
   },
   {
