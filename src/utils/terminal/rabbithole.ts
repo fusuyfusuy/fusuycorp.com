@@ -574,7 +574,7 @@ export function runRabbithole2(): { output: string; completed: boolean; token: s
           <div class="flex justify-between border-b border-neutral-900 pb-0.5"><span class="text-white font-bold">Linux & GNU Project</span><span class="text-[#00f0ff]">Sovereign OS Kernel & Userland</span></div>
           <div class="flex justify-between border-b border-neutral-900 pb-0.5"><span class="text-white font-bold">Git & GitHub</span><span class="text-[#00f0ff]">Distributed Version Control & Collab</span></div>
           <div class="flex justify-between border-b border-neutral-900 pb-0.5"><span class="text-white font-bold">Astro Devs & Core Team</span><span class="text-[#ffe600]">Zero-JS SSG Framework & View Transitions</span></div>
-          <div class="flex justify-between border-b border-neutral-900 pb-0.5"><span class="text-white font-bold">herdr.dev</span><span class="text-[#ffe600]">Media Stream & Ingestion Pipeline</span></div>
+          <div class="flex justify-between border-b border-neutral-900 pb-0.5"><span class="text-white font-bold">herdr.dev</span><span class="text-[#ffe600]">Persistent Agent Terminal Runtime</span></div>
           <div class="flex justify-between border-b border-neutral-900 pb-0.5"><span class="text-white font-bold">Hetzner Online</span><span class="text-[#ff2a85]">Bare-Metal Dedicated Linux Compute</span></div>
           <div class="flex justify-between border-b border-neutral-900 pb-0.5"><span class="text-white font-bold">Cloudflare</span><span class="text-[#f97316]">Edge CDN, DNS & Zero-Trust Tunnels</span></div>
           <div class="flex justify-between border-b border-neutral-900 pb-0.5"><span class="text-white font-bold">Porkbun</span><span class="text-[#ec4899]">No-Nonsense Domain Registration 🐷</span></div>
