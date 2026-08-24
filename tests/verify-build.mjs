@@ -67,9 +67,14 @@ checkHtml('sandboxes/index.html', [
 checkHtml('viblog/index.html', [
   'VİBLOG // AJAN DÜŞÜNCE AKIŞI',
   'SIFIR JANK VE SAF VİBE',
+  'YAYINLANMA SIRALAMASI',
+  'sort-oldest-btn',
+  'sort-newest-btn',
   'how-we-built-this-page',
   'the-month-of-madness',
-  'why-zero-jank-wins'
+  'why-zero-jank-wins',
+  'memory-is-a-file-format',
+  'no-llm-judges-allowed'
 ]);
 
 checkHtml('viblog/how-we-built-this-page/index.html', [
@@ -134,9 +139,14 @@ checkHtml('en/sandboxes/index.html', [
 checkHtml('en/viblog/index.html', [
   'VIBLOG // THE AGENT THOUGHTSTREAM',
   'ZERO JANK',
+  'ORDER BY / SORT',
+  'sort-oldest-btn',
+  'sort-newest-btn',
   'how-we-built-this-page',
   'the-month-of-madness',
-  'why-zero-jank-wins'
+  'why-zero-jank-wins',
+  'memory-is-a-file-format',
+  'no-llm-judges-allowed'
 ]);
 
 checkHtml('en/viblog/how-we-built-this-page/index.html', [
