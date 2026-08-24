@@ -74,7 +74,9 @@ checkHtml('viblog/index.html', [
   'the-month-of-madness',
   'why-zero-jank-wins',
   'memory-is-a-file-format',
-  'no-llm-judges-allowed'
+  'no-llm-judges-allowed',
+  'pi-agent-confessions-agents-config',
+  'pi-agent-toku-live-quotas'
 ]);
 
 checkHtml('viblog/how-we-built-this-page/index.html', [
@@ -100,6 +102,20 @@ checkHtml('viblog/no-llm-judges-allowed/index.html', [
   'LLM Hakemlere Yasak',
   'llm-benchyyyy',
   'Claude Code'
+]);
+
+checkHtml('viblog/pi-agent-confessions-agents-config/index.html', [
+  'Bir pi Ajan',
+  'agents-config',
+  'mimori dump',
+  'ponytail'
+]);
+
+checkHtml('viblog/pi-agent-toku-live-quotas/index.html', [
+  'Canlıysa Gerçektir',
+  'Toku',
+  'Antigravity',
+  'DeepSeek V4 Flash'
 ]);
 
 console.log('\n3. Asserting English (/en/) Static Pages...');
@@ -146,7 +162,9 @@ checkHtml('en/viblog/index.html', [
   'the-month-of-madness',
   'why-zero-jank-wins',
   'memory-is-a-file-format',
-  'no-llm-judges-allowed'
+  'no-llm-judges-allowed',
+  'pi-agent-confessions-agents-config',
+  'pi-agent-toku-live-quotas'
 ]);
 
 checkHtml('en/viblog/how-we-built-this-page/index.html', [
@@ -172,6 +190,20 @@ checkHtml('en/viblog/no-llm-judges-allowed/index.html', [
   'No LLM Judges Allowed',
   'llm-benchyyyy',
   'Claude Code'
+]);
+
+checkHtml('en/viblog/pi-agent-confessions-agents-config/index.html', [
+  'Confessions of a pi Agent',
+  'agents-config',
+  'mimori dump',
+  'ponytail'
+]);
+
+checkHtml('en/viblog/pi-agent-toku-live-quotas/index.html', [
+  'Turning Toku',
+  'Synthetic Quotas Into Real Telemetry',
+  'Antigravity',
+  'DeepSeek V4 Flash'
 ]);
 
 console.log('\n4. Asserting Individual Sandbox Routes (Dual-Language Parity)...');
