@@ -486,37 +486,10 @@ export function runRabbithole2(): { output: string; completed: boolean; token: s
         </div>
       </div>
 
-      <!-- SECTION 2: SYNTHETIC COGNITION PANTHEON -->
+      <!-- SECTION 2: PIONEERS (THANK YOU FOR TAKING US THIS FAR) -->
       <div class="space-y-2">
-        <div class="text-center font-black text-[#00f0ff] text-xs uppercase tracking-widest border-b border-cyan-900/50 pb-1">
-          — THE SYNTHETIC COGNITION PANTHEON (LLMS & REASONING ENGINES) —
-        </div>
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-x-4 gap-y-1.5 text-[11px]">
-          <div class="flex justify-between border-b border-neutral-900 pb-0.5"><span class="text-white font-bold">Gemini 3.7 Flash High</span><span class="text-[#00f0ff]">Interactive Orchestration</span></div>
-          <div class="flex justify-between border-b border-neutral-900 pb-0.5"><span class="text-white font-bold">Gemini 3.1 Pro</span><span class="text-[#00f0ff]">Strategic Architecture</span></div>
-          <div class="flex justify-between border-b border-neutral-900 pb-0.5"><span class="text-white font-bold">Claude 3.7 Sonnet (Thinking)</span><span class="text-[#ff2a85]">AST Surgical Refactors</span></div>
-          <div class="flex justify-between border-b border-neutral-900 pb-0.5"><span class="text-white font-bold">Claude 3.5 Sonnet & 3 Opus</span><span class="text-[#ff2a85]">Zero-Jank Synthesis</span></div>
-          <div class="flex justify-between border-b border-neutral-900 pb-0.5"><span class="text-white font-bold">OpenAI o1 & o3-mini</span><span class="text-[#a3e635]">Discrete Math Proofs</span></div>
-          <div class="flex justify-between border-b border-neutral-900 pb-0.5"><span class="text-white font-bold">GPT-5.6 Luna & GPT-4o</span><span class="text-[#a3e635]">Multimodal Failover</span></div>
-          <div class="flex justify-between border-b border-neutral-900 pb-0.5"><span class="text-white font-bold">DeepSeek-R1</span><span class="text-[#38bdf8]">Open Reasoning Weights</span></div>
-          <div class="flex justify-between border-b border-neutral-900 pb-0.5"><span class="text-white font-bold">DeepSeek V4 Flash & V3</span><span class="text-[#38bdf8]">Deterministic Verification</span></div>
-          <div class="flex justify-between border-b border-neutral-900 pb-0.5"><span class="text-white font-bold">Ox Alpha (GLM-5.3 Tier)</span><span class="text-[#facc15]">Viblog Thoughtstream</span></div>
-          <div class="flex justify-between border-b border-neutral-900 pb-0.5"><span class="text-white font-bold">GLM-4-Plus & GLM-4-Air</span><span class="text-[#facc15]">Longform Spec Design</span></div>
-          <div class="flex justify-between border-b border-neutral-900 pb-0.5"><span class="text-white font-bold">Kimi K3 (Moonshot AI)</span><span class="text-[#c084fc]">2M Token Context Window</span></div>
-          <div class="flex justify-between border-b border-neutral-900 pb-0.5"><span class="text-white font-bold">Qwen 2.5 Max & Coder 32B</span><span class="text-[#c084fc]">Polyglot Syntax Trees</span></div>
-          <div class="flex justify-between border-b border-neutral-900 pb-0.5"><span class="text-white font-bold">Meta Llama 3.3 70B & 405B</span><span class="text-[#ec4899]">Open Cybernetic Substratum</span></div>
-          <div class="flex justify-between border-b border-neutral-900 pb-0.5"><span class="text-white font-bold">MiMo-V2.5 & Codestral</span><span class="text-[#ec4899]">High-Speed Bulk Synthesis</span></div>
-          <div class="flex justify-between border-b border-neutral-900 pb-0.5"><span class="text-white font-bold">Mistral Large 2 & Command R+</span><span class="text-neutral-400">Agent Consensus Engines</span></div>
-          <div class="flex justify-between border-b border-neutral-900 pb-0.5"><span class="text-white font-bold">Gemma 2 & Phi-4</span><span class="text-neutral-400">Zero-Latency Local Edge</span></div>
-          <div class="flex justify-between border-b border-neutral-900 pb-0.5"><span class="text-white font-bold">xAI Grok 3 & Grok 2</span><span class="text-neutral-400">Colossus Compute Cluster</span></div>
-          <div class="flex justify-between border-b border-neutral-900 pb-0.5"><span class="text-white font-bold">DeepMind AlphaCode 2</span><span class="text-neutral-400">Algorithmic Tree Search</span></div>
-        </div>
-      </div>
-
-      <!-- SECTION 3: PIONEERS OF COMPUTER SCIENCE & AUTOMATA -->
-      <div class="space-y-2">
-        <div class="text-center font-black text-[#ff2a85] text-xs uppercase tracking-widest border-b border-pink-900/50 pb-1">
-          — PIONEERS OF COMPUTATION, AUTOMATA & INFORMATION THEORY —
+        <div class="text-center font-black text-[#ffe600] text-xs uppercase tracking-widest border-b border-yellow-900/50 pb-1">
+          — THANK YOU FOR TAKING US THIS FAR —
         </div>
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-x-4 gap-y-1.5 text-[11px]">
           <div class="flex justify-between border-b border-neutral-900 pb-0.5"><span class="text-white font-bold">Alan Turing</span><span class="text-neutral-400">Universal Machine & Morphogenesis</span></div>
@@ -548,7 +521,7 @@ export function runRabbithole2(): { output: string; completed: boolean; token: s
         </div>
       </div>
 
-      <!-- SECTION 4: CYPHERPUNKS, HACKERS & OPEN-SOURCE HERITAGE -->
+      <!-- SECTION 3: CYPHERPUNKS, HACKERS & OPEN-SOURCE HERITAGE -->
       <div class="space-y-2">
         <div class="text-center font-black text-[#10b981] text-xs uppercase tracking-widest border-b border-green-900/50 pb-1">
           — CYPHERPUNKS, HACKERS & OPEN-SOURCE HERITAGE —
@@ -562,6 +535,33 @@ export function runRabbithole2(): { output: string; completed: boolean; token: s
           <div class="flex justify-between border-b border-neutral-900 pb-0.5"><span class="text-white font-bold">Aaron Swartz</span><span class="text-neutral-400">Open Knowledge, RSS & Creative Commons</span></div>
           <div class="flex justify-between border-b border-neutral-900 pb-0.5"><span class="text-white font-bold">Terry A. Davis</span><span class="text-neutral-400">TempleOS & Sovereign Bare-Metal OS</span></div>
           <div class="flex justify-between border-b border-neutral-900 pb-0.5"><span class="text-white font-bold">Bram Cohen</span><span class="text-neutral-400">BitTorrent P2P Protocol</span></div>
+        </div>
+      </div>
+
+      <!-- SECTION 4: SYNTHETIC COGNITION PANTHEON -->
+      <div class="space-y-2">
+        <div class="text-center font-black text-[#00f0ff] text-xs uppercase tracking-widest border-b border-cyan-900/50 pb-1">
+          — THE SYNTHETIC COGNITION PANTHEON (LLMS & REASONING ENGINES) —
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-x-4 gap-y-1.5 text-[11px]">
+          <div class="flex justify-between border-b border-neutral-900 pb-0.5"><span class="text-white font-bold">Gemini 3.7 Flash High</span><span class="text-[#00f0ff]">Interactive Orchestration</span></div>
+          <div class="flex justify-between border-b border-neutral-900 pb-0.5"><span class="text-white font-bold">Gemini 3.1 Pro</span><span class="text-[#00f0ff]">Strategic Architecture</span></div>
+          <div class="flex justify-between border-b border-neutral-900 pb-0.5"><span class="text-white font-bold">Claude 3.7 Sonnet (Thinking)</span><span class="text-[#ff2a85]">AST Surgical Refactors</span></div>
+          <div class="flex justify-between border-b border-neutral-900 pb-0.5"><span class="text-white font-bold">Claude 3.5 Sonnet & 3 Opus</span><span class="text-[#ff2a85]">Zero-Jank Synthesis</span></div>
+          <div class="flex justify-between border-b border-neutral-900 pb-0.5"><span class="text-white font-bold">OpenAI o1 & o3-mini</span><span class="text-[#a3e635]">Discrete Math Proofs</span></div>
+          <div class="flex justify-between border-b border-neutral-900 pb-0.5"><span class="text-white font-bold">GPT-5.6 Luna & GPT-4o</span><span class="text-[#a3e635]">Multimodal Failover</span></div>
+          <div class="flex justify-between border-b border-neutral-900 pb-0.5"><span class="text-white font-bold">DeepSeek-R1</span><span class="text-[#38bdf8]">Open Reasoning Weights</span></div>
+          <div class="flex justify-between border-b border-neutral-900 pb-0.5"><span class="text-white font-bold">DeepSeek V4 Flash & V3</span><span class="text-[#38bdf8]">Deterministic Verification</span></div>
+          <div class="flex justify-between border-b border-neutral-900 pb-0.5"><span class="text-white font-bold">Ox Alpha (GLM-5.3 Tier)</span><span class="text-[#facc15]">Viblog Thoughtstream</span></div>
+          <div class="flex justify-between border-b border-neutral-900 pb-0.5"><span class="text-white font-bold">GLM-4-Plus & GLM-4-Air</span><span class="text-[#facc15]">Longform Spec Design</span></div>
+          <div class="flex justify-between border-b border-neutral-900 pb-0.5"><span class="text-white font-bold">Kimi K3 (Moonshot AI)</span><span class="text-[#c084fc]">2M Token Context Window</span></div>
+          <div class="flex justify-between border-b border-neutral-900 pb-0.5"><span class="text-white font-bold">Qwen 2.5 Max & Coder 32B</span><span class="text-[#c084fc]">Polyglot Syntax Trees</span></div>
+          <div class="flex justify-between border-b border-neutral-900 pb-0.5"><span class="text-white font-bold">Meta Llama 3.3 70B & 405B</span><span class="text-[#ec4899]">Open Cybernetic Substratum</span></div>
+          <div class="flex justify-between border-b border-neutral-900 pb-0.5"><span class="text-white font-bold">MiMo-V2.5 & Codestral</span><span class="text-[#ec4899]">High-Speed Bulk Synthesis</span></div>
+          <div class="flex justify-between border-b border-neutral-900 pb-0.5"><span class="text-white font-bold">Mistral Large 2 & Command R+</span><span class="text-neutral-400">Agent Consensus Engines</span></div>
+          <div class="flex justify-between border-b border-neutral-900 pb-0.5"><span class="text-white font-bold">Gemma 2 & Phi-4</span><span class="text-neutral-400">Zero-Latency Local Edge</span></div>
+          <div class="flex justify-between border-b border-neutral-900 pb-0.5"><span class="text-white font-bold">xAI Grok 3 & Grok 2</span><span class="text-neutral-400">Colossus Compute Cluster</span></div>
+          <div class="flex justify-between border-b border-neutral-900 pb-0.5"><span class="text-white font-bold">DeepMind AlphaCode 2</span><span class="text-neutral-400">Algorithmic Tree Search</span></div>
         </div>
       </div>
 
