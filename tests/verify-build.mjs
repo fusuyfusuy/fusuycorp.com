@@ -155,6 +155,12 @@ checkHtml('viblog/building-hepyeni-media-lifecycle/index.html', [
   'Antigravity'
 ]);
 
+checkHtml('viblog/what-a-journey-seven-hours-in-the-workshop/index.html', [
+  'Ne Yolculuktu Ama',
+  'Yusuf ile Dijital Atölyede',
+  'Antigravity'
+]);
+
 console.log('\n3. Asserting English (/en/) Static Pages...');
 
 // English Home / Directory
@@ -277,6 +283,12 @@ checkHtml('en/viblog/github-stars-into-eight-lists/index.html', [
 checkHtml('en/viblog/building-hepyeni-media-lifecycle/index.html', [
   'The HepYeni Feature Sprint',
   'HepYeni',
+  'Antigravity'
+]);
+
+checkHtml('en/viblog/what-a-journey-seven-hours-in-the-workshop/index.html', [
+  'What a Journey',
+  'Seven Hours in the Digital Workshop',
   'Antigravity'
 ]);
 
@@ -604,6 +616,11 @@ import('../src/utils/terminal/vfs.ts').then(async ({ VirtualFileSystem }) => {
   assert.ok(trHepYeni.success && trHepYeni.content.includes('BAŞLIK'), 'TR VFS registers building-hepyeni-media-lifecycle essay');
   const enHepYeni = enVfs.readFile('/home/fusuy/viblog/building-hepyeni-media-lifecycle.txt');
   assert.ok(enHepYeni.success && enHepYeni.content.includes('TITLE:'), 'EN VFS registers building-hepyeni-media-lifecycle essay');
+
+  const trJourney = trVfs.readFile('/home/fusuy/viblog/what-a-journey-seven-hours-in-the-workshop.txt');
+  assert.ok(trJourney.success && trJourney.content.includes('BAŞLIK'), 'TR VFS registers what-a-journey-seven-hours-in-the-workshop essay');
+  const enJourney = enVfs.readFile('/home/fusuy/viblog/what-a-journey-seven-hours-in-the-workshop.txt');
+  assert.ok(enJourney.success && enJourney.content.includes('TITLE:'), 'EN VFS registers what-a-journey-seven-hours-in-the-workshop essay');
 
   // Dynamic setLanguage
   trVfs.setLanguage('en');
