@@ -362,7 +362,7 @@ import('../src/utils/terminal/vfs.ts').then(async ({ VirtualFileSystem }) => {
   // 12. Test wc on secret file
   outputCaptured = '';
   dispatcher.execute('wc /home/fusuy/secret/secret1.txt');
-  assert.ok(outputCaptured.includes('lines'), 'wc counted lines in file');
+  assert.ok(outputCaptured.includes('secret1.txt'), 'wc counted file metrics');
 
   console.log('✓ Unix utilities (rot13, grep, find, wc, chmod) and permission gate verified');
 
@@ -422,6 +422,53 @@ import('../src/utils/terminal/vfs.ts').then(async ({ VirtualFileSystem }) => {
   assert.ok(enSample.includes('ALL 32 SANDBOXES'), 'EN particle-physics renders central 32-index link');
 
   console.log('✓ Sandbox Category Filters and Previous/Next Pagination Navigation verified');
+
+  // 16. Assert Bilingual VFS, Missing Unix Commands (cp, mv, diff, man, rtfm, nano), and 32-Sandbox VFS Sync
+  console.log('\n9. Asserting Bilingual VFS & Unix Commands Parity...');
+  const { MAN_PAGES } = await import('../src/utils/terminal/commands.ts');
+
+  // Test TR VFS
+  const trVfs = new VirtualFileSystem('tr');
+  const trWhoami = trVfs.readFile('whoami.txt');
+  assert.ok(trWhoami.success && trWhoami.content.includes('Yazılım Mühendisi'), 'TR VFS reads Turkish whoami.txt');
+  assert.ok(trVfs.getNode('/home/fusuy/sandboxes/victory-proofer.run'), 'TR VFS registers victory-proofer.run');
+  const trSandboxes = Object.keys(trVfs.getNode('/home/fusuy/sandboxes').children);
+  assert.equal(trSandboxes.length, 32, 'TR VFS contains exactly 32 sandbox run scripts');
+  const trMadness = trVfs.readFile('/home/fusuy/viblog/the-month-of-madness.txt');
+  assert.ok(trMadness.content.includes('32'), 'TR VFS the-month-of-madness mentions 32 sandboxes');
+
+  // Test EN VFS
+  const enVfs = new VirtualFileSystem('en');
+  const enWhoami = enVfs.readFile('whoami.txt');
+  assert.ok(enWhoami.success && enWhoami.content.includes('Software Engineer'), 'EN VFS reads English whoami.txt');
+  assert.ok(enVfs.getNode('/home/fusuy/sandboxes/victory-proofer.run'), 'EN VFS registers victory-proofer.run in English');
+  const enSandboxes = Object.keys(enVfs.getNode('/home/fusuy/sandboxes').children);
+  assert.equal(enSandboxes.length, 32, 'EN VFS contains exactly 32 sandbox run scripts');
+  const enMadness = enVfs.readFile('/home/fusuy/viblog/the-month-of-madness.txt');
+  assert.ok(enMadness.content.includes('32'), 'EN VFS the-month-of-madness mentions 32 sandboxes');
+
+  // Dynamic setLanguage
+  trVfs.setLanguage('en');
+  assert.equal(trVfs.lang, 'en', 'VFS language switched to EN');
+  assert.ok(trVfs.readFile('whoami.txt').content.includes('Software Engineer'), 'Dynamic language switch to EN works');
+  trVfs.setLanguage('tr');
+  assert.equal(trVfs.lang, 'tr', 'VFS language switched back to TR');
+  assert.ok(trVfs.readFile('whoami.txt').content.includes('Yazılım Mühendisi'), 'Dynamic language switch to TR works');
+
+  // Test copyNode & moveNode
+  const cpRes = trVfs.copyNode('whoami.txt', 'whoami_backup.txt');
+  assert.ok(cpRes.success, 'cp copyNode succeeds');
+  assert.ok(trVfs.getNode('/home/fusuy/whoami_backup.txt'), 'whoami_backup.txt exists after copy');
+
+  const mvRes = trVfs.moveNode('whoami_backup.txt', 'whoami_renamed.txt');
+  assert.ok(mvRes.success, 'mv moveNode succeeds');
+  assert.ok(trVfs.getNode('/home/fusuy/whoami_renamed.txt'), 'whoami_renamed.txt exists after move');
+  assert.equal(trVfs.getNode('/home/fusuy/whoami_backup.txt'), null, 'whoami_backup.txt is deleted after move');
+
+  // Test MAN pages
+  assert.ok(MAN_PAGES.man && MAN_PAGES.rtfm && MAN_PAGES.ls && MAN_PAGES.cat && MAN_PAGES.cp && MAN_PAGES.diff && MAN_PAGES.nano, 'All Unix commands have manual pages');
+
+  console.log('✓ Bilingual VFS, copyNode, moveNode, 32-sandbox registration and Manual pages verified');
 
   console.log('\n✅ ALL ROUTES, ASSETS, OBFUSCATION, TERMINAL & 32-SANDBOX POLISH TESTS PASSED (EXIT 0)');
 });

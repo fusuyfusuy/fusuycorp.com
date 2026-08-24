@@ -98,8 +98,11 @@ const { lang = 'tr' } = Astro.props;
     let promptBadge = '';
     let customPromptText: string | null = null;
 
+    const currentLang = (document.documentElement.lang === 'en' || overlay.getAttribute('data-lang') === 'en' ? 'en' : 'tr') as 'tr' | 'en';
+
     // Initialize VFS, Rabbithole, and Snake
-    const vfs = new VirtualFileSystem();
+    const vfs = new VirtualFileSystem(currentLang);
+    (window as any).__vfsInstance = vfs;
     const rabbithole = new RabbitholeGame();
     const snake = new SnakeGame(gameMount);
 
@@ -107,11 +110,10 @@ const { lang = 'tr' } = Astro.props;
       promptBadge = '👑';
     }
 
-    const currentLang = (document.documentElement.lang === 'en' ? 'en' : 'tr') as 'tr' | 'en';
     const welcomeMsgEl = document.getElementById('terminal-welcome-msg');
     function updateWelcomeBanner() {
       if (welcomeMsgEl) {
-        welcomeMsgEl.innerHTML = vfs.getWelcomeBannerHtml(currentLang);
+        welcomeMsgEl.innerHTML = vfs.getWelcomeBannerHtml(vfs.lang);
       }
     }
     updateWelcomeBanner();

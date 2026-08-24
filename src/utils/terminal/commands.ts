@@ -27,6 +27,214 @@ export const FORTUNES = [
   "\"The function of good software is to make the complex appear simple.\" — Grady Booch"
 ];
 
+export interface ManPage {
+  name: string;
+  synopsis: string;
+  desc: string;
+  examples: string[];
+}
+
+export const MAN_PAGES: Record<string, ManPage> = {
+  man: {
+    name: "man - an interface to the system reference manuals",
+    synopsis: "man [command]",
+    desc: "man is the system's manual pager. Format and display on-line manual pages for all YusufOS built-in utilities and tools.",
+    examples: ["man ls", "man cat", "man cp", "man mv", "man diff", "man nano", "man rabbithole", "man rtfm"]
+  },
+  rtfm: {
+    name: "rtfm - read the fucking manual directive",
+    synopsis: "rtfm",
+    desc: "Fundamental hacker axiom: inspect the source code, run the binaries, verify the AST, and never trust unverified assertions.",
+    examples: ["rtfm", "man rtfm"]
+  },
+  ls: {
+    name: "ls - list directory contents",
+    synopsis: "ls [-l] [-a] [path]",
+    desc: "List information about the FILEs (the current directory by default). Directories are highlighted in cyan, executable scripts in yellow.",
+    examples: ["ls", "ls -la", "ls sandboxes", "ls /home/fusuy/projects"]
+  },
+  cd: {
+    name: "cd - change working directory",
+    synopsis: "cd [directory]",
+    desc: "Change the current working directory to specified directory. Defaults to /home/fusuy (~) if no path is given.",
+    examples: ["cd projects", "cd ~/sandboxes", "cd ..", "cd /etc"]
+  },
+  cat: {
+    name: "cat - concatenate and display file contents",
+    synopsis: "cat <file>",
+    desc: "Read files sequentially and write them to standard output. In YusufOS, files dynamically adapt to the active language (tr/en).",
+    examples: ["cat whoami.txt", "cat README.md", "cat /etc/motd", "cat secret/secret1.txt"]
+  },
+  cp: {
+    name: "cp - copy files and directories",
+    synopsis: "cp <source> <destination>",
+    desc: "Copy SOURCE to DEST, or multiple SOURCE(s) to DIRECTORY. Supports recursive directory cloning in virtual memory.",
+    examples: ["cp whoami.txt whoami_backup.txt", "cp projects ~/projects_copy"]
+  },
+  mv: {
+    name: "mv - move and rename files",
+    synopsis: "mv <source> <destination>",
+    desc: "Rename SOURCE to DEST, or move SOURCE(s) to DIRECTORY.",
+    examples: ["mv memo.txt draft.txt", "mv old.run ~/sandboxes/"]
+  },
+  rm: {
+    name: "rm - remove files or directories",
+    synopsis: "rm [-rf] <path>",
+    desc: "Remove (unlink) the specified FILE or DIRECTORY from the virtual file system. System root is protected.",
+    examples: ["rm temp.txt", "rm -rf junk_dir"]
+  },
+  chmod: {
+    name: "chmod - change file mode bits",
+    synopsis: "chmod <mode> <path>",
+    desc: "Change file mode bits (e.g. +r, 644, 755, 000). Essential for unlocking restricted clearance files.",
+    examples: ["chmod +r secret/secret1.txt", "chmod 644 whoami.txt"]
+  },
+  diff: {
+    name: "diff - compare files line by line",
+    synopsis: "diff <file1> <file2>",
+    desc: "Compare FILE1 and FILE2 line by line, highlighting deletions in red and insertions in green.",
+    examples: ["diff .zshrc .bashrc", "diff whoami.txt manifesto.md"]
+  },
+  nano: {
+    name: "nano - in-terminal text editor",
+    synopsis: "nano <file>",
+    desc: "GNU nano-inspired in-terminal interactive text editor allowing file inspection, editing, and saving directly to virtual storage.",
+    examples: ["nano whoami.txt", "nano ~/.zshrc"]
+  },
+  grep: {
+    name: "grep - search pattern in files",
+    synopsis: "grep <pattern> <file>",
+    desc: "Print lines in FILE matching PATTERN.",
+    examples: ["grep -i vibe whoami.txt", "grep Bento README.md"]
+  },
+  find: {
+    name: "find - search files in directory hierarchy",
+    synopsis: "find [path] [-name pattern]",
+    desc: "Search for files in a directory hierarchy matching optional name pattern.",
+    examples: ["find", "find sandboxes", "find -name *.run"]
+  },
+  tree: {
+    name: "tree - display directory hierarchy in ASCII tree",
+    synopsis: "tree [path]",
+    desc: "Display a recursive graphical tree representation of directories and files.",
+    examples: ["tree", "tree sandboxes", "tree /etc"]
+  },
+  pwd: {
+    name: "pwd - print working directory",
+    synopsis: "pwd",
+    desc: "Print the full pathname of the current working directory.",
+    examples: ["pwd"]
+  },
+  mkdir: {
+    name: "mkdir - make directories",
+    synopsis: "mkdir <directory>",
+    desc: "Create the DIRECTORY(ies), if they do not already exist.",
+    examples: ["mkdir experiments", "mkdir ~/scratch"]
+  },
+  touch: {
+    name: "touch - change file timestamps / create empty file",
+    synopsis: "touch <file>",
+    desc: "Update the access and modification times of each FILE, creating empty files if non-existent.",
+    examples: ["touch notes.txt", "touch new_idea.run"]
+  },
+  head: {
+    name: "head - output the first part of files",
+    synopsis: "head [-n count] <file>",
+    desc: "Print the first 10 (or -n count) lines of each FILE to standard output.",
+    examples: ["head whoami.txt", "head -n 5 manifesto.md"]
+  },
+  tail: {
+    name: "tail - output the last part of files",
+    synopsis: "tail [-n count] <file>",
+    desc: "Print the last 10 (or -n count) lines of each FILE to standard output.",
+    examples: ["tail whoami.txt", "tail -n 3 /var/log/vibe_coding.log"]
+  },
+  wc: {
+    name: "wc - print newline, word, and byte counts",
+    synopsis: "wc <file>",
+    desc: "Print line, word, and character byte counts for each FILE.",
+    examples: ["wc whoami.txt", "wc manifesto.md"]
+  },
+  top: {
+    name: "top / htop - display Linux processes",
+    synopsis: "top",
+    desc: "Display dynamic real-time view of running tasks and CPU core utilization.",
+    examples: ["top", "htop"]
+  },
+  ps: {
+    name: "ps - report process status snapshot",
+    synopsis: "ps [aux]",
+    desc: "Display information about a selection of the active processes.",
+    examples: ["ps", "ps aux"]
+  },
+  uptime: {
+    name: "uptime - tell how long the system has been running",
+    synopsis: "uptime",
+    desc: "Tell how long the system has been running, current active users, and load average.",
+    examples: ["uptime"]
+  },
+  whoami: {
+    name: "whoami - print effective user identity and portfolio overview",
+    synopsis: "whoami",
+    desc: "Display engineer profile, technical stack summary, and portfolio overview.",
+    examples: ["whoami"]
+  },
+  neofetch: {
+    name: "neofetch - CLI system information tool",
+    synopsis: "neofetch",
+    desc: "Display system specifications alongside ASCII brutalist logo.",
+    examples: ["neofetch", "fastfetch"]
+  },
+  rabbithole: {
+    name: "rabbithole - ARG cryptographic puzzle gateway",
+    synopsis: "rabbithole",
+    desc: "Initiate the subterranean multi-level ARG mystery game. Solve cryptographic challenges to acquire victory tokens.",
+    examples: ["rabbithole"]
+  },
+  goto: {
+    name: "goto - navigate browser to specific URL route",
+    synopsis: "goto <route>",
+    desc: "Instruct browser to navigate immediately to any route on yusufakcakaya.com.",
+    examples: ["goto /whoami", "goto /sandboxes/boids", "goto /viblog"]
+  },
+  lang: {
+    name: "lang - switch terminal and VFS locale",
+    synopsis: "lang <tr|en>",
+    desc: "Switch active terminal UI, virtual file system, and browser page between Turkish and English.",
+    examples: ["lang tr", "lang en"]
+  },
+  snake: {
+    name: "snake - retro ASCII arcade game",
+    synopsis: "snake",
+    desc: "Play retro 8-bit snake in the terminal overlay using arrow keys.",
+    examples: ["snake"]
+  },
+  matrix: {
+    name: "matrix - digital rain simulation",
+    synopsis: "matrix",
+    desc: "Simulate green falling glyphs from the Matrix.",
+    examples: ["matrix"]
+  },
+  fortune: {
+    name: "fortune - print random proverb or hacker quote",
+    synopsis: "fortune",
+    desc: "Print a random proverb from the database of computing wisdom.",
+    examples: ["fortune"]
+  },
+  cowsay: {
+    name: "cowsay - configurable speaking ASCII cow",
+    synopsis: "cowsay [message]",
+    desc: "Generates an ASCII picture of a cow saying the provided message.",
+    examples: ["cowsay Hello World", "cowsay Vibe coding rules"]
+  },
+  sl: {
+    name: "sl - cure your bad typing habits with a steam locomotive",
+    synopsis: "sl",
+    desc: "Runs a steam locomotive across your terminal screen.",
+    examples: ["sl"]
+  }
+};
+
 export class CommandDispatcher {
   ctx: CommandContext;
   isGenesisGateActive = false;
@@ -37,12 +245,13 @@ export class CommandDispatcher {
 
   getCommandList(): string[] {
     return [
-      'help', 'ls', 'cd', 'cat', 'pwd', 'tree', 'mkdir', 'touch', 'echo',
+      'help', 'man', 'rtfm', 'ls', 'cd', 'cat', 'pwd', 'tree', 'mkdir', 'touch', 'echo',
+      'cp', 'mv', 'rm', 'chmod', 'diff', 'nano', 'edit',
       'whoami', 'date', 'uname', 'history', 'clear', 'goto', 'neofetch',
       'grep', 'find', 'head', 'tail', 'wc', 'top', 'htop', 'ps', 'uptime',
-      'env', 'printenv', 'rot13', 'base64', 'cal', 'who', 'chmod', 'rm',
+      'env', 'printenv', 'rot13', 'base64', 'cal', 'who',
       'lang', 'cowsay', 'fortune', 'sl', 'matrix', 'snake',
-      'sh', 'bash', 'nano', 'theme', 'ping', 'curl', 'coffee', 'sudo', 'starwars', 'exit'
+      'sh', 'bash', 'theme', 'ping', 'curl', 'coffee', 'sudo', 'starwars', 'exit'
     ];
   }
 
@@ -170,11 +379,10 @@ ${escapeHtml(decryptedPayload)}
       }
     }
 
-    // Handle direct script execution: e.g. ./rabbithole.sh, ./rabbithole2.sh, or ./genesis_gate.sh
+    // Handle direct script execution
     if (trimmed.startsWith('./') || trimmed.endsWith('.sh') || trimmed.endsWith('.run')) {
       const scriptPath = trimmed.startsWith('./') ? trimmed.slice(2) : trimmed;
 
-      // Easter Egg 2 (True Easter Egg): rabbithole2.sh
       if (scriptPath === 'rabbithole2.sh' || scriptPath.endsWith('/rabbithole2.sh')) {
         const resolvedPath = this.ctx.vfs.normalizePath(trimmed.startsWith('./') ? scriptPath : trimmed);
         const node = this.ctx.vfs.getNode(resolvedPath) || this.ctx.vfs.getNode('/home/fusuy/rabbithole2.sh');
@@ -188,7 +396,6 @@ ${escapeHtml(decryptedPayload)}
         return;
       }
 
-      // Easter Egg 1 (Plain Rabbithole): rabbithole.sh
       if (scriptPath === 'rabbithole.sh' || scriptPath.endsWith('/rabbithole.sh')) {
         const node = this.ctx.vfs.getNode(trimmed.startsWith('./') ? scriptPath : trimmed);
         if (!node) {
@@ -269,7 +476,7 @@ ${escapeHtml(decryptedPayload)}
       case 'refresh':
       case 'zsh': {
         this.ctx.vfs.ensureRabbithole2Script();
-        const banner = this.ctx.vfs.getWelcomeBannerHtml('tr');
+        const banner = this.ctx.vfs.getWelcomeBannerHtml(this.ctx.vfs.lang);
         this.ctx.appendOutput(`
 <div class="p-2.5 bg-neutral-900 border border-[#00f0ff] font-mono text-xs space-y-1 my-1">
   <div class="text-[#00f0ff] font-bold">[zsh] Environment reloaded. Configuration synchronized.</div>
@@ -346,7 +553,15 @@ ${escapeHtml(decryptedPayload)}
 </div>`);
           return;
         } else if (targetScript) {
-          this.ctx.appendOutput(`<div class="text-neutral-300 font-mono text-xs">sh: executed ${escapeHtml(targetScript)} (Exit 0)</div>`);
+          const res = this.ctx.vfs.readFile(targetScript);
+          if (!res.success) {
+            this.ctx.appendOutput(`<div class="text-red-400 font-mono text-xs">sh: ${res.error}</div>`);
+          } else {
+            const lines = (res.content || '').split('\n').filter(l => l.trim() && !l.startsWith('#'));
+            for (const l of lines) {
+              this.execute(l);
+            }
+          }
           return;
         } else {
           this.ctx.appendOutput('<div class="text-yellow-400 font-mono text-xs">Usage: sh &lt;script.sh&gt;</div>');
@@ -355,6 +570,7 @@ ${escapeHtml(decryptedPayload)}
       }
 
       case 'nano':
+      case 'edit':
       case 'vim':
       case 'vi': {
         const targetFile = args[0] || '';
@@ -362,27 +578,99 @@ ${escapeHtml(decryptedPayload)}
           this.ctx.appendOutput('<div class="text-yellow-400 font-mono text-xs">Usage: nano &lt;filename&gt;</div>');
           break;
         }
-        const norm = this.ctx.vfs.normalizePath(targetFile);
-        if (norm === '/home/fusuy/.zshrc') {
-          this.ctx.vfs.writeFile('/home/fusuy/.zshrc', 'export MOTD_FORMAT="rich_html"\nexport THEME="default"\nexport EDITOR="nano"');
-          this.ctx.appendOutput(`
-<div class="p-3 bg-neutral-900 border border-[#00f0ff] font-mono text-xs space-y-1 my-1">
-  <div class="text-[#00f0ff] font-bold">[GNU nano 8.0] - ~/.zshrc</div>
-  <div class="text-green-400">✔ Saved configuration: MOTD_FORMAT set to "rich_html".</div>
+        const readRes = this.ctx.vfs.readFile(targetFile);
+        const currentContent = readRes.success ? (readRes.content || '') : '';
+
+        this.ctx.appendOutput(`
+<div class="p-3 bg-neutral-950 border-2 border-[#00f0ff] font-mono text-xs space-y-2 my-1 shadow-[4px_4px_0px_0px_#000]">
+  <div class="bg-[#00f0ff] text-black px-2 py-0.5 font-bold flex justify-between">
+    <span>GNU nano 8.0 (YusufOS Edition)</span>
+    <span>File: ${escapeHtml(targetFile)}</span>
+  </div>
+  <textarea id="nano-editor-input" class="w-full h-32 bg-black border border-neutral-700 text-neutral-200 p-2 font-mono text-xs focus:outline-none focus:border-[#ffe600]" spellcheck="false">${escapeHtml(currentContent)}</textarea>
+  <div class="flex items-center justify-between text-[11px] text-neutral-400">
+    <span>[ ^O WriteOut ] [ ^X Exit ]</span>
+    <button 
+      onclick="(function(){ const el = document.getElementById('nano-editor-input'); if (el) { window.__vfsInstance?.writeFile('${escapeHtml(targetFile)}', el.value); alert('File saved: ${escapeHtml(targetFile)}'); } })()"
+      class="px-2.5 py-0.5 bg-[#10b981] hover:bg-green-400 text-black font-bold cursor-pointer">
+      💾 SAVE FILE
+    </button>
+  </div>
 </div>`);
-        } else if (norm === '/home/fusuy/.bashrc') {
-          this.ctx.appendOutput(`
-<div class="p-3 bg-neutral-900 border border-yellow-500 font-mono text-xs space-y-1 my-1">
-  <div class="text-yellow-400 font-bold">[GNU nano 8.0] - ~/.bashrc</div>
-  <div class="text-neutral-300">Notice: ~/.bashrc is archived legacy config. The active terminal runs Zsh (~/.zshrc).</div>
-</div>`);
-        } else {
-          this.ctx.appendOutput(`<div class="text-neutral-300 font-mono text-xs">nano: opened and closed ${escapeHtml(targetFile)}</div>`);
-        }
         break;
       }
+
+      case 'rtfm': {
+        this.ctx.appendOutput(`
+<div class="p-3 bg-black border-2 border-[#ffe600] font-mono text-xs text-neutral-200 space-y-2 my-1">
+  <div class="text-[#ffe600] font-black text-sm">📖 RTFM // READ THE FUCKING MANUAL</div>
+  <div class="text-neutral-300 leading-relaxed">
+    "Pikselleri asla mutlak gerçek olarak kabul etmeyin. AST'yi inceleyin. Kodu çalıştırın. Matematiği doğrulayın. Ve en önemlisi: Read the fucking manual."
+  </div>
+  <div class="text-neutral-400 text-[11px] pt-1 border-t border-neutral-800">
+    Try running <code class="text-[#00f0ff]">man ls</code>, <code class="text-[#00f0ff]">man cat</code>, <code class="text-[#00f0ff]">man cp</code>, <code class="text-[#00f0ff]">man diff</code>, <code class="text-[#00f0ff]">man rabbithole</code>, or <code class="text-[#00f0ff]">man man</code>.
+  </div>
+</div>`);
+        break;
+      }
+
+      case 'man': {
+        const query = (args[0] || '').toLowerCase();
+        if (!query) {
+          this.ctx.appendOutput(`
+<div class="p-3 bg-neutral-900 border border-neutral-700 text-neutral-200 font-mono space-y-2">
+  <div class="text-[#ffe600] font-bold">What manual page do you want?</div>
+  <div class="text-xs text-neutral-400">Available manuals:</div>
+  <div class="grid grid-cols-2 sm:grid-cols-4 gap-1 text-xs text-[#00f0ff]">
+    ${Object.keys(MAN_PAGES).map(m => `<span>• ${m}</span>`).join('')}
+  </div>
+  <div class="text-[11px] text-neutral-500 pt-1 border-t border-neutral-800">
+    Usage: <code class="text-white">man &lt;command&gt;</code> (e.g. <code class="text-[#ffe600]">man ls</code>, <code class="text-[#ffe600]">man rtfm</code>, <code class="text-[#ffe600]">man rabbithole</code>)
+  </div>
+</div>`);
+          break;
+        }
+
+        const page = MAN_PAGES[query];
+        if (!page) {
+          this.ctx.appendOutput(`<div class="text-red-400 font-mono text-xs">No manual entry for ${escapeHtml(query)}. Type <strong class="text-white">help</strong> for command list.</div>`);
+          break;
+        }
+
+        this.ctx.appendOutput(`
+<div class="p-4 bg-black border-2 border-neutral-700 text-neutral-200 font-mono space-y-3 my-1">
+  <div class="flex items-center justify-between border-b border-neutral-800 pb-1.5 text-xs text-neutral-400">
+    <span class="font-bold text-[#ffe600] uppercase">${escapeHtml(query)}(1)</span>
+    <span>YusufOS Reference Manual</span>
+    <span class="font-bold text-[#ffe600] uppercase">${escapeHtml(query)}(1)</span>
+  </div>
+
+  <div class="space-y-1 text-xs">
+    <div class="text-[#10b981] font-bold">NAME</div>
+    <div class="pl-4 text-neutral-300">${escapeHtml(page.name)}</div>
+  </div>
+
+  <div class="space-y-1 text-xs">
+    <div class="text-[#10b981] font-bold">SYNOPSIS</div>
+    <div class="pl-4 text-[#00f0ff] font-bold">${escapeHtml(page.synopsis)}</div>
+  </div>
+
+  <div class="space-y-1 text-xs">
+    <div class="text-[#10b981] font-bold">DESCRIPTION</div>
+    <div class="pl-4 text-neutral-300 leading-relaxed">${escapeHtml(page.desc)}</div>
+  </div>
+
+  <div class="space-y-1 text-xs">
+    <div class="text-[#10b981] font-bold">EXAMPLES</div>
+    <div class="pl-4 space-y-0.5">
+      ${page.examples.map(ex => `<div class="text-[#ffe600]">$ ${escapeHtml(ex)}</div>`).join('')}
+    </div>
+  </div>
+</div>`);
+        break;
+      }
+
       case 'help':
-      case 'man':
         this.ctx.appendOutput(`
 <div class="p-3 bg-neutral-900 border border-neutral-700 text-neutral-200 font-mono space-y-2">
   <div class="text-[#ffe600] font-black">// YUSUF.OS UNIX SHELL - AVAILABLE COMMANDS:</div>
@@ -390,30 +678,36 @@ ${escapeHtml(decryptedPayload)}
     <div><strong class="text-[#00f0ff]">ls [path]</strong> : List directory</div>
     <div><strong class="text-[#00f0ff]">cd &lt;path&gt;</strong> : Change directory</div>
     <div><strong class="text-[#00f0ff]">cat &lt;file&gt;</strong> : Read file contents</div>
+    <div><strong class="text-[#00f0ff]">cp &lt;src&gt; &lt;dst&gt;</strong> : Copy file/dir</div>
+    <div><strong class="text-[#00f0ff]">mv &lt;src&gt; &lt;dst&gt;</strong> : Move/rename file</div>
+    <div><strong class="text-[#00f0ff]">rm &lt;path&gt;</strong> : Remove file/dir</div>
+    <div><strong class="text-[#00f0ff]">diff &lt;f1&gt; &lt;f2&gt;</strong> : Compare files</div>
+    <div><strong class="text-[#00f0ff]">nano &lt;file&gt;</strong> : Edit file</div>
+    <div><strong class="text-[#00f0ff]">man [cmd]</strong> : Manual pager</div>
+    <div><strong class="text-[#00f0ff]">rtfm</strong> : Hacker axiom</div>
     <div><strong class="text-[#00f0ff]">grep &lt;pat&gt; &lt;f&gt;</strong> : Search text in file</div>
     <div><strong class="text-[#00f0ff]">find [p] [-name]</strong> : Search directory tree</div>
     <div><strong class="text-[#00f0ff]">head / tail</strong> : First/last N lines</div>
-    <div><strong class="text-[#00f0ff]">wc &lt;file&gt;</strong> : Count lines/words/bytes</div>
+    <div><strong class="text-[#00f0ff]">wc &lt;file&gt;</strong> : Count lines/words</div>
     <div><strong class="text-[#00f0ff]">pwd</strong> : Print working directory</div>
     <div><strong class="text-[#00f0ff]">tree</strong> : ASCII directory tree</div>
     <div><strong class="text-[#00f0ff]">mkdir / touch</strong> : Create node</div>
-    <div><strong class="text-[#00f0ff]">rm &lt;path&gt;</strong> : Remove file/dir</div>
     <div><strong class="text-[#00f0ff]">chmod &lt;mode&gt;</strong> : Change permissions</div>
     <div><strong class="text-[#00f0ff]">top / ps</strong> : Process monitor</div>
     <div><strong class="text-[#00f0ff]">uptime / who</strong> : System status & users</div>
     <div><strong class="text-[#00f0ff]">env / printenv</strong> : Environment variables</div>
     <div><strong class="text-[#00f0ff]">rot13 / base64</strong> : Cipher encoding tools</div>
     <div><strong class="text-[#00f0ff]">cal / date</strong> : Calendar & time</div>
-    <div><strong class="text-[#00f0ff]">whoami / neofetch</strong> : Identity & system specs</div>
-    <div><strong class="text-[#00f0ff]">cowsay / fortune</strong> : Hacker wisdom & quotes</div>
+    <div><strong class="text-[#00f0ff]">whoami / neofetch</strong> : Specs & bio</div>
+    <div><strong class="text-[#00f0ff]">cowsay / fortune</strong> : Hacker wisdom</div>
     <div><strong class="text-[#00f0ff]">snake</strong> : Retro arcade snake 🎮</div>
     <div><strong class="text-[#00f0ff]">matrix / sl</strong> : Visual animations</div>
     <div><strong class="text-[#00f0ff]">goto &lt;route&gt;</strong> : Navigate to URL</div>
-    <div><strong class="text-[#00f0ff]">theme &lt;name&gt;</strong> : Switch UI theme</div>
+    <div><strong class="text-[#00f0ff]">lang &lt;tr|en&gt;</strong> : Switch language</div>
     <div><strong class="text-[#00f0ff]">clear / history</strong> : Buffer management</div>
   </div>
   <div class="text-[10px] text-neutral-400 pt-1 border-t border-neutral-800">
-    Tip: Press <kbd class="px-1 bg-black border border-neutral-600 text-[#ffe600]">Tab</kbd> for autocompletion, <kbd class="px-1 bg-black border border-neutral-600 text-[#ffe600]">↑ / ↓</kbd> for history.
+    Tip: Press <kbd class="px-1 bg-black border border-neutral-600 text-[#ffe600]">Tab</kbd> for autocompletion, <kbd class="px-1 bg-black border border-neutral-600 text-[#ffe600]">↑ / ↓</kbd> for history, or type <code class="text-[#00f0ff]">man &lt;command&gt;</code> for details.
   </div>
 </div>`);
         break;
@@ -449,268 +743,319 @@ ${escapeHtml(decryptedPayload)}
         }
 
         if (hasLongFlag) {
-          let totalBytes = 0;
-          const rows = filtered.map(item => {
-            const isDir = item.type === 'dir';
-            let perms = item.permissions;
-            if (!perms) {
-              perms = isDir ? 'drwxr-xr-x' : (item.name.endsWith('.sh') || item.name.endsWith('.run') ? '-rwxr-xr-x' : '-rw-r--r--');
-            } else if (isDir && !perms.startsWith('d')) {
-              perms = 'd' + perms.slice(1);
-            }
-            const size = item.size ?? (isDir ? 4096 : (item.content ? item.content.length : 0));
-            totalBytes += size;
-            const dateStr = item.modified || 'Aug 24 03:00';
-
-            let nameHtml = '';
-            if (isDir) {
-              nameHtml = `<span class="text-[#00f0ff] font-bold">📁 ${escapeHtml(item.name)}/</span>`;
-            } else if (item.name.endsWith('.run') || item.name.endsWith('.sh') || perms.includes('x')) {
-              nameHtml = `<span class="text-[#10b981] font-bold">⚡ ${escapeHtml(item.name)}*</span>`;
-            } else if (item.name.endsWith('.md') || item.name.endsWith('.txt')) {
-              nameHtml = `<span class="text-neutral-200">📄 ${escapeHtml(item.name)}</span>`;
-            } else {
-              nameHtml = `<span class="text-[#ffe600]">${escapeHtml(item.name)}</span>`;
-            }
-
-            return `<div class="flex items-center space-x-3 py-0.5 border-b border-neutral-900/60 font-mono text-xs">
-              <span class="text-neutral-500 w-24 shrink-0">${perms}</span>
-              <span class="text-neutral-600 w-4 text-right shrink-0">${isDir ? 2 : 1}</span>
-              <span class="text-[#ffe600] w-12 shrink-0">fusuy</span>
-              <span class="text-neutral-400 w-12 shrink-0">fusuy</span>
-              <span class="text-[#a3e635] w-12 text-right shrink-0">${size}</span>
-              <span class="text-neutral-500 w-28 shrink-0">${dateStr}</span>
-              <span class="flex-1">${nameHtml}</span>
+          const lines = filtered.map(node => {
+            const perm = node.permissions || (node.type === 'dir' ? 'drwxr-xr-x' : '-rw-r--r--');
+            const size = node.size !== undefined ? node.size : (node.content ? node.content.length : (node.type === 'dir' ? 4096 : 0));
+            const date = node.modified || 'Aug 24 04:00';
+            const colorClass = node.type === 'dir' ? 'text-[#00f0ff] font-bold' : (node.name.endsWith('.run') || node.name.endsWith('.sh') ? 'text-[#ffe600]' : 'text-neutral-200');
+            return `<div class="flex space-x-4">
+              <span class="text-neutral-500 w-24">${perm}</span>
+              <span class="text-neutral-400 w-16 text-right">${size} B</span>
+              <span class="text-neutral-500 w-28">${date}</span>
+              <span class="${colorClass}">${escapeHtml(node.name)}${node.type === 'dir' ? '/' : ''}</span>
             </div>`;
-          }).join('');
-
-          this.ctx.appendOutput(`
-<div class="font-mono text-xs my-1 space-y-0.5">
-  <div class="text-neutral-500 text-[11px] mb-1 font-mono">total ${Math.ceil(totalBytes / 512)}</div>
-  ${rows}
-</div>`);
+          });
+          this.ctx.appendOutput(`<div class="font-mono text-xs space-y-0.5">${lines.join('')}</div>`);
         } else {
-          let html = '<div class="flex flex-wrap gap-x-4 gap-y-1 font-mono text-xs">';
-          for (const item of filtered) {
-            if (item.type === 'dir') {
-              html += `<span class="text-[#00f0ff] font-bold">📁 ${item.name}/</span>`;
-            } else if (item.name.endsWith('.run') || item.name.endsWith('.sh')) {
-              html += `<span class="text-[#10b981] font-bold">⚡ ${item.name}*</span>`;
-            } else if (item.name.endsWith('.md') || item.name.endsWith('.txt')) {
-              html += `<span class="text-neutral-200">📄 ${item.name}</span>`;
-            } else {
-              html += `<span class="text-[#ffe600]">${item.name}</span>`;
-            }
-          }
-          html += '</div>';
-          this.ctx.appendOutput(html);
+          const items = filtered.map(node => {
+            const colorClass = node.type === 'dir' ? 'text-[#00f0ff] font-bold' : (node.name.endsWith('.run') || node.name.endsWith('.sh') ? 'text-[#ffe600]' : 'text-neutral-200');
+            return `<span class="${colorClass}">${escapeHtml(node.name)}${node.type === 'dir' ? '/' : ''}</span>`;
+          });
+          this.ctx.appendOutput(`<div class="font-mono text-xs flex flex-wrap gap-x-6 gap-y-1">${items.join('')}</div>`);
         }
         break;
       }
 
       case 'cat': {
-        if (args.length === 0) {
-          this.ctx.appendOutput('<div class="text-red-400 font-mono">cat: missing file operand</div>');
-          return;
+        const target = args[0];
+        if (!target) {
+          this.ctx.appendOutput('<div class="text-yellow-400 font-mono text-xs">Usage: cat &lt;filename&gt;</div>');
+          break;
         }
-        for (const filePath of args) {
-          const res = this.ctx.vfs.readFile(filePath);
-          if (!res.success) {
-            this.ctx.appendOutput(`<div class="text-red-400 font-mono">${res.error}</div>`);
-          } else {
-            this.ctx.appendOutput(`<pre class="text-neutral-200 font-mono text-xs whitespace-pre-wrap leading-relaxed">${escapeHtml(res.content || '')}</pre>`);
-          }
+        const res = this.ctx.vfs.readFile(target);
+        if (!res.success) {
+          this.ctx.appendOutput(`<div class="text-red-400 font-mono text-xs">${res.error}</div>`);
+        } else {
+          this.ctx.appendOutput(`<pre class="text-neutral-300 font-mono text-xs whitespace-pre-wrap leading-relaxed select-text">${escapeHtml(res.content || '')}</pre>`);
         }
         break;
       }
 
       case 'tree': {
-        const pathArg = args[0] || '';
-        const items = this.ctx.vfs.getTree(pathArg);
-        const rendered = items.map(item => {
-          const nameHtml = item.isDir
-            ? `<span class="text-[#00f0ff] font-bold">${escapeHtml(item.name)}</span>`
-            : `<span class="text-neutral-300">${escapeHtml(item.name)}</span>`;
-          return `<div class="font-mono text-xs leading-tight whitespace-pre"><span class="text-neutral-500">${escapeHtml(item.prefix + item.branch)}</span>${nameHtml}</div>`;
+        const target = args[0] || '';
+        const lines = this.ctx.vfs.getTree(target);
+        const html = lines.map(item => {
+          const colorClass = item.isDir ? 'text-[#00f0ff] font-bold' : 'text-neutral-300';
+          return `<div><span class="text-neutral-600">${escapeHtml(item.prefix + item.branch)}</span><span class="${colorClass}">${escapeHtml(item.name)}</span></div>`;
         }).join('');
-        const headerPath = pathArg ? this.ctx.vfs.normalizePath(pathArg) : this.ctx.vfs.getDisplayPath();
-        this.ctx.appendOutput(`
-<div class="space-y-0.5 my-1 font-mono">
-  <div class="text-[#ffe600] font-bold text-xs">${escapeHtml(headerPath)}</div>
-  ${rendered}
-</div>`);
+        this.ctx.appendOutput(`<div class="font-mono text-xs space-y-0.5">${html}</div>`);
         break;
       }
 
       case 'mkdir': {
-        if (!args[0]) {
-          this.ctx.appendOutput('<div class="text-red-400 font-mono">mkdir: missing operand</div>');
-          return;
+        const dirName = args[0];
+        if (!dirName) {
+          this.ctx.appendOutput('<div class="text-yellow-400 font-mono text-xs">Usage: mkdir &lt;directory&gt;</div>');
+          break;
         }
-        const res = this.ctx.vfs.makeDir(args[0]);
+        const res = this.ctx.vfs.makeDir(dirName);
         if (!res.success) {
-          this.ctx.appendOutput(`<div class="text-red-400 font-mono">${res.error}</div>`);
+          this.ctx.appendOutput(`<div class="text-red-400 font-mono text-xs">${res.error}</div>`);
         }
         break;
       }
 
       case 'touch': {
-        if (!args[0]) {
-          this.ctx.appendOutput('<div class="text-red-400 font-mono">touch: missing file operand</div>');
-          return;
+        const fileName = args[0];
+        if (!fileName) {
+          this.ctx.appendOutput('<div class="text-yellow-400 font-mono text-xs">Usage: touch &lt;filename&gt;</div>');
+          break;
         }
-        const res = this.ctx.vfs.touchFile(args[0]);
+        const res = this.ctx.vfs.touchFile(fileName);
         if (!res.success) {
-          this.ctx.appendOutput(`<div class="text-red-400 font-mono">${res.error}</div>`);
+          this.ctx.appendOutput(`<div class="text-red-400 font-mono text-xs">${res.error}</div>`);
         }
         break;
       }
 
-      case 'echo':
-        this.ctx.appendOutput(`<div class="text-neutral-200 font-mono">${escapeHtml(args.join(' '))}</div>`);
-        break;
-
-      case 'grep': {
-        let caseInsensitive = false;
-        let pattern = '';
-        let filePath = '';
-        for (const a of args) {
-          if (a === '-i') caseInsensitive = true;
-          else if (!pattern) pattern = a;
-          else if (!filePath) filePath = a;
-        }
-        if (!pattern || !filePath) {
-          this.ctx.appendOutput('<div class="text-yellow-400 font-mono text-xs">Usage: grep [-i] &lt;pattern&gt; &lt;file&gt;</div>');
+      case 'cp': {
+        if (args.length < 2) {
+          this.ctx.appendOutput('<div class="text-yellow-400 font-mono text-xs">Usage: cp &lt;source&gt; &lt;destination&gt;</div>');
           break;
         }
-        const res = this.ctx.vfs.readFile(filePath);
+        const [src, dest] = args;
+        const res = this.ctx.vfs.copyNode(src, dest);
+        if (!res.success) {
+          this.ctx.appendOutput(`<div class="text-red-400 font-mono text-xs">${res.error}</div>`);
+        } else {
+          this.ctx.appendOutput(`<div class="text-[#10b981] font-mono text-xs">copied '${escapeHtml(src)}' -> '${escapeHtml(dest)}'</div>`);
+        }
+        break;
+      }
+
+      case 'mv': {
+        if (args.length < 2) {
+          this.ctx.appendOutput('<div class="text-yellow-400 font-mono text-xs">Usage: mv &lt;source&gt; &lt;destination&gt;</div>');
+          break;
+        }
+        const [src, dest] = args;
+        const res = this.ctx.vfs.moveNode(src, dest);
+        if (!res.success) {
+          this.ctx.appendOutput(`<div class="text-red-400 font-mono text-xs">${res.error}</div>`);
+        } else {
+          this.ctx.appendOutput(`<div class="text-[#10b981] font-mono text-xs">moved '${escapeHtml(src)}' -> '${escapeHtml(dest)}'</div>`);
+        }
+        break;
+      }
+
+      case 'diff': {
+        if (args.length < 2) {
+          this.ctx.appendOutput('<div class="text-yellow-400 font-mono text-xs">Usage: diff &lt;file1&gt; &lt;file2&gt;</div>');
+          break;
+        }
+        const [f1, f2] = args;
+        const r1 = this.ctx.vfs.readFile(f1);
+        const r2 = this.ctx.vfs.readFile(f2);
+        if (!r1.success) {
+          this.ctx.appendOutput(`<div class="text-red-400 font-mono text-xs">diff: ${r1.error}</div>`);
+          break;
+        }
+        if (!r2.success) {
+          this.ctx.appendOutput(`<div class="text-red-400 font-mono text-xs">diff: ${r2.error}</div>`);
+          break;
+        }
+        const lines1 = (r1.content || '').split('\n');
+        const lines2 = (r2.content || '').split('\n');
+        if (r1.content === r2.content) {
+          this.ctx.appendOutput('<div class="text-neutral-400 font-mono text-xs">// Files are identical (zero diff).</div>');
+          break;
+        }
+        let diffHtml = `<div class="font-mono text-xs p-2 bg-black/80 border border-neutral-800 space-y-0.5">`;
+        diffHtml += `<div class="text-[#ffe600] font-bold">--- ${escapeHtml(f1)}</div>`;
+        diffHtml += `<div class="text-[#00f0ff] font-bold">+++ ${escapeHtml(f2)}</div>`;
+        const maxL = Math.max(lines1.length, lines2.length);
+        for (let i = 0; i < maxL; i++) {
+          const l1 = lines1[i];
+          const l2 = lines2[i];
+          if (l1 !== l2) {
+            if (l1 !== undefined) diffHtml += `<div class="text-red-400">- ${escapeHtml(l1)}</div>`;
+            if (l2 !== undefined) diffHtml += `<div class="text-green-400">+ ${escapeHtml(l2)}</div>`;
+          } else {
+            diffHtml += `<div class="text-neutral-500">  ${escapeHtml(l1)}</div>`;
+          }
+        }
+        diffHtml += `</div>`;
+        this.ctx.appendOutput(diffHtml);
+        break;
+      }
+
+      case 'echo': {
+        const text = args.join(' ');
+        this.ctx.appendOutput(`<div class="text-neutral-300 font-mono text-xs">${escapeHtml(text)}</div>`);
+        break;
+      }
+
+      case 'grep': {
+        const pattern = args[0];
+        const file = args[1];
+        if (!pattern || !file) {
+          this.ctx.appendOutput('<div class="text-yellow-400 font-mono text-xs">Usage: grep &lt;pattern&gt; &lt;file&gt;</div>');
+          break;
+        }
+        const res = this.ctx.vfs.readFile(file);
         if (!res.success) {
           this.ctx.appendOutput(`<div class="text-red-400 font-mono text-xs">${res.error}</div>`);
           break;
         }
         const lines = (res.content || '').split('\n');
-        const flags = caseInsensitive ? 'i' : '';
-        let regex: RegExp;
-        try {
-          regex = new RegExp(pattern, flags);
-        } catch {
-          regex = new RegExp(pattern.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), flags);
+        const matched = lines.filter(l => l.toLowerCase().includes(pattern.toLowerCase()));
+        if (matched.length === 0) {
+          this.ctx.appendOutput('<div class="text-neutral-500 font-mono text-xs">(no matches found)</div>');
+        } else {
+          this.ctx.appendOutput(`<pre class="text-[#00f0ff] font-mono text-xs whitespace-pre-wrap">${escapeHtml(matched.join('\n'))}</pre>`);
         }
-        const matches = lines.filter(l => regex.test(l));
-        if (matches.length === 0) {
-          break;
-        }
-        const rendered = matches.map(l => {
-          const escaped = escapeHtml(l);
-          const highlighted = escaped.replace(regex, m => `<span class="bg-[#00f0ff] text-black font-bold px-0.5">${m}</span>`);
-          return `<div>${highlighted}</div>`;
-        }).join('');
-        this.ctx.appendOutput(`<div class="font-mono text-xs text-neutral-300 space-y-0.5">${rendered}</div>`);
         break;
       }
 
       case 'find': {
-        let searchPath = '.';
+        const nameIdx = args.indexOf('-name');
         let pattern: string | undefined;
-        for (let i = 0; i < args.length; i++) {
-          if (args[i] === '-name' && args[i + 1]) {
-            pattern = args[i + 1];
-            i++;
-          } else if (!args[i].startsWith('-')) {
-            searchPath = args[i];
-          }
+        let startDir = '/';
+
+        if (nameIdx !== -1 && args[nameIdx + 1]) {
+          pattern = args[nameIdx + 1];
+          if (nameIdx > 0) startDir = args[0];
+        } else if (args[0] && !args[0].startsWith('-')) {
+          startDir = args[0];
         }
-        const results = this.ctx.vfs.findNodes(searchPath, pattern);
-        if (results.length === 0) {
-          break;
+
+        const nodes = this.ctx.vfs.findNodes(startDir, pattern);
+        if (nodes.length === 0) {
+          this.ctx.appendOutput('<div class="text-neutral-500 font-mono text-xs">(no matching nodes)</div>');
+        } else {
+          const listHtml = nodes.map(n => `<div>${escapeHtml(n.path)}</div>`).join('');
+          this.ctx.appendOutput(`<div class="font-mono text-xs text-neutral-300 space-y-0.5">${listHtml}</div>`);
         }
-        const out = results.map(r => `<div class="${r.node.type === 'dir' ? 'text-[#00f0ff] font-bold' : 'text-neutral-300'}">${escapeHtml(r.path)}</div>`).join('');
-        this.ctx.appendOutput(`<div class="font-mono text-xs space-y-0.5">${out}</div>`);
         break;
       }
 
       case 'head': {
-        let count = 10;
-        let filePath = '';
-        for (let i = 0; i < args.length; i++) {
-          if (args[i] === '-n' && args[i + 1]) {
-            count = parseInt(args[i + 1], 10) || 10;
-            i++;
-          } else if (!filePath) {
-            filePath = args[i];
-          }
-        }
-        if (!filePath) {
-          this.ctx.appendOutput('<div class="text-yellow-400 font-mono text-xs">Usage: head [-n &lt;lines&gt;] &lt;file&gt;</div>');
+        const file = args.find(a => !a.startsWith('-'));
+        if (!file) {
+          this.ctx.appendOutput('<div class="text-yellow-400 font-mono text-xs">Usage: head [-n lines] &lt;file&gt;</div>');
           break;
         }
-        const res = this.ctx.vfs.readFile(filePath);
+        let lineCount = 10;
+        const nFlagIdx = args.indexOf('-n');
+        if (nFlagIdx !== -1 && args[nFlagIdx + 1]) lineCount = parseInt(args[nFlagIdx + 1], 10) || 10;
+
+        const res = this.ctx.vfs.readFile(file);
         if (!res.success) {
           this.ctx.appendOutput(`<div class="text-red-400 font-mono text-xs">${res.error}</div>`);
           break;
         }
-        const lines = (res.content || '').split('\n').slice(0, count);
-        this.ctx.appendOutput(`<pre class="font-mono text-xs text-neutral-300 whitespace-pre-wrap">${escapeHtml(lines.join('\n'))}</pre>`);
+        const lines = (res.content || '').split('\n').slice(0, lineCount);
+        this.ctx.appendOutput(`<pre class="text-neutral-300 font-mono text-xs whitespace-pre-wrap">${escapeHtml(lines.join('\n'))}</pre>`);
         break;
       }
 
       case 'tail': {
-        let count = 10;
-        let filePath = '';
-        for (let i = 0; i < args.length; i++) {
-          if (args[i] === '-n' && args[i + 1]) {
-            count = parseInt(args[i + 1], 10) || 10;
-            i++;
-          } else if (!filePath) {
-            filePath = args[i];
-          }
-        }
-        if (!filePath) {
-          this.ctx.appendOutput('<div class="text-yellow-400 font-mono text-xs">Usage: tail [-n &lt;lines&gt;] &lt;file&gt;</div>');
+        const file = args.find(a => !a.startsWith('-'));
+        if (!file) {
+          this.ctx.appendOutput('<div class="text-yellow-400 font-mono text-xs">Usage: tail [-n lines] &lt;file&gt;</div>');
           break;
         }
-        const res = this.ctx.vfs.readFile(filePath);
+        let lineCount = 10;
+        const nFlagIdx = args.indexOf('-n');
+        if (nFlagIdx !== -1 && args[nFlagIdx + 1]) lineCount = parseInt(args[nFlagIdx + 1], 10) || 10;
+
+        const res = this.ctx.vfs.readFile(file);
         if (!res.success) {
           this.ctx.appendOutput(`<div class="text-red-400 font-mono text-xs">${res.error}</div>`);
           break;
         }
         const allLines = (res.content || '').split('\n');
-        const lines = allLines.slice(Math.max(0, allLines.length - count));
-        this.ctx.appendOutput(`<pre class="font-mono text-xs text-neutral-300 whitespace-pre-wrap">${escapeHtml(lines.join('\n'))}</pre>`);
+        const lines = allLines.slice(Math.max(0, allLines.length - lineCount));
+        this.ctx.appendOutput(`<pre class="text-neutral-300 font-mono text-xs whitespace-pre-wrap">${escapeHtml(lines.join('\n'))}</pre>`);
         break;
       }
 
       case 'wc': {
-        const filePath = args[args.length - 1];
-        if (!filePath) {
-          this.ctx.appendOutput('<div class="text-yellow-400 font-mono text-xs">Usage: wc [-l|-w|-c] &lt;file&gt;</div>');
+        const file = args[0];
+        if (!file) {
+          this.ctx.appendOutput('<div class="text-yellow-400 font-mono text-xs">Usage: wc &lt;file&gt;</div>');
           break;
         }
-        const res = this.ctx.vfs.readFile(filePath);
+        const res = this.ctx.vfs.readFile(file);
         if (!res.success) {
           this.ctx.appendOutput(`<div class="text-red-400 font-mono text-xs">${res.error}</div>`);
           break;
         }
-        const content = res.content || '';
-        const lines = content ? content.split('\n').length : 0;
-        const words = content.trim() ? content.trim().split(/\s+/).length : 0;
-        const chars = content.length;
-        this.ctx.appendOutput(`<div class="font-mono text-xs text-neutral-300"><span class="text-[#ffe600] font-bold">${lines}</span> lines  <span class="text-[#00f0ff] font-bold">${words}</span> words  <span class="text-[#a3e635] font-bold">${chars}</span> bytes  ${escapeHtml(filePath)}</div>`);
+        const text = res.content || '';
+        const lines = text.split('\n').length;
+        const words = text.trim().split(/\s+/).filter(Boolean).length;
+        const bytes = text.length;
+        this.ctx.appendOutput(`<div class="text-neutral-300 font-mono text-xs">${lines}  ${words}  ${bytes} ${escapeHtml(file)}</div>`);
         break;
       }
+
+      case 'top':
+      case 'htop':
+        this.ctx.appendOutput(`
+<div class="font-mono text-xs space-y-1 text-neutral-300 bg-black/40 p-2 border border-neutral-800">
+  <div class="text-[#00f0ff] font-bold">top - 04:00:00 up 1337 days, 1 user, load average: 0.04, 0.08, 0.12</div>
+  <div class="text-neutral-400">Tasks: 4 total, 1 running, 3 sleeping, 0 stopped, 0 zombie</div>
+  <div class="text-neutral-400">%Cpu(s):  2.4 us,  0.8 sy,  0.0 ni, 96.8 id,  0.0 wa,  0.0 hi,  0.0 si</div>
+  <div class="text-neutral-400">MiB Mem : 131072.0 total,  96120.4 free,  14983.0 used,  19968.6 buff/cache</div>
+  <div class="pt-2 text-[#ffe600] font-bold">  PID USER      PR  NI    VIRT    RES    SHR S  %CPU  %MEM     TIME+ COMMAND</div>
+  <div> 1337 fusuy     20   0 1048576  65536  32768 R  99.9   0.1  42:00.00 agent-orchestrator</div>
+  <div>    1 root      20   0   16384   4096   2048 S   0.0   0.0   0:01.42 systemd</div>
+  <div>  420 fusuy     20   0  262144  32768  16384 S   0.5   0.0   2:15.80 astro-runtime</div>
+  <div> 2048 fusuy     20   0  524288  65536  32768 S   0.1   0.1   0:45.10 canvas-synth-engine</div>
+</div>`);
+        break;
+
+      case 'ps':
+        this.ctx.appendOutput(`
+<div class="font-mono text-xs space-y-0.5 text-neutral-300">
+  <div class="text-[#ffe600] font-bold">  PID TTY          TIME CMD</div>
+  <div>    1 ?        00:00:01 systemd</div>
+  <div>  420 tty1     00:02:15 astro-dev-server</div>
+  <div> 1337 pts/0    00:42:00 agent-daemon</div>
+  <div> 2048 pts/0    00:00:00 zsh</div>
+</div>`);
+        break;
+
+      case 'uptime':
+        this.ctx.appendOutput(`<div class="text-neutral-300 font-mono text-xs"> 04:00:00 up 1337 days, 42 min,  1 user,  load average: 0.04, 0.08, 0.12</div>`);
+        break;
+
+      case 'env':
+      case 'printenv':
+        this.ctx.appendOutput(`
+<div class="font-mono text-xs text-neutral-300 space-y-0.5">
+  <div><span class="text-[#00f0ff]">USER</span>=fusuy</div>
+  <div><span class="text-[#00f0ff]">HOME</span>=/home/fusuy</div>
+  <div><span class="text-[#00f0ff]">SHELL</span>=/bin/zsh</div>
+  <div><span class="text-[#00f0ff]">TERM</span>=xterm-256color</div>
+  <div><span class="text-[#00f0ff]">PATH</span>=/bin:/usr/bin:/home/fusuy/bin</div>
+  <div><span class="text-[#00f0ff]">VIBE_FACTOR</span>=100%</div>
+  <div><span class="text-[#00f0ff]">ZERO_JANK</span>=TRUE</div>
+  <div><span class="text-[#00f0ff]">LANG</span>=${this.ctx.vfs.lang === 'en' ? 'en_US.UTF-8' : 'tr_TR.UTF-8'}</div>
+</div>`);
+        break;
 
       case 'rot13': {
         const text = args.join(' ');
         if (!text) {
-          this.ctx.appendOutput('<div class="text-yellow-400 font-mono text-xs">Usage: rot13 &lt;text to decode/encode&gt;</div>');
+          this.ctx.appendOutput('<div class="text-yellow-400 font-mono text-xs">Usage: rot13 &lt;text&gt;</div>');
           break;
         }
-        const rot = text.replace(/[a-zA-Z]/g, c => {
-          const code = c.charCodeAt(0);
-          const base = code >= 97 ? 97 : 65;
-          return String.fromCharCode(((code - base + 13) % 26) + base);
+        const rotated = text.replace(/[a-zA-Z]/g, c => {
+          const base = c <= 'Z' ? 65 : 97;
+          return String.fromCharCode(base + (c.charCodeAt(0) - base + 13) % 26);
         });
-        this.ctx.appendOutput(`<div class="font-mono text-xs text-[#00f0ff] bg-black/60 p-2 border border-neutral-800">${escapeHtml(rot)}</div>`);
+        this.ctx.appendOutput(`<div class="text-[#00f0ff] font-mono text-xs">${escapeHtml(rotated)}</div>`);
         break;
       }
 
@@ -723,77 +1068,29 @@ ${escapeHtml(decryptedPayload)}
         }
         try {
           const res = isDecode ? atob(text) : btoa(text);
-          this.ctx.appendOutput(`<div class="font-mono text-xs text-[#00f0ff] bg-black/60 p-2 border border-neutral-800">${escapeHtml(res)}</div>`);
-        } catch (err: any) {
-          this.ctx.appendOutput(`<div class="text-red-400 font-mono text-xs">base64: invalid input: ${escapeHtml(err.message)}</div>`);
+          this.ctx.appendOutput(`<div class="text-[#00f0ff] font-mono text-xs">${escapeHtml(res)}</div>`);
+        } catch {
+          this.ctx.appendOutput('<div class="text-red-400 font-mono text-xs">base64: invalid input string</div>');
         }
         break;
       }
 
-      case 'top':
-      case 'htop':
-      case 'ps':
-        this.ctx.appendOutput(`
-<div class="font-mono text-xs p-2.5 bg-black/80 border border-neutral-800 space-y-1">
-  <div class="text-[#ffe600] font-bold">Tasks: 6 total, 1 running, 5 sleeping, 0 stopped, 0 zombie</div>
-  <div class="text-neutral-400">%Cpu(s): <span class="text-[#10b981]">0.8 us</span>, <span class="text-[#00f0ff]">0.2 sy</span>, 0.0 ni, <span class="text-neutral-500">99.0 id</span>, 0.0 wa, 0.0 hi, 0.0 si</div>
-  <div class="text-neutral-400">MiB Mem : <span class="text-[#10b981]">16384.0 total</span>, <span class="text-[#ffe600]">12450.2 free</span>, <span class="text-[#ff2a85]">2100.5 used</span>, 1833.3 buff/cache</div>
-  <div class="border-b border-neutral-700 my-1"></div>
-  <div class="grid grid-cols-6 gap-2 text-neutral-400 font-bold text-[11px]">
-    <div>PID</div><div>USER</div><div>PR</div><div>%CPU</div><div>%MEM</div><div>COMMAND</div>
-  </div>
-  <div class="grid grid-cols-6 gap-2 text-neutral-200 text-[11px]">
-    <div class="text-[#ffe600]">1</div><div>root</div><div>20</div><div>0.0</div><div>0.1</div><div class="text-[#00f0ff]">systemd (init)</div>
-    <div class="text-[#ffe600]">42</div><div>fusuy</div><div>20</div><div>0.2</div><div>1.4</div><div class="text-[#10b981]">astro-preview-ssr</div>
-    <div class="text-[#ffe600]">137</div><div>agent</div><div>20</div><div>0.4</div><div>2.8</div><div class="text-[#ff2a85]">antigravity-swarm</div>
-    <div class="text-[#ffe600]">256</div><div>canvas</div><div>20</div><div>1.0</div><div>0.9</div><div class="text-[#ffe600]">dsp-canvas-60fps</div>
-    <div class="text-[#ffe600]">512</div><div>audio</div><div>20</div><div>0.1</div><div>0.5</div><div>webaudio-synthesizer</div>
-    <div class="text-[#ffe600]">1024</div><div>fusuy</div><div>20</div><div>0.0</div><div>0.2</div><div class="text-white">zsh (active)</div>
-  </div>
-</div>`);
-        break;
-
-      case 'uptime':
-        this.ctx.appendOutput(`<div class="font-mono text-xs text-neutral-300"> 03:40:00 up 42 days, 13:37,  2 users,  load average: 0.00, 0.01, 0.00 (Zero Jank)</div>`);
-        break;
-
-      case 'env':
-      case 'printenv':
-        this.ctx.appendOutput(`
-<div class="font-mono text-xs text-neutral-300 space-y-0.5 p-2 bg-black/60 border border-neutral-800">
-  <div><span class="text-[#ffe600]">USER</span>=fusuy</div>
-  <div><span class="text-[#ffe600]">HOME</span>=/home/fusuy</div>
-  <div><span class="text-[#ffe600]">SHELL</span>=/bin/zsh</div>
-  <div><span class="text-[#ffe600]">TERM</span>=xterm-256color</div>
-  <div><span class="text-[#ffe600]">OS</span>=YusufOS v2026.08 (Zero-Jank Edition)</div>
-  <div><span class="text-[#ffe600]">FRAMEWORK</span>=Astro 5 + Tailwind CSS v4</div>
-  <div><span class="text-[#ffe600]">AGENT_ENGINE</span>=dot-agents / Mimori</div>
-  <div><span class="text-[#ffe600]">VIBE_LEVEL</span>=MAXIMUM</div>
-  <div><span class="text-[#ffe600]">LANG</span>=en_US.UTF-8 / tr_TR.UTF-8</div>
-</div>`);
-        break;
-
       case 'cal':
         this.ctx.appendOutput(`
-<pre class="font-mono text-xs text-[#ffe600] p-2 bg-black/60 border border-neutral-800 inline-block">
-    August 2026
- Su Mo Tu We Th Fr Sa
-                 1  2
-  3  4  5  6  7  8  9
- 10 11 12 13 14 15 16
- 17 18 19 20 21 22 23
- 24 25 26 27 28 29 30
- 31
+<pre class="text-[#ffe600] font-mono text-xs leading-tight">
+    August 2026      
+Su Mo Tu We Th Fr Sa 
+                   1 
+ 2  3  4  5  6  7  8 
+ 9 10 11 12 13 14 15 
+16 17 18 19 20 21 22 
+23 24 25 26 27 28 29 
+30 31                
 </pre>`);
         break;
 
       case 'who':
-      case 'w':
-        this.ctx.appendOutput(`
-<div class="font-mono text-xs text-neutral-300 space-y-0.5 p-2 bg-black/60 border border-neutral-800">
-  <div><span class="text-[#10b981] font-bold">fusuy</span>       pts/0        2026-08-24 00:01 (localhost:4321)</div>
-  <div><span class="text-[#ff2a85] font-bold">antigravity</span> pts/1        2026-08-24 00:00 (resident agent daemon)</div>
-</div>`);
+        this.ctx.appendOutput(`<div class="text-neutral-300 font-mono text-xs">fusuy    pts/0        2026-08-24 01:00 (127.0.0.1)</div>`);
         break;
 
       case 'chmod': {
@@ -826,16 +1123,29 @@ ${escapeHtml(decryptedPayload)}
         break;
       }
 
-      case 'whoami':
-        this.ctx.appendOutput(`
+      case 'whoami': {
+        const isEn = this.ctx.vfs.lang === 'en';
+        if (isEn) {
+          this.ctx.appendOutput(`
 <div class="font-mono text-xs space-y-1">
   <div class="text-[#10b981] font-bold">Yusuf Akçakaya (@fusuyfusuy)</div>
   <div class="text-[#ffe600]">Software Engineer, Systems Architect & Digital Craftsman</div>
-  <div class="text-neutral-300">Builder of bountools.com, hepyeni.net, daginikmasa.com, dot-agents, geriden.com, and 24 zero-jank computing sandboxes.</div>
+  <div class="text-neutral-300">Builder of bountools.com, hepyeni.net, daginikmasa.com, dot-agents, geriden.com, and 32 zero-jank computing sandboxes.</div>
   <div class="text-neutral-400">Stack: Python/FastAPI, Bun, Meilisearch, PostgreSQL, Astro 5, Canvas2D, WebAudio DSP.</div>
-  <div class="text-[#00f0ff] pt-1"><a href="/whoami" class="underline font-bold">Launch full /whoami profile →</a></div>
+  <div class="text-[#00f0ff] pt-1"><a href="/en/whoami" class="underline font-bold">Launch full /whoami profile →</a></div>
 </div>`);
+        } else {
+          this.ctx.appendOutput(`
+<div class="font-mono text-xs space-y-1">
+  <div class="text-[#10b981] font-bold">Yusuf Akçakaya (@fusuyfusuy)</div>
+  <div class="text-[#ffe600]">Yazılım Mühendisi, Sistem Mimarı & Dijital Zanaatkar</div>
+  <div class="text-neutral-300">bountools.com, hepyeni.net, daginikmasa.com, dot-agents, geriden.com ve 32 sıfır-jank hesaplamalı kum havuzunun yaratıcısı.</div>
+  <div class="text-neutral-400">Yığın: Python/FastAPI, Bun, Meilisearch, PostgreSQL, Astro 5, Canvas2D, WebAudio DSP.</div>
+  <div class="text-[#00f0ff] pt-1"><a href="/whoami" class="underline font-bold">Tam /whoami profilini aç →</a></div>
+</div>`);
+        }
         break;
+      }
 
       case 'neofetch':
       case 'fastfetch':
@@ -871,7 +1181,7 @@ ${escapeHtml(decryptedPayload)}
         break;
 
       case 'cowsay': {
-        const text = args.join(' ') || "Vibe coding is the highest form of computing.";
+        const text = args.join(' ') || 'Vibe coding is the highest form of computing.';
         const len = text.length;
         const border = '-'.repeat(len + 2);
         this.ctx.appendOutput(`
@@ -879,9 +1189,9 @@ ${escapeHtml(decryptedPayload)}
   ${border}
 < ${escapeHtml(text)} >
   ${border}
-        \\   ^__^
-         \\  (oo)\\_______
-            (__)\\       )\\/\\
+        \   ^__^
+         \  (oo)\_______
+            (__)\       )\/\
                 ||----w |
                 ||     ||
 </pre>`);
@@ -957,6 +1267,11 @@ ${escapeHtml(decryptedPayload)}
         break;
 
       case 'history':
+        if (args[0] === '-c' || args[0] === '--clear') {
+          this.ctx.history.length = 0;
+          this.ctx.appendOutput('<div class="text-[#10b981] font-mono text-xs">Command history cleared.</div>');
+          break;
+        }
         this.ctx.appendOutput(`
 <div class="font-mono text-xs text-neutral-300 space-y-0.5">
   ${this.ctx.history.map((h, i) => `<div>${i + 1}  ${escapeHtml(h)}</div>`).join('')}
@@ -1018,10 +1333,11 @@ free from boring SaaS landing pages...
         break;
 
       case 'lang':
-      case 'dil':
+      case 'dil': {
         const targetLocale = (args[0] || '').toLowerCase();
         if (targetLocale === 'tr' || targetLocale === 'turkish' || targetLocale === 'turkce') {
-          this.ctx.appendOutput('<div class="text-[#ffe600] font-bold">⚡ Terminal dili TÜRKÇE (TR) olarak ayarlandı.</div>');
+          this.ctx.vfs.setLanguage('tr');
+          this.ctx.appendOutput('<div class="text-[#ffe600] font-bold">⚡ Terminal dili TÜRKÇE (TR) olarak ayarlandı. Sanal dosya sistemi güncellendi.</div>');
           const currentPath = window.location.pathname;
           if (currentPath.startsWith('/en')) {
             const trUrl = currentPath.replace(/^\/en/, '') || '/';
@@ -1029,7 +1345,8 @@ free from boring SaaS landing pages...
             setTimeout(() => { window.location.href = trUrl; }, 600);
           }
         } else if (targetLocale === 'en' || targetLocale === 'english') {
-          this.ctx.appendOutput('<div class="text-[#00f0ff] font-bold">⚡ Terminal language set to ENGLISH (EN).</div>');
+          this.ctx.vfs.setLanguage('en');
+          this.ctx.appendOutput('<div class="text-[#00f0ff] font-bold">⚡ Terminal language set to ENGLISH (EN). Virtual file system synchronized.</div>');
           const currentPath = window.location.pathname;
           if (!currentPath.startsWith('/en')) {
             const enUrl = currentPath === '/' ? '/en' : `/en${currentPath}`;
@@ -1042,17 +1359,18 @@ free from boring SaaS landing pages...
   <strong class="text-[#ffe600]">LANGUAGE / DİL AYARI:</strong><br/>
   - <code class="text-[#00f0ff]">lang tr</code> veya <code class="text-[#00f0ff]">dil tr</code>: Türkçe moduna geç.<br/>
   - <code class="text-[#00f0ff]">lang en</code>: Switch to English mode.<br/>
-  Current page: <span class="text-[#10b981]">${window.location.pathname}</span>
+  Current page: <span class="text-[#10b981]">${window.location.pathname}</span> (VFS: ${this.ctx.vfs.lang.toUpperCase()})
 </div>`);
         }
         break;
+      }
 
       case 'exit':
         window.dispatchEvent(new CustomEvent('close-terminal'));
         break;
 
       default:
-        this.ctx.appendOutput(`<div class="text-red-400 font-mono">command not found: "${escapeHtml(cmdName)}". Type <strong class="text-white">help</strong> for a list of commands.</div>`);
+        this.ctx.appendOutput(`<div class="text-red-400 font-mono">command not found: "${escapeHtml(cmdName)}". Type <strong class="text-white">help</strong> for a list of commands or <strong class="text-[#00f0ff]">man</strong> for manuals.</div>`);
         break;
     }
   }

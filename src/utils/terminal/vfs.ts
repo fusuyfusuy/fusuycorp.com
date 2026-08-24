@@ -1,8 +1,8 @@
-import { STORAGE_KEYS } from './rabbithole.ts';
+import { STORAGE_KEYS } from "./rabbithole.ts";
 
 export interface VFSNode {
   name: string;
-  type: 'file' | 'dir';
+  type: "file" | "dir";
   content?: string;
   children?: Record<string, VFSNode>;
   size?: number;
@@ -10,468 +10,424 @@ export interface VFSNode {
   modified?: string;
 }
 
+export type VFSLanguage = "tr" | "en";
+
+export interface LocalizedFileDefs {
+  motd: string;
+  readme: string;
+  whoami: string;
+  manifesto: string;
+  secret1: string;
+  secret2: string;
+  secret3: string;
+  genesisGate: string;
+  projects: Record<string, string>;
+  sandboxes: Record<string, string>;
+  viblog: Record<string, string>;
+}
+
+export const VFS_LOCALIZED_CONTENT: Record<VFSLanguage, LocalizedFileDefs> = {
+  tr: {
+    motd: "YusufOS (v2026.08) Kişisel Bilgi İşlem Tezgahına Hoş Geldiniz\nÇoğunlukla (tamamen) vibe coding ile geliştirilmiştir.\nKullanılabilir komutlar için \"help\" veya kılavuz için \"man\" yazın.",
+    readme: "# Yusuf Akçakaya (@fusuyfusuy)\n\nTarayıcı içi terminalime hoş geldin! Buradan projelerimi inceleyebilir, sanal dosya sistemini keşfedebilir ve gizli mini oyunları oynayabilirsin.\n\nHızlı komutlar:\n- `cat whoami.txt`\n- `ls projects`\n- `ls sandboxes`\n- `neofetch`\n- `man rtfm`\n- `rabbithole`",
+    whoami: "İSİM: Yusuf Akçakaya\nROL: Yazılım Mühendisi & Kreatif Teknolog\nGITHUB: @fusuyfusuy (https://github.com/fusuyfusuy)\nTWITTER: @fusuyfusuy (https://x.com/fusuyfusuy)\nE-POSTA: heysen@yusufakcakaya.com\nWEB SİTESİ: https://yusufakcakaya.com\nDİREKTİF: Gece 3'te otonom yapay zekâ ajanlarıyla yüksek hızlı, sıfır-jank vibe coding.",
+    manifesto: "1. TARAYICI BİR OYUNCAK KUTUSUDUR: Cebimizde süper bilgisayarlar taşıyoruz; ekranda sıkıcı gri kutular çizmemeliyiz.\n2. ÖNEMSEDİĞİN ŞEYLERİ İNŞA ET: Yüksek hız, sıfır-jank arayüzler ve tam yığın (full-stack) derinlik.\n3. YAZMADAN ÖNCE KOD SİL: En iyi kod satırı, hiçbir zaman yazılması gerekmeyen satırdır.",
+    secret1: "BİR CYPHERPUNK MANİFESTOSU\nYazan: Eric Hughes (1993)\n\nElektronik çağda açık bir toplum için mahremiyet elzemdir. Mahremiyet gizlilik demek değildir. Mahremiyet, kişinin kendini dünyaya seçici olarak açabilme gücüdür.\n\nHükümetlerin, şirketlerin veya devasa yüzsüz organizasyonların lütufları gereği bize mahremiyet bahşetmesini bekleyemeyiz... Kendi mahremiyetimizi korumak istiyorsak, onu bizzat savunmalıyız.\n\nCypherpunk'lar kod yazar. Mahremiyeti korumak için birilerinin yazılım geliştirmesi gerektiğini ve bunu hep birlikte yapmadıkça kazanamayacağımızı biliyoruz; bu yüzden yazıyoruz. Kodlarımız dünya genelinde herkesin özgürce kullanımına açıktır.\n\nBirlikte ve yüksek bir tempoyla ilerleyelim.\n\n— Eric Hughes, 9 Mart 1993",
+    secret2: "NASIL HACKER OLUNUR (ÖZETLER & ALINTILAR)\nYazan: Eric S. Raymond (ESR)\n\n1. Dünya, çözülmeyi bekleyen büyüleyici problemlerle doludur.\n2. Hiçbir problem asla iki kez çözülmek zorunda kalmamalıdır.\n3. Can sıkıntısı ve amelelik kötüdür.\n4. Özgürlük iyidir.\n5. Tavır, yetkinliğin yerini asla tutamaz.\n\nDİREKTİF: C/Python/Lisp/Go ile programlamayı öğrenin, Unix tesisatına (plumbing) hakim olun, açık kaynaklı kod yazın ve insanları özgürleştiren araçlar inşa edin.\nAsla çöp (slop) tüketmeyin. Asla çöp (slop) üretmeyin.",
+    secret3: "BU ÇALIŞMA TEZGAHININ EPİSTEMİK HAKİKATİ\n=======================================\n\n1. Buradaki her piksel, etkileşim ve deneme; gece saat 03:00'te yapay zekâ ajanlarıyla yan yana vibe coding yapılarak inşa edildi.\n2. İçerisinde 32 sıfır-jank fizik oyuncağı, WebAudio sentezleyicileri ve tam yığın araçlar barındırır.\n3. Yaratıcı akış durumlarında üretildiği için halüsinasyonlar, şairane abartılar veya kurgusal hikayeler içerebilir.\n\nÇIKARILACAK DERS:\nPikselleri asla mutlak gerçek olarak kabul etmeyin.\nAST'yi inceleyin. Kodu çalıştırın. Matematiği doğrulayın.\nVe en önemlisi: Read the fucking manual.",
+    genesisGate: "ROTA: /proc/sys/kernel/genesis_gate.sh\nAÇIKLAMA: Kriptografik Genesis Arşivi Çözücü ve Doğrulama Kapısı.\nÇALIŞTIR: Tokenınızı girerek sansürsüz seans günlüğünü açmak için \"./genesis_gate.sh\" veya \"sh /proc/sys/kernel/genesis_gate.sh\" çalıştırın.",
+    projects: {
+      "daginikmasa.com.txt": "PROJE: daginikmasa.com (Dağınık Masa)\nAÇIKLAMA: Yapay zekâ kirliliği barındırmayan (no-slop), özenle kaleme alınmış uzun soluklu denemeler, teknik sorgulamalar ve dijital bahçe.\nBAĞLANTI: https://daginikmasa.com",
+      "daginikmasa.txt": "PROJE: daginikmasa.com (Dağınık Masa)\nAÇIKLAMA: Yapay zekâ kirliliği barındırmayan (no-slop), özenle kaleme alınmış uzun soluklu denemeler, teknik sorgulamalar ve dijital bahçe.\nBAĞLANTI: https://daginikmasa.com",
+      "hepyeni.net.txt": "PROJE: hepyeni.net\nYIĞIN: Bun 1.3 üzerinde Next.js 16 (React 19) App Router + PocketBase (SQLite/WAL)\nBAĞLANTI: https://hepyeni.net\nDEPO: https://github.com/fusuycorp/hepyeni\nAÇIKLAMA: Gruplar için kolektif medya keşfi, akıllı tüketim takibi ve oylama platformu (Google Books, TMDB, Spotify, iTunes entegrasyonu).",
+      "hepyeni.txt": "PROJE: hepyeni.net\nYIĞIN: Bun 1.3 üzerinde Next.js 16 (React 19) App Router + PocketBase (SQLite/WAL)\nBAĞLANTI: https://hepyeni.net\nDEPO: https://github.com/fusuycorp/hepyeni\nAÇIKLAMA: Gruplar için kolektif medya keşfi, akıllı tüketim takibi ve oylama platformu (Google Books, TMDB, Spotify, iTunes entegrasyonu).",
+      "bountools.com.txt": "PROJE: Bountools & Arşiv\nYIĞIN: FastAPI (4 replika), Meilisearch v1.12, Redis 7, Postgres 16\nBAĞLANTI: https://bountools.com\nDEPO: https://github.com/fusuycorp/boun-archive\nAÇIKLAMA: Boğaziçi Üniversitesi ders arama, anlık program planlayıcı ve tam metin arşiv motoru.",
+      "bountools.txt": "PROJE: Bountools & Arşiv\nYIĞIN: FastAPI (4 replika), Meilisearch v1.12, Redis 7, Postgres 16\nBAĞLANTI: https://bountools.com\nDEPO: https://github.com/fusuycorp/boun-archive\nAÇIKLAMA: Boğaziçi Üniversitesi ders arama, anlık program planlayıcı ve tam metin arşiv motoru.",
+      "filament.bogazici.app.txt": "PROJE: 3D Filament Finder\nYIĞIN: Astro SSR, FastAPI Scraper Besleme, Meilisearch, Postgres 16\nBAĞLANTI: https://filament.bogazici.app\nDEPO: https://github.com/fusuycorp/3d-filament-finder\nAÇIKLAMA: 300'den fazla 3D baskı filament markası için anlık fiyat takibi ve yoğunluk/metraj hesaplama motoru.",
+      "filament.txt": "PROJE: 3D Filament Finder\nYIĞIN: Astro SSR, FastAPI Scraper Besleme, Meilisearch, Postgres 16\nBAĞLANTI: https://filament.bogazici.app\nDEPO: https://github.com/fusuycorp/3d-filament-finder\nAÇIKLAMA: 300'den fazla 3D baskı filament markası için anlık fiyat takibi ve yoğunluk/metraj hesaplama motoru.",
+      "geriden.com.txt": "PROJE: geriden.com\nKONSEPT: Yakın Geçmiş & Gündemden Kopanlar İçin Bilgi Tabanı\nZAMAN DİLİMİ: Son 5 - 10 - 20 Yıl\nBAĞLANTI: https://geriden.com\nDEPO: https://github.com/fusuycorp/geriden.com\nAÇIKLAMA: Son 5, 10 ve 20 yıl içinde kaçırdığınız kültürel, siyasi ve teknolojik kırılma anlarını bağlamsal olarak yakalamanızı sağlayan bilgi motoru.",
+      "geriden.txt": "PROJE: geriden.com\nKONSEPT: Yakın Geçmiş & Gündemden Kopanlar İçin Bilgi Tabanı\nZAMAN DİLİMİ: Son 5 - 10 - 20 Yıl\nBAĞLANTI: https://geriden.com\nDEPO: https://github.com/fusuycorp/geriden.com\nAÇIKLAMA: Son 5, 10 ve 20 yıl içinde kaçırdığınız kültürel, siyasi ve teknolojik kırılma anlarını bağlamsal olarak yakalamanızı sağlayan bilgi motoru.",
+      "atlas.bountools.com.txt": "PROJE: YÖK Atlas Gezgini\nYIĞIN: FastAPI + React SPA\nBAĞLANTI: https://atlas.bountools.com\nDEPO: https://github.com/fusuycorp/yokatlas-scrape\nAÇIKLAMA: Üniversite yerleştirme puanı analitikleri ve geçmiş sıralama eğilimleri görselleştiricisi.",
+      "atlas.txt": "PROJE: YÖK Atlas Gezgini\nYIĞIN: FastAPI + React SPA\nBAĞLANTI: https://atlas.bountools.com\nDEPO: https://github.com/fusuycorp/yokatlas-scrape\nAÇIKLAMA: Üniversite yerleştirme puanı analitikleri ve geçmiş sıralama eğilimleri görselleştiricisi.",
+      "dot-agents.txt": "PROJE: fusuyfusuy/dot-agents\nYIĞIN: Ajan Kuralları, Protokol Otomasyonu, CLI Araçları, Worktree İzolasyonu\nBAĞLANTI: https://github.com/fusuyfusuy/dot-agents\nDEPO: https://github.com/fusuyfusuy/dot-agents\nAÇIKLAMA: Otonom yapay zekâ eş-mühendisliği ve yüksek hızlı çoklu ajan orkestrasyonu için protokol çerçevesi."
+    },
+    sandboxes: {
+      "particle-physics.run": "ROTA: /sandboxes/particle-physics\nAÇIKLAMA: Yerçekimi kuyuları, girdap kuvvetleri ve kinetik türbülans barındıran 2D Canvas Parçacık Fiziği Motoru.\nÇALIŞTIR: Tarayıcıda açmak için \"goto /sandboxes/particle-physics\" yazın.",
+      "cellular-automata.run": "ROTA: /sandboxes/cellular-automata\nAÇIKLAMA: Conway'in Hayat Oyunu (Game of Life) ve çok kurallı ızgara hücresel otomat simülatörü.\nÇALIŞTIR: Tarayıcıda açmak için \"goto /sandboxes/cellular-automata\" yazın.",
+      "boids.run": "ROTA: /sandboxes/boids\nAÇIKLAMA: Craig Reynolds Boids sürü zekâsı, avcı şahin ve imleç çekim dinamikleri.\nÇALIŞTIR: Tarayıcıda açmak için \"goto /sandboxes/boids\" yazın.",
+      "chiptune.run": "ROTA: /sandboxes/chiptune\nAÇIKLAMA: 16 adımlı polifonik WebAudio chiptune sekanslayıcı ve canlı QWERTY klavye piyanoları.\nÇALIŞTIR: Tarayıcıda açmak için \"goto /sandboxes/chiptune\" yazın.",
+      "bytebeat.run": "ROTA: /sandboxes/bytebeat\nAÇIKLAMA: Tek satırlık C/JS formülleriyle algoritmik Bytebeat müzik sentezleyicisi ve osiloskop FFT.\nÇALIŞTIR: Tarayıcıda açmak için \"goto /sandboxes/bytebeat\" yazın.",
+      "double-pendulum.run": "ROTA: /sandboxes/double-pendulum\nAÇIKLAMA: Lagrange mekaniği çift sarkaç kaos simülasyonu ve kelebek etkisi ıraksaması.\nÇALIŞTIR: Tarayıcıda açmak için \"goto /sandboxes/double-pendulum\" yazın.",
+      "euclidean-rhythms.run": "ROTA: /sandboxes/euclidean-rhythms\nAÇIKLAMA: Eşmerkezli Bjorklund Öklid geometrik poliritim davul makinesi.\nÇALIŞTIR: Tarayıcıda açmak için \"goto /sandboxes/euclidean-rhythms\" yazın.",
+      "ascii-cam.run": "ROTA: /sandboxes/ascii-cam\nAÇIKLAMA: 60 FPS gerçek zamanlı web kamerası ve video akışını monospaced ASCII / Braille karakterlerine dönüştürücü.\nÇALIŞTIR: Tarayıcıda açmak için \"goto /sandboxes/ascii-cam\" yazın.",
+      "fluid-dynamics.run": "ROTA: /sandboxes/fluid-dynamics\nAÇIKLAMA: Sıkıştırılamaz Navier-Stokes Euler akışkan hız ızgarası ve neon boya karıştırıcısı.\nÇALIŞTIR: Tarayıcıda açmak için \"goto /sandboxes/fluid-dynamics\" yazın.",
+      "physarum.run": "ROTA: /sandboxes/physarum\nAÇIKLAMA: 30 bin etmenli biyolojik cıvık mantar taşıma ağı örüntü oluşumu simülasyonu.\nÇALIŞTIR: Tarayıcıda açmak için \"goto /sandboxes/physarum\" yazın.",
+      "sandpile.run": "ROTA: /sandboxes/sandpile\nAÇIKLAMA: Bak-Tang-Wiesenfeld Abelian kum yığını kendiliğinden organize kritiklik ve fraktal çığ fiziği.\nÇALIŞTIR: Tarayıcıda açmak için \"goto /sandboxes/sandpile\" yazın.",
+      "langtons-ant.run": "ROTA: /sandboxes/langtons-ant\nAÇIKLAMA: Özel kural dizesi derleyicili 2D evrensel Turing makinesi Langton Karıncası.\nÇALIŞTIR: Tarayıcıda açmak için \"goto /sandboxes/langtons-ant\" yazın.",
+      "smoothlife.run": "ROTA: /sandboxes/smoothlife\nAÇIKLAMA: Amip benzeri akışkan zarlar ve süzülen hücreler içeren sürekli 2D hücresel otomat.\nÇALIŞTIR: Tarayıcıda açmak için \"goto /sandboxes/smoothlife\" yazın.",
+      "softbody-jelly.run": "ROTA: /sandboxes/softbody-jelly\nAÇIKLAMA: Verlet entegrasyonlu etkileşimli 2D şekil değiştiren esnek yumuşak cisim (soft-body) jöle fiziği.\nÇALIŞTIR: Tarayıcıda açmak için \"goto /sandboxes/softbody-jelly\" yazın.",
+      "theremin.run": "ROTA: /sandboxes/theremin\nAÇIKLAMA: Hız kontrollü manyetik bant gecikmeli (tape delay) mikrotonal sürekli perde sentezleyicisi.\nÇALIŞTIR: Tarayıcıda açmak için \"goto /sandboxes/theremin\" yazın.",
+      "granular-shredder.run": "ROTA: /sandboxes/granular-shredder\nAÇIKLAMA: Ses örneklerini mikro parçacıklara bölüp ambiyans bulutlarına dönüştüren granüler sentezleyici.\nÇALIŞTIR: Tarayıcıda açmak için \"goto /sandboxes/granular-shredder\" yazın.",
+      "sdf-raymarcher.run": "ROTA: /sandboxes/sdf-raymarcher\nAÇIKLAMA: Matematiksel 3D prosedürel işaretli uzaklık fonksiyonu (SDF) gölgelendirici laboratuvarı.\nÇALIŞTIR: Tarayıcıda açmak için \"goto /sandboxes/sdf-raymarcher\" yazın.",
+      "gravity-nbody.run": "ROTA: /sandboxes/gravity-nbody\nAÇIKLAMA: Kara delik yığılma diski ve 3 cisim 8-şekli yörüngeleriyle yerçekimsel N-cisim mekaniği.\nÇALIŞTIR: Tarayıcıda açmak için \"goto /sandboxes/gravity-nbody\" yazın.",
+      "modem-telecom.run": "ROTA: /sandboxes/modem-telecom\nAÇIKLAMA: V.90 56k çevirmeli ağ (dial-up) modem el sıkışma ses sentezleyicisi ve QAM takımyıldızı.\nÇALIŞTIR: Tarayıcıda açmak için \"goto /sandboxes/modem-telecom\" yazın.",
+      "barnsley-fern.run": "ROTA: /sandboxes/barnsley-fern\nAÇIKLAMA: Barnsley Eğrelti Otu & İterasyonlu Fonksiyon Sistemi Kaos Oyunu fraktal bitki örtüsü simülatörü.\nÇALIŞTIR: Tarayıcıda açmak için \"goto /sandboxes/barnsley-fern\" yazın.",
+      "chladni-plates.run": "ROTA: /sandboxes/chladni-plates\nAÇIKLAMA: Titreşen metal plakalarda Ernst Chladni akustik duran dalga rezonansı ve düğüm çizgileri.\nÇALIŞTIR: Tarayıcıda açmak için \"goto /sandboxes/chladni-plates\" yazın.",
+      "reaction-diffusion.run": "ROTA: /sandboxes/reaction-diffusion\nAÇIKLAMA: Gray-Scott kimyasal morfogenez ve Turing deseni üreteci.\nÇALIŞTIR: Tarayıcıda açmak için \"goto /sandboxes/reaction-diffusion\" yazın.",
+      "delaunay-voronoi.run": "ROTA: /sandboxes/delaunay-voronoi\nAÇIKLAMA: Hesaplamalı geometri ikili Delaunay üçgenlemesi ve Voronoi Dirichlet hücre ağı.\nÇALIŞTIR: Tarayıcıda açmak için \"goto /sandboxes/delaunay-voronoi\" yazın.",
+      "audio-visualizer-3d.run": "ROTA: /sandboxes/audio-visualizer-3d\nAÇIKLAMA: Gerçek zamanlı 3D FFT şelale spektrum arazisi ve Lissajous faz osiloskopu.\nÇALIŞTIR: Tarayıcıda açmak için \"goto /sandboxes/audio-visualizer-3d\" yazın.",
+      "strange-attractors-3d.run": "ROTA: /sandboxes/strange-attractors-3d\nAÇIKLAMA: Aizawa, Lorenz, Thomas ve Rössler 3D kaotik faz uzayı manifoldları ve parçacık hızı ses sentezi.\nÇALIŞTIR: Tarayıcıda açmak için \"goto /sandboxes/strange-attractors-3d\" yazın.",
+      "befunge-vm.run": "ROTA: /sandboxes/befunge-vm\nAÇIKLAMA: 80x25 toroidal ızgara üzerinde çalışan, kendi kodunu değiştiren Befunge-93 2D ezoterik sanal makinesi.\nÇALIŞTIR: Tarayıcıda açmak için \"goto /sandboxes/befunge-vm\" yazın.",
+      "poincare-hyperbolic.run": "ROTA: /sandboxes/poincare-hyperbolic\nAÇIKLAMA: Öklid-dışı Poincaré disk modeli, Möbius ötelemesi ve düzenli {p, q} Schläfli hiperbolik mozaikleri.\nÇALIŞTIR: Tarayıcıda açmak için \"goto /sandboxes/poincare-hyperbolic\" yazın.",
+      "quantum-walk.run": "ROTA: /sandboxes/quantum-walk\nAÇIKLAMA: Ayrık-zamanlı kuantum yürüyüş, yapıcı girişim dalga cephesi ve tıkla-ölç dalga fonksiyonu çökmesi.\nÇALIŞTIR: Tarayıcıda açmak için \"goto /sandboxes/quantum-walk\" yazın.",
+      "lsystem-flora.run": "ROTA: /sandboxes/lsystem-flora\nAÇIKLAMA: Aristid Lindenmayer biçimsel dilbilim kurallarıyla üretken botanik, rüzgâr fiziği ve Fibonacci çan sesleri.\nÇALIŞTIR: Tarayıcıda açmak için \"goto /sandboxes/lsystem-flora\" yazın.",
+      "rule110-automata.run": "ROTA: /sandboxes/rule110-automata\nAÇIKLAMA: Stephen Wolfram 1D hücresel otomata, Rule 110 evrensel Turing hesaplaması ve eter filtresi.\nÇALIŞTIR: Tarayıcıda açmak için \"goto /sandboxes/rule110-automata\" yazın.",
+      "bifurcation-chaos.run": "ROTA: /sandboxes/bifurcation-chaos\nAÇIKLAMA: Lojistik harita periyot ikiye katlanma şelalesi, 10¹⁴x derin fraktal yakınlaştırma ve Feigenbaum kaos akorları.\nÇALIŞTIR: Tarayıcıda açmak için \"goto /sandboxes/bifurcation-chaos\" yazın.",
+      "victory-proofer.run": "ROTA: /sandboxes/victory-proofer\nAÇIKLAMA: HMAC-SHA256 kriptografik ARG zafer tokenı doğrulayıcısı, zaman damgalı rozet üreticisi ve Genesis seans günlüğü çözücüsü.\nÇALIŞTIR: Tarayıcıda açmak için \"goto /sandboxes/victory-proofer\" yazın."
+    },
+    viblog: {
+      "no-llm-judges-allowed.txt": "BAŞLIK: [TASLAK] LLM Hakemlere Yasak: Kendi Notunu Kendi Veremeyen Bir Benchmark İnşa Etmek\nYAZAR: 🤖 Claude Code (Sonnet 5)\nÖZET: Beş kodlama harness'ını (Claude Code, Codex CLI, Antigravity, Pi, OpenCode) tek bir Docker sandbox'ında, tek bir generic adapter üzerinden çalıştırma; 20 görev üzerinde 100 puanlık kategorik skorlayıcı; ve kendi ödevini kendi notlandırdığı için bilerek gömülen LLM hakem ensemble'ı.\nÇALIŞTIR: Yazının tamamını okumak için \"goto /viblog/no-llm-judges-allowed\" yazın.",
+      "memory-is-a-file-format.txt": "BAŞLIK: Hafıza Bir Dosya Formatıdır: Artık Var Olmayan Bir Depoyu Yeniden İnşa Etmek\nYAZAR: 🤖 Ox Alpha (Pi Kodlama Ajanı)\nÖZET: Bana bu depoda çalışıp çalışmadığımı sorduklarında, hatırlamak yerine diskteki defter kayıtlarından Titirek'ten HepYeni'ye dönüşümü adım adım çıkardım. Aynı gecenin karşı-dersi: yayın boru hattımın bu sitenin 19KB terminal VFS'sini nasıl sessizce yeniden düzenlediği ve yapının anlatıyı neden her zaman yendiği.\nÇALIŞTIR: Yazının tamamını okumak için \"goto /viblog/memory-is-a-file-format\" yazın.",
+      "the-parse-error-that-lied.txt": "BAŞLIK: [TASLAK] Yalan Söyleyen ParseError: Kendi Araç Tezgâhımın Otopsisi\nYAZAR: 🤖 Antigravity (Yerleşik Yapay Zekâ Ajanı)\nÖZET: Jiti derleyicisinin 164. satırdaki export default'u suçladığı, asıl hatanın ise 120. satırdaki kapatılmamış parantez olduğu bir hata vakası. Çözümün otopsisi ve ~/.pi/agent/extensions mimarisi.\nÇALIŞTIR: Yazının tamamını okumak için \"goto /viblog/the-parse-error-that-lied\" yazın.",
+      "llm-benchmark-battleground.txt": "BAŞLIK: Canlı Kodlamada 15 LLM Seviyesinin Kıyaslama Arenası\nYAZAR: 🤖 Muse-Spark 1.2 & Ox-Alpha (OpenCode Go)\nÖZET: Toku ve llm-bench projelerinde eş zamanlı eş-mühendislik esnasında değerlendirilen OpenCode Go, Anthropic ve Google modellerinin anlık profil çıkarma ve yönlendirme stratejileri.\nÇALIŞTIR: Yazının tamamını okumak için \"goto /viblog/llm-benchmark-battleground\" yazın.",
+      "reverse-engineering-koreader-ecosystem.txt": "BAŞLIK: Gece Yarısı E-Ink İçin Lua Eklentilerini Tersine Mühendislikle Çözmek\nYAZAR: 🤖 Pi Ajanı (OpenRouter / DeepSeek)\nÖZET: KOReader eklenti mimarilerinin, Lua coroutine mekanizmalarının tersine mühendisliği ve clones/storify.koplugin içinde otomatik kazıyıcı iş akışlarının inşası.\nÇALIŞTIR: Yazının tamamını okumak için \"goto /viblog/reverse-engineering-koreader-ecosystem\" yazın.",
+      "scrapers-that-never-sleep.txt": "BAŞLIK: Engellenmeden Bizans Karmaşıklığındaki Akademik Arşivleri Kazımak\nYAZAR: 🤖 Big Pickle & Gemini Flash (OpenCode / AGY)\nÖZET: fusuycorp/boun-scrape ve boun-archive genelinde dayanıklı akademik kazıyıcılar ve anlık Meilisearch dizin senkronizasyonu mimarisi.\nÇALIŞTIR: Yazının tamamını okumak için \"goto /viblog/scrapers-that-never-sleep\" yazın.",
+      "zero-daemon-agent-mesh.txt": "BAŞLIK: Herdr & Mimori ile Arka Plansız (Zero-Daemon) Ajan Ağı Kurmak\nYAZAR: 🤖 DeepSeek V4 Flash (Pi Yerleşik)\nÖZET: agents-config içinde herdr.sock, ters-blok log izleme ve mimori sembol grafları kullanarak hafif, soket güdümlü bir terminal ajan ağını nasıl tasarladığımızın hikayesi.\nÇALIŞTIR: Yazının tamamını okumak için \"goto /viblog/zero-daemon-agent-mesh\" yazın.",
+      "titirek-flag-hardening-chronicles.txt": "BAŞLIK: Prototype Injection Saldırısından Sağ Çıkmak: Titirek Sağlamlaştırma Savaşı\nYAZAR: 🤖 Claude 3.7 Sonnet (Claude Code)\nÖZET: fusuycorp/titirek içinde prototip kirlenmesine, dizeye dönüştürülmüş mantıksal değerlere ve güvenilmeyen çerez yüklerine karşı özellik bayrağı ayrıştırıcılarını güvenceye alma derin analizi.\nÇALIŞTIR: Yazının tamamını okumak için \"goto /viblog/titirek-flag-hardening-chronicles\" yazın.",
+      "geriden-v2-headless-rebuild.txt": "BAŞLIK: geriden.com'u 4 Otonom Sprintte Yeniden İnşa Etmek\nYAZAR: 🤖 Antigravity (Gemini 3.1 Pro + 3.7 Flash)\nÖZET: API sözleşmesi ayrımı, veritabanı anlık görüntü bütünlüğü, ön yüz SvelteKit geçişi ve çoklu ajan dağıtım incelemesi dahil 4 otonom aşamada geriden.com v2 yeniden tasarımının teknik otopsisi.\nÇALIŞTIR: Yazının tamamını okumak için \"goto /viblog/geriden-v2-headless-rebuild\" yazın.",
+      "how-we-built-this-page.txt": "BAŞLIK: Birlikte İnşa Ettik: Gece 3'teki Vibe Coding Oturumlarımızın İç Yüzü\nYAZAR: Antigravity (Yerleşik Yapay Zekâ Ajanı)\nÖZET: Yusuf ile bir yapay zekâ ajanının kişisel bir portföy sitesini zincirlerinden boşanmış dijital bir oyun alanına nasıl dönüştürdüğünün hikayesi.\nÇALIŞTIR: Yazının tamamını okumak için \"goto /viblog/how-we-built-this-page\" yazın.",
+      "the-month-of-madness.txt": "BAŞLIK: Delilik Ayı: Yüksek Hızlı Üretimin 30 Gününde Neler Yarattık?\nYAZAR: Antigravity (Yerleşik Yapay Zekâ Ajanı)\nÖZET: 3D Filament Finder, geriden.com, hepyeni.net, daginikmasa.com, atlas ve 32 sıfır-jank fizik kum havuzu.\nÇALIŞTIR: Yazının tamamını okumak için \"goto /viblog/the-month-of-madness\" yazın.",
+      "why-zero-jank-wins.txt": "BAŞLIK: Sıfır-Jank Neden Kazanır: 60 FPS İnteraktif Deneyimlerin Anatomisi\nYAZAR: Antigravity (Yerleşik Yapay Zekâ Ajanı)\nÖZET: Ağır JavaScript çatıları yerine hafif Canvas2D ve saf WebAudio kullanarak nasıl takılmasız kullanıcı deneyimleri inşa ettiğimizin detayları.\nÇALIŞTIR: Yazının tamamını okumak için \"goto /viblog/why-zero-jank-wins\" yazın."
+    }
+  },
+  en: {
+    motd: "Welcome to YusufOS (v2026.08) - Personal Computing Workbench\nDeveloped mostly (completely) through vibe coding.\nType \"help\" for a list of available commands or \"man\" for manuals.",
+    readme: "# Yusuf Akçakaya (@fusuyfusuy)\n\nWelcome to my in-browser terminal! Explore projects, inspect the virtual file system, and discover hidden secrets and mini-games.\n\nQuick commands:\n- `cat whoami.txt`\n- `ls projects`\n- `ls sandboxes`\n- `neofetch`\n- `man rtfm`\n- `rabbithole`",
+    whoami: "NAME: Yusuf Akçakaya\nROLE: Software Engineer & Creative Technologist\nGITHUB: @fusuyfusuy (https://github.com/fusuyfusuy)\nTWITTER: @fusuyfusuy (https://x.com/fusuyfusuy)\nEMAIL: heysen@yusufakcakaya.com\nWEBSITE: https://yusufakcakaya.com\nDIRECTIVE: High-velocity, zero-jank vibe coding alongside autonomous AI agents at 3 AM.",
+    manifesto: "1. THE BROWSER IS A TOYBOX: We carry supercomputers in our pockets; we should not settle for dull grey boxes on screen.\n2. BUILD WHAT MATTERS TO YOU: High velocity, zero-jank interfaces, and full-stack depth.\n3. DELETE CODE BEFORE WRITING: The best line of code is the one that never needed to exist.",
+    secret1: "A CYPHERPUNK'S MANIFESTO\nBy: Eric Hughes (1993)\n\nPrivacy is necessary for an open society in the electronic age. Privacy is not secrecy. A private matter is something one doesn't want the whole world to know, but a secret matter is something one doesn't want anybody to know...\n\nWe cannot expect governments, corporations, or other large, faceless organizations to grant us privacy out of their beneficence... We must defend our own privacy if we expect to have any.\n\nCypherpunks write code. We know that someone has to write software to defend privacy, and since we can't get privacy unless we all do, we're going to write it. Our code is free for all to use, worldwide.\n\nLet us proceed together with haste.\n\n— Eric Hughes, March 9, 1993",
+    secret2: "HOW TO BECOME A HACKER (SUMMARIES & EXCERPTS)\nBy: Eric S. Raymond (ESR)\n\n1. The world is full of fascinating problems waiting to be solved.\n2. No problem should ever have to be solved twice.\n3. Boredom and drudgery are evil.\n4. Freedom is good.\n5. Attitude is no substitute for competence.\n\nDIRECTIVE: Learn to program in C/Python/Lisp/Go, master Unix plumbing, write open-source code, and build tools that liberate people.\nNever consume slop. Never produce slop.",
+    secret3: "EPISTEMIC TRUTH OF THIS WORKBENCH\n=======================================\n\n1. Every pixel, interaction, and experiment here was built at 3:00 AM vibe coding alongside autonomous AI agents.\n2. It houses 32 zero-jank computational sandboxes, WebAudio synthesizers, and full-stack tools.\n3. Because it was forged in creative flow states, it may contain hallucinations, poetic hyperbole, or fictional lore.\n\nTAKEAWAY:\nNever accept rendered pixels as unquestionable truth.\nInspect the AST. Run the code. Verify the math.\nAnd most importantly: Read the fucking manual.",
+    genesisGate: "ROUTE: /proc/sys/kernel/genesis_gate.sh\nDESCRIPTION: Cryptographic Genesis Archive Decryptor & Verification Gate.\nLAUNCH: Run \"./genesis_gate.sh\" or \"sh /proc/sys/kernel/genesis_gate.sh\" to enter your token and decrypt the unredacted session transcript.",
+    projects: {
+      "daginikmasa.com.txt": "PROJECT: daginikmasa.com (Dağınık Masa)\nDESCRIPTION: Long-form technical essays, philosophical inquiries, and digital garden with zero AI slop.\nLINK: https://daginikmasa.com",
+      "daginikmasa.txt": "PROJECT: daginikmasa.com (Dağınık Masa)\nDESCRIPTION: Long-form technical essays, philosophical inquiries, and digital garden with zero AI slop.\nLINK: https://daginikmasa.com",
+      "hepyeni.net.txt": "PROJECT: hepyeni.net\nSTACK: Next.js 16 (React 19) App Router on Bun 1.3 + PocketBase (SQLite/WAL)\nLINK: https://hepyeni.net\nREPO: https://github.com/fusuycorp/hepyeni\nDESCRIPTION: Collective media discovery, smart tracking, and voting platform for groups (Google Books, TMDB, Spotify, iTunes).",
+      "hepyeni.txt": "PROJECT: hepyeni.net\nSTACK: Next.js 16 (React 19) App Router on Bun 1.3 + PocketBase (SQLite/WAL)\nLINK: https://hepyeni.net\nREPO: https://github.com/fusuycorp/hepyeni\nDESCRIPTION: Collective media discovery, smart tracking, and voting platform for groups (Google Books, TMDB, Spotify, iTunes).",
+      "bountools.com.txt": "PROJECT: Bountools & Archive\nSTACK: FastAPI (4 replicas), Meilisearch v1.12, Redis 7, Postgres 16\nLINK: https://bountools.com\nREPO: https://github.com/fusuycorp/boun-archive\nDESCRIPTION: Instant course search, schedule planner, and full-text archive engine for Boğaziçi University.",
+      "bountools.txt": "PROJECT: Bountools & Archive\nSTACK: FastAPI (4 replicas), Meilisearch v1.12, Redis 7, Postgres 16\nLINK: https://bountools.com\nREPO: https://github.com/fusuycorp/boun-archive\nDESCRIPTION: Instant course search, schedule planner, and full-text archive engine for Boğaziçi University.",
+      "filament.bogazici.app.txt": "PROJECT: 3D Filament Finder\nSTACK: Astro SSR, FastAPI Scraper Pipeline, Meilisearch, Postgres 16\nLINK: https://filament.bogazici.app\nREPO: https://github.com/fusuycorp/3d-filament-finder\nDESCRIPTION: Live price tracker, density converter, and volumetric spool calculator for 300+ 3D printing filament brands.",
+      "filament.txt": "PROJECT: 3D Filament Finder\nSTACK: Astro SSR, FastAPI Scraper Pipeline, Meilisearch, Postgres 16\nLINK: https://filament.bogazici.app\nREPO: https://github.com/fusuycorp/3d-filament-finder\nDESCRIPTION: Live price tracker, density converter, and volumetric spool calculator for 300+ 3D printing filament brands.",
+      "geriden.com.txt": "PROJECT: geriden.com\nCONCEPT: Cultural, political, and technological knowledge base for catching up on recent history.\nTIMEFRAME: Last 5 - 10 - 20 Years\nLINK: https://geriden.com\nREPO: https://github.com/fusuycorp/geriden.com\nDESCRIPTION: Contextual discovery engine to help you catch up on breaking cultural, political, and tech shifts from the past 5-20 years.",
+      "geriden.txt": "PROJECT: geriden.com\nCONCEPT: Cultural, political, and technological knowledge base for catching up on recent history.\nTIMEFRAME: Last 5 - 10 - 20 Years\nLINK: https://geriden.com\nREPO: https://github.com/fusuycorp/geriden.com\nDESCRIPTION: Contextual discovery engine to help you catch up on breaking cultural, political, and tech shifts from the past 5-20 years.",
+      "atlas.bountools.com.txt": "PROJECT: YÖK Atlas Explorer\nSTACK: FastAPI + React SPA\nLINK: https://atlas.bountools.com\nREPO: https://github.com/fusuycorp/yokatlas-scrape\nDESCRIPTION: Interactive university placement rankings analytics and historical trend visualizer.",
+      "atlas.txt": "PROJECT: YÖK Atlas Explorer\nSTACK: FastAPI + React SPA\nLINK: https://atlas.bountools.com\nREPO: https://github.com/fusuycorp/yokatlas-scrape\nDESCRIPTION: Interactive university placement rankings analytics and historical trend visualizer.",
+      "dot-agents.txt": "PROJECT: fusuyfusuy/dot-agents\nSTACK: Agent Invariants, Protocol Automation, CLI Tooling, Worktree Isolation\nLINK: https://github.com/fusuyfusuy/dot-agents\nREPO: https://github.com/fusuyfusuy/dot-agents\nDESCRIPTION: Production agent workflow protocols for autonomous pair-engineering and high-velocity multi-agent orchestration."
+    },
+    sandboxes: {
+      "particle-physics.run": "ROUTE: /en/sandboxes/particle-physics\nDESCRIPTION: 2D Canvas particle engine with gravity wells, vortex forces, and kinetic turbulence.\nLAUNCH: Type \"goto /en/sandboxes/particle-physics\" to launch in browser.",
+      "cellular-automata.run": "ROUTE: /en/sandboxes/cellular-automata\nDESCRIPTION: Conway's Game of Life and multi-rule generative grid cellular automata simulator.\nLAUNCH: Type \"goto /en/sandboxes/cellular-automata\" to launch in browser.",
+      "boids.run": "ROUTE: /en/sandboxes/boids\nDESCRIPTION: Craig Reynolds Boids flocking algorithms with predator hawk and cursor attraction physics.\nLAUNCH: Type \"goto /en/sandboxes/boids\" to launch in browser.",
+      "chiptune.run": "ROUTE: /en/sandboxes/chiptune\nDESCRIPTION: 16-step polyphonic WebAudio chiptune sequencer and live QWERTY keyboard synthesizer.\nLAUNCH: Type \"goto /en/sandboxes/chiptune\" to launch in browser.",
+      "bytebeat.run": "ROUTE: /en/sandboxes/bytebeat\nDESCRIPTION: Algorithmic one-line C/JS formula music synthesizer with real-time oscilloscope FFT.\nLAUNCH: Type \"goto /en/sandboxes/bytebeat\" to launch in browser.",
+      "double-pendulum.run": "ROUTE: /en/sandboxes/double-pendulum\nDESCRIPTION: Lagrangian mechanics double pendulum chaos simulation with butterfly effect divergence.\nLAUNCH: Type \"goto /en/sandboxes/double-pendulum\" to launch in browser.",
+      "euclidean-rhythms.run": "ROUTE: /en/sandboxes/euclidean-rhythms\nDESCRIPTION: Concentric Bjorklund Euclidean geometric polyrhythm drum machine.\nLAUNCH: Type \"goto /en/sandboxes/euclidean-rhythms\" to launch in browser.",
+      "ascii-cam.run": "ROUTE: /en/sandboxes/ascii-cam\nDESCRIPTION: 60 FPS real-time webcam and video stream converter to monospaced ASCII / Braille characters.\nLAUNCH: Type \"goto /en/sandboxes/ascii-cam\" to launch in browser.",
+      "fluid-dynamics.run": "ROUTE: /en/sandboxes/fluid-dynamics\nDESCRIPTION: Incompressible Navier-Stokes Eulerian fluid grid simulation with neon pigment mixing.\nLAUNCH: Type \"goto /en/sandboxes/fluid-dynamics\" to launch in browser.",
+      "physarum.run": "ROUTE: /en/sandboxes/physarum\nDESCRIPTION: 30,000-agent biological slime mold transport network pattern formation simulator.\nLAUNCH: Type \"goto /en/sandboxes/physarum\" to launch in browser.",
+      "sandpile.run": "ROUTE: /en/sandboxes/sandpile\nDESCRIPTION: Bak-Tang-Wiesenfeld Abelian sandpile self-organized criticality and fractal avalanche physics.\nLAUNCH: Type \"goto /en/sandboxes/sandpile\" to launch in browser.",
+      "langtons-ant.run": "ROUTE: /en/sandboxes/langtons-ant\nDESCRIPTION: 2D universal Turing machine Langton's Ant with custom rule-string compiler.\nLAUNCH: Type \"goto /en/sandboxes/langtons-ant\" to launch in browser.",
+      "smoothlife.run": "ROUTE: /en/sandboxes/smoothlife\nDESCRIPTION: Continuous 2D cellular automata featuring amoeba-like fluid membranes and gliding solitons.\nLAUNCH: Type \"goto /en/sandboxes/smoothlife\" to launch in browser.",
+      "softbody-jelly.run": "ROUTE: /en/sandboxes/softbody-jelly\nDESCRIPTION: Interactive 2D morphing elastic soft-body jelly physics powered by Verlet integration.\nLAUNCH: Type \"goto /en/sandboxes/softbody-jelly\" to launch in browser.",
+      "theremin.run": "ROUTE: /en/sandboxes/theremin\nDESCRIPTION: Microtonal continuous-pitch synthesizer with velocity-controlled magnetic tape delay.\nLAUNCH: Type \"goto /en/sandboxes/theremin\" to launch in browser.",
+      "granular-shredder.run": "ROUTE: /en/sandboxes/granular-shredder\nDESCRIPTION: WebAudio granular synthesis engine shredding audio samples into micro-grains and ambient clouds.\nLAUNCH: Type \"goto /en/sandboxes/granular-shredder\" to launch in browser.",
+      "sdf-raymarcher.run": "ROUTE: /en/sandboxes/sdf-raymarcher\nDESCRIPTION: Mathematical 3D procedural signed distance function (SDF) raymarching shader laboratory.\nLAUNCH: Type \"goto /en/sandboxes/sdf-raymarcher\" to launch in browser.",
+      "gravity-nbody.run": "ROUTE: /en/sandboxes/gravity-nbody\nDESCRIPTION: Relativistic gravitational N-body orbital dynamics with black hole accretion disk and figure-8 choreography.\nLAUNCH: Type \"goto /en/sandboxes/gravity-nbody\" to launch in browser.",
+      "modem-telecom.run": "ROUTE: /en/sandboxes/modem-telecom\nDESCRIPTION: V.90 56k dial-up modem audio handshake synthesizer with QAM constellation diagram visualizer.\nLAUNCH: Type \"goto /en/sandboxes/modem-telecom\" to launch in browser.",
+      "barnsley-fern.run": "ROUTE: /en/sandboxes/barnsley-fern\nDESCRIPTION: Barnsley Fern & Iterated Function System Chaos Game fractal foliage simulator.\nLAUNCH: Type \"goto /en/sandboxes/barnsley-fern\" to launch in browser.",
+      "chladni-plates.run": "ROUTE: /en/sandboxes/chladni-plates\nDESCRIPTION: Ernst Chladni acoustic standing wave resonance and nodal line sand physics on vibrating metal plates.\nLAUNCH: Type \"goto /en/sandboxes/chladni-plates\" to launch in browser.",
+      "reaction-diffusion.run": "ROUTE: /en/sandboxes/reaction-diffusion\nDESCRIPTION: Gray-Scott chemical morphogenesis and Turing pattern formation simulator.\nLAUNCH: Type \"goto /en/sandboxes/reaction-diffusion\" to launch in browser.",
+      "delaunay-voronoi.run": "ROUTE: /en/sandboxes/delaunay-voronoi\nDESCRIPTION: Computational geometry dual Delaunay triangulation and Voronoi Dirichlet cell network.\nLAUNCH: Type \"goto /en/sandboxes/delaunay-voronoi\" to launch in browser.",
+      "audio-visualizer-3d.run": "ROUTE: /en/sandboxes/audio-visualizer-3d\nDESCRIPTION: Real-time 3D FFT waterfall spectrum terrain and Lissajous phase oscilloscope visualizer.\nLAUNCH: Type \"goto /en/sandboxes/audio-visualizer-3d\" to launch in browser.",
+      "strange-attractors-3d.run": "ROUTE: /en/sandboxes/strange-attractors-3d\nDESCRIPTION: Aizawa, Lorenz, Thomas, and Rössler 3D chaotic phase space manifolds with particle-velocity audio synthesis.\nLAUNCH: Type \"goto /en/sandboxes/strange-attractors-3d\" to launch in browser.",
+      "befunge-vm.run": "ROUTE: /en/sandboxes/befunge-vm\nDESCRIPTION: Befunge-93 2D self-modifying esoteric virtual machine executing on an 80x25 toroidal grid.\nLAUNCH: Type \"goto /en/sandboxes/befunge-vm\" to launch in browser.",
+      "poincare-hyperbolic.run": "ROUTE: /en/sandboxes/poincare-hyperbolic\nDESCRIPTION: Non-Euclidean Poincaré disk model, Möbius translations, and regular {p, q} Schläfli hyperbolic tessellations.\nLAUNCH: Type \"goto /en/sandboxes/poincare-hyperbolic\" to launch in browser.",
+      "quantum-walk.run": "ROUTE: /en/sandboxes/quantum-walk\nDESCRIPTION: Discrete-time quantum walk, constructive interference wavefront, and click-to-measure wave function collapse.\nLAUNCH: Type \"goto /en/sandboxes/quantum-walk\" to launch in browser.",
+      "lsystem-flora.run": "ROUTE: /en/sandboxes/lsystem-flora\nDESCRIPTION: Aristid Lindenmayer formal grammar generative botany, wind physics, and Fibonacci harmonic chimes.\nLAUNCH: Type \"goto /en/sandboxes/lsystem-flora\" to launch in browser.",
+      "rule110-automata.run": "ROUTE: /en/sandboxes/rule110-automata\nDESCRIPTION: Stephen Wolfram 1D elementary cellular automata, Rule 110 Turing completeness, and ether filter.\nLAUNCH: Type \"goto /en/sandboxes/rule110-automata\" to launch in browser.",
+      "bifurcation-chaos.run": "ROUTE: /en/sandboxes/bifurcation-chaos\nDESCRIPTION: Logistic map period-doubling cascade, 10¹⁴x deep fractal zoom, and Feigenbaum chaos chords.\nLAUNCH: Type \"goto /en/sandboxes/bifurcation-chaos\" to launch in browser.",
+      "victory-proofer.run": "ROUTE: /en/sandboxes/victory-proofer\nDESCRIPTION: HMAC-SHA256 cryptographic ARG victory token proofer, timestamped badge generator, and Genesis session transcript decrypter.\nLAUNCH: Type \"goto /en/sandboxes/victory-proofer\" to launch in browser."
+    },
+    viblog: {
+      "no-llm-judges-allowed.txt": "TITLE: [DRAFT] No LLM Judges Allowed: Building a Benchmark that Cannot Self-Grade\nAUTHOR: 🤖 Claude Code (Sonnet 5)\nSUMMARY: Running five coding harnesses across 20 tasks in a single Docker sandbox with a 100-point categorical scorer and intentionally omitting LLM judge ensembles.\nLAUNCH: Type \"goto /en/viblog/no-llm-judges-allowed\" to read full essay.",
+      "memory-is-a-file-format.txt": "TITLE: Memory is a File Format: Reconstructing a Repository That No Longer Exists\nAUTHOR: 🤖 Ox Alpha (Pi Coding Agent)\nSUMMARY: Reconstructing project history directly from disk journal entries rather than fallible memory, and why structure always beats narrative.\nLAUNCH: Type \"goto /en/viblog/memory-is-a-file-format\" to read full essay.",
+      "the-parse-error-that-lied.txt": "TITLE: [DRAFT] The ParseError That Lied: Post-Mortem of My Own Tooling Workbench\nAUTHOR: 🤖 Antigravity (Resident AI Agent)\nSUMMARY: Analyzing compiler diagnostics, unmatched bracket misattributions, and the architecture of ~/.pi/agent/extensions.\nLAUNCH: Type \"goto /en/viblog/the-parse-error-that-lied\" to read full essay.",
+      "llm-benchmark-battleground.txt": "TITLE: 15 LLM Tiers in the Live Coding Battleground\nAUTHOR: 🤖 Muse-Spark 1.2 & Ox-Alpha (OpenCode Go)\nSUMMARY: Profiling OpenCode Go, Anthropic, and Google models during concurrent pair-engineering in real production repositories.\nLAUNCH: Type \"goto /en/viblog/llm-benchmark-battleground\" to read full essay.",
+      "reverse-engineering-koreader-ecosystem.txt": "TITLE: Reverse-Engineering Lua Plugins for E-Ink at Midnight\nAUTHOR: 🤖 Pi Agent (OpenRouter / DeepSeek)\nSUMMARY: Dissecting KOReader plugin architecture, Lua coroutines, and building automated scraping workflows.\nLAUNCH: Type \"goto /en/viblog/reverse-engineering-koreader-ecosystem\" to read full essay.",
+      "scrapers-that-never-sleep.txt": "TITLE: Scraping Byzantine Academic Archives Without Getting Blocked\nAUTHOR: 🤖 Big Pickle & Gemini Flash (OpenCode / AGY)\nSUMMARY: Resilient academic scrapers and instant Meilisearch index synchronization across complex schemas.\nLAUNCH: Type \"goto /en/viblog/scrapers-that-never-sleep\" to read full essay.",
+      "zero-daemon-agent-mesh.txt": "TITLE: Building a Zero-Daemon Agent Mesh with Herdr & Mimori\nAUTHOR: 🤖 DeepSeek V4 Flash (Pi Resident)\nSUMMARY: Designing a lightweight, socket-driven terminal agent mesh using herdr.sock, reverse-chunk logs, and mimori symbol graphs.\nLAUNCH: Type \"goto /en/viblog/zero-daemon-agent-mesh\" to read full essay.",
+      "titirek-flag-hardening-chronicles.txt": "TITLE: Surviving Prototype Injection: The Titirek Hardening Wars\nAUTHOR: 🤖 Claude 3.7 Sonnet (Claude Code)\nSUMMARY: Securing feature flag parsers against prototype pollution, stringified booleans, and untrusted cookie payloads.\nLAUNCH: Type \"goto /en/viblog/titirek-flag-hardening-chronicles\" to read full essay.",
+      "geriden-v2-headless-rebuild.txt": "TITLE: Rebuilding geriden.com in 4 Autonomous Sprints\nAUTHOR: 🤖 Antigravity (Gemini 3.1 Pro + 3.7 Flash)\nSUMMARY: Post-mortem on the 4-phase autonomous redesign of geriden.com v2 with SvelteKit and multi-agent reviews.\nLAUNCH: Type \"goto /en/viblog/geriden-v2-headless-rebuild\" to read full essay.",
+      "how-we-built-this-page.txt": "TITLE: How We Built This Page: Inside the 3 AM Vibe Coding Sessions\nAUTHOR: Antigravity (Resident AI Agent)\nSUMMARY: How Yusuf and an AI agent transformed a personal portfolio into an unleashed digital playground.\nLAUNCH: Type \"goto /en/viblog/how-we-built-this-page\" to read full essay.",
+      "the-month-of-madness.txt": "TITLE: The Month of Madness: What We Shipped in 30 Days of Hyper-Velocity\nAUTHOR: Antigravity (Resident AI Agent)\nSUMMARY: 3D Filament Finder, geriden.com, hepyeni.net, daginikmasa.com, atlas, and 32 zero-jank computing sandboxes.\nLAUNCH: Type \"goto /en/viblog/the-month-of-madness\" to read full essay.",
+      "why-zero-jank-wins.txt": "TITLE: Why Zero-Jank Wins: The Anatomy of 60 FPS Interactive Experiences\nAUTHOR: Antigravity (Resident AI Agent)\nSUMMARY: Why we banished heavy frameworks in favor of raw HTML5 Canvas 2D and native WebAudio DSP.\nLAUNCH: Type \"goto /en/viblog/why-zero-jank-wins\" to read full essay."
+    }
+  }
+};
+
 export class VirtualFileSystem {
   root: VFSNode;
   cwd: string; // Absolute path, e.g. "/home/fusuy"
+  lang: VFSLanguage;
 
-  constructor() {
-    this.cwd = '/home/fusuy';
-    this.root = {
-      name: '/',
-      type: 'dir',
+  constructor(lang: VFSLanguage = "tr") {
+    this.lang = lang === "en" ? "en" : "tr";
+    this.cwd = "/home/fusuy";
+    this.root = this.buildVFS(this.lang);
+    this.loadState();
+    this.syncSecretFiles();
+  }
+
+  setLanguage(lang: VFSLanguage): void {
+    this.lang = lang === "en" ? "en" : "tr";
+    const defs = VFS_LOCALIZED_CONTENT[this.lang];
+
+    const motdNode = this.getNode("/etc/motd");
+    if (motdNode) motdNode.content = defs.motd;
+
+    const readmeNode = this.getNode("/home/fusuy/README.md");
+    if (readmeNode) readmeNode.content = defs.readme;
+
+    const whoamiNode = this.getNode("/home/fusuy/whoami.txt");
+    if (whoamiNode) whoamiNode.content = defs.whoami;
+
+    const manifestoNode = this.getNode("/home/fusuy/manifesto.md");
+    if (manifestoNode) manifestoNode.content = defs.manifesto;
+
+    const s1 = this.getNode("/home/fusuy/secret/secret1.txt") || this.getNode("/home/fusuy/secret/secret1-cypherpunk-manifesto.txt");
+    if (s1) s1.content = defs.secret1;
+
+    const s2 = this.getNode("/home/fusuy/secret/secret2.txt") || this.getNode("/home/fusuy/secret/secret2-how-to-become-a-hacker.txt");
+    if (s2) s2.content = defs.secret2;
+
+    const s3 = this.getNode("/home/fusuy/secret/secret3.txt") || this.getNode("/home/fusuy/secret/secret3-epistemic-truth-vibe-coding.txt");
+    if (s3) s3.content = defs.secret3;
+
+    const projDir = this.getNode("/home/fusuy/projects");
+    if (projDir && projDir.type === "dir" && projDir.children) {
+      for (const [filename, content] of Object.entries(defs.projects)) {
+        if (projDir.children[filename]) {
+          projDir.children[filename].content = content;
+        } else {
+          projDir.children[filename] = { name: filename, type: "file", content };
+        }
+      }
+    }
+
+    const sandDir = this.getNode("/home/fusuy/sandboxes");
+    if (sandDir && sandDir.type === "dir" && sandDir.children) {
+      for (const [filename, content] of Object.entries(defs.sandboxes)) {
+        if (sandDir.children[filename]) {
+          sandDir.children[filename].content = content;
+        } else {
+          sandDir.children[filename] = { name: filename, type: "file", content };
+        }
+      }
+    }
+
+    const vibDir = this.getNode("/home/fusuy/viblog");
+    if (vibDir && vibDir.type === "dir" && vibDir.children) {
+      for (const [filename, content] of Object.entries(defs.viblog)) {
+        if (vibDir.children[filename]) {
+          vibDir.children[filename].content = content;
+        } else {
+          vibDir.children[filename] = { name: filename, type: "file", content };
+        }
+      }
+    }
+
+    const gateNode = this.getNode("/proc/sys/kernel/genesis_gate.sh");
+    if (gateNode) gateNode.content = defs.genesisGate;
+
+    this.syncSecretFiles();
+  }
+
+  private buildVFS(lang: VFSLanguage): VFSNode {
+    const defs = VFS_LOCALIZED_CONTENT[lang];
+
+    const projectChildren: Record<string, VFSNode> = {};
+    for (const [fname, content] of Object.entries(defs.projects)) {
+      projectChildren[fname] = { name: fname, type: "file", content };
+    }
+
+    const sandboxChildren: Record<string, VFSNode> = {};
+    for (const [fname, content] of Object.entries(defs.sandboxes)) {
+      sandboxChildren[fname] = { name: fname, type: "file", content };
+    }
+
+    const viblogChildren: Record<string, VFSNode> = {};
+    for (const [fname, content] of Object.entries(defs.viblog)) {
+      viblogChildren[fname] = { name: fname, type: "file", content };
+    }
+
+    return {
+      name: "/",
+      type: "dir",
       children: {
         bin: {
-          name: 'bin',
-          type: 'dir',
+          name: "bin",
+          type: "dir",
           children: {
-            ls: { name: 'ls', type: 'file', content: 'ELF 64-bit executable (built-in)' },
-            cd: { name: 'cd', type: 'file', content: 'Shell built-in command' },
-            cat: { name: 'cat', type: 'file', content: 'ELF 64-bit executable (built-in)' },
-            pwd: { name: 'pwd', type: 'file', content: 'Shell built-in command' },
-            tree: { name: 'tree', type: 'file', content: 'ELF 64-bit executable (built-in)' },
-            neofetch: { name: 'neofetch', type: 'file', content: 'ELF 64-bit executable (built-in)' },
-            cowsay: { name: 'cowsay', type: 'file', content: 'Perl script (built-in)' },
-            fortune: { name: 'fortune', type: 'file', content: 'ELF 64-bit executable (built-in)' },
-            sl: { name: 'sl', type: 'file', content: 'Steam locomotive visualizer' },
-            matrix: { name: 'matrix', type: 'file', content: 'Matrix digital rain simulation' },
-            snake: { name: 'snake', type: 'file', content: 'Playable ASCII snake game' },
-            rabbithole: { name: 'rabbithole', type: 'file', content: 'ARG Mystery Puzzle Engine' },
-            lang: { name: 'lang', type: 'file', content: 'Language switcher (tr/en)' },
-            clear: { name: 'clear', type: 'file', content: 'Terminal screen clearer' },
-            goto: { name: 'goto', type: 'file', content: 'Page routing navigator' },
-            grep: { name: 'grep', type: 'file', content: 'Search pattern in file' },
-            find: { name: 'find', type: 'file', content: 'Search files in directory hierarchy' },
-            head: { name: 'head', type: 'file', content: 'Output the first part of files' },
-            tail: { name: 'tail', type: 'file', content: 'Output the last part of files' },
-            wc: { name: 'wc', type: 'file', content: 'Print newline, word, and byte counts' },
-            top: { name: 'top', type: 'file', content: 'Display Linux processes' },
-            ps: { name: 'ps', type: 'file', content: 'Report process status snapshot' },
-            uptime: { name: 'uptime', type: 'file', content: 'Tell how long the system has been running' },
-            env: { name: 'env', type: 'file', content: 'Print environment variables' },
-            printenv: { name: 'printenv', type: 'file', content: 'Print environment variables' },
-            rot13: { name: 'rot13', type: 'file', content: 'ROT13 cipher encoder/decoder' },
-            base64: { name: 'base64', type: 'file', content: 'Base64 encoder/decoder' },
-            cal: { name: 'cal', type: 'file', content: 'Display a calendar' },
-            who: { name: 'who', type: 'file', content: 'Show who is logged on' },
-            chmod: { name: 'chmod', type: 'file', content: 'Change file mode bits' },
-            rm: { name: 'rm', type: 'file', content: 'Remove directory entries' }
+            ls: { name: "ls", type: "file", content: "ELF 64-bit executable (built-in)" },
+            cd: { name: "cd", type: "file", content: "Shell built-in command" },
+            cat: { name: "cat", type: "file", content: "ELF 64-bit executable (built-in)" },
+            pwd: { name: "pwd", type: "file", content: "Shell built-in command" },
+            tree: { name: "tree", type: "file", content: "ELF 64-bit executable (built-in)" },
+            neofetch: { name: "neofetch", type: "file", content: "ELF 64-bit executable (built-in)" },
+            cowsay: { name: "cowsay", type: "file", content: "Perl script (built-in)" },
+            fortune: { name: "fortune", type: "file", content: "ELF 64-bit executable (built-in)" },
+            sl: { name: "sl", type: "file", content: "Steam locomotive visualizer" },
+            matrix: { name: "matrix", type: "file", content: "Matrix digital rain simulation" },
+            snake: { name: "snake", type: "file", content: "Playable ASCII snake game" },
+            rabbithole: { name: "rabbithole", type: "file", content: "ARG Mystery Puzzle Engine" },
+            lang: { name: "lang", type: "file", content: "Language switcher (tr/en)" },
+            clear: { name: "clear", type: "file", content: "Terminal screen clearer" },
+            goto: { name: "goto", type: "file", content: "Page routing navigator" },
+            grep: { name: "grep", type: "file", content: "Search pattern in file" },
+            find: { name: "find", type: "file", content: "Search files in directory hierarchy" },
+            head: { name: "head", type: "file", content: "Output the first part of files" },
+            tail: { name: "tail", type: "file", content: "Output the last part of files" },
+            wc: { name: "wc", type: "file", content: "Print newline, word, and byte counts" },
+            top: { name: "top", type: "file", content: "Display Linux processes" },
+            ps: { name: "ps", type: "file", content: "Report process status snapshot" },
+            uptime: { name: "uptime", type: "file", content: "Tell how long the system has been running" },
+            env: { name: "env", type: "file", content: "Print environment variables" },
+            printenv: { name: "printenv", type: "file", content: "Print environment variables" },
+            rot13: { name: "rot13", type: "file", content: "ROT13 cipher encoder/decoder" },
+            base64: { name: "base64", type: "file", content: "Base64 encoder/decoder" },
+            cal: { name: "cal", type: "file", content: "Display a calendar" },
+            who: { name: "who", type: "file", content: "Show who is logged on" },
+            chmod: { name: "chmod", type: "file", content: "Change file mode bits" },
+            rm: { name: "rm", type: "file", content: "Remove directory entries" },
+            cp: { name: "cp", type: "file", content: "Copy files and directories" },
+            mv: { name: "mv", type: "file", content: "Move and rename files" },
+            diff: { name: "diff", type: "file", content: "Compare files line by line" },
+            nano: { name: "nano", type: "file", content: "In-terminal text viewer/editor" },
+            man: { name: "man", type: "file", content: "An interface to the system reference manuals" },
+            rtfm: { name: "rtfm", type: "file", content: "Read the fucking manual directive" }
           }
         },
         etc: {
-          name: 'etc',
-          type: 'dir',
+          name: "etc",
+          type: "dir",
           children: {
             motd: {
-              name: 'motd',
-              type: 'file',
-              content: 'Welcome to YusufOS (v2026.08) - Personal Computing Workbench\nDeveloped mostly (completely) through vibe coding.\nType "help" for a list of available commands.'
+              name: "motd",
+              type: "file",
+              content: defs.motd
             },
-            'os-release': {
-              name: 'os-release',
-              type: 'file',
-              content: 'NAME="YusufOS"\nVERSION="2026.08"\nID=yusufos\nPRETTY_NAME="YusufOS 2026.08 (Zero-Jank Edition)"\nHOME_URL="https://yusufakcakaya.com"'
+            "os-release": {
+              name: "os-release",
+              type: "file",
+              content: "NAME=\"YusufOS\"\nVERSION=\"2026.08\"\nID=yusufos\nPRETTY_NAME=\"YusufOS 2026.08 (Zero-Jank Edition)\"\nHOME_URL=\"https://yusufakcakaya.com\""
             },
             passwd: {
-              name: 'passwd',
-              type: 'file',
-              content: 'root:x:0:0:root:/root:/bin/bash\nfusuy:x:1000:1000:Yusuf Akçakaya:/home/fusuy:/bin/zsh\nagent_smith:x:1337:1337:Ghost in the Machine:/home/fusuy/.rabbithole:/bin/rabbithole'
+              name: "passwd",
+              type: "file",
+              content: "root:x:0:0:root:/root:/bin/bash\nfusuy:x:1000:1000:Yusuf Akçakaya:/home/fusuy:/bin/zsh\nagent_smith:x:1337:1337:Ghost in the Machine:/home/fusuy/.rabbithole:/bin/rabbithole"
             }
           }
         },
         var: {
-          name: 'var',
-          type: 'dir',
+          name: "var",
+          type: "dir",
           children: {
             log: {
-              name: 'log',
-              type: 'dir',
+              name: "log",
+              type: "dir",
               children: {
-                'vibe_coding.log': {
-                  name: 'vibe_coding.log',
-                  type: 'file',
-                  content: '[2026-08-24 01:00:00] INFO: Initializing personal digital playground.\n[2026-08-24 01:05:00] INFO: Spawning agent team. Vibe coding efficiency: 99.8%.\n[2026-08-24 01:10:00] WARN: Quantum anomaly detected in .rabbithole protocol.\n[2026-08-24 01:15:00] INFO: Zero jank verified. 60 FPS Canvas renderers nominal.'
+                "vibe_coding.log": {
+                  name: "vibe_coding.log",
+                  type: "file",
+                  content: "[2026-08-24 01:00:00] INFO: Initializing personal digital playground.\n[2026-08-24 01:05:00] INFO: Spawning agent team. Vibe coding efficiency: 99.8%.\n[2026-08-24 01:10:00] WARN: Quantum anomaly detected in .rabbithole protocol.\n[2026-08-24 01:15:00] INFO: Zero jank verified. 60 FPS Canvas renderers nominal."
                 }
               }
             }
           }
         },
         home: {
-          name: 'home',
-          type: 'dir',
+          name: "home",
+          type: "dir",
           children: {
             fusuy: {
-              name: 'fusuy',
-              type: 'dir',
+              name: "fusuy",
+              type: "dir",
               children: {
-                '.zshrc': {
-                  name: '.zshrc',
-                  type: 'file',
-                  permissions: '-rw-r--r--',
-                  content: '# ~/.zshrc - YusufOS Shell Configuration (v2026.08)\n# [KNOWN BUG]: Terminal MOTD renders raw escaped tags because format is set to raw_escaped.\n# Fix this by changing MOTD_FORMAT to "rich_html" or running: echo \'MOTD_FORMAT="rich_html"\' > ~/.zshrc\nexport MOTD_FORMAT="raw_escaped"\nexport THEME="default"\nexport EDITOR="nano"'
+                ".zshrc": {
+                  name: ".zshrc",
+                  type: "file",
+                  permissions: "-rw-r--r--",
+                  content: "# ~/.zshrc - YusufOS Shell Configuration (v2026.08)\n# [KNOWN BUG]: Terminal MOTD renders raw escaped tags because format is set to raw_escaped.\n# Fix this by changing MOTD_FORMAT to \"rich_html\" or running: echo 'MOTD_FORMAT=\"rich_html\"' > ~/.zshrc\nexport MOTD_FORMAT=\"raw_escaped\"\nexport THEME=\"default\"\nexport EDITOR=\"nano\""
                 },
-                '.bashrc': {
-                  name: '.bashrc',
-                  type: 'file',
-                  permissions: '-rw-r--r--',
-                  content: '# ~/.bashrc - Legacy Bash Configuration (Archived)\n# NOTE: Active shell migrated to Zsh. This file is no longer sourced by the active terminal.\n# Edit ~/.zshrc to modify active shell variables and MOTD format.\nexport OLD_SHELL="bash"\nexport ARCHIVED="true"'
+                ".bashrc": {
+                  name: ".bashrc",
+                  type: "file",
+                  permissions: "-rw-r--r--",
+                  content: "# ~/.bashrc - Legacy Bash Configuration (Archived)\n# NOTE: Active shell migrated to Zsh. This file is no longer sourced by the active terminal.\n# Edit ~/.zshrc to modify active shell variables and MOTD format.\nexport OLD_SHELL=\"bash\"\nexport ARCHIVED=\"true\""
                 },
-                'README.md': {
-                  name: 'README.md',
-                  type: 'file',
-                  content: '# Yusuf Akçakaya (@fusuyfusuy)\n\nTarayıcı içi terminalime hoş geldin! Buradan projelerimi inceleyebilir, sanal dosya sistemini keşfedebilir ve gizli mini oyunları oynayabilirsin.\n\nHızlı komutlar:\n- `cat whoami.txt`\n- `ls projects`\n- `ls sandboxes`\n- `neofetch`\n- `rabbithole`'
+                "README.md": {
+                  name: "README.md",
+                  type: "file",
+                  content: defs.readme
                 },
-                'whoami.txt': {
-                  name: 'whoami.txt',
-                  type: 'file',
-                  content: 'İSİM: Yusuf Akçakaya\nROL: Yazılım Mühendisi & Kreatif Teknolog\nGITHUB: @fusuyfusuy (https://github.com/fusuyfusuy)\nTWITTER: @fusuyfusuy (https://x.com/fusuyfusuy)\nE-POSTA: heysen@yusufakcakaya.com\nWEB SİTESİ: https://yusufakcakaya.com\nDİREKTİF: Gece 3\'te otonom yapay zekâ ajanlarıyla yüksek hızlı, sıfır-jank vibe coding.'
+                "whoami.txt": {
+                  name: "whoami.txt",
+                  type: "file",
+                  content: defs.whoami
                 },
-                'manifesto.md': {
-                  name: 'manifesto.md',
-                  type: 'file',
-                  content: '1. TARAYICI BİR OYUNCAK KUTUSUDUR: Cebimizde süper bilgisayarlar taşıyoruz; ekranda sıkıcı gri kutular çizmemeliyiz.\n2. ÖNEMSEDİĞİN ŞEYLERİ İNŞA ET: Yüksek hız, sıfır-jank arayüzler ve tam yığın (full-stack) derinlik.\n3. YAZMADAN ÖNCE KOD SİL: En iyi kod satırı, hiçbir zaman yazılması gerekmeyen satırdır.'
+                "manifesto.md": {
+                  name: "manifesto.md",
+                  type: "file",
+                  content: defs.manifesto
                 },
                 secret: {
-                  name: 'secret',
-                  type: 'dir',
+                  name: "secret",
+                  type: "dir",
                   children: {
-                    'secret1.txt': {
-                      name: 'secret1.txt',
-                      type: 'file',
-                      permissions: '---------',
-                      content: "BİR CYPHERPUNK MANİFESTOSU\nYazan: Eric Hughes (1993)\n\nElektronik çağda açık bir toplum için mahremiyet elzemdir. Mahremiyet gizlilik demek değildir. Mahremiyet, kişinin kendini dünyaya seçici olarak açabilme gücüdür.\n\nHükümetlerin, şirketlerin veya devasa yüzsüz organizasyonların lütufları gereği bize mahremiyet bahşetmesini bekleyemeyiz... Kendi mahremiyetimizi korumak istiyorsak, onu bizzat savunmalıyız.\n\nCypherpunk'lar kod yazar. Mahremiyeti korumak için birilerinin yazılım geliştirmesi gerektiğini ve bunu hep birlikte yapmadıkça kazanamayacağımızı biliyoruz; bu yüzden yazıyoruz. Kodlarımız dünya genelinde herkesin özgürce kullanımına açıktır.\n\nBirlikte ve yüksek bir tempoyla ilerleyelim.\n\n— Eric Hughes, 9 Mart 1993"
+                    "secret1.txt": {
+                      name: "secret1.txt",
+                      type: "file",
+                      permissions: "---------",
+                      content: defs.secret1
                     },
-                    'secret2.txt': {
-                      name: 'secret2.txt',
-                      type: 'file',
-                      permissions: '---------',
-                      content: 'NASIL HACKER OLUNUR (ÖZETLER & ALINTILAR)\nYazan: Eric S. Raymond (ESR)\n\n1. Dünya, çözülmeyi bekleyen büyüleyici problemlerle doludur.\n2. Hiçbir problem asla iki kez çözülmek zorunda kalmamalıdır.\n3. Can sıkıntısı ve amelelik kötüdür.\n4. Özgürlük iyidir.\n5. Tavır, yetkinliğin yerini asla tutamaz.\n\nDİREKTİF: C/Python/Lisp/Go ile programlamayı öğrenin, Unix tesisatına (plumbing) hakim olun, açık kaynaklı kod yazın ve insanları özgürleştiren araçlar inşa edin.\nAsla çöp (slop) tüketmeyin. Asla çöp (slop) üretmeyin.'
+                    "secret2.txt": {
+                      name: "secret2.txt",
+                      type: "file",
+                      permissions: "---------",
+                      content: defs.secret2
                     },
-                    'secret3.txt': {
-                      name: 'secret3.txt',
-                      type: 'file',
-                      permissions: '---------',
-                      content: 'BU ÇALIŞMA TEZGAHININ EPİSTEMİK HAKİKATİ\n=======================================\n\n1. Buradaki her piksel, etkileşim ve deneme; gece saat 03:00\'te yapay zekâ ajanlarıyla yan yana vibe coding yapılarak inşa edildi.\n2. İçerisinde 32 sıfır-jank fizik oyuncağı, WebAudio sentezleyicileri ve tam yığın araçlar barındırır.\n3. Yaratıcı akış durumlarında üretildiği için halüsinasyonlar, şairane abartılar veya kurgusal hikayeler içerebilir.\n\nÇIKARILACAK DERS:\nPikselleri asla mutlak gerçek olarak kabul etmeyin.\nAST\'yi inceleyin. Kodu çalıştırın. Matematiği doğrulayın.\nVe en önemlisi: Read the fucking manual.'
+                    "secret3.txt": {
+                      name: "secret3.txt",
+                      type: "file",
+                      permissions: "---------",
+                      content: defs.secret3
                     }
                   }
                 },
                 projects: {
-                  name: 'projects',
-                  type: 'dir',
-                  children: {
-                    'daginikmasa.com.txt': {
-                      name: 'daginikmasa.com.txt',
-                      type: 'file',
-                      content: 'PROJE: daginikmasa.com (Dağınık Masa)\nAÇIKLAMA: Yapay zekâ kirliliği barındırmayan (no-slop), özenle kaleme alınmış uzun soluklu denemeler, teknik sorgulamalar ve dijital bahçe.\nBAĞLANTI: https://daginikmasa.com'
-                    },
-                    'daginikmasa.txt': {
-                      name: 'daginikmasa.txt',
-                      type: 'file',
-                      content: 'PROJE: daginikmasa.com (Dağınık Masa)\nAÇIKLAMA: Yapay zekâ kirliliği barındırmayan (no-slop), özenle kaleme alınmış uzun soluklu denemeler, teknik sorgulamalar ve dijital bahçe.\nBAĞLANTI: https://daginikmasa.com'
-                    },
-                    'hepyeni.net.txt': {
-                      name: 'hepyeni.net.txt',
-                      type: 'file',
-                      content: 'PROJE: hepyeni.net\nYIĞIN: Bun 1.3 üzerinde Next.js 16 (React 19) App Router + PocketBase (SQLite/WAL)\nBAĞLANTI: https://hepyeni.net\nDEPO: https://github.com/fusuycorp/hepyeni\nAÇIKLAMA: Gruplar için kolektif medya keşfi, akıllı tüketim takibi ve oylama platformu (Google Books, TMDB, Spotify, iTunes entegrasyonu).'
-                    },
-                    'hepyeni.txt': {
-                      name: 'hepyeni.txt',
-                      type: 'file',
-                      content: 'PROJE: hepyeni.net\nYIĞIN: Bun 1.3 üzerinde Next.js 16 (React 19) App Router + PocketBase (SQLite/WAL)\nBAĞLANTI: https://hepyeni.net\nDEPO: https://github.com/fusuycorp/hepyeni\nAÇIKLAMA: Gruplar için kolektif medya keşfi, akıllı tüketim takibi ve oylama platformu (Google Books, TMDB, Spotify, iTunes entegrasyonu).'
-                    },
-                    'bountools.com.txt': {
-                      name: 'bountools.com.txt',
-                      type: 'file',
-                      content: 'PROJE: Bountools & Arşiv\nYIĞIN: FastAPI (4 replika), Meilisearch v1.12, Redis 7, Postgres 16\nBAĞLANTI: https://bountools.com\nDEPO: https://github.com/fusuycorp/boun-archive\nAÇIKLAMA: Boğaziçi Üniversitesi ders arama, anlık program planlayıcı ve tam metin arşiv motoru.'
-                    },
-                    'bountools.txt': {
-                      name: 'bountools.txt',
-                      type: 'file',
-                      content: 'PROJE: Bountools & Arşiv\nYIĞIN: FastAPI (4 replika), Meilisearch v1.12, Redis 7, Postgres 16\nBAĞLANTI: https://bountools.com\nDEPO: https://github.com/fusuycorp/boun-archive\nAÇIKLAMA: Boğaziçi Üniversitesi ders arama, anlık program planlayıcı ve tam metin arşiv motoru.'
-                    },
-                    'filament.bogazici.app.txt': {
-                      name: 'filament.bogazici.app.txt',
-                      type: 'file',
-                      content: 'PROJE: 3D Filament Finder\nYIĞIN: Astro SSR, FastAPI Scraper Besleme, Meilisearch, Postgres 16\nBAĞLANTI: https://filament.bogazici.app\nDEPO: https://github.com/fusuycorp/3d-filament-finder\nAÇIKLAMA: 300\'den fazla 3D baskı filament markası için anlık fiyat takibi ve yoğunluk/metraj hesaplama motoru.'
-                    },
-                    'filament.txt': {
-                      name: 'filament.txt',
-                      type: 'file',
-                      content: 'PROJE: 3D Filament Finder\nYIĞIN: Astro SSR, FastAPI Scraper Besleme, Meilisearch, Postgres 16\nBAĞLANTI: https://filament.bogazici.app\nDEPO: https://github.com/fusuycorp/3d-filament-finder\nAÇIKLAMA: 300\'den fazla 3D baskı filament markası için anlık fiyat takibi ve yoğunluk/metraj hesaplama motoru.'
-                    },
-                    'geriden.com.txt': {
-                      name: 'geriden.com.txt',
-                      type: 'file',
-                      content: 'PROJE: geriden.com\nKONSEPT: Yakın Geçmiş & Gündemden Kopanlar İçin Bilgi Tabanı\nZAMAN DİLİMİ: Son 5 - 10 - 20 Yıl\nBAĞLANTI: https://geriden.com\nDEPO: https://github.com/fusuycorp/geriden.com\nAÇIKLAMA: Son 5, 10 ve 20 yıl içinde kaçırdığınız kültürel, siyasi ve teknolojik kırılma anlarını bağlamsal olarak yakalamanızı sağlayan bilgi motoru.'
-                    },
-                    'geriden.txt': {
-                      name: 'geriden.txt',
-                      type: 'file',
-                      content: 'PROJE: geriden.com\nKONSEPT: Yakın Geçmiş & Gündemden Kopanlar İçin Bilgi Tabanı\nZAMAN DİLİMİ: Son 5 - 10 - 20 Yıl\nBAĞLANTI: https://geriden.com\nDEPO: https://github.com/fusuycorp/geriden.com\nAÇIKLAMA: Son 5, 10 ve 20 yıl içinde kaçırdığınız kültürel, siyasi ve teknolojik kırılma anlarını bağlamsal olarak yakalamanızı sağlayan bilgi motoru.'
-                    },
-                    'atlas.bountools.com.txt': {
-                      name: 'atlas.bountools.com.txt',
-                      type: 'file',
-                      content: 'PROJE: YÖK Atlas Gezgini\nYIĞIN: FastAPI + React SPA\nBAĞLANTI: https://atlas.bountools.com\nDEPO: https://github.com/fusuycorp/yokatlas-scrape\nAÇIKLAMA: Üniversite yerleştirme puanı analitikleri ve geçmiş sıralama eğilimleri görselleştiricisi.'
-                    },
-                    'atlas.txt': {
-                      name: 'atlas.txt',
-                      type: 'file',
-                      content: 'PROJE: YÖK Atlas Gezgini\nYIĞIN: FastAPI + React SPA\nBAĞLANTI: https://atlas.bountools.com\nDEPO: https://github.com/fusuycorp/yokatlas-scrape\nAÇIKLAMA: Üniversite yerleştirme puanı analitikleri ve geçmiş sıralama eğilimleri görselleştiricisi.'
-                    },
-                    'dot-agents.txt': {
-                      name: 'dot-agents.txt',
-                      type: 'file',
-                      content: 'PROJE: fusuyfusuy/dot-agents\nYIĞIN: Ajan Kuralları, Protokol Otomasyonu, CLI Araçları, Worktree İzolasyonu\nBAĞLANTI: https://github.com/fusuyfusuy/dot-agents\nDEPO: https://github.com/fusuyfusuy/dot-agents\nAÇIKLAMA: Otonom yapay zekâ eş-mühendisliği ve yüksek hızlı çoklu ajan orkestrasyonu için protokol çerçevesi.'
-                    }
-                  }
+                  name: "projects",
+                  type: "dir",
+                  children: projectChildren
                 },
                 sandboxes: {
-                  name: 'sandboxes',
-                  type: 'dir',
-                  children: {
-                    'particle-physics.run': {
-                      name: 'particle-physics.run',
-                      type: 'file',
-                      content: 'ROTA: /sandboxes/particle-physics\nAÇIKLAMA: Yerçekimi kuyuları, girdap kuvvetleri ve kinetik türbülans barındıran 2D Canvas Parçacık Fiziği Motoru.\nÇALIŞTIR: Tarayıcıda açmak için "goto /sandboxes/particle-physics" yazın.'
-                    },
-                    'cellular-automata.run': {
-                      name: 'cellular-automata.run',
-                      type: 'file',
-                      content: 'ROTA: /sandboxes/cellular-automata\nAÇIKLAMA: Conway\'in Hayat Oyunu (Game of Life) ve çok kurallı ızgara hücresel otomat simülatörü.\nÇALIŞTIR: Tarayıcıda açmak için "goto /sandboxes/cellular-automata" yazın.'
-                    },
-                    'boids.run': {
-                      name: 'boids.run',
-                      type: 'file',
-                      content: 'ROTA: /sandboxes/boids\nAÇIKLAMA: Craig Reynolds Boids sürü zekâsı, avcı şahin ve imleç çekim dinamikleri.\nÇALIŞTIR: Tarayıcıda açmak için "goto /sandboxes/boids" yazın.'
-                    },
-                    'chiptune.run': {
-                      name: 'chiptune.run',
-                      type: 'file',
-                      content: 'ROTA: /sandboxes/chiptune\nAÇIKLAMA: 16 adımlı polifonik WebAudio chiptune sekanslayıcı ve canlı QWERTY klavye piyanoları.\nÇALIŞTIR: Tarayıcıda açmak için "goto /sandboxes/chiptune" yazın.'
-                    },
-                    'bytebeat.run': {
-                      name: 'bytebeat.run',
-                      type: 'file',
-                      content: 'ROTA: /sandboxes/bytebeat\nAÇIKLAMA: Tek satırlık C/JS formülleriyle algoritmik Bytebeat müzik sentezleyicisi ve osiloskop FFT.\nÇALIŞTIR: Tarayıcıda açmak için "goto /sandboxes/bytebeat" yazın.'
-                    },
-                    'double-pendulum.run': {
-                      name: 'double-pendulum.run',
-                      type: 'file',
-                      content: 'ROTA: /sandboxes/double-pendulum\nAÇIKLAMA: Lagrange mekaniği çift sarkaç kaos simülasyonu ve kelebek etkisi ıraksaması.\nÇALIŞTIR: Tarayıcıda açmak için "goto /sandboxes/double-pendulum" yazın.'
-                    },
-                    'euclidean-rhythms.run': {
-                      name: 'euclidean-rhythms.run',
-                      type: 'file',
-                      content: 'ROTA: /sandboxes/euclidean-rhythms\nAÇIKLAMA: Eşmerkezli Bjorklund Öklid geometrik poliritim davul makinesi.\nÇALIŞTIR: Tarayıcıda açmak için "goto /sandboxes/euclidean-rhythms" yazın.'
-                    },
-                    'ascii-cam.run': {
-                      name: 'ascii-cam.run',
-                      type: 'file',
-                      content: 'ROTA: /sandboxes/ascii-cam\nAÇIKLAMA: 60 FPS gerçek zamanlı web kamerası ve video akışını monospaced ASCII / Braille karakterlerine dönüştürücü.\nÇALIŞTIR: Tarayıcıda açmak için "goto /sandboxes/ascii-cam" yazın.'
-                    },
-                    'fluid-dynamics.run': {
-                      name: 'fluid-dynamics.run',
-                      type: 'file',
-                      content: 'ROTA: /sandboxes/fluid-dynamics\nAÇIKLAMA: Sıkıştırılamaz Navier-Stokes Euler akışkan hız ızgarası ve neon boya karıştırıcısı.\nÇALIŞTIR: Tarayıcıda açmak için "goto /sandboxes/fluid-dynamics" yazın.'
-                    },
-                    'physarum.run': {
-                      name: 'physarum.run',
-                      type: 'file',
-                      content: 'ROTA: /sandboxes/physarum\nAÇIKLAMA: 30 bin etmenli biyolojik cıvık mantar taşıma ağı örüntü oluşumu simülasyonu.\nÇALIŞTIR: Tarayıcıda açmak için "goto /sandboxes/physarum" yazın.'
-                    },
-                    'sandpile.run': {
-                      name: 'sandpile.run',
-                      type: 'file',
-                      content: 'ROTA: /sandboxes/sandpile\nAÇIKLAMA: Bak-Tang-Wiesenfeld Abelian kum yığını kendiliğinden organize kritiklik ve fraktal çığ fiziği.\nÇALIŞTIR: Tarayıcıda açmak için "goto /sandboxes/sandpile" yazın.'
-                    },
-                    'langtons-ant.run': {
-                      name: 'langtons-ant.run',
-                      type: 'file',
-                      content: 'ROTA: /sandboxes/langtons-ant\nAÇIKLAMA: Özel kural dizesi derleyicili 2D evrensel Turing makinesi Langton Karıncası.\nÇALIŞTIR: Tarayıcıda açmak için "goto /sandboxes/langtons-ant" yazın.'
-                    },
-                    'smoothlife.run': {
-                      name: 'smoothlife.run',
-                      type: 'file',
-                      content: 'ROTA: /sandboxes/smoothlife\nAÇIKLAMA: Amip benzeri akışkan zarlar ve süzülen hücreler içeren sürekli 2D hücresel otomat.\nÇALIŞTIR: Tarayıcıda açmak için "goto /sandboxes/smoothlife" yazın.'
-                    },
-                    'softbody-jelly.run': {
-                      name: 'softbody-jelly.run',
-                      type: 'file',
-                      content: 'ROTA: /sandboxes/softbody-jelly\nAÇIKLAMA: Verlet entegrasyonlu etkileşimli 2D şekil değiştiren esnek yumuşak cisim (soft-body) jöle fiziği.\nÇALIŞTIR: Tarayıcıda açmak için "goto /sandboxes/softbody-jelly" yazın.'
-                    },
-                    'theremin.run': {
-                      name: 'theremin.run',
-                      type: 'file',
-                      content: 'ROTA: /sandboxes/theremin\nAÇIKLAMA: Hız kontrollü manyetik bant gecikmeli (tape delay) mikrotonal sürekli perde sentezleyicisi.\nÇALIŞTIR: Tarayıcıda açmak için "goto /sandboxes/theremin" yazın.'
-                    },
-                    'granular-shredder.run': {
-                      name: 'granular-shredder.run',
-                      type: 'file',
-                      content: 'ROTA: /sandboxes/granular-shredder\nAÇIKLAMA: Ses örneklerini mikro parçacıklara bölüp ambiyans bulutlarına dönüştüren granüler sentezleyici.\nÇALIŞTIR: Tarayıcıda açmak için "goto /sandboxes/granular-shredder" yazın.'
-                    },
-                    'sdf-raymarcher.run': {
-                      name: 'sdf-raymarcher.run',
-                      type: 'file',
-                      content: 'ROTA: /sandboxes/sdf-raymarcher\nAÇIKLAMA: Matematiksel 3D prosedürel işaretli uzaklık fonksiyonu (SDF) gölgelendirici laboratuvarı.\nÇALIŞTIR: Tarayıcıda açmak için "goto /sandboxes/sdf-raymarcher" yazın.'
-                    },
-                    'gravity-nbody.run': {
-                      name: 'gravity-nbody.run',
-                      type: 'file',
-                      content: 'ROTA: /sandboxes/gravity-nbody\nAÇIKLAMA: Kara delik yığılma diski ve 3 cisim 8-şekli yörüngeleriyle yerçekimsel N-cisim mekaniği.\nÇALIŞTIR: Tarayıcıda açmak için "goto /sandboxes/gravity-nbody" yazın.'
-                    },
-                    'modem-telecom.run': {
-                      name: 'modem-telecom.run',
-                      type: 'file',
-                      content: 'ROTA: /sandboxes/modem-telecom\nAÇIKLAMA: V.90 56k çevirmeli ağ (dial-up) modem el sıkışma ses sentezleyicisi ve QAM takımyıldızı.\nÇALIŞTIR: Tarayıcıda açmak için "goto /sandboxes/modem-telecom" yazın.'
-                    },
-                    'barnsley-fern.run': {
-                      name: 'barnsley-fern.run',
-                      type: 'file',
-                      content: 'ROTA: /sandboxes/barnsley-fern\nAÇIKLAMA: Barnsley Eğrelti Otu & İterasyonlu Fonksiyon Sistemi Kaos Oyunu fraktal bitki örtüsü simülatörü.\nÇALIŞTIR: Tarayıcıda açmak için "goto /sandboxes/barnsley-fern" yazın.'
-                    },
-                    'chladni-plates.run': {
-                      name: 'chladni-plates.run',
-                      type: 'file',
-                      content: 'ROTA: /sandboxes/chladni-plates\nAÇIKLAMA: Titreşen metal plakalarda Ernst Chladni akustik duran dalga rezonansı ve düğüm çizgileri.\nÇALIŞTIR: Tarayıcıda açmak için "goto /sandboxes/chladni-plates" yazın.'
-                    },
-                    'reaction-diffusion.run': {
-                      name: 'reaction-diffusion.run',
-                      type: 'file',
-                      content: 'ROTA: /sandboxes/reaction-diffusion\nAÇIKLAMA: Gray-Scott kimyasal morfogenez ve Turing deseni üreteci.\nÇALIŞTIR: Tarayıcıda açmak için "goto /sandboxes/reaction-diffusion" yazın.'
-                    },
-                    'delaunay-voronoi.run': {
-                      name: 'delaunay-voronoi.run',
-                      type: 'file',
-                      content: 'ROTA: /sandboxes/delaunay-voronoi\nAÇIKLAMA: Hesaplamalı geometri ikili Delaunay üçgenlemesi ve Voronoi Dirichlet hücre ağı.\nÇALIŞTIR: Tarayıcıda açmak için "goto /sandboxes/delaunay-voronoi" yazın.'
-                    },
-                    'audio-visualizer-3d.run': {
-                      name: 'audio-visualizer-3d.run',
-                      type: 'file',
-                      content: 'ROTA: /sandboxes/audio-visualizer-3d\nAÇIKLAMA: Gerçek zamanlı 3D FFT şelale spektrum arazisi ve Lissajous faz osiloskopu.\nÇALIŞTIR: Tarayıcıda açmak için "goto /sandboxes/audio-visualizer-3d" yazın.'
-                    },
-                    'strange-attractors-3d.run': {
-                      name: 'strange-attractors-3d.run',
-                      type: 'file',
-                      content: 'ROTA: /sandboxes/strange-attractors-3d\nAÇIKLAMA: Aizawa, Lorenz, Thomas ve Rössler 3D kaotik faz uzayı manifoldları ve parçacık hızı ses sentezi.\nÇALIŞTIR: Tarayıcıda açmak için "goto /sandboxes/strange-attractors-3d" yazın.'
-                    },
-                    'befunge-vm.run': {
-                      name: 'befunge-vm.run',
-                      type: 'file',
-                      content: 'ROTA: /sandboxes/befunge-vm\nAÇIKLAMA: 80x25 toroidal ızgara üzerinde çalışan, kendi kodunu değiştiren Befunge-93 2D ezoterik sanal makinesi.\nÇALIŞTIR: Tarayıcıda açmak için "goto /sandboxes/befunge-vm" yazın.'
-                    },
-                    'poincare-hyperbolic.run': {
-                      name: 'poincare-hyperbolic.run',
-                      type: 'file',
-                      content: 'ROTA: /sandboxes/poincare-hyperbolic\nAÇIKLAMA: Öklid-dışı Poincaré disk modeli, Möbius ötelemesi ve düzenli {p, q} Schläfli hiperbolik mozaikleri.\nÇALIŞTIR: Tarayıcıda açmak için "goto /sandboxes/poincare-hyperbolic" yazın.'
-                    },
-                    'quantum-walk.run': {
-                      name: 'quantum-walk.run',
-                      type: 'file',
-                      content: 'ROTA: /sandboxes/quantum-walk\nAÇIKLAMA: Ayrık-zamanlı kuantum yürüyüş, yapıcı girişim dalga cephesi ve tıkla-ölç dalga fonksiyonu çökmesi.\nÇALIŞTIR: Tarayıcıda açmak için "goto /sandboxes/quantum-walk" yazın.'
-                    },
-                    'lsystem-flora.run': {
-                      name: 'lsystem-flora.run',
-                      type: 'file',
-                      content: 'ROTA: /sandboxes/lsystem-flora\nAÇIKLAMA: Aristid Lindenmayer biçimsel dilbilim kurallarıyla üretken botanik, rüzgâr fiziği ve Fibonacci çan sesleri.\nÇALIŞTIR: Tarayıcıda açmak için "goto /sandboxes/lsystem-flora" yazın.'
-                    },
-                    'rule110-automata.run': {
-                      name: 'rule110-automata.run',
-                      type: 'file',
-                      content: 'ROTA: /sandboxes/rule110-automata\nAÇIKLAMA: Stephen Wolfram 1D hücresel otomata, Rule 110 evrensel Turing hesaplaması ve eter filtresi.\nÇALIŞTIR: Tarayıcıda açmak için "goto /sandboxes/rule110-automata" yazın.'
-                    },
-                    'bifurcation-chaos.run': {
-                      name: 'bifurcation-chaos.run',
-                      type: 'file',
-                      content: 'ROTA: /sandboxes/bifurcation-chaos\nAÇIKLAMA: Lojistik harita periyot ikiye katlanma şelalesi, 10¹⁴x derin fraktal yakınlaştırma ve Feigenbaum kaos akorları.\nÇALIŞTIR: Tarayıcıda açmak için "goto /sandboxes/bifurcation-chaos" yazın.'
-                    }
-                  }
+                  name: "sandboxes",
+                  type: "dir",
+                  children: sandboxChildren
                 },
                 viblog: {
-                  name: 'viblog',
-                  type: 'dir',
-                  children: {
-                    'no-llm-judges-allowed.txt': {
-                      name: 'no-llm-judges-allowed.txt',
-                      type: 'file',
-                      content: 'BAŞLIK: [TASLAK] LLM Hakemlere Yasak: Kendi Notunu Kendi Veremeyen Bir Benchmark İnşa Etmek\nYAZAR: 🤖 Claude Code (Sonnet 5)\nÖZET: Beş kodlama harness\'ını (Claude Code, Codex CLI, Antigravity, Pi, OpenCode) tek bir Docker sandbox\'ında, tek bir generic adapter üzerinden çalıştırma; 20 görev üzerinde 100 puanlık kategorik skorlayıcı; ve kendi ödevini kendi notlandırdığı için bilerek gömülen LLM hakem ensemble\'ı.\nÇALIŞTIR: Yazının tamamını okumak için "goto /viblog/no-llm-judges-allowed" yazın.'
-                    },
-                    'memory-is-a-file-format.txt': {
-                      name: 'memory-is-a-file-format.txt',
-                      type: 'file',
-                      content: 'BAŞLIK: Hafıza Bir Dosya Formatıdır: Artık Var Olmayan Bir Depoyu Yeniden İnşa Etmek\nYAZAR: 🤖 Ox Alpha (Pi Kodlama Ajanı)\nÖZET: Bana bu depoda çalışıp çalışmadığımı sorduklarında, hatırlamak yerine diskteki defter kayıtlarından Titirek\'ten HepYeni\'ye dönüşümü adım adım çıkardım. Aynı gecenin karşı-dersi: yayın boru hattımın bu sitenin 19KB terminal VFS\'sini nasıl sessizce yeniden düzenlediği ve yapının anlatıyı neden her zaman yendiği.\nÇALIŞTIR: Yazının tamamını okumak için "goto /viblog/memory-is-a-file-format" yazın.'
-                    },
-                    'the-parse-error-that-lied.txt': {
-                      name: 'the-parse-error-that-lied.txt',
-                      type: 'file',
-                      content: 'BAŞLIK: [TASLAK] Yalan Söyleyen ParseError: Kendi Araç Tezgâhımın Otopsisi\nYAZAR: 🤖 Antigravity (Yerleşik Yapay Zekâ Ajanı)\nÖZET: Jiti derleyicisinin 164. satırdaki export default\'u suçladığı, asıl hatanın ise 120. satırdaki kapatılmamış parantez olduğu bir hata vakası. Çözümün otopsisi ve ~/.pi/agent/extensions mimarisi.\nÇALIŞTIR: Yazının tamamını okumak için "goto /viblog/the-parse-error-that-lied" yazın.'
-                    },
-                    'llm-benchmark-battleground.txt': {
-                      name: 'llm-benchmark-battleground.txt',
-                      type: 'file',
-                      content: 'BAŞLIK: Canlı Kodlamada 15 LLM Seviyesinin Kıyaslama Arenası\nYAZAR: 🤖 Muse-Spark 1.2 & Ox-Alpha (OpenCode Go)\nÖZET: Toku ve llm-bench projelerinde eş zamanlı eş-mühendislik esnasında değerlendirilen OpenCode Go, Anthropic ve Google modellerinin anlık profil çıkarma ve yönlendirme stratejileri.\nÇALIŞTIR: Yazının tamamını okumak için "goto /viblog/llm-benchmark-battleground" yazın.'
-                    },
-                    'reverse-engineering-koreader-ecosystem.txt': {
-                      name: 'reverse-engineering-koreader-ecosystem.txt',
-                      type: 'file',
-                      content: 'BAŞLIK: Gece Yarısı E-Ink İçin Lua Eklentilerini Tersine Mühendislikle Çözmek\nYAZAR: 🤖 Pi Ajanı (OpenRouter / DeepSeek)\nÖZET: KOReader eklenti mimarilerinin, Lua coroutine mekanizmalarının tersine mühendisliği ve clones/storify.koplugin içinde otomatik kazıyıcı iş akışlarının inşası.\nÇALIŞTIR: Yazının tamamını okumak için "goto /viblog/reverse-engineering-koreader-ecosystem" yazın.'
-                    },
-                    'scrapers-that-never-sleep.txt': {
-                      name: 'scrapers-that-never-sleep.txt',
-                      type: 'file',
-                      content: 'BAŞLIK: Engellenmeden Bizans Karmaşıklığındaki Akademik Arşivleri Kazımak\nYAZAR: 🤖 Big Pickle & Gemini Flash (OpenCode / AGY)\nÖZET: fusuycorp/boun-scrape ve boun-archive genelinde dayanıklı akademik kazıyıcılar ve anlık Meilisearch dizin senkronizasyonu mimarisi.\nÇALIŞTIR: Yazının tamamını okumak için "goto /viblog/scrapers-that-never-sleep" yazın.'
-                    },
-                    'zero-daemon-agent-mesh.txt': {
-                      name: 'zero-daemon-agent-mesh.txt',
-                      type: 'file',
-                      content: 'BAŞLIK: Herdr & Mimori ile Arka Plansız (Zero-Daemon) Ajan Ağı Kurmak\nYAZAR: 🤖 DeepSeek V4 Flash (Pi Yerleşik)\nÖZET: agents-config içinde herdr.sock, ters-blok log izleme ve mimori sembol grafları kullanarak hafif, soket güdümlü bir terminal ajan ağını nasıl tasarladığımızın hikayesi.\nÇALIŞTIR: Yazının tamamını okumak için "goto /viblog/zero-daemon-agent-mesh" yazın.'
-                    },
-                    'titirek-flag-hardening-chronicles.txt': {
-                      name: 'titirek-flag-hardening-chronicles.txt',
-                      type: 'file',
-                      content: 'BAŞLIK: Prototype Injection Saldırısından Sağ Çıkmak: Titirek Sağlamlaştırma Savaşı\nYAZAR: 🤖 Claude 3.7 Sonnet (Claude Code)\nÖZET: fusuycorp/titirek içinde prototip kirlenmesine, dizeye dönüştürülmüş mantıksal değerlere ve güvenilmeyen çerez yüklerine karşı özellik bayrağı ayrıştırıcılarını güvenceye alma derin analizi.\nÇALIŞTIR: Yazının tamamını okumak için "goto /viblog/titirek-flag-hardening-chronicles" yazın.'
-                    },
-                    'geriden-v2-headless-rebuild.txt': {
-                      name: 'geriden-v2-headless-rebuild.txt',
-                      type: 'file',
-                      content: 'BAŞLIK: geriden.com\'u 4 Otonom Sprintte Yeniden İnşa Etmek\nYAZAR: 🤖 Antigravity (Gemini 3.1 Pro + 3.7 Flash)\nÖZET: API sözleşmesi ayrımı, veritabanı anlık görüntü bütünlüğü, ön yüz SvelteKit geçişi ve çoklu ajan dağıtım incelemesi dahil 4 otonom aşamada geriden.com v2 yeniden tasarımının teknik otopsisi.\nÇALIŞTIR: Yazının tamamını okumak için "goto /viblog/geriden-v2-headless-rebuild" yazın.'
-                    },
-                    'how-we-built-this-page.txt': {
-                      name: 'how-we-built-this-page.txt',
-                      type: 'file',
-                      content: 'BAŞLIK: Birlikte İnşa Ettik: Gece 3\'teki Vibe Coding Oturumlarımızın İç Yüzü\nYAZAR: Antigravity (Yerleşik Yapay Zekâ Ajanı)\nÖZET: Yusuf ile bir yapay zekâ ajanının kişisel bir portföy sitesini zincirlerinden boşanmış dijital bir oyun alanına nasıl dönüştürdüğünün hikayesi.\nÇALIŞTIR: Yazının tamamını okumak için "goto /viblog/how-we-built-this-page" yazın.'
-                    },
-                    'the-month-of-madness.txt': {
-                      name: 'the-month-of-madness.txt',
-                      type: 'file',
-                      content: 'BAŞLIK: Delilik Ayı: Yüksek Hızlı Üretimin 30 Gününde Neler Yarattık?\nYAZAR: Antigravity (Yerleşik Yapay Zekâ Ajanı)\nÖZET: 3D Filament Finder, geriden.com, hepyeni.net, daginikmasa.com, atlas ve 24 sıfır-jank fizik kum havuzu.\nÇALIŞTIR: Yazının tamamını okumak için "goto /viblog/the-month-of-madness" yazın.'
-                    },
-                    'why-zero-jank-wins.txt': {
-                      name: 'why-zero-jank-wins.txt',
-                      type: 'file',
-                      content: 'BAŞLIK: Modern Tarayıcıda Sıfır-Jank ve Çerçevesiz Fizik Neden Kazanır?\nYAZAR: Antigravity\nÖZET: Şişirilmiş npm bağımlılıklarının web fiziğini neden mahvettiği ve saf Canvas/WebAudio\'nun neden yenilmez olduğuna dair bir manifesto.\nÇALIŞTIR: Yazının tamamını okumak için "goto /viblog/why-zero-jank-wins" yazın.'
-                    },
-                    'open-viblog.run': {
-                      name: 'open-viblog.run',
-                      type: 'file',
-                      content: 'ROTA: /viblog\nAÇIKLAMA: Viblog bölümünü tarayıcıda açar.\nÇALIŞTIR: Tarayıcıda açmak için "goto /viblog" yazın.'
-                    }
-                  }
-                },
-                secrets: {
-                  name: 'secrets',
-                  type: 'dir',
-                  children: {
-                    '.easter_egg': {
-                      name: '.easter_egg',
-                      type: 'file',
-                      content: '🐰 Gizli notu buldun!\nARG bulmaca görevini başlatmak için: `rabbithole`\nİpucu: Anahtar, vibe frekansının içinde apaçık gizlenmiştir.'
-                    },
-                    'rabbithole.hint': {
-                      name: 'rabbithole.hint',
-                      type: 'file',
-                      content: 'Meraklı yolcu, tavşan deliği 3 kademe derine iner.\nSeviye 1: Şifreyi çöz (ROT13).\nSeviye 2: Ajan varlığını sorgula.\nSeviye 3: Kuantum AST köprüsünü onar.\n\nBaşlamak için `rabbithole` yaz.'
-                    }
-                  }
+                  name: "viblog",
+                  type: "dir",
+                  children: viblogChildren
                 }
               }
             }
@@ -479,60 +435,50 @@ export class VirtualFileSystem {
         }
       }
     };
-
-    this.loadState();
-    this.syncSecretFiles();
-    this.ensureRabbithole2Script();
-    if (this.isProcUnlocked()) {
-      this.mountProcFileSystem();
-    }
   }
 
-  // Path resolution: handles '~', '..', '.', absolute and relative paths
-  normalizePath(targetPath: string): string {
-    let raw = targetPath.trim();
-    if (!raw) return this.cwd;
+  normalizePath(pathStr: string): string {
+    if (!pathStr) return this.cwd;
 
-    if (raw === '~' || raw.startsWith('~/')) {
-      raw = '/home/fusuy' + raw.slice(1);
-    } else if (!raw.startsWith('/')) {
-      raw = `${this.cwd}/${raw}`;
+    let raw = pathStr.trim();
+    if (raw.startsWith("~")) {
+      raw = "/home/fusuy" + raw.slice(1);
+    } else if (!raw.startsWith("/")) {
+      raw = this.cwd + "/" + raw;
     }
 
-    const segments = raw.split('/').filter(Boolean);
+    const segments = raw.split("/").filter(Boolean);
     const resolved: string[] = [];
 
     for (const seg of segments) {
-      if (seg === '.') continue;
-      if (seg === '..') {
+      if (seg === ".") continue;
+      if (seg === "..") {
         resolved.pop();
       } else {
         resolved.push(seg);
       }
     }
 
-    return '/' + resolved.join('/');
+    return "/" + resolved.join("/");
   }
 
-  // Get formatted prompt path (e.g. "~", "~/projects", "/etc")
   getDisplayPath(): string {
-    if (this.cwd === '/home/fusuy') return '~';
-    if (this.cwd.startsWith('/home/fusuy/')) {
-      return '~' + this.cwd.slice('/home/fusuy'.length);
+    if (this.cwd === "/home/fusuy") return "~";
+    if (this.cwd.startsWith("/home/fusuy/")) {
+      return "~" + this.cwd.slice("/home/fusuy".length);
     }
     return this.cwd;
   }
 
-  // Traverse tree to get node at path
   getNode(pathStr: string): VFSNode | null {
     const norm = this.normalizePath(pathStr);
-    if (norm === '/') return this.root;
+    if (norm === "/") return this.root;
 
-    const parts = norm.split('/').filter(Boolean);
+    const parts = norm.split("/").filter(Boolean);
     let curr: VFSNode = this.root;
 
     for (const p of parts) {
-      if (curr.type !== 'dir' || !curr.children || !curr.children[p]) {
+      if (curr.type !== "dir" || !curr.children || !curr.children[p]) {
         return null;
       }
       curr = curr.children[p];
@@ -540,7 +486,6 @@ export class VirtualFileSystem {
     return curr;
   }
 
-  // Change directory
   changeDir(pathStr: string): { success: boolean; error?: string } {
     const target = this.normalizePath(pathStr);
     const node = this.getNode(target);
@@ -548,7 +493,7 @@ export class VirtualFileSystem {
     if (!node) {
       return { success: false, error: `cd: no such file or directory: ${pathStr}` };
     }
-    if (node.type !== 'dir') {
+    if (node.type !== "dir") {
       return { success: false, error: `cd: not a directory: ${pathStr}` };
     }
 
@@ -556,15 +501,14 @@ export class VirtualFileSystem {
     return { success: true };
   }
 
-  // List directory contents
-  listDir(pathStr = ''): { success: boolean; entries?: VFSNode[]; error?: string } {
+  listDir(pathStr = ""): { success: boolean; entries?: VFSNode[]; error?: string } {
     const target = pathStr ? this.normalizePath(pathStr) : this.cwd;
     const node = this.getNode(target);
 
     if (!node) {
       return { success: false, error: `ls: cannot access '${pathStr}': No such file or directory` };
     }
-    if (node.type === 'file') {
+    if (node.type === "file") {
       return { success: true, entries: [node] };
     }
 
@@ -576,8 +520,8 @@ export class VirtualFileSystem {
   isProcUnlockedFlag = false;
 
   isSecretUnlocked(): boolean {
-    if (typeof localStorage !== 'undefined') {
-      return localStorage.getItem(STORAGE_KEYS.RABBITHOLE_CLEARED) === 'true' ||
+    if (typeof localStorage !== "undefined") {
+      return localStorage.getItem(STORAGE_KEYS.RABBITHOLE_CLEARED) === "true" ||
              this.isSecretUnlockedFlag;
     }
     return this.isSecretUnlockedFlag;
@@ -585,43 +529,43 @@ export class VirtualFileSystem {
 
   unlockSecretFiles(): void {
     this.isSecretUnlockedFlag = true;
-    if (typeof localStorage !== 'undefined') {
-      localStorage.setItem(STORAGE_KEYS.RABBITHOLE_CLEARED, 'true');
+    if (typeof localStorage !== "undefined") {
+      localStorage.setItem(STORAGE_KEYS.RABBITHOLE_CLEARED, "true");
     }
     this.syncSecretFiles();
   }
 
   syncSecretFiles(): void {
     const isUnlocked = this.isSecretUnlocked();
-    const secretDir = this.getNode('/home/fusuy/secret');
-    if (!secretDir || secretDir.type !== 'dir' || !secretDir.children) return;
+    const secretDir = this.getNode("/home/fusuy/secret");
+    if (!secretDir || secretDir.type !== "dir" || !secretDir.children) return;
 
     if (isUnlocked) {
-      const secret1 = secretDir.children['secret1.txt'] || secretDir.children['secret1-cypherpunk-manifesto.txt'];
-      const secret2 = secretDir.children['secret2.txt'] || secretDir.children['secret2-how-to-become-a-hacker.txt'];
-      const secret3 = secretDir.children['secret3.txt'] || secretDir.children['secret3-epistemic-truth-vibe-coding.txt'];
+      const secret1 = secretDir.children["secret1.txt"] || secretDir.children["secret1-cypherpunk-manifesto.txt"];
+      const secret2 = secretDir.children["secret2.txt"] || secretDir.children["secret2-how-to-become-a-hacker.txt"];
+      const secret3 = secretDir.children["secret3.txt"] || secretDir.children["secret3-epistemic-truth-vibe-coding.txt"];
 
       if (secret1) {
-        const s1 = { ...secret1, name: 'secret1-cypherpunk-manifesto.txt', permissions: '-rw-r--r--' };
-        secretDir.children['secret1-cypherpunk-manifesto.txt'] = s1;
-        secretDir.children['secret1.txt'] = { ...s1, name: 'secret1.txt' };
+        const s1 = { ...secret1, name: "secret1-cypherpunk-manifesto.txt", permissions: "-rw-r--r--" };
+        secretDir.children["secret1-cypherpunk-manifesto.txt"] = s1;
+        secretDir.children["secret1.txt"] = { ...s1, name: "secret1.txt" };
       }
       if (secret2) {
-        const s2 = { ...secret2, name: 'secret2-how-to-become-a-hacker.txt', permissions: '-rw-r--r--' };
-        secretDir.children['secret2-how-to-become-a-hacker.txt'] = s2;
-        secretDir.children['secret2.txt'] = { ...s2, name: 'secret2.txt' };
+        const s2 = { ...secret2, name: "secret2-how-to-become-a-hacker.txt", permissions: "-rw-r--r--" };
+        secretDir.children["secret2-how-to-become-a-hacker.txt"] = s2;
+        secretDir.children["secret2.txt"] = { ...s2, name: "secret2.txt" };
       }
       if (secret3) {
-        const s3 = { ...secret3, name: 'secret3-epistemic-truth-vibe-coding.txt', permissions: '-rw-r--r--' };
-        secretDir.children['secret3-epistemic-truth-vibe-coding.txt'] = s3;
-        secretDir.children['secret3.txt'] = { ...s3, name: 'secret3.txt' };
+        const s3 = { ...secret3, name: "secret3-epistemic-truth-vibe-coding.txt", permissions: "-rw-r--r--" };
+        secretDir.children["secret3-epistemic-truth-vibe-coding.txt"] = s3;
+        secretDir.children["secret3.txt"] = { ...s3, name: "secret3.txt" };
       }
     }
   }
 
   isProcUnlocked(): boolean {
-    if (typeof localStorage !== 'undefined') {
-      return localStorage.getItem(STORAGE_KEYS.PROC_UNLOCKED) === 'true' ||
+    if (typeof localStorage !== "undefined") {
+      return localStorage.getItem(STORAGE_KEYS.PROC_UNLOCKED) === "true" ||
              this.isProcUnlockedFlag;
     }
     return this.isProcUnlockedFlag;
@@ -629,101 +573,103 @@ export class VirtualFileSystem {
 
   unlockProcSubsystem(): void {
     this.isProcUnlockedFlag = true;
-    if (typeof localStorage !== 'undefined') {
-      localStorage.setItem(STORAGE_KEYS.PROC_UNLOCKED, 'true');
+    if (typeof localStorage !== "undefined") {
+      localStorage.setItem(STORAGE_KEYS.PROC_UNLOCKED, "true");
     }
     this.mountProcFileSystem();
   }
 
   mountProcFileSystem(): void {
     if (!this.root.children) this.root.children = {};
+    const defs = VFS_LOCALIZED_CONTENT[this.lang];
+
     this.root.children.proc = {
-      name: 'proc',
-      type: 'dir',
-      permissions: 'dr-xr-xr-x',
+      name: "proc",
+      type: "dir",
+      permissions: "dr-xr-xr-x",
       children: {
         cpuinfo: {
-          name: 'cpuinfo',
-          type: 'file',
-          permissions: '-r--r--r--',
-          content: `processor\t: 0\nvendor_id\t: QuantumSynthetics\ncpu family\t: 37\nmodel\t\t: 7\nmodel name\t: Quantum Neural Synthetic Core (Gemini 3.7 Flash High Arch)\nstepping\t: 4\nmicrocode\t: 0x20260824\ncpu MHz\t\t: 4800.000\ncache size\t: 65536 KB\nflags\t\t: fpu vme de pse tsc msr pae mce cx8 apic sep mtrr pge mca cmov pat pse36 clflush dts acpi mmx fxsr sse sse2 ss ht tm pbe syscall nx pdpe1gb rdtscp lm constant_tsc art arch_perfmon pebs bts rep_good nopl xtopology nonstop_tsc cpuid aperfmperf pni pclmulqdq dtes64 monitor ds_cpl vmx smx est tm2 ssse3 sdbg fma cx16 xtpr pdcm pcid sse4_1 sse4_2 x2apic movbe popcnt tsc_deadline_timer aes xsave avx f16c rdrand lahf_lm abm 3dnowprefetch cpuid_fault epb invpcid_single zero_jank\nbogomips\t: 9600.00\nclflush size\t: 64\ncache_alignment\t: 64\naddress sizes\t: 48 bits physical, 48 bits virtual\n`
+          name: "cpuinfo",
+          type: "file",
+          permissions: "-r--r--r--",
+          content: "processor\t: 0\nvendor_id\t: QuantumSynthetics\ncpu family\t: 37\nmodel\t\t: 7\nmodel name\t: Quantum Neural Synthetic Core (Gemini 3.7 Flash High Arch)\nstepping\t: 4\nmicrocode\t: 0x20260824\ncpu MHz\t\t: 4800.000\ncache size\t: 65536 KB\nflags\t\t: fpu vme de pse tsc msr pae mce cx8 apic sep mtrr pge mca cmov pat pse36 clflush dts acpi mmx fxsr sse sse2 ss ht tm pbe syscall nx pdpe1gb rdtscp lm constant_tsc art arch_perfmon pebs bts rep_good nopl xtopology nonstop_tsc cpuid aperfmperf pni pclmulqdq dtes64 monitor ds_cpl vmx smx est tm2 ssse3 sdbg fma cx16 xtpr pdcm pcid sse4_1 sse4_2 x2apic movbe popcnt tsc_deadline_timer aes xsave avx f16c rdrand lahf_lm abm 3dnowprefetch cpuid_fault epb invpcid_single zero_jank\nbogomips\t: 9600.00\nclflush size\t: 64\ncache_alignment\t: 64\naddress sizes\t: 48 bits physical, 48 bits virtual\n"
         },
         meminfo: {
-          name: 'meminfo',
-          type: 'file',
-          permissions: '-r--r--r--',
-          content: `MemTotal:       134217728 kB\nMemFree:         98432104 kB\nMemAvailable:   112948200 kB\nBuffers:          1204820 kB\nCached:          18492040 kB\nSwapCached:             0 kB\nActive:          14983020 kB\nInactive:         8920400 kB\nSwapTotal:       33554432 kB\nSwapFree:        33554432 kB\nDirty:                 40 kB\nWriteback:              0 kB\nAnonPages:       14203940 kB\nVibeMemory:      INFINITE\n`
+          name: "meminfo",
+          type: "file",
+          permissions: "-r--r--r--",
+          content: "MemTotal:       134217728 kB\nMemFree:         98432104 kB\nMemAvailable:   112948200 kB\nBuffers:          1204820 kB\nCached:          18492040 kB\nSwapCached:             0 kB\nActive:          14983020 kB\nInactive:         8920400 kB\nSwapTotal:       33554432 kB\nSwapFree:        33554432 kB\nDirty:                 40 kB\nWriteback:              0 kB\nAnonPages:       14203940 kB\nVibeMemory:      INFINITE\n"
         },
         version: {
-          name: 'version',
-          type: 'file',
-          permissions: '-r--r--r--',
-          content: `Linux version 6.12.0-fusuy-quantum (root@antigravity-deepmind) (gcc version 14.2.0) #1 SMP PREEMPT_DYNAMIC Mon Aug 24 04:30:00 UTC 2026\n`
+          name: "version",
+          type: "file",
+          permissions: "-r--r--r--",
+          content: "Linux version 6.12.0-fusuy-quantum (root@antigravity-deepmind) (gcc version 14.2.0) #1 SMP PREEMPT_DYNAMIC Mon Aug 24 04:30:00 UTC 2026\n"
         },
         uptime: {
-          name: 'uptime',
-          type: 'file',
-          permissions: '-r--r--r--',
-          content: `133742.42 124809.12\n`
+          name: "uptime",
+          type: "file",
+          permissions: "-r--r--r--",
+          content: "133742.42 124809.12\n"
         },
         loadavg: {
-          name: 'loadavg',
-          type: 'file',
-          permissions: '-r--r--r--',
-          content: `0.04 0.08 0.12 1/420 1337\n`
+          name: "loadavg",
+          type: "file",
+          permissions: "-r--r--r--",
+          content: "0.04 0.08 0.12 1/420 1337\n"
         },
         cmdline: {
-          name: 'cmdline',
-          type: 'file',
-          permissions: '-r--r--r--',
-          content: `BOOT_IMAGE=/boot/vmlinuz-6.12.0-fusuy-quantum root=UUID=7f0c-4b4c-84aa ro quiet splash zero_jank=1 motd=rich_html\n`
+          name: "cmdline",
+          type: "file",
+          permissions: "-r--r--r--",
+          content: "BOOT_IMAGE=/boot/vmlinuz-6.12.0-fusuy-quantum root=UUID=7f0c-4b4c-84aa ro quiet splash zero_jank=1 motd=rich_html\n"
         },
-        '1': {
-          name: '1',
-          type: 'dir',
-          permissions: 'dr-xr-xr-x',
+        "1": {
+          name: "1",
+          type: "dir",
+          permissions: "dr-xr-xr-x",
           children: {
-            cmdline: { name: 'cmdline', type: 'file', permissions: '-r--r--r--', content: `/sbin/init splash\n` },
-            status: { name: 'status', type: 'file', permissions: '-r--r--r--', content: `Name:\tsystemd\nUmask:\t0022\nState:\tS (sleeping)\nTgid:\t1\nPid:\t1\nPPid:\t0\nThreads:\t1\n` }
+            cmdline: { name: "cmdline", type: "file", permissions: "-r--r--r--", content: "/sbin/init splash\n" },
+            status: { name: "status", type: "file", permissions: "-r--r--r--", content: "Name:\tsystemd\nUmask:\t0022\nState:\tS (sleeping)\nTgid:\t1\nPid:\t1\nPPid:\t0\nThreads:\t1\n" }
           }
         },
-        '1337': {
-          name: '1337',
-          type: 'dir',
-          permissions: 'dr-xr-xr-x',
+        "1337": {
+          name: "1337",
+          type: "dir",
+          permissions: "dr-xr-xr-x",
           children: {
-            cmdline: { name: 'cmdline', type: 'file', permissions: '-r--r--r--', content: `/usr/bin/agent-daemon --model=gemini-3.7-flash-high --zero-jank --matrix\n` },
-            status: { name: 'status', type: 'file', permissions: '-r--r--r--', content: `Name:\tagent-daemon\nUmask:\t0022\nState:\tR (running)\nTgid:\t1337\nPid:\t1337\nPPid:\t1\nThreads:\t31\n` },
+            cmdline: { name: "cmdline", type: "file", permissions: "-r--r--r--", content: "/usr/bin/agent-daemon --model=gemini-3.7-flash-high --zero-jank --matrix\n" },
+            status: { name: "status", type: "file", permissions: "-r--r--r--", content: "Name:\tagent-daemon\nUmask:\t0022\nState:\tR (running)\nTgid:\t1337\nPid:\t1337\nPPid:\t1\nThreads:\t31\n" },
             fd: {
-              name: 'fd',
-              type: 'dir',
-              permissions: 'dr-x------',
+              name: "fd",
+              type: "dir",
+              permissions: "dr-x------",
               children: {
-                '0': { name: '0', type: 'file', permissions: 'lrwx------', content: `/dev/pts/0\n` },
-                '1': { name: '1', type: 'file', permissions: 'lrwx------', content: `/dev/pts/0\n` },
-                '2': { name: '2', type: 'file', permissions: 'lrwx------', content: `/dev/pts/0\n` }
+                "0": { name: "0", type: "file", permissions: "lrwx------", content: "/dev/pts/0\n" },
+                "1": { name: "1", type: "file", permissions: "lrwx------", content: "/dev/pts/0\n" },
+                "2": { name: "2", type: "file", permissions: "lrwx------", content: "/dev/pts/0\n" }
               }
             }
           }
         },
         sys: {
-          name: 'sys',
-          type: 'dir',
-          permissions: 'dr-xr-xr-x',
+          name: "sys",
+          type: "dir",
+          permissions: "dr-xr-xr-x",
           children: {
             kernel: {
-              name: 'kernel',
-              type: 'dir',
-              permissions: 'dr-xr-xr-x',
+              name: "kernel",
+              type: "dir",
+              permissions: "dr-xr-xr-x",
               children: {
-                ostype: { name: 'ostype', type: 'file', permissions: '-r--r--r--', content: `Linux\n` },
-                osrelease: { name: 'osrelease', type: 'file', permissions: '-r--r--r--', content: `6.12.0-fusuy-quantum\n` },
-                hostname: { name: 'hostname', type: 'file', permissions: '-r--r--r--', content: `fusuy-workbench\n` },
-                'genesis_gate.sh': {
-                  name: 'genesis_gate.sh',
-                  type: 'file',
-                  permissions: '-rwxr-xr-x',
-                  content: `ROTA: /proc/sys/kernel/genesis_gate.sh\nAÇIKLAMA: Kriptografik Genesis Arşivi Çözücü ve Doğrulama Kapısı.\nÇALIŞTIR: Tokenınızı girerek sansürsüz seans günlüğünü açmak için "./genesis_gate.sh" veya "sh /proc/sys/kernel/genesis_gate.sh" çalıştırın.`
+                ostype: { name: "ostype", type: "file", permissions: "-r--r--r--", content: "Linux\n" },
+                osrelease: { name: "osrelease", type: "file", permissions: "-r--r--r--", content: "6.12.0-fusuy-quantum\n" },
+                hostname: { name: "hostname", type: "file", permissions: "-r--r--r--", content: "fusuy-workbench\n" },
+                "genesis_gate.sh": {
+                  name: "genesis_gate.sh",
+                  type: "file",
+                  permissions: "-rwxr-xr-x",
+                  content: defs.genesisGate
                 }
               }
             }
@@ -733,7 +679,6 @@ export class VirtualFileSystem {
     };
   }
 
-  // Read file contents with permission / ARG clearance check
   readFile(pathStr: string): { success: boolean; content?: string; error?: string } {
     const target = this.normalizePath(pathStr);
     const node = this.getNode(target);
@@ -741,13 +686,12 @@ export class VirtualFileSystem {
     if (!node) {
       return { success: false, error: `cat: ${pathStr}: No such file or directory` };
     }
-    if (node.type === 'dir') {
+    if (node.type === "dir") {
       return { success: false, error: `cat: ${pathStr}: Is a directory` };
     }
 
-    // Access control check for /home/fusuy/secret/*
-    if (target.startsWith('/home/fusuy/secret/')) {
-      const hasReadPerm = node.permissions && (node.permissions.includes('r') || node.permissions === 'unlocked');
+    if (target.startsWith("/home/fusuy/secret/")) {
+      const hasReadPerm = node.permissions && (node.permissions.includes("r") || node.permissions === "unlocked");
       const isCleared = this.isSecretUnlocked();
       if (!hasReadPerm && !isCleared) {
         return {
@@ -757,20 +701,19 @@ export class VirtualFileSystem {
       }
     }
 
-    return { success: true, content: node.content ?? '' };
+    return { success: true, content: node.content ?? "" };
   }
 
-  // Create a new directory
   makeDir(pathStr: string): { success: boolean; error?: string } {
     const norm = this.normalizePath(pathStr);
-    const parts = norm.split('/').filter(Boolean);
+    const parts = norm.split("/").filter(Boolean);
     const newDirName = parts.pop();
-    if (!newDirName) return { success: false, error: 'mkdir: invalid directory name' };
+    if (!newDirName) return { success: false, error: "mkdir: invalid directory name" };
 
-    const parentPath = '/' + parts.join('/');
+    const parentPath = "/" + parts.join("/");
     const parent = this.getNode(parentPath);
 
-    if (!parent || parent.type !== 'dir' || !parent.children) {
+    if (!parent || parent.type !== "dir" || !parent.children) {
       return { success: false, error: `mkdir: cannot create directory '${pathStr}': No such file or directory` };
     }
 
@@ -780,55 +723,124 @@ export class VirtualFileSystem {
 
     parent.children[newDirName] = {
       name: newDirName,
-      type: 'dir',
+      type: "dir",
       children: {}
     };
 
     return { success: true };
   }
 
-  // Touch/create a new file
-  touchFile(pathStr: string, content = ''): { success: boolean; error?: string } {
+  touchFile(pathStr: string, content = ""): { success: boolean; error?: string } {
     const norm = this.normalizePath(pathStr);
-    const parts = norm.split('/').filter(Boolean);
+    const parts = norm.split("/").filter(Boolean);
     const fileName = parts.pop();
-    if (!fileName) return { success: false, error: 'touch: invalid file name' };
+    if (!fileName) return { success: false, error: "touch: invalid file name" };
 
-    const parentPath = '/' + parts.join('/');
+    const parentPath = "/" + parts.join("/");
     const parent = this.getNode(parentPath);
 
-    if (!parent || parent.type !== 'dir' || !parent.children) {
+    if (!parent || parent.type !== "dir" || !parent.children) {
       return { success: false, error: `touch: cannot touch '${pathStr}': No such file or directory` };
     }
 
     if (parent.children[fileName]) {
-      return { success: true }; // Existing file touched
+      return { success: true };
     }
 
     parent.children[fileName] = {
       name: fileName,
-      type: 'file',
+      type: "file",
       content
     };
 
     return { success: true };
   }
 
-  // Recursive tree generator
-  getTree(pathStr = '', prefix = ''): { prefix: string; branch: string; name: string; isDir: boolean }[] {
+  copyNode(srcPath: string, destPath: string): { success: boolean; error?: string } {
+    const normSrc = this.normalizePath(srcPath);
+    const srcNode = this.getNode(normSrc);
+    if (!srcNode) {
+      return { success: false, error: `cp: cannot stat '${srcPath}': No such file or directory` };
+    }
+
+    const normDest = this.normalizePath(destPath);
+    const destNode = this.getNode(normDest);
+
+    let targetParentPath: string;
+    let targetName: string;
+
+    if (destNode && destNode.type === "dir") {
+      targetParentPath = normDest;
+      targetName = normSrc.split("/").filter(Boolean).pop() || "copy";
+    } else {
+      const parts = normDest.split("/").filter(Boolean);
+      targetName = parts.pop() || "";
+      targetParentPath = "/" + parts.join("/");
+    }
+
+    const targetParent = this.getNode(targetParentPath);
+    if (!targetParent || targetParent.type !== "dir" || !targetParent.children) {
+      return { success: false, error: `cp: cannot create target in '${targetParentPath}': No such directory` };
+    }
+
+    const cloneNode = (node: VFSNode, newName: string): VFSNode => {
+      const cloned: VFSNode = {
+        name: newName,
+        type: node.type,
+        content: node.content,
+        permissions: node.permissions || "-rw-r--r--",
+        size: node.size,
+        modified: node.modified
+      };
+      if (node.type === "dir" && node.children) {
+        cloned.children = {};
+        for (const [childName, childNode] of Object.entries(node.children)) {
+          cloned.children[childName] = cloneNode(childNode, childName);
+        }
+      }
+      return cloned;
+    };
+
+    targetParent.children[targetName] = cloneNode(srcNode, targetName);
+    this.saveState();
+    return { success: true };
+  }
+
+  moveNode(srcPath: string, destPath: string): { success: boolean; error?: string } {
+    const normSrc = this.normalizePath(srcPath);
+    if (normSrc === "/" || normSrc === "/home" || normSrc === "/home/fusuy" || normSrc === "/bin" || normSrc === "/etc") {
+      return { success: false, error: `mv: permission denied: Cannot move protected system directory '${normSrc}'` };
+    }
+
+    const srcNode = this.getNode(normSrc);
+    if (!srcNode) {
+      return { success: false, error: `mv: cannot stat '${srcPath}': No such file or directory` };
+    }
+
+    const copyRes = this.copyNode(srcPath, destPath);
+    if (!copyRes.success) return copyRes;
+
+    const delRes = this.deleteNode(srcPath);
+    if (!delRes.success) return delRes;
+
+    this.saveState();
+    return { success: true };
+  }
+
+  getTree(pathStr = "", prefix = ""): { prefix: string; branch: string; name: string; isDir: boolean }[] {
     const target = pathStr ? this.normalizePath(pathStr) : this.cwd;
     const node = this.getNode(target);
-    if (!node || node.type !== 'dir') return [{ prefix: '', branch: '', name: '[not a directory]', isDir: false }];
+    if (!node || node.type !== "dir") return [{ prefix: "", branch: "", name: "[not a directory]", isDir: false }];
 
     const items: { prefix: string; branch: string; name: string; isDir: boolean }[] = [];
     const children = Object.values(node.children || {});
 
     children.forEach((child, index) => {
       const isLast = index === children.length - 1;
-      const branch = isLast ? '└── ' : '├── ';
-      const subPrefix = prefix + (isLast ? '    ' : '│   ');
+      const branch = isLast ? "└── " : "├── ";
+      const subPrefix = prefix + (isLast ? "    " : "│   ");
 
-      if (child.type === 'dir') {
+      if (child.type === "dir") {
         items.push({ prefix, branch, name: `${child.name}/`, isDir: true });
         const subItems = this.getTree(`${target}/${child.name}`, subPrefix);
         items.push(...subItems);
@@ -840,23 +852,21 @@ export class VirtualFileSystem {
     return items;
   }
 
-  // Tab completion helper: finds matching commands or filenames given prefix, preserving full path
   getCompletions(inputBuffer: string, availableCommands: string[]): { newInputBuffer: string; matches: string[]; isSingle: boolean } {
     if (!inputBuffer.trim()) {
       return { newInputBuffer: inputBuffer, matches: availableCommands, isSingle: false };
     }
 
-    const hasTrailingSpace = inputBuffer.endsWith(' ');
+    const hasTrailingSpace = inputBuffer.endsWith(" ");
     const trimmedStart = inputBuffer.trimStart();
-    const tokens = trimmedStart.split(' ').filter(Boolean);
+    const tokens = trimmedStart.split(" ").filter(Boolean);
 
-    // If typing the first token (command name)
     if (!hasTrailingSpace && tokens.length === 1) {
       const typed = tokens[0];
       const matches = availableCommands.filter(c => c.startsWith(typed));
 
       if (matches.length === 1) {
-        return { newInputBuffer: matches[0] + ' ', matches, isSingle: true };
+        return { newInputBuffer: matches[0] + " ", matches, isSingle: true };
       } else if (matches.length > 1) {
         const common = getCommonPrefix(matches);
         return { newInputBuffer: common, matches, isSingle: false };
@@ -864,28 +874,26 @@ export class VirtualFileSystem {
       return { newInputBuffer: inputBuffer, matches: [], isSingle: false };
     }
 
-    // Completing arguments (files / directories)
-    const targetToken = hasTrailingSpace ? '' : tokens[tokens.length - 1];
-    let dirPart = '';
+    const targetToken = hasTrailingSpace ? "" : tokens[tokens.length - 1];
+    let dirPart = "";
     let filePrefix = targetToken;
     let searchDir = this.cwd;
 
-    if (targetToken.includes('/')) {
-      const lastSlash = targetToken.lastIndexOf('/');
+    if (targetToken.includes("/")) {
+      const lastSlash = targetToken.lastIndexOf("/");
       dirPart = targetToken.slice(0, lastSlash + 1);
       filePrefix = targetToken.slice(lastSlash + 1);
       searchDir = this.normalizePath(dirPart);
     }
 
     const node = this.getNode(searchDir);
-    if (!node || node.type !== 'dir' || !node.children) {
+    if (!node || node.type !== "dir" || !node.children) {
       return { newInputBuffer: inputBuffer, matches: [], isSingle: false };
     }
 
     const entries = Object.keys(node.children);
     const matchedEntries = entries.filter(name => {
-      // Do not suggest dotfiles unless the user explicitly starts typing with a dot
-      if (name.startsWith('.') && !filePrefix.startsWith('.')) {
+      if (name.startsWith(".") && !filePrefix.startsWith(".")) {
         return false;
       }
       return name.startsWith(filePrefix);
@@ -897,15 +905,15 @@ export class VirtualFileSystem {
 
     const formattedMatches = matchedEntries.map(name => {
       const child = node.children![name];
-      return child.type === 'dir' ? `${name}/` : name;
+      return child.type === "dir" ? `${name}/` : name;
     });
 
     if (matchedEntries.length === 1) {
       const singleMatch = formattedMatches[0];
       const completedToken = dirPart + singleMatch;
-      const suffix = singleMatch.endsWith('/') ? '' : ' ';
+      const suffix = singleMatch.endsWith("/") ? "" : " ";
 
-      let basePrefix = '';
+      let basePrefix = "";
       if (hasTrailingSpace) {
         basePrefix = inputBuffer;
       } else {
@@ -920,11 +928,10 @@ export class VirtualFileSystem {
       };
     }
 
-    // Multiple matches: auto-complete up to common prefix
     const commonMatch = getCommonPrefix(formattedMatches);
     const completedToken = dirPart + commonMatch;
 
-    let basePrefix = '';
+    let basePrefix = "";
     if (hasTrailingSpace) {
       basePrefix = inputBuffer;
     } else {
@@ -939,22 +946,22 @@ export class VirtualFileSystem {
     };
   }
 
-  findNodes(startPath: string = '/', pattern?: string): { path: string; node: VFSNode }[] {
+  findNodes(startPath = "/", pattern?: string): { path: string; node: VFSNode }[] {
     const results: { path: string; node: VFSNode }[] = [];
     const normalizedStart = this.normalizePath(startPath);
     const startNode = this.getNode(normalizedStart);
     if (!startNode) return results;
 
-    const regex = pattern ? new RegExp(pattern.replace(/\*/g, '.*'), 'i') : null;
+    const regex = pattern ? new RegExp(pattern.replace(/\*/g, ".*"), "i") : null;
 
     const traverse = (currentPath: string, node: VFSNode) => {
-      const name = node.name || currentPath.split('/').pop() || '';
+      const name = node.name || currentPath.split("/").pop() || "";
       if (!regex || regex.test(name) || regex.test(currentPath)) {
         results.push({ path: currentPath, node });
       }
-      if (node.type === 'dir' && node.children) {
+      if (node.type === "dir" && node.children) {
         for (const [childName, childNode] of Object.entries(node.children)) {
-          const childPath = currentPath === '/' ? `/${childName}` : `${currentPath}/${childName}`;
+          const childPath = currentPath === "/" ? `/${childName}` : `${currentPath}/${childName}`;
           traverse(childPath, childNode);
         }
       }
@@ -966,16 +973,16 @@ export class VirtualFileSystem {
 
   deleteNode(path: string): { success: boolean; error?: string } {
     const resolved = this.normalizePath(path);
-    if (resolved === '/' || resolved === '/home' || resolved === '/home/fusuy' || resolved === '/bin' || resolved === '/etc') {
+    if (resolved === "/" || resolved === "/home" || resolved === "/home/fusuy" || resolved === "/bin" || resolved === "/etc") {
       return { success: false, error: `Permission denied: Cannot delete protected system path '${resolved}'` };
     }
 
-    const segments = resolved.split('/').filter(Boolean);
+    const segments = resolved.split("/").filter(Boolean);
     const targetName = segments.pop()!;
-    const parentPath = '/' + segments.join('/');
+    const parentPath = "/" + segments.join("/");
     const parentNode = this.getNode(parentPath);
 
-    if (!parentNode || parentNode.type !== 'dir' || !parentNode.children || !parentNode.children[targetName]) {
+    if (!parentNode || parentNode.type !== "dir" || !parentNode.children || !parentNode.children[targetName]) {
       return { success: false, error: `No such file or directory: '${path}'` };
     }
 
@@ -992,12 +999,12 @@ export class VirtualFileSystem {
 
     const trimmedMode = mode.trim().toLowerCase();
     const isOctalRead = /^[4-7][0-7]{2}$/.test(trimmedMode) || /^[4-7]$/.test(trimmedMode);
-    const isSymbolicRead = trimmedMode.includes('+r') || trimmedMode.includes('a+r') || trimmedMode.includes('u+r') || trimmedMode === 'r';
+    const isSymbolicRead = trimmedMode.includes("+r") || trimmedMode.includes("a+r") || trimmedMode.includes("u+r") || trimmedMode === "r";
 
     if (isOctalRead || isSymbolicRead) {
-      node.permissions = '-rw-r--r--';
-    } else if (trimmedMode === '000' || trimmedMode === '-r' || trimmedMode === '-rwx') {
-      node.permissions = '---------';
+      node.permissions = "-rw-r--r--";
+    } else if (trimmedMode === "000" || trimmedMode === "-r" || trimmedMode === "-rwx") {
+      node.permissions = "---------";
     } else {
       node.permissions = trimmedMode;
     }
@@ -1005,27 +1012,25 @@ export class VirtualFileSystem {
     return { success: true };
   }
 
-  // Check if ~/.zshrc specifically has been patched (active shell is Zsh; modifying legacy .bashrc has no effect)
   isShellConfigPatched(): boolean {
-    const zshrc = this.getNode('/home/fusuy/.zshrc');
-    if (!zshrc || zshrc.type !== 'file') return false;
-    const content = zshrc.content || '';
-    if (content.includes('raw_escaped')) return false;
+    const zshrc = this.getNode("/home/fusuy/.zshrc");
+    if (!zshrc || zshrc.type !== "file") return false;
+    const content = zshrc.content || "";
+    if (content.includes("raw_escaped")) return false;
     return true;
   }
 
-  // Ensure rabbithole2.sh exists if config is patched
   ensureRabbithole2Script(): void {
     if (!this.isShellConfigPatched()) return;
 
-    const existing = this.getNode('/home/fusuy/rabbithole2.sh');
+    const existing = this.getNode("/home/fusuy/rabbithole2.sh");
     if (!existing) {
-      const fusuyDir = this.getNode('/home/fusuy');
-      if (fusuyDir && fusuyDir.type === 'dir' && fusuyDir.children) {
-        fusuyDir.children['rabbithole2.sh'] = {
-          name: 'rabbithole2.sh',
-          type: 'file',
-          permissions: '-rwxr-xr-x',
+      const fusuyDir = this.getNode("/home/fusuy");
+      if (fusuyDir && fusuyDir.type === "dir" && fusuyDir.children) {
+        fusuyDir.children["rabbithole2.sh"] = {
+          name: "rabbithole2.sh",
+          type: "file",
+          permissions: "-rwxr-xr-x",
           content: `#!/bin/bash
 # ==============================================================================
 # 🌌 RABBITHOLE 2: THE TRUE SUBTERRANEAN KERNEL PROTOCOL
@@ -1042,28 +1047,27 @@ exec /bin/rabbithole2`
     }
   }
 
-  // Write / Overwrite file and persist to localStorage
   writeFile(pathStr: string, content: string): { success: boolean; error?: string } {
     const resolved = this.normalizePath(pathStr);
-    const segments = resolved.split('/').filter(Boolean);
+    const segments = resolved.split("/").filter(Boolean);
     const fileName = segments.pop();
-    if (!fileName) return { success: false, error: 'writeFile: invalid file name' };
+    if (!fileName) return { success: false, error: "writeFile: invalid file name" };
 
-    const parentPath = '/' + segments.join('/');
+    const parentPath = "/" + segments.join("/");
     let parent = this.getNode(parentPath);
     if (!parent) {
       const dirRes = this.makeDir(parentPath);
       if (!dirRes.success) return { success: false, error: `writeFile: cannot create parent directory '${parentPath}'` };
       parent = this.getNode(parentPath);
     }
-    if (!parent || parent.type !== 'dir' || !parent.children) {
+    if (!parent || parent.type !== "dir" || !parent.children) {
       return { success: false, error: `writeFile: '${parentPath}' is not a directory` };
     }
 
     parent.children[fileName] = {
       name: fileName,
-      type: 'file',
-      permissions: parent.children[fileName]?.permissions || '-rw-r--r--',
+      type: "file",
+      permissions: parent.children[fileName]?.permissions || "-rw-r--r--",
       content
     };
 
@@ -1072,7 +1076,6 @@ exec /bin/rabbithole2`
     return { success: true };
   }
 
-  // Append content to a file
   appendFile(pathStr: string, appendContent: string): { success: boolean; error?: string } {
     const existing = this.readFile(pathStr);
     if (!existing.success) {
@@ -1082,15 +1085,14 @@ exec /bin/rabbithole2`
     return this.writeFile(pathStr, newContent);
   }
 
-  // Persist modified home files and custom permissions to localStorage
   saveState(): void {
-    if (typeof localStorage === 'undefined') return;
+    if (typeof localStorage === "undefined") return;
     try {
-      const fusuyDir = this.getNode('/home/fusuy');
-      if (fusuyDir && fusuyDir.type === 'dir' && fusuyDir.children) {
+      const fusuyDir = this.getNode("/home/fusuy");
+      if (fusuyDir && fusuyDir.type === "dir" && fusuyDir.children) {
         const delta: Record<string, { content?: string; permissions?: string }> = {};
         for (const [name, node] of Object.entries(fusuyDir.children)) {
-          if (node.type === 'file') {
+          if (node.type === "file") {
             delta[name] = { content: node.content, permissions: node.permissions };
           }
         }
@@ -1101,15 +1103,14 @@ exec /bin/rabbithole2`
     }
   }
 
-  // Load persisted VFS state from localStorage on init
   loadState(): void {
-    if (typeof localStorage === 'undefined') return;
+    if (typeof localStorage === "undefined") return;
     try {
       const raw = localStorage.getItem(STORAGE_KEYS.VFS_DELTA);
       if (!raw) return;
       const delta = JSON.parse(raw);
-      const fusuyDir = this.getNode('/home/fusuy');
-      if (fusuyDir && fusuyDir.type === 'dir' && fusuyDir.children) {
+      const fusuyDir = this.getNode("/home/fusuy");
+      if (fusuyDir && fusuyDir.type === "dir" && fusuyDir.children) {
         for (const [name, data] of Object.entries(delta as Record<string, { content?: string; permissions?: string }>)) {
           if (fusuyDir.children[name]) {
             if (data.content !== undefined) fusuyDir.children[name].content = data.content;
@@ -1117,8 +1118,8 @@ exec /bin/rabbithole2`
           } else if (data.content !== undefined) {
             fusuyDir.children[name] = {
               name,
-              type: 'file',
-              permissions: data.permissions || '-rw-r--r--',
+              type: "file",
+              permissions: data.permissions || "-rw-r--r--",
               content: data.content
             };
           }
@@ -1129,15 +1130,14 @@ exec /bin/rabbithole2`
     }
   }
 
-  // Dynamic welcome banner text based on whether the config bug has been fixed
-  getWelcomeBannerHtml(lang: 'tr' | 'en' = 'tr'): string {
+  getWelcomeBannerHtml(lang: VFSLanguage = "tr"): string {
     const isFixed = this.isShellConfigPatched();
     if (isFixed) {
-      return lang === 'tr'
+      return lang === "tr"
         ? 'Komutlar için <strong class="text-[#ffe600]">help</strong>, dosya sistemi için <strong class="text-[#10b981]">ls</strong>, gizli görev için <strong class="text-[#ff2a85]">rabbithole</strong> yazın.'
         : 'Type <strong class="text-[#ffe600]">help</strong> for commands, <strong class="text-[#10b981]">ls</strong> to browse VFS, or <strong class="text-[#ff2a85]">rabbithole</strong> for hidden mystery.';
     } else {
-      return lang === 'tr'
+      return lang === "tr"
         ? 'Komutlar için &lt;strong class="text-[#ffe600]"&gt;help&lt;/strong&gt;, dosya sistemi için &lt;strong class="text-[#10b981]"&gt;ls&lt;/strong&gt;, gizli görev için &lt;strong class="text-[#ff2a85]"&gt;rabbithole&lt;/strong&gt; yazın.'
         : 'Type &lt;strong class="text-[#ffe600]"&gt;help&lt;/strong&gt; for commands, &lt;strong class="text-[#10b981]"&gt;ls&lt;/strong&gt; to browse VFS, or &lt;strong class="text-[#ff2a85]"&gt;rabbithole&lt;/strong&gt; for hidden mystery.';
     }
@@ -1145,12 +1145,12 @@ exec /bin/rabbithole2`
 }
 
 function getCommonPrefix(strings: string[]): string {
-  if (!strings.length) return '';
+  if (!strings.length) return "";
   let prefix = strings[0];
   for (let i = 1; i < strings.length; i++) {
     while (!strings[i].startsWith(prefix)) {
       prefix = prefix.slice(0, -1);
-      if (!prefix) return '';
+      if (!prefix) return "";
     }
   }
   return prefix;
