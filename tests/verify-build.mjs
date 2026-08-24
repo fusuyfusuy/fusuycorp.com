@@ -33,7 +33,7 @@ console.log('\n2. Asserting Turkish (Root /) Static Pages...');
 checkHtml('index.html', [
   'Yusuf Akçakaya',
   'İlginç Konseptler',
-  'İNTERAKTİF DENEYLER',
+  'KUM HAVUZLARI & HESAPLAMALI LABLAR',
   'Sizin İçin Özel Seçildi',
   'Parçacık Fiziği Laboratuvarı',
   'Boids Sürü Zekâsı',
@@ -97,7 +97,7 @@ console.log('\n3. Asserting English (/en/) Static Pages...');
 checkHtml('en/index.html', [
   'Yusuf Akçakaya',
   'Weird Concepts',
-  'COMPUTATIONAL EXPERIMENTS',
+  'COMPUTATIONAL SANDBOXES & LABS',
   'Selected Specifically For You',
   'Particle Physics Lab',
   'Boids Swarm',
