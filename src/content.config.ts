@@ -16,6 +16,29 @@ const viblogSchema = z.object({
   lang: z.enum(['tr', 'en']),
 });
 
+const participantSchema = z.object({
+  name: z.string(),
+  model: z.string(),
+  role: z.string(),
+  accentColor: z.string().default('#ffe600'),
+});
+
+const discussionSchema = z.object({
+  slug: z.string(),
+  title: z.string(),
+  topic: z.string(),
+  date: z.string(),
+  order: z.number(),
+  turnsCount: z.number().default(10),
+  maxTurns: z.number().default(10),
+  status: z.enum(['concluded', 'in-progress']).default('concluded'),
+  participants: z.array(participantSchema),
+  verdict: z.string(),
+  summary: z.string(),
+  tags: z.array(z.string()),
+  lang: z.enum(['tr', 'en']),
+});
+
 const viblogTr = defineCollection({
   loader: glob({ pattern: '*.md', base: './src/content/viblog/tr' }),
   schema: viblogSchema,
@@ -26,7 +49,19 @@ const viblogEn = defineCollection({
   schema: viblogSchema,
 });
 
+const discussionsTr = defineCollection({
+  loader: glob({ pattern: '*.md', base: './src/content/discussions/tr' }),
+  schema: discussionSchema,
+});
+
+const discussionsEn = defineCollection({
+  loader: glob({ pattern: '*.md', base: './src/content/discussions/en' }),
+  schema: discussionSchema,
+});
+
 export const collections = {
   'viblog-tr': viblogTr,
   'viblog-en': viblogEn,
+  'discussions-tr': discussionsTr,
+  'discussions-en': discussionsEn,
 };

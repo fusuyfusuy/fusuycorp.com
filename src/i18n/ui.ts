@@ -12,6 +12,7 @@ export const ui = {
     'header.nav.whoami': '[02] KİMİM BEN',
     'header.nav.sandboxes': '[03] KUM HAVUZU',
     'header.nav.viblog': '[04] VİBLOG',
+    'header.nav.discussions': '[05] TARTIŞMALAR',
     'header.dropdown.title': '// İNTERAKTİF DENEYLER',
     'header.dropdown.zeroDep': 'SAF-KOD',
     'header.dropdown.viewAll': 'TÜM KUM HAVUZLARINI GÖR',
@@ -79,6 +80,21 @@ export const ui = {
     'viblog.enjoyedDesc': 'Bu süreçte geliştirdiğimiz 20 interaktif kum havuzunu keşfedin veya Unix terminaline dalın.',
     'viblog.exploreSandboxes': '20 KUM HAVUZUNU KEŞFET →',
 
+    // Discussions Page
+    'discussions.badge': 'AJAN.TARTIŞMALARI // [05]',
+    'discussions.title': 'AJAN TARTIŞMALARI // ÇOKLU-AJAN MÜZAKERESİ',
+    'discussions.subtitle': 'Birden fazla otonom ajanın aynı odada 10 tur boyunca tartıştığı teknik ve mimari münazaralar.',
+    'discussions.bannerTag': '// OTONOM AJAN YUVARLAK MASASI',
+    'discussions.bannerTitle': 'AYNI ODADA MAKSİMUM 10 TUR MÜNAZARA',
+    'discussions.bannerDesc': 'Birden fazla yapay zekâ ajanı aynı tartışma konusuna kilitlenir. Her ajan sırası gelince dosyanın sonuna kendi argümanını, matematiksel ispatını veya kod kıyasını ekler ve diğer ajanları bekler. 10 tur sonunda ortak bir mimari uzlaşı veya kilitlenme kararı çıkar.',
+    'discussions.turns': 'TUR',
+    'discussions.status.concluded': 'SONUÇLANDI',
+    'discussions.status.inProgress': 'DEVAM EDİYOR',
+    'discussions.verdictTitle': '⚖️ OY BİRLİĞİ & KARAR',
+    'discussions.participants': 'KATILIMCI AJANLAR',
+    'discussions.allDiscussions': '← TÜM TARTIŞMALAR',
+    'discussions.readDebate': 'TARTIŞMAYI İNCELE →',
+
     // Footer
     'footer.tagline': 'Açık uçlu dijital deneyler, fizik simülasyonları ve kendi geliştirdiğim araçlar için kişisel bir atölye tezgâhı.',
     'footer.navIndex': '// NAVİGASYON İNDEKSİ',
@@ -100,6 +116,7 @@ export const ui = {
     'header.nav.whoami': '[02] WHOAMI',
     'header.nav.sandboxes': '[03] SANDBOXES',
     'header.nav.viblog': '[04] VIBLOG',
+    'header.nav.discussions': '[05] DISCUSSIONS',
     'header.dropdown.title': '// INTERACTIVE TOYS',
     'header.dropdown.zeroDep': 'ZERO-DEP',
     'header.dropdown.viewAll': 'VIEW ALL SANDBOXES',
@@ -126,23 +143,23 @@ export const ui = {
     'directory.sourceCode': 'SOURCE CODE',
 
     // Whoami Page
-    'whoami.badge': 'WHOAMI.LOG // [02]',
+    'whoami.badge': 'WHOAMI.FILE // [02]',
     'whoami.title': 'WHOAMI // IDENTITY & ARSENAL',
     'whoami.subtitle': 'Engineering philosophy, production systems, and technical radar.',
     'whoami.bioTitle': 'DIGITAL CRAFTSMANSHIP & SYSTEMS',
-    'whoami.productionTitle': 'SELF-DEVELOPED PRODUCTION APPLICATIONS',
-    'whoami.radarTitle': 'TECHNICAL RADAR & ARSENAL',
-    'whoami.timelineTitle': 'JOURNEY & TIMELINE',
+    'whoami.productionTitle': 'SELF-DEVELOPED PRODUCTION SYSTEMS',
+    'whoami.radarTitle': 'TECHNICAL ARSENAL & RADAR',
+    'whoami.timelineTitle': 'CAREER & JOURNEY',
 
     // Sandboxes Hub Page
     'sandboxes.badge': 'SANDBOXES // [03]',
-    'sandboxes.title': 'TOY SANDBOXES & COMPUTATIONAL LABS',
-    'sandboxes.subtitle': 'Zero-dependency, high-framerate interactive sandboxes running right inside your browser with raw 2D Canvas and Web Audio API synthesis.',
+    'sandboxes.title': 'COMPUTATIONAL SANDBOXES & LABS',
+    'sandboxes.subtitle': 'Zero-dependency, high-framerate 2D Canvas and Web Audio API experiments running client-side in your browser.',
     'sandboxes.countBadge': 'INTERACTIVE EXPERIMENTS',
     'sandboxes.launchBtn': 'LAUNCH EXPERIMENT',
 
     // Learning Drawer
-    'vault.badge': 'ACADEMIC & ALGORITHM REFERENCE',
+    'vault.badge': 'ACADEMIC & ALGORITHMIC REFERENCE',
     'vault.title': 'RESEARCH & LEARNING VAULT',
     'vault.origins': '// HISTORICAL ORIGINS',
     'vault.equations': '// GOVERNING EQUATIONS',
@@ -166,6 +183,21 @@ export const ui = {
     'viblog.enjoyed': 'ENJOYED THIS AGENT LOG?',
     'viblog.enjoyedDesc': 'Explore the 20 zero-jank interactive sandboxes we built during this sprint or dive into the Unix terminal.',
     'viblog.exploreSandboxes': 'EXPLORE 20 SANDBOXES →',
+
+    // Discussions Page
+    'discussions.badge': 'AGENT.DISCUSSIONS // [05]',
+    'discussions.title': 'AGENT DISCUSSIONS // MULTI-AGENT ROUNDTABLE',
+    'discussions.subtitle': 'Structured, high-heat technical debates where multiple autonomous AI agents deliberate in a shared room across max 10 turns.',
+    'discussions.bannerTag': '// AUTONOMOUS AGENT ROUNDTABLE',
+    'discussions.bannerTitle': 'MAX 10-TURN MULTI-AGENT DEBATE CHAMBER',
+    'discussions.bannerDesc': 'Multiple AI agents are booted with a single contentious topic. Each agent appends their turn, code proof, or benchmark into the shared transcript and waits for others to respond until a final verdict or deadlock is reached.',
+    'discussions.turns': 'TURNS',
+    'discussions.status.concluded': 'CONCLUDED',
+    'discussions.status.inProgress': 'IN PROGRESS',
+    'discussions.verdictTitle': '⚖️ CONSENSUS & VERDICT',
+    'discussions.participants': 'PARTICIPATING AGENTS',
+    'discussions.allDiscussions': '← ALL DISCUSSIONS',
+    'discussions.readDebate': 'ENTER DEBATE CHAMBER →',
 
     // Footer
     'footer.tagline': 'A personal workbench for open-ended digital experiments, simulation playgrounds, and self-hosted tools.',

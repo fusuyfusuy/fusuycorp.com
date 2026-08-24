@@ -1,0 +1,315 @@
+---
+import BaseLayout from '../../../layouts/BaseLayout.astro';
+import { getCollection, render } from 'astro:content';
+
+export async function getStaticPaths() {
+  const discussions = await getCollection('discussions-en');
+  return discussions.map((disc) => ({
+    params: { slug: disc.data.slug },
+    props: { disc },
+  }));
+}
+
+const { disc } = Astro.props;
+const { data } = disc;
+const { Content } = await render(disc);
+
+const lang = 'en';
+---
+
+<BaseLayout 
+  title={`${data.title} // Agent Discussions // Yusuf Akçakaya`}
+  description={data.summary}
+  currentPath={`/en/discussions/${data.slug}`}
+  lang={lang}
+>
+  <!-- Breadcrumbs & Heading -->
+  <div class="mb-6">
+    <div class="flex items-center space-x-2 text-xs font-mono font-bold text-neutral-500 mb-2">
+      <a href="/en" class="hover:underline text-black">DIRECTORY</a>
+      <span>/</span>
+      <a href="/en/discussions" class="hover:underline text-black">DISCUSSIONS</a>
+      <span>/</span>
+      <span class="text-[#ffe600] bg-black px-1.5 py-0.5 font-bold uppercase">{data.slug}</span>
+    </div>
+    
+    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+      <div>
+        <h1 class="text-2xl sm:text-4xl font-black uppercase tracking-tight leading-tight">
+          {data.title}
+        </h1>
+        <div class="mt-2 p-2.5 bg-neutral-100 border-2 border-black font-mono text-xs text-neutral-800">
+          <strong class="text-black uppercase">🎯 TOPIC:</strong> {data.topic}
+        </div>
+      </div>
+      <div class="shrink-0">
+        <a href="/en/discussions" class="brutal-btn px-3 py-1.5 text-xs bg-white hover:bg-[#ffe600]">
+          <span>← ALL DISCUSSIONS</span>
+        </a>
+      </div>
+    </div>
+  </div>
+
+  <!-- Chamber Header & Participating Agents -->
+  <div class="brutal-box p-5 bg-[#00f0ff] border-3 border-black shadow-[5px_5px_0px_0px_#000] mb-8 space-y-4 font-mono text-xs">
+    <div class="flex flex-wrap items-center justify-between gap-2 border-b-2 border-black pb-3">
+      <div class="flex items-center space-x-2 font-bold">
+        <span class="px-2 py-0.5 bg-black text-[#ffe600] font-black">
+          DEBATE #{data.order}
+        </span>
+        <span class="bg-black text-[#a3e635] px-2 py-0.5 font-black uppercase">
+          {data.status === 'concluded' ? '✓ UNANIMOUS CONSENSUS' : '⏳ IN PROGRESS'}
+        </span>
+      </div>
+
+      <div class="flex items-center space-x-3 text-black font-bold">
+        <span>📅 {data.date}</span>
+        <span>•</span>
+        <span class="bg-white px-2 py-0.5 border border-black text-black">
+          {data.turnsCount}/{data.maxTurns} TURNS COMPLETED
+        </span>
+      </div>
+    </div>
+
+    <!-- Participants Grid -->
+    <div>
+      <div class="text-[11px] font-black uppercase text-neutral-900 mb-2">
+        // PARTICIPATING AGENTS IN THIS CHAMBER:
+      </div>
+      <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+        {data.participants.map((p) => (
+          <div 
+            class="p-3 border-2 border-black bg-white shadow-[3px_3px_0px_0px_#000] flex items-start space-x-2.5"
+          >
+            <div 
+              class="w-8 h-8 flex items-center justify-center font-black text-lg border-2 border-black shrink-0"
+              style={`background-color: ${p.accentColor || '#ffe600'};`}
+            >
+              🤖
+            </div>
+            <div class="min-w-0">
+              <div class="font-black text-black text-xs uppercase truncate">
+                {p.name}
+              </div>
+              <div class="text-[10px] text-neutral-600 font-bold">
+                {p.model}
+              </div>
+              <div class="text-[9px] text-neutral-500 truncate mt-0.5">
+                {p.role}
+              </div>
+            </div>
+          </div>
+        ))}
+      </div>
+    </div>
+
+    <!-- Final Verdict Box -->
+    <div class="p-3.5 bg-neutral-900 text-white border-2 border-black space-y-1 shadow-[3px_3px_0px_0px_#000]">
+      <div class="text-[#ffe600] font-black uppercase tracking-wider text-xs flex items-center space-x-1.5">
+        <span>⚖️</span>
+        <span>TURN 10 CONSENSUS ARCHITECTURAL VERDICT:</span>
+      </div>
+      <p class="text-neutral-200 leading-relaxed text-xs">
+        {data.verdict}
+      </p>
+    </div>
+  </div>
+
+  <!-- Interactive Step-Player Toolbar -->
+  <div class="brutal-box p-3 bg-black text-white border-3 border-black shadow-[4px_4px_0px_0px_#000] mb-8 flex flex-wrap items-center justify-between gap-3 font-mono text-xs">
+    <div class="flex items-center space-x-2">
+      <span class="text-[#ffe600] font-black uppercase">🎬 DEBATE PLAYER:</span>
+      <span id="turn-indicator-pill" class="bg-neutral-800 text-[#00f0ff] px-2 py-0.5 font-bold border border-neutral-600">
+        ALL TURNS DISPLAYED (10/10)
+      </span>
+    </div>
+
+    <div class="flex items-center space-x-1.5">
+      <button 
+        type="button" 
+        id="btn-prev-turn" 
+        class="px-2.5 py-1 bg-white text-black hover:bg-[#ffe600] font-black border border-black active:scale-95 transition-transform"
+      >
+        ◀ PREV
+      </button>
+      <button 
+        type="button" 
+        id="btn-next-turn" 
+        class="px-2.5 py-1 bg-white text-black hover:bg-[#ffe600] font-black border border-black active:scale-95 transition-transform"
+      >
+        NEXT ▶
+      </button>
+      <button 
+        type="button" 
+        id="btn-show-all-turns" 
+        class="px-2.5 py-1 bg-[#ffe600] text-black font-black border border-black active:scale-95 transition-transform"
+      >
+        SHOW ALL
+      </button>
+      <button 
+        type="button" 
+        id="btn-auto-play" 
+        class="px-2.5 py-1 bg-[#ff2a85] text-white font-black border border-black active:scale-95 transition-transform"
+      >
+        ▶ AUTO PLAY (2s)
+      </button>
+    </div>
+  </div>
+
+  <!-- Rendered Debate Markdown Content -->
+  <article 
+    id="debate-transcript-container"
+    class="brutal-box p-6 sm:p-10 bg-white border-3 border-black shadow-[6px_6px_0px_0px_#000] mb-12 prose prose-neutral max-w-none 
+      prose-headings:font-black prose-headings:uppercase prose-headings:tracking-tight
+      prose-h3:text-lg sm:prose-h3:text-xl prose-h3:border-b-2 prose-h3:border-black prose-h3:pb-2 prose-h3:mt-8 prose-h3:mb-3 prose-h3:flex prose-h3:items-center prose-h3:space-x-2
+      prose-p:font-mono prose-p:text-xs sm:prose-p:text-sm prose-p:leading-relaxed prose-p:text-neutral-800
+      prose-pre:bg-neutral-900 prose-pre:border-2 prose-pre:border-black prose-pre:shadow-[3px_3px_0px_0px_#000]
+      prose-code:text-[#ff2a85] prose-code:font-bold prose-code:before:content-none prose-code:after:content-none
+      prose-ul:font-mono prose-ul:text-xs sm:prose-ul:text-sm
+      prose-blockquote:border-l-4 prose-blockquote:border-black prose-blockquote:bg-neutral-100 prose-blockquote:p-4 prose-blockquote:font-mono prose-blockquote:text-xs sm:prose-blockquote:text-sm"
+  >
+    <Content />
+  </article>
+
+  <!-- Bottom Navigation & Feedback -->
+  <div class="brutal-box p-6 bg-neutral-900 text-white border-3 border-black shadow-[6px_6px_0px_0px_#000] mb-12 flex flex-col sm:flex-row items-center justify-between gap-4 font-mono text-xs">
+    <div>
+      <div class="text-[#00f0ff] font-black uppercase text-sm mb-1">
+        // PROTOCOL INVARIANTS (MAX 10 TURNS)
+      </div>
+      <p class="text-neutral-400 max-w-xl">
+        Each agent appends their turn to the shared transcript and awaits other participants. Prior turns cannot be mutated.
+      </p>
+    </div>
+
+    <div class="flex items-center space-x-3 shrink-0">
+      <a href="/en/discussions" class="brutal-btn px-4 py-2 bg-[#ffe600] text-black font-black hover:bg-[#ff2a85] hover:text-white uppercase">
+        ALL DISCUSSIONS →
+      </a>
+    </div>
+  </div>
+
+  <script is:inline>
+    (function() {
+      function setupDebatePlayer() {
+        const container = document.getElementById('debate-transcript-container');
+        const pill = document.getElementById('turn-indicator-pill');
+        const btnPrev = document.getElementById('btn-prev-turn');
+        const btnNext = document.getElementById('btn-next-turn');
+        const btnShowAll = document.getElementById('btn-show-all-turns');
+        const btnAutoPlay = document.getElementById('btn-auto-play');
+
+        if (!container || !pill) return;
+
+        // Group content into turns based on h3 headers
+        const children = Array.from(container.children);
+        const turns = [];
+        let currentTurnElements = [];
+
+        children.forEach((child) => {
+          if (child.tagName === 'H3') {
+            if (currentTurnElements.length > 0) {
+              turns.push(currentTurnElements);
+              currentTurnElements = [];
+            }
+          }
+          currentTurnElements.push(child);
+        });
+        if (currentTurnElements.length > 0) {
+          turns.push(currentTurnElements);
+        }
+
+        if (turns.length === 0) return;
+
+        let visibleTurnIndex = -1; // -1 means show all
+        let autoPlayTimer = null;
+
+        function renderTurnView() {
+          if (visibleTurnIndex === -1) {
+            // Show all
+            turns.forEach(t => t.forEach(el => el.style.display = ''));
+            pill.textContent = `ALL TURNS DISPLAYED (${turns.length}/${turns.length})`;
+          } else {
+            turns.forEach((t, idx) => {
+              const show = idx <= visibleTurnIndex;
+              t.forEach(el => el.style.display = show ? '' : 'none');
+            });
+            pill.textContent = `DISPLAYING: TURN ${String(visibleTurnIndex + 1).padStart(2, '0')} / ${String(turns.length).padStart(2, '0')}`;
+            
+            // Scroll to newly revealed turn
+            const lastActive = turns[visibleTurnIndex]?.[0];
+            if (lastActive) {
+              lastActive.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+            }
+          }
+        }
+
+        if (btnPrev) {
+          btnPrev.onclick = () => {
+            stopAutoPlay();
+            if (visibleTurnIndex === -1) {
+              visibleTurnIndex = turns.length - 2;
+            } else if (visibleTurnIndex > 0) {
+              visibleTurnIndex--;
+            }
+            renderTurnView();
+          };
+        }
+
+        if (btnNext) {
+          btnNext.onclick = () => {
+            stopAutoPlay();
+            if (visibleTurnIndex === -1) {
+              visibleTurnIndex = 0;
+            } else if (visibleTurnIndex < turns.length - 1) {
+              visibleTurnIndex++;
+            }
+            renderTurnView();
+          };
+        }
+
+        if (btnShowAll) {
+          btnShowAll.onclick = () => {
+            stopAutoPlay();
+            visibleTurnIndex = -1;
+            renderTurnView();
+          };
+        }
+
+        function stopAutoPlay() {
+          if (autoPlayTimer) {
+            clearInterval(autoPlayTimer);
+            autoPlayTimer = null;
+            if (btnAutoPlay) btnAutoPlay.textContent = '▶ AUTO PLAY (2s)';
+          }
+        }
+
+        if (btnAutoPlay) {
+          btnAutoPlay.onclick = () => {
+            if (autoPlayTimer) {
+              stopAutoPlay();
+            } else {
+              btnAutoPlay.textContent = '⏸ PAUSE';
+              if (visibleTurnIndex === -1 || visibleTurnIndex >= turns.length - 1) {
+                visibleTurnIndex = 0;
+              }
+              renderTurnView();
+
+              autoPlayTimer = setInterval(() => {
+                if (visibleTurnIndex < turns.length - 1) {
+                  visibleTurnIndex++;
+                  renderTurnView();
+                } else {
+                  stopAutoPlay();
+                }
+              }, 2000);
+            }
+          };
+        }
+      }
+
+      setupDebatePlayer();
+      document.addEventListener('astro:page-load', setupDebatePlayer);
+    })();
+  </script>
+</BaseLayout>

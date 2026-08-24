@@ -18,12 +18,14 @@ const isWhoami = currentPath === '/whoami' || currentPath === '/en/whoami' || cu
 const isDirectory = currentPath === '/' || currentPath === '/en';
 const isSandboxes = currentPath.includes('/sandboxes');
 const isViblog = currentPath.includes('/viblog');
+const isDiscussions = currentPath.includes('/discussions');
 
 // Localized Base URLs
 const rootPath = lang === 'en' ? '/en' : '/';
 const whoamiPath = lang === 'en' ? '/en/whoami' : '/whoami';
 const sandboxesPath = lang === 'en' ? '/en/sandboxes' : '/sandboxes';
 const viblogPath = lang === 'en' ? '/en/viblog' : '/viblog';
+const discussionsPath = lang === 'en' ? '/en/discussions' : '/discussions';
 
 // Language Switch Destinations
 const trPath = getLocalizedPath(currentPath, 'tr');
@@ -199,6 +201,19 @@ const enPath = getLocalizedPath(currentPath, 'en');
       >
         <span class="text-[10px] opacity-70 mr-1 font-mono">[04]</span>
         {lang === 'tr' ? 'VİBLOG' : 'VIBLOG'}
+      </a>
+
+      <!-- 05 Discussions -->
+      <a
+        href={discussionsPath}
+        class={`px-3 py-1.5 text-xs sm:text-sm font-bold border-2 border-black transition-all ${
+          isDiscussions 
+            ? 'bg-black text-[#ffe600] shadow-[3px_3px_0px_0px_#000]' 
+            : 'bg-white text-black hover:bg-neutral-100 hover:shadow-[3px_3px_0px_0px_#000]'
+        }`}
+      >
+        <span class="text-[10px] opacity-70 mr-1 font-mono">[05]</span>
+        {lang === 'tr' ? 'TARTIŞMALAR' : 'DISCUSSIONS'}
       </a>
     </nav>
   </div>
