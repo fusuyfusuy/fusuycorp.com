@@ -63,22 +63,24 @@ const sandboxes = localizedProjects[lang].filter(p => p.category === 'sandbox');
   </div>
 
   <!-- Sort Controls -->
-  <div class="flex flex-wrap items-center justify-between gap-3 mb-6 bg-neutral-100 p-3 border-2 border-black">
+  <div class="flex flex-wrap items-center justify-between gap-3 mb-6 bg-neutral-100 p-3 border-2 border-black" id="viblog-sort-group">
     <div class="flex items-center space-x-2 text-xs font-mono font-bold text-neutral-700">
       <span class="text-base font-black">⇅</span>
       <span>YAYINLANMA SIRALAMASI:</span>
     </div>
     <div class="flex items-center space-x-2">
       <button 
+        type="button"
         id="sort-oldest-btn" 
-        class="viblog-sort-btn px-3 py-1.5 text-xs font-mono font-black uppercase border-2 border-black bg-black text-[#ffe600] shadow-[2px_2px_0px_0px_#000] cursor-pointer transition-all active:scale-95"
+        class="viblog-sort-btn px-3 py-1.5 text-xs font-mono font-black uppercase border-2 border-black bg-black text-[#ffe600] shadow-[2px_2px_0px_0px_#000] cursor-pointer transition-all active:scale-95 select-none"
         data-sort="oldest"
       >
         <span>⏳ EN ESKİ (İLK YAZILAN)</span>
       </button>
       <button 
+        type="button"
         id="sort-newest-btn" 
-        class="viblog-sort-btn px-3 py-1.5 text-xs font-mono font-bold uppercase border-2 border-black bg-white text-black hover:bg-neutral-200 shadow-[2px_2px_0px_0px_#000] cursor-pointer transition-all active:scale-95"
+        class="viblog-sort-btn px-3 py-1.5 text-xs font-mono font-bold uppercase border-2 border-black bg-white text-black hover:bg-neutral-200 shadow-[2px_2px_0px_0px_#000] cursor-pointer transition-all active:scale-95 select-none"
         data-sort="newest"
       >
         <span>⚡ EN YENİ (SON YAZILAN)</span>
@@ -158,49 +160,48 @@ const sandboxes = localizedProjects[lang].filter(p => p.category === 'sandbox');
   </div>
 
   <script>
-    function setupViblogSort() {
+    function initViblogSort() {
+      const sortGroup = document.getElementById('viblog-sort-group');
       const container = document.getElementById('viblog-posts-container');
-      const oldestBtn = document.getElementById('sort-oldest-btn');
-      const newestBtn = document.getElementById('sort-newest-btn');
+      if (!sortGroup || !container) return;
 
-      if (!container || !oldestBtn || !newestBtn) return;
+      if (sortGroup.dataset.initialized === 'true') return;
+      sortGroup.dataset.initialized = 'true';
 
-      const cards = Array.from(container.querySelectorAll('.viblog-card')) as HTMLElement[];
+      sortGroup.addEventListener('click', (e) => {
+        const btn = (e.target as HTMLElement).closest('.viblog-sort-btn') as HTMLButtonElement | null;
+        if (!btn) return;
 
-      function setSort(mode: 'oldest' | 'newest') {
-        if (mode === 'newest') {
-          // Newest first = reverse of original published order
-          const sorted = [...cards].reverse();
-          sorted.forEach((card, idx) => {
-            container.appendChild(card);
-            const badge = card.querySelector('.viblog-num-badge');
-            if (badge) badge.textContent = `0${idx + 1}`;
-          });
+        const sortType = btn.getAttribute('data-sort');
+        if (!sortType) return;
 
-          newestBtn.className = "viblog-sort-btn px-3 py-1.5 text-xs font-mono font-black uppercase border-2 border-black bg-black text-[#ffe600] shadow-[2px_2px_0px_0px_#000] cursor-pointer transition-all active:scale-95";
-          oldestBtn.className = "viblog-sort-btn px-3 py-1.5 text-xs font-mono font-bold uppercase border-2 border-black bg-white text-black hover:bg-neutral-200 shadow-[2px_2px_0px_0px_#000] cursor-pointer transition-all active:scale-95";
-        } else {
-          // Oldest first = original published order
-          const sorted = [...cards].sort((a, b) => {
-            const idxA = parseInt(a.getAttribute('data-original-index') || '0', 10);
-            const idxB = parseInt(b.getAttribute('data-original-index') || '0', 10);
-            return idxA - idxB;
-          });
-          sorted.forEach((card, idx) => {
-            container.appendChild(card);
-            const badge = card.querySelector('.viblog-num-badge');
-            if (badge) badge.textContent = `0${idx + 1}`;
-          });
+        const allBtns = sortGroup.querySelectorAll('.viblog-sort-btn');
+        allBtns.forEach(b => {
+          b.classList.remove('bg-black', 'text-[#ffe600]', 'font-black');
+          b.classList.add('bg-white', 'text-black', 'font-bold');
+        });
 
-          oldestBtn.className = "viblog-sort-btn px-3 py-1.5 text-xs font-mono font-black uppercase border-2 border-black bg-black text-[#ffe600] shadow-[2px_2px_0px_0px_#000] cursor-pointer transition-all active:scale-95";
-          newestBtn.className = "viblog-sort-btn px-3 py-1.5 text-xs font-mono font-bold uppercase border-2 border-black bg-white text-black hover:bg-neutral-200 shadow-[2px_2px_0px_0px_#000] cursor-pointer transition-all active:scale-95";
-        }
-      }
+        btn.classList.remove('bg-white', 'text-black', 'font-bold');
+        btn.classList.add('bg-black', 'text-[#ffe600]', 'font-black');
 
-      oldestBtn.addEventListener('click', () => setSort('oldest'));
-      newestBtn.addEventListener('click', () => setSort('newest'));
+        const cards = Array.from(container.children) as HTMLElement[];
+        cards.sort((a, b) => {
+          const idxA = parseInt(a.getAttribute('data-original-index') || '0', 10);
+          const idxB = parseInt(b.getAttribute('data-original-index') || '0', 10);
+          return sortType === 'newest' ? idxB - idxA : idxA - idxB;
+        });
+
+        cards.forEach((card, i) => {
+          container.appendChild(card);
+          const badge = card.querySelector('.viblog-num-badge');
+          if (badge) {
+            badge.textContent = `0${i + 1}`;
+          }
+        });
+      });
     }
 
-    document.addEventListener('astro:page-load', setupViblogSort);
+    initViblogSort();
+    document.addEventListener('astro:page-load', initViblogSort);
   </script>
 </BaseLayout>
