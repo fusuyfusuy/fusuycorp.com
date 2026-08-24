@@ -578,6 +578,26 @@ export class VirtualFileSystem {
     return { success: true, entries };
   }
 
+  list(pathStr = "", showHidden = false): { success: boolean; items?: VFSNode[]; error?: string } {
+    const res = this.listDir(pathStr);
+    if (!res.success) return { success: false, error: res.error };
+    let items = res.entries || [];
+    if (!showHidden) {
+      items = items.filter(e => !e.name.startsWith('.'));
+    }
+    return { success: true, items };
+  }
+
+  cd(pathStr: string) { return this.changeDir(pathStr); }
+  mkdir(pathStr: string) { return this.makeDir(pathStr); }
+  touch(pathStr: string, content = "") { return this.touchFile(pathStr, content); }
+  removeNode(pathStr: string) { return this.deleteNode(pathStr); }
+  chmod(pathStr: string, mode: string) { return this.chmodNode(pathStr, mode); }
+  tree(pathStr = ""): string {
+    const entries = this.getTree(pathStr);
+    return entries.map(e => `${e.prefix}${e.branch} ${e.name}`).join('\n');
+  }
+
   isSecretUnlockedFlag = false;
   isProcUnlockedFlag = false;
 
@@ -1126,10 +1146,20 @@ exec /bin/rabbithole2`
       return { success: false, error: `writeFile: '${parentPath}' is not a directory` };
     }
 
+    const existing = parent.children[fileName];
+    if (existing) {
+      if (existing.type === "dir") {
+        return { success: false, error: `writeFile: '${pathStr}': Is a directory` };
+      }
+      if (existing.permissions && (existing.permissions === "---------" || existing.permissions === "000" || !existing.permissions.includes("w"))) {
+        return { success: false, error: `writeFile: '${pathStr}': Permission denied` };
+      }
+    }
+
     parent.children[fileName] = {
       name: fileName,
       type: "file",
-      permissions: parent.children[fileName]?.permissions || "-rw-r--r--",
+      permissions: existing?.permissions || "-rw-r--r--",
       content
     };
 

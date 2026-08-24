@@ -771,5 +771,18 @@ import('../src/utils/terminal/vfs.ts').then(async ({ VirtualFileSystem }) => {
 
   console.log('✓ Bilingual VFS, copyNode, moveNode, 32-sandbox registration, Unix Pipelines, Redirections, and Manual pages verified');
 
-  console.log('\n✅ ALL ROUTES, ASSETS, OBFUSCATION, TERMINAL & 32-SANDBOX POLISH TESTS PASSED (EXIT 0)');
+  // 10. Execute the 5 Cruel Stern Autonomous Test Batteries
+  console.log('\n========================================================================');
+  console.log('⚡ EXECUTING CRUEL STERN AUTONOMOUS TEST BATTERIES');
+  console.log('========================================================================');
+
+  await import('./cruel-terminal-fuzzer.mjs');
+  await import('./cruel-cryptography-audit.mjs');
+  await import('./cruel-vfs-invariant-checker.mjs');
+  await import('./cruel-sandbox-ast-auditor.mjs');
+  await import('./cruel-content-collections-auditor.mjs');
+
+  console.log('\n========================================================================');
+  console.log('🏆 ALL 118 STATIC ROUTES & ALL 5 CRUEL STERN TEST BATTERIES PASSED (EXIT 0)');
+  console.log('========================================================================');
 });

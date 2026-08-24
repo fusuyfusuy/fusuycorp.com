@@ -700,7 +700,11 @@ export class CommandDispatcher {
       }
 
       case 'wc': {
-        const targetFile = args[0];
+        const isLines = args.includes('-l');
+        const isWords = args.includes('-w');
+        const isBytes = args.includes('-c');
+        const targetFile = args.find(a => !a.startsWith('-'));
+
         let sourceText = stdinText || '';
         if (targetFile) {
           const res = this.ctx.vfs.readFile(targetFile);
@@ -711,7 +715,12 @@ export class CommandDispatcher {
         const lines = sourceText ? sourceText.split('\n').length : 0;
         const words = sourceText ? sourceText.trim().split(/\s+/).filter(Boolean).length : 0;
         const bytes = sourceText ? sourceText.length : 0;
-        const out = `${lines}\t${words}\t${bytes}${targetFile ? '\t' + targetFile : ''}`;
+
+        let out = '';
+        if (isLines) out = `${lines}${targetFile ? '\t' + targetFile : ''}`;
+        else if (isWords) out = `${words}${targetFile ? '\t' + targetFile : ''}`;
+        else if (isBytes) out = `${bytes}${targetFile ? '\t' + targetFile : ''}`;
+        else out = `${lines}\t${words}\t${bytes}${targetFile ? '\t' + targetFile : ''}`;
 
         return { html: `<div class="text-neutral-200 font-mono text-xs">${out}</div>`, rawText: out };
       }

@@ -3492,12 +3492,18 @@ function _base64ToBytes(b64: string): Uint8Array {
   return bytes;
 }
 
+import { verifyVictoryToken } from '../utils/terminal/rabbithole.ts';
+
 /**
  * Decrypts the Genesis Chronicle in memory when provided an authentic token.
  */
 export function decryptGenesisChronicle(validToken: string): string {
   if (!validToken || !validToken.startsWith('RABBITHOLE-')) {
     throw new Error('Invalid token structure');
+  }
+  const check = verifyVictoryToken(validToken);
+  if (!check.valid) {
+    throw new Error('Invalid or unauthenticated token signature');
   }
   const combinedB64 = _CIPHER_BLOCKS.join('');
   const cipherBytes = _base64ToBytes(combinedB64);
