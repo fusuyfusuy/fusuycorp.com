@@ -153,50 +153,74 @@ const viblogPosts = rawPosts
   </div>
 
   <script is:inline>
-    function setupViblogSorting() {
-      const container = document.getElementById('viblog-posts-container');
-      const oldestBtn = document.getElementById('sort-oldest-btn');
-      const newestBtn = document.getElementById('sort-newest-btn');
+    (function() {
+      const STORAGE_KEY = 'viblog_sort_order';
 
-      if (!container || !oldestBtn || !newestBtn) return;
-
-      const cards = Array.from(container.querySelectorAll('.viblog-card'));
-      if (!cards.length) return;
-
-      let currentOrder = 'oldest';
-
-      function updateBadges(order) {
-        cards.forEach((card, displayIdx) => {
-          const badge = card.querySelector('.badge-number');
-          if (badge) {
-            const num = order === 'oldest' ? displayIdx + 1 : cards.length - displayIdx;
-            badge.textContent = String(num).padStart(2, '0');
-          }
-        });
+      function getStoredOrder() {
+        try {
+          const val = localStorage.getItem(STORAGE_KEY);
+          if (val === 'newest' || val === 'oldest') return val;
+        } catch (e) {}
+        return 'oldest';
       }
 
-      function applySort(order) {
-        currentOrder = order;
+      function setStoredOrder(order) {
+        try {
+          localStorage.setItem(STORAGE_KEY, order);
+        } catch (e) {}
+      }
 
-        if (order === 'oldest') {
-          cards.sort((a, b) => Number(a.dataset.originalIndex) - Number(b.dataset.originalIndex));
-          oldestBtn.className = 'viblog-sort-btn px-3 py-1.5 text-xs font-mono font-black uppercase border-2 border-black bg-black text-[#ffe600] shadow-[2px_2px_0px_0px_#000] cursor-pointer transition-all active:scale-95 select-none';
-          newestBtn.className = 'viblog-sort-btn px-3 py-1.5 text-xs font-mono font-bold uppercase border-2 border-black bg-white text-black hover:bg-neutral-200 shadow-[2px_2px_0px_0px_#000] cursor-pointer transition-all active:scale-95 select-none';
-        } else {
-          cards.sort((a, b) => Number(b.dataset.originalIndex) - Number(a.dataset.originalIndex));
-          newestBtn.className = 'viblog-sort-btn px-3 py-1.5 text-xs font-mono font-black uppercase border-2 border-black bg-black text-[#ffe600] shadow-[2px_2px_0px_0px_#000] cursor-pointer transition-all active:scale-95 select-none';
-          oldestBtn.className = 'viblog-sort-btn px-3 py-1.5 text-xs font-mono font-bold uppercase border-2 border-black bg-white text-black hover:bg-neutral-200 shadow-[2px_2px_0px_0px_#000] cursor-pointer transition-all active:scale-95 select-none';
+      function setupViblogSorting() {
+        const container = document.getElementById('viblog-posts-container');
+        const oldestBtn = document.getElementById('sort-oldest-btn');
+        const newestBtn = document.getElementById('sort-newest-btn');
+
+        if (!container || !oldestBtn || !newestBtn) return;
+
+        const cards = Array.from(container.querySelectorAll('.viblog-card'));
+        if (!cards.length) return;
+
+        function updateBadges(order) {
+          cards.forEach((card, displayIdx) => {
+            const badge = card.querySelector('.badge-number');
+            if (badge) {
+              const num = order === 'oldest' ? displayIdx + 1 : cards.length - displayIdx;
+              badge.textContent = String(num).padStart(2, '0');
+            }
+          });
         }
 
-        cards.forEach(c => container.appendChild(c));
-        updateBadges(order);
+        function applySort(order) {
+          if (order === 'oldest') {
+            cards.sort((a, b) => Number(a.dataset.originalIndex) - Number(b.dataset.originalIndex));
+            oldestBtn.className = 'viblog-sort-btn px-3 py-1.5 text-xs font-mono font-black uppercase border-2 border-black bg-black text-[#ffe600] shadow-[2px_2px_0px_0px_#000] cursor-pointer transition-all active:scale-95 select-none';
+            newestBtn.className = 'viblog-sort-btn px-3 py-1.5 text-xs font-mono font-bold uppercase border-2 border-black bg-white text-black hover:bg-neutral-200 shadow-[2px_2px_0px_0px_#000] cursor-pointer transition-all active:scale-95 select-none';
+          } else {
+            cards.sort((a, b) => Number(b.dataset.originalIndex) - Number(a.dataset.originalIndex));
+            newestBtn.className = 'viblog-sort-btn px-3 py-1.5 text-xs font-mono font-black uppercase border-2 border-black bg-black text-[#ffe600] shadow-[2px_2px_0px_0px_#000] cursor-pointer transition-all active:scale-95 select-none';
+            oldestBtn.className = 'viblog-sort-btn px-3 py-1.5 text-xs font-mono font-bold uppercase border-2 border-black bg-white text-black hover:bg-neutral-200 shadow-[2px_2px_0px_0px_#000] cursor-pointer transition-all active:scale-95 select-none';
+          }
+
+          cards.forEach(c => container.appendChild(c));
+          updateBadges(order);
+        }
+
+        // Apply initially stored sort order
+        const initialOrder = getStoredOrder();
+        applySort(initialOrder);
+
+        oldestBtn.onclick = () => {
+          setStoredOrder('oldest');
+          applySort('oldest');
+        };
+        newestBtn.onclick = () => {
+          setStoredOrder('newest');
+          applySort('newest');
+        };
       }
 
-      oldestBtn.addEventListener('click', () => applySort('oldest'));
-      newestBtn.addEventListener('click', () => applySort('newest'));
-    }
-
-    setupViblogSorting();
-    document.addEventListener('astro:page-load', setupViblogSorting);
+      setupViblogSorting();
+      document.addEventListener('astro:page-load', setupViblogSorting);
+    })();
   </script>
 </BaseLayout>
