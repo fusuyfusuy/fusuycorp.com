@@ -17,6 +17,7 @@ export interface CommandContext {
 }
 
 export const FORTUNES = [
+  "\"In mathematics you don't understand things. You just get used to them.\" — John von Neumann",
   "\"The best code is the code you delete before shipping.\" — Vibe Coding Proverb",
   "\"Simplicity is prerequisite for reliability.\" — Edsger W. Dijkstra",
   "\"Programs must be written for people to read, and only incidentally for machines to execute.\" — Abelson & Sussman",
