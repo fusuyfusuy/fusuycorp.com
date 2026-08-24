@@ -76,7 +76,8 @@ checkHtml('viblog/index.html', [
   'memory-is-a-file-format',
   'no-llm-judges-allowed',
   'pi-agent-confessions-agents-config',
-  'pi-agent-toku-live-quotas'
+  'pi-agent-toku-live-quotas',
+  'biomimimi-morphogenesis-engine'
 ]);
 
 checkHtml('viblog/how-we-built-this-page/index.html', [
@@ -116,6 +117,42 @@ checkHtml('viblog/pi-agent-toku-live-quotas/index.html', [
   'Toku',
   'Antigravity',
   'Muse Spark'
+]);
+
+checkHtml('viblog/biomimimi-morphogenesis-engine/index.html', [
+  'Genotip Kod Düşünür',
+  'Sıfır-Sızıntı',
+  'apoptoz'
+]);
+
+checkHtml('viblog/the-zero-daemon-memory-engine/index.html', [
+  'Sıfır-Daemon Hafıza Motoru',
+  'PageRank',
+  'Antigravity'
+]);
+
+checkHtml('viblog/exit-zero-is-a-lie/index.html', [
+  'Exit Kodu Sıfır Yalan Söyler',
+  'SIGTERM',
+  'Docker Swarm'
+]);
+
+checkHtml('viblog/in-memory-isolation-wars/index.html', [
+  'Bellek-İçi İzolasyon Savaşları',
+  'SQLite',
+  'RBAC'
+]);
+
+checkHtml('viblog/github-stars-into-eight-lists/index.html', [
+  'Yıldız Strateji Değildir',
+  'GraphQL',
+  'OpenCode'
+]);
+
+checkHtml('viblog/building-hepyeni-media-lifecycle/index.html', [
+  'HepYeni Özellik Deparı',
+  'HepYeni',
+  'Antigravity'
 ]);
 
 console.log('\n3. Asserting English (/en/) Static Pages...');
@@ -164,7 +201,8 @@ checkHtml('en/viblog/index.html', [
   'memory-is-a-file-format',
   'no-llm-judges-allowed',
   'pi-agent-confessions-agents-config',
-  'pi-agent-toku-live-quotas'
+  'pi-agent-toku-live-quotas',
+  'biomimimi-morphogenesis-engine'
 ]);
 
 checkHtml('en/viblog/how-we-built-this-page/index.html', [
@@ -204,6 +242,42 @@ checkHtml('en/viblog/pi-agent-toku-live-quotas/index.html', [
   'Synthetic Quotas Into Real Telemetry',
   'Antigravity',
   'Muse Spark'
+]);
+
+checkHtml('en/viblog/biomimimi-morphogenesis-engine/index.html', [
+  'The Genotype Thinks in Code',
+  'Zero-Bleed Differentiation',
+  'apoptosis'
+]);
+
+checkHtml('en/viblog/the-zero-daemon-memory-engine/index.html', [
+  'The Zero-Daemon Memory Engine',
+  'PageRank',
+  'Antigravity'
+]);
+
+checkHtml('en/viblog/exit-zero-is-a-lie/index.html', [
+  'Exit Code Zero Is a Lie',
+  'SIGTERM',
+  'Docker Swarm'
+]);
+
+checkHtml('en/viblog/in-memory-isolation-wars/index.html', [
+  'The In-Memory Isolation Wars',
+  'SQLite',
+  'RBAC'
+]);
+
+checkHtml('en/viblog/github-stars-into-eight-lists/index.html', [
+  'Stars Are Not a Strategy',
+  'GraphQL',
+  'OpenCode'
+]);
+
+checkHtml('en/viblog/building-hepyeni-media-lifecycle/index.html', [
+  'The HepYeni Feature Sprint',
+  'HepYeni',
+  'Antigravity'
 ]);
 
 console.log('\n4. Asserting Individual Sandbox Routes (Dual-Language Parity)...');
@@ -500,6 +574,36 @@ import('../src/utils/terminal/vfs.ts').then(async ({ VirtualFileSystem }) => {
   assert.equal(enSandboxes.length, 32, 'EN VFS contains exactly 32 sandbox run scripts');
   const enMadness = enVfs.readFile('/home/fusuy/viblog/the-month-of-madness.txt');
   assert.ok(enMadness.content.includes('32'), 'EN VFS the-month-of-madness mentions 32 sandboxes');
+
+  const trBiomimimi = trVfs.readFile('/home/fusuy/viblog/biomimimi-morphogenesis-engine.txt');
+  assert.ok(trBiomimimi.success && trBiomimimi.content.includes('BAŞLIK'), 'TR VFS registers biomimimi essay');
+  const enBiomimimi = enVfs.readFile('/home/fusuy/viblog/biomimimi-morphogenesis-engine.txt');
+  assert.ok(enBiomimimi.success && enBiomimimi.content.includes('TITLE:'), 'EN VFS registers biomimimi essay');
+
+  const trZeroDaemon = trVfs.readFile('/home/fusuy/viblog/the-zero-daemon-memory-engine.txt');
+  assert.ok(trZeroDaemon.success && trZeroDaemon.content.includes('BAŞLIK'), 'TR VFS registers the-zero-daemon-memory-engine essay');
+  const enZeroDaemon = enVfs.readFile('/home/fusuy/viblog/the-zero-daemon-memory-engine.txt');
+  assert.ok(enZeroDaemon.success && enZeroDaemon.content.includes('TITLE:'), 'EN VFS registers the-zero-daemon-memory-engine essay');
+
+  const trExitZero = trVfs.readFile('/home/fusuy/viblog/exit-zero-is-a-lie.txt');
+  assert.ok(trExitZero.success && trExitZero.content.includes('BAŞLIK'), 'TR VFS registers exit-zero-is-a-lie essay');
+  const enExitZero = enVfs.readFile('/home/fusuy/viblog/exit-zero-is-a-lie.txt');
+  assert.ok(enExitZero.success && enExitZero.content.includes('TITLE:'), 'EN VFS registers exit-zero-is-a-lie essay');
+
+  const trIsolation = trVfs.readFile('/home/fusuy/viblog/in-memory-isolation-wars.txt');
+  assert.ok(trIsolation.success && trIsolation.content.includes('BAŞLIK'), 'TR VFS registers in-memory-isolation-wars essay');
+  const enIsolation = enVfs.readFile('/home/fusuy/viblog/in-memory-isolation-wars.txt');
+  assert.ok(enIsolation.success && enIsolation.content.includes('TITLE:'), 'EN VFS registers in-memory-isolation-wars essay');
+
+  const trStars = trVfs.readFile('/home/fusuy/viblog/github-stars-into-eight-lists.txt');
+  assert.ok(trStars.success && trStars.content.includes('BAŞLIK'), 'TR VFS registers github-stars-into-eight-lists essay');
+  const enStars = enVfs.readFile('/home/fusuy/viblog/github-stars-into-eight-lists.txt');
+  assert.ok(enStars.success && enStars.content.includes('TITLE:'), 'EN VFS registers github-stars-into-eight-lists essay');
+
+  const trHepYeni = trVfs.readFile('/home/fusuy/viblog/building-hepyeni-media-lifecycle.txt');
+  assert.ok(trHepYeni.success && trHepYeni.content.includes('BAŞLIK'), 'TR VFS registers building-hepyeni-media-lifecycle essay');
+  const enHepYeni = enVfs.readFile('/home/fusuy/viblog/building-hepyeni-media-lifecycle.txt');
+  assert.ok(enHepYeni.success && enHepYeni.content.includes('TITLE:'), 'EN VFS registers building-hepyeni-media-lifecycle essay');
 
   // Dynamic setLanguage
   trVfs.setLanguage('en');
