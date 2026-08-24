@@ -564,6 +564,20 @@ export function runRabbithole2(): { output: string; completed: boolean; token: s
           <div class="flex justify-between border-b border-neutral-900 pb-0.5"><span class="text-white font-bold">Bram Cohen</span><span class="text-neutral-400">BitTorrent P2P Protocol</span></div>
         </div>
       </div>
+
+      <!-- SECTION 5: INFRASTRUCTURE, TOOLS & FUNDED BENEFICIARIES -->
+      <div class="space-y-2">
+        <div class="text-center font-black text-[#ffe600] text-xs uppercase tracking-widest border-b border-yellow-900/50 pb-1">
+          — INFRASTRUCTURE, TOOLS & FUNDED BENEFICIARIES (FOR ME PAYING THEM) —
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-x-4 gap-y-1.5 text-[11px]">
+          <div class="flex justify-between border-b border-neutral-900 pb-0.5"><span class="text-white font-bold">Astro Devs & Core Team</span><span class="text-[#00f0ff]">Zero-JS SSG Framework & View Transitions</span></div>
+          <div class="flex justify-between border-b border-neutral-900 pb-0.5"><span class="text-white font-bold">Herdr Dev</span><span class="text-[#ffe600]">Content & Media Stream Pipeline</span></div>
+          <div class="flex justify-between border-b border-neutral-900 pb-0.5"><span class="text-white font-bold">Hetzner Online</span><span class="text-[#ff2a85]">Bare-Metal Dedicated Linux Compute</span></div>
+          <div class="flex justify-between border-b border-neutral-900 pb-0.5"><span class="text-white font-bold">Cloudflare</span><span class="text-[#f97316]">Edge CDN, DNS & Zero-Trust Tunnels</span></div>
+          <div class="flex justify-between border-b border-neutral-900 pb-0.5"><span class="text-white font-bold">Porkbun</span><span class="text-[#ec4899]">No-Nonsense Domain Registration 🐷</span></div>
+        </div>
+      </div>
     </div>
 
     <!-- Live Progress Bar -->
