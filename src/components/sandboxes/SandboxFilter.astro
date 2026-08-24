@@ -1,26 +1,13 @@
 ---
+import { CATEGORY_DEFINITIONS } from '../../data/sandboxCategories';
+
 interface Props {
   lang?: 'tr' | 'en';
 }
 
 const { lang = 'tr' } = Astro.props;
 const isEn = lang === 'en';
-
-const categories = isEn ? [
-  { id: "all", label: "ALL", count: 32 },
-  { id: "physics", label: "⚡ PHYSICS & MECHANICS", count: 5 },
-  { id: "automata", label: "🧬 CELLULAR AUTOMATA", count: 6 },
-  { id: "audio", label: "🎵 AUDIO & DSP SYNTHS", count: 7 },
-  { id: "chaos", label: "🌀 CHAOS & MATHEMATICS", count: 6 },
-  { id: "esoteric", label: "🔮 ESOTERIC & GEOMETRY", count: 8 }
-] : [
-  { id: "all", label: "TÜMÜ", count: 32 },
-  { id: "physics", label: "⚡ FİZİK & MEKANİK", count: 5 },
-  { id: "automata", label: "🧬 HÜCRESEL OTOMATA", count: 6 },
-  { id: "audio", label: "🎵 SES & DSP SENTEZ", count: 7 },
-  { id: "chaos", label: "🌀 KAOS & MATEMATİK", count: 6 },
-  { id: "esoteric", label: "🔮 EZOTERİK & GEOMETRİ", count: 8 }
-];
+const categories = isEn ? CATEGORY_DEFINITIONS.en : CATEGORY_DEFINITIONS.tr;
 ---
 
 <div class="brutal-box p-4 sm:p-5 mb-8 bg-[#ffffff] border-3 border-black shadow-[6px_6px_0px_0px_#000]">
@@ -31,7 +18,7 @@ const categories = isEn ? [
         <button
           type="button"
           data-category={cat.id}
-          class={`sandbox-cat-btn px-3 py-1.5 text-xs font-bold font-mono border-2 border-black transition-all cursor-pointer ${
+          class={`sandbox-cat-btn px-3 py-1.5 text-xs font-bold font-mono border-2 border-black transition-all cursor-pointer select-none ${
             idx === 0 
               ? 'bg-black text-[#ffe600] shadow-[2px_2px_0px_0px_#000]' 
               : 'bg-white text-black hover:bg-neutral-100 hover:shadow-[2px_2px_0px_0px_#000]'
@@ -51,24 +38,39 @@ const categories = isEn ? [
 </div>
 
 <script>
-  function setupSandboxFilters() {
-    const categoryGroup = document.getElementById('sandbox-category-group');
+  function initSandboxFilter() {
+    const group = document.getElementById('sandbox-category-group');
     const countDisplay = document.getElementById('sandbox-results-count');
-    const cards = Array.from(document.querySelectorAll('.sandbox-card')) as HTMLElement[];
+    if (!group) return;
 
-    if (!categoryGroup || !cards.length) return;
+    // Prevent duplicate binding
+    if (group.dataset.initialized === 'true') return;
+    group.dataset.initialized = 'true';
 
-    let currentCategory = 'all';
-    const buttons = Array.from(categoryGroup.querySelectorAll('.sandbox-cat-btn')) as HTMLButtonElement[];
+    group.addEventListener('click', (e) => {
+      const target = (e.target as HTMLElement).closest('.sandbox-cat-btn') as HTMLButtonElement | null;
+      if (!target) return;
 
-    function applyFilter() {
+      const category = target.getAttribute('data-category') || 'all';
+      const allButtons = group.querySelectorAll('.sandbox-cat-btn');
+
+      allButtons.forEach(btn => {
+        btn.classList.remove('bg-black', 'text-[#ffe600]', 'shadow-[2px_2px_0px_0px_#000]');
+        btn.classList.add('bg-white', 'text-black');
+      });
+
+      target.classList.remove('bg-white', 'text-black');
+      target.classList.add('bg-black', 'text-[#ffe600]', 'shadow-[2px_2px_0px_0px_#000]');
+
+      const cards = document.querySelectorAll('.sandbox-card');
       let visibleCount = 0;
 
-      cards.forEach(card => {
-        const cat = card.getAttribute('data-toy-category') || '';
-        const matchesCategory = currentCategory === 'all' || cat === currentCategory;
+      cards.forEach(cardEl => {
+        const card = cardEl as HTMLElement;
+        const cardCat = card.getAttribute('data-toy-category') || '';
+        const matches = category === 'all' || cardCat === category;
 
-        if (matchesCategory) {
+        if (matches) {
           card.style.display = '';
           visibleCount++;
         } else {
@@ -79,26 +81,10 @@ const categories = isEn ? [
       if (countDisplay) {
         countDisplay.textContent = visibleCount.toString();
       }
-    }
-
-    buttons.forEach(btn => {
-      btn.addEventListener('click', () => {
-        const cat = btn.getAttribute('data-category') || 'all';
-        currentCategory = cat;
-
-        buttons.forEach(b => {
-          b.classList.remove('bg-black', 'text-[#ffe600]', 'shadow-[2px_2px_0px_0px_#000]');
-          b.classList.add('bg-white', 'text-black');
-        });
-
-        btn.classList.remove('bg-white', 'text-black');
-        btn.classList.add('bg-black', 'text-[#ffe600]', 'shadow-[2px_2px_0px_0px_#000]');
-
-        applyFilter();
-      });
     });
   }
 
-  setupSandboxFilters();
-  document.addEventListener('astro:page-load', setupSandboxFilters);
+  // Bind on load and view transition swap
+  initSandboxFilter();
+  document.addEventListener('astro:page-load', initSandboxFilter);
 </script>
