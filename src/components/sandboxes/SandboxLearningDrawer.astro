@@ -1,0 +1,127 @@
+---
+import { localizedSandboxResources } from '../../i18n/sandboxResources';
+import { useTranslations, getLocaleFromPath, type Locale } from '../../i18n/utils';
+
+interface Props {
+  sandboxId: string;
+  lang?: Locale;
+}
+
+const { sandboxId, lang = getLocaleFromPath(Astro.url.pathname) } = Astro.props as Props;
+const validLang: Locale = lang === 'en' ? 'en' : 'tr';
+const t = useTranslations(validLang);
+const data = localizedSandboxResources[validLang]?.[sandboxId] || localizedSandboxResources['tr'][sandboxId];
+---
+
+{data && (
+  <div class="brutal-box p-6 bg-white border-3 border-black shadow-[6px_6px_0px_0px_#000] mt-8 select-text">
+    <!-- Header -->
+    <div class="flex flex-col sm:flex-row sm:items-center justify-between border-b-2 border-black pb-3 mb-5 gap-2">
+      <div class="flex items-center space-x-2">
+        <span class="text-xl">📚</span>
+        <div>
+          <h3 class="text-lg font-black uppercase tracking-tight text-black">
+            {t('vault.title')} // {data.title}
+          </h3>
+          <p class="text-xs font-mono text-neutral-600 font-bold">
+            {data.tagline}
+          </p>
+        </div>
+      </div>
+      <span class="px-2 py-0.5 bg-black text-[#ffe600] text-[10px] font-mono font-black border border-black self-start sm:self-auto">
+        {t('vault.badge')}
+      </span>
+    </div>
+
+    <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+      <!-- Col 1: Mathematical Foundations & Historical Context -->
+      <div class="space-y-4">
+        <div>
+          <div class="text-[10px] font-mono font-black uppercase text-[#ff2a85] mb-1">
+            {t('vault.origins')}
+          </div>
+          <p class="text-xs font-mono text-neutral-800 leading-relaxed">
+            {data.historicalContext}
+          </p>
+        </div>
+
+        {data.mathFormula && (
+          <div>
+            <div class="text-[10px] font-mono font-black uppercase text-[#00f0ff] mb-1">
+              {t('vault.equations')}
+            </div>
+            <div class="p-2.5 bg-neutral-900 text-[#00f0ff] font-mono text-xs font-bold border-2 border-black overflow-x-auto shadow-[2px_2px_0px_0px_#000]">
+              <code>{data.mathFormula}</code>
+            </div>
+          </div>
+        )}
+
+        <div>
+          <div class="text-[10px] font-mono font-black uppercase text-[#10b981] mb-1">
+            {t('vault.implementation')}
+          </div>
+          <p class="text-xs font-mono text-neutral-700 leading-relaxed">
+            {data.algorithmSummary}
+          </p>
+        </div>
+      </div>
+
+      <!-- Col 2: Guided Interactive Experiments -->
+      <div>
+        <div class="text-[10px] font-mono font-black uppercase text-[#a855f7] mb-2">
+          {t('vault.experiments')}
+        </div>
+        <div class="space-y-3">
+          {data.experiments.map((exp, idx) => (
+            <div class="p-3 bg-neutral-50 border-2 border-black shadow-[2px_2px_0px_0px_#000] font-mono text-xs space-y-1">
+              <div class="font-black text-black flex items-center space-x-1.5">
+                <span class="w-4 h-4 rounded-full bg-black text-[#ffe600] flex items-center justify-center text-[9px] font-black">
+                  {idx + 1}
+                </span>
+                <span>{exp.label}</span>
+              </div>
+              <p class="text-[11px] text-neutral-700 font-bold">
+                🎯 <strong>{t('vault.action')}</strong> {exp.instruction}
+              </p>
+              <p class="text-[11px] text-neutral-600 italic">
+                ✨ <strong>{t('vault.observe')}</strong> {exp.expectedResult}
+              </p>
+            </div>
+          ))}
+        </div>
+      </div>
+
+      <!-- Col 3: Curated Papers & RFCs -->
+      <div>
+        <div class="text-[10px] font-mono font-black uppercase text-[#f97316] mb-2">
+          {t('vault.resources')}
+        </div>
+        <div class="space-y-2.5">
+          {data.resources.map((res) => (
+            <a 
+              href={res.url} 
+              target="_blank" 
+              rel="noopener noreferrer"
+              class="p-3 bg-white hover:bg-[#ffe600] border-2 border-black shadow-[2px_2px_0px_0px_#000] transition-colors block group/res"
+            >
+              <div class="flex items-center justify-between gap-1 mb-1">
+                <span class="font-black text-xs text-black group-hover/res:underline line-clamp-1">
+                  {res.title}
+                </span>
+                <span class="text-[8px] font-mono font-black uppercase px-1 py-0.2 bg-black text-white shrink-0">
+                  {res.type}
+                </span>
+              </div>
+              <div class="text-[10px] font-mono text-neutral-500 mb-1">
+                By {res.authorOrSource}
+              </div>
+              <p class="text-[11px] font-mono text-neutral-700 leading-snug line-clamp-2">
+                {res.description}
+              </p>
+            </a>
+          ))}
+        </div>
+      </div>
+    </div>
+  </div>
+)}

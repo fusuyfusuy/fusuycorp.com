@@ -1,0 +1,389 @@
+---
+// Bytebeat Algorithmic Audio Sandbox Component
+interface Props {
+  lang?: 'tr' | 'en';
+}
+
+const { lang = 'tr' } = Astro.props;
+
+const labels = {
+  tr: {
+    title: "BYTEBEAT MATEMATİKSEL MÜZİK",
+    formula: "// BYTEBEAT C-TARZI FORMÜLÜ (t >> 4)",
+    presets: "// HAZIR BYTEBEAT FORMÜLLERİ",
+    sampleRate: "ÖRNEKLEME ORANI",
+    play: "▶ ÇAL",
+    stop: "⏹ DURDUR",
+    random: "🎲 RASTGELE",
+    tip: "💡 İPUCU: Tek satırlık C t formüllerini canlı düzenleyin ve osiloskop dalgalarını izleyin."
+  },
+  en: {
+    title: "BYTEBEAT CODE MUSIC SYNTH",
+    formula: "{labels.formula}",
+    presets: "{labels.presets}",
+    sampleRate: "SAMPLE RATE",
+    play: "{labels.play}",
+    stop: "⏹ STOP",
+    random: "{labels.random}",
+    tip: "💡 TIP: Live-edit single line arithmetic C formulas to generate raw algorithmic 8-bit audio."
+  }
+}[lang === 'en' ? 'en' : 'tr'];
+---
+
+<div class="relative w-full h-[650px] brutal-border-thick bg-[#08090c] overflow-hidden select-none" id="bytebeat-container">
+  <!-- Interactive Oscilloscope & Spectrum Canvas -->
+  <canvas id="bytebeat-canvas" class="w-full h-full block cursor-crosshair"></canvas>
+
+  <!-- Brutalist Floating HUD Control Panel -->
+  <div class="absolute top-4 left-4 z-20 brutal-box p-4 max-w-sm sm:max-w-md bg-white/95 text-black backdrop-blur text-xs font-mono shadow-[4px_4px_0px_0px_#000] space-y-3">
+    <div class="flex items-center justify-between border-b-2 border-black pb-2">
+      <div class="font-black text-sm uppercase flex items-center space-x-1.5">
+        <span class="w-2.5 h-2.5 bg-[#ffe600] inline-block border border-black animate-pulse"></span>
+        <span>BYTEBEAT CODE SYNTH</span>
+      </div>
+      <span class="px-1.5 py-0.5 bg-black text-[#00f0ff] font-bold text-[10px]" id="bytebeat-status">IDLE</span>
+    </div>
+
+    <!-- Live Formula Editor -->
+    <div>
+      <label class="block font-bold uppercase text-[10px] text-neutral-600 mb-1">
+        // ALGORITHMIC C/JS BYTE FORMULA [f(t)]
+      </label>
+      <div class="flex gap-1.5">
+        <input 
+          type="text" 
+          id="bytebeat-formula" 
+          value="(t*(t>>12|t>>8))&63&t>>4"
+          class="w-full px-2.5 py-1.5 text-xs font-mono font-bold bg-neutral-900 text-[#00f0ff] border-2 border-black focus:outline-none focus:bg-black"
+        />
+        <button 
+          id="bytebeat-toggle-btn"
+          class="px-4 py-1.5 bg-[#ffe600] text-black font-black uppercase border-2 border-black shadow-[2px_2px_0px_0px_#000] hover:bg-[#ff2a85] hover:text-white cursor-pointer transition-colors"
+        >
+          START
+        </button>
+      </div>
+    </div>
+
+    <!-- Formula Presets -->
+    <div>
+      <label class="block font-bold uppercase text-[10px] text-neutral-600 mb-1">
+        // CLASSIC FORMULA VAULT
+      </label>
+      <div class="grid grid-cols-2 gap-1 text-[10px]">
+        <button class="preset-btn brutal-btn py-1 px-2 text-left bg-neutral-100 hover:bg-[#00f0ff]" data-formula="(t*(t>>12|t>>8))&63&t>>4" data-rate="8000">
+          01. 👾 Kraken 8-Bit
+        </button>
+        <button class="preset-btn brutal-btn py-1 px-2 text-left bg-neutral-100 hover:bg-[#00f0ff]" data-formula="(t>>6|t|t>>(t>>16))*10+((t>>11)&7)" data-rate="8000">
+          02. ⚡ Techno 42
+        </button>
+        <button class="preset-btn brutal-btn py-1 px-2 text-left bg-neutral-100 hover:bg-[#00f0ff]" data-formula="t*(42&t>>10)" data-rate="8000">
+          03. 💥 Glitch Rhythm
+        </button>
+        <button class="preset-btn brutal-btn py-1 px-2 text-left bg-neutral-100 hover:bg-[#00f0ff]" data-formula="(t*5&t>>7)|(t*3&t>>10)" data-rate="8000">
+          04. 🔊 Acid Rave
+        </button>
+        <button class="preset-btn brutal-btn py-1 px-2 text-left bg-neutral-100 hover:bg-[#00f0ff]" data-formula="t*(((t>>9)|(t>>13))&25&t>>6)" data-rate="8000">
+          05. 🪐 Lost In Space
+        </button>
+        <button class="preset-btn brutal-btn py-1 px-2 text-left bg-neutral-100 hover:bg-[#00f0ff]" data-formula="(t*(t>>5|t>>8))>>(t>>16)" data-rate="11025">
+          06. 🛸 Alien Core
+        </button>
+      </div>
+    </div>
+
+    <!-- Sliders: Sample Rate & Volume -->
+    <div class="grid grid-cols-2 gap-3 pt-1 border-t border-neutral-200">
+      <div>
+        <div class="flex justify-between text-[10px] font-bold mb-1">
+          <span>{labels.sampleRate}</span>
+          <span id="rate-val" class="text-[#ff2a85]">8000 Hz</span>
+        </div>
+        <select id="bytebeat-rate" class="w-full bg-white border-2 border-black text-xs font-mono font-bold p-1 cursor-pointer">
+          <option value="8000">8000 Hz (Classic)</option>
+          <option value="11025">11025 Hz</option>
+          <option value="16000">16000 Hz</option>
+          <option value="22050">22050 Hz</option>
+          <option value="44100">44100 Hz (Hi-Fi)</option>
+        </select>
+      </div>
+
+      <div>
+        <div class="flex justify-between text-[10px] font-bold mb-1">
+          <span>VOLUME</span>
+          <span id="volume-val" class="text-[#10b981]">30%</span>
+        </div>
+        <input 
+          type="range" 
+          id="bytebeat-volume" 
+          min="0" 
+          max="1" 
+          step="0.05" 
+          value="0.3" 
+          class="w-full accent-black cursor-pointer"
+        />
+      </div>
+    </div>
+
+    <!-- Quick Info -->
+    <div class="text-[10px] text-neutral-500 font-mono flex items-center justify-between pt-1">
+      <span>t (clock ticks): <span id="tick-counter" class="text-black font-bold">0</span></span>
+      <span class="text-neutral-400">[Click Canvas to pulse]</span>
+    </div>
+  </div>
+</div>
+
+<script>
+  let rafId: number | null = null;
+  let audioCtx: AudioContext | null = null;
+
+  function initBytebeat() {
+    if (rafId !== null) cancelAnimationFrame(rafId);
+    const container = document.getElementById('bytebeat-container');
+    const canvas = document.getElementById('bytebeat-canvas') as HTMLCanvasElement;
+    if (!container || !canvas) return;
+
+    const ctx = canvas.getContext('2d');
+    if (!ctx) return;
+
+    const formulaInput = document.getElementById('bytebeat-formula') as HTMLInputElement;
+    const toggleBtn = document.getElementById('bytebeat-toggle-btn');
+    const statusLabel = document.getElementById('bytebeat-status');
+    const rateSelect = document.getElementById('bytebeat-rate') as HTMLSelectElement;
+    const rateVal = document.getElementById('rate-val');
+    const volumeSlider = document.getElementById('bytebeat-volume') as HTMLInputElement;
+    const volumeVal = document.getElementById('volume-val');
+    const tickCounter = document.getElementById('tick-counter');
+    const presetButtons = document.querySelectorAll('.preset-btn');
+
+    let audioCtx: AudioContext | null = null;
+    let gainNode: GainNode | null = null;
+    let scriptNode: ScriptProcessorNode | null = null;
+    let analyser: AnalyserNode | null = null;
+
+    let isPlaying = false;
+    let t = 0;
+    let sampleRate = 8000;
+    let currentFormulaFn: (t: number) => number = (t) => (t*(t>>12|t>>8))&63&t>>4;
+
+    function compileFormula(expr: string) {
+      try {
+        const fn = new Function('t', `return (${expr}) | 0;`) as (t: number) => number;
+        fn(0); // Test execution
+        currentFormulaFn = fn;
+        if (formulaInput) formulaInput.classList.remove('border-red-500');
+      } catch (err) {
+        if (formulaInput) formulaInput.classList.add('border-red-500');
+      }
+    }
+
+    compileFormula(formulaInput?.value || '(t*(t>>12|t>>8))&63&t>>4');
+
+    formulaInput?.addEventListener('input', () => {
+      compileFormula(formulaInput.value);
+    });
+
+    presetButtons.forEach(btn => {
+      btn.addEventListener('click', () => {
+        const f = btn.getAttribute('data-formula');
+        const r = btn.getAttribute('data-rate');
+        if (f && formulaInput) {
+          formulaInput.value = f;
+          compileFormula(f);
+        }
+        if (r && rateSelect) {
+          rateSelect.value = r;
+          sampleRate = parseInt(r, 10);
+          if (rateVal) rateVal.textContent = `${r} Hz`;
+        }
+        if (!isPlaying) startAudio();
+      });
+    });
+
+    rateSelect?.addEventListener('change', () => {
+      sampleRate = parseInt(rateSelect.value, 10);
+      if (rateVal) rateVal.textContent = `${sampleRate} Hz`;
+    });
+
+    volumeSlider?.addEventListener('input', () => {
+      const vol = parseFloat(volumeSlider.value);
+      if (volumeVal) volumeVal.textContent = `${Math.round(vol * 100)}%`;
+      if (gainNode && audioCtx) {
+        gainNode.gain.setValueAtTime(vol * 0.4, audioCtx.currentTime);
+      }
+    });
+
+    function startAudio() {
+      if (!audioCtx) {
+        audioCtx = new (window.AudioContext || (window as any).webkitAudioContext)();
+      }
+      if (audioCtx.state === 'suspended') {
+        audioCtx.resume();
+      }
+
+      const bufferSize = 2048;
+      scriptNode = audioCtx.createScriptProcessor(bufferSize, 0, 1);
+      gainNode = audioCtx.createGain();
+      analyser = audioCtx.createAnalyser();
+      analyser.fftSize = 512;
+
+      const vol = volumeSlider ? parseFloat(volumeSlider.value) : 0.3;
+      gainNode.gain.setValueAtTime(vol * 0.4, audioCtx.currentTime);
+
+      const playbackRatio = sampleRate / audioCtx.sampleRate;
+      let virtualT = t;
+
+      scriptNode.onaudioprocess = (e) => {
+        const output = e.outputBuffer.getChannelData(0);
+        for (let i = 0; i < output.length; i++) {
+          virtualT += playbackRatio;
+          const currentTick = Math.floor(virtualT);
+          let rawVal = 0;
+          try {
+            rawVal = currentFormulaFn(currentTick);
+          } catch (err) {
+            rawVal = 0;
+          }
+          // Convert 0-255 bytebeat to -1.0 to +1.0 normalized audio float
+          const byteVal = (rawVal & 255);
+          output[i] = (byteVal / 128.0) - 1.0;
+        }
+        t = Math.floor(virtualT);
+      };
+
+      scriptNode.connect(analyser);
+      analyser.connect(gainNode);
+      gainNode.connect(audioCtx.destination);
+
+      isPlaying = true;
+      if (statusLabel) {
+        statusLabel.textContent = 'RUNNING';
+        statusLabel.className = 'px-1.5 py-0.5 bg-[#10b981] text-black font-bold text-[10px]';
+      }
+      if (toggleBtn) {
+        toggleBtn.textContent = 'STOP';
+        toggleBtn.className = 'px-4 py-1.5 bg-[#ff2a85] text-white font-black uppercase border-2 border-black shadow-[2px_2px_0px_0px_#000] cursor-pointer';
+      }
+    }
+
+    function stopAudio() {
+      if (scriptNode) {
+        scriptNode.disconnect();
+        scriptNode = null;
+      }
+      isPlaying = false;
+      if (statusLabel) {
+        statusLabel.textContent = 'PAUSED';
+        statusLabel.className = 'px-1.5 py-0.5 bg-black text-[#ffe600] font-bold text-[10px]';
+      }
+      if (toggleBtn) {
+        toggleBtn.textContent = 'START';
+        toggleBtn.className = 'px-4 py-1.5 bg-[#ffe600] text-black font-black uppercase border-2 border-black shadow-[2px_2px_0px_0px_#000] cursor-pointer';
+      }
+    }
+
+    toggleBtn?.addEventListener('click', () => {
+      if (isPlaying) stopAudio();
+      else startAudio();
+    });
+
+    // Resize Canvas
+    function resize() {
+      const rect = container?.getBoundingClientRect();
+      if (!rect) return;
+      canvas.width = rect.width * (window.devicePixelRatio || 1);
+      canvas.height = rect.height * (window.devicePixelRatio || 1);
+    }
+    resize();
+    window.addEventListener('resize', resize);
+
+    // Canvas Visualization Loop
+    const freqData = new Uint8Array(256);
+    const timeData = new Uint8Array(512);
+
+    function draw() {
+      const w = canvas.width;
+      const h = canvas.height;
+      if (!w || !h) return;
+
+      // Dark CRT trailing background
+      ctx!.fillStyle = 'rgba(8, 9, 12, 0.25)';
+      ctx!.fillRect(0, 0, w, h);
+
+      // Grid Lines
+      ctx!.strokeStyle = 'rgba(255, 255, 255, 0.05)';
+      ctx!.lineWidth = 1;
+      const gridSize = 40 * (window.devicePixelRatio || 1);
+      for (let x = 0; x < w; x += gridSize) {
+        ctx!.beginPath();
+        ctx!.moveTo(x, 0);
+        ctx!.lineTo(x, h);
+        ctx!.stroke();
+      }
+      for (let y = 0; y < h; y += gridSize) {
+        ctx!.beginPath();
+        ctx!.moveTo(0, y);
+        ctx!.lineTo(w, y);
+        ctx!.stroke();
+      }
+
+      if (analyser && isPlaying) {
+        analyser.getByteFrequencyData(freqData);
+        analyser.getByteTimeDomainData(timeData);
+
+        // Draw Spectrum Bars (Bottom Half)
+        const barWidth = (w / freqData.length) * 1.5;
+        for (let i = 0; i < freqData.length; i++) {
+          const val = freqData[i] / 255.0;
+          const barHeight = val * (h * 0.45);
+          const x = i * barWidth;
+          const hue = (i / freqData.length) * 180 + 160;
+          ctx!.fillStyle = `hsla(${hue}, 100%, 55%, 0.4)`;
+          ctx!.fillRect(x, h - barHeight, barWidth - 1, barHeight);
+        }
+
+        // Draw Oscilloscope Waveform (Center)
+        ctx!.lineWidth = 2.5 * (window.devicePixelRatio || 1);
+        ctx!.strokeStyle = '#00f0ff';
+        ctx!.shadowColor = '#00f0ff';
+        ctx!.shadowBlur = 12;
+        ctx!.beginPath();
+
+        const sliceWidth = w / timeData.length;
+        let x = 0;
+        for (let i = 0; i < timeData.length; i++) {
+          const v = timeData[i] / 128.0;
+          const y = (v * h) / 2;
+          if (i === 0) ctx!.moveTo(x, y);
+          else ctx!.lineTo(x, y);
+          x += sliceWidth;
+        }
+        ctx!.stroke();
+        ctx!.shadowBlur = 0;
+      } else {
+        // Idle Flatline Waveform
+        ctx!.lineWidth = 1.5 * (window.devicePixelRatio || 1);
+        ctx!.strokeStyle = 'rgba(0, 240, 255, 0.3)';
+        ctx!.beginPath();
+        ctx!.moveTo(0, h / 2);
+        ctx!.lineTo(w, h / 2);
+        ctx!.stroke();
+      }
+
+      if (tickCounter) {
+        tickCounter.textContent = t.toLocaleString();
+      }
+
+      rafId = requestAnimationFrame(draw);
+    }
+
+    rafId = requestAnimationFrame(draw);
+  }
+
+  initBytebeat();
+    document.addEventListener('astro:page-load', initBytebeat);
+  document.addEventListener('astro:before-swap', () => {
+    if (rafId !== null) cancelAnimationFrame(rafId);
+    if (audioCtx && audioCtx.state !== 'closed') audioCtx.close();
+  }, { once: true });
+</script>

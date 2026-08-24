@@ -1,0 +1,66 @@
+---
+import Header from '../components/Header.astro';
+import Footer from '../components/Footer.astro';
+import DraggableStickers from '../components/DraggableStickers.astro';
+import TerminalOverlay from '../components/TerminalOverlay.astro';
+import { getLocaleFromPath, type Locale } from '../i18n/utils';
+import '../styles/global.css';
+
+interface Props {
+  title?: string;
+  description?: string;
+  currentPath?: string;
+  lang?: Locale;
+}
+
+const {
+  currentPath = "/",
+  lang = getLocaleFromPath(currentPath),
+  title = lang === 'tr' 
+    ? "Yusuf Akçakaya // Kişisel Kum Havuzu & Dijital Atölye"
+    : "Yusuf Akçakaya // Personal Sandbox & Webzine",
+  description = lang === 'tr'
+    ? "Yusuf Akçakaya'nın kişisel web sitesi, dijital atölye tezgâhı, 20 interaktif kum havuzu ve üretim uygulamaları."
+    : "A personal website, creative computation workbench, 20 sandbox projects, and deployed tools by Yusuf Akçakaya."
+} = Astro.props;
+---
+
+<!doctype html>
+<html lang={lang} class="scroll-smooth">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>👾</text></svg>" />
+    <meta name="generator" content={Astro.generator} />
+    <meta name="description" content={description} />
+
+    <!-- Google Fonts: JetBrains Mono & Space Grotesk -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link 
+      href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:ital,wght@0,300..800;1,300..800&family=Space+Grotesk:wght@400;600;700;900&display=swap" 
+      rel="stylesheet" 
+    />
+
+    <!-- Umami Analytics -->
+    <script is:inline defer src="https://umami.bogazici.app/script.js" data-website-id="f6a23229-d165-4c7b-ba7c-7009ffa6ab3c"></script>
+
+    <title>{title}</title>
+  </head>
+  <body class="pattern-grid flex flex-col min-h-screen text-[#0f0f11] bg-[#f5f4ef] selection:bg-black selection:text-[#ffe600]">
+    <!-- Global Quake Terminal CLI Overlay -->
+    <TerminalOverlay lang={lang} />
+
+    <Header currentPath={currentPath} lang={lang} />
+    
+    <!-- Floating Draggable Stickers Layer -->
+    <DraggableStickers lang={lang} />
+
+    <!-- Main Content Area -->
+    <main class="flex-grow max-w-7xl w-full mx-auto px-4 sm:px-6 py-8 sm:py-12 z-10 relative">
+      <slot />
+    </main>
+
+    <Footer lang={lang} />
+  </body>
+</html>

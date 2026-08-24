@@ -1,0 +1,556 @@
+---
+// Befunge-93 2D Self-Modifying Grid Virtual Machine
+interface Props {
+  lang?: 'tr' | 'en';
+}
+
+const { lang = 'tr' } = Astro.props;
+
+const labels = {
+  tr: {
+    title: "BEFUNGE-93 2D VM",
+    cartridges: "// EZOTERİK PROGRAM KARTUŞLARI",
+    audioOn: "🔊 SES: AÇIK",
+    audioOff: "🔇 SES: KAPALI",
+    speed: "VM SAAT FREKANSI",
+    pause: "⏸ DURDUR",
+    play: "▶ ÇALIŞTIR",
+    step: "⏭ ADIM",
+    reset: "🔄 SIFIRLA",
+    tip: "💡 İPUCU: 2D ızgara üzerindeki komutları canlı düzenlemek için herhangi bir hücreye tıklayın."
+  },
+  en: {
+    title: "BEFUNGE-93 2D VM",
+    cartridges: "{labels.cartridges}",
+    audioOn: "🔊 AUDIO: ON",
+    audioOff: "🔇 AUDIO: OFF",
+    speed: "EXECUTION CLOCK SPEED",
+    pause: "{labels.pause}",
+    play: "▶ RUN",
+    step: "{labels.step}",
+    reset: "{labels.reset}",
+    tip: "💡 TIP: Click on any matrix grid cell to live-edit the self-modifying Befunge byte code."
+  }
+}[lang === 'en' ? 'en' : 'tr'];
+---
+
+<div class="relative w-full h-[650px] brutal-border-thick bg-[#05050a] overflow-hidden select-none" id="befunge-container">
+  <canvas id="befunge-canvas" class="w-full h-full block cursor-pointer"></canvas>
+
+  <!-- Brutalist Floating HUD Control Panel -->
+  <div class="absolute top-4 left-4 z-20 brutal-box p-4 max-w-xs sm:max-w-sm bg-white/95 text-black backdrop-blur text-xs font-mono shadow-[4px_4px_0px_0px_#000] space-y-3">
+    <div class="flex items-center justify-between border-b-2 border-black pb-2">
+      <div class="font-black text-sm uppercase flex items-center space-x-1.5">
+        <span class="w-2.5 h-2.5 bg-[#00f0ff] inline-block border border-black animate-pulse"></span>
+        <span>{labels.title}</span>
+      </div>
+      <button 
+        id="befunge-audio-btn"
+        class="px-2 py-0.5 bg-[#ffe600] text-black font-black uppercase border border-black text-[10px] hover:bg-[#ff2a85] hover:text-white cursor-pointer transition-colors"
+      >
+        {labels.audioOff}
+      </button>
+    </div>
+
+    <!-- Preset Esoteric Programs -->
+    <div>
+      <label class="block font-bold uppercase text-[10px] text-neutral-600 mb-1">
+        {labels.cartridges}
+      </label>
+      <div class="grid grid-cols-2 gap-1 text-[10px]">
+        <button class="befunge-preset brutal-btn py-1 px-1.5 text-left bg-[#ffe600] text-black font-bold" data-prog="primes">
+          01. 🔢 Prime Sieve
+        </button>
+        <button class="befunge-preset brutal-btn py-1 px-1.5 text-left bg-white text-black" data-prog="quine">
+          02. 🪞 Quine (Self-Copy)
+        </button>
+        <button class="befunge-preset brutal-btn py-1 px-1.5 text-left bg-white text-black" data-prog="dna">
+          03. 🧬 Generative Maze
+        </button>
+        <button class="befunge-preset brutal-btn py-1 px-1.5 text-left bg-white text-black" data-prog="factorial">
+          04. ⚡ Factorial Loop
+        </button>
+      </div>
+    </div>
+
+    <!-- Execution Controls & Speed -->
+    <div class="space-y-2 pt-1 border-t border-neutral-200">
+      <div class="flex items-center space-x-1.5">
+        <button id="befunge-play-btn" class="flex-1 brutal-btn py-1 px-2 bg-[#00f0ff] font-black text-black">
+          ▶ RUN
+        </button>
+        <button id="befunge-step-btn" class="brutal-btn py-1 px-2.5 bg-white font-bold text-black">
+          {labels.step}
+        </button>
+        <button id="befunge-reset-btn" class="brutal-btn py-1 px-2 bg-neutral-100 font-bold text-black">
+          ↺ RESET
+        </button>
+      </div>
+
+      <div>
+        <div class="flex justify-between text-[10px] font-bold mb-1">
+          <span>CLOCK FREQUENCY (OPS/SEC)</span>
+          <span id="befunge-speed-val" class="text-black font-bold">120 Hz</span>
+        </div>
+        <input type="range" id="befunge-speed-slider" min="1" max="600" step="5" value="120" class="w-full accent-black cursor-pointer" />
+      </div>
+    </div>
+
+    <!-- Stack & Output Tape Gauge -->
+    <div class="p-2 bg-black text-[#00f0ff] border border-neutral-800 font-mono text-[11px] space-y-1">
+      <div class="flex justify-between border-b border-neutral-800 pb-1">
+        <span class="text-neutral-400">STACK:</span>
+        <span id="befunge-stack-view" class="text-[#ffe600] truncate max-w-[170px]">[ empty ]</span>
+      </div>
+      <div class="flex justify-between pt-0.5">
+        <span class="text-neutral-400">STDOUT:</span>
+        <span id="befunge-stdout-view" class="text-[#a3e635] truncate max-w-[170px] font-bold"></span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Instruction Footer -->
+  <div class="absolute bottom-3 right-4 z-10 hidden sm:flex items-center space-x-2 bg-black/80 text-white font-mono text-[11px] px-3 py-1.5 border border-neutral-700 pointer-events-none">
+    <span class="text-[#00f0ff]">CLICK CELL</span>: Paint / Edit Instruction | 
+    <span class="text-[#ffe600]">'p' / 'g'</span>: Self-Modifying Memory | 
+    <span class="text-[#a3e635]">TOROIDAL</span>: 80×25 Wrapped Grid
+  </div>
+</div>
+
+<script>
+  let rafId: number | null = null;
+  let audioCtx: AudioContext | null = null;
+
+  function initBefungeVm() {
+    if (rafId !== null) cancelAnimationFrame(rafId);
+    const canvas = document.getElementById('befunge-canvas') as HTMLCanvasElement;
+    if (!canvas) return;
+    const ctx = canvas.getContext('2d');
+    if (!ctx) return;
+
+    const COLS = 80;
+    const ROWS = 25;
+    let grid: string[][] = [];
+
+    // Preloaded Programs
+    const PROGRAMS: Record<string, string[]> = {
+      primes: [
+        "2>:3g\" \"-!v\\g\" \"*::*v",
+        " /p3\" \":-1  <        >",
+        ">  #v:#_>#:\\1+:99+*4+g*1+v",
+        ":  p                 v   <",
+        ">  ^           <     <    ",
+        "                     >   ^",
+        "2 3 5 7 11 13 17 19 23 29 ",
+        "31 37 41 43 47 53 59 61 67",
+        "71 73 79 83 89 97 101 103 "
+      ],
+      quine: [
+        ":0g,:93+`#@_1+",
+        ">00g:1+00p:80`#@_00g,1+v",
+        "^                      <"
+      ],
+      dna: [
+        ">?v?v?v?v?v?v?v?v?v?v?v",
+        ">/\\/\\/\\/\\/\\/\\/\\/\\/\\/\\/v",
+        "^                      <"
+      ],
+      factorial: [
+        "&>:1-:v v *_$.@",
+        " ^    _$>\\:^    ",
+        "6               "
+      ]
+    };
+
+    function loadProgram(name: string) {
+      grid = Array.from({ length: ROWS }, () => Array(COLS).fill(' '));
+      const lines = PROGRAMS[name] || PROGRAMS.primes;
+      for (let r = 0; r < Math.min(ROWS, lines.length); r++) {
+        const line = lines[r];
+        for (let c = 0; c < Math.min(COLS, line.length); c++) {
+          grid[r][c] = line[c];
+        }
+      }
+      ipX = 0;
+      ipY = 0;
+      dirX = 1;
+      dirY = 0;
+      stringMode = false;
+      stack = [];
+      stdout = '';
+      running = false;
+      updatePlayBtn();
+    }
+
+    let ipX = 0;
+    let ipY = 0;
+    let dirX = 1;
+    let dirY = 0;
+    let stringMode = false;
+    let stack: number[] = [];
+    let stdout = '';
+    let running = false;
+    let clockHz = 120;
+    let lastClockTime = 0;
+
+    loadProgram('primes');
+
+    // WebAudio Bleeps
+    let audioCtx: AudioContext | null = null;
+    let isAudioOn = false;
+
+    function playTickSound(freq: number) {
+      if (!isAudioOn || !audioCtx) return;
+      try {
+        const osc = audioCtx.createOscillator();
+        const g = audioCtx.createGain();
+        osc.type = 'square';
+        osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
+        g.gain.setValueAtTime(0.02, audioCtx.currentTime);
+        g.gain.exponentialRampToValueAtTime(0.0001, audioCtx.currentTime + 0.04);
+        osc.connect(g);
+        g.connect(audioCtx.destination);
+        osc.start();
+        osc.stop(audioCtx.currentTime + 0.04);
+      } catch {}
+    }
+
+    function toggleAudio() {
+      if (!audioCtx) {
+        const AudioContextClass = window.AudioContext || (window as any).webkitAudioContext;
+        audioCtx = new AudioContextClass();
+      }
+      if (audioCtx.state === 'suspended') {
+        audioCtx.resume();
+      }
+      isAudioOn = !isAudioOn;
+      const btn = document.getElementById('befunge-audio-btn');
+      if (btn) {
+        btn.textContent = isAudioOn ? '🔊 AUDIO: ON' : '🔈 AUDIO: OFF';
+        btn.className = isAudioOn
+          ? 'px-2 py-0.5 bg-[#ff2a85] text-white font-black uppercase border border-black text-[10px] cursor-pointer'
+          : 'px-2 py-0.5 bg-[#ffe600] text-black font-black uppercase border border-black text-[10px] cursor-pointer';
+      }
+    }
+
+    // VM Step Execution
+    function step() {
+      const char = grid[ipY][ipX] || ' ';
+
+      if (stringMode) {
+        if (char === '"') {
+          stringMode = false;
+        } else {
+          stack.push(char.charCodeAt(0));
+        }
+      } else {
+        if (char >= '0' && char <= '9') {
+          stack.push(parseInt(char, 10));
+          playTickSound(300 + parseInt(char, 10) * 40);
+        } else {
+          switch (char) {
+            case '>': dirX = 1; dirY = 0; break;
+            case '<': dirX = -1; dirY = 0; break;
+            case '^': dirX = 0; dirY = -1; break;
+            case 'v': dirX = 0; dirY = 1; break;
+            case '?': {
+              const dirs = [[1,0], [-1,0], [0,1], [0,-1]];
+              const chosen = dirs[Math.floor(Math.random() * 4)];
+              dirX = chosen[0]; dirY = chosen[1];
+              break;
+            }
+            case '_': {
+              const v = stack.pop() || 0;
+              dirX = v === 0 ? 1 : -1;
+              dirY = 0;
+              playTickSound(440);
+              break;
+            }
+            case '|': {
+              const v = stack.pop() || 0;
+              dirX = 0;
+              dirY = v === 0 ? 1 : -1;
+              playTickSound(440);
+              break;
+            }
+            case '"': stringMode = true; break;
+            case '+': {
+              const a = stack.pop() || 0;
+              const b = stack.pop() || 0;
+              stack.push(b + a);
+              playTickSound(520);
+              break;
+            }
+            case '-': {
+              const a = stack.pop() || 0;
+              const b = stack.pop() || 0;
+              stack.push(b - a);
+              playTickSound(480);
+              break;
+            }
+            case '*': {
+              const a = stack.pop() || 0;
+              const b = stack.pop() || 0;
+              stack.push(b * a);
+              playTickSound(600);
+              break;
+            }
+            case '/': {
+              const a = stack.pop() || 0;
+              const b = stack.pop() || 0;
+              stack.push(a !== 0 ? Math.floor(b / a) : 0);
+              playTickSound(400);
+              break;
+            }
+            case '%': {
+              const a = stack.pop() || 0;
+              const b = stack.pop() || 0;
+              stack.push(a !== 0 ? b % a : 0);
+              break;
+            }
+            case '!': {
+              const v = stack.pop() || 0;
+              stack.push(v === 0 ? 1 : 0);
+              break;
+            }
+            case '`': {
+              const a = stack.pop() || 0;
+              const b = stack.pop() || 0;
+              stack.push(b > a ? 1 : 0);
+              break;
+            }
+            case ':': {
+              const v = stack.length ? stack[stack.length - 1] : 0;
+              stack.push(v);
+              break;
+            }
+            case '\\': {
+              const a = stack.pop() || 0;
+              const b = stack.pop() || 0;
+              stack.push(a);
+              stack.push(b);
+              break;
+            }
+            case '$': stack.pop(); break;
+            case '.': {
+              const v = stack.pop() || 0;
+              stdout += `${v} `;
+              playTickSound(880);
+              break;
+            }
+            case ',': {
+              const v = stack.pop() || 0;
+              stdout += String.fromCharCode(v);
+              playTickSound(700);
+              break;
+            }
+            case '#': {
+              // Trampoline jump over next cell
+              ipX = (ipX + dirX + COLS) % COLS;
+              ipY = (ipY + dirY + ROWS) % ROWS;
+              break;
+            }
+            case 'g': {
+              // Get cell from (y, x)
+              const y = stack.pop() || 0;
+              const x = stack.pop() || 0;
+              const cell = (grid[y] && grid[y][x]) ? grid[y][x].charCodeAt(0) : 0;
+              stack.push(cell);
+              playTickSound(650);
+              break;
+            }
+            case 'p': {
+              // Put cell at (y, x) -> Self Modification
+              const y = stack.pop() || 0;
+              const x = stack.pop() || 0;
+              const v = stack.pop() || 0;
+              if (y >= 0 && y < ROWS && x >= 0 && x < COLS) {
+                grid[y][x] = String.fromCharCode(v);
+              }
+              playTickSound(900);
+              break;
+            }
+            case '@': {
+              running = false;
+              updatePlayBtn();
+              playTickSound(200);
+              break;
+            }
+          }
+        }
+      }
+
+      // Advance IP with toroidal wrapping
+      ipX = (ipX + dirX + COLS) % COLS;
+      ipY = (ipY + dirY + ROWS) % ROWS;
+
+      updateGauges();
+    }
+
+    function updateGauges() {
+      const stackView = document.getElementById('befunge-stack-view');
+      if (stackView) {
+        stackView.textContent = stack.length ? `[ ${stack.slice(-6).join(', ')} ]` : '[ empty ]';
+      }
+      const stdoutView = document.getElementById('befunge-stdout-view');
+      if (stdoutView) {
+        stdoutView.textContent = stdout ? stdout.slice(-25) : '';
+      }
+    }
+
+    function updatePlayBtn() {
+      const btn = document.getElementById('befunge-play-btn');
+      if (btn) {
+        btn.textContent = running ? '{labels.pause}' : '▶ RUN';
+        btn.className = running 
+          ? 'flex-1 brutal-btn py-1 px-2 bg-[#ff2a85] font-black text-white' 
+          : 'flex-1 brutal-btn py-1 px-2 bg-[#00f0ff] font-black text-black';
+      }
+    }
+
+    // UI Hookups
+    document.getElementById('befunge-play-btn')?.addEventListener('click', () => {
+      running = !running;
+      updatePlayBtn();
+    });
+    document.getElementById('befunge-step-btn')?.addEventListener('click', () => {
+      running = false;
+      updatePlayBtn();
+      step();
+    });
+    document.getElementById('befunge-reset-btn')?.addEventListener('click', () => {
+      loadProgram(currentProg);
+    });
+    document.getElementById('befunge-audio-btn')?.addEventListener('click', toggleAudio);
+
+    let currentProg = 'primes';
+    document.querySelectorAll('.befunge-preset').forEach(btn => {
+      btn.addEventListener('click', (e) => {
+        const target = e.currentTarget as HTMLElement;
+        const prog = target.getAttribute('data-prog');
+        if (prog) {
+          currentProg = prog;
+          document.querySelectorAll('.befunge-preset').forEach(b => {
+            b.className = 'befunge-preset brutal-btn py-1 px-1.5 text-left bg-white text-black';
+          });
+          target.className = 'befunge-preset brutal-btn py-1 px-1.5 text-left bg-[#ffe600] text-black font-bold';
+          loadProgram(prog);
+        }
+      });
+    });
+
+    const speedSlider = document.getElementById('befunge-speed-slider') as HTMLInputElement;
+    const speedVal = document.getElementById('befunge-speed-val');
+    speedSlider?.addEventListener('input', (e) => {
+      clockHz = parseInt((e.target as HTMLInputElement).value, 10);
+      if (speedVal) speedVal.textContent = `${clockHz} Hz`;
+    });
+
+    // Interactive Paint / Edit on Grid
+    canvas.addEventListener('click', (e) => {
+      const rect = canvas.getBoundingClientRect();
+      const clickX = e.clientX - rect.left;
+      const clickY = e.clientY - rect.top;
+      const cellW = canvas.width / COLS;
+      const cellH = canvas.height / ROWS;
+      const col = Math.floor(clickX / cellW);
+      const row = Math.floor(clickY / cellH);
+      if (row >= 0 && row < ROWS && col >= 0 && col < COLS) {
+        const char = prompt('Enter 1 character instruction (e.g. >, <, ^, v, +, :, p, @):', grid[row][col]);
+        if (char && char.length > 0) {
+          grid[row][col] = char[0];
+        }
+      }
+    });
+
+    // Render Grid
+    function render(now: number) {
+      rafId = requestAnimationFrame(render);
+      if (!ctx) return;
+
+      const rect = canvas.getBoundingClientRect();
+      if (canvas.width !== Math.floor(rect.width) || canvas.height !== Math.floor(rect.height)) {
+        canvas.width = Math.floor(rect.width);
+        canvas.height = Math.floor(rect.height);
+      }
+
+      // Run clock cycles based on clockHz
+      if (running) {
+        const interval = 1000 / clockHz;
+        while (now - lastClockTime >= interval) {
+          step();
+          lastClockTime += interval;
+          if (!running) break;
+        }
+      } else {
+        lastClockTime = now;
+      }
+
+      const cellW = canvas.width / COLS;
+      const cellH = canvas.height / ROWS;
+
+      // Dark background
+      ctx.fillStyle = '#06060c';
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+      // Grid lines
+      ctx.strokeStyle = '#121220';
+      ctx.lineWidth = 0.5;
+      for (let r = 0; r <= ROWS; r++) {
+        ctx.beginPath();
+        ctx.moveTo(0, r * cellH);
+        ctx.lineTo(canvas.width, r * cellH);
+        ctx.stroke();
+      }
+      for (let c = 0; c <= COLS; c++) {
+        ctx.beginPath();
+        ctx.moveTo(c * cellW, 0);
+        ctx.lineTo(c * cellW, canvas.height);
+        ctx.stroke();
+      }
+
+      // Draw Characters
+      ctx.font = `${Math.floor(cellH * 0.7)}px monospace`;
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+
+      for (let r = 0; r < ROWS; r++) {
+        for (let c = 0; c < COLS; c++) {
+          const char = grid[r][c];
+          if (char && char !== ' ') {
+            const isIP = (r === ipY && c === ipX);
+            if (isIP) {
+              ctx.fillStyle = '#ff2a85';
+              ctx.fillRect(c * cellW, r * cellH, cellW, cellH);
+              ctx.fillStyle = '#ffffff';
+            } else if (char >= '0' && char <= '9') {
+              ctx.fillStyle = '#ffe600';
+            } else if (['>', '<', '^', 'v', '?'].includes(char)) {
+              ctx.fillStyle = '#00f0ff';
+            } else if (['+', '-', '*', '/', '%'].includes(char)) {
+              ctx.fillStyle = '#a3e635';
+            } else if (['g', 'p'].includes(char)) {
+              ctx.fillStyle = '#ff0055';
+            } else {
+              ctx.fillStyle = '#b0b8c4';
+            }
+
+            ctx.fillText(char, c * cellW + cellW / 2, r * cellH + cellH / 2);
+          } else if (r === ipY && c === ipX) {
+            ctx.fillStyle = '#ff2a85';
+            ctx.fillRect(c * cellW, r * cellH, cellW, cellH);
+          }
+        }
+      }
+    }
+
+    rafId = requestAnimationFrame(render);
+  }
+
+  initBefungeVm();
+  document.addEventListener('astro:page-load', initBefungeVm);
+  document.addEventListener('astro:before-swap', () => {
+    if (rafId !== null) cancelAnimationFrame(rafId);
+    if (audioCtx && audioCtx.state !== 'closed') audioCtx.close();
+  }, { once: true });
+</script>

@@ -1,0 +1,154 @@
+---
+import { profiles } from '../i18n/profile';
+import { useTranslations, type Locale } from '../i18n/utils';
+import { localizedProjects } from '../i18n/projects';
+
+interface Props {
+  lang?: Locale;
+}
+
+const { lang = 'tr' } = Astro.props as Props;
+const validLang: Locale = lang === 'en' ? 'en' : 'tr';
+const t = useTranslations(validLang);
+const currentProfile = profiles[validLang];
+const sandboxes = (localizedProjects[validLang] || []).filter((p) => p.category === 'sandbox');
+
+const rootPath = lang === 'en' ? '/en' : '/';
+const whoamiPath = lang === 'en' ? '/en/whoami' : '/whoami';
+const sandboxesPath = lang === 'en' ? '/en/sandboxes' : '/sandboxes';
+const viblogPath = lang === 'en' ? '/en/viblog' : '/viblog';
+---
+
+<footer class="w-full border-t-3 border-black bg-[#0f0f11] text-[#f5f4ef] font-mono mt-20 relative overflow-hidden">
+  <!-- Continuous Ticker -->
+  <div class="border-b-2 border-neutral-800 bg-[#ffe600] text-black py-2 overflow-hidden flex items-center select-none font-bold text-xs sm:text-sm tracking-widest uppercase">
+    <div class="animate-marquee whitespace-nowrap flex items-center space-x-8">
+      <span>⚡ {lang === 'tr' ? 'DENEYSEL WEB KUM HAVUZU' : 'EXPERIMENTAL WEB SANDBOX'}</span>
+      <span>•</span>
+      <span>{lang === 'tr' ? 'SIFIR ÇERÇEVE JANK' : 'ZERO FRAMEWORK JANK'}</span>
+      <span>•</span>
+      <span>YUSUF AKÇAKAYA // CREATIVE COMPUTATION</span>
+      <span>•</span>
+      <span>HTML5 CANVAS & PHYSICS</span>
+      <span>•</span>
+      <span>{lang === 'tr' ? `${sandboxes.length} İNTERAKTİF DENEY` : `${sandboxes.length} INTERACTIVE TOYS`}</span>
+      <span>•</span>
+      <span>{lang === 'tr' ? 'CANLI ÜRETİM SİSTEMLERİ' : 'DEPLOYED PRODUCTION APPS'}</span>
+      <span>•</span>
+      <span>BUILT WITH ASTRO</span>
+      <span>•</span>
+      <span>⚡ {lang === 'tr' ? 'DENEYSEL WEB KUM HAVUZU' : 'EXPERIMENTAL WEB SANDBOX'}</span>
+      <span>•</span>
+      <span>{lang === 'tr' ? 'SIFIR ÇERÇEVE JANK' : 'ZERO FRAMEWORK JANK'}</span>
+      <span>•</span>
+      <span>YUSUF AKÇAKAYA // CREATIVE COMPUTATION</span>
+      <span>•</span>
+    </div>
+  </div>
+
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 py-12">
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-8 mb-10">
+      <!-- Col 1: Identity & ASCII -->
+      <div class="space-y-4">
+        <pre class="text-[10px] sm:text-xs text-[#00f0ff] font-mono leading-none select-none">
+███████╗██╗   ██╗███████╗██╗   ██╗██╗   ██╗
+██╔════╝██║   ██║██╔════╝██║   ██║╚██╗ ██╔╝
+█████╗  ██║   ██║███████╗██║   ██║ ╚████╔╝ 
+██╔══╝  ██║   ██║╚════██║██║   ██║  ╚██╔╝  
+██║     ╚██████╔╝███████║╚██████╔╝   ██║   
+╚═╝      ╚═════╝ ╚══════╝ ╚═════╝    ╚═╝   
+        </pre>
+        <p class="text-xs text-neutral-400 leading-relaxed max-w-sm">
+          {t('footer.tagline')}
+        </p>
+      </div>
+
+      <!-- Col 2: Navigation Index -->
+      <div>
+        <h4 class="text-xs font-bold uppercase tracking-widest text-[#ffe600] border-b border-neutral-700 pb-2 mb-3">
+          {t('footer.navIndex')}
+        </h4>
+        <ul class="space-y-2 text-xs">
+          <li>
+            <a href={rootPath} class="text-neutral-300 hover:text-[#00f0ff] hover:underline flex items-center justify-between pr-4 font-bold">
+              <span>[01] {lang === 'tr' ? 'DİZİN // Üretim Uygulamaları' : 'DIRECTORY // Production Apps'}</span>
+              <span class="text-neutral-500 font-mono">↗</span>
+            </a>
+          </li>
+          <li>
+            <a href={whoamiPath} class="text-neutral-300 hover:text-[#00f0ff] hover:underline flex items-center justify-between pr-4 font-bold">
+              <span>[02] {lang === 'tr' ? 'KİMİM BEN // Kimlik & Cephanelik' : 'WHOAMI // Identity & Arsenal'}</span>
+              <span class="text-neutral-500 font-mono">↗</span>
+            </a>
+          </li>
+          <li>
+            <a href={sandboxesPath} class="text-neutral-300 hover:text-[#ffe600] hover:underline flex items-center justify-between pr-4 font-bold">
+              <span>[03] {lang === 'tr' ? `KUM HAVUZLARI // ${sandboxes.length} İnteraktif Deney` : `SANDBOXES // ${sandboxes.length} Interactive Toys`}</span>
+              <span class="text-neutral-500 font-mono">↗</span>
+            </a>
+          </li>
+          <li class="pl-3 border-l-2 border-neutral-800 space-y-1.5 pt-1">
+            {sandboxes.slice(0, 8).map((sb) => (
+              <a href={sb.href} class="text-neutral-400 hover:text-[#ffe600] hover:underline flex items-center justify-between pr-4 text-[11px]">
+                <span>{sb.title}</span>
+                <span class="text-neutral-600">→</span>
+              </a>
+            ))}
+            <a href={sandboxesPath} class="text-[#00f0ff] hover:underline text-[10px] font-bold block pt-1">
+              {lang === 'tr' ? `+ ${sandboxes.length - 8} DİĞER KUM HAVUZUNU GÖR →` : `+ ${sandboxes.length - 8} MORE SANDBOXES →`}
+            </a>
+          </li>
+          <li>
+            <a href={viblogPath} class="text-neutral-300 hover:text-[#ff2a85] hover:underline flex items-center justify-between pr-4 font-bold">
+              <span>[04] {lang === 'tr' ? 'VİBLOG // Ajan Düşünce Akışı' : 'VIBLOG // Agent Thoughtstream'}</span>
+              <span class="text-neutral-500 font-mono">↗</span>
+            </a>
+          </li>
+        </ul>
+      </div>
+
+      <!-- Col 3: Socials & Connect -->
+      <div>
+        <h4 class="text-xs font-bold uppercase tracking-widest text-[#ff2a85] border-b border-neutral-700 pb-2 mb-3">
+          {t('footer.connect')}
+        </h4>
+        <div class="space-y-3">
+          {currentProfile.socials.map((social) => (
+            <a 
+              href={social.url}
+              target="_blank"
+              rel="noopener noreferrer"
+              class="group flex items-center justify-between p-2.5 bg-neutral-900 border border-neutral-800 hover:border-[#ffe600] hover:bg-black transition-all"
+            >
+              <div class="flex items-center space-x-2">
+                <span class="text-xs font-bold text-neutral-300 group-hover:text-[#ffe600]">
+                  {social.label}
+                </span>
+                <span class="text-[10px] text-neutral-500 font-mono">
+                  {social.handle}
+                </span>
+              </div>
+              <span class="text-neutral-600 group-hover:text-[#ffe600] text-xs">
+                ↗
+              </span>
+            </a>
+          ))}
+        </div>
+      </div>
+    </div>
+
+    <!-- Bottom Colophon -->
+    <div class="pt-8 border-t border-neutral-800 flex flex-col sm:flex-row items-center justify-between text-xs text-neutral-500 gap-4">
+      <div>
+        {t('footer.rights')}
+      </div>
+      <div class="flex items-center space-x-4">
+        <span>ASTRO v5</span>
+        <span>•</span>
+        <span>TYPESCRIPT</span>
+        <span>•</span>
+        <span>ZERO-JANK</span>
+      </div>
+    </div>
+  </div>
+</footer>

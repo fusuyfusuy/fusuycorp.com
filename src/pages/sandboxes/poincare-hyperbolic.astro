@@ -1,0 +1,47 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import PoincareHyperbolicCanvas from '../../components/sandboxes/PoincareHyperbolicCanvas.astro';
+import SandboxLearningDrawer from '../../components/sandboxes/SandboxLearningDrawer.astro';
+import SandboxPagination from '../../components/sandboxes/SandboxPagination.astro';
+---
+
+<BaseLayout 
+  lang="tr" 
+  title="Poincaré Hiperbolik Disk Kaplaması // Yusuf Akçakaya"
+  description="Öklid-dışı geometri, Möbius dönüşümleri ve hiperbolik düzenli mozaik kaplamalar."
+  currentPath="/sandboxes/poincare-hyperbolic"
+>
+  <div class="mb-6">
+    <div class="flex items-center space-x-2 text-xs font-mono font-bold text-neutral-500 mb-2">
+      <a href="/" class="hover:underline text-black">DİZİN</a>
+      <span>/</span>
+      <a href="/sandboxes" class="hover:underline text-black">KUM_HAVUZLARI</a>
+      <span>/</span>
+      <span class="text-[#ffe600] bg-black px-1.5 py-0.5 font-bold">POINCARE.HYPERBOLIC</span>
+    </div>
+    
+    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+      <div>
+        <h1 class="text-3xl sm:text-4xl font-black uppercase tracking-tight">
+          POINCARÉ HİPERBOLİK DİSK
+        </h1>
+        <p class="text-xs sm:text-sm font-mono text-neutral-600 mt-1">
+          Negatif Gauss eğriliği, Möbius dönüşümleri ve M.C. Escher tarzı hiperbolik mozaikler.
+        </p>
+      </div>
+      <div class="flex items-center space-x-2">
+        <a href="/sandboxes" class="brutal-btn px-3 py-1.5 text-xs bg-white hover:bg-[#ffe600]">
+          <span>← TÜM LABLAR</span>
+        </a>
+      </div>
+    </div>
+  </div>
+
+  <div class="mb-8">
+    <PoincareHyperbolicCanvas lang="tr" />
+  </div>
+
+  <SandboxPagination currentSlug="poincare-hyperbolic" lang="tr" />
+
+  <SandboxLearningDrawer sandboxId="poincare-hyperbolic" lang="tr" />
+</BaseLayout>

@@ -1,0 +1,310 @@
+---
+// ASCII Webcam & Video Raycaster Sandbox Component
+interface Props {
+  lang?: 'tr' | 'en';
+}
+
+const { lang = 'tr' } = Astro.props;
+
+const labels = {
+  tr: {
+    title: "ASCII KAMERA // RAYCASTER",
+    source: "// VİDEO / KAMERA KAYNAĞI",
+    webcam: "📹 CANLI KAMERA",
+    demo: "🎬 DEMO MATRIX DÖNGÜSÜ",
+    charset: "KARAKTER SETİ",
+    contrast: "KONTRAST DERECESİ",
+    colorMode: "RENK MODU",
+    copy: "📋 METİN KOPYALA",
+    invert: "🌓 TERS ÇEVİR",
+    tip: "💡 İPUCU: Kameranızı açın veya Matrix demo modunda gerçek zamanlı ASCII rasterizasyonu izleyin."
+  },
+  en: {
+    title: "ASCII WEBCAM RAYCASTER",
+    source: "{labels.source}",
+    webcam: "{labels.webcam}",
+    demo: "{labels.demo}",
+    charset: "ASCII CHARSET",
+    contrast: "CONTRAST LEVEL",
+    colorMode: "COLOR MATRIX",
+    copy: "{labels.copy}",
+    invert: "{labels.invert}",
+    tip: "💡 TIP: Activate webcam or play the Matrix loop to render real-time monospace luminance."
+  }
+}[lang === 'en' ? 'en' : 'tr'];
+---
+
+<div class="relative w-full h-[650px] brutal-border-thick bg-[#050608] overflow-hidden select-none" id="ascii-container">
+  <!-- Hidden Processing Video & Canvas Elements -->
+  <video id="ascii-video" autoplay playsinline muted class="hidden"></video>
+  <canvas id="ascii-hidden-canvas" class="hidden"></canvas>
+
+  <!-- Visible Display ASCII Output Screen -->
+  <div id="ascii-screen" class="w-full h-full p-4 overflow-hidden font-mono whitespace-pre leading-none flex items-center justify-center text-[8px] sm:text-[10px] select-all cursor-crosshair"></div>
+
+  <!-- Brutalist Floating HUD Control Panel -->
+  <div class="absolute top-4 left-4 z-20 brutal-box p-4 max-w-xs sm:max-w-sm bg-white/95 text-black backdrop-blur text-xs font-mono shadow-[4px_4px_0px_0px_#000] space-y-3">
+    <div class="flex items-center justify-between border-b-2 border-black pb-2">
+      <div class="font-black text-sm uppercase flex items-center space-x-1.5">
+        <span class="w-2.5 h-2.5 bg-[#00f0ff] inline-block border border-black animate-pulse"></span>
+        <span>ASCII RAYCASTER HUD</span>
+      </div>
+      <button 
+        id="ascii-cam-toggle"
+        class="px-2 py-0.5 bg-[#ffe600] text-black font-bold uppercase border border-black text-[10px] hover:bg-[#ff2a85] hover:text-white cursor-pointer"
+      >
+        📷 START WEBCAM
+      </button>
+    </div>
+
+    <!-- Glyph Character Set Selection -->
+    <div>
+      <label class="block font-bold uppercase text-[10px] text-neutral-600 mb-1">
+        // CHARACTER DENSITY SET
+      </label>
+      <div class="grid grid-cols-2 gap-1 text-[10px]">
+        <button class="charset-btn brutal-btn py-1 px-1.5 text-left bg-[#ffe600] text-black" data-set="standard">
+          01. Standard 70-char
+        </button>
+        <button class="charset-btn brutal-btn py-1 px-1.5 text-left bg-white text-black" data-set="blocks">
+          02. Neo Blocks █▓▒░
+        </button>
+        <button class="charset-btn brutal-btn py-1 px-1.5 text-left bg-white text-black" data-set="binary">
+          03. Matrix 010101
+        </button>
+        <button class="charset-btn brutal-btn py-1 px-1.5 text-left bg-white text-black" data-set="math">
+          04. Cyber Math ∂∇∫π
+        </button>
+      </div>
+    </div>
+
+    <!-- Color Theme Selector -->
+    <div>
+      <label class="block font-bold uppercase text-[10px] text-neutral-600 mb-1">
+        // PHOSPHOR PALETTE
+      </label>
+      <div class="grid grid-cols-4 gap-1 text-[10px]">
+        <button class="pal-btn brutal-btn py-1 text-center bg-[#10b981] text-black font-bold" data-color="#10b981">
+          CRT
+        </button>
+        <button class="pal-btn brutal-btn py-1 text-center bg-[#00f0ff] text-black font-bold" data-color="#00f0ff">
+          CYAN
+        </button>
+        <button class="pal-btn brutal-btn py-1 text-center bg-[#ffe600] text-black font-bold" data-color="#ffe600">
+          AMBER
+        </button>
+        <button class="pal-btn brutal-btn py-1 text-center bg-[#ffffff] text-black font-bold" data-color="#ffffff">
+          WHITE
+        </button>
+      </div>
+    </div>
+
+    <!-- Density & Invert Controls -->
+    <div class="space-y-2 pt-1 border-t border-neutral-200">
+      <div>
+        <div class="flex justify-between text-[10px] font-bold mb-1">
+          <span>GRID RESOLUTION</span>
+          <span id="res-val" class="text-black font-bold">80 cols</span>
+        </div>
+        <input type="range" id="res-slider" min="40" max="140" step="5" value="80" class="w-full accent-black cursor-pointer" />
+      </div>
+
+      <div class="flex items-center justify-between text-[10px] font-bold">
+        <span>INVERT LUMINANCE</span>
+        <input type="checkbox" id="invert-check" class="w-4 h-4 accent-black cursor-pointer" />
+      </div>
+    </div>
+
+    <!-- Snapshot plain text export -->
+    <button 
+      id="copy-ascii-btn"
+      class="w-full py-1.5 bg-black text-[#ffe600] font-bold uppercase border-2 border-black hover:bg-[#ff2a85] hover:text-white cursor-pointer transition-colors"
+    >
+      📋 COPY TEXT SNAPSHOT
+    </button>
+  </div>
+</div>
+
+<script>
+  let rafId: number | null = null;
+  let videoStream: MediaStream | null = null;
+
+  function initAsciiCam() {
+    if (rafId !== null) cancelAnimationFrame(rafId);
+    const rawScreen = document.getElementById('ascii-screen');
+    const video = document.getElementById('ascii-video') as HTMLVideoElement;
+    const hiddenCanvas = document.getElementById('ascii-hidden-canvas') as HTMLCanvasElement;
+    if (!rawScreen || !video || !hiddenCanvas) return;
+
+    const screen: HTMLElement = rawScreen;
+
+    const hiddenCtx = hiddenCanvas.getContext('2d', { willReadFrequently: true });
+    if (!hiddenCtx) return;
+
+    const camBtn = document.getElementById('ascii-cam-toggle');
+    const resSlider = document.getElementById('res-slider') as HTMLInputElement;
+    const resVal = document.getElementById('res-val');
+    const invertCheck = document.getElementById('invert-check') as HTMLInputElement;
+    const copyBtn = document.getElementById('copy-ascii-btn');
+    const charsetBtns = document.querySelectorAll('.charset-btn');
+    const palBtns = document.querySelectorAll('.pal-btn');
+
+    let isCamActive = false;
+    let cols = 80;
+    let isInverted = false;
+    let currentColor = '#10b981';
+    let currentAsciiText = '';
+
+    const charsets = {
+      standard: "$@B%8&WM#*oahkbdpqwmZO0QLCJUYXzcvunxrjft/\\|()1{}[]?-_+~<>i!lI;:,\"^`'. ",
+      blocks: "████▓▓▓▒▒▒░░░   ",
+      binary: "10 ",
+      math: "∂∇∫∮∑√π∆≈≠≡≤≥±∓×÷· "
+    };
+    let activeCharset = charsets.standard;
+
+    charsetBtns.forEach(btn => {
+      btn.addEventListener('click', () => {
+        charsetBtns.forEach(b => b.className = 'charset-btn brutal-btn py-1 px-1.5 text-left bg-white text-black');
+        btn.className = 'charset-btn brutal-btn py-1 px-1.5 text-left bg-[#ffe600] text-black';
+        const setKey = btn.getAttribute('data-set') as keyof typeof charsets;
+        activeCharset = charsets[setKey] || charsets.standard;
+      });
+    });
+
+    palBtns.forEach(btn => {
+      btn.addEventListener('click', () => {
+        const col = btn.getAttribute('data-color');
+        if (col) {
+          currentColor = col;
+          screen.style.color = currentColor;
+          screen.style.textShadow = `0 0 8px ${currentColor}66`;
+        }
+      });
+    });
+
+    screen.style.color = currentColor;
+    screen.style.textShadow = `0 0 8px ${currentColor}66`;
+
+    resSlider?.addEventListener('input', () => {
+      cols = parseInt(resSlider.value, 10);
+      if (resVal) resVal.textContent = `${cols} cols`;
+    });
+
+    invertCheck?.addEventListener('change', () => {
+      isInverted = invertCheck.checked;
+    });
+
+    copyBtn?.addEventListener('click', () => {
+      if (currentAsciiText) {
+        navigator.clipboard.writeText(currentAsciiText);
+        copyBtn.textContent = '✔ COPIED TO CLIPBOARD!';
+        setTimeout(() => {
+          copyBtn.textContent = '📋 COPY TEXT SNAPSHOT';
+        }, 1500);
+      }
+    });
+
+    // Webcam Toggle
+    camBtn?.addEventListener('click', async () => {
+      if (!isCamActive) {
+        try {
+          const stream = await navigator.mediaDevices.getUserMedia({
+            video: { width: { ideal: 640 }, height: { ideal: 480 }, facingMode: 'user' }
+          });
+          video.srcObject = stream;
+          await video.play();
+          isCamActive = true;
+          camBtn.textContent = '⏹ STOP WEBCAM';
+          camBtn.className = 'px-2 py-0.5 bg-[#ff2a85] text-white font-bold uppercase border border-black text-[10px] cursor-pointer';
+        } catch (err) {
+          alert('Webcam access was not granted or is unavailable on this device. Running synthetic generative demo mode.');
+        }
+      } else {
+        const stream = video.srcObject as MediaStream;
+        if (stream) stream.getTracks().forEach(t => t.stop());
+        video.srcObject = null;
+        isCamActive = false;
+        camBtn.textContent = '📷 START WEBCAM';
+        camBtn.className = 'px-2 py-0.5 bg-[#ffe600] text-black font-bold uppercase border border-black text-[10px] cursor-pointer';
+      }
+    });
+
+    // Synthetic Fallback Waveform & Torus Pattern when camera is off
+    let synthTick = 0;
+
+    function renderSynthetic(w: number, h: number) {
+      synthTick += 0.04;
+      hiddenCtx!.fillStyle = '#000000';
+      hiddenCtx!.fillRect(0, 0, w, h);
+
+      // Rotating wireframe geometric circles & waves
+      for (let y = 0; y < h; y += 2) {
+        for (let x = 0; x < w; x += 2) {
+          const dx = x - w / 2;
+          const dy = (y - h / 2) * 1.8; // Aspect ratio adjustment
+          const dist = Math.sqrt(dx * dx + dy * dy);
+          const angle = Math.atan2(dy, dx);
+
+          const wave1 = Math.sin(dist * 0.2 - synthTick * 2);
+          const wave2 = Math.cos(angle * 5 + synthTick);
+          const val = ((wave1 + wave2 + 2) / 4) * 255;
+
+          hiddenCtx!.fillStyle = `rgb(${val}, ${val}, ${val})`;
+          hiddenCtx!.fillRect(x, y, 2, 2);
+        }
+      }
+    }
+
+    // Main Raycasting Loop
+    function processFrame() {
+      const rows = Math.floor(cols * 0.45); // Character aspect ratio is roughly 1:2
+      hiddenCanvas.width = cols;
+      hiddenCanvas.height = rows;
+
+      if (isCamActive && video.readyState === video.HAVE_ENOUGH_DATA) {
+        hiddenCtx!.drawImage(video, 0, 0, cols, rows);
+      } else {
+        renderSynthetic(cols, rows);
+      }
+
+      const imgData = hiddenCtx!.getImageData(0, 0, cols, rows);
+      const pixels = imgData.data;
+      let asciiStr = '';
+
+      for (let y = 0; y < rows; y++) {
+        for (let x = 0; x < cols; x++) {
+          const idx = (y * cols + x) * 4;
+          const r = pixels[idx];
+          const g = pixels[idx + 1];
+          const b = pixels[idx + 2];
+
+          // Standard ITU-R BT.601 perceptual luminance formula
+          let lum = (0.299 * r + 0.587 * g + 0.114 * b) / 255;
+          if (isInverted) lum = 1.0 - lum;
+
+          const charIdx = Math.floor(lum * (activeCharset.length - 1));
+          asciiStr += activeCharset[charIdx] || ' ';
+        }
+        asciiStr += '\n';
+      }
+
+      currentAsciiText = asciiStr;
+      screen.textContent = asciiStr;
+
+      rafId = requestAnimationFrame(processFrame);
+    }
+
+    rafId = requestAnimationFrame(processFrame);
+  }
+
+  initAsciiCam();
+    document.addEventListener('astro:page-load', initAsciiCam);
+  document.addEventListener('astro:before-swap', () => {
+    if (rafId !== null) cancelAnimationFrame(rafId);
+    if (videoStream) {
+      videoStream.getTracks().forEach(t => t.stop());
+      videoStream = null;
+    }
+  }, { once: true });
+</script>

@@ -1,0 +1,297 @@
+---
+// Barnsley Fractal Fern Chaos Game Sandbox Component
+interface Props {
+  lang?: 'tr' | 'en';
+}
+
+const { lang = 'tr' } = Astro.props;
+
+const labels = {
+  tr: {
+    title: "BARNSLEY EĞRELTİ OTU",
+    iterationsPerFrame: "KARE BAŞINA İTERASYON",
+    colorMode: "RENK PALETİ",
+    presetClassic: "🌿 KLASİK EĞRELTİ",
+    presetThelypteris: "{labels.presetThelypteris}",
+    presetCulcita: "{labels.presetCulcita}",
+    presetMutant: "🧬 MUTANT AĞAÇ",
+    clear: "🗑 TEMİZLE",
+    tip: "💡 İPUCU: 4 afin dönüşüm matrisinin stokastik kaos oyunuyla oluşturduğu doğal fraktalı izleyin."
+  },
+  en: {
+    title: "BARNSLEY FRACTAL FERN",
+    iterationsPerFrame: "ITERATIONS PER FRAME",
+    colorMode: "COLOR PALETTE",
+    presetClassic: "{labels.presetClassic}",
+    presetThelypteris: "{labels.presetThelypteris}",
+    presetCulcita: "{labels.presetCulcita}",
+    presetMutant: "{labels.presetMutant}",
+    clear: "{labels.clear}",
+    tip: "💡 TIP: Watch 4 iterated affine matrix transforms render botanical fractal geometry via the chaos game."
+  }
+}[lang === 'en' ? 'en' : 'tr'];
+---
+
+<div class="relative w-full h-[650px] brutal-border-thick bg-[#050608] overflow-hidden select-none" id="fern-container">
+  <canvas id="fern-canvas" class="w-full h-full block cursor-crosshair"></canvas>
+
+  <!-- Brutalist Floating HUD Control Panel -->
+  <div class="absolute top-4 left-4 z-20 brutal-box p-4 max-w-xs sm:max-w-sm bg-white/95 text-black backdrop-blur text-xs font-mono shadow-[4px_4px_0px_0px_#000] space-y-3">
+    <div class="flex items-center justify-between border-b-2 border-black pb-2">
+      <div class="font-black text-sm uppercase flex items-center space-x-1.5">
+        <span class="w-2.5 h-2.5 bg-[#a3e635] inline-block border border-black animate-pulse"></span>
+        <span>BARNSLEY FERN IFS</span>
+      </div>
+      <span class="px-1.5 py-0.5 bg-black text-[#a3e635] font-bold text-[10px]" id="fern-points">150,000 PTS</span>
+    </div>
+
+    <!-- Fractal Flora Presets -->
+    <div>
+      <label class="block font-bold uppercase text-[10px] text-neutral-600 mb-1">
+        // FRACTAL SPECIES PRESETS
+      </label>
+      <div class="grid grid-cols-2 gap-1 text-[10px]">
+        <button class="fern-preset brutal-btn py-1 px-1.5 text-left bg-[#ffe600] text-black font-bold" data-preset="barnsley">
+          🌿 Barnsley Fern
+        </button>
+        <button class="fern-preset brutal-btn py-1 px-1.5 text-left bg-white text-black" data-preset="cyclosorus">
+          🌱 Cyclosorus
+        </button>
+        <button class="fern-preset brutal-btn py-1 px-1.5 text-left bg-white text-black" data-preset="culcita">
+          🍃 Culcita Fern
+        </button>
+        <button class="fern-preset brutal-btn py-1 px-1.5 text-left bg-white text-black" data-preset="tree">
+          🌲 Fractal Tree
+        </button>
+      </div>
+    </div>
+
+    <!-- Palette Selection -->
+    <div>
+      <label class="block font-bold uppercase text-[10px] text-neutral-600 mb-1">
+        // PHOSPHOR PALETTE
+      </label>
+      <div class="grid grid-cols-3 gap-1 text-[10px]">
+        <button class="fern-pal brutal-btn py-1 text-center bg-[#a3e635] text-black font-bold" data-pal="emerald">
+          EMERALD
+        </button>
+        <button class="fern-pal brutal-btn py-1 text-center bg-white text-black font-bold" data-pal="gold">
+          GOLD
+        </button>
+        <button class="fern-pal brutal-btn py-1 text-center bg-white text-black font-bold" data-pal="cyber">
+          CYBER
+        </button>
+      </div>
+    </div>
+
+    <!-- Speed Slider & Mutation -->
+    <div class="space-y-2 pt-1 border-t border-neutral-200">
+      <div>
+        <div class="flex justify-between text-[10px] font-bold mb-1">
+          <span>POINTS / FRAME</span>
+          <span id="rate-val" class="text-black font-bold">5,000</span>
+        </div>
+        <input type="range" id="rate-slider" min="1000" max="15000" step="1000" value="5000" class="w-full accent-black cursor-pointer" />
+      </div>
+
+      <div>
+        <div class="flex justify-between text-[10px] font-bold mb-1">
+          <span>STEM MUTATION BEND</span>
+          <span id="bend-val" class="text-black font-bold">0.00</span>
+        </div>
+        <input type="range" id="bend-slider" min="-0.2" max="0.2" step="0.01" value="0.0" class="w-full accent-black cursor-pointer" />
+      </div>
+    </div>
+
+    <!-- Actions -->
+    <div class="grid grid-cols-2 gap-2 pt-1">
+      <button 
+        id="fern-clear-btn"
+        class="py-1 px-2 bg-neutral-200 text-black font-bold uppercase border-2 border-black shadow-[2px_2px_0px_0px_#000] hover:bg-[#ff2a85] hover:text-white cursor-pointer"
+      >
+        🧹 RE-SEED
+      </button>
+      <button 
+        id="fern-invert-btn"
+        class="py-1 px-2 bg-[#00f0ff] text-black font-bold uppercase border-2 border-black shadow-[2px_2px_0px_0px_#000] hover:bg-[#ffe600] cursor-pointer"
+      >
+        🔄 INVERT
+      </button>
+    </div>
+
+    <div class="text-[10px] text-neutral-500 pt-1">
+      [Iterated Function System computing affine probability transformations]
+    </div>
+  </div>
+</div>
+
+<script>
+  function initBarnsleyFern() {
+    const container = document.getElementById('fern-container');
+    const canvas = document.getElementById('fern-canvas') as HTMLCanvasElement;
+    if (!container || !canvas) return;
+
+    const ctx = canvas.getContext('2d');
+    if (!ctx) return;
+
+    const pointsDisplay = document.getElementById('fern-points');
+    const rateSlider = document.getElementById('rate-slider') as HTMLInputElement;
+    const rateVal = document.getElementById('rate-val');
+    const bendSlider = document.getElementById('bend-slider') as HTMLInputElement;
+    const bendVal = document.getElementById('bend-val');
+    const clearBtn = document.getElementById('fern-clear-btn');
+    const invertBtn = document.getElementById('fern-invert-btn');
+    const presetBtns = document.querySelectorAll('.fern-preset');
+    const palBtns = document.querySelectorAll('.fern-pal');
+
+    let currentPreset = 'barnsley';
+    let palette = 'emerald';
+    let pointsPerFrame = 5000;
+    let stemBend = 0.0;
+    let totalPoints = 0;
+    let isInverted = false;
+
+    let currX = 0;
+    let currY = 0;
+
+    // IFS Matrix Transformation Coefficients: [a, b, c, d, e, f, p]
+    const presets = {
+      barnsley: [
+        [0, 0, 0, 0.16, 0, 0, 0.01],
+        [0.85, 0.04, -0.04, 0.85, 0, 1.6, 0.85],
+        [0.2, -0.26, 0.23, 0.22, 0, 1.6, 0.07],
+        [-0.15, 0.28, 0.26, 0.24, 0, 0.44, 0.07]
+      ],
+      cyclosorus: [
+        [0, 0, 0, 0.25, 0, -0.4, 0.02],
+        [0.95, 0.005, -0.005, 0.93, -0.002, 0.5, 0.84],
+        [0.035, -0.2, 0.16, 0.04, -0.09, 0.02, 0.07],
+        [-0.04, 0.2, 0.16, 0.04, 0.083, 0.12, 0.07]
+      ],
+      culcita: [
+        [0, 0, 0, 0.25, 0, -0.14, 0.02],
+        [0.85, 0.02, -0.02, 0.83, 0, 1.0, 0.84],
+        [0.09, -0.28, 0.3, 0.11, 0, 0.6, 0.07],
+        [-0.09, 0.28, 0.3, 0.09, 0, 0.7, 0.07]
+      ],
+      tree: [
+        [0.05, 0, 0, 0.6, 0, 0, 0.1],
+        [0.05, 0, 0, -0.5, 0, 1.0, 0.1],
+        [0.46, -0.32, 0.39, 0.38, 0, 0.6, 0.4],
+        [0.47, -0.14, 0.17, 0.42, 0, 1.1, 0.4]
+      ]
+    };
+
+    function reset() {
+      const w = canvas.width;
+      const h = canvas.height;
+      ctx!.fillStyle = isInverted ? '#ffffff' : '#050608';
+      ctx!.fillRect(0, 0, w, h);
+      currX = 0;
+      currY = 0;
+      totalPoints = 0;
+    }
+
+    presetBtns.forEach(btn => {
+      btn.addEventListener('click', () => {
+        presetBtns.forEach(b => b.className = 'fern-preset brutal-btn py-1 px-1.5 text-left bg-white text-black');
+        btn.className = 'fern-preset brutal-btn py-1 px-1.5 text-left bg-[#ffe600] text-black font-bold';
+        currentPreset = btn.getAttribute('data-preset') || 'barnsley';
+        reset();
+      });
+    });
+
+    palBtns.forEach(btn => {
+      btn.addEventListener('click', () => {
+        palBtns.forEach(b => b.className = 'fern-pal brutal-btn py-1 text-center bg-white text-black font-bold');
+        btn.className = 'fern-pal brutal-btn py-1 text-center bg-[#a3e635] text-black font-bold';
+        palette = btn.getAttribute('data-pal') || 'emerald';
+      });
+    });
+
+    rateSlider?.addEventListener('input', () => {
+      pointsPerFrame = parseInt(rateSlider.value, 10);
+      if (rateVal) rateVal.textContent = pointsPerFrame.toLocaleString();
+    });
+
+    bendSlider?.addEventListener('input', () => {
+      stemBend = parseFloat(bendSlider.value);
+      if (bendVal) bendVal.textContent = stemBend.toFixed(2);
+      reset();
+    });
+
+    clearBtn?.addEventListener('click', reset);
+    invertBtn?.addEventListener('click', () => {
+      isInverted = !isInverted;
+      reset();
+    });
+
+    // Resize
+    function resize() {
+      const rect = container?.getBoundingClientRect();
+      if (!rect) return;
+      canvas.width = rect.width;
+      canvas.height = rect.height;
+      reset();
+    }
+    resize();
+    window.addEventListener('resize', resize);
+
+    // Render IFS Iterations
+    function render() {
+      const w = canvas.width;
+      const h = canvas.height;
+      if (!w || !h) return;
+
+      const matrix = presets[currentPreset as keyof typeof presets] || presets.barnsley;
+
+      let color = 'rgba(163, 230, 53, 0.4)';
+      if (palette === 'gold') color = 'rgba(255, 230, 0, 0.4)';
+      else if (palette === 'cyber') color = 'rgba(0, 240, 255, 0.4)';
+      if (isInverted) color = 'rgba(0, 0, 0, 0.5)';
+
+      ctx!.fillStyle = color;
+
+      for (let i = 0; i < pointsPerFrame; i++) {
+        const r = Math.random();
+        let t = matrix[0];
+
+        if (r < t[6]) {
+          t = matrix[0];
+        } else if (r < t[6] + matrix[1][6]) {
+          t = matrix[1];
+        } else if (r < t[6] + matrix[1][6] + matrix[2][6]) {
+          t = matrix[2];
+        } else {
+          t = matrix[3];
+        }
+
+        const nextX = t[0] * currX + (t[1] + stemBend) * currY + t[4];
+        const nextY = t[2] * currX + t[3] * currY + t[5];
+        currX = nextX;
+        currY = nextY;
+
+        // Coordinate projection to canvas
+        const px = w / 2 + currX * (h * 0.09);
+        const py = h - 20 - currY * (h * 0.09);
+
+        ctx!.fillRect(px, py, 1.2, 1.2);
+        totalPoints++;
+      }
+
+      if (pointsDisplay) {
+        pointsDisplay.textContent = `${totalPoints.toLocaleString()} PTS`;
+      }
+
+      rafId = requestAnimationFrame(render);
+    }
+
+    rafId = requestAnimationFrame(render);
+  }
+
+  initBarnsleyFern();
+    document.addEventListener('astro:page-load', initBarnsley);
+  document.addEventListener('astro:before-swap', () => {
+    if (rafId !== null) cancelAnimationFrame(rafId);
+  }, { once: true });
+</script>

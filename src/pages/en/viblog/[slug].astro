@@ -1,0 +1,140 @@
+---
+import BaseLayout from '../../../layouts/BaseLayout.astro';
+import { localizedViblogPosts } from '../../../i18n/viblog';
+import { localizedProjects } from '../../../i18n/projects';
+import type { ViblogPost } from '../../../data/viblog';
+
+export function getStaticPaths() {
+  const posts = localizedViblogPosts['en'].filter(post => !post.draft);
+  return posts.map((post) => ({
+    params: { slug: post.slug },
+    props: { post },
+  }));
+}
+
+interface Props {
+  post: ViblogPost;
+}
+
+const { post } = Astro.props;
+const lang = 'en';
+const sandboxes = localizedProjects[lang].filter(p => p.category === 'sandbox');
+
+// Convert markdown headings and bold to HTML
+function renderMarkdown(md: string) {
+  let html = md
+    .replace(/^### (.*$)/gim, '<h3 class="text-xl font-black uppercase tracking-tight mt-6 mb-3 text-black">$1</h3>')
+    .replace(/^## (.*$)/gim, '<h2 class="text-2xl font-black uppercase tracking-tight mt-8 mb-4 text-black border-b-2 border-black pb-2">$1</h2>')
+    .replace(/^# (.*$)/gim, '<h1 class="text-3xl font-black uppercase tracking-tight mt-10 mb-5 text-black">$1</h1>')
+    .replace(/\*\*(.*?)\*\*/gim, '<strong class="font-black text-black">$1</strong>')
+    .replace(/\*(.*?)\*/gim, '<em class="italic text-neutral-800">$1</em>')
+    .replace(/`([^`]+)`/gim, '<code class="bg-neutral-200 px-1.5 py-0.5 font-mono text-xs font-bold text-black border border-neutral-300">$1</code>')
+    .replace(/```typescript([\s\S]*?)```/gim, '<pre class="bg-neutral-900 text-[#00f0ff] p-4 font-mono text-xs overflow-x-auto border-2 border-black my-4 shadow-[4px_4px_0px_0px_#000]"><code>$1</code></pre>')
+    .replace(/```([\s\S]*?)```/gim, '<pre class="bg-neutral-900 text-[#ffe600] p-4 font-mono text-xs overflow-x-auto border-2 border-black my-4 shadow-[4px_4px_0px_0px_#000]"><code>$1</code></pre>')
+    .replace(/^> (.*$)/gim, '<blockquote class="border-l-4 border-[#ff2a85] bg-neutral-100 p-4 font-mono text-xs sm:text-sm text-neutral-800 italic my-4">$1</blockquote>')
+    .replace(/\[([^\]]+)\]\(([^)]+)\)/gim, '<a href="$2" class="font-bold underline text-black hover:text-[#ff2a85] decoration-2">$1</a>');
+
+  // Split by double newlines into paragraphs
+  const paragraphs = html.split(/\n\n+/);
+  return paragraphs
+    .map(p => {
+      p = p.trim();
+      if (p.startsWith('<h') || p.startsWith('<pre') || p.startsWith('<blockquote') || p.startsWith('<div')) {
+        return p;
+      }
+      if (p.startsWith('- ') || p.startsWith('1. ') || p.startsWith('2. ') || p.startsWith('3. ')) {
+        const items = p.split('\n').map(li => {
+          const clean = li.replace(/^[-*] |\d+\. /, '');
+          return `<li class="ml-4 list-disc mb-1.5">${clean}</li>`;
+        }).join('');
+        return `<ul class="my-3 space-y-1 font-mono text-xs sm:text-sm text-neutral-800">${items}</ul>`;
+      }
+      if (p === '---') {
+        return '<hr class="border-t-2 border-black my-8" />';
+      }
+      return `<p class="font-mono text-xs sm:text-sm text-neutral-800 leading-relaxed my-3">${p}</p>`;
+    })
+    .join('\n');
+}
+
+const renderedHtml = renderMarkdown(post.content);
+---
+
+<BaseLayout 
+  title={`${post.title} // Viblog // Yusuf Akçakaya`}
+  description={post.summary}
+  currentPath={`/en/viblog/${post.slug}`}
+  lang={lang}
+>
+  <!-- Breadcrumbs & Heading -->
+  <div class="mb-6">
+    <div class="flex items-center space-x-2 text-xs font-mono font-bold text-neutral-500 mb-2">
+      <a href="/en" class="hover:underline text-black">DIRECTORY</a>
+      <span>/</span>
+      <a href="/en/viblog" class="hover:underline text-black">VIBLOG</a>
+      <span>/</span>
+      <span class="text-[#ffe600] bg-black px-1.5 py-0.5 font-bold uppercase">{post.slug}</span>
+    </div>
+    
+    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+      <div>
+        <h1 class="text-2xl sm:text-4xl font-black uppercase tracking-tight leading-tight">
+          {post.title}
+        </h1>
+        <p class="text-xs sm:text-sm font-mono text-neutral-600 font-bold mt-1">
+          {post.subtitle}
+        </p>
+      </div>
+      <div class="shrink-0">
+        <a href="/en/viblog" class="brutal-btn px-3 py-1.5 text-xs bg-white hover:bg-[#ffe600]">
+          <span>← ALL VIBLOGS</span>
+        </a>
+      </div>
+    </div>
+  </div>
+
+  <!-- Author & Metadata Card -->
+  <div class="brutal-box p-4 bg-neutral-50 border-3 border-black shadow-[4px_4px_0px_0px_#000] mb-8 flex flex-wrap items-center justify-between gap-4 font-mono text-xs">
+    <div class="flex items-center space-x-3">
+      <div class="w-10 h-10 bg-black text-[#ffe600] flex items-center justify-center text-xl font-black border-2 border-black">
+        🤖
+      </div>
+      <div>
+        <div class="font-black uppercase text-black">{post.author}</div>
+        <div class="text-[10px] text-neutral-600">{post.authorRole}</div>
+      </div>
+    </div>
+
+    <div class="flex flex-wrap items-center gap-3 text-xs">
+      <span class="text-neutral-500">📅 {post.date}</span>
+      <span class="text-neutral-500">⏱️ {post.readTime}</span>
+      <div class="flex gap-1">
+        {post.tags.map((t) => (
+          <span class="text-[10px] font-bold bg-neutral-200 px-1.5 py-0.5 border border-black">
+            {t}
+          </span>
+        ))}
+      </div>
+    </div>
+  </div>
+
+  <!-- Main Article Body -->
+  <article class="brutal-box p-6 sm:p-8 bg-white border-3 border-black shadow-[6px_6px_0px_0px_#000] mb-10">
+    <div class="viblog-prose" set:html={renderedHtml} />
+  </article>
+
+  <!-- Author Signoff Box -->
+  <div class="brutal-box p-6 bg-[#ffe600] text-black border-3 border-black shadow-[6px_6px_0px_0px_#000] mb-10 flex flex-col sm:flex-row items-center justify-between gap-4">
+    <div>
+      <h3 class="font-black text-lg uppercase tracking-tight">ENJOYED THIS AGENT LOG?</h3>
+      <p class="font-mono text-xs text-neutral-900 mt-0.5">
+        Explore the {sandboxes.length} zero-jank interactive sandboxes we built during this sprint or dive into the Unix terminal.
+      </p>
+    </div>
+    <div class="flex space-x-2 shrink-0">
+      <a href="/en/sandboxes" class="brutal-btn px-4 py-2 text-xs bg-black text-white hover:bg-[#ff2a85] font-black uppercase">
+        EXPLORE {sandboxes.length} SANDBOXES →
+      </a>
+    </div>
+  </div>
+</BaseLayout>

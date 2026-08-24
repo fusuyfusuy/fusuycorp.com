@@ -1,0 +1,327 @@
+---
+// Chladni Plate 2D Standing Waves Component
+interface Props {
+  lang?: 'tr' | 'en';
+}
+
+const { lang = 'tr' } = Astro.props;
+
+const labels = {
+  tr: {
+    title: "CHLADNİ REZONANS PLAKASI",
+    modeM: "M MODU (NODAL ÇİZGİLER)",
+    modeN: "N MODU (NODAL ÇİZGİLER)",
+    particleCount: "PARÇACIK SAYISI",
+    audioOn: "🔊 SES: AÇIK",
+    audioOff: "🔇 SES: KAPALI",
+    clear: "🗑 DAĞIT",
+    random: "🎲 RASTGELE FREKANS",
+    tip: "💡 İPUCU: Akustik plaka frekanslarını değiştirerek kum tanelerinin düğüm çizgilerinde toplanmasını izleyin."
+  },
+  en: {
+    title: "CHLADNI RESONANT PLATES",
+    modeM: "M MODAL PARAMETER",
+    modeN: "N MODAL PARAMETER",
+    particleCount: "SAND GRAIN COUNT",
+    audioOn: "{labels.audioOn}",
+    audioOff: "{labels.audioOff}",
+    clear: "{labels.clear}",
+    random: "{labels.random}",
+    tip: "💡 TIP: Modulate 2D acoustic resonant plate modes and observe sand grains accumulate at nodal lines."
+  }
+}[lang === 'en' ? 'en' : 'tr'];
+---
+
+<div class="relative w-full h-[650px] brutal-border-thick bg-[#050608] overflow-hidden select-none" id="chladni-container">
+  <canvas id="chladni-canvas" class="w-full h-full block cursor-crosshair"></canvas>
+
+  <!-- Brutalist Floating HUD Control Panel -->
+  <div class="absolute top-4 left-4 z-20 brutal-box p-4 max-w-xs sm:max-w-sm bg-white/95 text-black backdrop-blur text-xs font-mono shadow-[4px_4px_0px_0px_#000] space-y-3">
+    <div class="flex items-center justify-between border-b-2 border-black pb-2">
+      <div class="font-black text-sm uppercase flex items-center space-x-1.5">
+        <span class="w-2.5 h-2.5 bg-[#00f0ff] inline-block border border-black animate-pulse"></span>
+        <span>CHLADNI RESONANCE</span>
+      </div>
+      <button 
+        id="chladni-audio-btn"
+        class="px-2 py-0.5 bg-[#ffe600] text-black font-black uppercase border border-black text-[10px] hover:bg-[#ff2a85] hover:text-white cursor-pointer"
+      >
+        🔊 AUDIO: OFF
+      </button>
+    </div>
+
+    <!-- Mode Presets (Nodal Eigenmodes) -->
+    <div>
+      <label class="block font-bold uppercase text-[10px] text-neutral-600 mb-1">
+        // RESONANT HARMONIC EIGENMODES
+      </label>
+      <div class="grid grid-cols-2 gap-1 text-[10px]">
+        <button class="chladni-preset brutal-btn py-1 px-1.5 text-left bg-[#ffe600] text-black font-bold" data-n="3" data-m="5">
+          01. 🌸 N=3, M=5 (Rose)
+        </button>
+        <button class="chladni-preset brutal-btn py-1 px-1.5 text-left bg-white text-black" data-n="2" data-m="6">
+          02. ⚔️ N=2, M=6 (Cross)
+        </button>
+        <button class="chladni-preset brutal-btn py-1 px-1.5 text-left bg-white text-black" data-n="4" data-m="4">
+          03. 🎴 N=4, M=4 (Matrix)
+        </button>
+        <button class="chladni-preset brutal-btn py-1 px-1.5 text-left bg-white text-black" data-n="1" data-m="7">
+          04. 💎 N=1, M=7 (Crystal)
+        </button>
+      </div>
+    </div>
+
+    <!-- Sliders: N, M harmonics & Vibration Intensity -->
+    <div class="space-y-2 pt-1 border-t border-neutral-200">
+      <div>
+        <div class="flex justify-between text-[10px] font-bold mb-1">
+          <span>HARMONIC N</span>
+          <span id="n-val" class="text-black font-bold">3</span>
+        </div>
+        <input type="range" id="n-slider" min="1" max="10" step="1" value="3" class="w-full accent-black cursor-pointer" />
+      </div>
+
+      <div>
+        <div class="flex justify-between text-[10px] font-bold mb-1">
+          <span>HARMONIC M</span>
+          <span id="m-val" class="text-black font-bold">5</span>
+        </div>
+        <input type="range" id="m-slider" min="1" max="10" step="1" value="5" class="w-full accent-black cursor-pointer" />
+      </div>
+
+      <div>
+        <div class="flex justify-between text-[10px] font-bold mb-1">
+          <span>VIBRATION POWER</span>
+          <span id="vib-val" class="text-black font-bold">1.2x</span>
+        </div>
+        <input type="range" id="vib-slider" min="0.2" max="3.0" step="0.1" value="1.2" class="w-full accent-black cursor-pointer" />
+      </div>
+    </div>
+
+    <!-- Actions -->
+    <div class="grid grid-cols-2 gap-2 pt-1">
+      <button 
+        id="chladni-scatter-btn"
+        class="py-1 px-2 bg-[#ff2a85] text-white font-bold uppercase border-2 border-black shadow-[2px_2px_0px_0px_#000] hover:bg-[#ffe600] hover:text-black cursor-pointer"
+      >
+        ✨ SCATTER SAND
+      </button>
+      <button 
+        id="chladni-nodal-btn"
+        class="py-1 px-2 bg-neutral-200 text-black font-bold uppercase border-2 border-black shadow-[2px_2px_0px_0px_#000] hover:bg-[#00f0ff] cursor-pointer"
+      >
+        👁️ NODAL LINES
+      </button>
+    </div>
+
+    <div class="text-[10px] text-neutral-500 pt-1">
+      [10,000 sand grains migrating to zero-displacement nodal lines]
+    </div>
+  </div>
+</div>
+
+<script>
+  function initChladniPlates() {
+    const container = document.getElementById('chladni-container');
+    const canvas = document.getElementById('chladni-canvas') as HTMLCanvasElement;
+    if (!container || !canvas) return;
+
+    const ctx = canvas.getContext('2d');
+    if (!ctx) return;
+
+    const audioBtn = document.getElementById('chladni-audio-btn');
+    const nSlider = document.getElementById('n-slider') as HTMLInputElement;
+    const nVal = document.getElementById('n-val');
+    const mSlider = document.getElementById('m-slider') as HTMLInputElement;
+    const mVal = document.getElementById('m-val');
+    const vibSlider = document.getElementById('vib-slider') as HTMLInputElement;
+    const vibVal = document.getElementById('vib-val');
+    const scatterBtn = document.getElementById('chladni-scatter-btn');
+    const nodalBtn = document.getElementById('chladni-nodal-btn');
+    const presetBtns = document.querySelectorAll('.chladni-preset');
+
+    let audioCtx: AudioContext | null = null;
+    let osc: OscillatorNode | null = null;
+    let audioGain: GainNode | null = null;
+    let isAudioOn = false;
+
+    let N = 3;
+    let M = 5;
+    let vibPower = 1.2;
+    let showNodalField = false;
+
+    const NUM_GRAINS = 10000;
+    const posX = new Float32Array(NUM_GRAINS);
+    const posY = new Float32Array(NUM_GRAINS);
+
+    function initGrains() {
+      for (let i = 0; i < NUM_GRAINS; i++) {
+        posX[i] = Math.random() * 2.0 - 1.0; // [-1.0, 1.0]
+        posY[i] = Math.random() * 2.0 - 1.0;
+      }
+    }
+    initGrains();
+
+    function chladni(x: number, y: number, n: number, m: number): number {
+      const a = 1.0;
+      const b = 1.0;
+      const piX = Math.PI * (x * 0.5 + 0.5);
+      const piY = Math.PI * (y * 0.5 + 0.5);
+      return a * Math.sin(n * piX) * Math.sin(m * piY) + b * Math.sin(m * piX) * Math.sin(n * piY);
+    }
+
+    function updateAudioFreq() {
+      if (!osc || !audioCtx) return;
+      // Resonant frequency proportional to (n^2 + m^2)
+      const baseFreq = 110;
+      const freq = Math.min(1800, baseFreq * Math.sqrt(N * N + M * M) * 0.7);
+      osc.frequency.setTargetAtTime(freq, audioCtx.currentTime, 0.05);
+    }
+
+    audioBtn?.addEventListener('click', () => {
+      if (!audioCtx) {
+        audioCtx = new (window.AudioContext || (window as any).webkitAudioContext)();
+        osc = audioCtx.createOscillator();
+        audioGain = audioCtx.createGain();
+        osc.type = 'sine';
+        audioGain.gain.setValueAtTime(0.08, audioCtx.currentTime);
+        osc.connect(audioGain);
+        audioGain.connect(audioCtx.destination);
+        osc.start();
+      }
+      if (audioCtx.state === 'suspended') audioCtx.resume();
+
+      isAudioOn = !isAudioOn;
+      if (audioGain && audioCtx) {
+        audioGain.gain.setTargetAtTime(isAudioOn ? 0.08 : 0, audioCtx.currentTime, 0.05);
+      }
+      if (audioBtn) {
+        audioBtn.textContent = isAudioOn ? '{labels.audioOn}' : '{labels.audioOff}';
+        audioBtn.className = isAudioOn
+          ? 'px-2 py-0.5 bg-[#a3e635] text-black font-black uppercase border border-black text-[10px] cursor-pointer'
+          : 'px-2 py-0.5 bg-[#ffe600] text-black font-black uppercase border border-black text-[10px] cursor-pointer';
+      }
+      updateAudioFreq();
+    });
+
+    presetBtns.forEach(btn => {
+      btn.addEventListener('click', () => {
+        presetBtns.forEach(b => b.className = 'chladni-preset brutal-btn py-1 px-1.5 text-left bg-white text-black');
+        btn.className = 'chladni-preset brutal-btn py-1 px-1.5 text-left bg-[#ffe600] text-black font-bold';
+        N = parseInt(btn.getAttribute('data-n') || '3', 10);
+        M = parseInt(btn.getAttribute('data-m') || '5', 10);
+        if (nSlider) nSlider.value = N.toString();
+        if (mSlider) mSlider.value = M.toString();
+        if (nVal) nVal.textContent = N.toString();
+        if (mVal) mVal.textContent = M.toString();
+        updateAudioFreq();
+      });
+    });
+
+    nSlider?.addEventListener('input', () => {
+      N = parseInt(nSlider.value, 10);
+      if (nVal) nVal.textContent = nSlider.value;
+      updateAudioFreq();
+    });
+
+    mSlider?.addEventListener('input', () => {
+      M = parseInt(mSlider.value, 10);
+      if (mVal) mVal.textContent = mSlider.value;
+      updateAudioFreq();
+    });
+
+    vibSlider?.addEventListener('input', () => {
+      vibPower = parseFloat(vibSlider.value);
+      if (vibVal) vibVal.textContent = `${vibPower.toFixed(1)}x`;
+    });
+
+    scatterBtn?.addEventListener('click', initGrains);
+    nodalBtn?.addEventListener('click', () => {
+      showNodalField = !showNodalField;
+    });
+
+    // Step Grains Toward Nodal Lines
+    function stepGrains() {
+      const stepSize = 0.005 * vibPower;
+      const h = 0.01;
+
+      for (let i = 0; i < NUM_GRAINS; i++) {
+        let x = posX[i];
+        let y = posY[i];
+
+        const w = chladni(x, y, N, M);
+        const gradX = (Math.abs(chladni(x + h, y, N, M)) - Math.abs(chladni(x - h, y, N, M))) / (2 * h);
+        const gradY = (Math.abs(chladni(x, y + h, N, M)) - Math.abs(chladni(x, y - h, N, M))) / (2 * h);
+
+        // Move away from large amplitude vibrations down the gradient towards nodal lines (|w| = 0)
+        x -= gradX * stepSize + (Math.random() - 0.5) * 0.002 * Math.abs(w);
+        y -= gradY * stepSize + (Math.random() - 0.5) * 0.002 * Math.abs(w);
+
+        // Plate bounds
+        if (x < -0.98) x = -0.98;
+        if (x > 0.98) x = 0.98;
+        if (y < -0.98) y = -0.98;
+        if (y > 0.98) y = 0.98;
+
+        posX[i] = x;
+        posY[i] = y;
+      }
+    }
+
+    // Resize
+    function resize() {
+      const rect = container?.getBoundingClientRect();
+      if (!rect) return;
+      canvas.width = rect.width;
+      canvas.height = rect.height;
+    }
+    resize();
+    window.addEventListener('resize', resize);
+
+    // Render Loop
+    function render() {
+      stepGrains();
+
+      const w = canvas.width;
+      const h = canvas.height;
+      if (!w || !h) return;
+
+      const plateSize = Math.min(w, h) * 0.75;
+      const cx = w / 2;
+      const cy = h / 2;
+
+      ctx!.fillStyle = '#050608';
+      ctx!.fillRect(0, 0, w, h);
+
+      // Draw Metal Plate
+      ctx!.fillStyle = '#101216';
+      ctx!.strokeStyle = '#ffffff';
+      ctx!.lineWidth = 3;
+      ctx!.fillRect(cx - plateSize / 2, cy - plateSize / 2, plateSize, plateSize);
+      ctx!.strokeRect(cx - plateSize / 2, cy - plateSize / 2, plateSize, plateSize);
+
+      // Draw Sand Grains
+      ctx!.fillStyle = '#ffe600';
+      ctx!.shadowColor = '#ffe600';
+      ctx!.shadowBlur = 4;
+
+      for (let i = 0; i < NUM_GRAINS; i++) {
+        const px = cx + posX[i] * (plateSize / 2);
+        const py = cy + posY[i] * (plateSize / 2);
+        ctx!.fillRect(px, py, 1.8, 1.8);
+      }
+      ctx!.shadowBlur = 0;
+
+      rafId = requestAnimationFrame(render);
+    }
+
+    rafId = requestAnimationFrame(render);
+  }
+
+  initChladniPlates();
+    document.addEventListener('astro:page-load', initChladni);
+  document.addEventListener('astro:before-swap', () => {
+    if (rafId !== null) cancelAnimationFrame(rafId);
+    if (audioCtx && audioCtx.state !== 'closed') audioCtx.close();
+  }, { once: true });
+</script>

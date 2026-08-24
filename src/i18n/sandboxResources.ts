@@ -1,0 +1,808 @@
+import type { SandboxLearningData } from '../data/sandboxResources';
+import { sandboxResources as enResources } from '../data/sandboxResources';
+import type { Locale } from './ui';
+
+export const trSandboxResources: Record<string, SandboxLearningData> = {
+  "particle-physics": {
+    id: "particle-physics",
+    title: "Parçacık Fiziği & Vektör Kinetiği",
+    tagline: "Newton kinetiği, Euler entegrasyonu ve radyal ters kare yerçekimi kuyuları.",
+    historicalContext: "Isaac Newton'un 1687 tarihli 'Philosophiae Naturalis Principia Mathematica' eserinde formüle edilen klasik parçacık mekaniği, net dış kuvvet vektörlerine maruz kalan ayrık kütle noktalarını modeller.",
+    mathFormula: "F = m · a = G · (m₁ · m₂) / r² - γ · v",
+    algorithmSummary: "Açık Euler sayısal entegrasyonuyla 3.000 ayrık kütle noktasını simüle eder. Hızlar her karede net kütleçekim, girdap ve sürtünme sönümleme kuvvetlerine göre güncellenir.",
+    experiments: [
+      {
+        label: "Girdap Yörünge Dengesi",
+        instruction: "'Vortex Force' (Girdap) modunu seçin ve parçacıklar hareket halindeyken merkeze yakın bir yere tıklayın.",
+        expectedResult: "Parçacıklar galaktik girdapları andıran bir yığılma sarmalına çöker."
+      },
+      {
+        label: "Sıfır-G Elastik Çarpışma",
+        instruction: "Yerçekimini 0'a getirin ve modu 'Repulsor Wave' (İtici Dalga) olarak değiştirin.",
+        expectedResult: "Enerji korunumunu ve izotropik şok dalgası yayılımını gözlemleyin."
+      }
+    ],
+    resources: [
+      {
+        title: "The Nature of Code: Parçacık Sistemleri",
+        type: "book",
+        authorOrSource: "Daniel Shiffman",
+        url: "https://natureofcode.com/particles/",
+        description: "Kuvvet güdümlü parçacık sistemleri ve kinetik davranışları programlama rehberi."
+      },
+      {
+        title: "Sayısal Entegrasyon Temelleri (Verlet vs Euler)",
+        type: "article",
+        authorOrSource: "Glenn Fiedler (Gaffer on Games)",
+        url: "https://gafferongames.com/post/integration_basics/",
+        description: "Oyun fiziğinde sayısal kararlılık ve simplektik zaman entegrasyonu incelemesi."
+      }
+    ]
+  },
+  "cellular-automata": {
+    id: "cellular-automata",
+    title: "Hücresel Otomat & Üretken Beliriş",
+    tagline: "Conway'in Hayat Oyunu, HighLife, Seeds ve 2D toroidal ızgara durum geçişleri.",
+    historicalContext: "1970 yılında İngiliz matematikçi John Horton Conway tarafından geliştirilen ve Martin Gardner tarafından Scientific American'da popülerleştirilen model, evrensel hesaplamanın (Turing tamlığı) sadece 4 yerel kuraldan doğabileceğini kanıtlamıştır.",
+    mathFormula: "S_{t+1}(x, y) = f(\\sum_{i,j \\in \\text{Moore}} S_t(x+i, y+j))",
+    algorithmSummary: "Çift tamponlu Uint8Array bellek yapıları üzerinde toroidal 2D ızgaradaki 8 komşulu Moore komşuluğunu hesaplar.",
+    experiments: [
+      {
+        label: "Gosper Planör Tabancası",
+        instruction: "Desen kütüphanesinden 'Gosper Gun'ı seçin ve Oynat'a basın.",
+        expectedResult: "Toroidal tuval boyunca sonsuz bir şekilde ilerleyen planör akışını izleyin."
+      },
+      {
+        label: "HighLife Kendini Kopyalayan Kural",
+        instruction: "Algoritma kuralını 'HighLife (B36/S23)' olarak değiştirin.",
+        expectedResult: "Her 12 nesilde bir kendisini kopyalayan köşegen elmasların kendiliğinden doğumunu izleyin."
+      }
+    ],
+    resources: [
+      {
+        title: "Mathematical Games: The fantastic combinations of Conway's 'Life'",
+        type: "paper",
+        authorOrSource: "Martin Gardner (Scientific American, 1970)",
+        url: "https://www.scientificamerican.com/",
+        description: "Conway'in Hayat Oyunu'nu dünyaya tanıtan dönüm noktası makale."
+      }
+    ]
+  },
+  "boids": {
+    id: "boids",
+    title: "Craig Reynolds Boids Sürü Zekâsı",
+    tagline: "Otonom yönlendirme davranışları: Ayrılma, Yönelme ve Bütünleşme.",
+    historicalContext: "Bilgisayar grafiği öncüsü Craig Reynolds tarafından 1987 yılında ACM SIGGRAPH'ta sunulan 'Flocks, Herds, and Schools: A Distributed Behavioral Model' makalesiyle ortaya atılmıştır.",
+    mathFormula: "\\vec{F}_{net} = w_s \\vec{F}_{sep} + w_a \\vec{F}_{ali} + w_c \\vec{F}_{coh}",
+    algorithmSummary: "Her otonom ajan, görsel algı yarıçapı içindeki komşu konumlarını sorgular ve Reynolds'ın kuvvet kesme mekanizmasıyla 3 yönlendirme vektörü hesaplar.",
+    experiments: [
+      {
+        label: "Avcı Panik Dağılımı",
+        instruction: "Avcı hızını artırın ve Bütünleşmeyi (Cohesion) minimuma indirin.",
+        expectedResult: "Sürünün avcıdan kaçarken kaotik panik mikro kümelerine ayrıldığını görün."
+      }
+    ],
+    resources: [
+      {
+        title: "Flocks, Herds, and Schools: A Distributed Behavioral Model",
+        type: "paper",
+        authorOrSource: "Craig W. Reynolds (ACM SIGGRAPH 1987)",
+        url: "https://www.red3d.com/cwr/boids/",
+        description: "Yapay yaşam sürü algoritmalarını kuran orijinal makale."
+      }
+    ]
+  },
+  "chiptune": {
+    id: "chiptune",
+    title: "WebAudio DSP & 8-Bit Chiptune Tracker",
+    tagline: "Bant sınırlı osilatör sentezi, darbe genişlik modülasyonu ve donanım ses çipleri.",
+    historicalContext: "1980'lerin efsanevi ses çiplerini (Nintendo NES 2A03, Commodore 64 SID 6581 ve Game Boy Sharp LR35902) modeller.",
+    mathFormula: "s(t) = \\text{sign}(\\sin(2\\pi f t)) \\quad \\text{veya} \\quad 2(t f - \\lfloor t f + 0.5 \\rfloor)",
+    algorithmSummary: "Yerel WebAudio API OscillatorNode dalga formları, BiquadFilter zarf taramaları ve doğrusal düşüş eğrileriyle 16 adımlı polifoni üretir.",
+    experiments: [
+      {
+        label: "Cyberpunk Arpej",
+        instruction: "'Cyberpunk 2084' ön ayarını yükleyin ve Tempoyu 145 BPM'e çıkarın.",
+        expectedResult: "Yüksek enerjili 16'lık kare basları ve çıtır 8-bit lead arpejlerini dinleyin."
+      }
+    ],
+    resources: [
+      {
+        title: "W3C Web Audio API Şartnamesi",
+        type: "rfc",
+        authorOrSource: "W3C Audio Working Group",
+        url: "https://www.w3.org/TR/webaudio/",
+        description: "Tarayıcıda donanım hızlandırmalı DSP ses işleme standartları."
+      }
+    ]
+  },
+  "bytebeat": {
+    id: "bytebeat",
+    title: "Algoritmik Bytebeat Sentezleyici",
+    tagline: "C ve JavaScript ile tek satır formülle prosedürel 8-bit ses üretimi.",
+    historicalContext: "2011 yılında Finlandiyalı demoscene korsanı Ville-Matias Heikkilä (viznut) tarafından keşfedilmiş ve tek satırlık aritmetik formüllerle karmaşık müzik parçalarının üretilebileceği kanıtlanmıştır.",
+    mathFormula: "x(t) = ((t \\times 5 \\;\\&\\; t >> 7) \\mid (t \\times 3 \\;\\&\\; t >> 10)) \\pmod{256}",
+    algorithmSummary: "Bir t saat değişkenini (8kHz-44.1kHz) hesaplar ve elde edilen 8-bit tam sayıyı normalize edilmiş kayan noktalı ses örneklerine dönüştürür.",
+    experiments: [
+      {
+        label: "Viznut DNB Ritimleri",
+        instruction: "'Viznut DNB Beat' ön ayarını seçin ve örnekleme oranını 8.000 Hz'e düşürün.",
+        expectedResult: "Tamamen bitwise mantığından üretilen çıtır bir drum & bass breakbeat dinleyin."
+      }
+    ],
+    resources: [
+      {
+        title: "Algorithmic Symphonies From One Line of C Code",
+        type: "paper",
+        authorOrSource: "Ville-Matias Heikkilä (viznut, 2011)",
+        url: "http://canonical.org/~kragen/bytebeat/",
+        description: "Tüm dünyadaki bytebeat demoscene akımını başlatan orijinal makale."
+      }
+    ]
+  },
+  "double-pendulum": {
+    id: "double-pendulum",
+    title: "Lagrange Çift Sarkaç & Kaos Teorisi",
+    tagline: "Lagrange hareket denklemleri, 4. Derece Runge-Kutta alt adımları ve kelebek etkisi.",
+    historicalContext: "Nonlinear dinamik ve deterministik kaosun temel modellerinden biri olup, başlangıç koşullarına aşırı hassas bağımlılığı (Lyapunov üssü) gösterir.",
+    mathFormula: "\\frac{d}{dt}\\left(\\frac{\\partial L}{\\partial \\dot{\\theta}_i}\\right) - \\frac{\\partial L}{\\partial \\theta_i} = 0",
+    algorithmSummary: "Kare başına 10 alt adımlı 4. Derece Runge-Kutta (RK4) sayısal entegrasyonuyla bağlı diferansiyel denklemleri çözer.",
+    experiments: [
+      {
+        label: "20 Sarkaçlık Kelebek Ayrışması",
+        instruction: "'Spawn 20-Divergence Swarm' düğmesine tıklayın ve uç noktaları izleyin.",
+        expectedResult: "Aralarında sadece 0.0001 radyan fark olan sarkaçların tamamen öngörülemez yörüngelere dağıldığını görün."
+      }
+    ],
+    resources: [
+      {
+        title: "Klasik Mekanik: Lagrange Formülasyonu",
+        type: "book",
+        authorOrSource: "Herbert Goldstein",
+        url: "https://en.wikipedia.org/wiki/Double_pendulum",
+        description: "Genelleştirilmiş koordinatların ve Lagrangian kinetik/potansiyel mekaniğin standart türetimi."
+      }
+    ]
+  },
+  "euclidean-rhythms": {
+    id: "euclidean-rhythms",
+    title: "Bjorklund Öklid Poliritimleri",
+    tagline: "Geleneksel dünya müzik ritimlerini üreten nükleer fizik zamanlama algoritmaları.",
+    historicalContext: "E. Bjorklund bu algoritmayı 2003 yılında nükleer reaktörlerdeki nötron spallasyon zamanlaması için geliştirdi. Godfried Toussaint ise 2005'te bu algoritmanın neredeyse tüm geleneksel dünya ritimlerini ürettiğini keşfetti.",
+    mathFormula: "E(k, n) = \\text{Bjorklund}(k \\text{ vuruş}, n \\text{ adım})",
+    algorithmSummary: "k adet vuruşu n zaman dilimine tekrarlı Öklid kalan bölme algoritmasıyla eşit olarak dağıtır.",
+    experiments: [
+      {
+        label: "Küba Tresillo vs Bossa Nova",
+        instruction: "Kanal 1'i E(3, 8) ve Kanal 2'yi E(5, 16) olarak ayarlayın.",
+        expectedResult: "Afro-Küba ve Brezilya samba ritimlerinin poliritmik senkopunu dinleyin."
+      }
+    ],
+    resources: [
+      {
+        title: "The Euclidean Algorithm Generates Traditional Musical Rhythms",
+        type: "paper",
+        authorOrSource: "Godfried Toussaint (McGill University, 2005)",
+        url: "http://cgm.cs.mcgill.ca/~godfried/publications/banff.pdf",
+        description: "Öklid algoritmasını dünya müziğine bağlayan öncü etnomüzikoloji makalesi."
+      }
+    ]
+  },
+  "ascii-cam": {
+    id: "ascii-cam",
+    title: "ASCII Kamera Raycaster & Glif Parlaklığı",
+    tagline: "Algısal parlaklık ağırlıkları ve monospace Braille glif rasterizasyonu.",
+    historicalContext: "1960'larda teletip makinelerinde ve satır yazıcılarında öncülüğü yapılan ASCII sanatı, fotometrik parlaklık değerlerini karakter tipografik yoğunluklarıyla eşler.",
+    mathFormula: "Y = 0.299 R + 0.587 G + 0.114 B",
+    algorithmSummary: "Gerçek zamanlı WebRTC kamera akışını alt-örnekler ve BT.601 algısal parlaklığı yoğunluk glif dizilerine eşler.",
+    experiments: [
+      {
+        label: "Braille Yüksek Çözünürlük Matrisi",
+        instruction: "Karakter paletini 'Unicode Braille' yapın ve Invert (Ters Çevir) düğmesine basın.",
+        expectedResult: "Fosforlu kontrast ile ultra net dokunsal terminal portrelerini deneyimleyin."
+      }
+    ],
+    resources: [
+      {
+        title: "ITU-R BT.601 Studio Kodlama Parametreleri",
+        type: "rfc",
+        authorOrSource: "International Telecommunication Union",
+        url: "https://www.itu.int/rec/R-REC-BT.601/",
+        description: "Dijital televizyon renk parlaklık katsayıları küresel standardı."
+      }
+    ]
+  },
+  "fluid-dynamics": {
+    id: "fluid-dynamics",
+    title: "Euler Akışkanlar Dinamiği & Jos Stam Çözücüsü",
+    tagline: "Sıkıştırılamaz Navier-Stokes momentum denklemleri ve kararlı yarı-Lagrangian adveksiyon.",
+    historicalContext: "Jos Stam tarafından ACM SIGGRAPH 1999'da yayınlanan 'Stable Fluids' makalesi, koşulsuz kararlı yarı-Lagrangian adveksiyonu tanıtarak gerçek zamanlı bilgisayar grafiklerinde devrim yarattı.",
+    mathFormula: "\\frac{\\partial \\mathbf{u}}{\\partial t} = -(\\mathbf{u} \\cdot \\nabla)\\mathbf{u} + \\nu \\nabla^2 \\mathbf{u} - \\frac{1}{\\rho}\\nabla p + \\mathbf{f}",
+    algorithmSummary: "72x72 Euler ızgarasında hız difüzyonunu, yarı-Lagrangian geriye izleme adveksiyonunu ve Gauss-Seidel basınç Poisson izdüşümünü çözer.",
+    experiments: [
+      {
+        label: "Karman Girdap Sokağı",
+        instruction: "Viskoziteyi düşürün ve merkezde hızlı dairesel fırça darbeleri çekin.",
+        expectedResult: "Zıt yönlü girdapların dönüp renkli boya dumanlarını karıştırdığını izleyin."
+      }
+    ],
+    resources: [
+      {
+        title: "Stable Fluids",
+        type: "paper",
+        authorOrSource: "Jos Stam (ACM SIGGRAPH 1999)",
+        url: "https://www.dgp.toronto.edu/public_user/stam/reality/Research/pdf/ns.pdf",
+        description: "Gerçek zamanlı akışkan simülasyonunu her zaman adımında kararlı kılan dönüm noktası makale."
+      }
+    ]
+  },
+  "physarum": {
+    id: "physarum",
+    title: "Physarum Polycephalum Cıvık Mantar Kolonisi",
+    tagline: "Ajan tabanlı biyolojik taşıma ağı belirişi ve kemotaksi hesaplaması.",
+    historicalContext: "2010 tarihli Science makalesinde Tokyo demiryolu ağını başarıyla kopyalayan tek hücreli Physarum polycephalum amip organizması modellenmiştir.",
+    mathFormula: "\\text{Steer}(\\theta) = \\arg\\max_{\\phi \\in \\{-\\alpha, 0, \\alpha\\}} \\left( T(\\vec{x} + d \\cdot \\hat{u}_{\\theta + \\phi}) \\right)",
+    algorithmSummary: "30.000 duyusal ajan, kimyasal iz haritasında 3 ileri sensörü örnekler, çekici maddeler bırakır ve izleri 3x3 konvolüsyonla yayar.",
+    experiments: [
+      {
+        label: "Steiner Ağ Modeli",
+        instruction: "Koloninin etrafına kare şeklinde 4 besin peleti bırakın.",
+        expectedResult: "Ajanların kaotik izleri silip 4 besin kaynağı arasında en kısa Steiner otoyol ağını kurduğunu görün."
+      }
+    ],
+    resources: [
+      {
+        title: "Rules for Biologically Inspired Adaptive Network Design",
+        type: "paper",
+        authorOrSource: "Atsushi Tero et al. (Science, 2010)",
+        url: "https://www.science.org/doi/10.1126/science.1177894",
+        description: "Cıvık mantarın insan mühendislerle aynı verimlilikte taşıma ağı tasarlaması üzerine araştırma."
+      }
+    ]
+  },
+  "sandpile": {
+    id: "sandpile",
+    title: "Bak-Tang-Wiesenfeld Abelian Kum Yığını",
+    tagline: "Öz-örgütlü kritiklik, 1/f güç yasası çığları ve Apollonian fraktal desenleri.",
+    historicalContext: "Fizikçiler Per Bak, Chao Tang ve Kurt Wiesenfeld tarafından 1987'de Öz-Örgütlü Kritikliğin (SOC) temel modeli olarak ortaya atılmıştır.",
+    mathFormula: "z(x, y) \\ge 4 \\implies z(x,y) \\leftarrow z(x,y) - 4, \\quad z(\\text{komşular}) \\leftarrow z(\\text{komşular}) + 1",
+    algorithmSummary: "4 veya daha fazla kum tanesi olan hücreleri, ızgara alt kritik dengeye ulaşana kadar 4 dik komşuya dağıtarak rahatlatır.",
+    experiments: [
+      {
+        label: "Apollonian Çember Belirişi",
+        instruction: "'Center Drop' (+60k tane) düğmesine basın ve hızı 35x yapın.",
+        expectedResult: "Kendiliğinden oluşan fraktal çembersel desenleri ve Sierpinski üçgenlerini izleyin."
+      }
+    ],
+    resources: [
+      {
+        title: "Self-Organized Criticality: An Explanation of 1/f Noise",
+        type: "paper",
+        authorOrSource: "Per Bak, Chao Tang, Kurt Wiesenfeld (Physical Review Letters, 1987)",
+        url: "https://journals.aps.org/prl/abstract/10.1103/PhysRevLett.59.381",
+        description: "İstatiksel fizikte öz-örgütlü kritikliği tanıtan çığır açıcı makale."
+      }
+    ]
+  },
+  "langtons-ant": {
+    id: "langtons-ant",
+    title: "Langton Karıncası & Genelleştirilmiş 2D Turing Makineleri",
+    tagline: "Deterministik hücresel otomat, 10.000 adım otoyol geçişi ve Turing evrenselliği.",
+    historicalContext: "1986 yılında yapay yaşam öncüsü Chris Langton tarafından icat edildi. 2000 yılında Gajardo ve ekibi Langton Karıncası'nın Turing tam olduğunu kanıtladı.",
+    mathFormula: "\\text{Durum}_{t+1} = (\\text{Durum}_t + 1) \\bmod N, \\quad \\theta_{t+1} = \\theta_t \\pm 90^\\circ",
+    algorithmSummary: "Kullanıcı tarafından sağlanan kural dizilerine (örn: RL, LLRR) göre durum geçişlerini yürütür, yönü döndürür ve hücre durumlarını ilerletir.",
+    experiments: [
+      {
+        label: "10k Adım Otoyol Geçişi",
+        instruction: "Kuralı 'RL', hızı 250x yapın ve adım sayacının 10.000'e ulaşmasını bekleyin.",
+        expectedResult: "10.000 adımlık saf kaosun ardından karıncanın aniden 104 adımlı sonsuz bir köşegen otoyol inşa ettiğini görün."
+      }
+    ],
+    resources: [
+      {
+        title: "Studying Artificial Life with Cellular Automata",
+        type: "paper",
+        authorOrSource: "Chris G. Langton (Physica D, 1986)",
+        url: "https://www.sciencedirect.com/science/article/pii/016727898690237X",
+        description: "Langton Karıncası'nı tanıtan orijinal makale."
+      }
+    ]
+  },
+  "smoothlife": {
+    id: "smoothlife",
+    title: "Stephan Rafler'ın SmoothLife Otomatı",
+    tagline: "Conway'in Hayat Oyunu'nun sürekli uzay, sürekli zaman ve sürekli durum genellemesi.",
+    historicalContext: "2011 yılında Alman fizikçi Stephan Rafler tarafından formüle edilmiş; ayrık ızgaralar yerine sürekli dairesel integraller ve sigmoid geçiş fonksiyonları kullanılmıştır.",
+    mathFormula: "S(n, m) = \\sigma_2(n, \\sigma_1(m, 0.5, \\alpha_m)(b_1 - d_1) + d_1, \\dots, \\alpha_n)",
+    algorithmSummary: "Her pikselde iç ve dış eşmerkezli halka integrallerini hesaplar ve diferansiyel durum türevlerini lojistik fonksiyonlarla bulur.",
+    experiments: [
+      {
+        label: "Kendi Kendini Onaran Amip",
+        instruction: "'Smooth Glider'ı seçin ve merkezine fareyle küçük bir delik çizin.",
+        expectedResult: "Elastik dış zarın kendini dinamik olarak onarıp yüzmeye devam ettiğini görün."
+      }
+    ],
+    resources: [
+      {
+        title: "SmoothLife: A Continuous Cellular Automaton",
+        type: "paper",
+        authorOrSource: "Stephan Rafler (ArXiv, 2011)",
+        url: "https://arxiv.org/abs/1111.1567",
+        description: "Sürekli hücresel otomatları formüle eden orijinal matematiksel makale."
+      }
+    ]
+  },
+  "softbody-jelly": {
+    id: "softbody-jelly",
+    title: "Verlet Entegrasyonu & Hooke Elastik Ağı",
+    tagline: "Deforme olabilen elastik jöle fiziği, yay ağları ve sınır çarpışmaları.",
+    historicalContext: "Loup Verlet 1967'de moleküler dinamik için Verlet entegrasyonunu geliştirdi. Thomas Jakobsen 2001'de bunu video oyunları ve ragdoll fiziği için popülerleştirdi.",
+    mathFormula: "\\vec{x}_{t+\\Delta t} = 2\\vec{x}_t - \\vec{x}_{t-\\Delta t} + \\vec{a}\\Delta t^2, \\quad \\vec{F} = -k (\\|\\vec{x}_1 - \\vec{x}_2\\| - L_0) \\hat{u}",
+    algorithmSummary: "Hızları açıkça saklamadan parçacık konumlarını günceller ve yay mesafesi kısıtlarını çoklu gevşeme iterasyonlarıyla çözer.",
+    experiments: [
+      {
+        label: "FUSUY Jöle Trambolini",
+        instruction: "'FUSUY Letters'ı yükleyin, 'U' harfinin üstünden tutup yukarı çekip bırakın.",
+        expectedResult: "Yay ağından geçen elastik titreşimleri ve zeminden yansımaları izleyin."
+      }
+    ],
+    resources: [
+      {
+        title: "Advanced Character Physics (Verlet Ragdolls)",
+        type: "paper",
+        authorOrSource: "Thomas Jakobsen (GDC 2001)",
+        url: "https://web.archive.org/web/20070106173003/http://www.teknikus.dk/tj/gdc2001.htm",
+        description: "Pozisyon tabanlı Verlet fiziği üzerine temel oyun geliştirici makalesi."
+      }
+    ]
+  },
+  "theremin": {
+    id: "theremin",
+    title: "Optik Delay Teremin & Mikrotonal Sentez",
+    tagline: "Sürekli frekans heterodinasyonu, alçak geçiren filtre rezonansı ve teyp yankısı.",
+    historicalContext: "Leon Theremin 1920 yılında fiziksel temas olmadan çalınan dünyanın ilk jestsel elektronik müzik aleti olan teremini icat etti.",
+    mathFormula: "f(x) = f_{min} \\cdot \\left(\\frac{f_{max}}{f_{min}}\\right)^x, \\quad y(t) = x(t) + g \\cdot y(t - \\tau)",
+    algorithmSummary: "İmleç koordinatlarını üstel frekanslara ve WebAudio geri beslemeli gecikme hatlarına bağlar.",
+    experiments: [
+      {
+        label: "Hirajoshi Bant Yankısı",
+        instruction: "'Hirajoshi (Japan)' ölçeğini seçin, Delay'i %75 yapın ve imleci hızlı dairesel hareket ettirin.",
+        expectedResult: "Analog tarzı gecikme kuyruklarıyla büyüleyici bir ambient ses manzarası üretin."
+      }
+    ],
+    resources: [
+      {
+        title: "The Design of the Theremin",
+        type: "article",
+        authorOrSource: "Robert Moog (Keyboard Magazine)",
+        url: "https://en.wikipedia.org/wiki/Theremin",
+        description: "Tarihsel LC osilatör heterodinasyon mühendislik analizi."
+      }
+    ]
+  },
+  "granular-shredder": {
+    id: "granular-shredder",
+    title: "Granüler Sentez & Mikro-Akustik",
+    tagline: "Hanning pencere zarfları, stokastik perde yayılımı ve zaman genişletme.",
+    historicalContext: "Akustik müzikte besteci Iannis Xenakis (1971) ve bilgisayarlı müzikte Curtis Roads (1978) tarafından öncülüğü yapılmıştır.",
+    mathFormula: "w(t) = \\frac{1}{2} \\left(1 - \\cos\\left(\\frac{2\\pi t}{D}\\right)\\right)",
+    algorithmSummary: "Kısa PCM ses taneciklerini (15ms-250ms) çıkarır, kosinüs pencereleri uygular ve rastgele stereo pan ile çalar.",
+    experiments: [
+      {
+        label: "Eterik Işıltı Bulutu",
+        instruction: "'Crystal Bells'i yükleyin, Tanecik Süresini 180ms, Yoğunluğu 60/sn ve Perde Yayılımını 0.8 yapın.",
+        expectedResult: "Net çan seslerini eterik, parıldayan bir ses bulutuna dönüştürün."
+      }
+    ],
+    resources: [
+      {
+        title: "Microsound",
+        type: "book",
+        authorOrSource: "Curtis Roads (MIT Press, 2001)",
+        url: "https://mitpress.mit.edu/9780262681544/microsound/",
+        description: "Granüler sentez ve mikro-akustik üzerine temel ders kitabı."
+      }
+    ]
+  },
+  "sdf-raymarcher": {
+    id: "sdf-raymarcher",
+    title: "3D İşaretsel Mesafe Fonksiyonları & Küre Yürütme",
+    tagline: "Hacimsel raymarching, prosedürel CSG boolean işlemleri ve GPU piksel gölgelendiricileri.",
+    historicalContext: "John C. Hart 1989'da Sphere Tracing'i tanıttı. Inigo Quilez ise SDF'leri demoscene ve Shadertoy için popülerleştirdi.",
+    mathFormula: "t_{k+1} = t_k + d(\\vec{p}_0 + t_k \\vec{d}), \\quad \\vec{n} = \\text{normalize}(\\nabla d(\\vec{p}))",
+    algorithmSummary: "WebGL'de tek bir tam ekran fragment shader çalıştırarak yüzey mesafesi < 0.001 olana kadar ışın yürütür.",
+    experiments: [
+      {
+        label: "Sonsuz Brutalist Sütunlar",
+        instruction: "'Infinite Pillars'ı seçin ve kamerayı koridorda aşağı doğru eğmek için fareyi sürükleyin.",
+        expectedResult: "Uzamsal alan tekrarıyla üretilen sonsuz bir prosedürel koridorda uçun."
+      }
+    ],
+    resources: [
+      {
+        title: "Sphere Tracing: A Geometric Method for Implicit Surfaces",
+        type: "paper",
+        authorOrSource: "John C. Hart (IEEE Visualization 1989)",
+        url: "https://grail.cs.washington.edu/projects/implicit-surfaces/hart.pdf",
+        description: "İşaretsel mesafe küreleriyle ışın yürütmeyi kuran makale."
+      }
+    ]
+  },
+  "gravity-nbody": {
+    id: "gravity-nbody",
+    title: "Relativistik N-Cisim Kütleçekimi & Yörüngeler",
+    tagline: "Çiftler arası yerçekimi toplamı, kararlı sekiz şekli koreografisi ve kara delik yığılması.",
+    historicalContext: "Poincaré 1887'de genel 3-cisim probleminin analitik kapalı form çözümü olmadığını kanıtlayarak modern kaosu kurdu. 2000'de Chenciner & Montgomery kararlı Sekiz Şekli yörüngesini keşfetti.",
+    mathFormula: "\\vec{a}_i = \\sum_{j \\ne i} \\frac{G m_j (\\vec{r}_j - \\vec{r}_i)}{(\\|\\vec{r}_j - \\vec{r}_i\\|^2 + \\epsilon^2)^{3/2}}",
+    algorithmSummary: "Plummer yumuşatmasıyla ikili kütleçekim kuvvetlerini hesaplar ve sıçramalı Euler adımlarıyla hız vektörlerini izler.",
+    experiments: [
+      {
+        label: "Sekiz Şekli Kaos Pertürbasyonu",
+        instruction: "'Figure-8 3-Body' ön ayarını yükleyin ve küçük bir 4. asteroid eklemek için tıklayın.",
+        expectedResult: "Hassas dengeli 3 cismin aniden kaotik rezonansa girip derin uzaya fırladığını görün."
+      }
+    ],
+    resources: [
+      {
+        title: "A Remarkable Periodic Solution of the Three-Body Problem",
+        type: "paper",
+        authorOrSource: "Alain Chenciner & Richard Montgomery (2000)",
+        url: "https://arxiv.org/abs/math/0011268",
+        description: "Sıfır açısal momentumlu sekiz şekli koreografisinin matematiksel kanıtı."
+      }
+    ]
+  },
+  "modem-telecom": {
+    id: "modem-telecom",
+    title: "V.90 56k Modem DSP & QAM Takımyıldızları",
+    tagline: "Karesel Genlik Modülasyonu, Bell 202 Frekans Kaydırmalı Anahtarlama ve ITU-T el sıkışmaları.",
+    historicalContext: "ITU-T V.90 tavsiyesi (1998), analog bakır telefon hatları üzerinden 56 kbps dijital veri iletimini sağladı.",
+    mathFormula: "s(t) = I(t) \\cos(2\\pi f_c t) - Q(t) \\sin(2\\pi f_c t)",
+    algorithmSummary: "Çift tonlu DTMF, 2100Hz V.8 yanıt tonu, V.32bis faz tersinmeleri ve ekolayzır gürültüsünü WebAudio ile sentezler.",
+    experiments: [
+      {
+        label: "Bell 202 Metin İletimi",
+        instruction: "FSK kutusuna 'MERHABA DUNYA' yazın ve GÖNDER'e basın.",
+        expectedResult: "Her 8-bitlik ASCII karakterinin gerçek zamanlı modüle ve demodüle edilirken çıkardığı sesleri dinleyin."
+      }
+    ],
+    resources: [
+      {
+        title: "ITU-T Recommendation V.90: 56,000 bit/s modems",
+        type: "rfc",
+        authorOrSource: "International Telecommunication Union (1998)",
+        url: "https://www.itu.int/rec/T-REC-V.90/",
+        description: "PCM ve analog melez modemler için resmi telekom standardı."
+      }
+    ]
+  },
+  "barnsley-fern": {
+    id: "barnsley-fern",
+    title: "Barnsley Eğrelti Otu & Kaos Oyunu Fraktalları",
+    tagline: "İterasyonlu Fonksiyon Sistemleri (IFS), afin matrisler ve biyolojik kendine benzerlik.",
+    historicalContext: "Michael Barnsley 1988 tarihli 'Fractals Everywhere' kitabında karmaşık biyolojik bitkilerin sadece 4 afin olasılık matrisiyle kodlanabileceğini gösterdi.",
+    mathFormula: "f_i(x, y) = \\begin{bmatrix} a & b \\\\ c & d \\end{bmatrix} \\begin{bmatrix} x \\\\ y \\end{bmatrix} + \\begin{bmatrix} e \\\\ f \\end{bmatrix}",
+    algorithmSummary: "Saniyede 300.000 noktada olasılık dağılım ağırlıklarına göre seçilen 4 afin 2D dönüşüm matrisinden birini uygular.",
+    experiments: [
+      {
+        label: "Cyclosorus Mutasyonu",
+        instruction: "'Cyclosorus' ön ayarını seçin ve 'Stem Mutation Bend' değerini +0.08 yapın.",
+        expectedResult: "Eğrelti otu yapraklarının rüzgârda eğrilmiş gerçekçi bir botanik kıvrıma bürünmesini izleyin."
+      }
+    ],
+    resources: [
+      {
+        title: "Fractals Everywhere",
+        type: "book",
+        authorOrSource: "Michael Barnsley (Academic Press, 1988)",
+        url: "https://en.wikipedia.org/wiki/Barnsley_fern",
+        description: "İterasyonlu Fonksiyon Sistemleri ve fraktal sıkıştırma üzerine temel ders kitabı."
+      }
+    ]
+  },
+  "chladni-plates": {
+    id: "chladni-plates",
+    title: "Akustik Chladni Plakaları Durgun Dalgaları",
+    tagline: "Rezonant 2D titreşim özmodları, akustik düğüm çizgileri ve kum göçü.",
+    historicalContext: "Alman fizikçi Ernst Chladni 1787'de kum dökülmüş metal levhalara keman yayı sürterek modern akustik bilimini kurdu.",
+    mathFormula: "w(x, y) = a \\sin\\left(\\frac{n \\pi x}{L}\\right) \\sin\\left(\\frac{m \\pi y}{L}\\right) + b \\sin\\left(\\frac{m \\pi x}{L}\\right) \\sin\\left(\\frac{n \\pi y}{L}\\right)",
+    algorithmSummary: "2D akustik durgun dalga düğüm yer değiştirme alanlarını hesaplayarak 10.000 kum tanesini titreşimsiz sıfır genlikli düğüm çizgilerine doğru yönlendirir.",
+    experiments: [
+      {
+        label: "Harmonik Gül N=3, M=5",
+        instruction: "'N=3, M=5' ön ayarını yükleyin, Sesi açın ve 'Scatter Sand'e basın.",
+        expectedResult: "Kaotik tanelerin sentetik ses tonuyla eşleşirken 4 yapraklı simetrik çiçek düğüm halkalarına göç ettiğini izleyin."
+      }
+    ],
+    resources: [
+      {
+        title: "Discoveries in the Theory of Sound",
+        type: "book",
+        authorOrSource: "Ernst Chladni (1787)",
+        url: "https://en.wikipedia.org/wiki/Ernst_Chladni",
+        description: "Simatik ve akustik dalga düğüm çizgilerini kuran tarihsel risale."
+      }
+    ]
+  },
+  "reaction-diffusion": {
+    id: "reaction-diffusion",
+    title: "Gray-Scott Kimyasal Morfogenez",
+    tagline: "Turing desen oluşumu, otokataliz ve biyolojik benek/çizgi belirişi.",
+    historicalContext: "Alan Turing 1952'de iki kimyasal morfojenin reaksiyon ve difüzyonunun hayvan desenlerini ve organizma gelişimini açıkladığını öne sürmüştür.",
+    mathFormula: "\\frac{\\partial u}{\\partial t} = D_u \\nabla^2 u - u v^2 + F(1 - u), \\quad \\frac{\\partial v}{\\partial t} = D_v \\nabla^2 v + u v^2 - (F + k) v",
+    algorithmSummary: "Bitişik diziler üzerinde ayrık 2D 5-noktalı Laplace konvolüsyonlarını ve doğrusal olmayan kübik reaksiyon kinetiğini (u·v²) çözer.",
+    experiments: [
+      {
+        label: "Mitoz Hücre Bölünmesi",
+        instruction: "'Mitosis Division' ön ayarını seçin ve tuval üzerinde fırça çekin.",
+        expectedResult: "Tekil kimyasal beneklerin uzayıp ortadan boğumlanarak yavru hücrelere bölündüğünü görün."
+      }
+    ],
+    resources: [
+      {
+        title: "The Chemical Basis of Morphogenesis",
+        type: "paper",
+        authorOrSource: "Alan M. Turing (1952)",
+        url: "https://royalsocietypublishing.org/doi/10.1098/rstb.1952.0012",
+        description: "Alan Turing'in biyolojide reaksiyon-difüzyon sistemlerini kuran dönüm noktası makalesi."
+      }
+    ]
+  },
+  "delaunay-voronoi": {
+    id: "delaunay-voronoi",
+    title: "Delaunay Üçgenlemesi & Voronoi İkilleri",
+    tagline: "Hesaplamalı geometri, Bowyer-Watson boş çevreleyen çemberler ve Dirichlet bölüntüleri.",
+    historicalContext: "Boris Delaunay 1934'te üçgenlemeyi tanımlarken, Georgy Voronoy 1908'de en yakın komşu uzamsal mozaiklemesini formüle etmiştir.",
+    mathFormula: "(x - x_c)^2 + (y - y_c)^2 < R^2 \\implies \\text{Çember İçinde}",
+    algorithmSummary: "Bowyer-Watson artımlı ekleme algoritmasını çember testleriyle uygular ve üçgen merkezlerini birleştirerek Voronoi kenarlarını çizer.",
+    experiments: [
+      {
+        label: "Lloyd Merkez Düzeltmesi",
+        instruction: "20 yeni nokta ekleyin ve art arda 'Lloyd Step'e basın.",
+        expectedResult: "Düzensiz poligonların pürüzsüzleşip optimal bir altıgen bal peteği ağına dönüştüğünü görün."
+      }
+    ],
+    resources: [
+      {
+        title: "Sur la sphère vide (Boş Küre Üzerine)",
+        type: "paper",
+        authorOrSource: "Boris Delaunay (1934)",
+        url: "https://en.wikipedia.org/wiki/Delaunay_triangulation",
+        description: "Boş çevreleyen çember özelliğini tanımlayan orijinal matematik makalesi."
+      }
+    ]
+  },
+  "audio-visualizer-3d": {
+    id: "audio-visualizer-3d",
+    title: "3D WebAudio Şelale & Lissajous Skopu",
+    tagline: "Hızlı Fourier Dönüşümü (FFT) şelale spektrum arazisi ve X/Y faz korelasyonu.",
+    historicalContext: "FFT 1965'te Cooley ve Tukey tarafından popülerleştirildi. Jules Antoine Lissajous 1857'de aynalar kullanarak harmonik eğri kesişimlerini gösterdi.",
+    mathFormula: "X_k = \\sum_{n=0}^{N-1} x_n \\cdot e^{-i 2\\pi k n / N}, \\quad x(t) = A \\sin(a t + \\delta), \\; y(t) = B \\sin(b t)",
+    algorithmSummary: "Gerçek zamanlı 128-bant FFT frekans spektrumu dilimlerini çıkararak 3D izometrik kayan araziye yansıtır.",
+    experiments: [
+      {
+        label: "Lissajous Faz Halkası",
+        instruction: "Modu 'Lissajous' yapın ve 'Synthwave Arp'ı seçin.",
+        expectedResult: "Sentezleyicinin stereo ayrımıyla nefes alan geometrik Lissajous faz halkalarını gözlemleyin."
+      }
+    ],
+    resources: [
+      {
+        title: "An Algorithm for the Machine Calculation of Complex Fourier Series",
+        type: "paper",
+        authorOrSource: "James W. Cooley & John W. Tukey (1965)",
+        url: "https://www.ams.org/journals/mcom/1965-19-090/S0025-5718-1965-0178586-1/",
+        description: "Hızlı Fourier Dönüşümü (FFT) algoritmasını kuran çığır açıcı makale."
+      }
+    ]
+  },
+  "strange-attractors-3d": {
+    id: "strange-attractors-3d",
+    title: "Garip Çekiciler & Kaotik Faz Manifoldları",
+    tagline: "3D faz uzayında deterministik kaos, sürekli diferansiyel akış ve Lyapunov sonifikasyonu.",
+    historicalContext: "Edward Lorenz, atmosferik konveksiyonu modellerken 1963'te kelebek çekicisini keşfetti. Masaya Aizawa, René Thomas ve Otto Rössler sınırlı kaotik topolojik manifoldlar kataloğunu genişletti.",
+    mathFormula: "\\dot{x} = (z-b)x - dy, \\quad \\dot{y} = dx + (z-b)y, \\quad \\dot{z} = c + az - \\frac{z^3}{3} - (x^2+y^2)(1+ez) + fz x^3",
+    algorithmSummary: "Sürekli non-lineer diferansiyel denklemleri 2. derece Runge-Kutta (Midpoint) yöntemiyle çözer. Yörüngeyi 3D uzayda döndürür ve parçacık hızlarını WebAudio frekans modülasyonuna bağlar.",
+    experiments: [
+      {
+        label: "Aizawa Torusu Çökmesi",
+        instruction: "Aizawa Torusu'nu seçin, Hızı 2.0x yapın ve kamerayı doğrudan Z-eksenine çevirin.",
+        expectedResult: "Parçacıkların merkezi tekillikten geçerek dış toroid kabuğa fışkırdığı kaotik akışı gözlemleyin."
+      }
+    ],
+    resources: [
+      {
+        title: "Deterministic Nonperiodic Flow",
+        type: "paper",
+        authorOrSource: "Edward N. Lorenz (1963)",
+        url: "https://journals.ametsoc.org/view/journals/atsc/20/2/1520-0469_1963_020_0130_dnf_2_0_co_2.xml",
+        description: "Kelebek çekicisi ve başlangıç koşullarına hassas bağımlılık üzerine temel makale."
+      }
+    ]
+  },
+  "befunge-vm": {
+    id: "befunge-vm",
+    title: "Befunge-93 2D Kendi Kodunu Değiştiren Sanal Makine",
+    tagline: "Toroidal 2D komut matrisi, self-modifying 'p'/'g' bellek modeli ve ezoterik hesaplama.",
+    historicalContext: "1993 yılında Chris Pressey tarafından, 2 boyutlu bir komut imleci ve kendi kendini değiştiren kod mekanikleriyle derlenmesi en zor dili tasarlamak amacıyla icat edildi.",
+    mathFormula: "\\text{IP}_{t+1} = (\\text{IP}_t + \\vec{v}) \\bmod (80, 25), \\quad \\text{Bellek}(y, x) \\leftarrow v \\; \\text{('p' komutu ile)}",
+    algorithmSummary: "Komut imlecinin 4 yönde gezindiği, yığıt (stack) üzerinde işlemler yaptığı ve 'g' (oku) ile 'p' (yaz) komutlarıyla çalışma anında kendi kaynak kodunu değiştirdiği 80x25 toroidal sanal makine.",
+    experiments: [
+      {
+        label: "Kendi Kodunu Basan Quine",
+        instruction: "'02. Quine' seçin ve 300 Hz hızda '▶ RUN' butonuna basın.",
+        expectedResult: "Komut imlecinin 'g' ile kendi ızgara koordinatlarını okuyup kaynak kodunu eksiksiz STDOUT çıkışına bastığını görün."
+      }
+    ],
+    resources: [
+      {
+        title: "Befunge-93 Dil Spesifikasyonu",
+        type: "paper",
+        authorOrSource: "Chris Pressey (Cat's Eye Technologies, 1993)",
+        url: "https://catseye.tc/view/befunge-93/doc/Befunge-93.markdown",
+        description: "Befunge sanal makinesinin orijinal mimari spesifikasyonu ve komut seti."
+      }
+    ]
+  },
+  "poincare-hyperbolic": {
+    id: "poincare-hyperbolic",
+    title: "Poincaré Hiperbolik Disk & Öklid-Dışı Mozaikler",
+    tagline: "Sonsuz hiperbolik geometri H², Möbius dönüşümleri ve düzenli {p, q} Schläfli mozaikleri.",
+    historicalContext: "Henri Poincaré konformal disk modelini 1882'de tanıttı. M.C. Escher (Circle Limit I–IV) gibi sanatçılar sonsuzluğu sonlu bir daire içinde görselleştirmek için hiperbolik geometriyi kullandı.",
+    mathFormula: "d(z_1, z_2) = 2 \\operatorname{artanh} \\left| \\frac{z_1 - z_2}{1 - z_1 \\bar{z}_2} \\right|, \\quad z \\mapsto \\frac{z - w}{1 - \\bar{w} z}, \\quad \\frac{1}{p} + \\frac{1}{q} < \\frac{1}{2}",
+    algorithmSummary: "Ortogonal dairesel yaylar (geodezikler) çizerek düzenli hiperbolik çokgenler üretir ve karmaşık Möbius dönüşümleriyle tüm sonsuz düzlemi gerçek zamanlı olarak öteler.",
+    experiments: [
+      {
+        label: "Möbius Bükümü & Merkezleme",
+        instruction: "Diskin kenarına yakın bir noktaya tıklayıp sürükleyerek sonsuz küçük çokgenleri merkeze çekin.",
+        expectedResult: "Şekillerin merkezde açı bozulması olmadan (konformal özellik) doğal Öklid oranlarına genişlediğini görün."
+      }
+    ],
+    resources: [
+      {
+        title: "Fuchsian Grupları Teorisi",
+        type: "paper",
+        authorOrSource: "Henri Poincaré (1882)",
+        url: "https://mathshistory.st-andrews.ac.uk/Biographies/Poincare/",
+        description: "Hiperbolik uzayın konformal temsillerini kuran Poincaré makalesi."
+      }
+    ]
+  },
+  "quantum-walk": {
+    id: "quantum-walk",
+    title: "Kuantum Rastgele Yürüyüş & Dalga Çökmesi",
+    tagline: "Hadamard kuantum para atışı, girişim tepeleri ve tıkla-ölç dalga fonksiyonu çökmesi.",
+    historicalContext: "1993'te Aharonov, Davidovich ve Zagury tarafından ortaya atılan kuantum yürüyüşler, klasik yürüyüşlere göre kuadratik hızlanma sağlayarak kuantum arama algoritmalarının temelini oluşturur.",
+    mathFormula: "\\hat{H} = \\frac{1}{\\sqrt{2}}\\begin{pmatrix}1 & 1 \\\\ 1 & -1\\end{pmatrix}, \\quad \\psi(x, t) = \\begin{pmatrix}\\alpha_x \\\\ \\beta_x\\end{pmatrix}, \\quad P(x) = |\\alpha_x|^2 + |\\beta_x|^2, \\quad \\sigma \\sim O(t)",
+    algorithmSummary: "201 hücreli ızgara üzerinde Sol ve Sağ spin genliklerini korur. Üniter para ve öteleme operatörlerini uygulayarak yapıcı girişim dalga cepheleri oluşturur.",
+    experiments: [
+      {
+        label: "Kuantum Dalga Cephesi Gözlemi",
+        instruction: "Kuantum yürüyüşü t=40 adımına kadar çalıştırın, ardından tuvale tıklayın.",
+        expectedResult: "Çok tepeli girişim dalgası, Geiger sayacı sesi eşliğinde anında tek bir klasik parçacık konumuna çöker."
+      }
+    ],
+    resources: [
+      {
+        title: "Quantum Random Walks",
+        type: "paper",
+        authorOrSource: "Y. Aharonov, L. Davidovich, & N. Zagury (Phys. Rev. A, 1993)",
+        url: "https://journals.aps.org/pra/abstract/10.1103/PhysRevA.48.1687",
+        description: "Ayrık-zamanlı kuantum rastgele yürüyüşleri tanımlayan öncü makale."
+      }
+    ]
+  },
+  "lsystem-flora": {
+    id: "lsystem-flora",
+    title: "Lindenmayer Botaniği & Biçimsel Gramer",
+    tagline: "Biçimsel yeniden yazım kuralları, özyinelemeli fraktal bitkiler ve harmonik Fibonacci rüzgâr çanları.",
+    historicalContext: "1968'de Macar biyolog Aristid Lindenmayer tarafından bitki hücrelerinin, alglerin ve dallanma modellerinin büyümesini simüle etmek için geliştirildi.",
+    mathFormula: "G = (V, \\Sigma, \\omega, P), \\quad \\omega = X, \\quad P = \\{ X \\to F+[[X]-X]-F[-FX]+X, \\; F \\to FF \\}",
+    algorithmSummary: "Aksiyom dizgesi üzerinde paralel yeniden yazım kurallarını çalıştırır. Çıktı dizgesini Kaplumbağa grafikleri ve dal yığınları ile işler; rüzgâr salınımları ve pentatonik çan sesleriyle birleştirir.",
+    experiments: [
+      {
+        label: "Rüzgâr Rezonans Patlaması",
+        instruction: "'01. Organik Bitki'yi seçin, Rüzgâr Şiddetini 3.5 yapın ve İterasyonu 6'ya çıkarın.",
+        expectedResult: "Bitki dallarının kaotik harmonik salınımlarla büküldüğünü ve rüzgâr tepe noktalarında pentatonik çan sesleri çaldığını gözlemleyin."
+      }
+    ],
+    resources: [
+      {
+        title: "Bitkilerin Algoritmik Güzelliği",
+        type: "book",
+        authorOrSource: "Przemyslaw Prusinkiewicz & Aristid Lindenmayer (1990)",
+        url: "http://algorithmicbotany.org/papers/abop/abop.pdf",
+        description: "Hesaplamalı botanik ve üretken L-sistemleri üzerine açık erişimli başyapıt."
+      }
+    ]
+  },
+  "rule110-automata": {
+    id: "rule110-automata",
+    title: "Rule 110 Turing Çarpıştırıcı & 1D Otomata",
+    tagline: "Wolfram 1D evrensel hesaplama, planör (glider) çarpışmaları ve eter filtresi.",
+    historicalContext: "2004 yılında Matthew Cook, Stephen Wolfram'ın 1985 yılındaki hipotezini kanıtlayarak Rule 110'un planör parçacık etkileşimleriyle Turing-tam (evrensel) olduğunu ispatladı.",
+    mathFormula: "x_i^{t+1} = f(x_{i-1}^t, x_i^t, x_{i+1}^t) = (\\text{Kural} \\gg (4 x_{i-1} + 2 x_i + x_{i+1})) \\land 1",
+    algorithmSummary: "8-bitlik kural maskesini 3'lü komşuluklar üzerinde kaydırarak 1D hücresel otomatayı simüle eder. Geçmiş şelalesi akışı çizer ve periyodik arka planı filtreleyip planörleri aydınlatır.",
+    experiments: [
+      {
+        label: "Eter Filtresiyle Planör İzolasyonu",
+        instruction: "'01. Rule 110' seçin, '✨ ETHER FILTER: ON' yapın ve planör çarpışmalarını izleyin.",
+        expectedResult: "14 hücrelik periyodik arka plan dokusu görsel olarak sıfırlanır, sadece hareket eden mantık planörleri neon renklerle parlar."
+      }
+    ],
+    resources: [
+      {
+        title: "Universality in Elementary Cellular Automata",
+        type: "paper",
+        authorOrSource: "Matthew Cook (Complex Systems, 2004)",
+        url: "https://www.complex-systems.com/abstracts/v15_i01_a01/",
+        description: "1D Rule 110'un Turing tamlığını gösteren matematiksel ispat."
+      }
+    ]
+  },
+  "bifurcation-chaos": {
+    id: "bifurcation-chaos",
+    title: "Feigenbaum Çatallanma Ağacı & Lojistik Kaos",
+    tagline: "Periyot ikiye katlanma şelalesi, evrensel sabit δ ≈ 4.6692 ve Lyapunov sonifikasyonu.",
+    historicalContext: "Mitchell Feigenbaum 1975'te tüm non-lineer sistemlerde periyot ikiye katlanma çatallanma oranlarının evrensel bir matematiksel sabite (δ ≈ 4.6692016) yaklaştığını keşfetti.",
+    mathFormula: "x_{n+1} = r x_n (1 - x_n), \\quad \\delta = \\lim_{n\\to\\infty} \\frac{r_n - r_{n-1}}{r_{n+1} - r_n} \\approx 4.6692016, \\quad \\lambda = \\lim_{n\\to\\infty} \\frac{1}{n} \\sum_{i=0}^{n-1} \\ln |r(1 - 2x_i)|",
+    algorithmSummary: "Lojistik haritayı r in [2.8, 4.0] aralığında iterasyona tabi tutar, geçiş durumlarını atlayarak çekici yörüngelerini ve Lyapunov üssünü görselleştirip akorlara dönüştürür.",
+    experiments: [
+      {
+        label: "Periyot-3 Kararlılık Adası",
+        instruction: "'03. Period-3 Island' (r ≈ 3.8284) seçin ve 3 belirgin beyaz dalın üzerine yakınlaştırma kutusu çizin.",
+        expectedResult: "Kaotik denizin ortasında tüm çatallanma ağacının minyatür bir kopyasını gözlemleyin ('Üçlü periyot kaosu ima eder')."
+      }
+    ],
+    resources: [
+      {
+        title: "Nonlinear Dönüşümler Sınıfı için Nicel Evrensellik",
+        type: "paper",
+        authorOrSource: "Mitchell J. Feigenbaum (J. Stat. Phys, 1978)",
+        url: "https://link.springer.com/article/10.1007/BF01020332",
+        description: "Düzenden kaosa geçişi yöneten evrensel ölçekleme sabitlerinin keşfi."
+      }
+    ]
+  },
+  "victory-proofer": {
+    id: "victory-proofer",
+    title: "HMAC Kriptografik Zafer Kanıtı",
+    tagline: "Anahtarlı Özet İleti Kimlik Doğrulama Kodu (HMAC), nonce ve zaman damgası doğrulaması.",
+    historicalContext: "1996 yılında Bellare, Canetti ve Krawczyk tarafından tanıtılan HMAC (RFC 2104), paylaşılan gizli anahtarın ifşa edilmesine gerek kalmadan iletinin özgünlüğünü ve bütünlüğünü matematiksel olarak kanıtlar.",
+    mathFormula: "\\text{HMAC}(K, m) = H((K' \\oplus opad) \\mathbin{\\Vert} H((K' \\oplus ipad) \\mathbin{\\Vert} m))",
+    algorithmSummary: "Yapılandırılmış zafer jetonlarını (RABBITHOLE-<TS_HEX>-<NONCE_HEX>-<SIG_HEX>) ayrıştırır, 32-bit zaman damgasını hesaplar ve HMAC-SHA256 imzası ile sunucuya ihtiyaç duymadan sıfır gecikmeyle doğrular.",
+    experiments: [
+      {
+        label: "Zafer Jetonu Doğrulama",
+        instruction: "Terminaldeki subterranean easter egg'den kazandığınız gerçek zafer jetonunu yapıştırın.",
+        expectedResult: "Çözüm zamanı, yerel saat, UTC zaman damgası ve kuantum entropi nonce değerinin anında dökümünü ve parçacık kutlamasını izleyin."
+      },
+      {
+        label: "Bozulma & Sahtecilik Tespiti",
+        instruction: "Geçerli bir jetonun tek bir karakterini değiştirip Doğrula düğmesine tıklayın.",
+        expectedResult: "Kriptografik özet fonksiyonlarının çığ etkisi (avalanche effect) sayesinde imzanın anında reddedildiğini görün."
+      }
+    ],
+    resources: [
+      {
+        title: "RFC 2104: HMAC - İleti Kimlik Doğrulaması için Anahtarlı Özetleme",
+        type: "rfc",
+        authorOrSource: "H. Krawczyk, M. Bellare, R. Canetti (IETF, 1997)",
+        url: "https://datatracker.ietf.org/doc/html/rfc2104",
+        description: "HMAC'in tasarımını ve güvenlik kanıtlarını belirleyen resmi İnternet standardı."
+      },
+      {
+        title: "Bir Cypherpunk Manifestosu",
+        type: "article",
+        authorOrSource: "Eric Hughes (1993)",
+        url: "https://www.activism.net/cypherpunk/manifesto.html",
+        description: "Kriptografi, açık yazılım ve matematiksel mahremiyet üzerine kurucu manifesto."
+      }
+    ]
+  }
+};
+
+export const localizedSandboxResources: Record<Locale, Record<string, SandboxLearningData>> = {
+  tr: trSandboxResources,
+  en: enResources
+};

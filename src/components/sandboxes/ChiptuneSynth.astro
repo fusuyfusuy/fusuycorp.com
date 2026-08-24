@@ -1,0 +1,467 @@
+---
+// Chiptune 8-Bit Synthesizer Sandbox Component
+interface Props {
+  lang?: 'tr' | 'en';
+}
+
+const { lang = 'tr' } = Astro.props;
+
+const labels = {
+  tr: {
+    title: "8-BİT CHIPTUNE SENTEZLEYİCİ",
+    waveform: "DALGA BİÇİMİ",
+    tempo: "TEMPO (BPM)",
+    volume: "SES SEVİYESİ",
+    arpSpeed: "ARPEJ HIZI",
+    play: "▶ OYNAT",
+    stop: "⏹ DURDUR",
+    random: "🎲 RASTGELE DİZGİ",
+    clear: "🗑 TEMİZLE",
+    presets: "// HAZIR CHIPTUNE EZGİLERİ",
+    tip: "💡 İPUCU: 16 adımlı dizgiyi düzenlemek için karelere tıklayın veya alttaki piyanoyu çalın."
+  },
+  en: {
+    title: "8-BIT CHIPTUNE SYNTHESIZER",
+    waveform: "WAVEFORM",
+    tempo: "TEMPO (BPM)",
+    volume: "MASTER VOLUME",
+    arpSpeed: "ARP SPEED",
+    play: "{labels.play}",
+    stop: "⏹ STOP",
+    random: "{labels.random}",
+    clear: "{labels.clear}",
+    presets: "{labels.presets}",
+    tip: "💡 TIP: Click matrix cells to toggle notes or click bottom piano keys to jam live."
+  }
+}[lang === 'en' ? 'en' : 'tr'];
+---
+
+<div class="brutal-box p-5 sm:p-8 bg-[#0c0d10] text-[#f3f4f6] font-mono shadow-[6px_6px_0px_0px_#000]" id="chiptune-container">
+  <!-- Top Control Bar -->
+  <div class="flex flex-wrap items-center justify-between border-b-2 border-neutral-700 pb-4 mb-6 gap-4">
+    <div class="flex items-center space-x-2">
+      <span class="w-3 h-3 bg-[#ff2a85] inline-block border border-black animate-pulse"></span>
+      <span class="font-black text-sm sm:text-base uppercase tracking-tight text-white">
+        8-BIT CHIPTUNE STEP TRACKER
+      </span>
+      <span class="text-[10px] bg-neutral-800 px-2 py-0.5 text-[#00f0ff] border border-neutral-700">
+        WEBAUDIO DSP
+      </span>
+    </div>
+
+    <!-- Play/Stop, BPM, Clear -->
+    <div class="flex flex-wrap items-center gap-2">
+      <button id="synth-play-btn" class="brutal-btn py-1.5 px-4 text-xs bg-[#10b981] text-black">
+        {labels.play} SEQUENCE
+      </button>
+      <button id="synth-clear-btn" class="brutal-btn py-1.5 px-3 text-xs bg-neutral-800 text-white border-neutral-600">
+        🧹 CLEAR
+      </button>
+
+      <div class="flex items-center space-x-2 bg-neutral-900 px-3 py-1 border border-neutral-700 text-xs">
+        <span>BPM:</span>
+        <span id="bpm-val" class="font-bold text-[#ffe600]">128</span>
+        <input 
+          type="range" 
+          id="bpm-slider" 
+          min="80" 
+          max="180" 
+          value="128" 
+          class="w-20 accent-[#ffe600] cursor-pointer"
+        />
+      </div>
+    </div>
+  </div>
+
+  <!-- Presets Bar -->
+  <div class="flex flex-wrap items-center gap-2 mb-6 text-xs">
+    <span class="text-neutral-400 font-bold uppercase text-[10px]">// PRESET LOOPS:</span>
+    <button class="synth-preset brutal-btn py-1 px-2.5 text-[10px] bg-white text-black" data-preset="cyber">
+      ⚡ CYBERPUNK 2084
+    </button>
+    <button class="synth-preset brutal-btn py-1 px-2.5 text-[10px] bg-white text-black" data-preset="dungeon">
+      🏰 8-BIT DUNGEON
+    </button>
+    <button class="synth-preset brutal-btn py-1 px-2.5 text-[10px] bg-white text-black" data-preset="arcade">
+      👾 ARCADE GLITCH
+    </button>
+  </div>
+
+  <!-- Step Grid Matrix (16 Steps x 4 Channels) -->
+  <div class="space-y-3 mb-8 overflow-x-auto pb-2">
+    <!-- Step Markers Header -->
+    <div class="flex items-center min-w-[620px]">
+      <div class="w-28 text-[10px] font-bold text-neutral-500 uppercase">TRACK // STEP</div>
+      <div class="grid grid-cols-16 gap-1 flex-1" id="step-markers">
+        {Array.from({ length: 16 }).map((_, i) => (
+          <div class={`step-marker text-center text-[9px] font-bold py-0.5 border border-neutral-800 ${i % 4 === 0 ? 'text-[#ffe600] bg-neutral-900' : 'text-neutral-500'}`} data-step={i}>
+            {i + 1}
+          </div>
+        ))}
+      </div>
+    </div>
+
+    <!-- Track 1: Square Lead -->
+    <div class="flex items-center min-w-[620px]">
+      <div class="w-28 text-xs font-bold text-[#ff2a85] flex items-center space-x-1">
+        <span>🟦 LEAD (SQ)</span>
+      </div>
+      <div class="grid grid-cols-16 gap-1 flex-1 track-row" data-track="0">
+        {Array.from({ length: 16 }).map((_, i) => (
+          <button type="button" class="step-cell h-8 border border-neutral-700 bg-neutral-900 transition-colors hover:bg-neutral-700 cursor-pointer" data-step={i}></button>
+        ))}
+      </div>
+    </div>
+
+    <!-- Track 2: Saw Bass -->
+    <div class="flex items-center min-w-[620px]">
+      <div class="w-28 text-xs font-bold text-[#00f0ff] flex items-center space-x-1">
+        <span>🟩 BASS (SAW)</span>
+      </div>
+      <div class="grid grid-cols-16 gap-1 flex-1 track-row" data-track="1">
+        {Array.from({ length: 16 }).map((_, i) => (
+          <button type="button" class="step-cell h-8 border border-neutral-700 bg-neutral-900 transition-colors hover:bg-neutral-700 cursor-pointer" data-step={i}></button>
+        ))}
+      </div>
+    </div>
+
+    <!-- Track 3: Kick Drum -->
+    <div class="flex items-center min-w-[620px]">
+      <div class="w-28 text-xs font-bold text-[#ffe600] flex items-center space-x-1">
+        <span>🟡 KICK (SUB)</span>
+      </div>
+      <div class="grid grid-cols-16 gap-1 flex-1 track-row" data-track="2">
+        {Array.from({ length: 16 }).map((_, i) => (
+          <button type="button" class="step-cell h-8 border border-neutral-700 bg-neutral-900 transition-colors hover:bg-neutral-700 cursor-pointer" data-step={i}></button>
+        ))}
+      </div>
+    </div>
+
+    <!-- Track 4: Noise Snare / Hi-Hat -->
+    <div class="flex items-center min-w-[620px]">
+      <div class="w-28 text-xs font-bold text-[#a3e635] flex items-center space-x-1">
+        <span>⬜ NOISE (HIHAT)</span>
+      </div>
+      <div class="grid grid-cols-16 gap-1 flex-1 track-row" data-track="3">
+        {Array.from({ length: 16 }).map((_, i) => (
+          <button type="button" class="step-cell h-8 border border-neutral-700 bg-neutral-900 transition-colors hover:bg-neutral-700 cursor-pointer" data-step={i}></button>
+        ))}
+      </div>
+    </div>
+  </div>
+
+  <!-- Live QWERTY Playable Keyboard Piano -->
+  <div class="border-t border-neutral-800 pt-6">
+    <div class="flex items-center justify-between mb-3">
+      <span class="text-xs font-bold uppercase text-[#ffe600]">
+        🎹 LIVE QWERTY CHIPTUNE PIANO (CLICK OR PRESS KEYS)
+      </span>
+      <span class="text-[10px] text-neutral-400">OCTAVE: C4 - C5</span>
+    </div>
+
+    <div class="grid grid-cols-8 gap-2">
+      {[
+        { note: "C4", key: "A", freq: 261.63 },
+        { note: "D4", key: "S", freq: 293.66 },
+        { note: "E4", key: "D", freq: 329.63 },
+        { note: "F4", key: "F", freq: 349.23 },
+        { note: "G4", key: "G", freq: 392.00 },
+        { note: "A4", key: "H", freq: 440.00 },
+        { note: "B4", key: "J", freq: 493.88 },
+        { note: "C5", key: "K", freq: 523.25 }
+      ].map((k) => (
+        <button
+          type="button"
+          class="piano-key brutal-btn py-3 sm:py-4 px-1 bg-white text-black hover:bg-[#ffe600] active:bg-[#ff2a85] active:text-white flex flex-col items-center justify-between h-20 sm:h-24 select-none"
+          data-freq={k.freq}
+          data-key={k.key.toLowerCase()}
+        >
+          <span class="text-xs font-black">{k.note}</span>
+          <span class="text-[10px] font-mono px-1 bg-neutral-200 text-black border border-black">[{k.key}]</span>
+        </button>
+      ))}
+    </div>
+  </div>
+</div>
+
+<script>
+  function initChiptuneTracker() {
+    let audioCtx: AudioContext | null = null;
+    let isPlaying = false;
+    let currentStep = 0;
+    let intervalId: number | null = null;
+    let bpm = 128;
+
+    // 4 Tracks x 16 Steps matrix
+    // 0: Lead, 1: Bass, 2: Kick, 3: Noise Snare
+    let grid: boolean[][] = Array.from({ length: 4 }, () => Array(16).fill(false));
+
+    function getAudioContext(): AudioContext {
+      if (!audioCtx) {
+        const AudioContextClass = window.AudioContext || (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext;
+        audioCtx = new AudioContextClass();
+      }
+      if (audioCtx.state === 'suspended') {
+        audioCtx.resume();
+      }
+      return audioCtx;
+    }
+
+    // DSP Generators
+    function playTone(freq: number, type: OscillatorType = 'square', duration = 0.12, gainLvl = 0.15) {
+      const ctx = getAudioContext();
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = type;
+      osc.frequency.setValueAtTime(freq, ctx.currentTime);
+      gain.gain.setValueAtTime(gainLvl, ctx.currentTime);
+      gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + duration);
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+      osc.start();
+      osc.stop(ctx.currentTime + duration);
+    }
+
+    function playKick() {
+      const ctx = getAudioContext();
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.frequency.setValueAtTime(140, ctx.currentTime);
+      osc.frequency.exponentialRampToValueAtTime(30, ctx.currentTime + 0.1);
+      gain.gain.setValueAtTime(0.3, ctx.currentTime);
+      gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.12);
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+      osc.start();
+      osc.stop(ctx.currentTime + 0.12);
+    }
+
+    function playNoise(duration = 0.08) {
+      const ctx = getAudioContext();
+      const bufferSize = ctx.sampleRate * duration;
+      const buffer = ctx.createBuffer(1, bufferSize, ctx.sampleRate);
+      const output = buffer.getChannelData(0);
+      for (let i = 0; i < bufferSize; i++) {
+        output[i] = Math.random() * 2 - 1;
+      }
+      const whiteNoise = ctx.createBufferSource();
+      whiteNoise.buffer = buffer;
+      const filter = ctx.createBiquadFilter();
+      filter.type = 'highpass';
+      filter.frequency.value = 1000;
+      const gain = ctx.createGain();
+      gain.gain.setValueAtTime(0.18, ctx.currentTime);
+      gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + duration);
+      whiteNoise.connect(filter);
+      filter.connect(gain);
+      gain.connect(ctx.destination);
+      whiteNoise.start();
+    }
+
+    // Step Sequencer Tick
+    function tick() {
+      // Highlight Step Markers
+      const markers = document.querySelectorAll('.step-marker');
+      markers.forEach((m, idx) => {
+        if (idx === currentStep) {
+          m.classList.add('bg-[#ff2a85]', 'text-white');
+        } else {
+          m.classList.remove('bg-[#ff2a85]', 'text-white');
+        }
+      });
+
+      // Highlight active cell columns
+      document.querySelectorAll('.step-cell').forEach((cell) => {
+        const step = parseInt((cell as HTMLElement).dataset.step || '0', 10);
+        if (step === currentStep) {
+          cell.classList.add('border-white');
+        } else {
+          cell.classList.remove('border-white');
+        }
+      });
+
+      // Play Active Voices
+      const leadNotes = [523.25, 659.25, 783.99, 880.00, 1046.50];
+      if (grid[0][currentStep]) {
+        playTone(leadNotes[currentStep % leadNotes.length], 'square', 0.14, 0.12);
+      }
+      if (grid[1][currentStep]) {
+        playTone(130.81, 'sawtooth', 0.18, 0.16);
+      }
+      if (grid[2][currentStep]) {
+        playKick();
+      }
+      if (grid[3][currentStep]) {
+        playNoise(0.08);
+      }
+
+      currentStep = (currentStep + 1) % 16;
+    }
+
+    function startSequencer() {
+      if (isPlaying) return;
+      getAudioContext();
+      isPlaying = true;
+      const stepDurationMs = (60 / bpm / 4) * 1000;
+      intervalId = window.setInterval(tick, stepDurationMs);
+    }
+
+    function stopSequencer() {
+      isPlaying = false;
+      if (intervalId !== null) {
+        clearInterval(intervalId);
+        intervalId = null;
+      }
+      currentStep = 0;
+      document.querySelectorAll('.step-marker').forEach(m => m.classList.remove('bg-[#ff2a85]', 'text-white'));
+      document.querySelectorAll('.step-cell').forEach(c => c.classList.remove('border-white'));
+    }
+
+    // UI Hookups
+    const playBtn = document.getElementById('synth-play-btn');
+    playBtn?.addEventListener('click', () => {
+      if (isPlaying) {
+        stopSequencer();
+        if (playBtn) {
+          playBtn.textContent = '{labels.play} SEQUENCE';
+          playBtn.classList.remove('bg-[#ffe600]');
+          playBtn.classList.add('bg-[#10b981]');
+        }
+      } else {
+        startSequencer();
+        if (playBtn) {
+          playBtn.textContent = '⏹ STOP SEQUENCE';
+          playBtn.classList.remove('bg-[#10b981]');
+          playBtn.classList.add('bg-[#ffe600]');
+        }
+      }
+    });
+
+    // Step cell click toggle
+    const trackRows = document.querySelectorAll('.track-row');
+    trackRows.forEach((row) => {
+      const trackIdx = parseInt((row as HTMLElement).dataset.track || '0', 10);
+      const cells = row.querySelectorAll('.step-cell');
+      cells.forEach((cell, cellIdx) => {
+        cell.addEventListener('click', () => {
+          grid[trackIdx][cellIdx] = !grid[trackIdx][cellIdx];
+          updateCellUI(cell as HTMLElement, grid[trackIdx][cellIdx], trackIdx);
+          if (grid[trackIdx][cellIdx]) {
+            // Preview sound
+            if (trackIdx === 0) playTone(440, 'square', 0.1);
+            else if (trackIdx === 1) playTone(130, 'sawtooth', 0.15);
+            else if (trackIdx === 2) playKick();
+            else if (trackIdx === 3) playNoise(0.06);
+          }
+        });
+      });
+    });
+
+    function updateCellUI(cell: HTMLElement, active: boolean, trackIdx: number) {
+      const activeColors = ['bg-[#ff2a85]', 'bg-[#00f0ff]', 'bg-[#ffe600]', 'bg-[#a3e635]'];
+      if (active) {
+        cell.classList.remove('bg-neutral-900');
+        cell.classList.add(activeColors[trackIdx]);
+      } else {
+        cell.classList.remove(activeColors[trackIdx]);
+        cell.classList.add('bg-neutral-900');
+      }
+    }
+
+    // Clear
+    document.getElementById('synth-clear-btn')?.addEventListener('click', () => {
+      grid = Array.from({ length: 4 }, () => Array(16).fill(false));
+      document.querySelectorAll('.step-cell').forEach((cell) => {
+        cell.className = 'step-cell h-8 border border-neutral-700 bg-neutral-900 transition-colors hover:bg-neutral-700 cursor-pointer';
+      });
+    });
+
+    // BPM Slider
+    const bpmSlider = document.getElementById('bpm-slider') as HTMLInputElement | null;
+    const bpmVal = document.getElementById('bpm-val');
+    bpmSlider?.addEventListener('input', (e) => {
+      bpm = parseInt((e.target as HTMLInputElement).value, 10);
+      if (bpmVal) bpmVal.textContent = bpm.toString();
+      if (isPlaying) {
+        stopSequencer();
+        startSequencer();
+      }
+    });
+
+    // Presets
+    function loadPreset(name: string) {
+      grid = Array.from({ length: 4 }, () => Array(16).fill(false));
+      if (name === 'cyber') {
+        grid[0] = [true, false, true, false, true, true, false, true, true, false, true, false, true, true, false, true];
+        grid[1] = [true, false, false, false, true, false, false, false, true, false, false, false, true, false, false, false];
+        grid[2] = [true, false, false, false, true, false, false, false, true, false, false, false, true, false, false, false];
+        grid[3] = [false, false, true, false, false, false, true, false, false, false, true, false, false, false, true, false];
+      } else if (name === 'dungeon') {
+        grid[0] = [true, false, false, true, false, true, false, false, true, false, false, true, false, false, true, false];
+        grid[1] = [true, false, true, false, true, false, true, false, true, false, true, false, true, false, true, false];
+        grid[2] = [true, false, false, false, false, false, true, false, true, false, false, false, false, false, true, false];
+        grid[3] = [false, false, true, false, false, true, false, false, false, false, true, false, false, true, false, true];
+      } else if (name === 'arcade') {
+        grid[0] = [true, true, true, false, true, true, true, false, true, true, true, false, true, false, true, false];
+        grid[1] = [false, true, false, true, false, true, false, true, false, true, false, true, false, true, false, true];
+        grid[2] = [true, false, false, false, true, false, false, false, true, false, false, false, true, false, false, false];
+        grid[3] = [true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true];
+      }
+
+      // Render grid UI
+      trackRows.forEach((row) => {
+        const trackIdx = parseInt((row as HTMLElement).dataset.track || '0', 10);
+        const cells = row.querySelectorAll('.step-cell');
+        cells.forEach((cell, cellIdx) => {
+          updateCellUI(cell as HTMLElement, grid[trackIdx][cellIdx], trackIdx);
+        });
+      });
+    }
+
+    document.querySelectorAll('.synth-preset').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const preset = (btn as HTMLElement).dataset.preset || 'cyber';
+        loadPreset(preset);
+      });
+    });
+
+    // Default preset
+    loadPreset('cyber');
+
+    // Live Piano Keys
+    document.querySelectorAll('.piano-key').forEach((keyEl) => {
+      const freq = parseFloat((keyEl as HTMLElement).dataset.freq || '440');
+      keyEl.addEventListener('mousedown', () => {
+        playTone(freq, 'square', 0.25, 0.2);
+      });
+    });
+
+    window.addEventListener('keydown', (e) => {
+      // Ignore if user typing in input/textarea
+      if (['INPUT', 'TEXTAREA'].includes((e.target as HTMLElement)?.tagName)) return;
+      const key = e.key.toLowerCase();
+      const match = document.querySelector(`.piano-key[data-key="${key}"]`);
+      if (match) {
+        const freq = parseFloat((match as HTMLElement).dataset.freq || '440');
+        playTone(freq, 'square', 0.25, 0.2);
+        match.classList.add('bg-[#ff2a85]', 'text-white');
+        setTimeout(() => {
+          match.classList.remove('bg-[#ff2a85]', 'text-white');
+        }, 150);
+      }
+    });
+  }
+
+  initChiptuneTracker();
+    document.addEventListener('astro:page-load', initChiptune);
+  document.addEventListener('astro:before-swap', () => {
+    if (seqInterval !== null) clearInterval(seqInterval);
+    if (audioCtx && audioCtx.state !== 'closed') audioCtx.close();
+  }, { once: true });
+</script>
+
+<style>
+  .grid-cols-16 {
+    grid-template-columns: repeat(16, minmax(0, 1fr));
+  }
+</style>

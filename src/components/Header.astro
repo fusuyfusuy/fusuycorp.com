@@ -1,0 +1,227 @@
+---
+import { useTranslations, getLocalizedPath, getLocaleFromPath, type Locale } from '../i18n/utils';
+import { localizedProjects } from '../i18n/projects';
+
+interface Props {
+  currentPath?: string;
+  lang?: Locale;
+}
+
+const { currentPath = "/", lang = getLocaleFromPath(currentPath) } = Astro.props as Props;
+const validLang: Locale = lang === 'en' ? 'en' : 'tr';
+const t = useTranslations(validLang);
+
+// Get sandboxes list in active language
+const sandboxes = (localizedProjects[validLang] || []).filter((p) => p.category === 'sandbox');
+
+const isWhoami = currentPath === '/whoami' || currentPath === '/en/whoami' || currentPath.startsWith('/whoami/') || currentPath.startsWith('/en/whoami/');
+const isDirectory = currentPath === '/' || currentPath === '/en';
+const isSandboxes = currentPath.includes('/sandboxes');
+const isViblog = currentPath.includes('/viblog');
+
+// Localized Base URLs
+const rootPath = lang === 'en' ? '/en' : '/';
+const whoamiPath = lang === 'en' ? '/en/whoami' : '/whoami';
+const sandboxesPath = lang === 'en' ? '/en/sandboxes' : '/sandboxes';
+const viblogPath = lang === 'en' ? '/en/viblog' : '/viblog';
+
+// Language Switch Destinations
+const trPath = getLocalizedPath(currentPath, 'tr');
+const enPath = getLocalizedPath(currentPath, 'en');
+---
+
+<header class="w-full border-b-3 border-black dark:border-white bg-[#ffe600] text-black sticky top-0 z-40">
+  <!-- Top Ticker Bar -->
+  <div class="border-b-2 border-black bg-black text-[#ffe600] px-4 py-1 flex items-center justify-between text-xs font-mono tracking-wider overflow-hidden">
+    <div class="flex items-center space-x-3">
+      <span class="inline-block w-2.5 h-2.5 bg-green-400 rounded-full animate-pulse border border-black"></span>
+      <span class="font-bold">{t('header.systemOnline')}</span>
+      <span class="hidden sm:inline text-neutral-400">|</span>
+      <span class="hidden sm:inline" id="header-client-clock">00:00:00</span>
+    </div>
+
+    <div class="flex items-center space-x-3">
+      <!-- Language Switcher [ TR | EN ] -->
+      <div class="flex items-center border border-[#ffe600] bg-neutral-900 text-[10px] font-bold">
+        <a 
+          href={trPath} 
+          class={`px-1.5 py-0.5 transition-colors ${lang === 'tr' ? 'bg-[#ffe600] text-black font-black' : 'text-white hover:text-[#ffe600]'}`}
+          title="Türkçe"
+        >
+          TR
+        </a>
+        <span class="text-neutral-600">/</span>
+        <a 
+          href={enPath} 
+          class={`px-1.5 py-0.5 transition-colors ${lang === 'en' ? 'bg-[#ffe600] text-black font-black' : 'text-white hover:text-[#ffe600]'}`}
+          title="English"
+        >
+          EN
+        </a>
+      </div>
+
+      <!-- Quake Terminal Launcher Button -->
+      <button
+        id="header-cli-btn"
+        type="button"
+        class="inline-flex items-center space-x-1 sm:space-x-1.5 px-1.5 sm:px-2 py-0.5 bg-[#ffe600] text-black font-black text-[10px] border border-black shadow-[1px_1px_0px_0px_#fff] hover:bg-[#ff2a85] hover:text-white active:translate-y-0.5 transition-all cursor-pointer select-none"
+        title="Quake-style Unix Terminal (~)"
+        data-open-terminal
+        onclick="window.dispatchEvent(new CustomEvent('toggle-fusuy-terminal'))"
+      >
+        <span>{t('header.cliBtn')}</span>
+        <span class="bg-black text-[#ffe600] px-1 text-[9px]">{t('header.cliShortcut')}</span>
+      </button>
+
+      <span class="hidden md:inline text-neutral-400">|</span>
+      <span class="hidden md:inline text-[#00f0ff] font-bold">@fusuyfusuy</span>
+    </div>
+  </div>
+
+  <!-- Main Navigation Row -->
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 py-3 flex items-center justify-between">
+    <!-- Brand / Identity -->
+    <a href={rootPath} class="flex items-center space-x-2 group">
+      <div class="w-8 h-8 bg-black text-[#ffe600] flex items-center justify-center font-black text-xl border-2 border-black group-hover:bg-[#ff2a85] group-hover:text-white transition-colors">
+        Y
+      </div>
+      <div>
+        <div class="font-black text-lg sm:text-xl tracking-tight leading-none uppercase">
+          YUSUF AKÇAKAYA
+        </div>
+        <div class="text-[10px] font-mono font-bold tracking-widest text-neutral-800 leading-tight">
+          FUSUY.DIGITAL.LAB
+        </div>
+      </div>
+    </a>
+
+    <!-- Nav Items -->
+    <nav class="flex items-center space-x-2 sm:space-x-3">
+      <!-- 01 Directory -->
+      <a
+        href={rootPath}
+        class={`px-3 py-1.5 text-xs sm:text-sm font-bold border-2 border-black transition-all ${
+          isDirectory 
+            ? 'bg-black text-[#ffe600] shadow-[3px_3px_0px_0px_#000]' 
+            : 'bg-white text-black hover:bg-neutral-100 hover:shadow-[3px_3px_0px_0px_#000]'
+        }`}
+      >
+        <span class="text-[10px] opacity-70 mr-1 font-mono">[01]</span>
+        {lang === 'tr' ? 'DİZİN' : 'DIRECTORY'}
+      </a>
+
+      <!-- 02 Whoami -->
+      <a
+        href={whoamiPath}
+        class={`px-3 py-1.5 text-xs sm:text-sm font-bold border-2 border-black transition-all ${
+          isWhoami 
+            ? 'bg-black text-[#ffe600] shadow-[3px_3px_0px_0px_#000]' 
+            : 'bg-white text-black hover:bg-neutral-100 hover:shadow-[3px_3px_0px_0px_#000]'
+        }`}
+      >
+        <span class="text-[10px] opacity-70 mr-1 font-mono">[02]</span>
+        {lang === 'tr' ? 'KİMİM BEN' : 'WHOAMI'}
+      </a>
+
+      <!-- 03 Sandboxes Dropdown Container -->
+      <div class="relative group/sandboxes">
+        <a
+          href={sandboxesPath}
+          class={`px-3 py-1.5 text-xs sm:text-sm font-bold border-2 border-black transition-all flex items-center space-x-1 ${
+            isSandboxes 
+              ? 'bg-black text-[#ffe600] shadow-[3px_3px_0px_0px_#000]' 
+              : 'bg-white text-black hover:bg-neutral-100 hover:shadow-[3px_3px_0px_0px_#000]'
+          }`}
+        >
+          <span class="text-[10px] opacity-70 mr-1 font-mono">[03]</span>
+          <span>{lang === 'tr' ? 'KUM HAVUZU' : 'SANDBOXES'}</span>
+          <span class="text-xs ml-0.5 transition-transform group-hover/sandboxes:rotate-180">▾</span>
+        </a>
+
+        <!-- Hover Overlay Dropdown -->
+        <div class="absolute right-0 top-full pt-2 opacity-0 pointer-events-none group-hover/sandboxes:opacity-100 group-hover/sandboxes:pointer-events-auto transition-all duration-150 z-50 w-[320px] sm:w-[360px] max-w-[calc(100vw-2rem)]">
+          <div class="brutal-box p-4 bg-white text-black border-3 border-black shadow-[6px_6px_0px_0px_#000]">
+            <!-- Dropdown Header -->
+            <div class="flex items-center justify-between border-b-2 border-black pb-2 mb-3">
+              <span class="text-[10px] font-mono font-black uppercase text-[#ff2a85]">
+                {t('header.dropdown.title')} ({sandboxes.length})
+              </span>
+              <span class="text-[9px] font-mono font-bold bg-black text-[#00f0ff] px-1.5 py-0.2">
+                {t('header.dropdown.zeroDep')}
+              </span>
+            </div>
+
+            <!-- List of Sandboxes (Scrollable) -->
+            <div class="space-y-1.5 max-h-[380px] overflow-y-auto pr-1">
+              {sandboxes.map((sb) => (
+                <a
+                  href={sb.href}
+                  class="p-2 bg-neutral-50 hover:bg-[#ffe600] border-2 border-black flex items-start space-x-2.5 group/item transition-colors block"
+                >
+                  <span class="text-lg leading-none mt-0.5">🧪</span>
+                  <div class="flex-1 min-w-0">
+                    <div class="flex items-center justify-between gap-1">
+                      <span class="font-black text-xs uppercase text-black group-hover/item:text-black">
+                        {sb.title}
+                      </span>
+                      <span class="text-[8px] font-black uppercase px-1 py-0.2 border border-black bg-black text-[#ffe600]">
+                        {sb.badge}
+                      </span>
+                    </div>
+                    <p class="text-[10px] font-mono text-neutral-600 group-hover/item:text-neutral-900 truncate mt-0.5">
+                      {sb.subtitle}
+                    </p>
+                  </div>
+                </a>
+              ))}
+            </div>
+
+            <!-- Dropdown Footer -->
+            <div class="mt-3 pt-2.5 border-t border-neutral-300 flex items-center justify-between text-xs font-mono">
+              <a href={sandboxesPath} class="text-black font-black hover:underline flex items-center space-x-1">
+                <span>{t('header.dropdown.viewAll')}</span>
+                <span>→</span>
+              </a>
+              <span class="text-[10px] text-neutral-400 font-bold">{sandboxes.length} {t('header.dropdown.experiments')}</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 04 Viblog -->
+      <a
+        href={viblogPath}
+        class={`px-3 py-1.5 text-xs sm:text-sm font-bold border-2 border-black transition-all ${
+          isViblog 
+            ? 'bg-black text-[#ffe600] shadow-[3px_3px_0px_0px_#000]' 
+            : 'bg-white text-black hover:bg-neutral-100 hover:shadow-[3px_3px_0px_0px_#000]'
+        }`}
+      >
+        <span class="text-[10px] opacity-70 mr-1 font-mono">[04]</span>
+        {lang === 'tr' ? 'VİBLOG' : 'VIBLOG'}
+      </a>
+    </nav>
+  </div>
+</header>
+
+<script>
+  // Live Client Local Clock
+  function updateClock() {
+    const clockEl = document.getElementById('header-client-clock');
+    if (clockEl) {
+      const now = new Date();
+      const timeStr = now.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: false });
+      clockEl.textContent = timeStr;
+    }
+  }
+  updateClock();
+  setInterval(updateClock, 1000);
+
+  // Quake Terminal Trigger
+  const cliBtn = document.getElementById('header-cli-btn');
+  if (cliBtn) {
+    cliBtn.addEventListener('click', () => {
+      window.dispatchEvent(new CustomEvent('toggle-fusuy-terminal'));
+    });
+  }
+</script>

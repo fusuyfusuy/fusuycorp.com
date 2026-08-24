@@ -1,0 +1,173 @@
+@import "tailwindcss";
+
+@layer base {
+  :root {
+    --bg-main: #f5f4ef;
+    --bg-card: #ffffff;
+    --fg-main: #0f0f11;
+    --fg-muted: #52525b;
+    --border-color: #0f0f11;
+    --accent-yellow: #ffe600;
+    --accent-cyan: #00f0ff;
+    --accent-lime: #10b981;
+    --accent-pink: #ff2a85;
+    --accent-purple: #9d4edd;
+    --shadow-solid: 4px 4px 0px 0px #0f0f11;
+    --shadow-solid-lg: 8px 8px 0px 0px #0f0f11;
+    --shadow-solid-sm: 2px 2px 0px 0px #0f0f11;
+  }
+
+  .dark {
+    --bg-main: #0c0d10;
+    --bg-card: #15171c;
+    --fg-main: #f3f4f6;
+    --fg-muted: #a1a1aa;
+    --border-color: #f3f4f6;
+    --shadow-solid: 4px 4px 0px 0px #ffffff;
+    --shadow-solid-lg: 8px 8px 0px 0px #ffffff;
+    --shadow-solid-sm: 2px 2px 0px 0px #ffffff;
+  }
+
+  body {
+    background-color: var(--bg-main);
+    color: var(--fg-main);
+    font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    overflow-x: hidden;
+    min-height: 100vh;
+  }
+
+  ::selection {
+    background-color: var(--fg-main);
+    color: var(--bg-main);
+  }
+}
+
+/* Brutalist utility components */
+.brutal-border {
+  border: 2px solid var(--border-color);
+}
+
+.brutal-border-thick {
+  border: 3px solid var(--border-color);
+}
+
+.brutal-shadow {
+  box-shadow: var(--shadow-solid);
+}
+
+.brutal-shadow-sm {
+  box-shadow: var(--shadow-solid-sm);
+}
+
+.brutal-shadow-lg {
+  box-shadow: var(--shadow-solid-lg);
+}
+
+.brutal-box {
+  background-color: var(--bg-card);
+  border: 2px solid var(--border-color);
+  box-shadow: var(--shadow-solid);
+}
+
+.brutal-btn {
+  border: 2px solid var(--border-color);
+  box-shadow: var(--shadow-solid);
+  transition: transform 0.1s ease, box-shadow 0.1s ease, background-color 0.1s ease, color 0.1s ease;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  user-select: none;
+}
+
+.brutal-btn:hover {
+  transform: translate(-2px, -2px);
+  box-shadow: 6px 6px 0px 0px var(--border-color);
+}
+
+.brutal-btn:active {
+  transform: translate(2px, 2px);
+  box-shadow: 2px 2px 0px 0px var(--border-color);
+}
+
+/* Halftone and grid patterns */
+.pattern-grid {
+  background-size: 24px 24px;
+  background-image: 
+    linear-gradient(to right, rgba(0, 0, 0, 0.07) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(0, 0, 0, 0.07) 1px, transparent 1px);
+}
+
+.dark .pattern-grid {
+  background-image: 
+    linear-gradient(to right, rgba(255, 255, 255, 0.08) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(255, 255, 255, 0.08) 1px, transparent 1px);
+}
+
+.pattern-dots {
+  background-image: radial-gradient(rgba(0, 0, 0, 0.15) 1px, transparent 1px);
+  background-size: 16px 16px;
+}
+
+.dark .pattern-dots {
+  background-image: radial-gradient(rgba(255, 255, 255, 0.18) 1px, transparent 1px);
+}
+
+/* Scanlines overlay */
+.scanlines {
+  background: linear-gradient(
+    rgba(18, 16, 16, 0) 50%, 
+    rgba(0, 0, 0, 0.15) 50%
+  ), linear-gradient(
+    90deg,
+    rgba(255, 0, 0, 0.03),
+    rgba(0, 255, 0, 0.01),
+    rgba(0, 0, 255, 0.03)
+  );
+  background-size: 100% 3px, 6px 100%;
+  pointer-events: none;
+}
+
+/* Continuous Marquee */
+@keyframes marquee {
+  0% { transform: translateX(0%); }
+  100% { transform: translateX(-50%); }
+}
+
+.animate-marquee {
+  display: inline-flex;
+  white-space: nowrap;
+  animation: marquee 20s linear infinite;
+}
+
+.animate-marquee:hover {
+  animation-play-state: paused;
+}
+
+/* Glitch text effect */
+.glitch-hover:hover {
+  text-shadow: 2px 2px #ff2a85, -2px -2px #00f0ff;
+}
+
+/* Custom scrollbar */
+::-webkit-scrollbar {
+  width: 10px;
+  height: 10px;
+}
+
+::-webkit-scrollbar-track {
+  background: var(--bg-main);
+  border-left: 2px solid var(--border-color);
+}
+
+::-webkit-scrollbar-thumb {
+  background: var(--border-color);
+  border: 1px solid var(--bg-main);
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: var(--accent-pink);
+}

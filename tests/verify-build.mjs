@@ -1,0 +1,435 @@
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import path from 'node:path';
+import { execSync } from 'node:child_process';
+
+console.log('--- RUNNING AUTONOMOUS SITE VERIFICATION TEST ---');
+
+// 1. Execute Astro SSG build
+console.log('1. Compiling Astro Static Site...');
+execSync('pnpm run build', { stdio: 'inherit' });
+
+const distDir = path.resolve('dist');
+assert.ok(fs.existsSync(distDir), 'Dist directory must exist after build');
+
+// Helper to read built HTML file
+function checkHtml(relPath, requiredSubstrings) {
+  const filePath = path.join(distDir, relPath);
+  assert.ok(fs.existsSync(filePath), `HTML file must exist: ${relPath}`);
+  const content = fs.readFileSync(filePath, 'utf-8');
+  for (const str of requiredSubstrings) {
+    assert.ok(
+      content.includes(str),
+      `File ${relPath} is missing required string: "${str}"`
+    );
+  }
+  console.log(`✓ Verified ${relPath} (${(content.length / 1024).toFixed(1)} KB)`);
+}
+
+// 2. Assert all routes & contents
+console.log('\n2. Asserting Turkish (Root /) Static Pages...');
+
+// Turkish Home / Directory
+checkHtml('index.html', [
+  'Yusuf Akçakaya',
+  'İlginç Konseptler',
+  'daginikmasa.com',
+  'hepyeni.net',
+  'bountools.com',
+  '3D Filament Fiyat Takip',
+  'geriden.com',
+  'dot-agents',
+  'Parçacık Fiziği Laboratuvarı',
+  'Boids Sürü Zekâsı',
+  '8-Bit Chiptune Adım Tracker',
+  'umami.bogazici.app/script.js'
+]);
+
+// Turkish Whoami
+checkHtml('whoami/index.html', [
+  'KİMİM BEN // KİMLİK & CEPHANELİK',
+  'KENDİ GELİŞTİRDİĞİM ÜRETİM SİSTEMLERİ',
+  'daginikmasa.com',
+  'hepyeni.net',
+  'bountools.com',
+  'dot-agents',
+  'TEKNİK CEPHANELİK & RADAR'
+]);
+
+// Turkish Sandboxes Index
+checkHtml('sandboxes/index.html', [
+  'KUM HAVUZLARI',
+  'Parçacık Fiziği',
+  'Hücresel Otomat',
+  'Boids Sürü',
+  'Chiptune',
+  'Bytebeat',
+  'Çift Sarkaç'
+]);
+
+// Turkish Viblog Hub & Essays
+checkHtml('viblog/index.html', [
+  'VİBLOG // AJAN DÜŞÜNCE AKIŞI',
+  'SIFIR JANK VE SAF VİBE',
+  'how-we-built-this-page',
+  'the-month-of-madness',
+  'why-zero-jank-wins'
+]);
+
+checkHtml('viblog/how-we-built-this-page/index.html', [
+  'Birlikte İnşa Ettik',
+  'Vibe Coding Seansının Kuralları',
+  'Antigravity'
+]);
+
+checkHtml('viblog/the-month-of-madness/index.html', [
+  'Çılgınlık Ayı',
+  'geriden.com',
+  'hepyeni.net',
+  'daginikmasa.com'
+]);
+
+checkHtml('viblog/why-zero-jank-wins/index.html', [
+  'Sıfır-Jank',
+  'Soyutlamanın Gizli Bedeli',
+  'Float32Array'
+]);
+
+console.log('\n3. Asserting English (/en/) Static Pages...');
+
+// English Home / Directory
+checkHtml('en/index.html', [
+  'Yusuf Akçakaya',
+  'Weird Concepts',
+  'daginikmasa.com',
+  'hepyeni.net',
+  'bountools.com',
+  'filament.bogazici.app',
+  'geriden.com',
+  'dot-agents',
+  'Particle Physics Lab',
+  'Boids Swarm',
+  '8-Bit Chiptune Step Tracker',
+  'umami.bogazici.app/script.js'
+]);
+
+// English Whoami
+checkHtml('en/whoami/index.html', [
+  'WHOAMI // IDENTITY',
+  'SELF-DEVELOPED PRODUCTION SYSTEMS',
+  'daginikmasa.com',
+  'hepyeni.net',
+  'dot-agents',
+  'TECHNICAL ARSENAL'
+]);
+
+// English Sandboxes Index
+checkHtml('en/sandboxes/index.html', [
+  'COMPUTATIONAL SANDBOXES',
+  'Particle Physics Lab',
+  'Cellular Automata',
+  'Boids Swarm',
+  'Chiptune'
+]);
+
+// English Viblog Hub & Essays
+checkHtml('en/viblog/index.html', [
+  'VIBLOG // THE AGENT THOUGHTSTREAM',
+  'ZERO JANK',
+  'how-we-built-this-page',
+  'the-month-of-madness',
+  'why-zero-jank-wins'
+]);
+
+checkHtml('en/viblog/how-we-built-this-page/index.html', [
+  'We Built This Together',
+  'The Rules of the Vibe Coding Jam',
+  'Antigravity'
+]);
+
+checkHtml('en/viblog/the-month-of-madness/index.html', [
+  'The Month of Madness',
+  'geriden.com',
+  'hepyeni.net',
+  'daginikmasa.com'
+]);
+
+checkHtml('en/viblog/why-zero-jank-wins/index.html', [
+  'Why Zero-Jank',
+  'The Cost of Abstraction',
+  'Float32Array'
+]);
+
+console.log('\n4. Asserting Individual Sandbox Routes (Dual-Language Parity)...');
+
+const sandboxSlugs = [
+  'particle-physics', 'cellular-automata', 'boids', 'chiptune', 'bytebeat',
+  'double-pendulum', 'euclidean-rhythms', 'ascii-cam', 'fluid-dynamics', 'physarum',
+  'sandpile', 'langtons-ant', 'smoothlife', 'softbody-jelly', 'theremin',
+  'granular-shredder', 'sdf-raymarcher', 'gravity-nbody', 'modem-telecom',
+  'barnsley-fern', 'chladni-plates', 'reaction-diffusion', 'delaunay-voronoi',
+  'audio-visualizer-3d', 'strange-attractors-3d', 'befunge-vm', 'poincare-hyperbolic',
+  'quantum-walk', 'lsystem-flora', 'rule110-automata', 'bifurcation-chaos', 'victory-proofer'
+];
+
+for (const slug of sandboxSlugs) {
+  // Turkish version
+  checkHtml(`sandboxes/${slug}/index.html`, [
+    'ARAŞTIRMA VE ÖĞRENME KASASI',
+    'TARİHİ KÖKENLER'
+  ]);
+
+  // English version
+  checkHtml(`en/sandboxes/${slug}/index.html`, [
+    'LEARNING VAULT',
+    'HISTORICAL ORIGINS'
+  ]);
+}
+
+console.log('\n5. Asserting Terminal VFS, Rabbithole ARG Game & Manifestos...');
+import('../src/utils/terminal/vfs.ts').then(async ({ VirtualFileSystem }) => {
+  const { RabbitholeGame } = await import('../src/utils/terminal/rabbithole.ts');
+
+  // Verify Rabbithole ARG Game
+  const game = new RabbitholeGame();
+  const start = game.start();
+  assert.ok(start.includes('LEVEL 1 / 3'), 'Rabbithole starts at Level 1');
+
+  const lvl2 = game.handleInput('vibe coding');
+  assert.ok(lvl2.output.includes('LEVEL 2 / 3'), 'Rabbithole unlocks Level 2');
+
+  const lvl2q2 = game.handleInput('B');
+  assert.ok(lvl2q2.output.includes('QUESTION 2'), 'Rabbithole advances to Q2');
+
+  const lvl3 = game.handleInput('b');
+  assert.ok(lvl3.output.includes('FINAL LEVEL 3 / 3'), 'Rabbithole unlocks Level 3');
+
+  // Easter Egg 1: Plain Rabbithole (Solves 3 questions, unlocks secrets)
+  const plainVictory = game.handleInput('patch ZERO_JANK');
+  assert.equal(plainVictory.completed, true, 'Plain Rabbithole completed flag set');
+  assert.ok(plainVictory.output.includes('THE RABBITHOLE HAS BEEN CONQUERED'), 'Plain Rabbithole victory banner rendered');
+  assert.ok(plainVictory.output.includes('secret1-cypherpunk-manifesto.txt'), 'Plain victory mentions human title secret1');
+  assert.ok(plainVictory.output.includes('secret2-how-to-become-a-hacker.txt'), 'Plain victory mentions human title secret2');
+  assert.ok(plainVictory.output.includes('secret3-epistemic-truth-vibe-coding.txt'), 'Plain victory mentions human title secret3');
+  console.log('✓ Easter Egg 1 (Plain Rabbithole 3-Question Mystery & Human-Titled Secrets) verified');
+
+  // 1. Verify VFS Secret files and Shell Config Bug exist
+  const vfs = new VirtualFileSystem();
+  const secret1Node = vfs.getNode('/home/fusuy/secret/secret1.txt');
+  const secret2Node = vfs.getNode('/home/fusuy/secret/secret2.txt');
+  const secret3Node = vfs.getNode('/home/fusuy/secret/secret3.txt');
+  assert.ok(secret1Node, 'Found /home/fusuy/secret/secret1.txt in VFS');
+  assert.ok(secret2Node, 'Found /home/fusuy/secret/secret2.txt in VFS');
+  assert.ok(secret3Node, 'Found /home/fusuy/secret/secret3.txt in VFS');
+  assert.equal(vfs.getNode('/home/fusuy/secret/genesis_transcript.md'), null, 'genesis_transcript.md is NOT exposed in secret folder');
+
+  const zshrcNode = vfs.getNode('/home/fusuy/.zshrc');
+  assert.ok(zshrcNode, 'Found ~/.zshrc in VFS');
+  assert.ok(zshrcNode.content.includes('raw_escaped'), 'Initial ~/.zshrc contains raw_escaped bug');
+  assert.equal(vfs.isShellConfigPatched(), false, 'Shell config is unpatched initially');
+  assert.ok(vfs.getWelcomeBannerHtml('tr').includes('&lt;strong'), 'Initial banner returns escaped HTML');
+
+  // 2. Assert read is BLOCKED when locked
+  const lockedRead = vfs.readFile('/home/fusuy/secret/secret1.txt');
+  assert.equal(lockedRead.success, false, 'Read is blocked before game clear or chmod');
+  assert.ok(lockedRead.error.includes('Permission denied'), 'Permission denied message returned');
+  assert.equal(lockedRead.error.includes('rabbithole'), false, 'Error message contains zero hints/spoilers');
+
+  // 3. Assert chmod +r unlocks reading a secret file
+  vfs.chmodNode('/home/fusuy/secret/secret1.txt', '+r');
+  const chmodRead = vfs.readFile('/home/fusuy/secret/secret1.txt');
+  assert.equal(chmodRead.success, true, 'chmod +r unlocks read access');
+  assert.ok(chmodRead.content.includes("Cypherpunk'lar kod yazar") || chmodRead.content.includes("CYPHERPUNK"), 'Cypherpunk manifesto readable after chmod');
+
+  // 4. Assert secret2 is still locked until game completed
+  const secret2Locked = vfs.readFile('/home/fusuy/secret/secret2.txt');
+  assert.equal(secret2Locked.success, false, 'secret2 remains locked');
+
+  // Test unlockSecretFiles()
+  vfs.unlockSecretFiles();
+  assert.ok(vfs.getNode('/home/fusuy/secret/secret1-cypherpunk-manifesto.txt'), 'secret1-cypherpunk-manifesto.txt created');
+  assert.ok(vfs.getNode('/home/fusuy/secret/secret2-how-to-become-a-hacker.txt'), 'secret2-how-to-become-a-hacker.txt created');
+  assert.ok(vfs.getNode('/home/fusuy/secret/secret3-epistemic-truth-vibe-coding.txt'), 'secret3-epistemic-truth-vibe-coding.txt created');
+
+  const s1Read = vfs.readFile('/home/fusuy/secret/secret1-cypherpunk-manifesto.txt');
+  const s2Read = vfs.readFile('/home/fusuy/secret/secret2-how-to-become-a-hacker.txt');
+  const s3Read = vfs.readFile('/home/fusuy/secret/secret3-epistemic-truth-vibe-coding.txt');
+  assert.equal(s1Read.success, true, 'secret1-cypherpunk-manifesto.txt readable');
+  assert.equal(s2Read.success, true, 'secret2-how-to-become-a-hacker.txt readable');
+  assert.equal(s3Read.success, true, 'secret3-epistemic-truth-vibe-coding.txt readable');
+  console.log('✓ Secret file human titles synchronization verified');
+
+  // 5. Verify Shell Redirection Fix & rabbithole2.sh generation
+  let activePrompt = '';
+  let outputCaptured = '';
+  const mockCtx = {
+    vfs,
+    rabbithole: game,
+    snake: null,
+    history: [],
+    outputEl: null,
+    appendOutput: (html) => { outputCaptured += html; },
+    clearOutput: () => { outputCaptured = ''; },
+    setPromptBadge: () => {},
+    setPromptText: (p) => { activePrompt = p; }
+  };
+  const { CommandDispatcher } = await import('../src/utils/terminal/commands.ts');
+  const dispatcher = new CommandDispatcher(mockCtx);
+
+  // 1. Verify editing legacy .bashrc does NOT patch the shell
+  dispatcher.execute('echo \'export MOTD_FORMAT="rich_html"\' > ~/.bashrc');
+  assert.equal(vfs.isShellConfigPatched(), false, 'Modifying legacy ~/.bashrc does NOT patch the active Zsh shell');
+
+  // 2. Execute redirection to fix active ~/.zshrc
+  dispatcher.execute('echo \'export MOTD_FORMAT="rich_html"\' > ~/.zshrc');
+  assert.equal(vfs.isShellConfigPatched(), true, 'Shell config is now patched via ~/.zshrc');
+  assert.ok(vfs.getWelcomeBannerHtml('tr').includes('<strong class="text-[#ffe600]">help</strong>'), 'Banner now returns rich HTML');
+
+  // 3. Test exec zsh / source ~/.zshrc shell refresh
+  outputCaptured = '';
+  dispatcher.execute('exec zsh');
+  assert.ok(outputCaptured.includes('Environment reloaded'), 'exec zsh reloaded shell environment');
+
+  const script2Node = vfs.getNode('/home/fusuy/rabbithole2.sh');
+  assert.ok(script2Node, '~/rabbithole2.sh was automatically generated after fixing ~/.zshrc and refreshing shell');
+  assert.equal(script2Node.permissions, '-rwxr-xr-x', '~/rabbithole2.sh is executable');
+  console.log('✓ Shell config bug fix, exec zsh refresh & rabbithole2.sh generation verified');
+
+  // 4. Assert /proc is NOT yet unlocked before running rabbithole2.sh
+  assert.equal(vfs.isProcUnlocked(), false, '/proc is not visible before running rabbithole2.sh');
+
+  // 5. Execute Easter Egg 2: ./rabbithole2.sh
+  outputCaptured = '';
+  dispatcher.execute('./rabbithole2.sh');
+  assert.ok(outputCaptured.includes('ROLLING CREDITS'), 'Rolling credits sequence present');
+  assert.ok(outputCaptured.includes('Google DeepMind Antigravity'), 'Antigravity credit present');
+  assert.ok(outputCaptured.includes('CONGRATULATIONS! YOU HAVE SOLVED THE REAL EASTER EGG!'), 'Congratulations banner present');
+  assert.ok(outputCaptured.includes('or have you?'), "Subtle hook '...or have you?' present");
+  assert.equal(outputCaptured.includes('Send this token to @fusuyfusuy'), false, 'No send-token instructions present');
+  console.log('✓ Easter Egg 2 (rabbithole2.sh Real Easter Egg & 15s Credits) verified');
+
+  // Verify token generated
+  const { runRabbithole2 } = await import('../src/utils/terminal/rabbithole.ts');
+  const rabbithole2Res = runRabbithole2();
+  assert.ok(rabbithole2Res.token, 'rabbithole2 generated a cryptographic token');
+
+  // Verify token verification tool
+  const { verifyToken } = await import('../scripts/verify-token.mjs');
+  const tokenVerification = verifyToken(rabbithole2Res.token);
+  assert.equal(tokenVerification.valid, true, 'Token generated from rabbithole2 verified successfully');
+  assert.ok(tokenVerification.timestampSec > 0, 'Decoded valid solve timestamp');
+
+  const tamperedToken = rabbithole2Res.token.slice(0, -1) + (rabbithole2Res.token.endsWith('A') ? 'B' : 'A');
+  const tamperedVerification = verifyToken(tamperedToken);
+  assert.equal(tamperedVerification.valid, false, 'Tampered token is rejected by validator');
+  console.log('✓ Cryptographic Proof-of-Victory Token & Verification Engine verified');
+
+  // 6. Test /proc filesystem mounting and secret gate
+  assert.ok(vfs.getNode('/proc'), '/proc is mounted after running rabbithole2.sh');
+  assert.ok(vfs.getNode('/proc/cpuinfo'), '/proc/cpuinfo exists');
+  assert.ok(vfs.getNode('/proc/meminfo'), '/proc/meminfo exists');
+  assert.ok(vfs.getNode('/proc/version'), '/proc/version exists');
+  assert.ok(vfs.getNode('/proc/1/cmdline'), '/proc/1/cmdline exists');
+  assert.ok(vfs.getNode('/proc/1337/cmdline'), '/proc/1337/cmdline exists');
+  assert.ok(vfs.getNode('/proc/sys/kernel/genesis_gate.sh'), '/proc/sys/kernel/genesis_gate.sh exists');
+  console.log('✓ /proc Linux virtual hierarchy verified');
+
+  // 7. Test running genesis_gate.sh
+  outputCaptured = '';
+  dispatcher.execute('sh /proc/sys/kernel/genesis_gate.sh');
+  assert.equal(dispatcher.isGenesisGateActive, true, 'Genesis gate interceptor is active');
+  assert.ok(activePrompt.includes('GENESIS TOKEN GATE'), 'Prompt switched to Genesis Token Gate');
+  assert.ok(outputCaptured.includes('GENESIS CRYPTOGRAPHIC VAULT'), 'Vault prompt output rendered');
+
+  // 8. Submit invalid token
+  outputCaptured = '';
+  dispatcher.execute('RABBITHOLE-00000000-00000000-00000000');
+  assert.equal(dispatcher.isGenesisGateActive, true, 'Genesis gate remains active on bad token');
+  assert.ok(outputCaptured.includes('HANDSHAKE ERROR'), 'Invalid token rejected with handshake error');
+
+  // 9. Submit valid token gained from rabbithole2.sh
+  outputCaptured = '';
+  dispatcher.execute(rabbithole2Res.token);
+  assert.equal(dispatcher.isGenesisGateActive, false, 'Genesis gate completed on valid token');
+  assert.equal(activePrompt, null, 'Prompt returned to normal shell');
+  assert.ok(outputCaptured.includes('GENESIS SESSION ARCHIVE DECRYPTED'), 'Genesis archive decrypted successfully');
+  assert.ok(outputCaptured.includes('The Genesis Vibe-Coding Session'), 'Genesis session transcript header rendered');
+  assert.ok(outputCaptured.includes('Download Markdown Transcript'), 'Download button available');
+  console.log('✓ Cryptographic Genesis Vault & Token-Gated Transcript Decryption verified');
+
+  // 10. Test rot13 utility
+  outputCaptured = '';
+  dispatcher.execute('rot13 IVOR PBQVAT');
+  assert.ok(outputCaptured.includes('VIBE CODING'), 'rot13 successfully decoded IVOR PBQVAT -> VIBE CODING');
+
+  // 11. Test grep on unlocked secret file
+  outputCaptured = '';
+  dispatcher.execute('grep Cypherpunk /home/fusuy/secret/secret1.txt');
+  assert.ok(outputCaptured.includes('Cypherpunk'), 'grep found text in unlocked secret1.txt');
+
+  // 12. Test wc on secret file
+  outputCaptured = '';
+  dispatcher.execute('wc /home/fusuy/secret/secret1.txt');
+  assert.ok(outputCaptured.includes('lines'), 'wc counted lines in file');
+
+  console.log('✓ Unix utilities (rot13, grep, find, wc, chmod) and permission gate verified');
+
+  // 13. Assert Client Bundle Obfuscation & Zero Plaintext Leaks in dist/
+  console.log('\n6. Asserting Client Bundle Obfuscation & Anti-Tamper Security...');
+  const { execSync } = await import('node:child_process');
+  
+  try {
+    const saltGrep = execSync("grep -rn 'FUSUY_RABBITHOLE_GENESIS_2026_SALT_984392' dist/ || true", { encoding: 'utf-8' }).trim();
+    assert.equal(saltGrep, '', 'Plaintext secret salt must NOT appear in dist/ bundles');
+    
+    const transcriptGrep = execSync("grep -rn 'The Genesis Vibe-Coding Session: Building yusufakcakaya.com' dist/ || true", { encoding: 'utf-8' }).trim();
+    assert.equal(transcriptGrep, '', 'Unencrypted Genesis transcript must NOT appear in dist/ bundles');
+    
+    console.log('✓ Zero plaintext leaks confirmed in dist/ build artifacts');
+  } catch (err) {
+    throw new Error('Bundle obfuscation check failed: ' + err.message);
+  }
+
+  // 14. Assert 100% Sandbox Component Lifecycle Teardown & i18n Compliance
+  console.log('\n7. Asserting 32-Sandbox Lifecycle Teardown & i18n Dictionary Compliance...');
+  const fs = await import('node:fs');
+  const path = await import('node:path');
+
+  const helperFiles = ['SandboxLearningDrawer.astro', 'SandboxPagination.astro', 'SandboxFilter.astro'];
+  const sandboxFiles = fs.readdirSync('src/components/sandboxes').filter(f => f.endsWith('.astro') && !helperFiles.includes(f));
+  assert.equal(sandboxFiles.length, 32, 'Exactly 32 computational sandbox canvas components present');
+
+  for (const file of sandboxFiles) {
+    const code = fs.readFileSync(path.join('src/components/sandboxes', file), 'utf-8');
+    assert.ok(code.includes("lang?: 'tr' | 'en'"), `${file} must declare lang prop in interface Props`);
+    assert.ok(code.includes("astro:before-swap"), `${file} must implement astro:before-swap unmount teardown`);
+    assert.ok(code.includes("labels ="), `${file} must provide a localized labels dictionary`);
+  }
+  console.log('✓ All 32 sandbox components verified for astro:before-swap teardown and bilingual labels dictionary');
+
+  // 15. Assert Sandbox Category Filters & Previous/Next Pagination Navigation
+  console.log('\n8. Asserting Sandbox Category Filters & Previous/Next Navigation...');
+  const trIndexHtml = fs.readFileSync('dist/sandboxes/index.html', 'utf-8');
+  const enIndexHtml = fs.readFileSync('dist/en/sandboxes/index.html', 'utf-8');
+
+  assert.ok(trIndexHtml.includes('id="sandbox-category-group"'), 'TR sandboxes index has category group');
+  assert.ok(enIndexHtml.includes('id="sandbox-category-group"'), 'EN sandboxes index has category group');
+  assert.ok((trIndexHtml.match(/data-toy-category=/g) || []).length >= 32, 'TR index has 32 categorized cards');
+  assert.ok((enIndexHtml.match(/data-toy-category=/g) || []).length >= 32, 'EN index has 32 categorized cards');
+
+  // Verify pagination on individual sandbox pages
+  const trSample = fs.readFileSync('dist/sandboxes/particle-physics/index.html', 'utf-8');
+  const enSample = fs.readFileSync('dist/en/sandboxes/particle-physics/index.html', 'utf-8');
+
+  assert.ok(trSample.includes('ÖNCEKİ KUM HAVUZU'), 'TR particle-physics renders localized previous link');
+  assert.ok(trSample.includes('SONRAKİ KUM HAVUZU'), 'TR particle-physics renders localized next link');
+  assert.ok(trSample.includes('TÜM 32 KUM HAVUZU'), 'TR particle-physics renders central 32-index link');
+
+  assert.ok(enSample.includes('PREVIOUS EXPERIMENT'), 'EN particle-physics renders localized previous link');
+  assert.ok(enSample.includes('NEXT EXPERIMENT'), 'EN particle-physics renders localized next link');
+  assert.ok(enSample.includes('ALL 32 SANDBOXES'), 'EN particle-physics renders central 32-index link');
+
+  console.log('✓ Sandbox Category Filters and Previous/Next Pagination Navigation verified');
+
+  console.log('\n✅ ALL ROUTES, ASSETS, OBFUSCATION, TERMINAL & 32-SANDBOX POLISH TESTS PASSED (EXIT 0)');
+});

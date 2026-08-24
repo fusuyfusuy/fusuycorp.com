@@ -1,0 +1,392 @@
+---
+// 3D Signed Distance Field Raymarcher WebGL Sandbox Component
+interface Props {
+  lang?: 'tr' | 'en';
+}
+
+const { lang = 'tr' } = Astro.props;
+
+const labels = {
+  tr: {
+    title: "3D SDF RAYMARCHER (WEBGL)",
+    geometry: "// MATEMATİKSEL GEOMETRİ SEÇİCİ",
+    fractal: "MANDELBULB FRAKTAL",
+    torus: "BÜKÜLMÜŞ TORUS",
+    menger: "MENGER SÜNGERİ",
+    sphere: "DİNAMİK KÜRE KÜMESİ",
+    camSpeed: "KAMERA DÖNÜŞ HIZI",
+    glow: "VOLÜMETRİK IŞIMA (GLOW)",
+    tip: "💡 İPUCU: 3D raymarching sahnesinde kamera açısını döndürmek için fareyle sürükleyin."
+  },
+  en: {
+    title: "3D SDF RAYMARCHER (WEBGL)",
+    geometry: "{labels.geometry}",
+    fractal: "MANDELBULB FRACTAL",
+    torus: "TWISTED TORUS",
+    menger: "MENGER SPONGE",
+    sphere: "DYNAMIC SPHERES",
+    camSpeed: "CAMERA ORBIT SPEED",
+    glow: "VOLUMETRIC GLOW",
+    tip: "💡 TIP: Click and drag on canvas to rotate the real-time raymarching perspective."
+  }
+}[lang === 'en' ? 'en' : 'tr'];
+---
+
+<div class="relative w-full h-[650px] brutal-border-thick bg-[#050608] overflow-hidden select-none" id="sdf-container">
+  <canvas id="sdf-canvas" class="w-full h-full block cursor-grab active:cursor-grabbing"></canvas>
+
+  <!-- Brutalist Floating HUD Control Panel -->
+  <div class="absolute top-4 left-4 z-20 brutal-box p-4 max-w-xs sm:max-w-sm bg-white/95 text-black backdrop-blur text-xs font-mono shadow-[4px_4px_0px_0px_#000] space-y-3">
+    <div class="flex items-center justify-between border-b-2 border-black pb-2">
+      <div class="font-black text-sm uppercase flex items-center space-x-1.5">
+        <span class="w-2.5 h-2.5 bg-[#ff2a85] inline-block border border-black animate-pulse"></span>
+        <span>SDF RAYMARCHER 3D</span>
+      </div>
+      <span class="px-1.5 py-0.5 bg-black text-[#00f0ff] font-bold text-[10px]" id="sdf-fps">60 FPS</span>
+    </div>
+
+    <!-- Procedural Object Selection -->
+    <div>
+      <label class="block font-bold uppercase text-[10px] text-neutral-600 mb-1">
+        // 3D PROCEDURAL FORMULA
+      </label>
+      <div class="grid grid-cols-2 gap-1 text-[10px]">
+        <button class="sdf-shape brutal-btn py-1 px-1.5 text-left bg-[#ffe600] text-black font-bold" data-shape="0">
+          🪐 Torus Knot
+        </button>
+        <button class="sdf-shape brutal-btn py-1 px-1.5 text-left bg-white text-black" data-shape="1">
+          🏛️ Infinite Pillars
+        </button>
+        <button class="sdf-shape brutal-btn py-1 px-1.5 text-left bg-white text-black" data-shape="2">
+          💎 Cyber Octahedron
+        </button>
+        <button class="sdf-shape brutal-btn py-1 px-1.5 text-left bg-white text-black" data-shape="3">
+          🦠 Morphing Blob
+        </button>
+      </div>
+    </div>
+
+    <!-- Color Palette Selection -->
+    <div>
+      <label class="block font-bold uppercase text-[10px] text-neutral-600 mb-1">
+        // SHADER GLOW PALETTE
+      </label>
+      <div class="grid grid-cols-3 gap-1 text-[10px]">
+        <button class="sdf-color brutal-btn py-1 text-center bg-[#00f0ff] text-black font-bold" data-color="0">
+          CYAN
+        </button>
+        <button class="sdf-color brutal-btn py-1 text-center bg-white text-black font-bold" data-color="1">
+          AMBER
+        </button>
+        <button class="sdf-color brutal-btn py-1 text-center bg-white text-black font-bold" data-color="2">
+          MAGENTA
+        </button>
+      </div>
+    </div>
+
+    <!-- Sliders: Raymarch Steps & Focal Zoom -->
+    <div class="space-y-2 pt-1 border-t border-neutral-200">
+      <div>
+        <div class="flex justify-between text-[10px] font-bold mb-1">
+          <span>MAX RAY STEPS</span>
+          <span id="steps-val" class="text-black font-bold">64 steps</span>
+        </div>
+        <input type="range" id="sdf-steps" min="32" max="128" step="16" value="64" class="w-full accent-black cursor-pointer" />
+      </div>
+
+      <div>
+        <div class="flex justify-between text-[10px] font-bold mb-1">
+          <span>CAMERA DISTANCE</span>
+          <span id="zoom-val" class="text-black font-bold">3.5</span>
+        </div>
+        <input type="range" id="sdf-zoom" min="2.0" max="6.0" step="0.1" value="3.5" class="w-full accent-black cursor-pointer" />
+      </div>
+    </div>
+
+    <div class="text-[10px] text-neutral-500 pt-1">
+      [Click & drag to orbit camera around the procedural scene]
+    </div>
+  </div>
+</div>
+
+<script>
+  function initSdfRaymarcher() {
+    const container = document.getElementById('sdf-container');
+    const canvas = document.getElementById('sdf-canvas') as HTMLCanvasElement;
+    if (!container || !canvas) return;
+
+    const gl = canvas.getContext('webgl');
+    if (!gl) return;
+
+    const fpsDisplay = document.getElementById('sdf-fps');
+    const stepsSlider = document.getElementById('sdf-steps') as HTMLInputElement;
+    const stepsVal = document.getElementById('steps-val');
+    const zoomSlider = document.getElementById('sdf-zoom') as HTMLInputElement;
+    const zoomVal = document.getElementById('zoom-val');
+    const shapeBtns = document.querySelectorAll('.sdf-shape');
+    const colorBtns = document.querySelectorAll('.sdf-color');
+
+    let shapeType = 0;
+    let colorType = 0;
+    let maxSteps = 64;
+    let camDistance = 3.5;
+    let rotX = 0.4;
+    let rotY = 0.6;
+
+    // Vertex Shader
+    const vsSource = `
+      attribute vec2 a_pos;
+      void main() {
+        gl_Position = vec4(a_pos, 0.0, 1.0);
+      }
+    `;
+
+    // Fragment Shader (Signed Distance Field Raymarcher)
+    const fsSource = `
+      precision highp float;
+      uniform vec2 u_res;
+      uniform float u_time;
+      uniform vec2 u_mouse;
+      uniform int u_shape;
+      uniform int u_color;
+      uniform int u_max_steps;
+      uniform float u_zoom;
+
+      mat2 rot(float a) {
+        float s = sin(a), c = cos(a);
+        return mat2(c, -s, s, c);
+      }
+
+      float sdSphere(vec3 p, float s) {
+        return length(p) - s;
+      }
+
+      float sdBox(vec3 p, vec3 b) {
+        vec3 q = abs(p) - b;
+        return length(max(q, 0.0)) + min(max(q.x, max(q.y, q.z)), 0.0);
+      }
+
+      float sdTorus(vec3 p, vec2 t) {
+        vec2 q = vec2(length(p.xz) - t.x, p.y);
+        return length(q) - t.y;
+      }
+
+      float sdOctahedron(vec3 p, float s) {
+        p = abs(p);
+        return (p.x + p.y + p.z - s) * 0.57735027;
+      }
+
+      float map(vec3 p) {
+        if (u_shape == 0) {
+          // Torus Knot with rotation
+          p.xy *= rot(u_time * 0.4);
+          p.xz *= rot(u_time * 0.3);
+          return sdTorus(p, vec2(1.1, 0.35 + 0.1 * sin(p.x * 4.0 + u_time * 2.0)));
+        } else if (u_shape == 1) {
+          // Infinite repetition pillars
+          vec3 q = p;
+          q.xz = mod(q.xz + 1.5, 3.0) - 1.5;
+          return min(sdBox(q, vec3(0.35, 1.8, 0.35)), p.y + 1.2);
+        } else if (u_shape == 2) {
+          // Cyber Octahedron
+          p.yz *= rot(u_time * 0.5);
+          p.xz *= rot(u_time * 0.6);
+          return sdOctahedron(p, 1.3 + 0.2 * sin(u_time * 3.0));
+        } else {
+          // Morphing Blob
+          float d = sdSphere(p, 1.2);
+          d += 0.2 * sin(4.0 * p.x + u_time * 2.0) * sin(4.0 * p.y + u_time * 2.0) * sin(4.0 * p.z + u_time * 2.0);
+          return d;
+        }
+      }
+
+      vec3 calcNormal(vec3 p) {
+        const float h = 0.001;
+        const vec2 k = vec2(1, -1);
+        return normalize(
+          k.xyy * map(p + k.xyy * h) +
+          k.yyx * map(p + k.yyx * h) +
+          k.yxy * map(p + k.yxy * h) +
+          k.xxx * map(p + k.xxx * h)
+        );
+      }
+
+      void main() {
+        vec2 uv = (gl_FragCoord.xy - 0.5 * u_res) / u_res.y;
+
+        // Camera setup
+        vec3 ro = vec3(0.0, 0.0, -u_zoom);
+        ro.yz *= rot(u_mouse.y);
+        ro.xz *= rot(u_mouse.x);
+
+        vec3 ta = vec3(0.0, 0.0, 0.0);
+        vec3 ww = normalize(ta - ro);
+        vec3 uu = normalize(cross(ww, vec3(0.0, 1.0, 0.0)));
+        vec3 vv = normalize(cross(uu, ww));
+        vec3 rd = normalize(uv.x * uu + uv.y * vv + 1.5 * ww);
+
+        // Raymarching Loop
+        float t = 0.0;
+        float d = 0.0;
+        for (int i = 0; i < 128; i++) {
+          if (i >= u_max_steps) break;
+          vec3 p = ro + rd * t;
+          d = map(p);
+          if (d < 0.001 || t > 20.0) break;
+          t += d;
+        }
+
+        vec3 col = vec3(0.02, 0.02, 0.03); // Deep space background
+
+        if (t < 20.0) {
+          vec3 p = ro + rd * t;
+          vec3 n = calcNormal(p);
+          vec3 light = normalize(vec3(1.0, 2.0, -1.0));
+          float diff = max(dot(n, light), 0.0);
+          float amb = 0.15;
+          float fresnel = pow(1.0 + dot(rd, n), 3.0);
+
+          vec3 baseCol = vec3(0.0, 0.94, 1.0); // Cyan
+          if (u_color == 1) baseCol = vec3(1.0, 0.9, 0.0); // Amber
+          if (u_color == 2) baseCol = vec3(1.0, 0.16, 0.52); // Magenta
+
+          col = baseCol * (diff + amb) + vec3(1.0) * fresnel * 0.6;
+        }
+
+        gl_FragColor = vec4(col, 1.0);
+      }
+    `;
+
+    function createShader(glCtx: WebGLRenderingContext, type: number, src: string) {
+      const shader = glCtx.createShader(type)!;
+      glCtx.shaderSource(shader, src);
+      glCtx.compileShader(shader);
+      return shader;
+    }
+
+    const vs = createShader(gl, gl.VERTEX_SHADER, vsSource);
+    const fs = createShader(gl, gl.FRAGMENT_SHADER, fsSource);
+    const prog = gl.createProgram()!;
+    gl.attachShader(prog, vs);
+    gl.attachShader(prog, fs);
+    gl.linkProgram(prog);
+    gl.useProgram(prog);
+
+    // Fullscreen Quad
+    const quad = new Float32Array([-1, -1, 1, -1, -1, 1, -1, 1, 1, -1, 1, 1]);
+    const buf = gl.createBuffer();
+    gl.bindBuffer(gl.ARRAY_BUFFER, buf);
+    gl.bufferData(gl.ARRAY_BUFFER, quad, gl.STATIC_DRAW);
+
+    const aPos = gl.getAttribLocation(prog, 'a_pos');
+    gl.enableVertexAttribArray(aPos);
+    gl.vertexAttribPointer(aPos, 2, gl.FLOAT, false, 0, 0);
+
+    const uRes = gl.getUniformLocation(prog, 'u_res');
+    const uTime = gl.getUniformLocation(prog, 'u_time');
+    const uMouse = gl.getUniformLocation(prog, 'u_mouse');
+    const uShape = gl.getUniformLocation(prog, 'u_shape');
+    const uColor = gl.getUniformLocation(prog, 'u_color');
+    const uMaxSteps = gl.getUniformLocation(prog, 'u_max_steps');
+    const uZoom = gl.getUniformLocation(prog, 'u_zoom');
+
+    shapeBtns.forEach(btn => {
+      btn.addEventListener('click', () => {
+        shapeBtns.forEach(b => b.className = 'sdf-shape brutal-btn py-1 px-1.5 text-left bg-white text-black');
+        btn.className = 'sdf-shape brutal-btn py-1 px-1.5 text-left bg-[#ffe600] text-black font-bold';
+        shapeType = parseInt(btn.getAttribute('data-shape') || '0', 10);
+      });
+    });
+
+    colorBtns.forEach(btn => {
+      btn.addEventListener('click', () => {
+        colorBtns.forEach(b => b.className = 'sdf-color brutal-btn py-1 text-center bg-white text-black font-bold');
+        btn.className = 'sdf-color brutal-btn py-1 text-center bg-[#00f0ff] text-black font-bold';
+        colorType = parseInt(btn.getAttribute('data-color') || '0', 10);
+      });
+    });
+
+    stepsSlider?.addEventListener('input', () => {
+      maxSteps = parseInt(stepsSlider.value, 10);
+      if (stepsVal) stepsVal.textContent = `${maxSteps} steps`;
+    });
+
+    zoomSlider?.addEventListener('input', () => {
+      camDistance = parseFloat(zoomSlider.value);
+      if (zoomVal) zoomVal.textContent = zoomSlider.value;
+    });
+
+    // Mouse Orbit
+    let isDragging = false;
+    let prevX = 0;
+    let prevY = 0;
+
+    canvas.addEventListener('mousedown', (e) => {
+      isDragging = true;
+      prevX = e.clientX;
+      prevY = e.clientY;
+    });
+
+    window.addEventListener('mousemove', (e) => {
+      if (!isDragging) return;
+      const dx = e.clientX - prevX;
+      const dy = e.clientY - prevY;
+      rotX += dx * 0.01;
+      rotY = Math.max(-1.4, Math.min(1.4, rotY + dy * 0.01));
+      prevX = e.clientX;
+      prevY = e.clientY;
+    });
+
+    window.addEventListener('mouseup', () => {
+      isDragging = false;
+    });
+
+    // Resize
+    function resize() {
+      const rect = container?.getBoundingClientRect();
+      if (!rect) return;
+      canvas.width = rect.width * (window.devicePixelRatio || 1);
+      canvas.height = rect.height * (window.devicePixelRatio || 1);
+      gl!.viewport(0, 0, canvas.width, canvas.height);
+    }
+    resize();
+    window.addEventListener('resize', resize);
+
+    // Render Loop
+    let lastTime = performance.now();
+    let frameCount = 0;
+    let fpsTimer = 0;
+
+    function render(now: number) {
+      const dtMs = now - lastTime;
+      lastTime = now;
+      frameCount++;
+      fpsTimer += dtMs;
+      if (fpsTimer >= 1000) {
+        if (fpsDisplay) fpsDisplay.textContent = `${frameCount} FPS`;
+        frameCount = 0;
+        fpsTimer = 0;
+      }
+
+      gl!.uniform2f(uRes, canvas.width, canvas.height);
+      gl!.uniform1f(uTime, now * 0.001);
+      gl!.uniform2f(uMouse, rotX, rotY);
+      gl!.uniform1i(uShape, shapeType);
+      gl!.uniform1i(uColor, colorType);
+      gl!.uniform1i(uMaxSteps, maxSteps);
+      gl!.uniform1f(uZoom, camDistance);
+
+      gl!.drawArrays(gl!.TRIANGLES, 0, 6);
+
+      rafId = requestAnimationFrame(render);
+    }
+
+    rafId = requestAnimationFrame(render);
+  }
+
+  initSdfRaymarcher();
+    document.addEventListener('astro:page-load', initRaymarcher);
+  document.addEventListener('astro:before-swap', () => {
+    if (rafId !== null) cancelAnimationFrame(rafId);
+  }, { once: true });
+</script>

@@ -1,0 +1,47 @@
+---
+import BaseLayout from '../../../layouts/BaseLayout.astro';
+import AudioVisualizer3DCanvas from '../../../components/sandboxes/AudioVisualizer3DCanvas.astro';
+import SandboxLearningDrawer from '../../../components/sandboxes/SandboxLearningDrawer.astro';
+import SandboxPagination from '../../../components/sandboxes/SandboxPagination.astro';
+---
+
+<BaseLayout 
+  lang="en" 
+  title="3D FFT Audio Spectrum // Yusuf Akçakaya"
+  description="Fast Fourier Transform (FFT) frequency spectrum waterfall rendered in isometric 3D perspective."
+  currentPath="/en/sandboxes/audio-visualizer-3d"
+>
+  <div class="mb-6">
+    <div class="flex items-center space-x-2 text-xs font-mono font-bold text-neutral-500 mb-2">
+      <a href="/en" class="hover:underline text-black">DIRECTORY</a>
+      <span>/</span>
+      <a href="/en/sandboxes" class="hover:underline text-black">SANDBOXES</a>
+      <span>/</span>
+      <span class="text-[#ffe600] bg-black px-1.5 py-0.5 font-bold">AUDIO-VISUALIZER.3D</span>
+    </div>
+    
+    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+      <div>
+        <h1 class="text-3xl sm:text-4xl font-black uppercase tracking-tight">
+          3D FFT SPECTRUM VISUALIZER
+        </h1>
+        <p class="text-xs sm:text-sm font-mono text-neutral-600 mt-1">
+          Real-time Web Audio AnalyserNode frequency waterfall rendered across an isometric 3D grid.
+        </p>
+      </div>
+      <div class="flex items-center space-x-2">
+        <a href="/en/sandboxes" class="brutal-btn px-3 py-1.5 text-xs bg-white hover:bg-[#ffe600]">
+          <span>← ALL SANDBOXES</span>
+        </a>
+      </div>
+    </div>
+  </div>
+
+  <div class="mb-8">
+    <AudioVisualizer3DCanvas lang="en" />
+  </div>
+
+  <SandboxPagination currentSlug="audio-visualizer-3d" lang="en" />
+
+  <SandboxLearningDrawer sandboxId="audio-visualizer-3d" lang="en" />
+</BaseLayout>

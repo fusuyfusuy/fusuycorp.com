@@ -1,0 +1,380 @@
+---
+// 3D FFT Spectrum Audio Visualizer Sandbox Component
+interface Props {
+  lang?: 'tr' | 'en';
+}
+
+const { lang = 'tr' } = Astro.props;
+
+const labels = {
+  tr: {
+    title: "3D FFT SPEKTRUM GÖRSELLEŞTİRİCİ",
+    audioSource: "SES KAYNAĞI",
+    audioOn: "🔊 MÜZİK: ÇALIYOR",
+    audioOff: "🔇 MÜZİK: BAŞLAT",
+    cameraOrbit: "KAMERA YÖRÜNGE HIZI",
+    fftSmoothing: "FFT YUMUŞATMA (SMOOTHING)",
+    tip: "💡 İPUCU: Spektrumu döndürmek için fareyle sürükleyin; gerçek zamanlı 3D Fourier waterfall şelalesi."
+  },
+  en: {
+    title: "3D FFT SPECTRUM VISUALIZER",
+    audioSource: "AUDIO SOURCE",
+    audioOn: "{labels.audioOn}",
+    audioOff: "{labels.audioOff}",
+    cameraOrbit: "CAMERA ORBIT SPEED",
+    fftSmoothing: "FFT SMOOTHING",
+    tip: "💡 TIP: Drag to orbit camera around the real-time 3D Fast Fourier Transform frequency waterfall."
+  }
+}[lang === 'en' ? 'en' : 'tr'];
+---
+
+<div class="relative w-full h-[650px] brutal-border-thick bg-[#050608] overflow-hidden select-none" id="vis3d-container">
+  <canvas id="vis3d-canvas" class="w-full h-full block cursor-grab active:cursor-grabbing"></canvas>
+
+  <!-- Brutalist Floating HUD Control Panel -->
+  <div class="absolute top-4 left-4 z-20 brutal-box p-4 max-w-xs sm:max-w-sm bg-white/95 text-black backdrop-blur text-xs font-mono shadow-[4px_4px_0px_0px_#000] space-y-3">
+    <div class="flex items-center justify-between border-b-2 border-black pb-2">
+      <div class="font-black text-sm uppercase flex items-center space-x-1.5">
+        <span class="w-2.5 h-2.5 bg-[#00f0ff] inline-block border border-black animate-pulse"></span>
+        <span>3D AUDIO SPECTRUM HUD</span>
+      </div>
+      <button 
+        id="vis-toggle-btn"
+        class="px-2 py-0.5 bg-[#ffe600] text-black font-black uppercase border border-black text-[10px] hover:bg-[#ff2a85] hover:text-white cursor-pointer"
+      >
+        PLAY SYNTH
+      </button>
+    </div>
+
+    <!-- Audio Track Presets -->
+    <div>
+      <label class="block font-bold uppercase text-[10px] text-neutral-600 mb-1">
+        // SYNTHESIS GENERATOR
+      </label>
+      <div class="grid grid-cols-2 gap-1 text-[10px]">
+        <button class="vis-track brutal-btn py-1 px-1.5 text-left bg-[#ffe600] text-black font-bold" data-track="synthwave">
+          🌆 Synthwave Arp
+        </button>
+        <button class="vis-track brutal-btn py-1 px-1.5 text-left bg-white text-black" data-track="subbass">
+          ⚡ 808 Sub Bass
+        </button>
+        <button class="vis-track brutal-btn py-1 px-1.5 text-left bg-white text-black" data-track="chords">
+          🎹 Cyber Chords
+        </button>
+        <button class="vis-track brutal-btn py-1 px-1.5 text-left bg-white text-black" data-track="sweep">
+          🌀 Filter Sweep
+        </button>
+      </div>
+    </div>
+
+    <!-- Visualizer Mode: 3D Waterfall vs Lissajous -->
+    <div>
+      <label class="block font-bold uppercase text-[10px] text-neutral-600 mb-1">
+        // VISUALIZER PROJECTION
+      </label>
+      <div class="grid grid-cols-2 gap-1 text-[10px]">
+        <button id="mode-waterfall-btn" class="brutal-btn py-1 px-1.5 text-left bg-[#ffe600] text-black font-bold">
+          🌊 3D WATERFALL
+        </button>
+        <button id="mode-lissajous-btn" class="brutal-btn py-1 px-1.5 text-left bg-white text-black font-bold">
+          🌀 LISSAJOUS
+        </button>
+      </div>
+    </div>
+
+    <!-- FFT Sensitivity & Smoothing -->
+    <div class="space-y-2 pt-1 border-t border-neutral-200">
+      <div>
+        <div class="flex justify-between text-[10px] font-bold mb-1">
+          <span>{labels.fftSmoothing}</span>
+          <span id="smooth-val" class="text-black font-bold">0.80</span>
+        </div>
+        <input type="range" id="smooth-slider" min="0.3" max="0.95" step="0.05" value="0.80" class="w-full accent-black cursor-pointer" />
+      </div>
+
+      <div>
+        <div class="flex justify-between text-[10px] font-bold mb-1">
+          <span>AMPLITUDE GAIN</span>
+          <span id="gain-val" class="text-black font-bold">1.5x</span>
+        </div>
+        <input type="range" id="gain-slider" min="0.5" max="3.0" step="0.1" value="1.5" class="w-full accent-black cursor-pointer" />
+      </div>
+    </div>
+
+    <div class="text-[10px] text-neutral-500 pt-1">
+      [Drag mouse to rotate 3D perspective terrain]
+    </div>
+  </div>
+</div>
+
+<script>
+  function initAudioVisualizer3D() {
+    const container = document.getElementById('vis3d-container');
+    const canvas = document.getElementById('vis3d-canvas') as HTMLCanvasElement;
+    if (!container || !canvas) return;
+
+    const ctx = canvas.getContext('2d');
+    if (!ctx) return;
+
+    const toggleBtn = document.getElementById('vis-toggle-btn');
+    const waterfallBtn = document.getElementById('mode-waterfall-btn');
+    const lissajousBtn = document.getElementById('mode-lissajous-btn');
+    const smoothSlider = document.getElementById('smooth-slider') as HTMLInputElement;
+    const smoothVal = document.getElementById('smooth-val');
+    const gainSlider = document.getElementById('gain-slider') as HTMLInputElement;
+    const gainVal = document.getElementById('gain-val');
+    const trackBtns = document.querySelectorAll('.vis-track');
+
+    let audioCtx: AudioContext | null = null;
+    let analyser: AnalyserNode | null = null;
+    let masterGain: GainNode | null = null;
+    let isPlaying = false;
+    let activeTrack = 'synthwave';
+    let visMode: 'waterfall' | 'lissajous' = 'waterfall';
+    let ampMultiplier = 1.5;
+
+    let rotX = 0.55;
+    let rotY = 0.0;
+
+    // Track Generators
+    let synthTimer: any = null;
+
+    function playSynthNote(freq: number, dur: number) {
+      if (!audioCtx || !analyser || !masterGain || !isPlaying) return;
+      const osc = audioCtx.createOscillator();
+      const noteGain = audioCtx.createGain();
+      const filter = audioCtx.createBiquadFilter();
+
+      osc.type = activeTrack === 'subbass' ? 'sine' : (activeTrack === 'chords' ? 'sawtooth' : 'triangle');
+      osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
+
+      filter.type = 'lowpass';
+      filter.frequency.setValueAtTime(activeTrack === 'subbass' ? 300 : 2500, audioCtx.currentTime);
+
+      const now = audioCtx.currentTime;
+      noteGain.gain.setValueAtTime(0.001, now);
+      noteGain.gain.linearRampToValueAtTime(0.3, now + 0.03);
+      noteGain.gain.exponentialRampToValueAtTime(0.001, now + dur);
+
+      osc.connect(filter);
+      filter.connect(noteGain);
+      noteGain.connect(analyser);
+
+      osc.start(now);
+      osc.stop(now + dur);
+    }
+
+    function startSequence() {
+      if (synthTimer) clearInterval(synthTimer);
+      let step = 0;
+      const melodies = {
+        synthwave: [220, 261.6, 329.6, 392, 440, 523.3, 392, 329.6],
+        subbass: [55, 55, 65.4, 73.4, 55, 55, 82.4, 73.4],
+        chords: [130.8, 164.8, 196, 246.9, 130.8, 174.6, 220, 261.6],
+        sweep: [110, 146.8, 174.6, 220, 293.7, 349.2, 440, 587.3]
+      };
+
+      synthTimer = setInterval(() => {
+        if (!isPlaying) return;
+        const notes = melodies[activeTrack as keyof typeof melodies] || melodies.synthwave;
+        playSynthNote(notes[step % notes.length], 0.2);
+        step++;
+      }, 160);
+    }
+
+    toggleBtn?.addEventListener('click', () => {
+      if (!audioCtx) {
+        audioCtx = new (window.AudioContext || (window as any).webkitAudioContext)();
+        analyser = audioCtx.createAnalyser();
+        analyser.fftSize = 256;
+        analyser.smoothingTimeConstant = 0.8;
+
+        masterGain = audioCtx.createGain();
+        masterGain.gain.setValueAtTime(0.5, audioCtx.currentTime);
+
+        analyser.connect(masterGain);
+        masterGain.connect(audioCtx.destination);
+      }
+      if (audioCtx.state === 'suspended') audioCtx.resume();
+
+      isPlaying = !isPlaying;
+      if (toggleBtn) {
+        toggleBtn.textContent = isPlaying ? 'STOP SYNTH' : 'PLAY SYNTH';
+        toggleBtn.className = isPlaying
+          ? 'px-2 py-0.5 bg-[#ff2a85] text-white font-black uppercase border border-black text-[10px] cursor-pointer'
+          : 'px-2 py-0.5 bg-[#ffe600] text-black font-black uppercase border border-black text-[10px] cursor-pointer';
+      }
+
+      if (isPlaying) startSequence();
+      else if (synthTimer) clearInterval(synthTimer);
+    });
+
+    trackBtns.forEach(btn => {
+      btn.addEventListener('click', () => {
+        trackBtns.forEach(b => b.className = 'vis-track brutal-btn py-1 px-1.5 text-left bg-white text-black');
+        btn.className = 'vis-track brutal-btn py-1 px-1.5 text-left bg-[#ffe600] text-black font-bold';
+        activeTrack = btn.getAttribute('data-track') || 'synthwave';
+        if (isPlaying) startSequence();
+      });
+    });
+
+    waterfallBtn?.addEventListener('click', () => {
+      visMode = 'waterfall';
+      waterfallBtn.className = 'brutal-btn py-1 px-1.5 text-left bg-[#ffe600] text-black font-bold';
+      lissajousBtn!.className = 'brutal-btn py-1 px-1.5 text-left bg-white text-black font-bold';
+    });
+
+    lissajousBtn?.addEventListener('click', () => {
+      visMode = 'lissajous';
+      lissajousBtn.className = 'brutal-btn py-1 px-1.5 text-left bg-[#00f0ff] text-black font-bold';
+      waterfallBtn!.className = 'brutal-btn py-1 px-1.5 text-left bg-white text-black font-bold';
+    });
+
+    smoothSlider?.addEventListener('input', () => {
+      const v = parseFloat(smoothSlider.value);
+      if (analyser) analyser.smoothingTimeConstant = v;
+      if (smoothVal) smoothVal.textContent = v.toFixed(2);
+    });
+
+    gainSlider?.addEventListener('input', () => {
+      ampMultiplier = parseFloat(gainSlider.value);
+      if (gainVal) gainVal.textContent = `${ampMultiplier.toFixed(1)}x`;
+    });
+
+    // Waterfall History Buffer
+    const HISTORY_ROWS = 36;
+    const FFT_BINS = 64;
+    const historyBuffer: Float32Array[] = [];
+    for (let r = 0; r < HISTORY_ROWS; r++) {
+      historyBuffer.push(new Float32Array(FFT_BINS));
+    }
+
+    const freqData = new Uint8Array(128);
+    const timeData = new Uint8Array(128);
+
+    // Mouse Orbit
+    let isDragging = false;
+    let prevX = 0;
+    let prevY = 0;
+
+    canvas.addEventListener('mousedown', (e) => {
+      isDragging = true;
+      prevX = e.clientX;
+      prevY = e.clientY;
+    });
+
+    window.addEventListener('mousemove', (e) => {
+      if (!isDragging) return;
+      const dx = e.clientX - prevX;
+      const dy = e.clientY - prevY;
+      rotY += dx * 0.005;
+      rotX = Math.max(0.1, Math.min(1.2, rotX + dy * 0.005));
+      prevX = e.clientX;
+      prevY = e.clientY;
+    });
+
+    window.addEventListener('mouseup', () => { isDragging = false; });
+
+    // Resize
+    function resize() {
+      const rect = container?.getBoundingClientRect();
+      if (!rect) return;
+      canvas.width = rect.width;
+      canvas.height = rect.height;
+    }
+    resize();
+    window.addEventListener('resize', resize);
+
+    // Render Loop
+    function render() {
+      const w = canvas.width;
+      const h = canvas.height;
+      if (!w || !h) return;
+
+      if (analyser) {
+        analyser.getByteFrequencyData(freqData);
+        analyser.getByteTimeDomainData(timeData);
+
+        // Push new frequency slice to top of waterfall history
+        const newSlice = new Float32Array(FFT_BINS);
+        for (let i = 0; i < FFT_BINS; i++) {
+          newSlice[i] = (freqData[i] / 255) * ampMultiplier;
+        }
+        historyBuffer.pop();
+        historyBuffer.unshift(newSlice);
+      }
+
+      ctx!.fillStyle = '#050608';
+      ctx!.fillRect(0, 0, w, h);
+
+      if (visMode === 'waterfall') {
+        // 3D Waterfall Perspective Rendering
+        const cx = w / 2;
+        const cy = h * 0.45;
+        const widthScale = w * 0.7;
+
+        for (let r = HISTORY_ROWS - 1; r >= 0; r--) {
+          const slice = historyBuffer[r];
+          const zDepth = r / HISTORY_ROWS; // 0 (front) to 1 (back)
+          const rowY = cy + (1.0 - zDepth) * (h * 0.4) * rotX;
+          const rowW = widthScale * (1.0 - zDepth * 0.45);
+          const alpha = 1.0 - zDepth * 0.75;
+
+          const hue = 180 + zDepth * 140;
+          ctx!.strokeStyle = `hsla(${hue}, 100%, 60%, ${alpha})`;
+          ctx!.fillStyle = `hsla(${hue}, 100%, 40%, ${alpha * 0.2})`;
+          ctx!.lineWidth = 2;
+
+          ctx!.beginPath();
+          for (let i = 0; i < FFT_BINS; i++) {
+            const xNorm = (i / (FFT_BINS - 1)) - 0.5;
+            const x = cx + xNorm * rowW + (rotY * 100);
+            const peakHeight = slice[i] * 90 * (1.0 - zDepth * 0.4);
+            const y = rowY - peakHeight;
+
+            if (i === 0) ctx!.moveTo(x, y);
+            else ctx!.lineTo(x, y);
+          }
+          ctx!.stroke();
+        }
+      } else {
+        // Lissajous Phase Circle Scope
+        const cx = w / 2;
+        const cy = h / 2;
+        const radius = Math.min(w, h) * 0.35;
+
+        ctx!.strokeStyle = '#00f0ff';
+        ctx!.lineWidth = 2.5;
+        ctx!.shadowColor = '#00f0ff';
+        ctx!.shadowBlur = 12;
+
+        ctx!.beginPath();
+        for (let i = 0; i < timeData.length; i++) {
+          const sample1 = (timeData[i] / 128) - 1.0;
+          const sample2 = (timeData[(i + 32) % timeData.length] / 128) - 1.0;
+
+          const x = cx + sample1 * radius * ampMultiplier;
+          const y = cy + sample2 * radius * ampMultiplier;
+
+          if (i === 0) ctx!.moveTo(x, y);
+          else ctx!.lineTo(x, y);
+        }
+        ctx!.closePath();
+        ctx!.stroke();
+        ctx!.shadowBlur = 0;
+      }
+
+      rafId = requestAnimationFrame(render);
+    }
+
+    rafId = requestAnimationFrame(render);
+  }
+
+  initAudioVisualizer3D();
+    document.addEventListener('astro:page-load', initVisualizer);
+  document.addEventListener('astro:before-swap', () => {
+    if (rafId !== null) cancelAnimationFrame(rafId);
+    if (synthTimer !== null) clearInterval(synthTimer);
+    if (audioCtx && audioCtx.state !== 'closed') audioCtx.close();
+  }, { once: true });
+</script>

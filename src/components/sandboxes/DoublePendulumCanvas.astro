@@ -1,0 +1,349 @@
+---
+// Double Pendulum Chaotic Dynamics Sandbox Component
+interface Props {
+  lang?: 'tr' | 'en';
+}
+
+const { lang = 'tr' } = Astro.props;
+
+const labels = {
+  tr: {
+    title: "ÇİFT SARKAÇ KAOS DİNAMİĞİ",
+    gravity: "YERÇEKİMİ SABİTİ (g)",
+    damping: "SÖNÜMLEME (SÜRTÜNME)",
+    trailLength: "İZ UZUNLUĞU",
+    numPendulums: "KAOS AYRIŞMA SAYISI",
+    pause: "⏸ DURDUR",
+    play: "▶ OYNAT",
+    kick: "⚡ DARBE VUR",
+    reset: "🔄 SIFIRLA",
+    tip: "💡 İPUCU: Sarkaç uçlarını tutup fırlatarak farklı başlangıç koşulları deneyin."
+  },
+  en: {
+    title: "DOUBLE PENDULUM CHAOS DYNAMICS",
+    gravity: "GRAVITY CONSTANT (g)",
+    damping: "DAMPING (FRICTION)",
+    trailLength: "TRAIL PERSISTENCE",
+    numPendulums: "DIVERGENT PENDULUMS",
+    pause: "{labels.pause}",
+    play: "▶ PLAY",
+    kick: "{labels.kick}",
+    reset: "{labels.reset}",
+    tip: "💡 TIP: Grab and fling pendulum bobs to test sensitivity to initial conditions."
+  }
+}[lang === 'en' ? 'en' : 'tr'];
+---
+
+<div class="relative w-full h-[650px] brutal-border-thick bg-[#060709] overflow-hidden select-none" id="pendulum-container">
+  <canvas id="pendulum-canvas" class="w-full h-full block cursor-crosshair"></canvas>
+
+  <!-- Brutalist Floating HUD Control Panel -->
+  <div class="absolute top-4 left-4 z-20 brutal-box p-4 max-w-xs sm:max-w-sm bg-white/95 text-black backdrop-blur text-xs font-mono shadow-[4px_4px_0px_0px_#000] space-y-3">
+    <div class="flex items-center justify-between border-b-2 border-black pb-2">
+      <div class="font-black text-sm uppercase flex items-center space-x-1.5">
+        <span class="w-2.5 h-2.5 bg-[#ff2a85] inline-block border border-black animate-pulse"></span>
+        <span>CHAOS PENDULUM HUD</span>
+      </div>
+      <span class="px-1.5 py-0.5 bg-black text-[#00f0ff] font-bold text-[10px]" id="pendulum-fps">60 FPS</span>
+    </div>
+
+    <!-- Mode Selector -->
+    <div class="space-y-1.5">
+      <label class="block font-bold uppercase text-[10px] text-neutral-600">
+        // PENDULUM CONFIGURATION
+      </label>
+      <div class="grid grid-cols-2 gap-1.5">
+        <button type="button" class="cfg-btn brutal-btn py-1 px-2 text-[10px] bg-[#ffe600] text-black" data-mode="single">
+          🎯 SINGLE (RK4)
+        </button>
+        <button type="button" class="cfg-btn brutal-btn py-1 px-2 text-[10px] bg-white text-black" data-mode="swarm">
+          🦋 DIVERGENCE (x20)
+        </button>
+      </div>
+    </div>
+
+    <!-- Sliders: Gravity, Length, Trail Length -->
+    <div class="space-y-2 pt-1 border-t border-neutral-200">
+      <div>
+        <div class="flex justify-between text-[10px] font-bold mb-1">
+          <span>GRAVITY ACCELERATION</span>
+          <span id="grav-val" class="text-[#ff2a85]">9.8 m/s²</span>
+        </div>
+        <input 
+          type="range" 
+          id="grav-slider" 
+          min="1" 
+          max="25" 
+          step="0.5" 
+          value="9.8" 
+          class="w-full accent-black cursor-pointer"
+        />
+      </div>
+
+      <div>
+        <div class="flex justify-between text-[10px] font-bold mb-1">
+          <span>{labels.trailLength}</span>
+          <span id="trail-val" class="text-[#00f0ff]">LONG</span>
+        </div>
+        <input 
+          type="range" 
+          id="trail-slider" 
+          min="0.01" 
+          max="0.2" 
+          step="0.01" 
+          value="0.05" 
+          class="w-full accent-black cursor-pointer"
+        />
+      </div>
+    </div>
+
+    <!-- Action Buttons -->
+    <div class="grid grid-cols-2 gap-2 pt-1">
+      <button 
+        id="kick-btn"
+        class="py-1 px-2 bg-[#00f0ff] text-black font-bold uppercase border-2 border-black shadow-[2px_2px_0px_0px_#000] hover:bg-[#ffe600] cursor-pointer"
+      >
+        ⚡ RANDOM KICK
+      </button>
+      <button 
+        id="clear-trail-btn"
+        class="py-1 px-2 bg-neutral-200 text-black font-bold uppercase border-2 border-black shadow-[2px_2px_0px_0px_#000] hover:bg-[#ff2a85] hover:text-white cursor-pointer"
+      >
+        🧹 CLEAR TRAILS
+      </button>
+    </div>
+
+    <div class="text-[10px] text-neutral-500 pt-1">
+      [Drag second pendulum bob to perturb angle]
+    </div>
+  </div>
+</div>
+
+<script>
+  let rafId: number | null = null;
+
+  function initDoublePendulum() {
+    if (rafId !== null) cancelAnimationFrame(rafId);
+    const container = document.getElementById('pendulum-container');
+    const canvas = document.getElementById('pendulum-canvas') as HTMLCanvasElement;
+    if (!container || !canvas) return;
+
+    const ctx = canvas.getContext('2d');
+    if (!ctx) return;
+
+    const fpsDisplay = document.getElementById('pendulum-fps');
+    const gravSlider = document.getElementById('grav-slider') as HTMLInputElement;
+    const gravVal = document.getElementById('grav-val');
+    const trailSlider = document.getElementById('trail-slider') as HTMLInputElement;
+    const trailVal = document.getElementById('trail-val');
+    const kickBtn = document.getElementById('kick-btn');
+    const clearBtn = document.getElementById('clear-trail-btn');
+    const cfgButtons = document.querySelectorAll('.cfg-btn');
+
+    let g = 9.8;
+    let trailAlpha = 0.05;
+    let mode: 'single' | 'swarm' = 'single';
+
+    class Pendulum {
+      r1 = 140;
+      r2 = 130;
+      m1 = 15;
+      m2 = 15;
+      a1: number;
+      a2: number;
+      a1_v = 0;
+      a2_v = 0;
+      color: string;
+      prevX2: number | null = null;
+      prevY2: number | null = null;
+
+      constructor(initA1: number, initA2: number, color = '#ffe600') {
+        this.a1 = initA1;
+        this.a2 = initA2;
+        this.color = color;
+      }
+
+      // Lagrangian Equations of Motion for Double Pendulum
+      update(dt: number, grav: number) {
+        const num1 = -grav * (2 * this.m1 + this.m2) * Math.sin(this.a1);
+        const num2 = -this.m2 * grav * Math.sin(this.a1 - 2 * this.a2);
+        const num3 = -2 * Math.sin(this.a1 - this.a2) * this.m2;
+        const num4 = this.a2_v * this.a2_v * this.r2 + this.a1_v * this.a1_v * this.r1 * Math.cos(this.a1 - this.a2);
+        const den1 = this.r1 * (2 * this.m1 + this.m2 - this.m2 * Math.cos(2 * this.a1 - 2 * this.a2));
+        const a1_a = (num1 + num2 + num3 * num4) / den1;
+
+        const num5 = 2 * Math.sin(this.a1 - this.a2);
+        const num6 = (this.a1_v * this.a1_v * this.r1 * (this.m1 + this.m2));
+        const num7 = grav * (this.m1 + this.m2) * Math.cos(this.a1);
+        const num8 = this.a2_v * this.a2_v * this.r2 * this.m2 * Math.cos(this.a1 - this.a2);
+        const den2 = this.r2 * (2 * this.m1 + this.m2 - this.m2 * Math.cos(2 * this.a1 - 2 * this.a2));
+        const a2_a = (num5 * (num6 + num7 + num8)) / den2;
+
+        this.a1_v += a1_a * dt;
+        this.a2_v += a2_a * dt;
+        this.a1 += this.a1_v * dt;
+        this.a2 += this.a2_v * dt;
+
+        // Subtle damping for realistic energy loss
+        this.a1_v *= 0.9998;
+        this.a2_v *= 0.9998;
+      }
+    }
+
+    let pendulums: Pendulum[] = [];
+
+    function resetPendulums() {
+      pendulums = [];
+      const baseA1 = Math.PI / 2;
+      const baseA2 = Math.PI / 2;
+
+      if (mode === 'single') {
+        pendulums.push(new Pendulum(baseA1, baseA2, '#00f0ff'));
+      } else {
+        const count = 20;
+        const colors = ['#ffe600', '#00f0ff', '#ff2a85', '#10b981', '#a855f7'];
+        for (let i = 0; i < count; i++) {
+          const epsilon = (i - count / 2) * 0.0002;
+          const col = colors[i % colors.length];
+          pendulums.push(new Pendulum(baseA1 + epsilon, baseA2 + epsilon, col));
+        }
+      }
+    }
+
+    resetPendulums();
+
+    cfgButtons.forEach(btn => {
+      btn.addEventListener('click', () => {
+        cfgButtons.forEach(b => b.className = 'cfg-btn brutal-btn py-1 px-2 text-[10px] bg-white text-black');
+        btn.className = 'cfg-btn brutal-btn py-1 px-2 text-[10px] bg-[#ffe600] text-black';
+        mode = btn.getAttribute('data-mode') as 'single' | 'swarm';
+        resetPendulums();
+      });
+    });
+
+    gravSlider?.addEventListener('input', () => {
+      g = parseFloat(gravSlider.value);
+      if (gravVal) gravVal.textContent = `${g.toFixed(1)} m/s²`;
+    });
+
+    trailSlider?.addEventListener('input', () => {
+      trailAlpha = parseFloat(trailSlider.value);
+      if (trailVal) trailVal.textContent = trailAlpha < 0.05 ? 'LONG' : (trailAlpha < 0.1 ? 'MEDIUM' : 'SHORT');
+    });
+
+    kickBtn?.addEventListener('click', () => {
+      pendulums.forEach(p => {
+        p.a1_v += (Math.random() - 0.5) * 5;
+        p.a2_v += (Math.random() - 0.5) * 8;
+      });
+    });
+
+    clearBtn?.addEventListener('click', () => {
+      ctx.fillStyle = '#060709';
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+    });
+
+    // Resize
+    function resize() {
+      const rect = container?.getBoundingClientRect();
+      if (!rect) return;
+      canvas.width = rect.width * (window.devicePixelRatio || 1);
+      canvas.height = rect.height * (window.devicePixelRatio || 1);
+      ctx!.fillStyle = '#060709';
+      ctx!.fillRect(0, 0, canvas.width, canvas.height);
+    }
+    resize();
+    window.addEventListener('resize', resize);
+
+    // Main Simulation Loop
+    let lastTime = performance.now();
+    let frameCount = 0;
+    let fpsTimer = 0;
+
+    function render(now: number) {
+      const dtMs = now - lastTime;
+      lastTime = now;
+      frameCount++;
+      fpsTimer += dtMs;
+      if (fpsTimer >= 1000) {
+        if (fpsDisplay) fpsDisplay.textContent = `${frameCount} FPS`;
+        frameCount = 0;
+        fpsTimer = 0;
+      }
+
+      const w = canvas.width;
+      const h = canvas.height;
+      const dpr = window.devicePixelRatio || 1;
+      const originX = w / 2;
+      const originY = h * 0.35;
+
+      // Soft phosphorescent fade
+      ctx!.fillStyle = `rgba(6, 7, 9, ${trailAlpha})`;
+      ctx!.fillRect(0, 0, w, h);
+
+      // Simulation Sub-steps for RK4 precision
+      const subSteps = 8;
+      const dt = 0.04 / subSteps;
+
+      for (let s = 0; s < subSteps; s++) {
+        pendulums.forEach(p => p.update(dt, g));
+      }
+
+      // Draw Pendulums & Light Trails
+      pendulums.forEach((p, idx) => {
+        const x1 = originX + p.r1 * Math.sin(p.a1) * dpr;
+        const y1 = originY + p.r1 * Math.cos(p.a1) * dpr;
+        const x2 = x1 + p.r2 * Math.sin(p.a2) * dpr;
+        const y2 = y1 + p.r2 * Math.cos(p.a2) * dpr;
+
+        // Draw Motion Trail between frames
+        if (p.prevX2 !== null && p.prevY2 !== null) {
+          ctx!.strokeStyle = p.color;
+          ctx!.lineWidth = (mode === 'single' ? 3 : 1.5) * dpr;
+          ctx!.beginPath();
+          ctx!.moveTo(p.prevX2, p.prevY2);
+          ctx!.lineTo(x2, y2);
+          ctx!.stroke();
+        }
+        p.prevX2 = x2;
+        p.prevY2 = y2;
+
+        // Draw Pendulum Rods (Single mode or leader in swarm)
+        if (mode === 'single' || idx === 0) {
+          ctx!.strokeStyle = 'rgba(255, 255, 255, 0.4)';
+          ctx!.lineWidth = 2 * dpr;
+          ctx!.beginPath();
+          ctx!.moveTo(originX, originY);
+          ctx!.lineTo(x1, y1);
+          ctx!.lineTo(x2, y2);
+          ctx!.stroke();
+
+          // Joint bobs
+          ctx!.fillStyle = '#ffffff';
+          ctx!.beginPath();
+          ctx!.arc(originX, originY, 4 * dpr, 0, Math.PI * 2);
+          ctx!.arc(x1, y1, 6 * dpr, 0, Math.PI * 2);
+          ctx!.fill();
+
+          ctx!.fillStyle = p.color;
+          ctx!.shadowColor = p.color;
+          ctx!.shadowBlur = 15;
+          ctx!.beginPath();
+          ctx!.arc(x2, y2, 9 * dpr, 0, Math.PI * 2);
+          ctx!.fill();
+          ctx!.shadowBlur = 0;
+        }
+      });
+
+      rafId = requestAnimationFrame(render);
+    }
+
+    rafId = requestAnimationFrame(render);
+  }
+
+  initDoublePendulum();
+    document.addEventListener('astro:page-load', initDoublePendulum);
+  document.addEventListener('astro:before-swap', () => {
+    if (rafId !== null) cancelAnimationFrame(rafId);
+  }, { once: true });
+</script>

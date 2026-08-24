@@ -1,0 +1,364 @@
+---
+// SmoothLife Continuous Cellular Automata Sandbox Component
+interface Props {
+  lang?: 'tr' | 'en';
+}
+
+const { lang = 'tr' } = Astro.props;
+
+const labels = {
+  tr: {
+    title: "SMOOTHLIFE SÜREKLİ OTOMATA",
+    birthMin: "DOĞUM EŞİĞİ",
+    deathMax: "ÖLÜM EŞİĞİ",
+    timestep: "ZAMAN ADIMI (dt)",
+    clear: "🗑 TEMİZLE",
+    random: "🎲 ORGANİK TOHUM",
+    tip: "💡 İPUCU: Ayrık ızgara yerine sürekli diferansiyel alanda hücre bölünmesini inceleyin."
+  },
+  en: {
+    title: "SMOOTHLIFE CONTINUOUS CA",
+    birthMin: "BIRTH INTERVAL",
+    deathMax: "SURVIVAL INTERVAL",
+    timestep: "TIME STEP (dt)",
+    clear: "{labels.clear}",
+    random: "{labels.random}",
+    tip: "💡 TIP: Continuous mathematical generalization of Conway's Life yielding organic amoeba structures."
+  }
+}[lang === 'en' ? 'en' : 'tr'];
+---
+
+<div class="relative w-full h-[650px] brutal-border-thick bg-[#050608] overflow-hidden select-none" id="smoothlife-container">
+  <canvas id="smoothlife-canvas" class="w-full h-full block cursor-crosshair"></canvas>
+
+  <!-- Brutalist Floating HUD Control Panel -->
+  <div class="absolute top-4 left-4 z-20 brutal-box p-4 max-w-xs sm:max-w-sm bg-white/95 text-black backdrop-blur text-xs font-mono shadow-[4px_4px_0px_0px_#000] space-y-3">
+    <div class="flex items-center justify-between border-b-2 border-black pb-2">
+      <div class="font-black text-sm uppercase flex items-center space-x-1.5">
+        <span class="w-2.5 h-2.5 bg-[#00f0ff] inline-block border border-black animate-pulse"></span>
+        <span>SMOOTHLIFE CONTINUOUS</span>
+      </div>
+      <button 
+        id="sl-toggle-btn"
+        class="px-3 py-0.5 bg-[#ffe600] text-black font-black uppercase border border-black text-[10px] hover:bg-[#ff2a85] hover:text-white cursor-pointer"
+      >
+        PAUSE
+      </button>
+    </div>
+
+    <!-- Preset Organisms -->
+    <div>
+      <label class="block font-bold uppercase text-[10px] text-neutral-600 mb-1">
+        // SMOOTH ORGANISM KERNELS
+      </label>
+      <div class="grid grid-cols-2 gap-1 text-[10px]">
+        <button class="sl-preset brutal-btn py-1 px-1.5 text-left bg-[#ffe600] text-black font-bold" data-preset="glider">
+          🦠 Smooth Glider
+        </button>
+        <button class="sl-preset brutal-btn py-1 px-1.5 text-left bg-white text-black" data-preset="pulsar">
+          💓 Pulsating Heart
+        </button>
+        <button class="sl-preset brutal-btn py-1 px-1.5 text-left bg-white text-black" data-preset="chaos">
+          🌀 Primordial Soup
+        </button>
+        <button class="sl-preset brutal-btn py-1 px-1.5 text-left bg-white text-black" data-preset="rings">
+          🪐 Cosmic Rings
+        </button>
+      </div>
+    </div>
+
+    <!-- Palette -->
+    <div>
+      <label class="block font-bold uppercase text-[10px] text-neutral-600 mb-1">
+        // COLOR THEME
+      </label>
+      <div class="grid grid-cols-3 gap-1 text-[10px]">
+        <button class="sl-pal brutal-btn py-1 text-center bg-[#00f0ff] text-black font-bold" data-pal="cyan">
+          CYAN
+        </button>
+        <button class="sl-pal brutal-btn py-1 text-center bg-white text-black font-bold" data-pal="amber">
+          AMBER
+        </button>
+        <button class="sl-pal brutal-btn py-1 text-center bg-white text-black font-bold" data-pal="plasma">
+          PLASMA
+        </button>
+      </div>
+    </div>
+
+    <!-- Controls -->
+    <div class="space-y-2 pt-1 border-t border-neutral-200">
+      <div>
+        <div class="flex justify-between text-[10px] font-bold mb-1">
+          <span>{labels.timestep}</span>
+          <span id="sl-dt-val" class="text-black font-bold">0.15</span>
+        </div>
+        <input type="range" id="sl-dt" min="0.05" max="0.3" step="0.01" value="0.15" class="w-full accent-black cursor-pointer" />
+      </div>
+    </div>
+
+    <!-- Actions -->
+    <div class="grid grid-cols-2 gap-2 pt-1">
+      <button 
+        id="sl-seed-btn"
+        class="py-1 px-2 bg-[#ff2a85] text-white font-bold uppercase border-2 border-black shadow-[2px_2px_0px_0px_#000] hover:bg-[#ffe600] hover:text-black cursor-pointer"
+      >
+        ✨ RE-SEED
+      </button>
+      <button 
+        id="sl-clear-btn"
+        class="py-1 px-2 bg-neutral-200 text-black font-bold uppercase border-2 border-black shadow-[2px_2px_0px_0px_#000] hover:bg-[#ff2a85] hover:text-white cursor-pointer"
+      >
+        🧹 CLEAR
+      </button>
+    </div>
+
+    <div class="text-[10px] text-neutral-500 pt-1">
+      [Click & drag to paint continuous cellular mass]
+    </div>
+  </div>
+</div>
+
+<script>
+  let rafId: number | null = null;
+
+  function initSmoothLife() {
+    if (rafId !== null) cancelAnimationFrame(rafId);
+    const container = document.getElementById('smoothlife-container');
+    const canvas = document.getElementById('smoothlife-canvas') as HTMLCanvasElement;
+    if (!container || !canvas) return;
+
+    const ctx = canvas.getContext('2d');
+    if (!ctx) return;
+
+    const toggleBtn = document.getElementById('sl-toggle-btn');
+    const dtSlider = document.getElementById('sl-dt') as HTMLInputElement;
+    const dtVal = document.getElementById('sl-dt-val');
+    const seedBtn = document.getElementById('sl-seed-btn');
+    const clearBtn = document.getElementById('sl-clear-btn');
+    const presetBtns = document.querySelectorAll('.sl-preset');
+    const palBtns = document.querySelectorAll('.sl-pal');
+
+    const W = 160;
+    const H = 120;
+    let field = new Float32Array(W * H);
+    let nextField = new Float32Array(W * H);
+
+    let isRunning = true;
+    let dt = 0.15;
+    let palette = 'cyan';
+
+    // SmoothLife Parameter Constants (Rafler rule: 2D continuous Gliders)
+    const ra = 12.0;
+    const ri = ra / 3.0;
+    const b1 = 0.257;
+    const b2 = 0.336;
+    const d1 = 0.365;
+    const d2 = 0.549;
+    const alpha_n = 0.028;
+    const alpha_m = 0.147;
+
+    function sigma1(x: number, a: number, alpha: number) {
+      return 1.0 / (1.0 + Math.exp(-4.0 * (x - a) / alpha));
+    }
+
+    function sigma2(x: number, a: number, b: number, alpha: number) {
+      return sigma1(x, a, alpha) * (1.0 - sigma1(x, b, alpha));
+    }
+
+    function S(n: number, m: number) {
+      return sigma2(n, sigma1(m, 0.5, alpha_m) * (b1 - d1) + d1, sigma1(m, 0.5, alpha_m) * (b2 - d2) + d2, alpha_n);
+    }
+
+    function seedSoup() {
+      field.fill(0);
+      for (let y = Math.floor(H * 0.3); y < Math.floor(H * 0.7); y++) {
+        for (let x = Math.floor(W * 0.3); x < Math.floor(W * 0.7); x++) {
+          field[y * W + x] = Math.random() > 0.4 ? 1.0 : 0.0;
+        }
+      }
+    }
+
+    function seedGlider() {
+      field.fill(0);
+      const cx = Math.floor(W / 2);
+      const cy = Math.floor(H / 2);
+      for (let dy = -15; dy <= 15; dy++) {
+        for (let dx = -15; dx <= 15; dx++) {
+          const d = Math.sqrt(dx * dx + dy * dy);
+          if (d <= 12) {
+            field[(cy + dy) * W + (cx + dx)] = 1.0 / (1.0 + Math.exp(d - 6));
+          }
+        }
+      }
+    }
+
+    seedGlider();
+
+    presetBtns.forEach(btn => {
+      btn.addEventListener('click', () => {
+        presetBtns.forEach(b => b.className = 'sl-preset brutal-btn py-1 px-1.5 text-left bg-white text-black');
+        btn.className = 'sl-preset brutal-btn py-1 px-1.5 text-left bg-[#ffe600] text-black font-bold';
+        const p = btn.getAttribute('data-preset');
+        if (p === 'glider') seedGlider();
+        else if (p === 'pulsar' || p === 'chaos') seedSoup();
+        else {
+          field.fill(0);
+          for (let i = 0; i < 5; i++) {
+            const rx = Math.floor(Math.random() * (W - 30) + 15);
+            const ry = Math.floor(Math.random() * (H - 30) + 15);
+            for (let dy = -8; dy <= 8; dy++) {
+              for (let dx = -8; dx <= 8; dx++) {
+                if (dx * dx + dy * dy <= 64) field[(ry + dy) * W + (rx + dx)] = 1.0;
+              }
+            }
+          }
+        }
+      });
+    });
+
+    palBtns.forEach(btn => {
+      btn.addEventListener('click', () => {
+        palBtns.forEach(b => b.className = 'sl-pal brutal-btn py-1 text-center bg-white text-black font-bold');
+        btn.className = 'sl-pal brutal-btn py-1 text-center bg-[#00f0ff] text-black font-bold';
+        palette = btn.getAttribute('data-pal') || 'cyan';
+      });
+    });
+
+    toggleBtn?.addEventListener('click', () => {
+      isRunning = !isRunning;
+      if (toggleBtn) {
+        toggleBtn.textContent = isRunning ? 'PAUSE' : 'RESUME';
+      }
+    });
+
+    dtSlider?.addEventListener('input', () => {
+      dt = parseFloat(dtSlider.value);
+      if (dtVal) dtVal.textContent = dtSlider.value;
+    });
+
+    seedBtn?.addEventListener('click', seedSoup);
+    clearBtn?.addEventListener('click', () => field.fill(0));
+
+    // Pointer Interaction
+    let isMouseDown = false;
+    function paint(clientX: number, clientY: number) {
+      const rect = canvas.getBoundingClientRect();
+      const px = Math.floor(((clientX - rect.left) / rect.width) * W);
+      const py = Math.floor(((clientY - rect.top) / rect.height) * H);
+      const rad = 6;
+      for (let dy = -rad; dy <= rad; dy++) {
+        for (let dx = -rad; dx <= rad; dx++) {
+          const gx = (px + dx + W) % W;
+          const gy = (py + dy + H) % H;
+          if (dx * dx + dy * dy <= rad * rad) {
+            field[gy * W + gx] = 1.0;
+          }
+        }
+      }
+    }
+
+    canvas.addEventListener('mousedown', (e) => { isMouseDown = true; paint(e.clientX, e.clientY); });
+    window.addEventListener('mousemove', (e) => { if (isMouseDown) paint(e.clientX, e.clientY); });
+    window.addEventListener('mouseup', () => { isMouseDown = false; });
+
+    // Step SmoothLife Continuous Convolution
+    function step() {
+      const radOuter = Math.floor(ra);
+      const areaInner = Math.PI * ri * ri;
+      const areaOuter = Math.PI * (ra * ra - ri * ri);
+
+      for (let y = 0; y < H; y++) {
+        for (let x = 0; x < W; x++) {
+          let sumInner = 0;
+          let sumOuter = 0;
+
+          for (let dy = -radOuter; dy <= radOuter; dy++) {
+            for (let dx = -radOuter; dx <= radOuter; dx++) {
+              const d2 = dx * dx + dy * dy;
+              if (d2 <= ra * ra) {
+                const sample = field[((y + dy + H) % H) * W + ((x + dx + W) % W)];
+                if (d2 <= ri * ri) {
+                  sumInner += sample;
+                } else {
+                  sumOuter += sample;
+                }
+              }
+            }
+          }
+
+          const m = sumInner / areaInner;
+          const n = sumOuter / areaOuter;
+          const delta = 2.0 * S(n, m) - 1.0;
+
+          const currentVal = field[y * W + x];
+          let nextVal = currentVal + dt * delta;
+          if (nextVal < 0.0) nextVal = 0.0;
+          if (nextVal > 1.0) nextVal = 1.0;
+
+          nextField[y * W + x] = nextVal;
+        }
+      }
+
+      field.set(nextField);
+    }
+
+    // Resize
+    function resize() {
+      const rect = container?.getBoundingClientRect();
+      if (!rect) return;
+      canvas.width = rect.width;
+      canvas.height = rect.height;
+    }
+    resize();
+    window.addEventListener('resize', resize);
+
+    // Offscreen render buffer
+    const offscreen = document.createElement('canvas');
+    offscreen.width = W;
+    offscreen.height = H;
+    const offCtx = offscreen.getContext('2d');
+    const imgData = offCtx!.createImageData(W, H);
+    const pixels = imgData.data;
+
+    function render() {
+      if (isRunning) {
+        step();
+      }
+
+      for (let i = 0; i < field.length; i++) {
+        const val = field[i];
+        const pIdx = i * 4;
+
+        if (palette === 'cyan') {
+          pixels[pIdx] = Math.floor(val * 0);
+          pixels[pIdx + 1] = Math.floor(val * 240);
+          pixels[pIdx + 2] = Math.floor(val * 255);
+        } else if (palette === 'amber') {
+          pixels[pIdx] = Math.floor(val * 255);
+          pixels[pIdx + 1] = Math.floor(val * 230);
+          pixels[pIdx + 2] = Math.floor(val * 0);
+        } else {
+          pixels[pIdx] = Math.floor(val * 255);
+          pixels[pIdx + 1] = Math.floor(val * 42);
+          pixels[pIdx + 2] = Math.floor(val * 133);
+        }
+        pixels[pIdx + 3] = 255;
+      }
+
+      offCtx!.putImageData(imgData, 0, 0);
+
+      ctx!.imageSmoothingEnabled = true;
+      ctx!.drawImage(offscreen, 0, 0, canvas.width, canvas.height);
+
+      rafId = requestAnimationFrame(render);
+    }
+
+    rafId = requestAnimationFrame(render);
+  }
+
+  initSmoothLife();
+    document.addEventListener('astro:page-load', initSmoothLife);
+  document.addEventListener('astro:before-swap', () => {
+    if (rafId !== null) cancelAnimationFrame(rafId);
+  }, { once: true });
+</script>

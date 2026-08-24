@@ -1,0 +1,460 @@
+---
+// Softbody Jelly Hooke's Spring Lattice Sandbox Component
+interface Props {
+  lang?: 'tr' | 'en';
+}
+
+const { lang = 'tr' } = Astro.props;
+
+const labels = {
+  tr: {
+    title: "YUMUŞAK DOKU // JÖLE FİZİĞİ",
+    stiffness: "YAY SERTLİĞİ (k)",
+    damping: "SÖNÜMLEME ORANI",
+    pressure: "İÇ BASINÇ KUVVETİ",
+    gravity: "YERÇEKİMİ",
+    clear: "🗑 SIFIRLA",
+    dropJelly: "🍮 JÖLE BIRAK",
+    tip: "💡 İPUCU: Jöle küpünü fareyle tutup fırlatın veya yay gerilimini canlı ayarlayın."
+  },
+  en: {
+    title: "SOFTBODY JELLY PHYSICS",
+    stiffness: "SPRING STIFFNESS (k)",
+    damping: "DAMPING FACTOR",
+    pressure: "INTERNAL PRESSURE",
+    gravity: "GRAVITY FORCE",
+    clear: "{labels.clear}",
+    dropJelly: "{labels.dropJelly}",
+    tip: "💡 TIP: Grab vertices and fling the deformable spring-mass lattice against boundaries."
+  }
+}[lang === 'en' ? 'en' : 'tr'];
+---
+
+<div class="relative w-full h-[650px] brutal-border-thick bg-[#050608] overflow-hidden select-none" id="jelly-container">
+  <canvas id="jelly-canvas" class="w-full h-full block cursor-grab active:cursor-grabbing"></canvas>
+
+  <!-- Brutalist Floating HUD Control Panel -->
+  <div class="absolute top-4 left-4 z-20 brutal-box p-4 max-w-xs sm:max-w-sm bg-white/95 text-black backdrop-blur text-xs font-mono shadow-[4px_4px_0px_0px_#000] space-y-3">
+    <div class="flex items-center justify-between border-b-2 border-black pb-2">
+      <div class="font-black text-sm uppercase flex items-center space-x-1.5">
+        <span class="w-2.5 h-2.5 bg-[#ffe600] inline-block border border-black animate-pulse"></span>
+        <span>SOFT-BODY JELLY HUD</span>
+      </div>
+      <span class="px-1.5 py-0.5 bg-black text-[#10b981] font-bold text-[10px]" id="jelly-fps">60 FPS</span>
+    </div>
+
+    <!-- Shape Preset Selection -->
+    <div>
+      <label class="block font-bold uppercase text-[10px] text-neutral-600 mb-1">
+        // SPAWN JELLY ENTITY
+      </label>
+      <div class="grid grid-cols-2 gap-1 text-[10px]">
+        <button class="jelly-spawn brutal-btn py-1 px-1.5 text-left bg-[#ffe600] text-black font-bold" data-shape="fusuy">
+          👑 FUSUY Letters
+        </button>
+        <button class="jelly-spawn brutal-btn py-1 px-1.5 text-left bg-white text-black" data-shape="blob">
+          🍮 Mega Jelly Blob
+        </button>
+        <button class="jelly-spawn brutal-btn py-1 px-1.5 text-left bg-white text-black" data-shape="cubes">
+          📦 Stacked Cubes
+        </button>
+        <button class="jelly-spawn brutal-btn py-1 px-1.5 text-left bg-white text-black" data-shape="wheel">
+          🎡 Soft Wheel
+        </button>
+      </div>
+    </div>
+
+    <!-- Sliders: Stiffness & Gravity -->
+    <div class="space-y-2 pt-1 border-t border-neutral-200">
+      <div>
+        <div class="flex justify-between text-[10px] font-bold mb-1">
+          <span>ELASTIC STIFFNESS</span>
+          <span id="stiff-val" class="text-black font-bold">MEDIUM</span>
+        </div>
+        <input type="range" id="stiff-slider" min="0.1" max="0.9" step="0.05" value="0.4" class="w-full accent-black cursor-pointer" />
+      </div>
+
+      <div>
+        <div class="flex justify-between text-[10px] font-bold mb-1">
+          <span>GRAVITY</span>
+          <span id="j-grav-val" class="text-black font-bold">0.4 G</span>
+        </div>
+        <input type="range" id="j-grav-slider" min="0" max="1.0" step="0.05" value="0.4" class="w-full accent-black cursor-pointer" />
+      </div>
+    </div>
+
+    <!-- Actions -->
+    <div class="grid grid-cols-2 gap-2 pt-1">
+      <button 
+        id="jelly-kick-btn"
+        class="py-1 px-2 bg-[#ff2a85] text-white font-bold uppercase border-2 border-black shadow-[2px_2px_0px_0px_#000] hover:bg-[#ffe600] hover:text-black cursor-pointer"
+      >
+        ⚡ FLING BURST
+      </button>
+      <button 
+        id="jelly-reset-btn"
+        class="py-1 px-2 bg-neutral-200 text-black font-bold uppercase border-2 border-black shadow-[2px_2px_0px_0px_#000] hover:bg-[#ff2a85] hover:text-white cursor-pointer"
+      >
+        🧹 RESET
+      </button>
+    </div>
+
+    <div class="text-[10px] text-neutral-500 pt-1">
+      [Grab any node with mouse to stretch & toss]
+    </div>
+  </div>
+</div>
+
+<script>
+  let rafId: number | null = null;
+
+  function initSoftbodyJelly() {
+    if (rafId !== null) cancelAnimationFrame(rafId);
+    const container = document.getElementById('jelly-container');
+    const canvas = document.getElementById('jelly-canvas') as HTMLCanvasElement;
+    if (!container || !canvas) return;
+
+    const ctx = canvas.getContext('2d');
+    if (!ctx) return;
+
+    const fpsDisplay = document.getElementById('jelly-fps');
+    const stiffSlider = document.getElementById('stiff-slider') as HTMLInputElement;
+    const stiffVal = document.getElementById('stiff-val');
+    const gravSlider = document.getElementById('j-grav-slider') as HTMLInputElement;
+    const gravVal = document.getElementById('j-grav-val');
+    const kickBtn = document.getElementById('jelly-kick-btn');
+    const resetBtn = document.getElementById('jelly-reset-btn');
+    const spawnBtns = document.querySelectorAll('.jelly-spawn');
+
+    let stiffness = 0.4;
+    let gravity = 0.4;
+    let damping = 0.992;
+
+    class Point {
+      x: number;
+      y: number;
+      oldX: number;
+      oldY: number;
+      pinned = false;
+
+      constructor(x: number, y: number) {
+        this.x = x;
+        this.y = y;
+        this.oldX = x;
+        this.oldY = y;
+      }
+
+      update(grav: number, w: number, h: number) {
+        if (this.pinned) return;
+        const vx = (this.x - this.oldX) * damping;
+        const vy = (this.y - this.oldY) * damping + grav;
+        this.oldX = this.x;
+        this.oldY = this.y;
+        this.x += vx;
+        this.y += vy;
+
+        // Boundary bounce collisions
+        const radius = 4;
+        if (this.x < radius) { this.x = radius; this.oldX = this.x + vx * 0.5; }
+        if (this.x > w - radius) { this.x = w - radius; this.oldX = this.x + vx * 0.5; }
+        if (this.y < radius) { this.y = radius; this.oldY = this.y + vy * 0.5; }
+        if (this.y > h - radius) { this.y = h - radius; this.oldY = this.y + vy * 0.5; }
+      }
+    }
+
+    class Spring {
+      p1: Point;
+      p2: Point;
+      length: number;
+      stiffness: number;
+
+      constructor(p1: Point, p2: Point, length?: number, stiff = 0.4) {
+        this.p1 = p1;
+        this.p2 = p2;
+        const dx = p1.x - p2.x;
+        const dy = p1.y - p2.y;
+        this.length = length ?? Math.sqrt(dx * dx + dy * dy);
+        this.stiffness = stiff;
+      }
+
+      solve(stiffMult: number) {
+        const dx = this.p2.x - this.p1.x;
+        const dy = this.p2.y - this.p1.y;
+        const dist = Math.sqrt(dx * dx + dy * dy);
+        if (dist === 0) return;
+        const diff = (dist - this.length) / dist;
+        const factor = diff * 0.5 * this.stiffness * stiffMult;
+        const offsetX = dx * factor;
+        const offsetY = dy * factor;
+
+        if (!this.p1.pinned) {
+          this.p1.x += offsetX;
+          this.p1.y += offsetY;
+        }
+        if (!this.p2.pinned) {
+          this.p2.x -= offsetX;
+          this.p2.y -= offsetY;
+        }
+      }
+    }
+
+    interface SoftBody {
+      points: Point[];
+      springs: Spring[];
+      color: string;
+    }
+
+    let bodies: SoftBody[] = [];
+
+    function createBlob(cx: number, cy: number, radius = 70, numPoints = 16, color = '#ffe600'): SoftBody {
+      const pts: Point[] = [];
+      const sps: Spring[] = [];
+
+      const center = new Point(cx, cy);
+      pts.push(center);
+
+      for (let i = 0; i < numPoints; i++) {
+        const theta = (i / numPoints) * Math.PI * 2;
+        const px = cx + radius * Math.cos(theta);
+        const py = cy + radius * Math.sin(theta);
+        const p = new Point(px, py);
+        pts.push(p);
+        sps.push(new Spring(center, p, radius, 0.5));
+      }
+
+      // Perimeter springs
+      for (let i = 1; i <= numPoints; i++) {
+        const next = i === numPoints ? 1 : i + 1;
+        sps.push(new Spring(pts[i], pts[next], undefined, 0.8));
+      }
+
+      // Cross springs
+      for (let i = 1; i <= numPoints; i++) {
+        const opp = ((i + Math.floor(numPoints / 2) - 1) % numPoints) + 1;
+        sps.push(new Spring(pts[i], pts[opp], radius * 2, 0.3));
+      }
+
+      return { points: pts, springs: sps, color };
+    }
+
+    function createFusuy() {
+      bodies = [];
+      const w = canvas.width || 800;
+      const h = canvas.height || 600;
+      const startX = w * 0.2;
+      const startY = h * 0.35;
+      const colors = ['#ff2a85', '#ffe600', '#00f0ff', '#a3e635', '#a855f7'];
+
+      for (let i = 0; i < 5; i++) {
+        const blob = createBlob(startX + i * 110, startY + (i % 2) * 30, 45, 12, colors[i]);
+        bodies.push(blob);
+      }
+    }
+
+    function spawnShape(type: string) {
+      bodies = [];
+      const w = canvas.width || 800;
+      const h = canvas.height || 600;
+
+      if (type === 'fusuy') {
+        createFusuy();
+      } else if (type === 'blob') {
+        bodies.push(createBlob(w / 2, h * 0.35, 110, 24, '#ffe600'));
+      } else if (type === 'cubes') {
+        const colors = ['#ff2a85', '#00f0ff', '#a3e635'];
+        for (let i = 0; i < 3; i++) {
+          bodies.push(createBlob(w / 2, h * 0.2 + i * 120, 50, 8, colors[i]));
+        }
+      } else if (type === 'wheel') {
+        bodies.push(createBlob(w / 2, h * 0.3, 85, 20, '#00f0ff'));
+      }
+    }
+
+    spawnBtns.forEach(btn => {
+      btn.addEventListener('click', () => {
+        spawnBtns.forEach(b => b.className = 'jelly-spawn brutal-btn py-1 px-1.5 text-left bg-white text-black');
+        btn.className = 'jelly-spawn brutal-btn py-1 px-1.5 text-left bg-[#ffe600] text-black font-bold';
+        const s = btn.getAttribute('data-shape') || 'fusuy';
+        spawnShape(s);
+      });
+    });
+
+    stiffSlider?.addEventListener('input', () => {
+      stiffness = parseFloat(stiffSlider.value);
+      if (stiffVal) stiffVal.textContent = stiffness < 0.3 ? 'SOFT' : (stiffness < 0.6 ? 'MEDIUM' : 'FIRM');
+    });
+
+    gravSlider?.addEventListener('input', () => {
+      gravity = parseFloat(gravSlider.value);
+      if (gravVal) gravVal.textContent = `${gravity.toFixed(1)} G`;
+    });
+
+    kickBtn?.addEventListener('click', () => {
+      bodies.forEach(b => {
+        b.points.forEach(p => {
+          p.oldX -= (Math.random() - 0.5) * 35;
+          p.oldY -= Math.random() * 35;
+        });
+      });
+    });
+
+    resetBtn?.addEventListener('click', () => spawnShape('fusuy'));
+
+    // Mouse Interaction / Dragging
+    let draggedPoint: Point | null = null;
+    let mouseX = 0;
+    let mouseY = 0;
+
+    canvas.addEventListener('mousedown', (e) => {
+      const rect = canvas.getBoundingClientRect();
+      mouseX = e.clientX - rect.left;
+      mouseY = e.clientY - rect.top;
+
+      let closestDist = 45;
+      draggedPoint = null;
+
+      bodies.forEach(b => {
+        b.points.forEach(p => {
+          const dx = p.x - mouseX;
+          const dy = p.y - mouseY;
+          const d = Math.sqrt(dx * dx + dy * dy);
+          if (d < closestDist) {
+            closestDist = d;
+            draggedPoint = p;
+          }
+        });
+      });
+    });
+
+    window.addEventListener('mousemove', (e) => {
+      const rect = canvas.getBoundingClientRect();
+      mouseX = e.clientX - rect.left;
+      mouseY = e.clientY - rect.top;
+      if (draggedPoint) {
+        draggedPoint.x = mouseX;
+        draggedPoint.y = mouseY;
+        draggedPoint.oldX = mouseX;
+        draggedPoint.oldY = mouseY;
+      }
+    });
+
+    window.addEventListener('mouseup', () => {
+      draggedPoint = null;
+    });
+
+    // Resize
+    function resize() {
+      const rect = container?.getBoundingClientRect();
+      if (!rect) return;
+      canvas.width = rect.width;
+      canvas.height = rect.height;
+      if (bodies.length === 0) spawnShape('fusuy');
+    }
+    resize();
+    window.addEventListener('resize', resize);
+
+    // Simulation & Render Loop
+    let lastTime = performance.now();
+    let frameCount = 0;
+    let fpsTimer = 0;
+
+    function render(now: number) {
+      const dtMs = now - lastTime;
+      lastTime = now;
+      frameCount++;
+      fpsTimer += dtMs;
+      if (fpsTimer >= 1000) {
+        if (fpsDisplay) fpsDisplay.textContent = `${frameCount} FPS`;
+        frameCount = 0;
+        fpsTimer = 0;
+      }
+
+      const w = canvas.width;
+      const h = canvas.height;
+
+      // Verlet Integration Sub-Steps
+      const subSteps = 6;
+      for (let s = 0; s < subSteps; s++) {
+        bodies.forEach(b => {
+          b.points.forEach(p => p.update(gravity / subSteps, w, h));
+          b.springs.forEach(sp => sp.solve(stiffness));
+        });
+      }
+
+      // Draw
+      ctx!.fillStyle = '#050608';
+      ctx!.fillRect(0, 0, w, h);
+
+      // Floor & Wall Grid
+      ctx!.strokeStyle = 'rgba(255, 255, 255, 0.05)';
+      ctx!.lineWidth = 1;
+      for (let x = 0; x < w; x += 40) {
+        ctx!.beginPath(); ctx!.moveTo(x, 0); ctx!.lineTo(x, h); ctx!.stroke();
+      }
+      for (let y = 0; y < h; y += 40) {
+        ctx!.beginPath(); ctx!.moveTo(0, y); ctx!.lineTo(w, y); ctx!.stroke();
+      }
+
+      // Draw Jelly Bodies
+      bodies.forEach(b => {
+        // Draw Soft Body Mesh Springs
+        ctx!.strokeStyle = 'rgba(255, 255, 255, 0.15)';
+        ctx!.lineWidth = 1;
+        b.springs.forEach(sp => {
+          ctx!.beginPath();
+          ctx!.moveTo(sp.p1.x, sp.p1.y);
+          ctx!.lineTo(sp.p2.x, sp.p2.y);
+          ctx!.stroke();
+        });
+
+        // Draw Soft Contour Polygon
+        if (b.points.length > 2) {
+          ctx!.fillStyle = b.color + '44'; // Semi-transparent fill
+          ctx!.strokeStyle = b.color;
+          ctx!.lineWidth = 3;
+          ctx!.beginPath();
+          // Points 1..N are perimeter
+          for (let i = 1; i < b.points.length; i++) {
+            const p = b.points[i];
+            if (i === 1) ctx!.moveTo(p.x, p.y);
+            else ctx!.lineTo(p.x, p.y);
+          }
+          ctx!.closePath();
+          ctx!.fill();
+          ctx!.stroke();
+        }
+
+        // Draw Nodes
+        ctx!.fillStyle = '#ffffff';
+        b.points.forEach((p, idx) => {
+          if (idx === 0) return; // Skip center
+          ctx!.beginPath();
+          ctx!.arc(p.x, p.y, 3, 0, Math.PI * 2);
+          ctx!.fill();
+        });
+      });
+
+      // Draw Mouse Pull Tether
+      if (draggedPoint) {
+        ctx!.strokeStyle = '#ffe600';
+        ctx!.lineWidth = 2;
+        ctx!.setLineDash([4, 4]);
+        ctx!.beginPath();
+        ctx!.moveTo(draggedPoint.x, draggedPoint.y);
+        ctx!.lineTo(mouseX, mouseY);
+        ctx!.stroke();
+        ctx!.setLineDash([]);
+      }
+
+      rafId = requestAnimationFrame(render);
+    }
+
+    rafId = requestAnimationFrame(render);
+  }
+
+  initSoftbodyJelly();
+    document.addEventListener('astro:page-load', initSoftbodyJelly);
+  document.addEventListener('astro:before-swap', () => {
+    if (rafId !== null) cancelAnimationFrame(rafId);
+  }, { once: true });
+</script>

@@ -1,0 +1,47 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import ReactionDiffusionCanvas from '../../components/sandboxes/ReactionDiffusionCanvas.astro';
+import SandboxLearningDrawer from '../../components/sandboxes/SandboxLearningDrawer.astro';
+import SandboxPagination from '../../components/sandboxes/SandboxPagination.astro';
+---
+
+<BaseLayout 
+  lang="tr" 
+  title="Gray-Scott Kimyasal Morfogenez // Yusuf Akçakaya"
+  description="Turing desenleri, leopar benekleri ve kimyasal difüzyon simülasyonu."
+  currentPath="/sandboxes/reaction-diffusion"
+>
+  <div class="mb-6">
+    <div class="flex items-center space-x-2 text-xs font-mono font-bold text-neutral-500 mb-2">
+      <a href="/" class="hover:underline text-black">DİZİN</a>
+      <span>/</span>
+      <a href="/sandboxes" class="hover:underline text-black">KUM_HAVUZLARI</a>
+      <span>/</span>
+      <span class="text-[#ffe600] bg-black px-1.5 py-0.5 font-bold">REACTION-DIFFUSION.TURING</span>
+    </div>
+    
+    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+      <div>
+        <h1 class="text-3xl sm:text-4xl font-black uppercase tracking-tight">
+          GRAY-SCOTT KİMYASAL TEPKİME
+        </h1>
+        <p class="text-xs sm:text-sm font-mono text-neutral-600 mt-1">
+          Alan Turing'in 1952 morfogenez modeli ve doğrusal olmayan kimyasal reaksiyon-difüzyon.
+        </p>
+      </div>
+      <div class="flex items-center space-x-2">
+        <a href="/sandboxes" class="brutal-btn px-3 py-1.5 text-xs bg-white hover:bg-[#ffe600]">
+          <span>← TÜM LABLAR</span>
+        </a>
+      </div>
+    </div>
+  </div>
+
+  <div class="mb-8">
+    <ReactionDiffusionCanvas lang="tr" />
+  </div>
+
+  <SandboxPagination currentSlug="reaction-diffusion" lang="tr" />
+
+  <SandboxLearningDrawer sandboxId="reaction-diffusion" lang="tr" />
+</BaseLayout>

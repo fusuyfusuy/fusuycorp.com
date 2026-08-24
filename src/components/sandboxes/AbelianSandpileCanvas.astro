@@ -1,0 +1,313 @@
+---
+// Abelian Sandpile Self-Organized Criticality Sandbox Component
+interface Props {
+  lang?: 'tr' | 'en';
+}
+
+const { lang = 'tr' } = Astro.props;
+
+const labels = {
+  tr: {
+    title: "ABELIAN KUM YIĞINI",
+    dropRate: "KUM DÖKME HIZI",
+    colorPalette: "RENK PALETİ",
+    clear: "🗑 TEMİZLE",
+    avalanche: "⚡ ÇIĞ BAŞLAT",
+    centerDrop: "⏳ MERKEZE DÖK",
+    tip: "💡 İPUCU: Öz-örgütlü fraktal çığları başlatmak için tuvale tıklayıp kum tanesi bırakın."
+  },
+  en: {
+    title: "ABELIAN SANDPILE MODEL",
+    dropRate: "SAND DROP RATE",
+    colorPalette: "COLOR PALETTE",
+    clear: "{labels.clear}",
+    avalanche: "{labels.avalanche}",
+    centerDrop: "{labels.centerDrop}",
+    tip: "💡 TIP: Click to deposit grains and observe self-organized critical fractal avalanches."
+  }
+}[lang === 'en' ? 'en' : 'tr'];
+---
+
+<div class="relative w-full h-[650px] brutal-border-thick bg-[#050608] overflow-hidden select-none" id="sandpile-container">
+  <canvas id="sandpile-canvas" class="w-full h-full block cursor-crosshair"></canvas>
+
+  <!-- Brutalist Floating HUD Control Panel -->
+  <div class="absolute top-4 left-4 z-20 brutal-box p-4 max-w-xs sm:max-w-sm bg-white/95 text-black backdrop-blur text-xs font-mono shadow-[4px_4px_0px_0px_#000] space-y-3">
+    <div class="flex items-center justify-between border-b-2 border-black pb-2">
+      <div class="font-black text-sm uppercase flex items-center space-x-1.5">
+        <span class="w-2.5 h-2.5 bg-[#ffe600] inline-block border border-black animate-pulse"></span>
+        <span>ABELIAN SANDPILE HUD</span>
+      </div>
+      <span class="px-1.5 py-0.5 bg-black text-[#00f0ff] font-bold text-[10px]" id="sandpile-status">RUNNING</span>
+    </div>
+
+    <!-- Mode Selector -->
+    <div>
+      <label class="block font-bold uppercase text-[10px] text-neutral-600 mb-1">
+        // GRAIN INJECTION MODE
+      </label>
+      <div class="grid grid-cols-2 gap-1 text-[10px]">
+        <button class="sp-mode brutal-btn py-1 px-1.5 text-left bg-[#ffe600] text-black" data-mode="center">
+          🏔️ CENTER DROP
+        </button>
+        <button class="sp-mode brutal-btn py-1 px-1.5 text-left bg-white text-black" data-mode="rain">
+          🌧️ FRACTAL RAIN
+        </button>
+      </div>
+    </div>
+
+    <!-- Palette Selector -->
+    <div>
+      <label class="block font-bold uppercase text-[10px] text-neutral-600 mb-1">
+        // COLOR PALETTE
+      </label>
+      <div class="grid grid-cols-3 gap-1 text-[10px]">
+        <button class="sp-pal brutal-btn py-1 text-center bg-[#ffe600] text-black font-bold" data-pal="neon">
+          NEON
+        </button>
+        <button class="sp-pal brutal-btn py-1 text-center bg-white text-black font-bold" data-pal="fire">
+          FIRE
+        </button>
+        <button class="sp-pal brutal-btn py-1 text-center bg-white text-black font-bold" data-pal="matrix">
+          CYBER
+        </button>
+      </div>
+    </div>
+
+    <!-- Speed & Burst Controls -->
+    <div class="space-y-2 pt-1 border-t border-neutral-200">
+      <div>
+        <div class="flex justify-between text-[10px] font-bold mb-1">
+          <span>SUB-STEPS / FRAME</span>
+          <span id="speed-val" class="text-black font-bold">25x</span>
+        </div>
+        <input type="range" id="speed-slider" min="1" max="60" step="2" value="25" class="w-full accent-black cursor-pointer" />
+      </div>
+
+      <div class="text-[10px] font-mono flex items-center justify-between text-neutral-600">
+        <span>TOTAL TOPPLES:</span>
+        <strong id="topple-counter" class="text-black font-black">0</strong>
+      </div>
+    </div>
+
+    <!-- Actions -->
+    <div class="grid grid-cols-2 gap-2 pt-1">
+      <button 
+        id="burst-sand-btn"
+        class="py-1 px-2 bg-[#ff2a85] text-white font-bold uppercase border-2 border-black shadow-[2px_2px_0px_0px_#000] hover:bg-[#ffe600] hover:text-black cursor-pointer"
+      >
+        💥 +10K GRAINS
+      </button>
+      <button 
+        id="clear-sand-btn"
+        class="py-1 px-2 bg-neutral-200 text-black font-bold uppercase border-2 border-black shadow-[2px_2px_0px_0px_#000] hover:bg-[#ff2a85] hover:text-white cursor-pointer"
+      >
+        🧹 CLEAR GRID
+      </button>
+    </div>
+
+    <div class="text-[10px] text-neutral-500 pt-1">
+      [Click on canvas to drop sand grains at cursor]
+    </div>
+  </div>
+</div>
+
+<script>
+  let rafId: number | null = null;
+
+  function initSandpile() {
+    if (rafId !== null) cancelAnimationFrame(rafId);
+    const container = document.getElementById('sandpile-container');
+    const canvas = document.getElementById('sandpile-canvas') as HTMLCanvasElement;
+    if (!container || !canvas) return;
+
+    const ctx = canvas.getContext('2d');
+    if (!ctx) return;
+
+    const speedSlider = document.getElementById('speed-slider') as HTMLInputElement;
+    const speedVal = document.getElementById('speed-val');
+    const toppleCounter = document.getElementById('topple-counter');
+    const burstBtn = document.getElementById('burst-sand-btn');
+    const clearBtn = document.getElementById('clear-sand-btn');
+    const modeBtns = document.querySelectorAll('.sp-mode');
+    const palBtns = document.querySelectorAll('.sp-pal');
+
+    const GRID_SIZE = 180;
+    let grid = new Int32Array(GRID_SIZE * GRID_SIZE);
+    let nextGrid = new Int32Array(GRID_SIZE * GRID_SIZE);
+
+    let mode: 'center' | 'rain' = 'center';
+    let palette = 'neon';
+    let subSteps = 25;
+    let totalTopples = 0;
+
+    function IX(x: number, y: number) {
+      return y * GRID_SIZE + x;
+    }
+
+    function initCenterDrop(grains = 60000) {
+      grid.fill(0);
+      const mid = Math.floor(GRID_SIZE / 2);
+      grid[IX(mid, mid)] = grains;
+      totalTopples = 0;
+    }
+
+    initCenterDrop();
+
+    modeBtns.forEach(btn => {
+      btn.addEventListener('click', () => {
+        modeBtns.forEach(b => b.className = 'sp-mode brutal-btn py-1 px-1.5 text-left bg-white text-black');
+        btn.className = 'sp-mode brutal-btn py-1 px-1.5 text-left bg-[#ffe600] text-black';
+        mode = btn.getAttribute('data-mode') as 'center' | 'rain';
+        if (mode === 'center') initCenterDrop();
+        else grid.fill(0);
+      });
+    });
+
+    palBtns.forEach(btn => {
+      btn.addEventListener('click', () => {
+        palBtns.forEach(b => b.className = 'sp-pal brutal-btn py-1 text-center bg-white text-black font-bold');
+        btn.className = 'sp-pal brutal-btn py-1 text-center bg-[#ffe600] text-black font-bold';
+        palette = btn.getAttribute('data-pal') || 'neon';
+      });
+    });
+
+    speedSlider?.addEventListener('input', () => {
+      subSteps = parseInt(speedSlider.value, 10);
+      if (speedVal) speedVal.textContent = `${subSteps}x`;
+    });
+
+    burstBtn?.addEventListener('click', () => {
+      const mid = Math.floor(GRID_SIZE / 2);
+      grid[IX(mid, mid)] += 15000;
+    });
+
+    clearBtn?.addEventListener('click', () => {
+      grid.fill(0);
+      totalTopples = 0;
+    });
+
+    // Step Simulation
+    function step() {
+      nextGrid.set(grid);
+      let toppled = false;
+
+      for (let y = 0; y < GRID_SIZE; y++) {
+        for (let x = 0; x < GRID_SIZE; x++) {
+          const num = grid[IX(x, y)];
+          if (num >= 4) {
+            const count = Math.floor(num / 4);
+            nextGrid[IX(x, y)] -= count * 4;
+
+            if (x > 0) nextGrid[IX(x - 1, y)] += count;
+            if (x < GRID_SIZE - 1) nextGrid[IX(x + 1, y)] += count;
+            if (y > 0) nextGrid[IX(x, y - 1)] += count;
+            if (y < GRID_SIZE - 1) nextGrid[IX(x, y + 1)] += count;
+
+            totalTopples += count;
+            toppled = true;
+          }
+        }
+      }
+
+      grid.set(nextGrid);
+
+      if (mode === 'rain' && Math.random() < 0.3) {
+        const rx = Math.floor(Math.random() * (GRID_SIZE - 20) + 10);
+        const ry = Math.floor(Math.random() * (GRID_SIZE - 20) + 10);
+        grid[IX(rx, ry)] += 16;
+      }
+
+      return toppled;
+    }
+
+    // Pointer Interaction
+    canvas.addEventListener('click', (e) => {
+      const rect = canvas.getBoundingClientRect();
+      const clickX = Math.floor(((e.clientX - rect.left) / rect.width) * GRID_SIZE);
+      const clickY = Math.floor(((e.clientY - rect.top) / rect.height) * GRID_SIZE);
+      if (clickX >= 0 && clickX < GRID_SIZE && clickY >= 0 && clickY < GRID_SIZE) {
+        grid[IX(clickX, clickY)] += 4000;
+      }
+    });
+
+    // Resize
+    function resize() {
+      const rect = container?.getBoundingClientRect();
+      if (!rect) return;
+      canvas.width = rect.width;
+      canvas.height = rect.height;
+    }
+    resize();
+    window.addEventListener('resize', resize);
+
+    // Offscreen render buffer
+    const offscreen = document.createElement('canvas');
+    offscreen.width = GRID_SIZE;
+    offscreen.height = GRID_SIZE;
+    const offCtx = offscreen.getContext('2d');
+    const imgData = offCtx!.createImageData(GRID_SIZE, GRID_SIZE);
+    const pixels = imgData.data;
+
+    // Palette Colors: 0, 1, 2, 3 grains
+    const colorMaps = {
+      neon: [
+        [5, 6, 8],       // 0 grains: Black background
+        [0, 240, 255],   // 1 grain: Cyan
+        [255, 42, 133],  // 2 grains: Magenta Pink
+        [255, 230, 0]    // 3 grains: Bright Yellow
+      ],
+      fire: [
+        [5, 6, 8],
+        [180, 20, 0],
+        [255, 120, 0],
+        [255, 230, 100]
+      ],
+      matrix: [
+        [5, 6, 8],
+        [16, 185, 129],
+        [163, 230, 53],
+        [255, 255, 255]
+      ]
+    };
+
+    function render() {
+      for (let s = 0; s < subSteps; s++) {
+        step();
+      }
+
+      const activeColors = colorMaps[palette as keyof typeof colorMaps] || colorMaps.neon;
+
+      for (let i = 0; i < grid.length; i++) {
+        const val = grid[i];
+        const pIdx = i * 4;
+        const colorIdx = Math.min(val, 3);
+        const rgb = activeColors[colorIdx];
+
+        pixels[pIdx] = rgb[0];
+        pixels[pIdx + 1] = rgb[1];
+        pixels[pIdx + 2] = rgb[2];
+        pixels[pIdx + 3] = 255;
+      }
+
+      offCtx!.putImageData(imgData, 0, 0);
+
+      ctx!.imageSmoothingEnabled = false;
+      ctx!.drawImage(offscreen, 0, 0, canvas.width, canvas.height);
+
+      if (toppleCounter) {
+        toppleCounter.textContent = totalTopples.toLocaleString();
+      }
+
+      rafId = requestAnimationFrame(render);
+    }
+
+    rafId = requestAnimationFrame(render);
+  }
+
+  initSandpile();
+    document.addEventListener('astro:page-load', initSandpile);
+  document.addEventListener('astro:before-swap', () => {
+    if (rafId !== null) cancelAnimationFrame(rafId);
+  }, { once: true });
+</script>

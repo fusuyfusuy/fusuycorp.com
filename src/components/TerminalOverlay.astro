@@ -1,0 +1,416 @@
+---
+// Global Unix-Compliant Quake Terminal CLI Overlay Component
+import type { Locale } from '../i18n/ui';
+
+interface Props {
+  lang?: Locale;
+}
+
+const { lang = 'tr' } = Astro.props;
+---
+
+<div 
+  id="quake-terminal-overlay" 
+  class="fixed inset-x-0 top-0 z-[99999] bg-[#0c0d10]/95 backdrop-blur-md border-b-4 border-[#ffe600] text-neutral-200 font-mono shadow-[0px_10px_30px_rgba(0,0,0,0.8)] select-none flex flex-col pointer-events-auto"
+  style="height: 65vh; max-height: 560px; transform: translateY(-100%); transition: transform 0.25s cubic-bezier(0.16, 1, 0.3, 1); display: none;"
+  data-lang={lang}
+>
+  <!-- Terminal Top Bar -->
+  <div class="bg-black text-[#ffe600] px-4 py-2 flex items-center justify-between border-b-2 border-neutral-800 text-xs font-bold shrink-0">
+    <div class="flex items-center space-x-2">
+      <span class="w-2.5 h-2.5 bg-[#ff2a85] inline-block"></span>
+      <span>YUSUF.OS // UNIX CLI TERMINAL</span>
+      <span class="text-neutral-500 font-normal hidden sm:inline">
+        {lang === 'tr' ? '| Komutlar için "help" yazın | Otomatik tamamlama için Tab' : '| Type "help" for commands | Tab for autocomplete'}
+      </span>
+    </div>
+    <div class="flex items-center space-x-3">
+      <span class="text-[10px] text-neutral-400 font-normal hidden sm:inline">
+        {lang === 'tr' ? 'KAPATMAK İÇİN [~] VEYA [ESC]' : 'PRESS [~] OR [ESC] TO CLOSE'}
+      </span>
+      <button id="close-terminal-btn" type="button" class="text-white hover:text-[#ff2a85] text-sm font-black px-1.5 border border-neutral-700 bg-neutral-900 cursor-pointer">
+        ✕
+      </button>
+    </div>
+  </div>
+
+  <!-- Terminal Output Window -->
+  <div id="terminal-output" class="flex-1 p-4 overflow-y-auto space-y-2 text-xs leading-relaxed font-mono">
+    <div class="text-[#00f0ff]">
+      ========================================================================<br/>
+      ⚡ YUSUF AKÇAKAYA UNIX CLI ENVIRONMENT (V.2026.08)<br/>
+      <span id="terminal-welcome-msg">
+        {lang === 'tr' 
+          ? 'Komutlar için &lt;strong class="text-[#ffe600]"&gt;help&lt;/strong&gt;, dosya sistemi için &lt;strong class="text-[#10b981]"&gt;ls&lt;/strong&gt;, gizli görev için &lt;strong class="text-[#ff2a85]"&gt;rabbithole&lt;/strong&gt; yazın.'
+          : 'Type &lt;strong class="text-[#ffe600]"&gt;help&lt;/strong&gt; for commands, &lt;strong class="text-[#10b981]"&gt;ls&lt;/strong&gt; to browse VFS, or &lt;strong class="text-[#ff2a85]"&gt;rabbithole&lt;/strong&gt; for hidden mystery.'
+        }
+      </span>
+      <br/>========================================================================
+    </div>
+  </div>
+
+  <!-- Dynamic Game Mounting Container (Snake, etc.) -->
+  <div id="terminal-game-mount" class="px-4 empty:hidden shrink-0"></div>
+
+  <!-- Terminal Input Bar -->
+  <div class="border-t-2 border-neutral-800 bg-[#0c0d10] p-3 flex items-center space-x-2 shrink-0">
+    <span id="terminal-prompt-label" class="text-[#10b981] font-black text-xs sm:text-sm whitespace-nowrap">fusuy@workbench:~$</span>
+    <input 
+      type="text" 
+      id="terminal-input" 
+      class="flex-1 bg-transparent border-none text-[#ffe600] font-mono text-xs sm:text-sm focus:outline-none placeholder-neutral-600"
+      placeholder={lang === 'tr' ? "unix komutu yazın... (örn: help, ls, lang en, matrix)" : "type unix command... (e.g. help, ls, lang tr, matrix)"}
+      autocomplete="off"
+      spellcheck="false"
+    />
+  </div>
+</div>
+
+<script>
+  import { VirtualFileSystem } from '../utils/terminal/vfs';
+  import { RabbitholeGame } from '../utils/terminal/rabbithole';
+  import { SnakeGame } from '../utils/terminal/snake';
+  import { CommandDispatcher } from '../utils/terminal/commands';
+
+  function setupQuakeTerminal() {
+    const rawOverlay = document.getElementById('quake-terminal-overlay');
+    const rawInput = document.getElementById('terminal-input') as HTMLInputElement | null;
+    const rawOutput = document.getElementById('terminal-output');
+    const rawGameMount = document.getElementById('terminal-game-mount');
+    const rawPromptLabel = document.getElementById('terminal-prompt-label');
+    const closeBtn = document.getElementById('close-terminal-btn');
+
+    if (!rawOverlay || !rawInput || !rawOutput || !rawGameMount || !rawPromptLabel) return;
+
+    // Prevent double initialization if already bound
+    if ((rawOverlay as any).__initialized) return;
+    (rawOverlay as any).__initialized = true;
+
+    const overlay: HTMLElement = rawOverlay;
+    const input: HTMLInputElement = rawInput;
+    const output: HTMLElement = rawOutput;
+    const gameMount: HTMLElement = rawGameMount;
+    const promptLabel: HTMLElement = rawPromptLabel;
+
+    let isOpen = false;
+    const history: string[] = [];
+    let historyIdx = -1;
+    let promptBadge = '';
+    let customPromptText: string | null = null;
+
+    // Initialize VFS, Rabbithole, and Snake
+    const vfs = new VirtualFileSystem();
+    const rabbithole = new RabbitholeGame();
+    const snake = new SnakeGame(gameMount);
+
+    if (typeof localStorage !== 'undefined' && localStorage.getItem('_sys_k_c9')) {
+      promptBadge = '👑';
+    }
+
+    const currentLang = (document.documentElement.lang === 'en' ? 'en' : 'tr') as 'tr' | 'en';
+    const welcomeMsgEl = document.getElementById('terminal-welcome-msg');
+    function updateWelcomeBanner() {
+      if (welcomeMsgEl) {
+        welcomeMsgEl.innerHTML = vfs.getWelcomeBannerHtml(currentLang);
+      }
+    }
+    updateWelcomeBanner();
+
+    function updatePrompt() {
+      if (customPromptText) {
+        promptLabel.textContent = customPromptText;
+        promptLabel.className = 'text-[#ff2a85] font-black text-xs sm:text-sm whitespace-nowrap animate-pulse';
+        input.placeholder = currentLang === 'tr' 
+          ? "cevabınızı girin... (çıkmak için 'exit' yazın)" 
+          : "enter your answer... (type 'exit' to abort)";
+      } else {
+        const displayPath = vfs.getDisplayPath();
+        promptLabel.textContent = `fusuy${promptBadge}@workbench:${displayPath}$`;
+        promptLabel.className = 'text-[#10b981] font-black text-xs sm:text-sm whitespace-nowrap';
+        input.placeholder = currentLang === 'tr' 
+          ? "unix komutu yazın... (örn: help, ls, lang en, matrix)" 
+          : "type unix command... (e.g. help, ls, lang tr, matrix)";
+      }
+      updateWelcomeBanner();
+    }
+    updatePrompt();
+
+    function openTerminal() {
+      overlay.style.display = 'flex';
+      void overlay.offsetHeight;
+      overlay.style.transform = 'translateY(0%)';
+      isOpen = true;
+      setTimeout(() => {
+        input.focus();
+      }, 50);
+    }
+
+    function closeTerminal() {
+      overlay.style.transform = 'translateY(-100%)';
+      isOpen = false;
+      setTimeout(() => {
+        if (!isOpen) {
+          overlay.style.display = 'none';
+        }
+      }, 260);
+    }
+
+    function toggleTerminal() {
+      if (isOpen) {
+        closeTerminal();
+      } else {
+        openTerminal();
+      }
+    }
+
+    // Expose on window for direct access
+    (window as any).fusuyTerminal = {
+      open: openTerminal,
+      close: closeTerminal,
+      toggle: toggleTerminal
+    };
+
+    function appendOutput(html: string) {
+      const line = document.createElement('div');
+      line.innerHTML = html;
+      output.appendChild(line);
+      output.scrollTop = output.scrollHeight;
+    }
+
+    function clearOutput() {
+      output.innerHTML = '';
+    }
+
+    const dispatcher = new CommandDispatcher({
+      vfs,
+      rabbithole,
+      snake,
+      history,
+      outputEl: output,
+      appendOutput,
+      clearOutput,
+      setPromptBadge: (b) => {
+        promptBadge = b;
+        updatePrompt();
+      },
+      setPromptText: (p) => {
+        customPromptText = p;
+        updatePrompt();
+      }
+    });
+
+    // Global Key Listeners
+    window.addEventListener('keydown', (e) => {
+      if (e.key === '`' || e.key === '~' || e.code === 'Backquote') {
+        if (e.target !== input) {
+          e.preventDefault();
+          toggleTerminal();
+        }
+      } else if ((e.metaKey || e.ctrlKey) && (e.key === 'k' || e.key === 'K' || e.code === 'KeyK')) {
+        e.preventDefault();
+        toggleTerminal();
+      } else if (e.key === 'Escape' && isOpen) {
+        if (snake.isActive) {
+          snake.stop();
+        } else {
+          closeTerminal();
+        }
+      }
+    });
+
+    closeBtn?.addEventListener('click', closeTerminal);
+
+    // Support all trigger events
+    window.addEventListener('open-terminal', () => {
+      openTerminal();
+    });
+
+    window.addEventListener('close-terminal', () => {
+      closeTerminal();
+    });
+
+    window.addEventListener('toggle-terminal', () => {
+      toggleTerminal();
+    });
+
+    window.addEventListener('toggle-fusuy-terminal', () => {
+      toggleTerminal();
+    });
+
+    // Delegate click on any [data-open-terminal]
+    document.addEventListener('click', (e) => {
+      const target = (e.target as HTMLElement)?.closest('[data-open-terminal], #header-cli-btn, .cli-launch-btn');
+      if (target) {
+        e.preventDefault();
+        toggleTerminal();
+      }
+    });
+
+    // Input handlers
+    input.addEventListener('keydown', (e) => {
+      // Autocomplete on Tab
+      if (e.key === 'Tab') {
+        e.preventDefault();
+        const currentVal = input.value;
+        const availableCmds = dispatcher.getCommandList();
+        const { newInputBuffer, matches } = vfs.getCompletions(currentVal, availableCmds);
+
+        input.value = newInputBuffer;
+
+        if (matches.length > 1) {
+          appendOutput(`
+<div class="text-neutral-400 font-mono text-xs flex flex-wrap gap-3 my-1">
+  ${matches.map(m => `<span class="text-[#00f0ff]">${m}</span>`).join('')}
+</div>`);
+        }
+        return;
+      }
+
+      // History navigation: Up / Down
+      if (e.key === 'ArrowUp') {
+        e.preventDefault();
+        if (history.length > 0) {
+          if (historyIdx === -1) historyIdx = history.length - 1;
+          else if (historyIdx > 0) historyIdx--;
+          input.value = history[historyIdx] || '';
+        }
+        return;
+      }
+
+      if (e.key === 'ArrowDown') {
+        e.preventDefault();
+        if (historyIdx !== -1) {
+          if (historyIdx < history.length - 1) {
+            historyIdx++;
+            input.value = history[historyIdx];
+          } else {
+            historyIdx = -1;
+            input.value = '';
+          }
+        }
+        return;
+      }
+
+      // Ctrl+C to cancel current line
+      if (e.ctrlKey && e.key === 'c') {
+        appendOutput(`<div class="text-neutral-500 font-mono">${promptLabel.textContent} ${input.value}^C</div>`);
+        input.value = '';
+        historyIdx = -1;
+        if (rabbithole.state !== 'idle') {
+          rabbithole.state = 'idle';
+          appendOutput('<div class="text-neutral-400 font-mono">// Cancelled.</div>');
+        }
+        return;
+      }
+
+      // Ctrl+L to clear screen
+      if (e.ctrlKey && e.key === 'l') {
+        e.preventDefault();
+        clearOutput();
+        return;
+      }
+
+      // Enter to execute command
+      if (e.key === 'Enter') {
+        const raw = input.value;
+        input.value = '';
+        historyIdx = -1;
+
+        if (raw.trim()) {
+          history.push(raw);
+          if (history.length > 50) history.shift();
+        }
+
+        appendOutput(`<div class="text-neutral-400 font-mono"><span class="text-[#10b981]">${promptLabel.textContent}</span> ${raw}</div>`);
+
+        dispatcher.execute(raw);
+        updatePrompt();
+      }
+    });
+  }
+
+  // Confetti Particle Explosion Handler for Easter Egg Victory
+  if (typeof window !== 'undefined') {
+    window.addEventListener('terminal-confetti', () => {
+      const canvas = document.createElement('canvas');
+      canvas.style.position = 'fixed';
+      canvas.style.top = '0';
+      canvas.style.left = '0';
+      canvas.style.width = '100vw';
+      canvas.style.height = '100vh';
+      canvas.style.pointerEvents = 'none';
+      canvas.style.zIndex = '999999';
+      document.body.appendChild(canvas);
+
+      const ctx = canvas.getContext('2d');
+      if (!ctx) return;
+
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+
+      const colors = ['#ffe600', '#00f0ff', '#ff2a85', '#10b981', '#ffffff', '#a855f7'];
+      const particles: Array<{
+        x: number;
+        y: number;
+        vx: number;
+        vy: number;
+        size: number;
+        color: string;
+        rotation: number;
+        rotationSpeed: number;
+        opacity: number;
+      }> = [];
+
+      for (let i = 0; i < 160; i++) {
+        particles.push({
+          x: canvas.width * 0.5 + (Math.random() - 0.5) * 350,
+          y: canvas.height * 0.4,
+          vx: (Math.random() - 0.5) * 16,
+          vy: Math.random() * -14 - 4,
+          size: Math.random() * 9 + 4,
+          color: colors[Math.floor(Math.random() * colors.length)],
+          rotation: Math.random() * 360,
+          rotationSpeed: (Math.random() - 0.5) * 14,
+          opacity: 1
+        });
+      }
+
+      const start = performance.now();
+      function render(now: number) {
+        const elapsed = now - start;
+        if (!ctx) return;
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+        let alive = false;
+        for (const p of particles) {
+          p.x += p.vx;
+          p.y += p.vy;
+          p.vy += 0.38; // gravity
+          p.rotation += p.rotationSpeed;
+          p.opacity = Math.max(0, 1 - elapsed / 4500);
+
+          if (p.opacity > 0) {
+            alive = true;
+            ctx.save();
+            ctx.translate(p.x, p.y);
+            ctx.rotate((p.rotation * Math.PI) / 180);
+            ctx.globalAlpha = p.opacity;
+            ctx.fillStyle = p.color;
+            ctx.fillRect(-p.size / 2, -p.size / 4, p.size, p.size / 2);
+            ctx.restore();
+          }
+        }
+
+        if (alive && elapsed < 4500) {
+          requestAnimationFrame(render);
+        } else {
+          canvas.remove();
+        }
+      }
+      requestAnimationFrame(render);
+    });
+  }
+
+  setupQuakeTerminal();
+  document.addEventListener('astro:page-load', setupQuakeTerminal);
+</script>

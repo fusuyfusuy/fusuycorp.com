@@ -1,0 +1,506 @@
+---
+// Strange Attractors 3D Chaotic Phase-Space Manifolds
+interface Props {
+  lang?: 'tr' | 'en';
+}
+
+const { lang = 'tr' } = Astro.props;
+
+const labels = {
+  tr: {
+    title: "3D STRANGE ATTRACTORS",
+    selector: "// KAOTİK MANİFOLD SEÇİCİ",
+    audioOn: "🔊 SES: AÇIK",
+    audioOff: "🔇 SES: KAPALI",
+    particleCount: "PARÇACIK SAYISI",
+    speed: "EVRİM HIZI (dt)",
+    colorPalette: "RENK PALETİ",
+    substeps: "İNTEGRASYON ADIMI",
+    tip: "💡 İPUCU: Faz uzayında 3D yörüngeyi döndürmek için fareyle sürükleyin."
+  },
+  en: {
+    title: "STRANGE ATTRACTORS 3D",
+    selector: "{labels.selector}",
+    audioOn: "🔊 AUDIO: ON",
+    audioOff: "🔇 AUDIO: OFF",
+    particleCount: "PARTICLE COUNT",
+    speed: "SIMULATION SPEED (dt)",
+    colorPalette: "COLOR PALETTE",
+    substeps: "INTEGRATION SUBSTEPS",
+    tip: "💡 TIP: Drag to rotate the chaotic phase-space trajectory in real-time 3D perspective."
+  }
+}[lang === 'en' ? 'en' : 'tr'];
+---
+
+<div class="relative w-full h-[650px] brutal-border-thick bg-[#030308] overflow-hidden select-none" id="attractor-container">
+  <canvas id="attractor-canvas" class="w-full h-full block cursor-grab active:cursor-grabbing"></canvas>
+
+  <!-- Brutalist Floating HUD Control Panel -->
+  <div class="absolute top-4 left-4 z-20 brutal-box p-4 max-w-xs sm:max-w-sm bg-white/95 text-black backdrop-blur text-xs font-mono shadow-[4px_4px_0px_0px_#000] space-y-3">
+    <div class="flex items-center justify-between border-b-2 border-black pb-2">
+      <div class="font-black text-sm uppercase flex items-center space-x-1.5">
+        <span class="w-2.5 h-2.5 bg-[#ff2a85] inline-block border border-black animate-pulse"></span>
+        <span>{labels.title}</span>
+      </div>
+      <button 
+        id="attractor-audio-btn"
+        class="px-2 py-0.5 bg-[#ffe600] text-black font-black uppercase border border-black text-[10px] hover:bg-[#ff2a85] hover:text-white cursor-pointer transition-colors"
+      >
+        {labels.audioOff}
+      </button>
+    </div>
+
+    <!-- Attractor Presets -->
+    <div>
+      <label class="block font-bold uppercase text-[10px] text-neutral-600 mb-1">
+        {labels.selector}
+      </label>
+      <div class="grid grid-cols-2 gap-1 text-[10px]">
+        <button class="attractor-preset brutal-btn py-1 px-1.5 text-left bg-[#ffe600] text-black font-bold" data-type="aizawa">
+          01. 🌌 Aizawa Torus
+        </button>
+        <button class="attractor-preset brutal-btn py-1 px-1.5 text-left bg-white text-black" data-type="lorenz">
+          02. 🦋 Lorenz Butterfly
+        </button>
+        <button class="attractor-preset brutal-btn py-1 px-1.5 text-left bg-white text-black" data-type="thomas">
+          03. 🌀 Thomas Cycloid
+        </button>
+        <button class="attractor-preset brutal-btn py-1 px-1.5 text-left bg-white text-black" data-type="rossler">
+          04. 🌪️ Rössler Ribbon
+        </button>
+      </div>
+    </div>
+
+    <!-- Parameters & Controls -->
+    <div class="space-y-2 pt-1 border-t border-neutral-200">
+      <div>
+        <div class="flex justify-between text-[10px] font-bold mb-1">
+          <span>{labels.speed}</span>
+          <span id="speed-val" class="text-black font-bold">1.0x</span>
+        </div>
+        <input type="range" id="speed-slider" min="0.2" max="3.0" step="0.1" value="1.0" class="w-full accent-black cursor-pointer" />
+      </div>
+
+      <div>
+        <div class="flex justify-between text-[10px] font-bold mb-1">
+          <span>PARTICLE STREAM DENSITY</span>
+          <span id="particles-val" class="text-black font-bold">1200</span>
+        </div>
+        <input type="range" id="particles-slider" min="300" max="3000" step="100" value="1200" class="w-full accent-black cursor-pointer" />
+      </div>
+
+      <div>
+        <div class="flex justify-between text-[10px] font-bold mb-1">
+          <span>TRAIL PERSISTENCE (PHOSPHOR)</span>
+          <span id="trail-val" class="text-black font-bold">0.92</span>
+        </div>
+        <input type="range" id="trail-slider" min="0.70" max="0.98" step="0.01" value="0.92" class="w-full accent-black cursor-pointer" />
+      </div>
+    </div>
+
+    <div class="flex items-center space-x-2 pt-2 border-t-2 border-black text-[10px]">
+      <button id="reset-particles-btn" class="flex-1 brutal-btn py-1 px-2 bg-neutral-100 hover:bg-[#00f0ff] font-bold text-center">
+        ⚡ RESET STREAM
+      </button>
+      <button id="color-cycle-btn" class="flex-1 brutal-btn py-1 px-2 bg-neutral-100 hover:bg-[#a3e635] font-bold text-center">
+        🎨 SPECTRUM SHIFT
+      </button>
+    </div>
+  </div>
+
+  <!-- Instruction Footer -->
+  <div class="absolute bottom-3 right-4 z-10 hidden sm:flex items-center space-x-2 bg-black/80 text-white font-mono text-[11px] px-3 py-1.5 border border-neutral-700 pointer-events-none">
+    <span class="text-[#00f0ff]">MOUSE DRAG</span>: 3D Orbit Rotate | 
+    <span class="text-[#ffe600]">SCROLL</span>: Zoom | 
+    <span class="text-[#ff2a85]">VELOCITY</span>: Modulates Audio Pitch
+  </div>
+</div>
+
+<script>
+  let rafId: number | null = null;
+  let audioCtx: AudioContext | null = null;
+
+  function initStrangeAttractor() {
+    if (rafId !== null) cancelAnimationFrame(rafId);
+    const canvas = document.getElementById('attractor-canvas') as HTMLCanvasElement;
+    if (!canvas) return;
+    const ctx = canvas.getContext('2d', { alpha: false });
+    if (!ctx) return;
+
+    let width = 0;
+    let height = 0;
+    function resize() {
+      const rect = canvas.getBoundingClientRect();
+      width = canvas.width = Math.floor(rect.width);
+      height = canvas.height = Math.floor(rect.height);
+    }
+    resize();
+    window.addEventListener('resize', resize);
+
+    // Camera 3D State
+    let rotX = 0.4;
+    let rotY = 0.6;
+    let zoom = 1.0;
+    let isDragging = false;
+    let lastMouseX = 0;
+    let lastMouseY = 0;
+
+    canvas.addEventListener('mousedown', (e) => {
+      isDragging = true;
+      lastMouseX = e.clientX;
+      lastMouseY = e.clientY;
+    });
+
+    window.addEventListener('mouseup', () => { isDragging = false; });
+    window.addEventListener('mousemove', (e) => {
+      if (!isDragging) return;
+      const dx = e.clientX - lastMouseX;
+      const dy = e.clientY - lastMouseY;
+      rotY += dx * 0.008;
+      rotX += dy * 0.008;
+      lastMouseX = e.clientX;
+      lastMouseY = e.clientY;
+    });
+
+    canvas.addEventListener('wheel', (e) => {
+      e.preventDefault();
+      zoom *= e.deltaY > 0 ? 0.92 : 1.08;
+      zoom = Math.max(0.2, Math.min(zoom, 5.0));
+    }, { passive: false });
+
+    // Touch events for mobile
+    canvas.addEventListener('touchstart', (e) => {
+      if (e.touches.length === 1) {
+        isDragging = true;
+        lastMouseX = e.touches[0].clientX;
+        lastMouseY = e.touches[0].clientY;
+      }
+    }, { passive: true });
+    canvas.addEventListener('touchmove', (e) => {
+      if (!isDragging || e.touches.length !== 1) return;
+      const dx = e.touches[0].clientX - lastMouseX;
+      const dy = e.touches[0].clientY - lastMouseY;
+      rotY += dx * 0.01;
+      rotX += dy * 0.01;
+      lastMouseX = e.touches[0].clientX;
+      lastMouseY = e.touches[0].clientY;
+    }, { passive: true });
+    canvas.addEventListener('touchend', () => { isDragging = false; });
+
+    // Simulation Parameters
+    let currentType: 'aizawa' | 'lorenz' | 'thomas' | 'rossler' = 'aizawa';
+    let speedMult = 1.0;
+    let particleCount = 1200;
+    let trailAlpha = 0.08;
+    let colorPalette = 0;
+
+    interface Particle {
+      x: number;
+      y: number;
+      z: number;
+      speed: number;
+    }
+
+    let particles: Particle[] = [];
+
+    function resetParticles() {
+      particles = [];
+      for (let i = 0; i < particleCount; i++) {
+        let x = (Math.random() - 0.5) * 2;
+        let y = (Math.random() - 0.5) * 2;
+        let z = (Math.random() - 0.5) * 2;
+        if (currentType === 'lorenz') {
+          x = (Math.random() - 0.5) * 10;
+          y = (Math.random() - 0.5) * 10;
+          z = 10 + Math.random() * 20;
+        } else if (currentType === 'rossler') {
+          x = (Math.random() - 0.5) * 5;
+          y = (Math.random() - 0.5) * 5;
+          z = Math.random() * 5;
+        }
+        particles.push({
+          x, y, z,
+          speed: 0
+        });
+      }
+    }
+    resetParticles();
+
+    // Attractor Differential Equations
+    function getDerivatives(type: string, x: number, y: number, z: number): [number, number, number] {
+      switch (type) {
+        case 'aizawa': {
+          const a = 0.95, b = 0.7, c = 0.6, d = 3.5, e = 0.25, f = 0.1;
+          const dx = (z - b) * x - d * y;
+          const dy = d * x + (z - b) * y;
+          const dz = c + a * z - (z * z * z) / 3 - (x * x + y * y) * (1 + e * z) + f * z * (x * x * x);
+          return [dx, dy, dz];
+        }
+        case 'lorenz': {
+          const sigma = 10.0, rho = 28.0, beta = 8.0 / 3.0;
+          const dx = sigma * (y - x);
+          const dy = x * (rho - z) - y;
+          const dz = x * y - beta * z;
+          return [dx, dy, dz];
+        }
+        case 'thomas': {
+          const b = 0.208186;
+          const dx = Math.sin(y) - b * x;
+          const dy = Math.sin(z) - b * y;
+          const dz = Math.sin(x) - b * z;
+          return [dx, dy, dz];
+        }
+        case 'rossler': {
+          const a = 0.2, b = 0.2, c = 5.7;
+          const dx = -y - z;
+          const dy = x + a * y;
+          const dz = b + z * (x - c);
+          return [dx, dy, dz];
+        }
+        default:
+          return [0, 0, 0];
+      }
+    }
+
+    function getScaleForType(type: string): number {
+      switch (type) {
+        case 'aizawa': return 130;
+        case 'lorenz': return 9.5;
+        case 'thomas': return 65;
+        case 'rossler': return 16;
+        default: return 100;
+      }
+    }
+
+    function getCenterOffset(type: string): [number, number, number] {
+      switch (type) {
+        case 'aizawa': return [0, 0, 0];
+        case 'lorenz': return [0, 0, -25];
+        case 'thomas': return [0, 0, 0];
+        case 'rossler': return [0, 0, -10];
+        default: return [0, 0, 0];
+      }
+    }
+
+    function getDtForType(type: string): number {
+      switch (type) {
+        case 'aizawa': return 0.008;
+        case 'lorenz': return 0.005;
+        case 'thomas': return 0.04;
+        case 'rossler': return 0.015;
+        default: return 0.01;
+      }
+    }
+
+    // WebAudio Synthesizer
+    let audioCtx: AudioContext | null = null;
+    let osc1: OscillatorNode | null = null;
+    let osc2: OscillatorNode | null = null;
+    let gainNode: GainNode | null = null;
+    let isAudioOn = false;
+
+    function toggleAudio() {
+      if (!audioCtx) {
+        const AudioContextClass = window.AudioContext || (window as any).webkitAudioContext;
+        audioCtx = new AudioContextClass();
+        gainNode = audioCtx.createGain();
+        gainNode.gain.setValueAtTime(0.08, audioCtx.currentTime);
+        gainNode.connect(audioCtx.destination);
+
+        osc1 = audioCtx.createOscillator();
+        osc1.type = 'sawtooth';
+        osc1.frequency.setValueAtTime(110, audioCtx.currentTime);
+        osc1.connect(gainNode);
+        osc1.start();
+
+        osc2 = audioCtx.createOscillator();
+        osc2.type = 'sine';
+        osc2.frequency.setValueAtTime(220, audioCtx.currentTime);
+        osc2.connect(gainNode);
+        osc2.start();
+      }
+
+      if (audioCtx.state === 'suspended') {
+        audioCtx.resume();
+      }
+
+      isAudioOn = !isAudioOn;
+      if (gainNode) {
+        gainNode.gain.setTargetAtTime(isAudioOn ? 0.08 : 0, audioCtx.currentTime, 0.05);
+      }
+
+      const btn = document.getElementById('attractor-audio-btn');
+      if (btn) {
+        btn.textContent = isAudioOn ? '🔊 AUDIO: ON' : '🔈 AUDIO: OFF';
+        btn.className = isAudioOn 
+          ? 'px-2 py-0.5 bg-[#ff2a85] text-white font-black uppercase border border-black text-[10px] cursor-pointer'
+          : 'px-2 py-0.5 bg-[#ffe600] text-black font-black uppercase border border-black text-[10px] cursor-pointer';
+      }
+    }
+
+    // UI Hookups
+    document.querySelectorAll('.attractor-preset').forEach(btn => {
+      btn.addEventListener('click', (e) => {
+        const target = e.currentTarget as HTMLElement;
+        const type = target.getAttribute('data-type') as any;
+        if (type) {
+          currentType = type;
+          document.querySelectorAll('.attractor-preset').forEach(b => {
+            b.className = 'attractor-preset brutal-btn py-1 px-1.5 text-left bg-white text-black';
+          });
+          target.className = 'attractor-preset brutal-btn py-1 px-1.5 text-left bg-[#ffe600] text-black font-bold';
+          resetParticles();
+        }
+      });
+    });
+
+    const speedSlider = document.getElementById('speed-slider') as HTMLInputElement;
+    const speedVal = document.getElementById('speed-val');
+    speedSlider?.addEventListener('input', (e) => {
+      speedMult = parseFloat((e.target as HTMLInputElement).value);
+      if (speedVal) speedVal.textContent = `${speedMult.toFixed(1)}x`;
+    });
+
+    const particlesSlider = document.getElementById('particles-slider') as HTMLInputElement;
+    const particlesVal = document.getElementById('particles-val');
+    particlesSlider?.addEventListener('input', (e) => {
+      particleCount = parseInt((e.target as HTMLInputElement).value, 10);
+      if (particlesVal) particlesVal.textContent = `${particleCount}`;
+      resetParticles();
+    });
+
+    const trailSlider = document.getElementById('trail-slider') as HTMLInputElement;
+    const trailVal = document.getElementById('trail-val');
+    trailSlider?.addEventListener('input', (e) => {
+      const v = parseFloat((e.target as HTMLInputElement).value);
+      trailAlpha = 1.0 - v;
+      if (trailVal) trailVal.textContent = v.toFixed(2);
+    });
+
+    document.getElementById('reset-particles-btn')?.addEventListener('click', resetParticles);
+    document.getElementById('attractor-audio-btn')?.addEventListener('click', toggleAudio);
+    document.getElementById('color-cycle-btn')?.addEventListener('click', () => {
+      colorPalette = (colorPalette + 1) % 3;
+    });
+
+    function getParticleColor(speed: number, palette: number): string {
+      const norm = Math.min(1.0, speed / 25.0);
+      if (palette === 0) {
+        const r = Math.floor(norm * 255);
+        const g = Math.floor((1 - norm) * 240 + norm * 42);
+        const b = Math.floor((1 - norm) * 255 + norm * 133);
+        return `rgb(${r}, ${g}, ${b})`;
+      } else if (palette === 1) {
+        const r = Math.floor(163 + norm * 92);
+        const g = Math.floor(230 - norm * 60);
+        const b = Math.floor((1 - norm) * 53);
+        return `rgb(${r}, ${g}, ${b})`;
+      } else {
+        const r = Math.floor(140 + norm * 115);
+        const g = Math.floor(40 + norm * 215);
+        const b = Math.floor(255);
+        return `rgb(${r}, ${g}, ${b})`;
+      }
+    }
+
+    let avgSpeed = 0;
+
+    function render() {
+      rafId = requestAnimationFrame(render);
+      if (!ctx || width === 0 || height === 0) return;
+
+      // Phosphor Fade Accumulation
+      ctx.fillStyle = `rgba(3, 3, 8, ${trailAlpha})`;
+      ctx.fillRect(0, 0, width, height);
+
+      const baseDt = getDtForType(currentType);
+      const dt = baseDt * speedMult;
+      const baseScale = getScaleForType(currentType) * zoom;
+      const [offX, offY, offZ] = getCenterOffset(currentType);
+
+      const cosY = Math.cos(rotY);
+      const sinY = Math.sin(rotY);
+      const cosX = Math.cos(rotX);
+      const sinX = Math.sin(rotX);
+      const cx = width / 2;
+      const cy = height / 2;
+
+      let totalVel = 0;
+      const subSteps = 2;
+      const subDt = dt / subSteps;
+
+      for (let s = 0; s < subSteps; s++) {
+        for (let i = 0; i < particles.length; i++) {
+          const p = particles[i];
+
+          const [k1x, k1y, k1z] = getDerivatives(currentType, p.x, p.y, p.z);
+          const midX = p.x + 0.5 * subDt * k1x;
+          const midY = p.y + 0.5 * subDt * k1y;
+          const midZ = p.z + 0.5 * subDt * k1z;
+          const [k2x, k2y, k2z] = getDerivatives(currentType, midX, midY, midZ);
+
+          const prevX = p.x;
+          const prevY = p.y;
+          const prevZ = p.z;
+
+          p.x += subDt * k2x;
+          p.y += subDt * k2y;
+          p.z += subDt * k2z;
+
+          const dx = p.x - prevX;
+          const dy = p.y - prevY;
+          const dz = p.z - prevZ;
+          p.speed = Math.sqrt(dx * dx + dy * dy + dz * dz) / subDt;
+          totalVel += p.speed;
+
+          if (isNaN(p.x) || Math.abs(p.x) > 200 || Math.abs(p.y) > 200 || Math.abs(p.z) > 200) {
+            p.x = (Math.random() - 0.5) * 2;
+            p.y = (Math.random() - 0.5) * 2;
+            p.z = (Math.random() - 0.5) * 2;
+          }
+
+          if (s === subSteps - 1) {
+            const px = p.x + offX;
+            const py = p.y + offY;
+            const pz = p.z + offZ;
+
+            const x1 = px * cosY - pz * sinY;
+            const z1 = px * sinY + pz * cosY;
+
+            const y2 = py * cosX - z1 * sinX;
+            const z2 = py * sinX + z1 * cosX;
+
+            const perspective = 600 / (600 + z2);
+            const screenX = cx + x1 * baseScale * perspective;
+            const screenY = cy - y2 * baseScale * perspective;
+
+            const radius = Math.max(0.6, 1.4 * perspective);
+
+            ctx.fillStyle = getParticleColor(p.speed, colorPalette);
+            ctx.beginPath();
+            ctx.arc(screenX, screenY, radius, 0, Math.PI * 2);
+            ctx.fill();
+          }
+        }
+      }
+
+      avgSpeed = totalVel / (particles.length * subSteps);
+
+      if (isAudioOn && audioCtx && osc1 && osc2) {
+        const targetFreq1 = 110 + (avgSpeed * 8.5) % 660;
+        const targetFreq2 = 165 + (avgSpeed * 12.7) % 880;
+        osc1.frequency.setTargetAtTime(targetFreq1, audioCtx.currentTime, 0.05);
+        osc2.frequency.setTargetAtTime(targetFreq2, audioCtx.currentTime, 0.05);
+      }
+    }
+
+    rafId = requestAnimationFrame(render);
+  }
+
+  initStrangeAttractor();
+  document.addEventListener('astro:page-load', initStrangeAttractor);
+  document.addEventListener('astro:before-swap', () => {
+    if (rafId !== null) cancelAnimationFrame(rafId);
+    if (audioCtx && audioCtx.state !== 'closed') audioCtx.close();
+  }, { once: true });
+</script>

@@ -1,0 +1,101 @@
+---
+interface Props {
+  currentSlug: string;
+  lang?: 'tr' | 'en';
+}
+
+const { currentSlug, lang = 'tr' } = Astro.props;
+
+export const SANDBOX_CATALOG = [
+  { slug: 'particle-physics', tr: 'Parçacık Fiziği Simülatörü', en: 'Particle Physics Lab' },
+  { slug: 'cellular-automata', tr: 'Hücresel Otomat & Sanat', en: 'Cellular Automata Art' },
+  { slug: 'boids', tr: 'Boids Sürü Zekâsı', en: 'Boids Swarm & Predator Lab' },
+  { slug: 'chiptune', tr: '8-Bit Chiptune Tracker', en: '8-Bit Chiptune Tracker' },
+  { slug: 'bytebeat', tr: 'Bytebeat Kod Sentezleyici', en: 'Bytebeat Code Synthesizer' },
+  { slug: 'double-pendulum', tr: 'Lagrange Çift Sarkaç', en: 'Double Pendulum Chaos Lab' },
+  { slug: 'euclidean-rhythms', tr: 'Öklid Poliritim Çarkı', en: 'Euclidean Polyrhythm Wheel' },
+  { slug: 'ascii-cam', tr: 'ASCII Kamera Raycaster', en: 'ASCII Webcam Raycaster' },
+  { slug: 'fluid-dynamics', tr: 'Euler Akışkanlar Dinamiği', en: 'Eulerian Fluid Dye Mixer' },
+  { slug: 'physarum', tr: 'Physarum Cıvık Mantar', en: 'Physarum Slime Mold' },
+  { slug: 'sandpile', tr: 'Abelian Kum Yığını Çığı', en: 'Abelian Sandpile Avalanche' },
+  { slug: 'langtons-ant', tr: 'Langton Karıncası Çoklu Evreni', en: "Langton's Ant Multiverse" },
+  { slug: 'smoothlife', tr: 'SmoothLife Sürekli Otomat', en: 'SmoothLife Continuous Automata' },
+  { slug: 'softbody-jelly', tr: 'Esnek Jöle & Yay Fiziği', en: 'Soft-Body Jelly Physics' },
+  { slug: 'theremin', tr: 'Optik Delay Teremin', en: 'Pointer Delay Theremin' },
+  { slug: 'granular-shredder', tr: 'Granüler Örnek Parçalayıcı', en: 'Granular Sample Shredder' },
+  { slug: 'sdf-raymarcher', tr: '3D SDF Shader Raymarcher', en: '3D SDF Shader Raymarcher' },
+  { slug: 'gravity-nbody', tr: 'Relativistik N-Cisim Çekimi', en: 'Relativistic N-Body Gravity' },
+  { slug: 'modem-telecom', tr: 'V.90 56k Modem & QAM', en: 'V.90 56k Modem & QAM' },
+  { slug: 'barnsley-fern', tr: 'Barnsley Eğrelti Otu Fraktalı', en: 'Barnsley Fern & IFS Fractals' },
+  { slug: 'chladni-plates', tr: 'Akustik Chladni Plakaları', en: 'Acoustic Chladni Plates' },
+  { slug: 'reaction-diffusion', tr: 'Reaksiyon-Difüzyon Turing', en: 'Reaction-Diffusion Turing' },
+  { slug: 'delaunay-voronoi', tr: 'Delaunay & Voronoi Mozaikleme', en: 'Delaunay & Voronoi Mesh' },
+  { slug: 'audio-visualizer-3d', tr: '3D Ses Şelalesi & Lissajous', en: '3D Audio Waterfall' },
+  { slug: 'strange-attractors-3d', tr: 'Garip Çekiciler 3D Manifold', en: 'Strange Attractors 3D Manifolds' },
+  { slug: 'befunge-vm', tr: 'Befunge-93 2D Mekânsal VM', en: 'Befunge-93 2D Spatial VM' },
+  { slug: 'poincare-hyperbolic', tr: 'Poincaré Hiperbolik Disk', en: 'Poincaré Hyperbolic Disk' },
+  { slug: 'quantum-walk', tr: 'Kuantum Yürüyüş & Süperpozisyon', en: 'Quantum Walk & Superposition' },
+  { slug: 'lsystem-flora', tr: 'L-Sistem Üretken Botaniği', en: 'L-System Generative Flora' },
+  { slug: 'rule110-automata', tr: 'Rule 110 Turing Çarpıştırıcı', en: 'Rule 110 Turing Collider' },
+  { slug: 'bifurcation-chaos', tr: 'Feigenbaum Çatallanma Ağacı', en: 'Feigenbaum Bifurcation Tree' },
+  { slug: 'victory-proofer', tr: 'Victory Proofer Doğrulayıcı', en: 'Victory Proofer Validator' }
+];
+
+const currentIndex = SANDBOX_CATALOG.findIndex(s => s.slug === currentSlug);
+const validIndex = currentIndex >= 0 ? currentIndex : 0;
+
+const prevIndex = (validIndex - 1 + SANDBOX_CATALOG.length) % SANDBOX_CATALOG.length;
+const nextIndex = (validIndex + 1) % SANDBOX_CATALOG.length;
+
+const prevItem = SANDBOX_CATALOG[prevIndex];
+const nextItem = SANDBOX_CATALOG[nextIndex];
+
+const isEn = lang === 'en';
+const prevTitle = isEn ? prevItem.en : prevItem.tr;
+const nextTitle = isEn ? nextItem.en : nextItem.tr;
+
+const prevUrl = isEn ? `/en/sandboxes/${prevItem.slug}` : `/sandboxes/${prevItem.slug}`;
+const nextUrl = isEn ? `/en/sandboxes/${nextItem.slug}` : `/sandboxes/${nextItem.slug}`;
+const allUrl = isEn ? `/en/sandboxes` : `/sandboxes`;
+---
+
+<nav aria-label={isEn ? "Sandbox Navigation" : "Kum Havuzu Gezintisi"} class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 my-8 font-mono">
+  <!-- Previous Sandbox Button -->
+  <a 
+    href={prevUrl} 
+    class="brutal-box p-4 bg-white hover:bg-[#ffe600] flex flex-col justify-between group transition-all duration-150 border-3 border-black shadow-[4px_4px_0px_0px_#000] hover:translate-x-[-2px] hover:translate-y-[-2px] hover:shadow-[6px_6px_0px_0px_#000]"
+  >
+    <span class="text-[10px] font-black uppercase text-neutral-500 group-hover:text-black flex items-center gap-1.5">
+      <span class="text-xs">←</span> {isEn ? 'PREVIOUS EXPERIMENT' : 'ÖNCEKİ KUM HAVUZU'}
+    </span>
+    <span class="font-black text-sm uppercase tracking-tight text-black mt-2 group-hover:underline">
+      {prevTitle}
+    </span>
+  </a>
+
+  <!-- All Sandboxes Grid Hub (Center on Desktop) -->
+  <a 
+    href={allUrl} 
+    class="hidden lg:flex brutal-box p-4 bg-black text-white hover:bg-[#111] flex-col justify-center items-center text-center group border-3 border-black shadow-[4px_4px_0px_0px_#000] hover:translate-y-[-2px] hover:shadow-[6px_6px_0px_0px_#000]"
+  >
+    <span class="text-[10px] font-black uppercase text-[#00f0ff] tracking-wider">
+      // INDEX [{validIndex + 1} / 32]
+    </span>
+    <span class="font-black text-sm uppercase tracking-tight text-white group-hover:text-[#ffe600] mt-1 transition-colors">
+      {isEn ? 'ALL 32 SANDBOXES' : 'TÜM 32 KUM HAVUZU'}
+    </span>
+  </a>
+
+  <!-- Next Sandbox Button -->
+  <a 
+    href={nextUrl} 
+    class="brutal-box p-4 bg-white hover:bg-[#00f0ff] flex flex-col justify-between items-end text-right group transition-all duration-150 border-3 border-black shadow-[4px_4px_0px_0px_#000] hover:translate-x-[2px] hover:translate-y-[-2px] hover:shadow-[6px_6px_0px_0px_#000]"
+  >
+    <span class="text-[10px] font-black uppercase text-neutral-500 group-hover:text-black flex items-center gap-1.5">
+      {isEn ? 'NEXT EXPERIMENT' : 'SONRAKİ KUM HAVUZU'} <span class="text-xs">→</span>
+    </span>
+    <span class="font-black text-sm uppercase tracking-tight text-black mt-2 group-hover:underline">
+      {nextTitle}
+    </span>
+  </a>
+</nav>

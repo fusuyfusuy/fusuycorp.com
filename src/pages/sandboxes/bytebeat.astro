@@ -1,0 +1,47 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import BytebeatSynth from '../../components/sandboxes/BytebeatSynth.astro';
+import SandboxLearningDrawer from '../../components/sandboxes/SandboxLearningDrawer.astro';
+import SandboxPagination from '../../components/sandboxes/SandboxPagination.astro';
+---
+
+<BaseLayout 
+  lang="tr" 
+  title="Bytebeat Matematiksel Müzik // Yusuf Akçakaya"
+  description="Tek satırlık C formülleriyle canlı 8-bit mikrotonal ses üreten algoritmik sentezleyici."
+  currentPath="/sandboxes/bytebeat"
+>
+  <div class="mb-6">
+    <div class="flex items-center space-x-2 text-xs font-mono font-bold text-neutral-500 mb-2">
+      <a href="/" class="hover:underline text-black">DİZİN</a>
+      <span>/</span>
+      <a href="/sandboxes" class="hover:underline text-black">KUM_HAVUZLARI</a>
+      <span>/</span>
+      <span class="text-[#ffe600] bg-black px-1.5 py-0.5 font-bold">BYTEBEAT.ALGO</span>
+    </div>
+    
+    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+      <div>
+        <h1 class="text-3xl sm:text-4xl font-black uppercase tracking-tight">
+          BYTEBEAT MATEMATİKSEL MÜZİK
+        </h1>
+        <p class="text-xs sm:text-sm font-mono text-neutral-600 mt-1">
+          Viznut'un keşfettiği tek satırlık aritmetik C ifadeleriyle saf algoritmik ses üretimi.
+        </p>
+      </div>
+      <div class="flex items-center space-x-2">
+        <a href="/sandboxes" class="brutal-btn px-3 py-1.5 text-xs bg-white hover:bg-[#ffe600]">
+          <span>← TÜM LABLAR</span>
+        </a>
+      </div>
+    </div>
+  </div>
+
+  <div class="mb-8">
+    <BytebeatSynth lang="tr" />
+  </div>
+
+  <SandboxPagination currentSlug="bytebeat" lang="tr" />
+
+  <SandboxLearningDrawer sandboxId="bytebeat" lang="tr" />
+</BaseLayout>

@@ -1,0 +1,135 @@
+---
+import BaseLayout from '../../../layouts/BaseLayout.astro';
+import { localizedProjects } from '../../../i18n/projects';
+import SandboxFilter from '../../../components/sandboxes/SandboxFilter.astro';
+
+const lang = 'en';
+const sandboxProjects = localizedProjects[lang].filter(p => p.category === 'sandbox');
+
+const TOY_CATEGORY_MAP: Record<string, string> = {
+  'particle-physics': 'physics',
+  'cellular-automata': 'automata',
+  'boids': 'physics',
+  'chiptune': 'audio',
+  'bytebeat': 'audio',
+  'double-pendulum': 'physics',
+  'euclidean-rhythms': 'audio',
+  'ascii-cam': 'esoteric',
+  'fluid-dynamics': 'physics',
+  'physarum': 'automata',
+  'sandpile': 'automata',
+  'langtons-ant': 'automata',
+  'smoothlife': 'automata',
+  'softbody-jelly': 'physics',
+  'theremin': 'audio',
+  'granular-shredder': 'audio',
+  'sdf-raymarcher': 'esoteric',
+  'gravity-nbody': 'physics',
+  'modem-telecom': 'audio',
+  'barnsley-fern': 'chaos',
+  'chladni-plates': 'chaos',
+  'reaction-diffusion': 'chaos',
+  'delaunay-voronoi': 'chaos',
+  'audio-visualizer-3d': 'audio',
+  'strange-attractors-3d': 'chaos',
+  'befunge-vm': 'esoteric',
+  'poincare-hyperbolic': 'esoteric',
+  'quantum-walk': 'esoteric',
+  'lsystem-flora': 'esoteric',
+  'rule110-automata': 'automata',
+  'bifurcation-chaos': 'chaos',
+  'victory-proofer': 'esoteric'
+};
+---
+
+<BaseLayout 
+  title="Computational Sandboxes & Creative Labs // Yusuf Akçakaya"
+  description="Zero-dependency, high frame-rate 2D Canvas and Web Audio API synthesizer toys executing natively in your browser."
+  currentPath="/en/sandboxes"
+  lang={lang}
+>
+  <div class="mb-8">
+    <div class="flex items-center space-x-2 text-xs font-mono font-bold text-neutral-500 mb-2">
+      <a href="/en" class="hover:underline text-black">DIRECTORY</a>
+      <span>/</span>
+      <span class="text-[#10b981]">SANDBOXES</span>
+    </div>
+    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+      <h1 class="text-3xl sm:text-5xl font-black uppercase tracking-tight">
+        COMPUTATIONAL SANDBOXES
+      </h1>
+      <span class="px-3 py-1 bg-black text-[#ffe600] font-mono font-black text-xs border-2 border-black self-start sm:self-auto">
+        {sandboxProjects.length} ACTIVE EXPERIMENTS
+      </span>
+    </div>
+    <p class="text-xs sm:text-sm font-mono text-neutral-600 mt-2 max-w-2xl">
+      Zero-dependency, high frame-rate 2D Canvas and Web Audio API synthesizer toys executing natively in your browser.
+    </p>
+  </div>
+
+  <!-- Category Filters & Search -->
+  <SandboxFilter lang="en" />
+
+  <!-- Sandbox Cards Grid -->
+  <div class="grid grid-cols-1 md:grid-cols-2 gap-8 mb-12" id="sandboxes-grid">
+    {sandboxProjects.map((sandbox) => {
+      const slug = sandbox.href.replace('/sandboxes/', '').replace('/en/sandboxes/', '');
+      const toyCategory = TOY_CATEGORY_MAP[slug] || 'esoteric';
+      return (
+        <div 
+          class="sandbox-card brutal-box p-6 bg-white flex flex-col justify-between border-3 border-black shadow-[6px_6px_0px_0px_#000] transition-all"
+          data-toy-category={toyCategory}
+          data-slug={slug}
+        >
+          <div>
+            <div class="flex items-center justify-between mb-3">
+              <span class="text-xs font-black uppercase px-2.5 py-1 bg-[#10b981] text-black border-2 border-black">
+                {sandbox.badge}
+              </span>
+              <span class="text-xs font-mono font-bold text-neutral-400">
+                {sandbox.year}
+              </span>
+            </div>
+
+            <h2 class="text-2xl font-black uppercase tracking-tight mb-1">
+              <a href={sandbox.href} class="hover:text-[#ff2a85]">
+                {sandbox.title}
+              </a>
+            </h2>
+            <div class="text-xs font-mono font-bold text-neutral-500 mb-4">
+              // {sandbox.subtitle}
+            </div>
+
+            <p class="text-xs sm:text-sm font-mono text-neutral-700 leading-relaxed mb-6">
+              {sandbox.description}
+            </p>
+
+            {sandbox.stats && (
+              <div class="grid grid-cols-3 gap-2 p-3 bg-neutral-100 border-2 border-black text-xs font-mono mb-6">
+                {sandbox.stats.map(st => (
+                  <div>
+                    <span class="text-neutral-500 block text-[9px] uppercase">{st.label}</span>
+                    <span class="font-bold text-black">{st.value}</span>
+                  </div>
+                ))}
+              </div>
+            )}
+          </div>
+
+          <div class="pt-4 border-t-2 border-black flex items-center justify-between">
+            <div class="flex flex-wrap gap-1">
+              {sandbox.tags.map(t => (
+                <span class="text-xs font-mono px-2 py-0.5 bg-neutral-200 border border-black">
+                  #{t}
+                </span>
+              ))}
+            </div>
+            <a href={sandbox.href} class="brutal-btn py-2 px-5 text-xs bg-[#ffe600] text-black hover:bg-[#ff2a85] hover:text-white">
+              RUN EXPERIMENT →
+            </a>
+          </div>
+        </div>
+      );
+    })}
+  </div>
+</BaseLayout>

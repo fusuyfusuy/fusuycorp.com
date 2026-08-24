@@ -1,0 +1,234 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import ProjectCard from '../../components/ProjectCard.astro';
+import DirectoryFilter from '../../components/DirectoryFilter.astro';
+import { localizedProjects } from '../../i18n/projects';
+
+const lang = 'en';
+const projects = localizedProjects[lang];
+const productionApps = projects.filter(p => p.category === 'deployed');
+const toySandboxes = projects.filter(p => p.category === 'sandbox');
+---
+
+<BaseLayout 
+  title="Yusuf Akçakaya // Personal Sandbox, Weird Concepts & Projects"
+  description="Personal webzine, self-developed production projects, and interactive computing playground by Yusuf Akçakaya."
+  currentPath="/en"
+  lang={lang}
+>
+  <!-- Hero Section -->
+  <section class="mb-14">
+    <div class="brutal-box p-6 sm:p-10 bg-[#ffffff] relative overflow-hidden">
+      <!-- Stamp Badge in Top Corner -->
+      <div class="absolute -right-12 -top-12 w-36 h-36 bg-[#ffe600] border-2 border-black rotate-12 flex items-end justify-center pb-3 font-mono font-black text-[11px] shadow-[2px_2px_0px_0px_#000] select-none pointer-events-none">
+        V.2026.08
+      </div>
+
+      <!-- Identity Header -->
+      <div class="flex items-center space-x-2 text-xs font-mono font-bold text-neutral-600 mb-4">
+        <span class="px-2 py-0.5 bg-black text-[#00f0ff] border border-black uppercase">
+          WORKBENCH & DIGITAL LAB
+        </span>
+        <span>//</span>
+        <span class="text-neutral-500">HOMEPAGE_INDEX.MD</span>
+      </div>
+
+      <h1 class="text-3xl sm:text-5xl lg:text-6xl font-black uppercase tracking-tight leading-tight sm:leading-none mb-6">
+        Weird Concepts, <br class="hidden sm:inline" />
+        <span class="bg-[#ffe600] px-2 py-0.5 border-2 border-black inline-block shadow-[4px_4px_0px_0px_#000] -rotate-1">
+          Playful Sandboxes
+        </span> <br />
+        & Deployed Systems.
+      </h1>
+
+      <p class="text-sm sm:text-base text-neutral-700 max-w-3xl leading-relaxed mb-8 font-mono">
+        Hey, I'm <strong class="text-black font-black underline">Yusuf</strong>. This is my personal playground on the web, developed mostly (completely) through vibe coding — an eccentric digital workshop where me and my agent friends build interactive canvas simulations, zero-jank WebAudio tools, and self-developed production applications.
+      </p>
+
+      <!-- Quick Action Buttons -->
+      <div class="flex flex-wrap items-center gap-3">
+        <a href="/en/whoami" class="brutal-btn px-4 py-2.5 text-xs sm:text-sm bg-black text-white hover:bg-[#ff2a85] hover:text-white">
+          <span>READ WHOAMI & BIO</span>
+          <span class="ml-1.5 font-mono">→</span>
+        </a>
+        <a href="#production-apps" class="brutal-btn px-4 py-2.5 text-xs sm:text-sm bg-[#ffe600] text-black hover:bg-[#00f0ff]">
+          <span>🚀 PRODUCTION APPS</span>
+          <span class="ml-1.5 font-mono">↓</span>
+        </a>
+        <a href="#toy-sandboxes" class="brutal-btn px-4 py-2.5 text-xs sm:text-sm bg-[#00f0ff] text-black hover:bg-[#a3e635]">
+          <span>🧪 20 SANDBOXES</span>
+          <span class="ml-1.5 font-mono">↓</span>
+        </a>
+        <a href="/en/viblog" class="brutal-btn px-4 py-2.5 text-xs sm:text-sm bg-[#ff2a85] text-white hover:bg-black">
+          <span>🤖 VIBLOG // AGENT LOGS</span>
+          <span class="ml-1.5 font-mono">→</span>
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <!-- SECTION 1: Production Applications -->
+  <section id="production-apps" class="mb-16 scroll-mt-20">
+    <div class="flex flex-col sm:flex-row sm:items-end justify-between border-b-3 border-black pb-3 mb-6 gap-2">
+      <div>
+        <div class="flex items-center space-x-2 text-xs font-mono font-bold text-neutral-500 mb-1">
+          <span class="w-2.5 h-2.5 bg-green-500 rounded-full animate-pulse border border-black"></span>
+          <span>CATEGORY 01 // PRODUCTION SOFTWARE</span>
+        </div>
+        <h2 class="text-2xl sm:text-3xl font-black uppercase tracking-tight">
+          SELF-DEVELOPED PRODUCTION APPS
+        </h2>
+      </div>
+      <span class="text-xs font-mono font-bold px-2 py-1 bg-black text-[#ffe600] border border-black self-start sm:self-auto">
+        {productionApps.length} LIVE SERVICES
+      </span>
+    </div>
+
+    <p class="text-xs sm:text-sm font-mono text-neutral-600 mb-6 max-w-3xl">
+      Self-contained live applications, full-text search platforms, web archivers, and cultural discovery platforms built with modern runtimes (Bun, Next.js, FastAPI, Meilisearch, Astro).
+    </p>
+
+    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+      {productionApps.map((project) => (
+        <ProjectCard project={project} lang={lang} />
+      ))}
+    </div>
+  </section>
+
+  <!-- SECTION 2: Interactive Toy Sandboxes -->
+  <section id="toy-sandboxes" class="mb-16 scroll-mt-20">
+    <div class="flex flex-col sm:flex-row sm:items-end justify-between border-b-3 border-black pb-3 mb-6 gap-2">
+      <div>
+        <div class="flex items-center space-x-2 text-xs font-mono font-bold text-neutral-500 mb-1">
+          <span class="w-2.5 h-2.5 bg-[#ff2a85] inline-block border border-black"></span>
+          <span>CATEGORY 02 // CREATIVE COMPUTATION</span>
+        </div>
+        <h2 class="text-2xl sm:text-3xl font-black uppercase tracking-tight">
+          INTERACTIVE TOY EXPERIMENTS & SANDBOXES
+        </h2>
+      </div>
+      <a href="/en/sandboxes" class="text-xs font-mono font-bold px-2.5 py-1 bg-[#ffe600] text-black border-2 border-black hover:bg-[#ff2a85] hover:text-white transition-colors self-start sm:self-auto">
+        ALL SANDBOXES ({toySandboxes.length}) [→]
+      </a>
+    </div>
+
+    <p class="text-xs sm:text-sm font-mono text-neutral-600 mb-6 max-w-3xl">
+      Zero-dependency client-side experiments running directly in your browser with HTML5 Canvas 2D physics, cellular automata emergence, and native WebAudio DSP synthesis.
+    </p>
+
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+      {toySandboxes.map(sandbox => (
+        <div class="brutal-box p-6 bg-white flex flex-col justify-between border-3 border-black shadow-[6px_6px_0px_0px_#000] relative group">
+          <!-- Top Accent Stripe -->
+          <div 
+            class="absolute top-0 left-0 right-0 h-2 border-b-2 border-black" 
+            style={`background-color: ${sandbox.accentColor};`}
+          ></div>
+
+          <div class="mt-2">
+            <div class="flex items-center justify-between mb-3">
+              <span class="text-[10px] font-black uppercase px-2 py-0.5 bg-[#10b981] text-black border border-black">
+                {sandbox.badge}
+              </span>
+              <span class="text-xs font-mono font-bold text-neutral-400">
+                {sandbox.year}
+              </span>
+            </div>
+
+            <h3 class="text-xl sm:text-2xl font-black uppercase tracking-tight mb-1 group-hover:text-[#ff2a85] transition-colors">
+              <a href={sandbox.href}>
+                {sandbox.title}
+              </a>
+            </h3>
+
+            <div class="text-xs font-mono font-semibold text-neutral-500 mb-3">
+              // {sandbox.subtitle}
+            </div>
+
+            <p class="text-xs sm:text-sm font-mono text-neutral-700 leading-relaxed mb-6">
+              {sandbox.description}
+            </p>
+
+            {sandbox.stats && (
+              <div class="grid grid-cols-3 gap-2 p-3 bg-neutral-100 border border-black text-xs font-mono mb-6">
+                {sandbox.stats.map(st => (
+                  <div>
+                    <span class="text-neutral-500 block text-[9px] uppercase">{st.label}</span>
+                    <span class="font-bold text-black">{st.value}</span>
+                  </div>
+                ))}
+              </div>
+            )}
+          </div>
+
+          <div class="pt-4 border-t-2 border-black flex items-center justify-between">
+            <div class="flex flex-wrap gap-1">
+              {sandbox.tags.map(t => (
+                <span class="text-[10px] font-mono px-2 py-0.5 bg-neutral-200 border border-black">
+                  #{t}
+                </span>
+              ))}
+            </div>
+            <a href={sandbox.href} class="brutal-btn py-1.5 px-4 text-xs bg-[#ffe600] text-black hover:bg-[#ff2a85] hover:text-white">
+              LAUNCH TOY →
+            </a>
+          </div>
+        </div>
+      ))}
+    </div>
+  </section>
+
+  <!-- SECTION 3: Unified Instant Search & Directory Filter -->
+  <section class="mb-16">
+    <div class="flex items-center space-x-2 mb-4">
+      <span class="w-3 h-3 bg-[#ffe600] border border-black inline-block"></span>
+      <h2 class="text-xl font-black uppercase tracking-tight">
+        EXPLORE FULL CATALOG & INSTANT SEARCH
+      </h2>
+    </div>
+
+    <!-- Client-Side Realtime Filter Component -->
+    <DirectoryFilter lang={lang} />
+
+    <!-- Project Cards Grid -->
+    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6" id="projects-grid">
+      {projects.map((project) => (
+        <ProjectCard project={project} lang={lang} />
+      ))}
+    </div>
+  </section>
+
+  <!-- Webzine Manifesto / Philosophy Callout -->
+  <section class="mt-16">
+    <div class="brutal-box p-6 sm:p-8 bg-[#f5f4ef] border-2 border-black">
+      <div class="flex items-center space-x-2 text-xs font-mono font-bold text-neutral-500 mb-3">
+        <span>// DESIGN MANIFESTO & PHILOSOPHY</span>
+      </div>
+      <h3 class="text-xl sm:text-2xl font-black uppercase tracking-tight mb-4">
+        Why does this website look and feel like this?
+      </h3>
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-6 text-xs sm:text-sm font-mono text-neutral-700 leading-relaxed">
+        <p>
+          The modern web has become painfully homogenized. Every SaaS landing page looks identical with purple gradients, floating cards, and stock 3D renders. This website is an intentional rebellion against boring minimalism.
+        </p>
+        <p>
+          It treats the browser window as an interactive sandbox: high contrast, punchy tactile buttons, draggable stickers, client-side simulations, and pure zero-jank HTML/TypeScript.
+        </p>
+      </div>
+      <div class="mt-6 pt-4 border-t border-neutral-300 flex flex-wrap items-center justify-between gap-4">
+        <button 
+          type="button"
+          data-open-terminal 
+          onclick="window.dispatchEvent(new CustomEvent('toggle-fusuy-terminal'))"
+          class="brutal-btn px-3 py-1.5 text-xs bg-black text-[#ffe600] hover:bg-[#ff2a85] hover:text-white font-mono font-bold cursor-pointer inline-flex items-center space-x-2 select-none"
+        >
+          <span>💻 LAUNCH INTERACTIVE CLI TERMINAL</span>
+          <span class="bg-[#ffe600] text-black px-1 text-[10px]">[~]</span>
+        </button>
+        <a href="/en/whoami" class="brutal-btn px-3 py-1.5 text-xs bg-[#ffe600] text-black">
+          EXPLORE WHOAMI & TECH STACK →
+        </a>
+      </div>
+    </div>
+  </section>
+</BaseLayout>

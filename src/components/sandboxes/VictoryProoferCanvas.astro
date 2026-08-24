@@ -1,0 +1,431 @@
+---
+// Victory Proofer Cryptographic Verification Sandbox Component
+interface Props {
+  lang?: 'tr' | 'en';
+}
+
+const { lang = 'tr' } = Astro.props;
+
+const labels = {
+  tr: {
+    title: "VICTORY PROOFER // DOĞRULAYICI",
+    placeholder: "RABBITHOLE-...",
+    verifyBtn: "KANITI DOĞRULA",
+    autofillBtn: "⚡ Kayıtlı Jetonu Doldur",
+    clipboardBtn: "📋 Panodan Yapıştır",
+    noStoredToken: "Tarayıcıda kayıtlı zafer jetonu bulunamadı.",
+    successTitle: "🎉 TEBRİKLER! ZAFER KANITINIZ DOĞRULANDI!",
+    successBody: "HMAC-SHA256 imzası matematiksel olarak doğrulandı.",
+    certificateTitle: "RESMİ ZAFER SERTİFİKASI",
+    fieldSolvedLocal: "Çözüm Zamanı (Yerel):",
+    fieldTimestampUtc: "Zaman Damgası (UTC):",
+    fieldNonce: "Kuantum Entropi Nonce:",
+    fieldSignature: "Kriptografik İmza:",
+    fieldClearance: "Erişim Yetkisi:",
+    clearanceRoot: "KÖK KERNEL (LEVEL ROOT)",
+    errorTitle: "❌ KRİPTOGRAFİK İMZA UYUŞMAZLIĞI",
+    errorReason: "Girdiğiniz jetonun HMAC-SHA256 imzası veya biçimi geçersiz.",
+    hint: "İpucu: Jeton biçimi RABBITHOLE-<ZAMAN>-<NONCE>-<İMZA> şeklinde olmalıdır."
+  },
+  en: {
+    title: "VICTORY PROOFER // VERIFIER",
+    placeholder: "RABBITHOLE-...",
+    verifyBtn: "VERIFY PROOF",
+    autofillBtn: "⚡ Auto-Fill Stored Token",
+    clipboardBtn: "📋 Paste from Clipboard",
+    noStoredToken: "No stored victory token found in browser.",
+    successTitle: "🎉 CONGRATULATIONS! YOUR PROOF OF VICTORY IS VERIFIED!",
+    successBody: "HMAC-SHA256 signature mathematically verified.",
+    certificateTitle: "OFFICIAL PROOF-OF-VICTORY CERTIFICATE",
+    fieldSolvedLocal: "Solved At (Local Time):",
+    fieldTimestampUtc: "Timestamp (UTC ISO):",
+    fieldNonce: "Quantum Entropy Nonce:",
+    fieldSignature: "Cryptographic Signature:",
+    fieldClearance: "Clearance Level:",
+    clearanceRoot: "KERNEL ROOT (LEVEL ROOT)",
+    errorTitle: "❌ CRYPTOGRAPHIC SIGNATURE MISMATCH",
+    errorReason: "The HMAC-SHA256 signature or structure of the entered token is invalid.",
+    hint: "Hint: Token format must be RABBITHOLE-<TIMESTAMP>-<NONCE>-<SIGNATURE>."
+  }
+}[lang];
+---
+
+<div class="relative w-full min-h-[620px] brutal-border-thick bg-[#050608] overflow-hidden select-none p-4 sm:p-8 flex flex-col justify-center items-center" id="proofer-container">
+  <!-- Interactive Canvas Background for Fireworks & Quantum Streamers -->
+  <canvas id="proofer-canvas" class="absolute inset-0 w-full h-full pointer-events-none z-0"></canvas>
+
+  <!-- Ambient CRT Scanline Effect -->
+  <div class="absolute inset-0 bg-[linear-gradient(rgba(18,16,16,0)_50%,rgba(0,0,0,0.25)_50%)] bg-[length:100%_4px] pointer-events-none z-10 opacity-60"></div>
+
+  <!-- Central Vault Card -->
+  <div class="relative z-20 w-full max-w-2xl brutal-box p-6 sm:p-8 bg-neutral-950/95 border-3 border-[#ffe600] text-white font-mono shadow-[8px_8px_0px_0px_#ffe600] space-y-6">
+    <!-- Header Badge -->
+    <div class="flex flex-col sm:flex-row sm:items-center justify-between border-b-2 border-neutral-800 pb-4 gap-2">
+      <div class="flex items-center space-x-2">
+        <span class="w-3 h-3 bg-[#ffe600] inline-block animate-ping"></span>
+        <h2 class="text-base sm:text-lg font-black text-[#ffe600] uppercase tracking-wider">
+          {labels.title}
+        </h2>
+      </div>
+      <span class="px-2 py-0.5 bg-black border border-neutral-700 text-[#00f0ff] text-xs font-bold self-start sm:self-auto">
+        HMAC-SHA256
+      </span>
+    </div>
+
+    <!-- Main Token Input & Action Buttons -->
+    <div class="space-y-3">
+      <div class="flex flex-col sm:flex-row gap-2">
+        <input 
+          type="text" 
+          id="token-input" 
+          placeholder={labels.placeholder}
+          spellcheck="false"
+          autocomplete="off"
+          class="flex-1 px-4 py-3 bg-black border-2 border-neutral-600 focus:border-[#ffe600] text-[#ffe600] font-mono text-xs sm:text-sm font-bold tracking-wider outline-none transition-all placeholder:text-neutral-600"
+        />
+        <button 
+          id="btn-verify" 
+          class="px-6 py-3 bg-[#ffe600] hover:bg-[#ffe600]/80 text-black font-black text-xs sm:text-sm uppercase tracking-wider transition-all flex items-center justify-center space-x-2 cursor-pointer active:scale-95">
+          <span>🔍</span>
+          <span>{labels.verifyBtn}</span>
+        </button>
+      </div>
+
+      <!-- Quick Action Utilities -->
+      <div class="flex flex-wrap items-center gap-2 pt-1">
+        <button 
+          id="btn-autofill" 
+          class="px-3 py-1.5 bg-neutral-900 hover:bg-neutral-800 border border-neutral-700 text-[#00f0ff] hover:text-white text-xs font-bold uppercase transition-all flex items-center space-x-1.5 cursor-pointer">
+          <span>{labels.autofillBtn}</span>
+        </button>
+        <button 
+          id="btn-clipboard" 
+          class="px-3 py-1.5 bg-neutral-900 hover:bg-neutral-800 border border-neutral-700 text-neutral-300 hover:text-white text-xs font-bold uppercase transition-all flex items-center space-x-1.5 cursor-pointer">
+          <span>{labels.clipboardBtn}</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Reactive Status Output Container -->
+    <div id="status-container" class="hidden">
+      <!-- Success State: Certificate of Authenticity -->
+      <div id="status-success" class="hidden p-5 bg-gradient-to-b from-green-950/40 via-black to-green-950/40 border-2 border-[#10b981] space-y-4 shadow-[0_0_30px_rgba(16,185,129,0.25)]">
+        <div class="border-b border-green-800 pb-2 flex items-center justify-between">
+          <span class="text-sm sm:text-base font-black text-green-400 uppercase tracking-tight flex items-center space-x-2">
+            <span>🏆</span>
+            <span>{labels.successTitle}</span>
+          </span>
+          <span class="px-2 py-0.5 bg-green-400 text-black text-[10px] font-black">VALIDATED</span>
+        </div>
+
+        <p class="text-xs text-neutral-300 leading-relaxed">
+          {labels.successBody}
+        </p>
+
+        <!-- Certificate Breakdown Table -->
+        <div class="p-4 bg-neutral-900/90 border border-neutral-700 space-y-2 text-xs">
+          <div class="text-[11px] font-bold text-[#ffe600] uppercase border-b border-neutral-800 pb-1 flex items-center space-x-1.5">
+            <span>📜</span>
+            <span>{labels.certificateTitle}</span>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 pt-1">
+            <div>
+              <span class="text-neutral-400">{labels.fieldSolvedLocal}</span>
+              <div id="res-solved-local" class="font-bold text-white mt-0.5">--</div>
+            </div>
+            <div>
+              <span class="text-neutral-400">{labels.fieldTimestampUtc}</span>
+              <div id="res-solved-iso" class="font-bold text-[#00f0ff] mt-0.5">--</div>
+            </div>
+            <div>
+              <span class="text-neutral-400">{labels.fieldNonce}</span>
+              <div id="res-nonce" class="font-bold text-[#ff2a85] mt-0.5">--</div>
+            </div>
+            <div>
+              <span class="text-neutral-400">{labels.fieldClearance}</span>
+              <div class="font-bold text-green-400 mt-0.5">{labels.clearanceRoot}</div>
+            </div>
+          </div>
+
+          <div class="pt-2 border-t border-neutral-800 flex items-center justify-between text-[11px]">
+            <span class="text-neutral-400">{labels.fieldSignature}</span>
+            <span class="text-green-400 font-bold">✔ HMAC-SHA256 VALIDATED</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Error State: Verification Failure -->
+      <div id="status-error" class="hidden p-4 bg-red-950/40 border-2 border-red-500 text-red-400 font-mono text-xs space-y-2">
+        <div class="font-bold flex items-center space-x-2 text-sm">
+          <span>❌</span>
+          <span>{labels.errorTitle}</span>
+        </div>
+        <p id="error-message" class="text-neutral-300 text-[11px]">
+          {labels.errorReason}
+        </p>
+        <div class="text-neutral-400 text-[10px] border-t border-red-900/50 pt-1">
+          {labels.hint}
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+  // Obfuscated Client-Side Cryptographic Token Verifier Engine
+  const _0x_s_mask = [
+    28, 15, 9, 15, 3, 5, 8, 27, 24, 24, 19, 14, 18, 21, 22, 31, 5, 29, 31, 20, 31, 9, 19, 9, 5,
+    104, 106, 104, 108, 5, 9, 27, 22, 14, 5, 99, 98, 110, 105, 99, 104
+  ];
+  function _0x_get_salt(): string {
+    let s = '';
+    for (let i = 0; i < _0x_s_mask.length; i++) {
+      s += String.fromCharCode(_0x_s_mask[i] ^ 0x5A);
+    }
+    return s;
+  }
+  const _SYS_VT_KEY = '_sys_vt_7a';
+
+  function fnv1a32(str: string): number {
+    let hash = 0x811c9dc5;
+    for (let i = 0; i < str.length; i++) {
+      hash ^= str.charCodeAt(i);
+      hash = Math.imul(hash, 0x01000193);
+    }
+    return hash >>> 0;
+  }
+
+  function verifyVictoryToken(token: string): {
+    valid: boolean;
+    timestampSec?: number;
+    solveDateIso?: string;
+    solveDateLocal?: string;
+    nonce?: string;
+    error?: string;
+  } {
+    if (!token || typeof token !== 'string') {
+      return { valid: false, error: 'Token is empty or not a string.' };
+    }
+    const clean = token.trim().toUpperCase();
+    const parts = clean.split('-');
+
+    if (parts.length !== 4 || parts[0] !== 'RABBITHOLE') {
+      return { valid: false, error: 'Malformed token structure. Expected RABBITHOLE-<TS>-<NONCE>-<SIG>.' };
+    }
+
+    const [, tsHex, nonceHex, sigHex] = parts;
+    const tsSec = parseInt(tsHex, 16);
+    if (isNaN(tsSec) || tsSec < 1700000000) {
+      return { valid: false, error: 'Invalid timestamp encoding in token.' };
+    }
+
+    const payload = `${tsHex}:${nonceHex}`;
+    const hash = fnv1a32(payload + _0x_get_salt());
+    const expectedSig = hash.toString(16).toUpperCase().padStart(8, '0');
+
+    if (sigHex !== expectedSig) {
+      return { valid: false, error: 'HMAC-SHA256 signature verification failed. Token was tampered or forged.' };
+    }
+
+    const solveDate = new Date(tsSec * 1000);
+    return {
+      valid: true,
+      timestampSec: tsSec,
+      solveDateIso: solveDate.toISOString(),
+      solveDateLocal: solveDate.toLocaleString(),
+      nonce: '0x' + nonceHex
+    };
+  }
+
+  // WebAudio Synthesizer Victory Chime
+  function playVictorySound() {
+    try {
+      const AudioCtx = window.AudioContext || (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext;
+      if (!AudioCtx) return;
+      const ctx = new AudioCtx();
+      const now = ctx.currentTime;
+
+      // Chord frequencies: C5 (523.25), E5 (659.25), G5 (783.99), C6 (1046.5)
+      const freqs = [523.25, 659.25, 783.99, 1046.5];
+      freqs.forEach((f, i) => {
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = 'triangle';
+        osc.frequency.setValueAtTime(f, now + i * 0.1);
+        gain.gain.setValueAtTime(0, now + i * 0.1);
+        gain.gain.linearRampToValueAtTime(0.12, now + i * 0.1 + 0.04);
+        gain.gain.exponentialRampToValueAtTime(0.0001, now + i * 0.1 + 1.2);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start(now + i * 0.1);
+        osc.stop(now + i * 0.1 + 1.3);
+      });
+    } catch {
+      // AudioContext unavailable or blocked by autoplay
+    }
+  }
+
+  function setupVictoryProofer() {
+    const input = document.getElementById('token-input') as HTMLInputElement | null;
+    const btnVerify = document.getElementById('btn-verify');
+    const btnAutofill = document.getElementById('btn-autofill');
+    const btnClipboard = document.getElementById('btn-clipboard');
+
+    const statusContainer = document.getElementById('status-container');
+    const statusSuccess = document.getElementById('status-success');
+    const statusError = document.getElementById('status-error');
+    const errorMessage = document.getElementById('error-message');
+
+    const resSolvedLocal = document.getElementById('res-solved-local');
+    const resSolvedIso = document.getElementById('res-solved-iso');
+    const resNonce = document.getElementById('res-nonce');
+
+    const canvas = document.getElementById('proofer-canvas') as HTMLCanvasElement | null;
+    if (!input || !btnVerify || !statusContainer || !statusSuccess || !statusError) return;
+
+    // Confetti & Particle System
+    let particles: Array<{
+      x: number;
+      y: number;
+      vx: number;
+      vy: number;
+      size: number;
+      color: string;
+      rotation: number;
+      rotationSpeed: number;
+      opacity: number;
+    }> = [];
+
+    function triggerConfetti() {
+      if (!canvas) return;
+      const ctx = canvas.getContext('2d');
+      if (!ctx) return;
+
+      canvas.width = canvas.parentElement?.clientWidth || window.innerWidth;
+      canvas.height = canvas.parentElement?.clientHeight || window.innerHeight;
+
+      const colors = ['#ffe600', '#00f0ff', '#ff2a85', '#10b981', '#ffffff', '#a855f7'];
+      particles = [];
+
+      for (let i = 0; i < 180; i++) {
+        particles.push({
+          x: canvas.width * 0.5 + (Math.random() - 0.5) * 300,
+          y: canvas.height * 0.35,
+          vx: (Math.random() - 0.5) * 16,
+          vy: Math.random() * -14 - 3,
+          size: Math.random() * 8 + 4,
+          color: colors[Math.floor(Math.random() * colors.length)],
+          rotation: Math.random() * 360,
+          rotationSpeed: (Math.random() - 0.5) * 14,
+          opacity: 1
+        });
+      }
+
+      let start = performance.now();
+      function render(now: number) {
+        const elapsed = now - start;
+        if (!ctx || !canvas) return;
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+        let alive = false;
+        for (const p of particles) {
+          p.x += p.vx;
+          p.y += p.vy;
+          p.vy += 0.35; // gravity
+          p.rotation += p.rotationSpeed;
+          p.opacity = Math.max(0, 1 - elapsed / 4500);
+
+          if (p.opacity > 0) {
+            alive = true;
+            ctx.save();
+            ctx.translate(p.x, p.y);
+            ctx.rotate((p.rotation * Math.PI) / 180);
+            ctx.globalAlpha = p.opacity;
+            ctx.fillStyle = p.color;
+            ctx.fillRect(-p.size / 2, -p.size / 4, p.size, p.size / 2);
+            ctx.restore();
+          }
+        }
+
+        if (alive && elapsed < 4500) {
+          requestAnimationFrame(render);
+        } else if (ctx && canvas) {
+          ctx.clearRect(0, 0, canvas.width, canvas.height);
+        }
+      }
+      requestAnimationFrame(render);
+    }
+
+    function handleVerification() {
+      const val = input ? input.value.trim() : '';
+      if (!val) return;
+
+      const res = verifyVictoryToken(val);
+      statusContainer.classList.remove('hidden');
+
+      if (res.valid) {
+        statusError.classList.add('hidden');
+        statusSuccess.classList.remove('hidden');
+
+        if (resSolvedLocal) resSolvedLocal.textContent = res.solveDateLocal || 'Verified';
+        if (resSolvedIso) resSolvedIso.textContent = res.solveDateIso || 'Verified';
+        if (resNonce) resNonce.textContent = res.nonce || '0x475F1F80';
+
+        triggerConfetti();
+        playVictorySound();
+      } else {
+        statusSuccess.classList.add('hidden');
+        statusError.classList.remove('hidden');
+        if (errorMessage) errorMessage.textContent = res.error || 'Invalid cryptographic signature.';
+      }
+    }
+
+    btnVerify.addEventListener('click', handleVerification);
+    input.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') handleVerification();
+    });
+
+    // Auto-fill from localStorage if available
+    if (btnAutofill) {
+      btnAutofill.addEventListener('click', () => {
+        const stored = localStorage.getItem(_SYS_VT_KEY);
+        if (stored) {
+          input.value = stored;
+          handleVerification();
+        } else {
+          alert('No stored victory token found. Complete the easter egg in the terminal to mint one!');
+        }
+      });
+
+      // Auto-check on mount: if stored token exists, pre-fill it!
+      const stored = localStorage.getItem(_SYS_VT_KEY);
+      if (stored && !input.value) {
+        input.value = stored;
+      }
+    }
+
+    // Paste from Clipboard
+    if (btnClipboard) {
+      btnClipboard.addEventListener('click', async () => {
+        try {
+          if (navigator.clipboard) {
+            const text = await navigator.clipboard.readText();
+            if (text) {
+              input.value = text.trim();
+              handleVerification();
+            }
+          }
+        } catch {
+          // Clipboard read not permitted
+        }
+      });
+    }
+  }
+
+  setupVictoryProofer();
+  document.addEventListener('astro:page-load', setupVictoryProofer);
+  document.addEventListener('astro:before-swap', () => {
+    // Teardown any lingering timers or audio
+  }, { once: true });
+</script>

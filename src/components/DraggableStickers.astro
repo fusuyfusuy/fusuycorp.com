@@ -1,0 +1,197 @@
+---
+// Interactive draggable stickers with trash drop-zone and shredding animations
+import type { Locale } from '../i18n/ui';
+
+interface Props {
+  lang?: Locale;
+}
+
+const { lang = 'tr' } = Astro.props;
+
+const initialStickers = lang === 'tr' ? [
+  { id: "stk-1", text: "✨ %100 VIBE CODED", bg: "bg-[#ffe600] text-black", rotate: "-3deg", top: "12%", right: "4%" },
+  { id: "stk-2", text: "⚡ SIFIR JANK & SAF KOD", bg: "bg-[#00f0ff] text-black", rotate: "4deg", top: "32%", right: "2%" },
+  { id: "stk-3", text: "🧬 DENEYSEL OYUN ALANI", bg: "bg-[#ff2a85] text-white", rotate: "-6deg", top: "54%", right: "5%" },
+  { id: "stk-4", text: "🪐 DİJİTAL ATÖLYE", bg: "bg-[#10b981] text-black", rotate: "2deg", top: "74%", right: "3%" }
+] : [
+  { id: "stk-1", text: "✨ 100% VIBE CODED", bg: "bg-[#ffe600] text-black", rotate: "-3deg", top: "12%", right: "4%" },
+  { id: "stk-2", text: "⚡ NO FRAMEWORK JANK", bg: "bg-[#00f0ff] text-black", rotate: "4deg", top: "32%", right: "2%" },
+  { id: "stk-3", text: "🧬 EXPERIMENTAL ZONE", bg: "bg-[#ff2a85] text-white", rotate: "-6deg", top: "54%", right: "5%" },
+  { id: "stk-4", text: "🪐 TOYBOX PROTOCOL", bg: "bg-[#10b981] text-black", rotate: "2deg", top: "74%", right: "3%" }
+];
+---
+
+<div class="hidden xl:block pointer-events-none fixed inset-0 z-30 overflow-hidden" id="sticker-board">
+  {initialStickers.map((stk) => (
+    <div
+      class={`sticker-item pointer-events-auto absolute cursor-grab active:cursor-grabbing px-3.5 py-2 text-xs font-mono font-black border-2 border-black shadow-[4px_4px_0px_0px_#000] select-none uppercase transition-transform hover:scale-105 active:scale-95 ${stk.bg}`}
+      style={`top: ${stk.top}; right: ${stk.right}; transform: rotate(${stk.rotate});`}
+      data-id={stk.id}
+    >
+      <span class="mr-1.5">📌</span>
+      <span>{stk.text}</span>
+    </div>
+  ))}
+
+  <!-- Trash Zone (Peeks and slides up when dragging stickers) -->
+  <div 
+    id="sticker-trash-zone" 
+    class="pointer-events-auto fixed bottom-6 right-6 transform translate-y-32 opacity-0 transition-all duration-200 ease-out bg-[#ff2a85] text-white border-3 border-black shadow-[6px_6px_0px_0px_#000] px-5 py-3.5 font-mono font-black text-xs flex items-center space-x-3 select-none z-40"
+  >
+    <span id="trash-icon" class="text-2xl transition-transform">🗑️</span>
+    <div>
+      <div id="trash-title" class="uppercase tracking-wider">
+        {lang === 'tr' ? 'İMHA İÇİN BURAYA BIRAKIN' : 'DROP HERE TO TRASH'}
+      </div>
+      <div id="trash-subtitle" class="text-[10px] text-pink-200 font-normal">
+        {lang === 'tr' ? 'Öğütmek için çıkartmayı bırakın' : 'Release sticker to shred'}
+      </div>
+    </div>
+  </div>
+
+  <!-- Restore Button (shows if stickers have been trashed) -->
+  <button
+    id="restore-stickers-btn"
+    class="hidden pointer-events-auto fixed bottom-6 right-6 bg-black text-[#ffe600] border-2 border-black shadow-[3px_3px_0px_0px_#ffe600] px-3 py-1 text-xs font-mono font-bold hover:bg-[#ffe600] hover:text-black transition-all z-30 cursor-pointer"
+  >
+    <span>{lang === 'tr' ? '🔄 ÇIKARTMALARI GERİ YÜKLE' : '🔄 RESTORE STICKERS'}</span>
+  </button>
+</div>
+
+<script>
+  function initDraggableStickers() {
+    const board = document.getElementById('sticker-board');
+    const rawTrashZone = document.getElementById('sticker-trash-zone');
+    const trashTitle = document.getElementById('trash-title');
+    const trashSubtitle = document.getElementById('trash-subtitle');
+    const trashIcon = document.getElementById('trash-icon');
+    const restoreBtn = document.getElementById('restore-stickers-btn');
+
+    if (!board || !rawTrashZone) return;
+
+    const trashZone: HTMLElement = rawTrashZone;
+    let trashedCount = 0;
+
+    function checkStickerCount() {
+      const remaining = board?.querySelectorAll('.sticker-item').length || 0;
+      if (remaining === 0 && restoreBtn) {
+        restoreBtn.classList.remove('hidden');
+      }
+    }
+
+    const stickers = board.querySelectorAll('.sticker-item');
+    stickers.forEach((sticker) => {
+      let isDragging = false;
+      let startX = 0;
+      let startY = 0;
+      let initialLeft = 0;
+      let initialTop = 0;
+      let currentZ = 30;
+
+      const el = sticker as HTMLElement;
+
+      el.addEventListener('mousedown', (e) => {
+        isDragging = true;
+        startX = e.clientX;
+        startY = e.clientY;
+
+        const rect = el.getBoundingClientRect();
+        initialLeft = rect.left;
+        initialTop = rect.top;
+
+        el.style.left = `${initialLeft}px`;
+        el.style.top = `${initialTop}px`;
+        el.style.right = 'auto';
+        el.style.zIndex = '100';
+
+        // Slide up trash zone
+        trashZone.classList.remove('translate-y-32', 'opacity-0');
+        trashZone.classList.add('translate-y-0', 'opacity-100');
+
+        document.addEventListener('mousemove', onMouseMove);
+        document.addEventListener('mouseup', onMouseUp);
+      });
+
+      function onMouseMove(e: MouseEvent) {
+        if (!isDragging) return;
+        const dx = e.clientX - startX;
+        const dy = e.clientY - startY;
+
+        el.style.left = `${initialLeft + dx}px`;
+        el.style.top = `${initialTop + dy}px`;
+
+        // Check trash collision
+        const stickerRect = el.getBoundingClientRect();
+        const trashRect = trashZone.getBoundingClientRect();
+
+        const isOverTrash = !(
+          stickerRect.right < trashRect.left ||
+          stickerRect.left > trashRect.right ||
+          stickerRect.bottom < trashRect.top ||
+          stickerRect.top > trashRect.bottom
+        );
+
+        if (isOverTrash) {
+          trashZone.classList.add('bg-black', 'text-[#ffe600]');
+          trashZone.classList.remove('bg-[#ff2a85]', 'text-white');
+          if (trashIcon) trashIcon.style.transform = 'scale(1.4) rotate(15deg)';
+          if (trashTitle) trashTitle.textContent = "SHREDDING PROTOCOL ACTIVE 🔥";
+        } else {
+          trashZone.classList.remove('bg-black', 'text-[#ffe600]');
+          trashZone.classList.add('bg-[#ff2a85]', 'text-white');
+          if (trashIcon) trashIcon.style.transform = 'scale(1) rotate(0deg)';
+          if (trashTitle) trashTitle.textContent = "DROP HERE TO TRASH";
+        }
+      }
+
+      function onMouseUp(e: MouseEvent) {
+        if (!isDragging) return;
+        isDragging = false;
+
+        document.removeEventListener('mousemove', onMouseMove);
+        document.removeEventListener('mouseup', onMouseUp);
+
+        // Check if dropped inside trash zone
+        const stickerRect = el.getBoundingClientRect();
+        const trashRect = trashZone.getBoundingClientRect();
+
+        const isOverTrash = !(
+          stickerRect.right < trashRect.left ||
+          stickerRect.left > trashRect.right ||
+          stickerRect.bottom < trashRect.top ||
+          stickerRect.top > trashRect.bottom
+        );
+
+        if (isOverTrash) {
+          // Play shredder effect
+          el.style.transition = 'all 0.3s cubic-bezier(0.4, 0, 1, 1)';
+          el.style.transform = 'scale(0.1) rotate(180deg)';
+          el.style.opacity = '0';
+          setTimeout(() => {
+            el.remove();
+            trashedCount++;
+            checkStickerCount();
+          }, 300);
+        } else {
+          el.style.zIndex = `${currentZ}`;
+        }
+
+        // Hide trash zone
+        trashZone.classList.remove('translate-y-0', 'opacity-100', 'bg-black', 'text-[#ffe600]');
+        trashZone.classList.add('translate-y-32', 'opacity-0', 'bg-[#ff2a85]', 'text-white');
+        if (trashIcon) trashIcon.style.transform = 'scale(1) rotate(0deg)';
+        if (trashTitle) trashTitle.textContent = "DROP HERE TO TRASH";
+      }
+    });
+
+    if (restoreBtn) {
+      restoreBtn.addEventListener('click', () => {
+        window.location.reload();
+      });
+    }
+  }
+
+  // Init on DOM ready
+  document.addEventListener('DOMContentLoaded', initDraggableStickers);
+  initDraggableStickers();
+</script>

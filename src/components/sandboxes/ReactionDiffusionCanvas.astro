@@ -1,0 +1,308 @@
+---
+// Gray-Scott Reaction-Diffusion Morphogenesis Sandbox Component
+interface Props {
+  lang?: 'tr' | 'en';
+}
+
+const { lang = 'tr' } = Astro.props;
+
+const labels = {
+  tr: {
+    title: "GRAY-SCOTT KİMYASAL TEPKİME",
+    feedRate: "BESLEME ORANI (F)",
+    killRate: "TÜKETİM ORANI (K)",
+    palette: "RENK PALETİ",
+    presetSpots: "🐆 LEOPAR BENEKLERİ",
+    presetStripes: "🦓 ZEBRA ÇİZGİLERİ",
+    presetSolitons: "🌀 SOLİTON DALGALARI",
+    presetChaos: "💥 SPİRALLER & KAOS",
+    clear: "🗑 TEMİZLE",
+    tip: "💡 İPUCU: Kimyasal B reaktifi eklemek için tuvalde sürükleyin ve Turing morfogenezini izleyin."
+  },
+  en: {
+    title: "GRAY-SCOTT MORPHOGENESIS",
+    feedRate: "FEED RATE (F)",
+    killRate: "KILL RATE (K)",
+    palette: "COLOR PALETTE",
+    presetSpots: "{labels.presetSpots}",
+    presetStripes: "{labels.presetStripes}",
+    presetSolitons: "{labels.presetSolitons}",
+    presetChaos: "{labels.presetChaos}",
+    clear: "{labels.clear}",
+    tip: "💡 TIP: Click and drag to seed Chemical B reactant and trigger Turing morphogenesis patterns."
+  }
+}[lang === 'en' ? 'en' : 'tr'];
+---
+
+<div class="relative w-full h-[650px] brutal-border-thick bg-[#050608] overflow-hidden select-none" id="rd-container">
+  <canvas id="rd-canvas" class="w-full h-full block cursor-crosshair"></canvas>
+
+  <!-- Brutalist Floating HUD Control Panel -->
+  <div class="absolute top-4 left-4 z-20 brutal-box p-4 max-w-xs sm:max-w-sm bg-white/95 text-black backdrop-blur text-xs font-mono shadow-[4px_4px_0px_0px_#000] space-y-3">
+    <div class="flex items-center justify-between border-b-2 border-black pb-2">
+      <div class="font-black text-sm uppercase flex items-center space-x-1.5">
+        <span class="w-2.5 h-2.5 bg-[#ff2a85] inline-block border border-black animate-pulse"></span>
+        <span>GRAY-SCOTT TURING HUD</span>
+      </div>
+      <button 
+        id="rd-toggle-btn"
+        class="px-2 py-0.5 bg-[#ffe600] text-black font-black uppercase border border-black text-[10px] hover:bg-[#ff2a85] hover:text-white cursor-pointer"
+      >
+        PAUSE
+      </button>
+    </div>
+
+    <!-- Turing Pattern Presets -->
+    <div>
+      <label class="block font-bold uppercase text-[10px] text-neutral-600 mb-1">
+        // MORPHOGENESIS PRESETS
+      </label>
+      <div class="grid grid-cols-2 gap-1 text-[10px]">
+        <button class="rd-preset brutal-btn py-1 px-1.5 text-left bg-[#ffe600] text-black font-bold" data-f="0.0545" data-k="0.062">
+          🐆 Leopard Spots
+        </button>
+        <button class="rd-preset brutal-btn py-1 px-1.5 text-left bg-white text-black" data-f="0.0367" data-k="0.0649">
+          🦓 Zebra Stripes
+        </button>
+        <button class="rd-preset brutal-btn py-1 px-1.5 text-left bg-white text-black" data-f="0.025" data-k="0.060">
+          🪸 Coral Growth
+        </button>
+        <button class="rd-preset brutal-btn py-1 px-1.5 text-left bg-white text-black" data-f="0.030" data-k="0.062">
+          🦠 Mitosis Division
+        </button>
+      </div>
+    </div>
+
+    <!-- Feed & Kill Sliders -->
+    <div class="space-y-2 pt-1 border-t border-neutral-200">
+      <div>
+        <div class="flex justify-between text-[10px] font-bold mb-1">
+          <span>{labels.feedRate}</span>
+          <span id="f-val" class="text-black font-bold">0.0545</span>
+        </div>
+        <input type="range" id="f-slider" min="0.01" max="0.09" step="0.001" value="0.0545" class="w-full accent-black cursor-pointer" />
+      </div>
+
+      <div>
+        <div class="flex justify-between text-[10px] font-bold mb-1">
+          <span>KILL RATE (k)</span>
+          <span id="k-val" class="text-black font-bold">0.0620</span>
+        </div>
+        <input type="range" id="k-slider" min="0.04" max="0.07" step="0.001" value="0.062" class="w-full accent-black cursor-pointer" />
+      </div>
+    </div>
+
+    <!-- Actions -->
+    <div class="grid grid-cols-2 gap-2 pt-1">
+      <button 
+        id="rd-reseed-btn"
+        class="py-1 px-2 bg-[#00f0ff] text-black font-bold uppercase border-2 border-black shadow-[2px_2px_0px_0px_#000] hover:bg-[#ffe600] cursor-pointer"
+      >
+        ✨ RE-SEED
+      </button>
+      <button 
+        id="rd-clear-btn"
+        class="py-1 px-2 bg-neutral-200 text-black font-bold uppercase border-2 border-black shadow-[2px_2px_0px_0px_#000] hover:bg-[#ff2a85] hover:text-white cursor-pointer"
+      >
+        🧹 CLEAR
+      </button>
+    </div>
+
+    <div class="text-[10px] text-neutral-500 pt-1">
+      [Click & drag to paint chemical catalyst seeds]
+    </div>
+  </div>
+</div>
+
+<script>
+  let rafId: number | null = null;
+
+  function initReactionDiffusion() {
+    if (rafId !== null) cancelAnimationFrame(rafId);
+    const container = document.getElementById('rd-container');
+    const canvas = document.getElementById('rd-canvas') as HTMLCanvasElement;
+    if (!container || !canvas) return;
+
+    const ctx = canvas.getContext('2d');
+    if (!ctx) return;
+
+    const toggleBtn = document.getElementById('rd-toggle-btn');
+    const fSlider = document.getElementById('f-slider') as HTMLInputElement;
+    const fVal = document.getElementById('f-val');
+    const kSlider = document.getElementById('k-slider') as HTMLInputElement;
+    const kVal = document.getElementById('k-val');
+    const reseedBtn = document.getElementById('rd-reseed-btn');
+    const clearBtn = document.getElementById('rd-clear-btn');
+    const presetBtns = document.querySelectorAll('.rd-preset');
+
+    const W = 160;
+    const H = 120;
+    const size = W * H;
+
+    let u = new Float32Array(size);
+    let v = new Float32Array(size);
+    let nextU = new Float32Array(size);
+    let nextV = new Float32Array(size);
+
+    let isRunning = true;
+    let F = 0.0545;
+    let k = 0.0620;
+    const Du = 0.2097;
+    const Dv = 0.105;
+
+    function seed() {
+      u.fill(1.0);
+      v.fill(0.0);
+
+      // Seed small central square patches
+      const cx = Math.floor(W / 2);
+      const cy = Math.floor(H / 2);
+      for (let dy = -10; dy <= 10; dy++) {
+        for (let dx = -10; dx <= 10; dx++) {
+          v[(cy + dy) * W + (cx + dx)] = 1.0;
+        }
+      }
+    }
+    seed();
+
+    presetBtns.forEach(btn => {
+      btn.addEventListener('click', () => {
+        presetBtns.forEach(b => b.className = 'rd-preset brutal-btn py-1 px-1.5 text-left bg-white text-black');
+        btn.className = 'rd-preset brutal-btn py-1 px-1.5 text-left bg-[#ffe600] text-black font-bold';
+        F = parseFloat(btn.getAttribute('data-f') || '0.0545');
+        k = parseFloat(btn.getAttribute('data-k') || '0.062');
+        if (fSlider) fSlider.value = F.toString();
+        if (kSlider) kSlider.value = k.toString();
+        if (fVal) fVal.textContent = F.toFixed(4);
+        if (kVal) kVal.textContent = k.toFixed(4);
+        seed();
+      });
+    });
+
+    toggleBtn?.addEventListener('click', () => {
+      isRunning = !isRunning;
+      if (toggleBtn) {
+        toggleBtn.textContent = isRunning ? 'PAUSE' : 'RESUME';
+      }
+    });
+
+    fSlider?.addEventListener('input', () => {
+      F = parseFloat(fSlider.value);
+      if (fVal) fVal.textContent = F.toFixed(4);
+    });
+
+    kSlider?.addEventListener('input', () => {
+      k = parseFloat(kSlider.value);
+      if (kVal) kVal.textContent = k.toFixed(4);
+    });
+
+    reseedBtn?.addEventListener('click', seed);
+    clearBtn?.addEventListener('click', () => {
+      u.fill(1.0);
+      v.fill(0.0);
+    });
+
+    // Pointer Painting
+    let isMouseDown = false;
+    function paint(clientX: number, clientY: number) {
+      const rect = canvas.getBoundingClientRect();
+      const px = Math.floor(((clientX - rect.left) / rect.width) * W);
+      const py = Math.floor(((clientY - rect.top) / rect.height) * H);
+      const rad = 6;
+      for (let dy = -rad; dy <= rad; dy++) {
+        for (let dx = -rad; dx <= rad; dx++) {
+          const gx = (px + dx + W) % W;
+          const gy = (py + dy + H) % H;
+          if (dx * dx + dy * dy <= rad * rad) {
+            v[gy * W + gx] = 1.0;
+          }
+        }
+      }
+    }
+
+    canvas.addEventListener('mousedown', (e) => { isMouseDown = true; paint(e.clientX, e.clientY); });
+    window.addEventListener('mousemove', (e) => { if (isMouseDown) paint(e.clientX, e.clientY); });
+    window.addEventListener('mouseup', () => { isMouseDown = false; });
+
+    // Step Simulation
+    function step() {
+      for (let y = 0; y < H; y++) {
+        for (let x = 0; x < W; x++) {
+          const idx = y * W + x;
+          const uVal = u[idx];
+          const vVal = v[idx];
+
+          const up = ((y - 1 + H) % H) * W + x;
+          const down = ((y + 1) % H) * W + x;
+          const left = y * W + ((x - 1 + W) % W);
+          const right = y * W + ((x + 1) % W);
+
+          const lapU = u[up] + u[down] + u[left] + u[right] - 4 * uVal;
+          const lapV = v[up] + v[down] + v[left] + v[right] - 4 * vVal;
+
+          const uvv = uVal * vVal * vVal;
+
+          nextU[idx] = uVal + (Du * lapU - uvv + F * (1.0 - uVal));
+          nextV[idx] = vVal + (Dv * lapV + uvv - (F + k) * vVal);
+        }
+      }
+
+      u.set(nextU);
+      v.set(nextV);
+    }
+
+    // Resize
+    function resize() {
+      const rect = container?.getBoundingClientRect();
+      if (!rect) return;
+      canvas.width = rect.width;
+      canvas.height = rect.height;
+    }
+    resize();
+    window.addEventListener('resize', resize);
+
+    // Offscreen render buffer
+    const offscreen = document.createElement('canvas');
+    offscreen.width = W;
+    offscreen.height = H;
+    const offCtx = offscreen.getContext('2d');
+    const imgData = offCtx!.createImageData(W, H);
+    const pixels = imgData.data;
+
+    function render() {
+      if (isRunning) {
+        for (let s = 0; s < 8; s++) {
+          step();
+        }
+      }
+
+      for (let i = 0; i < size; i++) {
+        const valU = u[i];
+        const valV = v[i];
+        const pIdx = i * 4;
+
+        const val = Math.max(0, Math.min(1, valU - valV));
+        // High contrast acid magenta & black
+        pixels[pIdx] = Math.floor((1 - val) * 255);       // R
+        pixels[pIdx + 1] = Math.floor((1 - val) * 42);    // G
+        pixels[pIdx + 2] = Math.floor((1 - val) * 133);   // B
+        pixels[pIdx + 3] = 255;
+      }
+
+      offCtx!.putImageData(imgData, 0, 0);
+
+      ctx!.imageSmoothingEnabled = true;
+      ctx!.drawImage(offscreen, 0, 0, canvas.width, canvas.height);
+
+      rafId = requestAnimationFrame(render);
+    }
+
+    rafId = requestAnimationFrame(render);
+  }
+
+  initReactionDiffusion();
+    document.addEventListener('astro:page-load', initReactionDiffusion);
+  document.addEventListener('astro:before-swap', () => {
+    if (rafId !== null) cancelAnimationFrame(rafId);
+  }, { once: true });
+</script>

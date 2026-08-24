@@ -1,0 +1,515 @@
+---
+// Euclidean Polyrhythm Wheel Sandbox Component
+interface Props {
+  lang?: 'tr' | 'en';
+}
+
+const { lang = 'tr' } = Astro.props;
+
+const labels = {
+  tr: {
+    title: "ÖKLİD POLİRİTİM ÇARKI",
+    tempo: "TEMPO (BPM)",
+    swing: "SWING / SALINIM",
+    play: "▶ ÇAL",
+    stop: "⏹ DURDUR",
+    random: "🎲 RASTGELE POLİRİTİM",
+    muteAll: "🔇 TÜMÜNÜ SUSTUR",
+    presets: "// HAZIR ÖKLİD DÜNYA RİTİMLERİ",
+    tip: "💡 İPUCU: Çember üzerindeki vuruş ve adım sayılarını değiştirerek E(k, n) desenleri oluşturun."
+  },
+  en: {
+    title: "EUCLIDEAN POLYRHYTHM WHEEL",
+    tempo: "TEMPO (BPM)",
+    swing: "SWING FEEL",
+    play: "{labels.play}",
+    stop: "⏹ STOP",
+    random: "{labels.random}",
+    muteAll: "{labels.muteAll}",
+    presets: "{labels.presets}",
+    tip: "💡 TIP: Adjust hits and step counts on concentric rings to generate E(k, n) algorithms."
+  }
+}[lang === 'en' ? 'en' : 'tr'];
+---
+
+<div class="relative w-full h-[680px] brutal-border-thick bg-[#08090c] overflow-hidden select-none" id="euclidean-container">
+  <canvas id="euclidean-canvas" class="w-full h-full block cursor-crosshair"></canvas>
+
+  <!-- Brutalist Floating HUD Control Panel -->
+  <div class="absolute top-4 left-4 z-20 brutal-box p-4 max-w-sm sm:max-w-md bg-white/95 text-black backdrop-blur text-xs font-mono shadow-[4px_4px_0px_0px_#000] space-y-3">
+    <div class="flex items-center justify-between border-b-2 border-black pb-2">
+      <div class="font-black text-sm uppercase flex items-center space-x-1.5">
+        <span class="w-2.5 h-2.5 bg-[#a3e635] inline-block border border-black animate-pulse"></span>
+        <span>EUCLIDEAN POLYRHYTHM</span>
+      </div>
+      <button 
+        id="euclidean-play-btn"
+        class="px-3 py-0.5 bg-[#ffe600] text-black font-black uppercase border-2 border-black shadow-[2px_2px_0px_0px_#000] hover:bg-[#ff2a85] hover:text-white cursor-pointer"
+      >
+        PLAY
+      </button>
+    </div>
+
+    <!-- Presets -->
+    <div>
+      <label class="block font-bold uppercase text-[10px] text-neutral-600 mb-1">
+        // POLYRHYTHMIC PRESETS
+      </label>
+      <div class="grid grid-cols-2 sm:grid-cols-3 gap-1 text-[10px]">
+        <button class="euc-preset brutal-btn py-1 px-1.5 text-left bg-neutral-100 hover:bg-[#ffe600]" data-preset="techno">
+          ⚡ Acid 4/4
+        </button>
+        <button class="euc-preset brutal-btn py-1 px-1.5 text-left bg-neutral-100 hover:bg-[#00f0ff]" data-preset="tresillo">
+          🥁 Tresillo 3:8
+        </button>
+        <button class="euc-preset brutal-btn py-1 px-1.5 text-left bg-neutral-100 hover:bg-[#ff2a85] hover:text-white" data-preset="balkan">
+          🎺 Balkan 7/8
+        </button>
+        <button class="euc-preset brutal-btn py-1 px-1.5 text-left bg-neutral-100 hover:bg-[#a3e635]" data-preset="african">
+          🌍 African 5:12
+        </button>
+        <button class="euc-preset brutal-btn py-1 px-1.5 text-left bg-neutral-100 hover:bg-[#a855f7] hover:text-white" data-preset="polyrhythm">
+          🪐 3 against 4
+        </button>
+        <button class="euc-preset brutal-btn py-1 px-1.5 text-left bg-neutral-100 hover:bg-[#00f0ff]" data-preset="chaos">
+          💥 7:11:13:16
+        </button>
+      </div>
+    </div>
+
+    <!-- 4 Track Rings Controls -->
+    <div class="space-y-1.5 pt-1 border-t border-neutral-200">
+      <!-- Ring 1: Kick -->
+      <div class="flex items-center justify-between bg-neutral-50 p-1.5 border border-black text-[10px]">
+        <span class="font-black text-[#ff2a85] w-14">🔴 KICK</span>
+        <div class="flex items-center space-x-2">
+          <span>Hits: <strong id="k-hits-val" class="font-bold">4</strong></span>
+          <input type="range" id="k-hits" min="1" max="16" value="4" class="w-16 accent-black" />
+          <span>Steps: <strong id="k-steps-val" class="font-bold">16</strong></span>
+          <input type="range" id="k-steps" min="2" max="16" value="16" class="w-16 accent-black" />
+        </div>
+      </div>
+
+      <!-- Ring 2: Snare -->
+      <div class="flex items-center justify-between bg-neutral-50 p-1.5 border border-black text-[10px]">
+        <span class="font-black text-[#00f0ff] w-14">🔵 SNARE</span>
+        <div class="flex items-center space-x-2">
+          <span>Hits: <strong id="s-hits-val" class="font-bold">3</strong></span>
+          <input type="range" id="s-hits" min="1" max="16" value="3" class="w-16 accent-black" />
+          <span>Steps: <strong id="s-steps-val" class="font-bold">8</strong></span>
+          <input type="range" id="s-steps" min="2" max="16" value="8" class="w-16 accent-black" />
+        </div>
+      </div>
+
+      <!-- Ring 3: Hi-Hat -->
+      <div class="flex items-center justify-between bg-neutral-50 p-1.5 border border-black text-[10px]">
+        <span class="font-black text-[#ffe600] w-14">🟡 HIHAT</span>
+        <div class="flex items-center space-x-2">
+          <span>Hits: <strong id="h-hits-val" class="font-bold">7</strong></span>
+          <input type="range" id="h-hits" min="1" max="16" value="7" class="w-16 accent-black" />
+          <span>Steps: <strong id="h-steps-val" class="font-bold">16</strong></span>
+          <input type="range" id="h-steps" min="2" max="16" value="16" class="w-16 accent-black" />
+        </div>
+      </div>
+
+      <!-- Ring 4: Acid Bass -->
+      <div class="flex items-center justify-between bg-neutral-50 p-1.5 border border-black text-[10px]">
+        <span class="font-black text-[#a3e635] w-14">🟢 BASS</span>
+        <div class="flex items-center space-x-2">
+          <span>Hits: <strong id="b-hits-val" class="font-bold">5</strong></span>
+          <input type="range" id="b-hits" min="1" max="16" value="5" class="w-16 accent-black" />
+          <span>Steps: <strong id="b-steps-val" class="font-bold">12</strong></span>
+          <input type="range" id="b-steps" min="2" max="16" value="12" class="w-16 accent-black" />
+        </div>
+      </div>
+    </div>
+
+    <!-- Tempo & Master Volume -->
+    <div class="grid grid-cols-2 gap-3 pt-1 border-t border-neutral-200">
+      <div>
+        <div class="flex justify-between text-[10px] font-bold mb-1">
+          <span>{labels.tempo}</span>
+          <span id="bpm-val" class="text-black font-bold">128</span>
+        </div>
+        <input type="range" id="bpm-slider" min="60" max="180" value="128" class="w-full accent-black cursor-pointer" />
+      </div>
+      <div>
+        <div class="flex justify-between text-[10px] font-bold mb-1">
+          <span>VOLUME</span>
+          <span id="vol-val" class="text-black font-bold">50%</span>
+        </div>
+        <input type="range" id="euc-vol" min="0" max="1" step="0.05" value="0.5" class="w-full accent-black cursor-pointer" />
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+  let rafId: number | null = null;
+  let audioCtx: AudioContext | null = null;
+
+  function initEuclidean() {
+    if (rafId !== null) cancelAnimationFrame(rafId);
+    const container = document.getElementById('euclidean-container');
+    const canvas = document.getElementById('euclidean-canvas') as HTMLCanvasElement;
+    if (!container || !canvas) return;
+
+    const ctx = canvas.getContext('2d');
+    if (!ctx) return;
+
+    const playBtn = document.getElementById('euclidean-play-btn');
+    const bpmSlider = document.getElementById('bpm-slider') as HTMLInputElement;
+    const bpmVal = document.getElementById('bpm-val');
+    const volSlider = document.getElementById('euc-vol') as HTMLInputElement;
+    const volVal = document.getElementById('vol-val');
+
+    // Bjorklund Euclidean Algorithm
+    function bjorklund(k: number, n: number): boolean[] {
+      if (k >= n) return new Array(n).fill(true);
+      if (k <= 0) return new Array(n).fill(false);
+
+      const pattern: number[][] = [];
+      for (let i = 0; i < n; i++) {
+        pattern.push([i < k ? 1 : 0]);
+      }
+
+      let countZero = n - k;
+      let countOne = k;
+
+      while (countZero > 0) {
+        const minCount = Math.min(countOne, countZero);
+        for (let i = 0; i < minCount; i++) {
+          pattern[i].push(...pattern[pattern.length - 1 - i]);
+        }
+        pattern.splice(pattern.length - minCount, minCount);
+        if (countOne > countZero) {
+          countOne -= countZero;
+        } else {
+          const temp = countZero - countOne;
+          countZero = temp;
+          countOne = minCount;
+        }
+      }
+
+      const result: boolean[] = [];
+      pattern.forEach(seq => seq.forEach(val => result.push(val === 1)));
+      return result;
+    }
+
+    interface Track {
+      name: string;
+      color: string;
+      radius: number;
+      hits: number;
+      steps: number;
+      pattern: boolean[];
+      lastStep: number;
+    }
+
+    const tracks: Track[] = [
+      { name: 'KICK', color: '#ff2a85', radius: 190, hits: 4, steps: 16, pattern: [], lastStep: -1 },
+      { name: 'SNARE', color: '#00f0ff', radius: 145, hits: 3, steps: 8, pattern: [], lastStep: -1 },
+      { name: 'HIHAT', color: '#ffe600', radius: 105, hits: 7, steps: 16, pattern: [], lastStep: -1 },
+      { name: 'BASS', color: '#a3e635', radius: 65, hits: 5, steps: 12, pattern: [], lastStep: -1 }
+    ];
+
+    function updatePatterns() {
+      tracks.forEach(t => {
+        t.pattern = bjorklund(t.hits, t.steps);
+      });
+    }
+    updatePatterns();
+
+    // Wire track UI sliders
+    const controls = [
+      { h: 'k-hits', s: 'k-steps', hv: 'k-hits-val', sv: 'k-steps-val', idx: 0 },
+      { h: 's-hits', s: 's-steps', hv: 's-hits-val', sv: 's-steps-val', idx: 1 },
+      { h: 'h-hits', s: 'h-steps', hv: 'h-hits-val', sv: 'h-steps-val', idx: 2 },
+      { h: 'b-hits', s: 'b-steps', hv: 'b-hits-val', sv: 'b-steps-val', idx: 3 }
+    ];
+
+    controls.forEach(c => {
+      const hEl = document.getElementById(c.h) as HTMLInputElement;
+      const sEl = document.getElementById(c.s) as HTMLInputElement;
+      const hvEl = document.getElementById(c.hv);
+      const svEl = document.getElementById(c.sv);
+
+      hEl?.addEventListener('input', () => {
+        tracks[c.idx].hits = parseInt(hEl.value, 10);
+        if (hvEl) hvEl.textContent = hEl.value;
+        updatePatterns();
+      });
+
+      sEl?.addEventListener('input', () => {
+        tracks[c.idx].steps = parseInt(sEl.value, 10);
+        if (svEl) svEl.textContent = sEl.value;
+        if (tracks[c.idx].hits > tracks[c.idx].steps) {
+          tracks[c.idx].hits = tracks[c.idx].steps;
+          if (hEl) hEl.value = String(tracks[c.idx].hits);
+          if (hvEl) hvEl.textContent = String(tracks[c.idx].hits);
+        }
+        updatePatterns();
+      });
+    });
+
+    // Preset selection
+    document.querySelectorAll('.euc-preset').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const p = btn.getAttribute('data-preset');
+        if (p === 'techno') {
+          tracks[0].hits = 4; tracks[0].steps = 16;
+          tracks[1].hits = 2; tracks[1].steps = 16;
+          tracks[2].hits = 8; tracks[2].steps = 16;
+          tracks[3].hits = 7; tracks[3].steps = 16;
+        } else if (p === 'tresillo') {
+          tracks[0].hits = 4; tracks[0].steps = 16;
+          tracks[1].hits = 3; tracks[1].steps = 8;
+          tracks[2].hits = 5; tracks[2].steps = 8;
+          tracks[3].hits = 3; tracks[3].steps = 8;
+        } else if (p === 'balkan') {
+          tracks[0].hits = 3; tracks[0].steps = 7;
+          tracks[1].hits = 2; tracks[1].steps = 7;
+          tracks[2].hits = 4; tracks[2].steps = 7;
+          tracks[3].hits = 3; tracks[3].steps = 7;
+        } else if (p === 'african') {
+          tracks[0].hits = 4; tracks[0].steps = 12;
+          tracks[1].hits = 5; tracks[1].steps = 12;
+          tracks[2].hits = 7; tracks[2].steps = 12;
+          tracks[3].hits = 5; tracks[3].steps = 12;
+        } else if (p === 'polyrhythm') {
+          tracks[0].hits = 3; tracks[0].steps = 12;
+          tracks[1].hits = 4; tracks[1].steps = 12;
+          tracks[2].hits = 6; tracks[2].steps = 12;
+          tracks[3].hits = 5; tracks[3].steps = 12;
+        } else if (p === 'chaos') {
+          tracks[0].hits = 7; tracks[0].steps = 16;
+          tracks[1].hits = 5; tracks[1].steps = 11;
+          tracks[2].hits = 9; tracks[2].steps = 13;
+          tracks[3].hits = 5; tracks[3].steps = 7;
+        }
+
+        controls.forEach((c, idx) => {
+          const hEl = document.getElementById(c.h) as HTMLInputElement;
+          const sEl = document.getElementById(c.s) as HTMLInputElement;
+          const hvEl = document.getElementById(c.hv);
+          const svEl = document.getElementById(c.sv);
+          if (hEl) hEl.value = String(tracks[idx].hits);
+          if (sEl) sEl.value = String(tracks[idx].steps);
+          if (hvEl) hvEl.textContent = String(tracks[idx].hits);
+          if (svEl) svEl.textContent = String(tracks[idx].steps);
+        });
+        updatePatterns();
+      });
+    });
+
+    // Audio Engine
+    let audioCtx: AudioContext | null = null;
+    let isPlaying = false;
+    let bpm = 128;
+    let masterGain: GainNode | null = null;
+
+    bpmSlider?.addEventListener('input', () => {
+      bpm = parseInt(bpmSlider.value, 10);
+      if (bpmVal) bpmVal.textContent = bpmSlider.value;
+    });
+
+    volSlider?.addEventListener('input', () => {
+      const v = parseFloat(volSlider.value);
+      if (volVal) volVal.textContent = `${Math.round(v * 100)}%`;
+      if (masterGain && audioCtx) {
+        masterGain.gain.setValueAtTime(v, audioCtx.currentTime);
+      }
+    });
+
+    function playSound(type: string, time: number) {
+      if (!audioCtx || !masterGain) return;
+
+      if (type === 'KICK') {
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.frequency.setValueAtTime(140, time);
+        osc.frequency.exponentialRampToValueAtTime(32, time + 0.09);
+        gain.gain.setValueAtTime(1, time);
+        gain.gain.exponentialRampToValueAtTime(0.001, time + 0.15);
+        osc.connect(gain);
+        gain.connect(masterGain);
+        osc.start(time);
+        osc.stop(time + 0.16);
+      } else if (type === 'SNARE') {
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = 'triangle';
+        osc.frequency.setValueAtTime(220, time);
+        gain.gain.setValueAtTime(0.8, time);
+        gain.gain.exponentialRampToValueAtTime(0.001, time + 0.1);
+        osc.connect(gain);
+        gain.connect(masterGain);
+        osc.start(time);
+        osc.stop(time + 0.11);
+      } else if (type === 'HIHAT') {
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = 'square';
+        osc.frequency.setValueAtTime(800, time);
+        gain.gain.setValueAtTime(0.3, time);
+        gain.gain.exponentialRampToValueAtTime(0.001, time + 0.04);
+        osc.connect(gain);
+        gain.connect(masterGain);
+        osc.start(time);
+        osc.stop(time + 0.05);
+      } else if (type === 'BASS') {
+        const osc = audioCtx.createOscillator();
+        const filter = audioCtx.createBiquadFilter();
+        const gain = audioCtx.createGain();
+        osc.type = 'sawtooth';
+        osc.frequency.setValueAtTime(65.4, time); // C2
+        filter.type = 'lowpass';
+        filter.frequency.setValueAtTime(1200, time);
+        filter.frequency.exponentialRampToValueAtTime(200, time + 0.12);
+        gain.gain.setValueAtTime(0.7, time);
+        gain.gain.exponentialRampToValueAtTime(0.001, time + 0.18);
+        osc.connect(filter);
+        filter.connect(gain);
+        gain.connect(masterGain);
+        osc.start(time);
+        osc.stop(time + 0.2);
+      }
+    }
+
+    playBtn?.addEventListener('click', () => {
+      if (!audioCtx) {
+        audioCtx = new (window.AudioContext || (window as any).webkitAudioContext)();
+        masterGain = audioCtx.createGain();
+        const v = volSlider ? parseFloat(volSlider.value) : 0.5;
+        masterGain.gain.setValueAtTime(v, audioCtx.currentTime);
+        masterGain.connect(audioCtx.destination);
+      }
+      if (audioCtx.state === 'suspended') {
+        audioCtx.resume();
+      }
+
+      isPlaying = !isPlaying;
+      if (isPlaying) {
+        playBtn.textContent = 'STOP';
+        playBtn.className = 'px-3 py-0.5 bg-[#ff2a85] text-white font-black uppercase border-2 border-black shadow-[2px_2px_0px_0px_#000] cursor-pointer';
+      } else {
+        playBtn.textContent = 'PLAY';
+        playBtn.className = 'px-3 py-0.5 bg-[#ffe600] text-black font-black uppercase border-2 border-black shadow-[2px_2px_0px_0px_#000] cursor-pointer';
+      }
+    });
+
+    // Resize
+    function resize() {
+      const rect = container?.getBoundingClientRect();
+      if (!rect) return;
+      canvas.width = rect.width * (window.devicePixelRatio || 1);
+      canvas.height = rect.height * (window.devicePixelRatio || 1);
+    }
+    resize();
+    window.addEventListener('resize', resize);
+
+    // Render Animation Loop
+    let startTime = performance.now();
+
+    function draw(now: number) {
+      const w = canvas.width;
+      const h = canvas.height;
+      if (!w || !h) return;
+
+      const dpr = window.devicePixelRatio || 1;
+      const centerX = w / 2;
+      const centerY = h / 2;
+
+      ctx!.fillStyle = '#08090c';
+      ctx!.fillRect(0, 0, w, h);
+
+      const elapsed = (now - startTime) / 1000;
+      // 1 bar = 4 beats. Angle advances based on BPM
+      const cycleDuration = (60 / bpm) * 4;
+      const progress = isPlaying ? (elapsed % cycleDuration) / cycleDuration : 0;
+      const currentAngle = progress * Math.PI * 2 - Math.PI / 2;
+
+      // Draw concentric rings & nodes
+      tracks.forEach(track => {
+        const r = track.radius * dpr;
+
+        // Ring orbit circle
+        ctx!.strokeStyle = 'rgba(255, 255, 255, 0.08)';
+        ctx!.lineWidth = 2 * dpr;
+        ctx!.beginPath();
+        ctx!.arc(centerX, centerY, r, 0, Math.PI * 2);
+        ctx!.stroke();
+
+        // Calculate current step
+        const normalizedAngle = (currentAngle + Math.PI / 2 + Math.PI * 2) % (Math.PI * 2);
+        const currentStep = Math.floor((normalizedAngle / (Math.PI * 2)) * track.steps);
+
+        if (isPlaying && currentStep !== track.lastStep) {
+          track.lastStep = currentStep;
+          if (track.pattern[currentStep]) {
+            playSound(track.name, audioCtx?.currentTime || 0);
+          }
+        }
+
+        // Draw step nodes
+        for (let i = 0; i < track.steps; i++) {
+          const nodeAngle = (i / track.steps) * Math.PI * 2 - Math.PI / 2;
+          const nx = centerX + r * Math.cos(nodeAngle);
+          const ny = centerY + r * Math.sin(nodeAngle);
+          const isHit = track.pattern[i];
+          const isCurrent = isPlaying && i === currentStep;
+
+          ctx!.beginPath();
+          if (isHit) {
+            ctx!.arc(nx, ny, (isCurrent ? 7 : 5) * dpr, 0, Math.PI * 2);
+            ctx!.fillStyle = track.color;
+            if (isCurrent) {
+              ctx!.shadowColor = track.color;
+              ctx!.shadowBlur = 15;
+            }
+            ctx!.fill();
+            ctx!.shadowBlur = 0;
+          } else {
+            ctx!.arc(nx, ny, 2.5 * dpr, 0, Math.PI * 2);
+            ctx!.fillStyle = 'rgba(255, 255, 255, 0.2)';
+            ctx!.fill();
+          }
+        }
+      });
+
+      // Draw Laser Playhead Scanner
+      if (isPlaying) {
+        const maxR = tracks[0].radius * dpr + 25 * dpr;
+        const px = centerX + maxR * Math.cos(currentAngle);
+        const py = centerY + maxR * Math.sin(currentAngle);
+
+        ctx!.strokeStyle = '#00f0ff';
+        ctx!.shadowColor = '#00f0ff';
+        ctx!.shadowBlur = 10;
+        ctx!.lineWidth = 2 * dpr;
+        ctx!.beginPath();
+        ctx!.moveTo(centerX, centerY);
+        ctx!.lineTo(px, py);
+        ctx!.stroke();
+        ctx!.shadowBlur = 0;
+
+        // Center hub glow
+        ctx!.fillStyle = '#ffffff';
+        ctx!.beginPath();
+        ctx!.arc(centerX, centerY, 6 * dpr, 0, Math.PI * 2);
+        ctx!.fill();
+      }
+
+      rafId = requestAnimationFrame(draw);
+    }
+
+    rafId = requestAnimationFrame(draw);
+  }
+
+  initEuclidean();
+    document.addEventListener('astro:page-load', initEuclidean);
+  document.addEventListener('astro:before-swap', () => {
+    if (rafId !== null) cancelAnimationFrame(rafId);
+    if (audioCtx && audioCtx.state !== 'closed') audioCtx.close();
+  }, { once: true });
+</script>

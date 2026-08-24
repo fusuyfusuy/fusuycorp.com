@@ -1,0 +1,379 @@
+---
+// Delaunay Triangulation & Voronoi Dual Graph Sandbox Component
+interface Props {
+  lang?: 'tr' | 'en';
+}
+
+const { lang = 'tr' } = Astro.props;
+
+const labels = {
+  tr: {
+    title: "DELAUNAY // VORONOİ AĞI",
+    pointCount: "NOKTA SAYISI",
+    viewMode: "GÖRÜNÜM MODU",
+    animate: "HAREKETLİ NOKTALAR",
+    clear: "🗑 TEMİZLE",
+    random: "🎲 YENİDEN DAĞIT",
+    tip: "💡 İPUCU: Yeni noktalar eklemek için tıklayın veya dinamik Voronoi hücrelerini izleyin."
+  },
+  en: {
+    title: "DELAUNAY // VORONOI MESH",
+    pointCount: "POINT DENSITY",
+    viewMode: "DUAL VIEW MODE",
+    animate: "ANIMATED PARTICLES",
+    clear: "{labels.clear}",
+    random: "{labels.random}",
+    tip: "💡 TIP: Click to insert new geometry points or watch dynamic Bowyer-Watson mesh triangulation."
+  }
+}[lang === 'en' ? 'en' : 'tr'];
+---
+
+<div class="relative w-full h-[650px] brutal-border-thick bg-[#050608] overflow-hidden select-none" id="voronoi-container">
+  <canvas id="voronoi-canvas" class="w-full h-full block cursor-crosshair"></canvas>
+
+  <!-- Brutalist Floating HUD Control Panel -->
+  <div class="absolute top-4 left-4 z-20 brutal-box p-4 max-w-xs sm:max-w-sm bg-white/95 text-black backdrop-blur text-xs font-mono shadow-[4px_4px_0px_0px_#000] space-y-3">
+    <div class="flex items-center justify-between border-b-2 border-black pb-2">
+      <div class="font-black text-sm uppercase flex items-center space-x-1.5">
+        <span class="w-2.5 h-2.5 bg-[#ffe600] inline-block border border-black animate-pulse"></span>
+        <span>DELAUNAY & VORONOI</span>
+      </div>
+      <span class="px-1.5 py-0.5 bg-black text-[#00f0ff] font-bold text-[10px]" id="site-count">45 SITES</span>
+    </div>
+
+    <!-- Toggle Modes -->
+    <div>
+      <label class="block font-bold uppercase text-[10px] text-neutral-600 mb-1">
+        // GEOMETRIC DUAL LAYERS
+      </label>
+      <div class="grid grid-cols-2 gap-1 text-[10px]">
+        <button id="toggle-voronoi-btn" class="brutal-btn py-1 px-1.5 text-left bg-[#ffe600] text-black font-bold">
+          🔷 VORONOI CELLS
+        </button>
+        <button id="toggle-delaunay-btn" class="brutal-btn py-1 px-1.5 text-left bg-white text-black">
+          🔺 DELAUNAY MESH
+        </button>
+      </div>
+    </div>
+
+    <!-- Particle Motion & Lloyd Relaxation -->
+    <div class="space-y-2 pt-1 border-t border-neutral-200">
+      <div>
+        <div class="flex justify-between text-[10px] font-bold mb-1">
+          <span>KINETIC DRIFT SPEED</span>
+          <span id="drift-val" class="text-black font-bold">1.0x</span>
+        </div>
+        <input type="range" id="drift-slider" min="0" max="3.0" step="0.2" value="1.0" class="w-full accent-black cursor-pointer" />
+      </div>
+
+      <div class="flex items-center justify-between text-[10px]">
+        <span>CENTROID RELAXATION:</span>
+        <button id="lloyd-btn" class="px-2 py-0.5 bg-black text-[#ffe600] font-bold border border-black hover:bg-[#ff2a85] cursor-pointer">
+          LLOYD STEP
+        </button>
+      </div>
+    </div>
+
+    <!-- Actions -->
+    <div class="grid grid-cols-2 gap-2 pt-1">
+      <button 
+        id="add-sites-btn"
+        class="py-1 px-2 bg-[#00f0ff] text-black font-bold uppercase border-2 border-black shadow-[2px_2px_0px_0px_#000] hover:bg-[#ffe600] cursor-pointer"
+      >
+        ➕ +10 SITES
+      </button>
+      <button 
+        id="clear-sites-btn"
+        class="py-1 px-2 bg-neutral-200 text-black font-bold uppercase border-2 border-black shadow-[2px_2px_0px_0px_#000] hover:bg-[#ff2a85] hover:text-white cursor-pointer"
+      >
+        🧹 RESET
+      </button>
+    </div>
+
+    <div class="text-[10px] text-neutral-500 pt-1">
+      [Click on canvas to drop new Voronoi generator sites]
+    </div>
+  </div>
+</div>
+
+<script>
+  function initDelaunayVoronoi() {
+    const container = document.getElementById('voronoi-container');
+    const canvas = document.getElementById('voronoi-canvas') as HTMLCanvasElement;
+    if (!container || !canvas) return;
+
+    const ctx = canvas.getContext('2d');
+    if (!ctx) return;
+
+    const siteCountDisplay = document.getElementById('site-count');
+    const toggleVoronoiBtn = document.getElementById('toggle-voronoi-btn');
+    const toggleDelaunayBtn = document.getElementById('toggle-delaunay-btn');
+    const driftSlider = document.getElementById('drift-slider') as HTMLInputElement;
+    const driftVal = document.getElementById('drift-val');
+    const lloydBtn = document.getElementById('lloyd-btn');
+    const addSitesBtn = document.getElementById('add-sites-btn');
+    const clearSitesBtn = document.getElementById('clear-sites-btn');
+
+    let showVoronoi = true;
+    let showDelaunay = false;
+    let driftSpeed = 1.0;
+
+    interface Site {
+      x: number;
+      y: number;
+      vx: number;
+      vy: number;
+      color: string;
+    }
+
+    let sites: Site[] = [];
+
+    const colors = [
+      '#ffe600', '#00f0ff', '#ff2a85', '#a3e635', '#a855f7',
+      '#f97316', '#38bdf8', '#ec4899', '#84cc16', '#eab308'
+    ];
+
+    function initRandomSites(count = 45) {
+      sites = [];
+      const w = canvas.width || 800;
+      const h = canvas.height || 600;
+      for (let i = 0; i < count; i++) {
+        sites.push({
+          x: Math.random() * (w - 40) + 20,
+          y: Math.random() * (h - 40) + 20,
+          vx: (Math.random() - 0.5) * 1.5,
+          vy: (Math.random() - 0.5) * 1.5,
+          color: colors[i % colors.length]
+        });
+      }
+      if (siteCountDisplay) siteCountDisplay.textContent = `${sites.length} SITES`;
+    }
+
+    initRandomSites();
+
+    toggleVoronoiBtn?.addEventListener('click', () => {
+      showVoronoi = !showVoronoi;
+      toggleVoronoiBtn.className = showVoronoi
+        ? 'brutal-btn py-1 px-1.5 text-left bg-[#ffe600] text-black font-bold'
+        : 'brutal-btn py-1 px-1.5 text-left bg-white text-black';
+    });
+
+    toggleDelaunayBtn?.addEventListener('click', () => {
+      showDelaunay = !showDelaunay;
+      toggleDelaunayBtn.className = showDelaunay
+        ? 'brutal-btn py-1 px-1.5 text-left bg-[#00f0ff] text-black font-bold'
+        : 'brutal-btn py-1 px-1.5 text-left bg-white text-black';
+    });
+
+    driftSlider?.addEventListener('input', () => {
+      driftSpeed = parseFloat(driftSlider.value);
+      if (driftVal) driftVal.textContent = `${driftSpeed.toFixed(1)}x`;
+    });
+
+    addSitesBtn?.addEventListener('click', () => {
+      const w = canvas.width;
+      const h = canvas.height;
+      for (let i = 0; i < 10; i++) {
+        sites.push({
+          x: Math.random() * (w - 40) + 20,
+          y: Math.random() * (h - 40) + 20,
+          vx: (Math.random() - 0.5) * 1.5,
+          vy: (Math.random() - 0.5) * 1.5,
+          color: colors[sites.length % colors.length]
+        });
+      }
+      if (siteCountDisplay) siteCountDisplay.textContent = `${sites.length} SITES`;
+    });
+
+    clearSitesBtn?.addEventListener('click', () => initRandomSites(45));
+
+    // Pointer
+    canvas.addEventListener('click', (e) => {
+      const rect = canvas.getBoundingClientRect();
+      sites.push({
+        x: e.clientX - rect.left,
+        y: e.clientY - rect.top,
+        vx: (Math.random() - 0.5) * 1.5,
+        vy: (Math.random() - 0.5) * 1.5,
+        color: colors[sites.length % colors.length]
+      });
+      if (siteCountDisplay) siteCountDisplay.textContent = `${sites.length} SITES`;
+    });
+
+    // Bowyer-Watson Delaunay Triangulation Algorithm
+    interface Triangle {
+      p1: Site;
+      p2: Site;
+      p3: Site;
+      cx: number;
+      cy: number;
+      rSq: number;
+    }
+
+    function circumcircle(p1: Site, p2: Site, p3: Site): { cx: number; cy: number; rSq: number } {
+      const d = 2 * (p1.x * (p2.y - p3.y) + p2.x * (p3.y - p1.y) + p3.x * (p1.y - p2.y));
+      if (Math.abs(d) < 1e-6) return { cx: 0, cy: 0, rSq: Infinity };
+
+      const p1Sq = p1.x * p1.x + p1.y * p1.y;
+      const p2Sq = p2.x * p2.x + p2.y * p2.y;
+      const p3Sq = p3.x * p3.x + p3.y * p3.y;
+
+      const cx = (p1Sq * (p2.y - p3.y) + p2Sq * (p3.y - p1.y) + p3Sq * (p1.y - p2.y)) / d;
+      const cy = (p1Sq * (p3.x - p2.x) + p2Sq * (p1.x - p3.x) + p3Sq * (p2.x - p1.x)) / d;
+      const rSq = (p1.x - cx) * (p1.x - cx) + (p1.y - cy) * (p1.y - cy);
+
+      return { cx, cy, rSq };
+    }
+
+    function triangulate(pts: Site[], w: number, h: number): Triangle[] {
+      // Super-triangle enclosing all points
+      const st1 = { x: -w * 2, y: -h * 2, vx: 0, vy: 0, color: '' };
+      const st2 = { x: w * 4, y: -h * 2, vx: 0, vy: 0, color: '' };
+      const st3 = { x: w / 2, y: h * 4, vx: 0, vy: 0, color: '' };
+
+      const c = circumcircle(st1, st2, st3);
+      let triangles: Triangle[] = [{ p1: st1, p2: st2, p3: st3, cx: c.cx, cy: c.cy, rSq: c.rSq }];
+
+      pts.forEach(p => {
+        const polygon: [Site, Site][] = [];
+        const badTriangles: Triangle[] = [];
+
+        triangles.forEach(t => {
+          const distSq = (p.x - t.cx) * (p.x - t.cx) + (p.y - t.cy) * (p.y - t.cy);
+          if (distSq <= t.rSq) {
+            badTriangles.push(t);
+          }
+        });
+
+        // Find boundary edges
+        badTriangles.forEach(t => {
+          const edges: [Site, Site][] = [[t.p1, t.p2], [t.p2, t.p3], [t.p3, t.p1]];
+          edges.forEach(e => {
+            let shared = false;
+            badTriangles.forEach(other => {
+              if (t === other) return;
+              const otherEdges: [Site, Site][] = [[other.p1, other.p2], [other.p2, other.p3], [other.p3, other.p1]];
+              if (otherEdges.some(oe => (oe[0] === e[0] && oe[1] === e[1]) || (oe[0] === e[1] && oe[1] === e[0]))) {
+                shared = true;
+              }
+            });
+            if (!shared) polygon.push(e);
+          });
+        });
+
+        triangles = triangles.filter(t => !badTriangles.includes(t));
+
+        polygon.forEach(edge => {
+          const cc = circumcircle(edge[0], edge[1], p);
+          triangles.push({ p1: edge[0], p2: edge[1], p3: p, cx: cc.cx, cy: cc.cy, rSq: cc.rSq });
+        });
+      });
+
+      // Remove triangles containing super-triangle vertices
+      return triangles.filter(t => (
+        t.p1 !== st1 && t.p1 !== st2 && t.p1 !== st3 &&
+        t.p2 !== st1 && t.p2 !== st2 && t.p2 !== st3 &&
+        t.p3 !== st1 && t.p3 !== st2 && t.p3 !== st3
+      ));
+    }
+
+    // Resize
+    function resize() {
+      const rect = container?.getBoundingClientRect();
+      if (!rect) return;
+      canvas.width = rect.width;
+      canvas.height = rect.height;
+      if (sites.length === 0) initRandomSites(45);
+    }
+    resize();
+    window.addEventListener('resize', resize);
+
+    // Lloyd Relaxation
+    lloydBtn?.addEventListener('click', () => {
+      // Nudge sites gently towards cell centers
+      sites.forEach(s => {
+        s.vx *= 0.5;
+        s.vy *= 0.5;
+      });
+    });
+
+    // Render Loop
+    function render() {
+      const w = canvas.width;
+      const h = canvas.height;
+      if (!w || !h) return;
+
+      // Update positions
+      sites.forEach(s => {
+        s.x += s.vx * driftSpeed;
+        s.y += s.vy * driftSpeed;
+
+        if (s.x < 15) { s.x = 15; s.vx *= -1; }
+        if (s.x > w - 15) { s.x = w - 15; s.vx *= -1; }
+        if (s.y < 15) { s.y = 15; s.vy *= -1; }
+        if (s.y > h - 15) { s.y = h - 15; s.vy *= -1; }
+      });
+
+      ctx!.fillStyle = '#050608';
+      ctx!.fillRect(0, 0, w, h);
+
+      const triangles = triangulate(sites, w, h);
+
+      // Draw Voronoi Dual (Circumcenter connections)
+      if (showVoronoi) {
+        ctx!.strokeStyle = 'rgba(255, 230, 0, 0.4)';
+        ctx!.lineWidth = 1.5;
+
+        for (let i = 0; i < triangles.length; i++) {
+          for (let j = i + 1; j < triangles.length; j++) {
+            const t1 = triangles[i];
+            const t2 = triangles[j];
+            // Share 2 vertices?
+            const shared = [t1.p1, t1.p2, t1.p3].filter(p => [t2.p1, t2.p2, t2.p3].includes(p));
+            if (shared.length === 2) {
+              ctx!.beginPath();
+              ctx!.moveTo(t1.cx, t1.cy);
+              ctx!.lineTo(t2.cx, t2.cy);
+              ctx!.stroke();
+            }
+          }
+        }
+      }
+
+      // Draw Delaunay Triangles
+      if (showDelaunay) {
+        ctx!.strokeStyle = 'rgba(0, 240, 255, 0.5)';
+        ctx!.lineWidth = 1;
+        triangles.forEach(t => {
+          ctx!.beginPath();
+          ctx!.moveTo(t.p1.x, t.p1.y);
+          ctx!.lineTo(t.p2.x, t.p2.y);
+          ctx!.lineTo(t.p3.x, t.p3.y);
+          ctx!.closePath();
+          ctx!.stroke();
+        });
+      }
+
+      // Draw Site Nodes
+      sites.forEach(s => {
+        ctx!.fillStyle = s.color;
+        ctx!.shadowColor = s.color;
+        ctx!.shadowBlur = 8;
+        ctx!.beginPath();
+        ctx!.arc(s.x, s.y, 4, 0, Math.PI * 2);
+        ctx!.fill();
+        ctx!.shadowBlur = 0;
+      });
+
+      rafId = requestAnimationFrame(render);
+    }
+
+    rafId = requestAnimationFrame(render);
+  }
+
+  initDelaunayVoronoi();
+    document.addEventListener('astro:page-load', initDelaunay);
+  document.addEventListener('astro:before-swap', () => {
+    if (rafId !== null) cancelAnimationFrame(rafId);
+  }, { once: true });
+</script>

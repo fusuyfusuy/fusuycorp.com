@@ -1,0 +1,406 @@
+---
+// Navier-Stokes Eulerian Fluid Dynamics Sandbox Component
+interface Props {
+  lang?: 'tr' | 'en';
+}
+
+const { lang = 'tr' } = Astro.props;
+
+const labels = {
+  tr: {
+    title: "AKIŞKAN DİNAMİĞİ HUD",
+    viscosity: "AKIŞKAN VİSKOZİTESİ",
+    decay: "RENK SÖNÜMLEME (DAĞILMA)",
+    dyeColor: "BOYA RENK PALETİ",
+    clear: "🗑 TEMİZLE",
+    vortices: "🌀 GİRDAP EKLE",
+    tip: "💡 İPUCU: Boya ve hız vektörleri enjekte etmek için tuval üzerinde sürükleyin."
+  },
+  en: {
+    title: "FLUID DYNAMICS HUD",
+    viscosity: "FLUID VISCOSITY",
+    decay: "DYE DECAY RATE",
+    dyeColor: "DYE COLOR PALETTE",
+    clear: "{labels.clear}",
+    vortices: "{labels.vortices}",
+    tip: "💡 TIP: Drag inside canvas to inject momentum and vivid fluid dye."
+  }
+}[lang === 'en' ? 'en' : 'tr'];
+---
+
+<div class="relative w-full h-[650px] brutal-border-thick bg-[#050608] overflow-hidden select-none" id="fluid-container">
+  <canvas id="fluid-canvas" class="w-full h-full block cursor-crosshair"></canvas>
+
+  <!-- Brutalist Floating HUD Control Panel -->
+  <div class="absolute top-4 left-4 z-20 brutal-box p-4 max-w-xs sm:max-w-sm bg-white/95 text-black backdrop-blur text-xs font-mono shadow-[4px_4px_0px_0px_#000] space-y-3">
+    <div class="flex items-center justify-between border-b-2 border-black pb-2">
+      <div class="font-black text-sm uppercase flex items-center space-x-1.5">
+        <span class="w-2.5 h-2.5 bg-[#00f0ff] inline-block border border-black animate-pulse"></span>
+        <span>{labels.title}</span>
+      </div>
+      <span class="px-1.5 py-0.5 bg-black text-[#10b981] font-bold text-[10px]" id="fluid-fps">60 FPS</span>
+    </div>
+
+    <!-- Color Palette Selection -->
+    <div>
+      <label class="block font-bold uppercase text-[10px] text-neutral-600 mb-1">
+        // FLUID DYE PALETTE
+      </label>
+      <div class="grid grid-cols-2 gap-1 text-[10px]">
+        <button class="fluid-pal brutal-btn py-1 px-1.5 text-left bg-[#ffe600] text-black" data-pal="neon">
+          01. ⚡ Acid Neon
+        </button>
+        <button class="fluid-pal brutal-btn py-1 px-1.5 text-left bg-white text-black" data-pal="inferno">
+          02. 🔥 Thermal Fire
+        </button>
+        <button class="fluid-pal brutal-btn py-1 px-1.5 text-left bg-white text-black" data-pal="superfluid">
+          03. 🪐 Deep Space
+        </button>
+        <button class="fluid-pal brutal-btn py-1 px-1.5 text-left bg-white text-black" data-pal="matrix">
+          04. 🧪 Toxic Cyber
+        </button>
+      </div>
+    </div>
+
+    <!-- Sliders: Viscosity & Dye Dissipation -->
+    <div class="space-y-2 pt-1 border-t border-neutral-200">
+      <div>
+        <div class="flex justify-between text-[10px] font-bold mb-1">
+          <span>VISCOSITY (THICKNESS)</span>
+          <span id="visc-val" class="text-black font-bold">WATER</span>
+        </div>
+        <input type="range" id="visc-slider" min="0.00001" max="0.005" step="0.0002" value="0.0001" class="w-full accent-black cursor-pointer" />
+      </div>
+
+      <div>
+        <div class="flex justify-between text-[10px] font-bold mb-1">
+          <span>DYE DISSIPATION</span>
+          <span id="diss-val" class="text-black font-bold">MEDIUM</span>
+        </div>
+        <input type="range" id="diss-slider" min="0.95" max="0.999" step="0.005" value="0.985" class="w-full accent-black cursor-pointer" />
+      </div>
+    </div>
+
+    <!-- Action Buttons -->
+    <div class="grid grid-cols-2 gap-2 pt-1">
+      <button 
+        id="burst-btn"
+        class="py-1 px-2 bg-[#ffe600] text-black font-bold uppercase border-2 border-black shadow-[2px_2px_0px_0px_#000] hover:bg-[#ff2a85] hover:text-white cursor-pointer"
+      >
+        💥 INJECT BURST
+      </button>
+      <button 
+        id="clear-fluid-btn"
+        class="py-1 px-2 bg-neutral-200 text-black font-bold uppercase border-2 border-black shadow-[2px_2px_0px_0px_#000] hover:bg-[#ff2a85] hover:text-white cursor-pointer"
+      >
+        🧹 FLUSH TANK
+      </button>
+    </div>
+
+    <div class="text-[10px] text-neutral-500 pt-1">
+      [Click & drag across canvas to inject fluid momentum]
+    </div>
+  </div>
+</div>
+
+<script>
+  let rafId: number | null = null;
+
+  function initFluidDynamics() {
+    if (rafId !== null) cancelAnimationFrame(rafId);
+    const container = document.getElementById('fluid-container');
+    const canvas = document.getElementById('fluid-canvas') as HTMLCanvasElement;
+    if (!container || !canvas) return;
+
+    const ctx = canvas.getContext('2d');
+    if (!ctx) return;
+
+    const fpsDisplay = document.getElementById('fluid-fps');
+    const viscSlider = document.getElementById('visc-slider') as HTMLInputElement;
+    const viscVal = document.getElementById('visc-val');
+    const dissSlider = document.getElementById('diss-slider') as HTMLInputElement;
+    const dissVal = document.getElementById('diss-val');
+    const burstBtn = document.getElementById('burst-btn');
+    const clearBtn = document.getElementById('clear-fluid-btn');
+    const palBtns = document.querySelectorAll('.fluid-pal');
+
+    // 2D Eulerian Grid Solver (Jos Stam Real-Time Fluid Dynamics)
+    const N = 72;
+    const size = (N + 2) * (N + 2);
+
+    let u = new Float32Array(size);
+    let v = new Float32Array(size);
+    let u_prev = new Float32Array(size);
+    let v_prev = new Float32Array(size);
+    let dens = new Float32Array(size);
+    let dens_prev = new Float32Array(size);
+
+    let visc = 0.0001;
+    let diss = 0.985;
+    let activePalette = 'neon';
+
+    function IX(i: number, j: number) {
+      return i + (N + 2) * j;
+    }
+
+    function setBnd(b: number, x: Float32Array) {
+      for (let i = 1; i <= N; i++) {
+        x[IX(0, i)] = b === 1 ? -x[IX(1, i)] : x[IX(1, i)];
+        x[IX(N + 1, i)] = b === 1 ? -x[IX(N, i)] : x[IX(N, i)];
+        x[IX(i, 0)] = b === 2 ? -x[IX(i, 1)] : x[IX(i, 1)];
+        x[IX(i, N + 1)] = b === 2 ? -x[IX(i, N)] : x[IX(i, N)];
+      }
+      x[IX(0, 0)] = 0.5 * (x[IX(1, 0)] + x[IX(0, 1)]);
+      x[IX(0, N + 1)] = 0.5 * (x[IX(1, N + 1)] + x[IX(0, N)]);
+      x[IX(N + 1, 0)] = 0.5 * (x[IX(N, 0)] + x[IX(N + 1, 1)]);
+      x[IX(N + 1, N + 1)] = 0.5 * (x[IX(N, N + 1)] + x[IX(N + 1, N)]);
+    }
+
+    function linSolve(b: number, x: Float32Array, x0: Float32Array, a: number, c: number) {
+      const cRecip = 1.0 / c;
+      for (let k = 0; k < 4; k++) {
+        for (let j = 1; j <= N; j++) {
+          for (let i = 1; i <= N; i++) {
+            x[IX(i, j)] = (x0[IX(i, j)] + a * (x[IX(i - 1, j)] + x[IX(i + 1, j)] + x[IX(i, j - 1)] + x[IX(i, j + 1)])) * cRecip;
+          }
+        }
+        setBnd(b, x);
+      }
+    }
+
+    function diffuse(b: number, x: Float32Array, x0: Float32Array, diff: number, dt: number) {
+      const a = dt * diff * N * N;
+      linSolve(b, x, x0, a, 1 + 4 * a);
+    }
+
+    function advect(b: number, d: Float32Array, d0: Float32Array, uVel: Float32Array, vVel: Float32Array, dt: number) {
+      const dt0 = dt * N;
+      for (let j = 1; j <= N; j++) {
+        for (let i = 1; i <= N; i++) {
+          let x = i - dt0 * uVel[IX(i, j)];
+          let y = j - dt0 * vVel[IX(i, j)];
+          if (x < 0.5) x = 0.5;
+          if (x > N + 0.5) x = N + 0.5;
+          const i0 = Math.floor(x);
+          const i1 = i0 + 1;
+          if (y < 0.5) y = 0.5;
+          if (y > N + 0.5) y = N + 0.5;
+          const j0 = Math.floor(y);
+          const j1 = j0 + 1;
+          const s1 = x - i0;
+          const s0 = 1 - s1;
+          const t1 = y - j0;
+          const t0 = 1 - t1;
+          d[IX(i, j)] = s0 * (t0 * d0[IX(i0, j0)] + t1 * d0[IX(i0, j1)]) + s1 * (t0 * d0[IX(i1, j0)] + t1 * d0[IX(i1, j1)]);
+        }
+      }
+      setBnd(b, d);
+    }
+
+    function project(uVel: Float32Array, vVel: Float32Array, p: Float32Array, div: Float32Array) {
+      for (let j = 1; j <= N; j++) {
+        for (let i = 1; i <= N; i++) {
+          div[IX(i, j)] = -0.5 * (uVel[IX(i + 1, j)] - uVel[IX(i - 1, j)] + vVel[IX(i, j + 1)] - vVel[IX(i, j - 1)]) / N;
+          p[IX(i, j)] = 0;
+        }
+      }
+      setBnd(0, div);
+      setBnd(0, p);
+      linSolve(0, p, div, 1, 4);
+
+      for (let j = 1; j <= N; j++) {
+        for (let i = 1; i <= N; i++) {
+          uVel[IX(i, j)] -= 0.5 * N * (p[IX(i + 1, j)] - p[IX(i - 1, j)]);
+          vVel[IX(i, j)] -= 0.5 * N * (p[IX(i, j + 1)] - p[IX(i, j - 1)]);
+        }
+      }
+      setBnd(1, uVel);
+      setBnd(2, vVel);
+    }
+
+    function stepFluid(dt: number) {
+      // Velocity step
+      diffuse(1, u_prev, u, visc, dt);
+      diffuse(2, v_prev, v, visc, dt);
+      project(u_prev, v_prev, u, v);
+      advect(1, u, u_prev, u_prev, v_prev, dt);
+      advect(2, v, v_prev, u_prev, v_prev, dt);
+      project(u, v, u_prev, v_prev);
+
+      // Density step
+      diffuse(0, dens_prev, dens, 0.0001, dt);
+      advect(0, dens, dens_prev, u, v, dt);
+
+      // Dissipation decay
+      for (let i = 0; i < size; i++) {
+        dens[i] *= diss;
+        u[i] *= 0.995;
+        v[i] *= 0.995;
+      }
+    }
+
+    // Palette Buttons
+    palBtns.forEach(btn => {
+      btn.addEventListener('click', () => {
+        palBtns.forEach(b => b.className = 'fluid-pal brutal-btn py-1 px-1.5 text-left bg-white text-black');
+        btn.className = 'fluid-pal brutal-btn py-1 px-1.5 text-left bg-[#ffe600] text-black';
+        activePalette = btn.getAttribute('data-pal') || 'neon';
+      });
+    });
+
+    viscSlider?.addEventListener('input', () => {
+      visc = parseFloat(viscSlider.value);
+      if (viscVal) viscVal.textContent = visc < 0.0005 ? 'WATER' : (visc < 0.002 ? 'HONEY' : 'GEL');
+    });
+
+    dissSlider?.addEventListener('input', () => {
+      diss = parseFloat(dissSlider.value);
+      if (dissVal) dissVal.textContent = diss < 0.97 ? 'FAST' : (diss < 0.99 ? 'MEDIUM' : 'INFINITE');
+    });
+
+    burstBtn?.addEventListener('click', () => {
+      for (let k = 0; k < 6; k++) {
+        const cx = Math.floor(Math.random() * (N - 10) + 5);
+        const cy = Math.floor(Math.random() * (N - 10) + 5);
+        dens[IX(cx, cy)] = 150;
+        u[IX(cx, cy)] = (Math.random() - 0.5) * 80;
+        v[IX(cx, cy)] = (Math.random() - 0.5) * 80;
+      }
+    });
+
+    clearBtn?.addEventListener('click', () => {
+      u.fill(0); v.fill(0);
+      dens.fill(0);
+    });
+
+    // Pointer Interaction
+    let isMouseDown = false;
+    let prevMouseX = 0;
+    let prevMouseY = 0;
+
+    function handlePointer(x: number, y: number, isMove = false) {
+      const rect = canvas.getBoundingClientRect();
+      const normX = (x - rect.left) / rect.width;
+      const normY = (y - rect.top) / rect.height;
+
+      const gridX = Math.floor(normX * N);
+      const gridY = Math.floor(normY * N);
+
+      if (gridX >= 1 && gridX <= N && gridY >= 1 && gridY <= N) {
+        dens[IX(gridX, gridY)] = 120;
+        if (gridX > 1) dens[IX(gridX - 1, gridY)] = 90;
+        if (gridX < N) dens[IX(gridX + 1, gridY)] = 90;
+        if (gridY > 1) dens[IX(gridX, gridY - 1)] = 90;
+        if (gridY < N) dens[IX(gridX, gridY + 1)] = 90;
+
+        if (isMove) {
+          const dx = x - prevMouseX;
+          const dy = y - prevMouseY;
+          u[IX(gridX, gridY)] += dx * 1.5;
+          v[IX(gridX, gridY)] += dy * 1.5;
+        }
+      }
+      prevMouseX = x;
+      prevMouseY = y;
+    }
+
+    canvas.addEventListener('mousedown', (e) => {
+      isMouseDown = true;
+      handlePointer(e.clientX, e.clientY);
+    });
+
+    window.addEventListener('mousemove', (e) => {
+      if (!isMouseDown) return;
+      handlePointer(e.clientX, e.clientY, true);
+    });
+
+    window.addEventListener('mouseup', () => {
+      isMouseDown = false;
+    });
+
+    // Resize
+    function resize() {
+      const rect = container?.getBoundingClientRect();
+      if (!rect) return;
+      canvas.width = rect.width;
+      canvas.height = rect.height;
+    }
+    resize();
+    window.addEventListener('resize', resize);
+
+    // Initial burst
+    for (let k = 0; k < 4; k++) {
+      const cx = Math.floor(N / 2 + (Math.random() - 0.5) * 20);
+      const cy = Math.floor(N / 2 + (Math.random() - 0.5) * 20);
+      dens[IX(cx, cy)] = 150;
+      u[IX(cx, cy)] = (Math.random() - 0.5) * 50;
+      v[IX(cx, cy)] = (Math.random() - 0.5) * 50;
+    }
+
+    // Animation Loop
+    let lastTime = performance.now();
+    let frameCount = 0;
+    let fpsTimer = 0;
+
+    function render(now: number) {
+      const dtMs = now - lastTime;
+      lastTime = now;
+      frameCount++;
+      fpsTimer += dtMs;
+      if (fpsTimer >= 1000) {
+        if (fpsDisplay) fpsDisplay.textContent = `${frameCount} FPS`;
+        frameCount = 0;
+        fpsTimer = 0;
+      }
+
+      stepFluid(0.1);
+
+      const w = canvas.width;
+      const h = canvas.height;
+      if (!w || !h) return;
+
+      const cellW = w / N;
+      const cellH = h / N;
+
+      ctx!.fillStyle = '#050608';
+      ctx!.fillRect(0, 0, w, h);
+
+      for (let j = 1; j <= N; j++) {
+        for (let i = 1; i <= N; i++) {
+          const d = dens[IX(i, j)];
+          if (d > 1) {
+            const intensity = Math.min(d / 100.0, 1.0);
+            const x = (i - 1) * cellW;
+            const y = (j - 1) * cellH;
+
+            if (activePalette === 'neon') {
+              // Acid cyan / pink / yellow blend
+              ctx!.fillStyle = `hsla(${intensity * 200 + 170}, 100%, 55%, ${intensity})`;
+            } else if (activePalette === 'inferno') {
+              // Thermal fire (red -> yellow -> white)
+              ctx!.fillStyle = `hsla(${intensity * 55}, 100%, ${intensity * 60 + 20}%, ${intensity})`;
+            } else if (activePalette === 'superfluid') {
+              // Deep purple & cyan
+              ctx!.fillStyle = `hsla(${intensity * 80 + 260}, 100%, 60%, ${intensity})`;
+            } else {
+              // Matrix poison green
+              ctx!.fillStyle = `hsla(140, 100%, ${intensity * 50 + 20}%, ${intensity})`;
+            }
+
+            ctx!.fillRect(x, y, cellW + 1, cellH + 1);
+          }
+        }
+      }
+
+      rafId = requestAnimationFrame(render);
+    }
+
+    rafId = requestAnimationFrame(render);
+  }
+
+  initFluidDynamics();
+    document.addEventListener('astro:page-load', initFluidDynamics);
+  document.addEventListener('astro:before-swap', () => {
+    if (rafId !== null) cancelAnimationFrame(rafId);
+  }, { once: true });
+</script>

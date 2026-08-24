@@ -1,0 +1,47 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import BifurcationChaosCanvas from '../../components/sandboxes/BifurcationChaosCanvas.astro';
+import SandboxLearningDrawer from '../../components/sandboxes/SandboxLearningDrawer.astro';
+import SandboxPagination from '../../components/sandboxes/SandboxPagination.astro';
+---
+
+<BaseLayout 
+  lang="tr" 
+  title="Feigenbaum Bifürkasyon Ağacı // Yusuf Akçakaya"
+  description="Lojistik harita periyot ikiye katlanma şelalesi, Feigenbaum evrensel sabiti δ ≈ 4.6692 ve sonsuz zoom."
+  currentPath="/sandboxes/bifurcation-chaos"
+>
+  <div class="mb-6">
+    <div class="flex items-center space-x-2 text-xs font-mono font-bold text-neutral-500 mb-2">
+      <a href="/" class="hover:underline text-black">DİZİN</a>
+      <span>/</span>
+      <a href="/sandboxes" class="hover:underline text-black">KUM_HAVUZLARI</a>
+      <span>/</span>
+      <span class="text-[#ffe600] bg-black px-1.5 py-0.5 font-bold">FEIGENBAUM.CHAOS</span>
+    </div>
+    
+    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+      <div>
+        <h1 class="text-3xl sm:text-4xl font-black uppercase tracking-tight">
+          FEIGENBAUM BİFÜRKASYON AĞACI
+        </h1>
+        <p class="text-xs sm:text-sm font-mono text-neutral-600 mt-1">
+          Düzenden kaosa geçişin evrensel matematiği, 10¹⁴x derin fraktal zoom ve akor sonifikasyonu.
+        </p>
+      </div>
+      <div class="flex items-center space-x-2">
+        <a href="/sandboxes" class="brutal-btn px-3 py-1.5 text-xs bg-white hover:bg-[#ffe600]">
+          <span>← TÜM LABLAR</span>
+        </a>
+      </div>
+    </div>
+  </div>
+
+  <div class="mb-8">
+    <BifurcationChaosCanvas lang="tr" />
+  </div>
+
+  <SandboxPagination currentSlug="bifurcation-chaos" lang="tr" />
+
+  <SandboxLearningDrawer sandboxId="bifurcation-chaos" lang="tr" />
+</BaseLayout>

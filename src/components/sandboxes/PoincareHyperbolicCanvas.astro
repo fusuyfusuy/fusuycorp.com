@@ -1,0 +1,443 @@
+---
+// Poincaré Hyperbolic Disk Tessellation Sandbox Component
+interface Props {
+  lang?: 'tr' | 'en';
+}
+
+const { lang = 'tr' } = Astro.props;
+
+const labels = {
+  tr: {
+    title: "POINCARÉ HİPERBOLİK DİSK",
+    presets: "// DÜZENLİ HİPERBOLİK KAPLAMALAR",
+    audioOn: "🔊 SES: AÇIK",
+    audioOff: "🔇 SES: KAPALI",
+    renderDepth: "ÖZİNYİLEME DERİNLİĞİ",
+    colorPalette: "RENK PALETİ",
+    invert: "🌓 RENKLERİ TERS ÇEVİR",
+    resetOrigin: "🎯 MERKEZE DÖN",
+    tip: "💡 İPUCU: Sonsuz hiperbolik uzayda izometrik olarak gezinmek için diski fareyle sürükleyin."
+  },
+  en: {
+    title: "POINCARÉ HYPERBOLIC DISK",
+    presets: "{labels.presets}",
+    audioOn: "🔊 AUDIO: ON",
+    audioOff: "🔇 AUDIO: OFF",
+    renderDepth: "RECURSION DEPTH",
+    colorPalette: "COLOR PALETTE",
+    invert: "{labels.invert}",
+    resetOrigin: "{labels.resetOrigin}",
+    tip: "💡 TIP: Drag inside disk to apply Mobius transformations and explore non-Euclidean geometry."
+  }
+}[lang === 'en' ? 'en' : 'tr'];
+---
+
+<div class="relative w-full h-[650px] brutal-border-thick bg-[#030408] overflow-hidden select-none" id="poincare-container">
+  <canvas id="poincare-canvas" class="w-full h-full block cursor-grab active:cursor-grabbing"></canvas>
+
+  <!-- Brutalist Floating HUD Control Panel -->
+  <div class="absolute top-4 left-4 z-20 brutal-box p-4 max-w-xs sm:max-w-sm bg-white/95 text-black backdrop-blur text-xs font-mono shadow-[4px_4px_0px_0px_#000] space-y-3">
+    <div class="flex items-center justify-between border-b-2 border-black pb-2">
+      <div class="font-black text-sm uppercase flex items-center space-x-1.5">
+        <span class="w-2.5 h-2.5 bg-[#a3e635] inline-block border border-black animate-pulse"></span>
+        <span>POINCARÉ DISK H²</span>
+      </div>
+      <button 
+        id="poincare-audio-btn"
+        class="px-2 py-0.5 bg-[#ffe600] text-black font-black uppercase border border-black text-[10px] hover:bg-[#ff2a85] hover:text-white cursor-pointer transition-colors"
+      >
+        {labels.audioOff}
+      </button>
+    </div>
+
+    <!-- Regular {p, q} Schläfli Presets -->
+    <div>
+      <label class="block font-bold uppercase text-[10px] text-neutral-600 mb-1">
+        // REGULAR &#123;p, q&#125; SCHLÄFLI TILINGS
+      </label>
+      <div class="grid grid-cols-2 gap-1 text-[10px]">
+        <button class="poincare-preset brutal-btn py-1 px-1.5 text-left bg-[#ffe600] text-black font-bold" data-p="7" data-q="3">
+          01. 🌌 &#123;7, 3&#125; Heptagonal
+        </button>
+        <button class="poincare-preset brutal-btn py-1 px-1.5 text-left bg-white text-black" data-p="3" data-q="7">
+          02. 📐 &#123;3, 7&#125; Triangular
+        </button>
+        <button class="poincare-preset brutal-btn py-1 px-1.5 text-left bg-white text-black" data-p="5" data-q="4">
+          03. 💠 &#123;5, 4&#125; Pentagonal
+        </button>
+        <button class="poincare-preset brutal-btn py-1 px-1.5 text-left bg-white text-black" data-p="8" data-q="3">
+          04. 💎 &#123;8, 3&#125; Octagonal
+        </button>
+      </div>
+    </div>
+
+    <!-- Sliders & Geodesic Ray Controls -->
+    <div class="space-y-2 pt-1 border-t border-neutral-200">
+      <div class="grid grid-cols-2 gap-2">
+        <div>
+          <div class="flex justify-between text-[10px] font-bold mb-1">
+            <span>POLYGON p</span>
+            <span id="p-val" class="text-black font-bold">7</span>
+          </div>
+          <input type="range" id="p-slider" min="3" max="10" step="1" value="7" class="w-full accent-black cursor-pointer" />
+        </div>
+        <div>
+          <div class="flex justify-between text-[10px] font-bold mb-1">
+            <span>VERTEX q</span>
+            <span id="q-val" class="text-black font-bold">3</span>
+          </div>
+          <input type="range" id="q-slider" min="3" max="10" step="1" value="3" class="w-full accent-black cursor-pointer" />
+        </div>
+      </div>
+
+      <div>
+        <div class="flex justify-between text-[10px] font-bold mb-1">
+          <span>RECURSIVE TILING DEPTH</span>
+          <span id="depth-val" class="text-black font-bold">4</span>
+        </div>
+        <input type="range" id="depth-slider" min="1" max="5" step="1" value="4" class="w-full accent-black cursor-pointer" />
+      </div>
+    </div>
+
+    <div class="flex items-center space-x-2 pt-2 border-t-2 border-black text-[10px]">
+      <button id="poincare-recenter-btn" class="flex-1 brutal-btn py-1 px-2 bg-neutral-100 hover:bg-[#00f0ff] font-bold text-center">
+        🎯 RECENTER ORIGIN
+      </button>
+      <button id="poincare-geodesic-btn" class="flex-1 brutal-btn py-1 px-2 bg-neutral-100 hover:bg-[#ff2a85] hover:text-white font-bold text-center">
+        ⚡ LASER BEAM
+      </button>
+    </div>
+  </div>
+
+  <!-- Instruction Footer -->
+  <div class="absolute bottom-3 right-4 z-10 hidden sm:flex items-center space-x-2 bg-black/80 text-white font-mono text-[11px] px-3 py-1.5 border border-neutral-700 pointer-events-none">
+    <span class="text-[#a3e635]">MOUSE DRAG</span>: Hyperbolic Möbius Translation | 
+    <span class="text-[#00f0ff]">1/p + 1/q &lt; 1/2</span>: Hyperbolic Invariant | 
+    <span class="text-[#ffe600]">BOUNDARY</span>: Infinite Horizon
+  </div>
+</div>
+
+<script>
+  function initPoincareDisk() {
+    const canvas = document.getElementById('poincare-canvas') as HTMLCanvasElement;
+    if (!canvas) return;
+    const ctx = canvas.getContext('2d');
+    if (!ctx) return;
+
+    let p = 7;
+    let q = 3;
+    let maxDepth = 4;
+    let centerOffsetX = 0;
+    let centerOffsetY = 0;
+    let isDragging = false;
+    let lastMouseX = 0;
+    let lastMouseY = 0;
+    let showLaser = true;
+    let laserAngle = 0;
+
+    // WebAudio
+    let audioCtx: AudioContext | null = null;
+    let osc: OscillatorNode | null = null;
+    let gainNode: GainNode | null = null;
+    let isAudioOn = false;
+
+    function toggleAudio() {
+      if (!audioCtx) {
+        const AudioContextClass = window.AudioContext || (window as any).webkitAudioContext;
+        audioCtx = new AudioContextClass();
+        gainNode = audioCtx.createGain();
+        gainNode.gain.setValueAtTime(0.05, audioCtx.currentTime);
+        gainNode.connect(audioCtx.destination);
+
+        osc = audioCtx.createOscillator();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(220, audioCtx.currentTime);
+        osc.connect(gainNode);
+        osc.start();
+      }
+      if (audioCtx.state === 'suspended') audioCtx.resume();
+      isAudioOn = !isAudioOn;
+      if (gainNode) gainNode.gain.setTargetAtTime(isAudioOn ? 0.05 : 0, audioCtx.currentTime, 0.05);
+
+      const btn = document.getElementById('poincare-audio-btn');
+      if (btn) {
+        btn.textContent = isAudioOn ? '🔊 AUDIO: ON' : '🔈 AUDIO: OFF';
+        btn.className = isAudioOn
+          ? 'px-2 py-0.5 bg-[#ff2a85] text-white font-black uppercase border border-black text-[10px] cursor-pointer'
+          : 'px-2 py-0.5 bg-[#ffe600] text-black font-black uppercase border border-black text-[10px] cursor-pointer';
+      }
+    }
+
+    // Complex Number Utilities
+    interface Complex {
+      re: number;
+      im: number;
+    }
+    const cAdd = (a: Complex, b: Complex): Complex => ({ re: a.re + b.re, im: a.im + b.im });
+    const cSub = (a: Complex, b: Complex): Complex => ({ re: a.re - b.re, im: a.im - b.im });
+    const cMul = (a: Complex, b: Complex): Complex => ({ re: a.re * b.re - a.im * b.im, im: a.re * b.im + a.im * b.re });
+    const cConj = (a: Complex): Complex => ({ re: a.re, im: -a.im });
+    const cAbsSq = (a: Complex): number => a.re * a.re + a.im * a.im;
+    const cDiv = (a: Complex, b: Complex): Complex => {
+      const denom = cAbsSq(b);
+      return {
+        re: (a.re * b.re + a.im * b.im) / denom,
+        im: (a.im * b.re - a.re * b.im) / denom
+      };
+    };
+
+    // Möbius Automorphism Translation: z -> (z - w) / (1 - w̄ * z)
+    function mobiusTransform(z: Complex, w: Complex): Complex {
+      const num = cSub(z, w);
+      const denom = cSub({ re: 1, im: 0 }, cMul(cConj(w), z));
+      return cDiv(num, denom);
+    }
+
+    // Compute Hyperbolic Incircle Radius
+    function computePolygonRadius(p: number, q: number): number {
+      const cosPiP = Math.cos(Math.PI / p);
+      const sinPiP = Math.sin(Math.PI / p);
+      const sinPiQ = Math.sin(Math.PI / q);
+      const cosPiQ = Math.cos(Math.PI / q);
+
+      const numer = cosPiP + cosPiQ;
+      const denom = Math.sqrt(Math.max(0.001, sinPiP * sinPiP - cosPiQ * cosPiQ));
+      const dist = Math.sqrt(Math.max(0.001, (cosPiP - sinPiQ) / (cosPiP + sinPiQ)));
+      return Math.min(0.85, Math.max(0.15, dist));
+    }
+
+    // Generate Base Regular Hyperbolic Polygon Vertices
+    function generateBasePolygon(pVal: number, qVal: number): Complex[] {
+      const r = computePolygonRadius(pVal, qVal);
+      const vertices: Complex[] = [];
+      for (let i = 0; i < pVal; i++) {
+        const theta = (i * 2 * Math.PI) / pVal;
+        vertices.push({ re: r * Math.cos(theta), im: r * Math.sin(theta) });
+      }
+      return vertices;
+    }
+
+    // Draw Geodesic Arc Between Two Points
+    function drawGeodesic(ctx: CanvasRenderingContext2D, p1: Complex, p2: Complex, diskR: number, cx: number, cy: number) {
+      // Check if collinear with origin (straight line)
+      const cross = p1.re * p2.im - p1.im * p2.re;
+      if (Math.abs(cross) < 1e-4) {
+        ctx.beginPath();
+        ctx.moveTo(cx + p1.re * diskR, cy + p1.im * diskR);
+        ctx.lineTo(cx + p2.re * diskR, cy + p2.im * diskR);
+        ctx.stroke();
+        return;
+      }
+
+      // Compute Euclidean circle orthogonal to unit disk passing through p1 and p2
+      const d1 = cAbsSq(p1);
+      const d2 = cAbsSq(p2);
+      const invP1: Complex = { re: p1.re / d1, im: p1.im / d1 };
+
+      // Circle through p1, p2, and inversion of p1
+      const x1 = p1.re, y1 = p1.im;
+      const x2 = p2.re, y2 = p2.im;
+      const x3 = invP1.re, y3 = invP1.im;
+
+      const A = x1 * (y2 - y3) - y1 * (x2 - x3) + x2 * y3 - x3 * y2;
+      if (Math.abs(A) < 1e-4) {
+        ctx.beginPath();
+        ctx.moveTo(cx + p1.re * diskR, cy + p1.im * diskR);
+        ctx.lineTo(cx + p2.re * diskR, cy + p2.im * diskR);
+        ctx.stroke();
+        return;
+      }
+
+      const B = (x1*x1 + y1*y1) * (y3 - y2) + (x2*x2 + y2*y2) * (y1 - y3) + (x3*x3 + y3*y3) * (y2 - y1);
+      const C = (x1*x1 + y1*y1) * (x2 - x3) + (x2*x2 + y2*y2) * (x3 - x1) + (x3*x3 + y3*y3) * (x1 - x2);
+
+      const arcCx = -B / (2 * A);
+      const arcCy = -C / (2 * A);
+      const arcR = Math.sqrt((x1 - arcCx)*(x1 - arcCx) + (y1 - arcCy)*(y1 - arcCy));
+
+      const angle1 = Math.atan2(y1 - arcCy, x1 - arcCx);
+      const angle2 = Math.atan2(y2 - arcCy, x2 - arcCx);
+
+      ctx.beginPath();
+      // Choose shorter arc direction
+      let diff = angle2 - angle1;
+      while (diff < -Math.PI) diff += 2 * Math.PI;
+      while (diff > Math.PI) diff -= 2 * Math.PI;
+
+      ctx.arc(cx + arcCx * diskR, cy + arcCy * diskR, arcR * diskR, angle1, angle1 + diff, diff < 0);
+      ctx.stroke();
+    }
+
+    // Mouse Navigation (Möbius Drag)
+    canvas.addEventListener('mousedown', (e) => {
+      isDragging = true;
+      lastMouseX = e.clientX;
+      lastMouseY = e.clientY;
+    });
+
+    window.addEventListener('mouseup', () => { isDragging = false; });
+    window.addEventListener('mousemove', (e) => {
+      if (!isDragging) return;
+      const dx = (e.clientX - lastMouseX) * 0.003;
+      const dy = (e.clientY - lastMouseY) * 0.003;
+
+      centerOffsetX = Math.max(-0.85, Math.min(0.85, centerOffsetX + dx));
+      centerOffsetY = Math.max(-0.85, Math.min(0.85, centerOffsetY + dy));
+
+      lastMouseX = e.clientX;
+      lastMouseY = e.clientY;
+
+      if (isAudioOn && audioCtx && osc) {
+        const dist = Math.sqrt(centerOffsetX * centerOffsetX + centerOffsetY * centerOffsetY);
+        osc.frequency.setTargetAtTime(180 + dist * 300, audioCtx.currentTime, 0.05);
+      }
+    });
+
+    // UI Hookups
+    document.querySelectorAll('.poincare-preset').forEach(btn => {
+      btn.addEventListener('click', (e) => {
+        const target = e.currentTarget as HTMLElement;
+        const pVal = parseInt(target.getAttribute('data-p') || '7', 10);
+        const qVal = parseInt(target.getAttribute('data-q') || '3', 10);
+        p = pVal;
+        q = qVal;
+        document.querySelectorAll('.poincare-preset').forEach(b => {
+          b.className = 'poincare-preset brutal-btn py-1 px-1.5 text-left bg-white text-black';
+        });
+        target.className = 'poincare-preset brutal-btn py-1 px-1.5 text-left bg-[#ffe600] text-black font-bold';
+        const pSlider = document.getElementById('p-slider') as HTMLInputElement;
+        const qSlider = document.getElementById('q-slider') as HTMLInputElement;
+        if (pSlider) pSlider.value = String(p);
+        if (qSlider) qSlider.value = String(q);
+        const pValEl = document.getElementById('p-val');
+        const qValEl = document.getElementById('q-val');
+        if (pValEl) pValEl.textContent = String(p);
+        if (qValEl) qValEl.textContent = String(q);
+      });
+    });
+
+    const pSlider = document.getElementById('p-slider') as HTMLInputElement;
+    pSlider?.addEventListener('input', (e) => {
+      p = parseInt((e.target as HTMLInputElement).value, 10);
+      const val = document.getElementById('p-val');
+      if (val) val.textContent = String(p);
+    });
+
+    const qSlider = document.getElementById('q-slider') as HTMLInputElement;
+    qSlider?.addEventListener('input', (e) => {
+      q = parseInt((e.target as HTMLInputElement).value, 10);
+      const val = document.getElementById('q-val');
+      if (val) val.textContent = String(q);
+    });
+
+    const depthSlider = document.getElementById('depth-slider') as HTMLInputElement;
+    depthSlider?.addEventListener('input', (e) => {
+      maxDepth = parseInt((e.target as HTMLInputElement).value, 10);
+      const val = document.getElementById('depth-val');
+      if (val) val.textContent = String(maxDepth);
+    });
+
+    document.getElementById('poincare-recenter-btn')?.addEventListener('click', () => {
+      centerOffsetX = 0;
+      centerOffsetY = 0;
+    });
+
+    document.getElementById('poincare-geodesic-btn')?.addEventListener('click', () => {
+      showLaser = !showLaser;
+    });
+
+    document.getElementById('poincare-audio-btn')?.addEventListener('click', toggleAudio);
+
+    function render() {
+      rafId = requestAnimationFrame(render);
+      if (!ctx) return;
+
+      const rect = canvas.getBoundingClientRect();
+      if (canvas.width !== Math.floor(rect.width) || canvas.height !== Math.floor(rect.height)) {
+        canvas.width = Math.floor(rect.width);
+        canvas.height = Math.floor(rect.height);
+      }
+
+      const cx = canvas.width / 2;
+      const cy = canvas.height / 2;
+      const diskR = Math.min(canvas.width, canvas.height) * 0.45;
+
+      // Dark background
+      ctx.fillStyle = '#030408';
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+      // Outer Glow & Disk boundary
+      ctx.beginPath();
+      ctx.arc(cx, cy, diskR, 0, Math.PI * 2);
+      ctx.fillStyle = '#080a14';
+      ctx.fill();
+      ctx.strokeStyle = '#00f0ff';
+      ctx.lineWidth = 2.5;
+      ctx.stroke();
+
+      const offsetW: Complex = { re: centerOffsetX, im: centerOffsetY };
+      const baseVerts = generateBasePolygon(p, q);
+
+      // Recursive Tiling Generator
+      function drawTileRecursive(center: Complex, depth: number) {
+        if (depth > maxDepth) return;
+
+        const transformed: Complex[] = [];
+        for (const v of baseVerts) {
+          const combined = cAdd(center, v);
+          const warped = mobiusTransform(combined, offsetW);
+          transformed.push(warped);
+        }
+
+        ctx.strokeStyle = depth === 1 ? '#a3e635' : (depth % 2 === 0 ? '#00f0ff' : '#ff2a85');
+        ctx.lineWidth = Math.max(0.7, 2.0 / depth);
+
+        for (let i = 0; i < p; i++) {
+          const p1 = transformed[i];
+          const p2 = transformed[(i + 1) % p];
+          if (cAbsSq(p1) < 0.99 && cAbsSq(p2) < 0.99) {
+            drawGeodesic(ctx, p1, p2, diskR, cx, cy);
+          }
+        }
+
+        if (depth < maxDepth) {
+          for (let i = 0; i < p; i++) {
+            const edgeMid = {
+              re: (baseVerts[i].re + baseVerts[(i+1)%p].re) * 0.5,
+              im: (baseVerts[i].im + baseVerts[(i+1)%p].im) * 0.5
+            };
+            const branch = cAdd(center, { re: edgeMid.re * 1.5, im: edgeMid.im * 1.5 });
+            if (cAbsSq(branch) < 0.85) {
+              drawTileRecursive(branch, depth + 1);
+            }
+          }
+        }
+      }
+
+      drawTileRecursive({ re: 0, im: 0 }, 1);
+
+      // Laser Geodesic Beam
+      if (showLaser) {
+        laserAngle += 0.015;
+        const l1: Complex = mobiusTransform({ re: 0.8 * Math.cos(laserAngle), im: 0.8 * Math.sin(laserAngle) }, offsetW);
+        const l2: Complex = mobiusTransform({ re: 0.8 * Math.cos(laserAngle + Math.PI * 0.7), im: 0.8 * Math.sin(laserAngle + Math.PI * 0.7) }, offsetW);
+
+        ctx.strokeStyle = '#ffe600';
+        ctx.lineWidth = 3;
+        ctx.shadowColor = '#ffe600';
+        ctx.shadowBlur = 10;
+        drawGeodesic(ctx, l1, l2, diskR, cx, cy);
+        ctx.shadowBlur = 0;
+      }
+    }
+
+    rafId = requestAnimationFrame(render);
+  }
+
+    initPoincare();
+  document.addEventListener('astro:page-load', initPoincare);
+  document.addEventListener('astro:before-swap', () => {
+    if (rafId !== null) cancelAnimationFrame(rafId);
+    if (audioCtx && audioCtx.state !== 'closed') audioCtx.close();
+  }, { once: true });
+</script>

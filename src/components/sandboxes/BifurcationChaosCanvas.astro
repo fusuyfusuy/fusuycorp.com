@@ -1,0 +1,400 @@
+---
+// Bifurcation Diagram & Feigenbaum Universality Component
+interface Props {
+  lang?: 'tr' | 'en';
+}
+
+const { lang = 'tr' } = Astro.props;
+
+const labels = {
+  tr: {
+    title: "BİFÜRKASYON // KAOS AĞACI",
+    presets: "// KAOTİK HARİTA FONKSİYONU",
+    audioOn: "🔊 SES: AÇIK",
+    audioOff: "🔇 SES: KAPALI",
+    iterations: "DÖNGÜ SAYISI",
+    parameterR: "R PARAMETRESİ (BÜYÜME)",
+    zoomIn: "🔍 YAKINLAŞTIR",
+    zoomOut: "🔎 UZAKLAŞTIR",
+    reset: "🎯 SIFIRLA",
+    tip: "💡 İPUCU: Feigenbaum sabitinin periyot ikiye katlanması ve kaosa geçişini canlı inceleyin."
+  },
+  en: {
+    title: "BIFURCATION CHAOS TREE",
+    presets: "{labels.presets}",
+    audioOn: "🔊 AUDIO: ON",
+    audioOff: "🔇 AUDIO: OFF",
+    iterations: "ITERATION DEPTH",
+    parameterR: "GROWTH PARAMETER (r)",
+    zoomIn: "{labels.zoomIn}",
+    zoomOut: "{labels.zoomOut}",
+    reset: "{labels.reset}",
+    tip: "💡 TIP: Explore period-doubling cascades into deterministic chaos and Mitchell Feigenbaum's delta."
+  }
+}[lang === 'en' ? 'en' : 'tr'];
+---
+
+<div class="relative w-full h-[650px] brutal-border-thick bg-[#04040a] overflow-hidden select-none" id="bifurcation-container">
+  <canvas id="bifurcation-canvas" class="w-full h-full block cursor-crosshair"></canvas>
+
+  <!-- Brutalist Floating HUD Control Panel -->
+  <div class="absolute top-4 left-4 z-20 brutal-box p-4 max-w-xs sm:max-w-sm bg-white/95 text-black backdrop-blur text-xs font-mono shadow-[4px_4px_0px_0px_#000] space-y-3">
+    <div class="flex items-center justify-between border-b-2 border-black pb-2">
+      <div class="font-black text-sm uppercase flex items-center space-x-1.5">
+        <span class="w-2.5 h-2.5 bg-[#ff2a85] inline-block border border-black animate-pulse"></span>
+        <span>{labels.title}</span>
+      </div>
+      <button 
+        id="bifurcation-audio-btn"
+        class="px-2 py-0.5 bg-[#ffe600] text-black font-black uppercase border border-black text-[10px] hover:bg-[#ff2a85] hover:text-white cursor-pointer transition-colors"
+      >
+        {labels.audioOff}
+      </button>
+    </div>
+
+    <!-- Chaos Landmark Presets -->
+    <div>
+      <label class="block font-bold uppercase text-[10px] text-neutral-600 mb-1">
+        // FRACTAL CHAOS LANDMARKS
+      </label>
+      <div class="grid grid-cols-2 gap-1 text-[10px]">
+        <button class="bifurcation-preset brutal-btn py-1 px-1.5 text-left bg-[#ffe600] text-black font-bold" data-rmin="2.8" data-rmax="4.0">
+          01. 🌐 Full Spectrum
+        </button>
+        <button class="bifurcation-preset brutal-btn py-1 px-1.5 text-left bg-white text-black" data-rmin="3.54" data-rmax="3.58">
+          02. 🌀 Cascade Horizon
+        </button>
+        <button class="bifurcation-preset brutal-btn py-1 px-1.5 text-left bg-white text-black" data-rmin="3.825" data-rmax="3.86">
+          03. 🏝️ Period-3 Island
+        </button>
+        <button class="bifurcation-preset brutal-btn py-1 px-1.5 text-left bg-white text-black" data-rmin="3.735" data-rmax="3.75">
+          04. 💎 Deep Mini-Brot
+        </button>
+      </div>
+    </div>
+
+    <!-- Sliders: Resolution & Density -->
+    <div class="space-y-2 pt-1 border-t border-neutral-200">
+      <div>
+        <div class="flex justify-between text-[10px] font-bold mb-1">
+          <span>SAMPLE DENSITY PER COLUMN</span>
+          <span id="density-val" class="text-black font-bold">400</span>
+        </div>
+        <input type="range" id="density-slider" min="100" max="1000" step="50" value="400" class="w-full accent-black cursor-pointer" />
+      </div>
+
+      <div class="flex items-center space-x-2 pt-1">
+        <button id="bifurcation-zoom-out-btn" class="flex-1 brutal-btn py-1 px-2 bg-neutral-100 hover:bg-[#00f0ff] font-bold text-center">
+          🔍 ZOOM RESET
+        </button>
+        <button id="bifurcation-lyapunov-btn" class="flex-1 brutal-btn py-1 px-2 bg-neutral-100 hover:bg-[#a3e635] font-bold text-center">
+          📈 LYAPUNOV (λ)
+        </button>
+      </div>
+    </div>
+
+    <!-- Probe Coordinates Readout -->
+    <div class="p-2 bg-black text-[#00f0ff] border border-neutral-800 font-mono text-[10px] space-y-0.5">
+      <div class="flex justify-between">
+        <span class="text-neutral-400">PARAMETER r:</span>
+        <span id="probe-r" class="text-[#ffe600] font-bold">3.570000</span>
+      </div>
+      <div class="flex justify-between">
+        <span class="text-neutral-400">FEIGENBAUM CONSTANT (δ):</span>
+        <span class="text-[#a3e635] font-bold">4.6692016...</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Instruction Footer -->
+  <div class="absolute bottom-3 right-4 z-10 hidden sm:flex items-center space-x-2 bg-black/80 text-white font-mono text-[11px] px-3 py-1.5 border border-neutral-700 pointer-events-none">
+    <span class="text-[#00f0ff]">DRAG BOX</span>: Deep Zoom | 
+    <span class="text-[#ffe600]">MOUSE MOVE</span>: Probe Attractor Chords | 
+    <span class="text-[#ff2a85]">r = 3.8284</span>: Period-3 Implies Chaos
+  </div>
+</div>
+
+<script>
+  let rafId: number | null = null;
+  let audioCtx: AudioContext | null = null;
+
+  function initBifurcation() {
+    if (rafId !== null) cancelAnimationFrame(rafId);
+    const canvas = document.getElementById('bifurcation-canvas') as HTMLCanvasElement;
+    if (!canvas) return;
+    const ctx = canvas.getContext('2d');
+    if (!ctx) return;
+
+    let rMin = 2.8;
+    let rMax = 4.0;
+    let xMin = 0.0;
+    let xMax = 1.0;
+    let sampleDensity = 400;
+    let showLyapunov = true;
+
+    let isSelecting = false;
+    let selectStartX = 0;
+    let selectStartY = 0;
+    let selectCurrentX = 0;
+    let selectCurrentY = 0;
+
+    // WebAudio
+    let audioCtx: AudioContext | null = null;
+    let synthOscs: OscillatorNode[] = [];
+    let synthGains: GainNode[] = [];
+    let masterGain: GainNode | null = null;
+    let isAudioOn = false;
+
+    function initAudio() {
+      if (audioCtx) return;
+      const AudioContextClass = window.AudioContext || (window as any).webkitAudioContext;
+      audioCtx = new AudioContextClass();
+      masterGain = audioCtx.createGain();
+      masterGain.gain.setValueAtTime(0.06, audioCtx.currentTime);
+      masterGain.connect(audioCtx.destination);
+
+      for (let i = 0; i < 6; i++) {
+        const osc = audioCtx.createOscillator();
+        const g = audioCtx.createGain();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(220 + i * 55, audioCtx.currentTime);
+        g.gain.setValueAtTime(0, audioCtx.currentTime);
+        osc.connect(g);
+        g.connect(masterGain);
+        osc.start();
+        synthOscs.push(osc);
+        synthGains.push(g);
+      }
+    }
+
+    function toggleAudio() {
+      initAudio();
+      if (audioCtx && audioCtx.state === 'suspended') audioCtx.resume();
+      isAudioOn = !isAudioOn;
+
+      if (masterGain && audioCtx) {
+        masterGain.gain.setTargetAtTime(isAudioOn ? 0.06 : 0, audioCtx.currentTime, 0.05);
+      }
+
+      const btn = document.getElementById('bifurcation-audio-btn');
+      if (btn) {
+        btn.textContent = isAudioOn ? '🔊 AUDIO: ON' : '🔈 AUDIO: OFF';
+        btn.className = isAudioOn
+          ? 'px-2 py-0.5 bg-[#ff2a85] text-white font-black uppercase border border-black text-[10px] cursor-pointer'
+          : 'px-2 py-0.5 bg-[#ffe600] text-black font-black uppercase border border-black text-[10px] cursor-pointer';
+      }
+    }
+
+    function probeAudio(r: number) {
+      if (!isAudioOn || !audioCtx || synthOscs.length === 0) return;
+
+      // Settle Logistic map to attractor values
+      let x = 0.5;
+      for (let i = 0; i < 200; i++) x = r * x * (1 - x);
+
+      const attractors: number[] = [];
+      for (let i = 0; i < 16; i++) {
+        x = r * x * (1 - x);
+        if (!attractors.some(a => Math.abs(a - x) < 0.005)) {
+          attractors.push(x);
+        }
+      }
+
+      for (let i = 0; i < synthOscs.length; i++) {
+        if (i < attractors.length) {
+          const freq = 130 + attractors[i] * 660;
+          synthOscs[i].frequency.setTargetAtTime(freq, audioCtx.currentTime, 0.03);
+          synthGains[i].gain.setTargetAtTime(1.0 / Math.max(1, attractors.length), audioCtx.currentTime, 0.03);
+        } else {
+          synthGains[i].gain.setTargetAtTime(0, audioCtx.currentTime, 0.03);
+        }
+      }
+    }
+
+    // UI Hookups
+    document.querySelectorAll('.bifurcation-preset').forEach(btn => {
+      btn.addEventListener('click', (e) => {
+        const target = e.currentTarget as HTMLElement;
+        const r1 = parseFloat(target.getAttribute('data-rmin') || '2.8');
+        const r2 = parseFloat(target.getAttribute('data-rmax') || '4.0');
+        rMin = r1;
+        rMax = r2;
+        xMin = 0.0;
+        xMax = 1.0;
+        document.querySelectorAll('.bifurcation-preset').forEach(b => {
+          b.className = 'bifurcation-preset brutal-btn py-1 px-1.5 text-left bg-white text-black';
+        });
+        target.className = 'bifurcation-preset brutal-btn py-1 px-1.5 text-left bg-[#ffe600] text-black font-bold';
+      });
+    });
+
+    const densitySlider = document.getElementById('density-slider') as HTMLInputElement;
+    densitySlider?.addEventListener('input', (e) => {
+      sampleDensity = parseInt((e.target as HTMLInputElement).value, 10);
+      const val = document.getElementById('density-val');
+      if (val) val.textContent = String(sampleDensity);
+    });
+
+    document.getElementById('bifurcation-zoom-out-btn')?.addEventListener('click', () => {
+      rMin = 2.8;
+      rMax = 4.0;
+      xMin = 0.0;
+      xMax = 1.0;
+    });
+
+    document.getElementById('bifurcation-lyapunov-btn')?.addEventListener('click', () => {
+      showLyapunov = !showLyapunov;
+    });
+
+    document.getElementById('bifurcation-audio-btn')?.addEventListener('click', toggleAudio);
+
+    // Box Selection Zoom
+    canvas.addEventListener('mousedown', (e) => {
+      isSelecting = true;
+      const rect = canvas.getBoundingClientRect();
+      selectStartX = selectCurrentX = e.clientX - rect.left;
+      selectStartY = selectCurrentY = e.clientY - rect.top;
+    });
+
+    window.addEventListener('mouseup', () => {
+      if (!isSelecting) return;
+      isSelecting = false;
+
+      const x1 = Math.min(selectStartX, selectCurrentX);
+      const x2 = Math.max(selectStartX, selectCurrentX);
+      const y1 = Math.min(selectStartY, selectCurrentY);
+      const y2 = Math.max(selectStartY, selectCurrentY);
+
+      if (x2 - x1 > 10 && y2 - y1 > 10) {
+        const newRMin = rMin + (x1 / canvas.width) * (rMax - rMin);
+        const newRMax = rMin + (x2 / canvas.width) * (rMax - rMin);
+        const newXMax = xMax - (y1 / canvas.height) * (xMax - xMin);
+        const newXMin = xMax - (y2 / canvas.height) * (xMax - xMin);
+
+        rMin = newRMin;
+        rMax = newRMax;
+        xMin = Math.max(0, newXMin);
+        xMax = Math.min(1, newXMax);
+      }
+    });
+
+    window.addEventListener('mousemove', (e) => {
+      const rect = canvas.getBoundingClientRect();
+      const mouseX = e.clientX - rect.left;
+      const mouseY = e.clientY - rect.top;
+
+      if (isSelecting) {
+        selectCurrentX = mouseX;
+        selectCurrentY = mouseY;
+      }
+
+      if (mouseX >= 0 && mouseX <= canvas.width) {
+        const currentR = rMin + (mouseX / canvas.width) * (rMax - rMin);
+        const rEl = document.getElementById('probe-r');
+        if (rEl) rEl.textContent = currentR.toFixed(6);
+        probeAudio(currentR);
+      }
+    });
+
+    // Render Bifurcation Fractal
+    function render() {
+      rafId = requestAnimationFrame(render);
+      if (!ctx) return;
+
+      const rect = canvas.getBoundingClientRect();
+      if (canvas.width !== Math.floor(rect.width) || canvas.height !== Math.floor(rect.height)) {
+        canvas.width = Math.floor(rect.width);
+        canvas.height = Math.floor(rect.height);
+      }
+
+      const w = canvas.width;
+      const h = canvas.height;
+
+      // Dark background
+      ctx.fillStyle = '#04040a';
+      ctx.fillRect(0, 0, w, h);
+
+      const rSpan = rMax - rMin;
+      const xSpan = xMax - xMin;
+
+      // Draw Bifurcation Attractor Points
+      ctx.fillStyle = 'rgba(0, 240, 255, 0.45)';
+
+      for (let px = 0; px < w; px += 2) {
+        const r = rMin + (px / w) * rSpan;
+
+        // Warm up / Settle transient states
+        let x = 0.5;
+        for (let i = 0; i < 150; i++) {
+          x = r * x * (1 - x);
+        }
+
+        // Draw attractor orbit points
+        for (let i = 0; i < sampleDensity; i++) {
+          x = r * x * (1 - x);
+          if (x >= xMin && x <= xMax) {
+            const py = h - ((x - xMin) / xSpan) * h;
+            ctx.fillRect(px, py, 1, 1);
+          }
+        }
+      }
+
+      // Draw Lyapunov Exponent Curve Overlay (Lime Green)
+      if (showLyapunov) {
+        ctx.strokeStyle = '#a3e635';
+        ctx.lineWidth = 1.2;
+        ctx.beginPath();
+
+        for (let px = 0; px < w; px += 3) {
+          const r = rMin + (px / w) * rSpan;
+          let x = 0.5;
+          let lyapunovSum = 0;
+          for (let i = 0; i < 100; i++) x = r * x * (1 - x);
+          for (let i = 0; i < 100; i++) {
+            x = r * x * (1 - x);
+            const deriv = Math.abs(r * (1 - 2 * x));
+            if (deriv > 0) lyapunovSum += Math.log(deriv);
+          }
+          const lambda = lyapunovSum / 100;
+          // Plot lambda = 0 at h * 0.85
+          const py = h * 0.85 - lambda * 60;
+          if (px === 0) ctx.moveTo(px, py);
+          else ctx.lineTo(px, py);
+        }
+        ctx.stroke();
+
+        // Zero line for Lyapunov
+        ctx.strokeStyle = 'rgba(255, 255, 255, 0.2)';
+        ctx.setLineDash([3, 3]);
+        ctx.beginPath();
+        ctx.moveTo(0, h * 0.85);
+        ctx.lineTo(w, h * 0.85);
+        ctx.stroke();
+        ctx.setLineDash([]);
+      }
+
+      // Draw Selection Box
+      if (isSelecting) {
+        const sx = Math.min(selectStartX, selectCurrentX);
+        const sy = Math.min(selectStartY, selectCurrentY);
+        const sw = Math.abs(selectCurrentX - selectStartX);
+        const sh = Math.abs(selectCurrentY - selectStartY);
+
+        ctx.fillStyle = 'rgba(255, 42, 133, 0.2)';
+        ctx.fillRect(sx, sy, sw, sh);
+        ctx.strokeStyle = '#ff2a85';
+        ctx.lineWidth = 1.5;
+        ctx.strokeRect(sx, sy, sw, sh);
+      }
+    }
+
+    rafId = requestAnimationFrame(render);
+  }
+
+  initBifurcation();
+  document.addEventListener('astro:page-load', initBifurcation);
+  document.addEventListener('astro:before-swap', () => {
+    if (rafId !== null) cancelAnimationFrame(rafId);
+    if (audioCtx && audioCtx.state !== 'closed') audioCtx.close();
+  }, { once: true });
+</script>

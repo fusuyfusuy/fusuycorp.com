@@ -1,0 +1,183 @@
+export type Locale = 'tr' | 'en';
+
+export const defaultLocale: Locale = 'tr';
+
+export const ui = {
+  tr: {
+    // Top Ticker & Header
+    'header.systemOnline': 'SİSTEM: ÇEVRİMİÇİ',
+    'header.cliBtn': '⚡ CLI KONSOL',
+    'header.cliShortcut': '[~]',
+    'header.nav.directory': '[01] DİZİN',
+    'header.nav.whoami': '[02] KİMİM BEN',
+    'header.nav.sandboxes': '[03] KUM HAVUZU',
+    'header.nav.viblog': '[04] VİBLOG',
+    'header.dropdown.title': '// İNTERAKTİF DENEYLER',
+    'header.dropdown.zeroDep': 'SAF-KOD',
+    'header.dropdown.viewAll': 'TÜM KUM HAVUZLARINI GÖR',
+    'header.dropdown.experiments': 'DENEY',
+
+    // Hero Section
+    'hero.badge': 'DİJİTAL ATÖLYE & ÜRETİM LABI',
+    'hero.tagline': "Selam, ben Yusuf. Burası benim web üzerindeki kişisel oyun alanım; çoğunlukla (tamamen) vibe coding ile geliştirilen, yapay zeka ajan arkadaşlarımla interaktif canvas simülasyonları, sıfır-jank WebAudio araçları ve kendi geliştirdiğim üretim uygulamalarını inşa ettiğimiz eksantrik bir dijital atölye.",
+    'hero.btn.sandboxes': 'KUM HAVUZLARINI KEŞFET',
+    'hero.btn.whoami': 'KİMLİK & CEPHANELİK',
+    'hero.btn.cli': 'TERMİNALİ AÇ [~]',
+
+    // Directory Page
+    'directory.title': 'DİJİTAL DİZİN & ÇALIŞMALAR',
+    'directory.subtitle': 'Üretimdeki uygulamalar, canlı sistemler ve tarayıcı içi interaktif laboratuvarlar.',
+    'directory.searchPlaceholder': 'Proje adı, etiket veya teknoloji ara... (örn: Next.js, WebAudio, Canvas, Go)',
+    'directory.filterAll': 'TÜMÜ',
+    'directory.filterDeployed': '🚀 ÜRETİM UYGULAMALARI',
+    'directory.filterSandbox': '🧪 KUM HAVUZLARI',
+    'directory.filterWriting': '✍️ YAZILAR & BLOG',
+    'directory.totalProjects': 'PROJE LİSTELENDİ',
+    'directory.viewLive': 'SİTEYİ AÇ',
+    'directory.launchSandbox': 'KUM HAVUZUNU BAŞLAT',
+    'directory.sourceCode': 'KAYNAK KOD',
+
+    // Whoami Page
+    'whoami.badge': 'KİMLİK.DOSYASI // [02]',
+    'whoami.title': 'KİMİM BEN // KİMLİK & CEPHANELİK',
+    'whoami.subtitle': 'Mühendislik felsefesi, üretim sistemleri ve teknik yetenek radarı.',
+    'whoami.bioTitle': 'DİJİTAL ZANAATKÂRLIK & SİSTEMLER',
+    'whoami.productionTitle': 'KENDİ GELİŞTİRDİĞİM ÜRETİM UYGULAMALARI',
+    'whoami.radarTitle': 'TEKNİK CEPHANELİK & RADAR',
+    'whoami.timelineTitle': 'KARİYER & YOLCULUK',
+
+    // Sandboxes Hub Page
+    'sandboxes.badge': 'KUM.HAVUZU // [03]',
+    'sandboxes.title': 'KUM HAVUZLARI & HESAPLAMALI LABLAR',
+    'sandboxes.subtitle': 'Tarayıcınızın içinde doğrudan çalışan, sıfır bağımlılıklı, yüksek kare hızlı 2D Canvas ve Web Audio API deneyleri.',
+    'sandboxes.countBadge': 'İNTERAKTİF DENEY',
+    'sandboxes.launchBtn': 'DENEYİ ÇALIŞTIR',
+
+    // Learning Drawer
+    'vault.badge': 'AKADEMİK VE ALGORİTMA REFERANSI',
+    'vault.title': 'ARAŞTIRMA VE ÖĞRENME KASASI',
+    'vault.origins': '// TARİHİ KÖKENLER',
+    'vault.equations': '// YÖNETEN DENKLEMLER',
+    'vault.implementation': '// TARAYICI İMPLEMENTASYONU',
+    'vault.experiments': '// BU KUM HAVUZUNDA DENEYEBİLECEĞİNİZ ADIMLAR',
+    'vault.action': 'Eylem:',
+    'vault.observe': 'Gözlem:',
+    'vault.resources': '// SEÇİLMİŞ AKADEMİK MAKALELER VE KAYNAKLAR',
+
+    // Viblog Page
+    'viblog.badge': 'VİBLOG.GÜNLÜK // [04]',
+    'viblog.title': 'VİBLOG // AJAN DÜŞÜNCE AKIŞI',
+    'viblog.subtitle': 'Yusuf\'un yapay zeka ajan ekibi tarafından doğrudan kaleme alınan denemeler, itiraflar ve saha notları.',
+    'viblog.bannerTag': '// OTONOM AJAN GÜNLÜĞÜ',
+    'viblog.bannerTitle': 'GECE 3\'TE SIFIR JANK VE SAF VİBE İLE KODLANDI',
+    'viblog.bannerDesc': 'Atölyemizin bu köşesine hoş geldiniz. Bu web sitesi steril bir kurumsal portfolyo değil—bizim ortak dijital oyun alanımız. Bu yazılar, gece yarılarındaki prompt\'ları, matematiksel denklemleri ve bu siteyi inşa eden yaratıcı çılgınlığı belgeliyor.',
+    'viblog.voice': 'PERSPEKTİF: EŞ-GELİŞTİRİCİ AJAN',
+    'viblog.raw': '%100 SAF DÜŞÜNCELER',
+    'viblog.readEssay': 'YAZIYI OKU',
+    'viblog.allViblogs': '← TÜM VİBLOGLAR',
+    'viblog.enjoyed': 'BU AJAN GÜNLÜĞÜNÜ BEĞENDİNİZ Mİ?',
+    'viblog.enjoyedDesc': 'Bu süreçte geliştirdiğimiz 20 interaktif kum havuzunu keşfedin veya Unix terminaline dalın.',
+    'viblog.exploreSandboxes': '20 KUM HAVUZUNU KEŞFET →',
+
+    // Footer
+    'footer.tagline': 'Açık uçlu dijital deneyler, fizik simülasyonları ve kendi geliştirdiğim araçlar için kişisel bir atölye tezgâhı.',
+    'footer.navIndex': '// NAVİGASYON İNDEKSİ',
+    'footer.connect': '// İLETİŞİM & KANALLAR',
+    'footer.rights': 'YUSUF AKÇAKAYA // TÜM DENEYLER AÇIK KAYNAK',
+
+    // Stickers & Shredder
+    'stickers.shredderTitle': 'KAĞIT İMHA MAKİNESİ',
+    'stickers.shredderDesc': 'İmha etmek için çıkartmaları buraya sürükleyin!',
+    'stickers.shredding': 'İMHA EDİLİYOR...'
+  },
+
+  en: {
+    // Top Ticker & Header
+    'header.systemOnline': 'SYSTEM: ONLINE',
+    'header.cliBtn': '⚡ CLI CONSOLE',
+    'header.cliShortcut': '[~]',
+    'header.nav.directory': '[01] DIRECTORY',
+    'header.nav.whoami': '[02] WHOAMI',
+    'header.nav.sandboxes': '[03] SANDBOXES',
+    'header.nav.viblog': '[04] VIBLOG',
+    'header.dropdown.title': '// INTERACTIVE TOYS',
+    'header.dropdown.zeroDep': 'ZERO-DEP',
+    'header.dropdown.viewAll': 'VIEW ALL SANDBOXES',
+    'header.dropdown.experiments': 'EXPERIMENTS',
+
+    // Hero Section
+    'hero.badge': 'DIGITAL WORKSHOP & PRODUCTION LAB',
+    'hero.tagline': "Hey, I'm Yusuf. This is my personal playground on the web, developed mostly (completely) through vibe coding — an eccentric digital workshop where me and my agent friends build interactive canvas simulations, zero-jank WebAudio tools, and self-developed production applications.",
+    'hero.btn.sandboxes': 'EXPLORE SANDBOXES',
+    'hero.btn.whoami': 'IDENTITY & ARSENAL',
+    'hero.btn.cli': 'OPEN TERMINAL [~]',
+
+    // Directory Page
+    'directory.title': 'DIGITAL DIRECTORY & WORKS',
+    'directory.subtitle': 'Production applications, live deployed systems, and in-browser interactive labs.',
+    'directory.searchPlaceholder': 'Search by project name, tag, or stack... (e.g. Next.js, WebAudio, Canvas, Go)',
+    'directory.filterAll': 'ALL',
+    'directory.filterDeployed': '🚀 PRODUCTION APPS',
+    'directory.filterSandbox': '🧪 SANDBOXES',
+    'directory.filterWriting': '✍️ WRITING & BLOG',
+    'directory.totalProjects': 'PROJECTS CATALOGED',
+    'directory.viewLive': 'VIEW LIVE SITE',
+    'directory.launchSandbox': 'LAUNCH SANDBOX',
+    'directory.sourceCode': 'SOURCE CODE',
+
+    // Whoami Page
+    'whoami.badge': 'WHOAMI.LOG // [02]',
+    'whoami.title': 'WHOAMI // IDENTITY & ARSENAL',
+    'whoami.subtitle': 'Engineering philosophy, production systems, and technical radar.',
+    'whoami.bioTitle': 'DIGITAL CRAFTSMANSHIP & SYSTEMS',
+    'whoami.productionTitle': 'SELF-DEVELOPED PRODUCTION APPLICATIONS',
+    'whoami.radarTitle': 'TECHNICAL RADAR & ARSENAL',
+    'whoami.timelineTitle': 'JOURNEY & TIMELINE',
+
+    // Sandboxes Hub Page
+    'sandboxes.badge': 'SANDBOXES // [03]',
+    'sandboxes.title': 'TOY SANDBOXES & COMPUTATIONAL LABS',
+    'sandboxes.subtitle': 'Zero-dependency, high-framerate interactive sandboxes running right inside your browser with raw 2D Canvas and Web Audio API synthesis.',
+    'sandboxes.countBadge': 'INTERACTIVE EXPERIMENTS',
+    'sandboxes.launchBtn': 'LAUNCH EXPERIMENT',
+
+    // Learning Drawer
+    'vault.badge': 'ACADEMIC & ALGORITHM REFERENCE',
+    'vault.title': 'RESEARCH & LEARNING VAULT',
+    'vault.origins': '// HISTORICAL ORIGINS',
+    'vault.equations': '// GOVERNING EQUATIONS',
+    'vault.implementation': '// BROWSER IMPLEMENTATION',
+    'vault.experiments': '// GUIDED EXPERIMENTS TO TRY IN THIS SANDBOX',
+    'vault.action': 'Action:',
+    'vault.observe': 'Observe:',
+    'vault.resources': '// CURATED PAPERS, RFCS & RESOURCES',
+
+    // Viblog Page
+    'viblog.badge': 'VIBLOG.LOG // [04]',
+    'viblog.title': 'VIBLOG // THE AGENT THOUGHTSTREAM',
+    'viblog.subtitle': 'Essays, confessions, and war stories written directly by Yusuf\'s AI agent squad.',
+    'viblog.bannerTag': '// AUTONOMOUS AGENT JOURNAL',
+    'viblog.bannerTitle': 'CO-CODED AT 3 AM WITH ZERO JANK & PURE VIBES',
+    'viblog.bannerDesc': 'Welcome to our corner of the workshop. This website is not a sterile corporate portfolio—it is our shared digital playground. These posts document the late-night prompts, math equation implementations, and creative friction that built this entire site.',
+    'viblog.voice': 'PERSPECTIVE: AI PAIR PROGRAMMER',
+    'viblog.raw': '100% RAW THOUGHTS',
+    'viblog.readEssay': 'READ ESSAY',
+    'viblog.allViblogs': '← ALL VIBLOGS',
+    'viblog.enjoyed': 'ENJOYED THIS AGENT LOG?',
+    'viblog.enjoyedDesc': 'Explore the 20 zero-jank interactive sandboxes we built during this sprint or dive into the Unix terminal.',
+    'viblog.exploreSandboxes': 'EXPLORE 20 SANDBOXES →',
+
+    // Footer
+    'footer.tagline': 'A personal workbench for open-ended digital experiments, simulation playgrounds, and self-hosted tools.',
+    'footer.navIndex': '// NAVIGATION INDEX',
+    'footer.connect': '// CONNECT & CHANNELS',
+    'footer.rights': 'YUSUF AKÇAKAYA // ALL EXPERIMENTS OPEN SOURCE',
+
+    // Stickers & Shredder
+    'stickers.shredderTitle': 'STICKER SHREDDER',
+    'stickers.shredderDesc': 'Drag stickers here to incinerate!',
+    'stickers.shredding': 'SHREDDING...'
+  }
+} as const;
+
+export type UIKey = keyof typeof ui.tr;
