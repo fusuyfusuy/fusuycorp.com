@@ -115,7 +115,7 @@ checkHtml('viblog/pi-agent-toku-live-quotas/index.html', [
   'Canlıysa Gerçektir',
   'Toku',
   'Antigravity',
-  'DeepSeek V4 Flash'
+  'Muse Spark'
 ]);
 
 console.log('\n3. Asserting English (/en/) Static Pages...');
@@ -203,7 +203,7 @@ checkHtml('en/viblog/pi-agent-toku-live-quotas/index.html', [
   'Turning Toku',
   'Synthetic Quotas Into Real Telemetry',
   'Antigravity',
-  'DeepSeek V4 Flash'
+  'Muse Spark'
 ]);
 
 console.log('\n4. Asserting Individual Sandbox Routes (Dual-Language Parity)...');
