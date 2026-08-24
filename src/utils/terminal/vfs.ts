@@ -349,7 +349,7 @@ export class VirtualFileSystem {
                 "vibe_coding.log": {
                   name: "vibe_coding.log",
                   type: "file",
-                  content: "[2026-08-24 01:00:00] INFO: Initializing personal digital playground.\n[2026-08-24 01:05:00] INFO: Spawning agent team. Vibe coding efficiency: 99.8%.\n[2026-08-24 01:10:00] WARN: Quantum anomaly detected in .rabbithole protocol.\n[2026-08-24 01:15:00] INFO: Zero jank verified. 60 FPS Canvas renderers nominal."
+                  content: "[2026-08-24 01:00:00] INFO: Initializing personal digital playground.\n[2026-08-24 01:05:00] INFO: Spawning agent team. Vibe coding efficiency: 99.8%.\n[2026-08-24 01:10:00] WARN: Quantum anomaly detected in .rabbithole protocol.\n[2026-08-24 01:15:00] INFO: Zero jank verified. 60 FPS Canvas renderers nominal.\n[2026-08-24 01:20:00] WARN: Subterranean kernel hierarchy /proc is hidden. Cryptographic clearance required for mount."
                 }
               }
             }
