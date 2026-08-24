@@ -76,7 +76,8 @@ const allUrl = isEn ? `/en/sandboxes` : `/sandboxes`;
   <!-- All Sandboxes Grid Hub (Center on Desktop) -->
   <a 
     href={allUrl} 
-    class="hidden lg:flex brutal-box p-4 bg-black text-white hover:bg-[#111] flex-col justify-center items-center text-center group border-3 border-black shadow-[4px_4px_0px_0px_#000] hover:translate-y-[-2px] hover:shadow-[6px_6px_0px_0px_#000]"
+    class="hidden lg:flex p-4 !bg-black !text-white hover:!bg-neutral-900 flex-col justify-center items-center text-center group border-3 border-black shadow-[4px_4px_0px_0px_#000] hover:translate-y-[-2px] hover:shadow-[6px_6px_0px_0px_#000] transition-all duration-150"
+    style="background-color: #000 !important; color: #fff !important;"
   >
     <span class="text-[10px] font-black uppercase text-[#00f0ff] tracking-wider">
       // INDEX [{validIndex + 1} / 32]
