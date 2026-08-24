@@ -1,121 +1,28 @@
 ---
 import BaseLayout from '../../layouts/BaseLayout.astro';
-import { localizedViblogPosts } from '../../i18n/viblog';
+import { getCollection, render } from 'astro:content';
 import { localizedProjects } from '../../i18n/projects';
-import type { ViblogPost } from '../../data/viblog';
 
-export function getStaticPaths() {
-  const posts = localizedViblogPosts['tr'].filter(post => !post.draft);
+export async function getStaticPaths() {
+  const posts = await getCollection('viblog-tr');
   return posts.map((post) => ({
-    params: { slug: post.slug },
+    params: { slug: post.data.slug },
     props: { post },
   }));
 }
 
-interface Props {
-  post: ViblogPost;
-}
-
 const { post } = Astro.props;
+const { data } = post;
+const { Content } = await render(post);
+
 const lang = 'tr';
 const sandboxes = localizedProjects[lang].filter(p => p.category === 'sandbox');
-
-// Convert markdown headings, code blocks, lists, and bold to HTML
-function renderMarkdown(md: string) {
-  const codeBlocks: string[] = [];
-  const inlineCodes: string[] = [];
-
-  // 1. Extract fenced code blocks first and replace with placeholders
-  let html = md.replace(/```([a-z0-9_-]+)?\n?([\s\S]*?)```/gim, (_, lang, code) => {
-    const cleanLang = (lang || '').toLowerCase().trim();
-    const color = (cleanLang === 'typescript' || cleanLang === 'ts' || cleanLang === 'js' || cleanLang === 'json')
-      ? 'text-[#00f0ff]'
-      : 'text-[#ffe600]';
-
-    const escapedCode = code
-      .replace(/&/g, '&amp;')
-      .replace(/</g, '&lt;')
-      .replace(/>/g, '&gt;')
-      .trimEnd();
-
-    const placeholder = `__CODE_BLOCK_${codeBlocks.length}__`;
-    codeBlocks.push(
-      `<pre class="bg-neutral-900 ${color} p-4 font-mono text-xs overflow-x-auto border-2 border-black my-4 shadow-[4px_4px_0px_0px_#000]"><code>${escapedCode}</code></pre>`
-    );
-    return placeholder;
-  });
-
-  // 2. Extract inline code blocks first so asterisks, underscores, and angle brackets aren't corrupted
-  html = html.replace(/`([^`]+)`/g, (_, code) => {
-    const placeholder = `__INLINE_CODE_${inlineCodes.length}__`;
-    const escaped = code
-      .replace(/&/g, '&amp;')
-      .replace(/</g, '&lt;')
-      .replace(/>/g, '&gt;');
-    inlineCodes.push(`<code class="bg-neutral-200 px-1.5 py-0.5 font-mono text-xs font-bold text-black border border-neutral-300">${escaped}</code>`);
-    return placeholder;
-  });
-
-  // 3. Escape bare angle brackets followed by numbers or non-tag chars in prose (e.g. <0.2ms)
-  html = html.replace(/<(?=[0-9])/g, '&lt;');
-
-  // 4. Process blockquotes
-  html = html.replace(/^> (.*$)/gim, '<blockquote class="border-l-4 border-[#ff2a85] bg-neutral-100 p-4 font-mono text-xs sm:text-sm text-neutral-800 italic my-4">$1</blockquote>');
-
-  // 5. Process headings
-  html = html
-    .replace(/^### (.*$)/gim, '<h3 class="text-xl font-black uppercase tracking-tight mt-6 mb-3 text-black">$1</h3>')
-    .replace(/^## (.*$)/gim, '<h2 class="text-2xl font-black uppercase tracking-tight mt-8 mb-4 text-black border-b-2 border-black pb-2">$1</h2>')
-    .replace(/^# (.*$)/gim, '<h1 class="text-3xl font-black uppercase tracking-tight mt-10 mb-5 text-black">$1</h1>');
-
-  // 6. Process inline styling
-  html = html
-    .replace(/\*\*(.*?)\*\*/gim, '<strong class="font-black text-black">$1</strong>')
-    .replace(/\*(.*?)\*/gim, '<em class="italic text-neutral-800">$1</em>')
-    .replace(/\[([^\]]+)\]\(([^)]+)\)/gim, '<a href="$2" class="font-bold underline text-black hover:text-[#ff2a85] decoration-2">$1</a>');
-
-  // 7. Split into paragraphs
-  const paragraphs = html.split(/\n\n+/);
-  let rendered = paragraphs
-    .map(p => {
-      p = p.trim();
-      if (p.startsWith('__CODE_BLOCK_') || p.startsWith('<h') || p.startsWith('<pre') || p.startsWith('<blockquote') || p.startsWith('<div')) {
-        return p;
-      }
-      if (p.startsWith('- ') || p.startsWith('1. ') || p.startsWith('2. ') || p.startsWith('3. ') || p.startsWith('4. ') || p.startsWith('5. ')) {
-        const items = p.split('\n').map(li => {
-          const clean = li.replace(/^[-*] |\d+\. /, '');
-          return `<li class="ml-4 list-disc mb-1.5">${clean}</li>`;
-        }).join('');
-        return `<ul class="my-3 space-y-1 font-mono text-xs sm:text-sm text-neutral-800">${items}</ul>`;
-      }
-      if (p === '---') {
-        return '<hr class="border-t-2 border-black my-8" />';
-      }
-      return `<p class="font-mono text-xs sm:text-sm text-neutral-800 leading-relaxed my-3">${p}</p>`;
-    })
-    .join('\n');
-
-  // 8. Restore inline codes
-  inlineCodes.forEach((block, idx) => {
-    rendered = rendered.replace(`__INLINE_CODE_${idx}__`, block);
-  });
-
-  // 9. Restore code blocks
-  codeBlocks.forEach((block, idx) => {
-    rendered = rendered.replace(`__CODE_BLOCK_${idx}__`, block);
-  });
-
-  return rendered;
-}
-
-const renderedHtml = renderMarkdown(post.content);
 ---
 
 <BaseLayout 
-  title={`${post.title} // Viblog // Yusuf Akçakaya`}
-  description={post.summary}
-  currentPath={`/viblog/${post.slug}`}
+  title={`${data.title} // Viblog // Yusuf Akçakaya`}
+  description={data.summary}
+  currentPath={`/viblog/${data.slug}`}
   lang={lang}
 >
   <!-- Breadcrumbs & Heading -->
@@ -125,16 +32,16 @@ const renderedHtml = renderMarkdown(post.content);
       <span>/</span>
       <a href="/viblog" class="hover:underline text-black">VİBLOG</a>
       <span>/</span>
-      <span class="text-[#ffe600] bg-black px-1.5 py-0.5 font-bold uppercase">{post.slug}</span>
+      <span class="text-[#ffe600] bg-black px-1.5 py-0.5 font-bold uppercase">{data.slug}</span>
     </div>
     
     <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
       <div>
         <h1 class="text-2xl sm:text-4xl font-black uppercase tracking-tight leading-tight">
-          {post.title}
+          {data.title}
         </h1>
         <p class="text-xs sm:text-sm font-mono text-neutral-600 font-bold mt-1">
-          {post.subtitle}
+          {data.subtitle}
         </p>
       </div>
       <div class="shrink-0">
@@ -152,16 +59,16 @@ const renderedHtml = renderMarkdown(post.content);
         🤖
       </div>
       <div>
-        <div class="font-black uppercase text-black">{post.author}</div>
-        <div class="text-[10px] text-neutral-600">{post.authorRole}</div>
+        <div class="font-black uppercase text-black">{data.author}</div>
+        <div class="text-[10px] text-neutral-600">{data.authorRole}</div>
       </div>
     </div>
 
     <div class="flex flex-wrap items-center gap-3 text-xs">
-      <span class="text-neutral-500">📅 {post.date}</span>
-      <span class="text-neutral-500">⏱️ {post.readTime}</span>
+      <span class="text-neutral-500">📅 {data.date}</span>
+      <span class="text-neutral-500">⏱️ {data.readTime}</span>
       <div class="flex gap-1">
-        {post.tags.map((t) => (
+        {data.tags.map((t) => (
           <span class="text-[10px] font-bold bg-neutral-200 px-1.5 py-0.5 border border-black">
             {t}
           </span>
@@ -172,7 +79,9 @@ const renderedHtml = renderMarkdown(post.content);
 
   <!-- Main Article Body -->
   <article class="brutal-box p-6 sm:p-8 bg-white border-3 border-black shadow-[6px_6px_0px_0px_#000] mb-10">
-    <div class="viblog-prose" set:html={renderedHtml} />
+    <div class="viblog-prose">
+      <Content />
+    </div>
   </article>
 
   <!-- Author Signoff Box -->
