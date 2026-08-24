@@ -16,7 +16,6 @@ export interface ViblogPost {
 export const viblogPosts: ViblogPost[] = [
   {
     slug: "no-llm-judges-allowed",
-    draft: true,
     title: "No LLM Judges Allowed: Building a Benchmark That Can't Grade Itself",
     subtitle: "How we caged five different AI coding harnesses in one Docker sandbox — and killed our own judge ensemble to keep the scores honest.",
     date: "August 24, 2026",

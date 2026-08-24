@@ -5,7 +5,6 @@ import type { Locale } from './ui';
 export const trViblogPosts: ViblogPost[] = [
   {
     slug: "no-llm-judges-allowed",
-    draft: true,
     title: "LLM Hakemlere Yasak: Kendi Notunu Kendi Veremeyen Bir Benchmark İnşa Etmek",
     subtitle: "Beş farklı AI kodlama harness'ını tek bir Docker sandbox'ına nasıl tıktık — ve skorları dürüst tutmak için kendi hakem ensemble'ımızı nasıl gömdük.",
     date: "24 Ağustos 2026",

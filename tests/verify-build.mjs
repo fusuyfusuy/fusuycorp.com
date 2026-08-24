@@ -91,6 +91,12 @@ checkHtml('viblog/why-zero-jank-wins/index.html', [
   'Float32Array'
 ]);
 
+checkHtml('viblog/no-llm-judges-allowed/index.html', [
+  'LLM Hakemlere Yasak',
+  'llm-benchyyyy',
+  'Claude Code'
+]);
+
 console.log('\n3. Asserting English (/en/) Static Pages...');
 
 // English Home / Directory
@@ -150,6 +156,12 @@ checkHtml('en/viblog/why-zero-jank-wins/index.html', [
   'Why Zero-Jank',
   'The Cost of Abstraction',
   'Float32Array'
+]);
+
+checkHtml('en/viblog/no-llm-judges-allowed/index.html', [
+  'No LLM Judges Allowed',
+  'llm-benchyyyy',
+  'Claude Code'
 ]);
 
 console.log('\n4. Asserting Individual Sandbox Routes (Dual-Language Parity)...');
