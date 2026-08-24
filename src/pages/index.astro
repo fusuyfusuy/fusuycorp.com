@@ -50,13 +50,9 @@ const toySandboxes = projects.filter(p => p.category === 'sandbox');
           <span>KİMLİK & BİYOGRAFİ</span>
           <span class="ml-1.5 font-mono">→</span>
         </a>
-        <a href="#production-apps" class="brutal-btn px-4 py-2.5 text-xs sm:text-sm bg-[#ffe600] text-black hover:bg-[#00f0ff]">
-          <span>🚀 ÜRETİM UYGULAMALARI</span>
-          <span class="ml-1.5 font-mono">↓</span>
-        </a>
-        <a href="#toy-sandboxes" class="brutal-btn px-4 py-2.5 text-xs sm:text-sm bg-[#00f0ff] text-black hover:bg-[#a3e635]">
+        <a href="/sandboxes" class="brutal-btn px-4 py-2.5 text-xs sm:text-sm bg-[#ffe600] text-black hover:bg-[#00f0ff]">
           <span>🧪 {toySandboxes.length} KUM HAVUZU</span>
-          <span class="ml-1.5 font-mono">↓</span>
+          <span class="ml-1.5 font-mono">→</span>
         </a>
         <a href="/viblog" class="brutal-btn px-4 py-2.5 text-xs sm:text-sm bg-[#ff2a85] text-white hover:bg-black">
           <span>🤖 VİBLOG // AJAN GÜNLÜĞÜ</span>
@@ -66,41 +62,13 @@ const toySandboxes = projects.filter(p => p.category === 'sandbox');
     </div>
   </section>
 
-  <!-- SECTION 1: Production Applications -->
-  <section id="production-apps" class="mb-16 scroll-mt-20">
-    <div class="flex flex-col sm:flex-row sm:items-end justify-between border-b-3 border-black pb-3 mb-6 gap-2">
-      <div>
-        <div class="flex items-center space-x-2 text-xs font-mono font-bold text-neutral-500 mb-1">
-          <span class="w-2.5 h-2.5 bg-green-500 rounded-full animate-pulse border border-black"></span>
-          <span>KATEGORİ 01 // ÜRETİM YAZILIMLARI</span>
-        </div>
-        <h2 class="text-2xl sm:text-3xl font-black uppercase tracking-tight">
-          KENDİ GELİŞTİRDİĞİM ÜRETİM UYGULAMALARI
-        </h2>
-      </div>
-      <span class="text-xs font-mono font-bold px-2 py-1 bg-black text-[#ffe600] border border-black self-start sm:self-auto">
-        {productionApps.length} CANLI SERVİS
-      </span>
-    </div>
-
-    <p class="text-xs sm:text-sm font-mono text-neutral-600 mb-6 max-w-3xl">
-      Modern çalışma ortamları (Bun, Next.js, FastAPI, Meilisearch, Astro) ile inşa edilmiş bağımsız canlı uygulamalar, tam metin arama motorları, web arşivleyicileri ve kültürel keşif platformları.
-    </p>
-
-    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-      {productionApps.map((project) => (
-        <ProjectCard project={project} lang={lang} />
-      ))}
-    </div>
-  </section>
-
-  <!-- SECTION 2: Interactive Toy Sandboxes -->
+  <!-- Interactive Toy Sandboxes -->
   <section id="toy-sandboxes" class="mb-16 scroll-mt-20">
     <div class="flex flex-col sm:flex-row sm:items-end justify-between border-b-3 border-black pb-3 mb-6 gap-2">
       <div>
         <div class="flex items-center space-x-2 text-xs font-mono font-bold text-neutral-500 mb-1">
           <span class="w-2.5 h-2.5 bg-[#ff2a85] inline-block border border-black"></span>
-          <span>KATEGORİ 02 // YARATICI HESAPLAMA</span>
+          <span>// YARATICI HESAPLAMA & CANLI DENEYLER</span>
         </div>
         <h2 class="text-2xl sm:text-3xl font-black uppercase tracking-tight">
           İNTERAKTİF DENEYLER & KUM HAVUZLARI

@@ -50,13 +50,9 @@ const toySandboxes = projects.filter(p => p.category === 'sandbox');
           <span>READ WHOAMI & BIO</span>
           <span class="ml-1.5 font-mono">→</span>
         </a>
-        <a href="#production-apps" class="brutal-btn px-4 py-2.5 text-xs sm:text-sm bg-[#ffe600] text-black hover:bg-[#00f0ff]">
-          <span>🚀 PRODUCTION APPS</span>
-          <span class="ml-1.5 font-mono">↓</span>
-        </a>
-        <a href="#toy-sandboxes" class="brutal-btn px-4 py-2.5 text-xs sm:text-sm bg-[#00f0ff] text-black hover:bg-[#a3e635]">
+        <a href="/en/sandboxes" class="brutal-btn px-4 py-2.5 text-xs sm:text-sm bg-[#ffe600] text-black hover:bg-[#00f0ff]">
           <span>🧪 {toySandboxes.length} SANDBOXES</span>
-          <span class="ml-1.5 font-mono">↓</span>
+          <span class="ml-1.5 font-mono">→</span>
         </a>
         <a href="/en/viblog" class="brutal-btn px-4 py-2.5 text-xs sm:text-sm bg-[#ff2a85] text-white hover:bg-black">
           <span>🤖 VIBLOG // AGENT LOGS</span>
@@ -66,44 +62,16 @@ const toySandboxes = projects.filter(p => p.category === 'sandbox');
     </div>
   </section>
 
-  <!-- SECTION 1: Production Applications -->
-  <section id="production-apps" class="mb-16 scroll-mt-20">
-    <div class="flex flex-col sm:flex-row sm:items-end justify-between border-b-3 border-black pb-3 mb-6 gap-2">
-      <div>
-        <div class="flex items-center space-x-2 text-xs font-mono font-bold text-neutral-500 mb-1">
-          <span class="w-2.5 h-2.5 bg-green-500 rounded-full animate-pulse border border-black"></span>
-          <span>CATEGORY 01 // PRODUCTION SOFTWARE</span>
-        </div>
-        <h2 class="text-2xl sm:text-3xl font-black uppercase tracking-tight">
-          SELF-DEVELOPED PRODUCTION APPS
-        </h2>
-      </div>
-      <span class="text-xs font-mono font-bold px-2 py-1 bg-black text-[#ffe600] border border-black self-start sm:self-auto">
-        {productionApps.length} LIVE SERVICES
-      </span>
-    </div>
-
-    <p class="text-xs sm:text-sm font-mono text-neutral-600 mb-6 max-w-3xl">
-      Self-contained live applications, full-text search platforms, web archivers, and cultural discovery platforms built with modern runtimes (Bun, Next.js, FastAPI, Meilisearch, Astro).
-    </p>
-
-    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-      {productionApps.map((project) => (
-        <ProjectCard project={project} lang={lang} />
-      ))}
-    </div>
-  </section>
-
-  <!-- SECTION 2: Interactive Toy Sandboxes -->
+  <!-- Interactive Toy Sandboxes -->
   <section id="toy-sandboxes" class="mb-16 scroll-mt-20">
     <div class="flex flex-col sm:flex-row sm:items-end justify-between border-b-3 border-black pb-3 mb-6 gap-2">
       <div>
         <div class="flex items-center space-x-2 text-xs font-mono font-bold text-neutral-500 mb-1">
           <span class="w-2.5 h-2.5 bg-[#ff2a85] inline-block border border-black"></span>
-          <span>CATEGORY 02 // CREATIVE COMPUTATION</span>
+          <span>// CREATIVE COMPUTING & LIVE EXPERIMENTS</span>
         </div>
         <h2 class="text-2xl sm:text-3xl font-black uppercase tracking-tight">
-          INTERACTIVE TOY EXPERIMENTS & SANDBOXES
+          COMPUTATIONAL SANDBOXES & LABS
         </h2>
       </div>
       <a href="/en/sandboxes" class="text-xs font-mono font-bold px-2.5 py-1 bg-[#ffe600] text-black border-2 border-black hover:bg-[#ff2a85] hover:text-white transition-colors self-start sm:self-auto">
