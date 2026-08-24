@@ -722,8 +722,54 @@ import('../src/utils/terminal/vfs.ts').then(async ({ VirtualFileSystem }) => {
 
   // Test MAN pages
   assert.ok(MAN_PAGES.man && MAN_PAGES.rtfm && MAN_PAGES.ls && MAN_PAGES.cat && MAN_PAGES.cp && MAN_PAGES.diff && MAN_PAGES.nano, 'All Unix commands have manual pages');
+  assert.ok(MAN_PAGES.vim && MAN_PAGES.less && MAN_PAGES.ping && MAN_PAGES.curl && MAN_PAGES.pipes && MAN_PAGES.figlet && MAN_PAGES.git && MAN_PAGES.sound && MAN_PAGES.crt && MAN_PAGES.theme, 'All new utilities have manual pages');
 
-  console.log('✓ Bilingual VFS, copyNode, moveNode, 32-sandbox registration and Manual pages verified');
+  // Test /bin registration for new utilities
+  assert.ok(trVfs.getNode('/bin/vim'), '/bin/vim exists');
+  assert.ok(trVfs.getNode('/bin/less'), '/bin/less exists');
+  assert.ok(trVfs.getNode('/bin/ping'), '/bin/ping exists');
+  assert.ok(trVfs.getNode('/bin/curl'), '/bin/curl exists');
+  assert.ok(trVfs.getNode('/bin/pipes'), '/bin/pipes exists');
+  assert.ok(trVfs.getNode('/bin/figlet'), '/bin/figlet exists');
+  assert.ok(trVfs.getNode('/bin/git'), '/bin/git exists');
+  assert.ok(trVfs.getNode('/bin/sound'), '/bin/sound exists');
+  assert.ok(trVfs.getNode('/bin/crt'), '/bin/crt exists');
+  assert.ok(trVfs.getNode('/bin/theme'), '/bin/theme exists');
+
+  // Test Figlet ASCII Typography
+  const { renderFiglet } = await import('../src/utils/terminal/figlet.ts');
+  const figletOut = renderFiglet('YUSUF');
+  assert.ok(figletOut.includes('██'), 'renderFiglet produces ASCII block letters');
+
+  // Test CommandDispatcher Unix Pipelines & Redirections
+  const testOutput = [];
+  const testDispatcher = new CommandDispatcher({
+    vfs: trVfs,
+    rabbithole: { state: 'idle' },
+    snake: { isActive: false },
+    history: [],
+    outputEl: {},
+    appendOutput: (html) => testOutput.push(html),
+    clearOutput: () => { testOutput.length = 0; },
+    setPromptBadge: () => {}
+  });
+
+  // Pipeline test 1: write via echo redirection
+  testDispatcher.execute('echo "hello world" > /home/fusuy/pipe_test.txt');
+  const pipeRead1 = trVfs.readFile('/home/fusuy/pipe_test.txt');
+  assert.ok(pipeRead1.success && pipeRead1.content === 'hello world', 'echo > redirection writes to VFS');
+
+  // Pipeline test 2: cat | rot13 > file
+  testDispatcher.execute('cat /home/fusuy/pipe_test.txt | rot13 > /home/fusuy/rot_test.txt');
+  const pipeRead2 = trVfs.readFile('/home/fusuy/rot_test.txt');
+  assert.ok(pipeRead2.success && pipeRead2.content.trim() === 'uryyb jbeyq', 'cat | rot13 > file pipeline works');
+
+  // Pipeline test 3: parameter expansion $USER
+  testDispatcher.execute('echo "current user is $USER" > /home/fusuy/user_test.txt');
+  const userRead = trVfs.readFile('/home/fusuy/user_test.txt');
+  assert.ok(userRead.success && userRead.content === 'current user is fusuy', 'Parameter expansion $USER works in shell');
+
+  console.log('✓ Bilingual VFS, copyNode, moveNode, 32-sandbox registration, Unix Pipelines, Redirections, and Manual pages verified');
 
   console.log('\n✅ ALL ROUTES, ASSETS, OBFUSCATION, TERMINAL & 32-SANDBOX POLISH TESTS PASSED (EXIT 0)');
 });
