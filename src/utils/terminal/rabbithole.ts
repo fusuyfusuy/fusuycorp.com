@@ -470,7 +470,7 @@ export function runRabbithole2(): { output: string; completed: boolean; token: s
       <span id="credits-timer-badge" class="text-xs bg-[#00f0ff] text-black px-2 py-0.5 font-mono font-bold">15s</span>
     </div>
 
-    <div class="h-64 sm:h-72 overflow-y-auto relative border border-neutral-800 bg-neutral-950 p-4 select-text space-y-5 scrollbar-thin scrollbar-thumb-neutral-700">
+    <div class="h-64 sm:h-80 overflow-y-auto relative border border-neutral-800 bg-neutral-950 p-4 select-text space-y-6 scrollbar-thin scrollbar-thumb-neutral-700">
       <!-- SECTION 1: ARCHITECTS -->
       <div class="space-y-2">
         <div class="text-center font-black text-[#ffe600] text-xs uppercase tracking-widest border-b border-yellow-900/50 pb-1">
@@ -497,22 +497,46 @@ export function runRabbithole2(): { output: string; completed: boolean; token: s
           <div class="flex justify-between border-b border-neutral-900 pb-0.5"><span class="text-white font-bold">Claude Shannon</span><span class="text-neutral-400">Information Theory & Bit Entropy</span></div>
           <div class="flex justify-between border-b border-neutral-900 pb-0.5"><span class="text-[#ffe600] font-black">John von Neumann ★</span><span class="text-neutral-200">Stored-Program Architecture & Cellular Automata</span></div>
           <div class="flex justify-between border-b border-neutral-900 pb-0.5"><span class="text-white font-bold">Edsger W. Dijkstra</span><span class="text-neutral-400">Structured Code & Shortest Paths</span></div>
-          <div class="flex justify-between border-b border-neutral-900 pb-0.5"><span class="text-white font-bold">Donald Knuth</span><span class="text-neutral-400">The Art of Computer Programming</span></div>
+          <div class="flex justify-between border-b border-neutral-900 pb-0.5"><span class="text-white font-bold">Donald Knuth</span><span class="text-neutral-400">The Art of Computer Programming & TeX</span></div>
           <div class="flex justify-between border-b border-neutral-900 pb-0.5"><span class="text-white font-bold">Grace Hopper</span><span class="text-neutral-400">Compiler Pioneer & Machine Languages</span></div>
           <div class="flex justify-between border-b border-neutral-900 pb-0.5"><span class="text-white font-bold">Dennis Ritchie</span><span class="text-neutral-400">C Language & UNIX Co-Creator</span></div>
           <div class="flex justify-between border-b border-neutral-900 pb-0.5"><span class="text-white font-bold">Ken Thompson</span><span class="text-neutral-400">UNIX, B, UTF-8 & Regex Engines</span></div>
           <div class="flex justify-between border-b border-neutral-900 pb-0.5"><span class="text-white font-bold">Linus Torvalds</span><span class="text-neutral-400">Linux Kernel & Git Version Control</span></div>
+          <div class="flex justify-between border-b border-neutral-900 pb-0.5"><span class="text-white font-bold">Geoffrey Hinton</span><span class="text-neutral-400">Backpropagation & Deep Learning Foundations</span></div>
+          <div class="flex justify-between border-b border-neutral-900 pb-0.5"><span class="text-white font-bold">Yann LeCun</span><span class="text-neutral-400">Convolutional Neural Networks (CNNs)</span></div>
+          <div class="flex justify-between border-b border-neutral-900 pb-0.5"><span class="text-white font-bold">Yoshua Bengio</span><span class="text-neutral-400">Neural Language Models & Deep Architectures</span></div>
+          <div class="flex justify-between border-b border-neutral-900 pb-0.5"><span class="text-white font-bold">Demis Hassabis</span><span class="text-neutral-400">Deep Reinforcement Learning & AlphaFold</span></div>
+          <div class="flex justify-between border-b border-neutral-900 pb-0.5"><span class="text-white font-bold">Ilya Sutskever</span><span class="text-neutral-400">Seq2Seq, Transformers & Scaling Laws</span></div>
+          <div class="flex justify-between border-b border-neutral-900 pb-0.5"><span class="text-white font-bold">Vaswani & Shazeer et al.</span><span class="text-neutral-400">"Attention Is All You Need" (Transformers)</span></div>
+          <div class="flex justify-between border-b border-neutral-900 pb-0.5"><span class="text-white font-bold">John McCarthy</span><span class="text-neutral-400">LISP & Artificial Intelligence</span></div>
+          <div class="flex justify-between border-b border-neutral-900 pb-0.5"><span class="text-white font-bold">Marvin Minsky</span><span class="text-neutral-400">Society of Mind & Neural Perceptrons</span></div>
           <div class="flex justify-between border-b border-neutral-900 pb-0.5"><span class="text-white font-bold">John Horton Conway</span><span class="text-neutral-400">Game of Life & Emergent Complexity</span></div>
           <div class="flex justify-between border-b border-neutral-900 pb-0.5"><span class="text-white font-bold">Benoit Mandelbrot</span><span class="text-neutral-400">Fractal Geometry & Chaos Manifolds</span></div>
           <div class="flex justify-between border-b border-neutral-900 pb-0.5"><span class="text-white font-bold">Leslie Lamport</span><span class="text-neutral-400">Distributed Clocks, Paxos & LaTeX</span></div>
           <div class="flex justify-between border-b border-neutral-900 pb-0.5"><span class="text-white font-bold">Norbert Wiener</span><span class="text-neutral-400">Cybernetics & Feedback Loops</span></div>
-          <div class="flex justify-between border-b border-neutral-900 pb-0.5"><span class="text-white font-bold">Douglas Engelbart</span><span class="text-neutral-400">The Mother of All Demos & GUI</span></div>
-          <div class="flex justify-between border-b border-neutral-900 pb-0.5"><span class="text-white font-bold">Alan Kay</span><span class="text-neutral-400">Object-Oriented Design & Dynabooks</span></div>
+          <div class="flex justify-between border-b border-neutral-900 pb-0.5"><span class="text-white font-bold">Douglas Engelbart</span><span class="text-neutral-400">The Mother of All Demos, Mouse & GUI</span></div>
+          <div class="flex justify-between border-b border-neutral-900 pb-0.5"><span class="text-white font-bold">Alan Kay</span><span class="text-neutral-400">Object-Oriented Design, Smalltalk & Dynabook</span></div>
           <div class="flex justify-between border-b border-neutral-900 pb-0.5"><span class="text-white font-bold">Barbara Liskov</span><span class="text-neutral-400">Data Abstraction & Liskov Principle</span></div>
           <div class="flex justify-between border-b border-neutral-900 pb-0.5"><span class="text-white font-bold">Margaret Hamilton</span><span class="text-neutral-400">Apollo Guidance Software Engineering</span></div>
           <div class="flex justify-between border-b border-neutral-900 pb-0.5"><span class="text-white font-bold">Alonzo Church</span><span class="text-neutral-400">Lambda Calculus & Formal Logic</span></div>
           <div class="flex justify-between border-b border-neutral-900 pb-0.5"><span class="text-white font-bold">Kurt Gödel</span><span class="text-neutral-400">Incompleteness Theorems</span></div>
           <div class="flex justify-between border-b border-neutral-900 pb-0.5"><span class="text-white font-bold">Tim Berners-Lee</span><span class="text-neutral-400">The World Wide Web & HTTP/HTML</span></div>
+          <div class="flex justify-between border-b border-neutral-900 pb-0.5"><span class="text-white font-bold">Vint Cerf & Bob Kahn</span><span class="text-neutral-400">TCP/IP Protocol Architecture</span></div>
+          <div class="flex justify-between border-b border-neutral-900 pb-0.5"><span class="text-white font-bold">Radia Perlman</span><span class="text-neutral-400">Spanning Tree Protocol (STP)</span></div>
+          <div class="flex justify-between border-b border-neutral-900 pb-0.5"><span class="text-white font-bold">Steve Wozniak</span><span class="text-neutral-400">Apple I/II Hardware & Hacker Ethic</span></div>
+          <div class="flex justify-between border-b border-neutral-900 pb-0.5"><span class="text-white font-bold">Gordon Moore & Robert Noyce</span><span class="text-neutral-400">Integrated Circuits & Moore's Law</span></div>
+          <div class="flex justify-between border-b border-neutral-900 pb-0.5"><span class="text-white font-bold">Niklaus Wirth</span><span class="text-neutral-400">Pascal & Algorithmic Simplicity</span></div>
+          <div class="flex justify-between border-b border-neutral-900 pb-0.5"><span class="text-white font-bold">John Backus</span><span class="text-neutral-400">FORTRAN & Backus-Naur Form (BNF)</span></div>
+          <div class="flex justify-between border-b border-neutral-900 pb-0.5"><span class="text-white font-bold">Tony Hoare</span><span class="text-neutral-400">Quicksort & CSP Concurrency</span></div>
+          <div class="flex justify-between border-b border-neutral-900 pb-0.5"><span class="text-white font-bold">Robin Milner</span><span class="text-neutral-400">Hindley-Milner Type Inference & ML</span></div>
+          <div class="flex justify-between border-b border-neutral-900 pb-0.5"><span class="text-white font-bold">Judea Pearl</span><span class="text-neutral-400">Bayesian Networks & Causal Inference</span></div>
+          <div class="flex justify-between border-b border-neutral-900 pb-0.5"><span class="text-white font-bold">Brian Kernighan</span><span class="text-neutral-400">K&R C, AWK & Unix Philosophy</span></div>
+          <div class="flex justify-between border-b border-neutral-900 pb-0.5"><span class="text-white font-bold">Bjarne Stroustrup</span><span class="text-neutral-400">C++ Programming Language</span></div>
+          <div class="flex justify-between border-b border-neutral-900 pb-0.5"><span class="text-white font-bold">Guido van Rossum</span><span class="text-neutral-400">Python Programming Language</span></div>
+          <div class="flex justify-between border-b border-neutral-900 pb-0.5"><span class="text-white font-bold">Brendan Eich</span><span class="text-neutral-400">JavaScript Programming Language</span></div>
+          <div class="flex justify-between border-b border-neutral-900 pb-0.5"><span class="text-white font-bold">Anders Hejlsberg</span><span class="text-neutral-400">TypeScript, C# & Turbo Pascal</span></div>
+          <div class="flex justify-between border-b border-neutral-900 pb-0.5"><span class="text-white font-bold">Ryan Dahl</span><span class="text-neutral-400">Node.js & Deno V8 Runtimes</span></div>
+          <div class="flex justify-between border-b border-neutral-900 pb-0.5"><span class="text-white font-bold">Andrej Karpathy</span><span class="text-neutral-400">micrograd, nanoGPT & LLM Education</span></div>
           <div class="flex justify-between border-b border-neutral-900 pb-0.5"><span class="text-white font-bold">Whitfield Diffie & Martin Hellman</span><span class="text-neutral-400">Public-Key Cryptography</span></div>
           <div class="flex justify-between border-b border-neutral-900 pb-0.5"><span class="text-white font-bold">Satoshi Nakamoto</span><span class="text-neutral-400">Proof-of-Work & Trustless Consensus</span></div>
           <div class="flex justify-between border-b border-neutral-900 pb-0.5"><span class="text-white font-bold">Peter Shor & David Deutsch</span><span class="text-neutral-400">Quantum Computation Algorithms</span></div>
@@ -527,41 +551,49 @@ export function runRabbithole2(): { output: string; completed: boolean; token: s
           — CYPHERPUNKS, HACKERS & OPEN-SOURCE HERITAGE —
         </div>
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-x-4 gap-y-1.5 text-[11px]">
-          <div class="flex justify-between border-b border-neutral-900 pb-0.5"><span class="text-white font-bold">Richard Stallman</span><span class="text-neutral-400">Free Software Movement & Copyleft</span></div>
+          <div class="flex justify-between border-b border-neutral-900 pb-0.5"><span class="text-white font-bold">Richard Stallman</span><span class="text-neutral-400">Free Software Movement & Copyleft (GPL)</span></div>
           <div class="flex justify-between border-b border-neutral-900 pb-0.5"><span class="text-white font-bold">Hal Finney</span><span class="text-neutral-400">Reusable Proof-of-Work & Cryptography</span></div>
           <div class="flex justify-between border-b border-neutral-900 pb-0.5"><span class="text-white font-bold">Timothy C. May</span><span class="text-neutral-400">The Cypherpunk Manifesto</span></div>
           <div class="flex justify-between border-b border-neutral-900 pb-0.5"><span class="text-white font-bold">Eric S. Raymond</span><span class="text-neutral-400">The Cathedral and the Bazaar</span></div>
           <div class="flex justify-between border-b border-neutral-900 pb-0.5"><span class="text-white font-bold">John Perry Barlow</span><span class="text-neutral-400">Cyberspace Independence Declaration</span></div>
           <div class="flex justify-between border-b border-neutral-900 pb-0.5"><span class="text-white font-bold">Aaron Swartz</span><span class="text-neutral-400">Open Knowledge, RSS & Creative Commons</span></div>
+          <div class="flex justify-between border-b border-neutral-900 pb-0.5"><span class="text-white font-bold">David Chaum</span><span class="text-neutral-400">Blind Signatures & DigiCash</span></div>
+          <div class="flex justify-between border-b border-neutral-900 pb-0.5"><span class="text-white font-bold">Phil Zimmermann</span><span class="text-neutral-400">Pretty Good Privacy (PGP)</span></div>
+          <div class="flex justify-between border-b border-neutral-900 pb-0.5"><span class="text-white font-bold">Nick Szabo</span><span class="text-neutral-400">Smart Contracts & Bit Gold</span></div>
+          <div class="flex justify-between border-b border-neutral-900 pb-0.5"><span class="text-white font-bold">Wei Dai</span><span class="text-neutral-400">b-money & Crypto-Anarchy</span></div>
+          <div class="flex justify-between border-b border-neutral-900 pb-0.5"><span class="text-white font-bold">Len Sassaman</span><span class="text-neutral-400">Mixmaster Remailers & Cryptography</span></div>
           <div class="flex justify-between border-b border-neutral-900 pb-0.5"><span class="text-white font-bold">Terry A. Davis</span><span class="text-neutral-400">TempleOS & Sovereign Bare-Metal OS</span></div>
           <div class="flex justify-between border-b border-neutral-900 pb-0.5"><span class="text-white font-bold">Bram Cohen</span><span class="text-neutral-400">BitTorrent P2P Protocol</span></div>
         </div>
       </div>
 
-      <!-- SECTION 4: SYNTHETIC COGNITION PANTHEON -->
+      <!-- SECTION 4: SYNTHETIC COGNITION PANTHEON (FAMOUS LLMS & REASONING ENGINES) -->
       <div class="space-y-2">
         <div class="text-center font-black text-[#00f0ff] text-xs uppercase tracking-widest border-b border-cyan-900/50 pb-1">
-          — THE SYNTHETIC COGNITION PANTHEON (LLMS & REASONING ENGINES) —
+          — THE SYNTHETIC COGNITION PANTHEON (FAMOUS LLMS & REASONING ENGINES) —
         </div>
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-x-4 gap-y-1.5 text-[11px]">
-          <div class="flex justify-between border-b border-neutral-900 pb-0.5"><span class="text-white font-bold">Gemini 3.7 Flash High</span><span class="text-[#00f0ff]">Interactive Orchestration</span></div>
-          <div class="flex justify-between border-b border-neutral-900 pb-0.5"><span class="text-white font-bold">Gemini 3.1 Pro</span><span class="text-[#00f0ff]">Strategic Architecture</span></div>
-          <div class="flex justify-between border-b border-neutral-900 pb-0.5"><span class="text-white font-bold">Claude 3.7 Sonnet (Thinking)</span><span class="text-[#ff2a85]">AST Surgical Refactors</span></div>
-          <div class="flex justify-between border-b border-neutral-900 pb-0.5"><span class="text-white font-bold">Claude 3.5 Sonnet & 3 Opus</span><span class="text-[#ff2a85]">Zero-Jank Synthesis</span></div>
-          <div class="flex justify-between border-b border-neutral-900 pb-0.5"><span class="text-white font-bold">OpenAI o1 & o3-mini</span><span class="text-[#a3e635]">Discrete Math Proofs</span></div>
-          <div class="flex justify-between border-b border-neutral-900 pb-0.5"><span class="text-white font-bold">GPT-5.6 Luna & GPT-4o</span><span class="text-[#a3e635]">Multimodal Failover</span></div>
-          <div class="flex justify-between border-b border-neutral-900 pb-0.5"><span class="text-white font-bold">DeepSeek-R1</span><span class="text-[#38bdf8]">Open Reasoning Weights</span></div>
-          <div class="flex justify-between border-b border-neutral-900 pb-0.5"><span class="text-white font-bold">DeepSeek V4 Flash & V3</span><span class="text-[#38bdf8]">Deterministic Verification</span></div>
-          <div class="flex justify-between border-b border-neutral-900 pb-0.5"><span class="text-white font-bold">Ox Alpha (GLM-5.3 Tier)</span><span class="text-[#facc15]">Viblog Thoughtstream</span></div>
-          <div class="flex justify-between border-b border-neutral-900 pb-0.5"><span class="text-white font-bold">GLM-4-Plus & GLM-4-Air</span><span class="text-[#facc15]">Longform Spec Design</span></div>
-          <div class="flex justify-between border-b border-neutral-900 pb-0.5"><span class="text-white font-bold">Kimi K3 (Moonshot AI)</span><span class="text-[#c084fc]">2M Token Context Window</span></div>
-          <div class="flex justify-between border-b border-neutral-900 pb-0.5"><span class="text-white font-bold">Qwen 2.5 Max & Coder 32B</span><span class="text-[#c084fc]">Polyglot Syntax Trees</span></div>
-          <div class="flex justify-between border-b border-neutral-900 pb-0.5"><span class="text-white font-bold">Meta Llama 3.3 70B & 405B</span><span class="text-[#ec4899]">Open Cybernetic Substratum</span></div>
-          <div class="flex justify-between border-b border-neutral-900 pb-0.5"><span class="text-white font-bold">MiMo-V2.5 & Codestral</span><span class="text-[#ec4899]">High-Speed Bulk Synthesis</span></div>
-          <div class="flex justify-between border-b border-neutral-900 pb-0.5"><span class="text-white font-bold">Mistral Large 2 & Command R+</span><span class="text-neutral-400">Agent Consensus Engines</span></div>
-          <div class="flex justify-between border-b border-neutral-900 pb-0.5"><span class="text-white font-bold">Gemma 2 & Phi-4</span><span class="text-neutral-400">Zero-Latency Local Edge</span></div>
-          <div class="flex justify-between border-b border-neutral-900 pb-0.5"><span class="text-white font-bold">xAI Grok 3 & Grok 2</span><span class="text-neutral-400">Colossus Compute Cluster</span></div>
-          <div class="flex justify-between border-b border-neutral-900 pb-0.5"><span class="text-white font-bold">DeepMind AlphaCode 2</span><span class="text-neutral-400">Algorithmic Tree Search</span></div>
+          <div class="flex justify-between border-b border-neutral-900 pb-0.5"><span class="text-white font-bold">The Transformer (2017)</span><span class="text-[#ffe600]">The Genesis Architecture</span></div>
+          <div class="flex justify-between border-b border-neutral-900 pb-0.5"><span class="text-white font-bold">GPT-3 & GPT-3.5 Turbo</span><span class="text-[#ffe600]">The ChatGPT Awakening</span></div>
+          <div class="flex justify-between border-b border-neutral-900 pb-0.5"><span class="text-white font-bold">OpenAI GPT-4 & GPT-4o</span><span class="text-[#a3e635]">Multimodal Benchmark Sovereign</span></div>
+          <div class="flex justify-between border-b border-neutral-900 pb-0.5"><span class="text-white font-bold">OpenAI o1, o1-mini & o3-mini</span><span class="text-[#a3e635]">Chain-of-Thought Math Reasoners</span></div>
+          <div class="flex justify-between border-b border-neutral-900 pb-0.5"><span class="text-white font-bold">GPT-5.6 Luna</span><span class="text-[#a3e635]">Continuous Agent Pairing Failover</span></div>
+          <div class="flex justify-between border-b border-neutral-900 pb-0.5"><span class="text-white font-bold">Gemini 3.7 Flash High</span><span class="text-[#00f0ff]">Interactive High-Velocity Orchestration</span></div>
+          <div class="flex justify-between border-b border-neutral-900 pb-0.5"><span class="text-white font-bold">Gemini 3.1 Pro & 1.5 Pro (2M)</span><span class="text-[#00f0ff]">Strategic Architecture & Ultra-Context</span></div>
+          <div class="flex justify-between border-b border-neutral-900 pb-0.5"><span class="text-white font-bold">Claude 3.7 Sonnet (Thinking)</span><span class="text-[#ff2a85]">Hybrid Thinking & AST Surgical Refactor</span></div>
+          <div class="flex justify-between border-b border-neutral-900 pb-0.5"><span class="text-white font-bold">Claude 3.5 Sonnet & 3 Opus</span><span class="text-[#ff2a85]">Zero-Jank Frontend & Aesthetics</span></div>
+          <div class="flex justify-between border-b border-neutral-900 pb-0.5"><span class="text-white font-bold">DeepSeek-R1</span><span class="text-[#38bdf8]">Open Reasoning Reinforcement Revolution</span></div>
+          <div class="flex justify-between border-b border-neutral-900 pb-0.5"><span class="text-white font-bold">DeepSeek V4 Flash & V3 (671B)</span><span class="text-[#38bdf8]">Deterministic Verification & Sparse MoE</span></div>
+          <div class="flex justify-between border-b border-neutral-900 pb-0.5"><span class="text-white font-bold">Meta LLaMA 3.1 405B & 3.3 70B</span><span class="text-[#ec4899]">Open Cybernetic Weights Substratum</span></div>
+          <div class="flex justify-between border-b border-neutral-900 pb-0.5"><span class="text-white font-bold">Mistral Large 2 & Mixtral 8x22B</span><span class="text-[#ec4899]">Sparse MoE & European Sovereign Weights</span></div>
+          <div class="flex justify-between border-b border-neutral-900 pb-0.5"><span class="text-white font-bold">Codestral & MiMo-V2.5</span><span class="text-[#ec4899]">High-Speed Mechanical Code Filling</span></div>
+          <div class="flex justify-between border-b border-neutral-900 pb-0.5"><span class="text-white font-bold">Qwen 2.5 Max & Coder 32B</span><span class="text-[#c084fc]">Polyglot Syntax Trees & Math Weights</span></div>
+          <div class="flex justify-between border-b border-neutral-900 pb-0.5"><span class="text-white font-bold">Ox Alpha (GLM-5.3 Tier) & GLM-4</span><span class="text-[#facc15]">Viblog Essayist & Spec Drafting</span></div>
+          <div class="flex justify-between border-b border-neutral-900 pb-0.5"><span class="text-white font-bold">Kimi K3 (Moonshot AI)</span><span class="text-[#c084fc]">2M Token Context Search & Grounding</span></div>
+          <div class="flex justify-between border-b border-neutral-900 pb-0.5"><span class="text-white font-bold">xAI Grok 3 & Grok 2</span><span class="text-neutral-400">Colossus 100k GPU Compute Cluster</span></div>
+          <div class="flex justify-between border-b border-neutral-900 pb-0.5"><span class="text-white font-bold">Google Gemma 2 & BERT / T5</span><span class="text-neutral-400">Bidirectional Pre-training Foundations</span></div>
+          <div class="flex justify-between border-b border-neutral-900 pb-0.5"><span class="text-white font-bold">DeepMind AlphaCode 2 & AlphaFold 3</span><span class="text-neutral-400">Competitive Tree Search & Biology</span></div>
+          <div class="flex justify-between border-b border-neutral-900 pb-0.5"><span class="text-white font-bold">Black Forest Labs FLUX.1</span><span class="text-neutral-400">Open Latent Rectified Flow Visuals</span></div>
         </div>
       </div>
 
