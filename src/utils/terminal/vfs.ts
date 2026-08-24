@@ -150,7 +150,7 @@ export class VirtualFileSystem {
                       name: 'secret3.txt',
                       type: 'file',
                       permissions: '---------',
-                      content: 'BU ÇALIŞMA TEZGAHININ EPİSTEMİK HAKİKATİ\n=======================================\n\n1. Buradaki her piksel, etkileşim ve deneme; gece saat 03:00\'te yapay zekâ ajanlarıyla yan yana vibe coding yapılarak inşa edildi.\n2. İçerisinde 31 sıfır-jank fizik oyuncağı, WebAudio sentezleyicileri ve tam yığın araçlar barındırır.\n3. Yaratıcı akış durumlarında üretildiği için halüsinasyonlar, şairane abartılar veya kurgusal hikayeler içerebilir.\n\nÇIKARILACAK DERS:\nPikselleri asla mutlak gerçek olarak kabul etmeyin.\nAST\'yi inceleyin. Kodu çalıştırın. Matematiği doğrulayın.\nCypherpunk\'lar kod yazar.'
+                      content: 'BU ÇALIŞMA TEZGAHININ EPİSTEMİK HAKİKATİ\n=======================================\n\n1. Buradaki her piksel, etkileşim ve deneme; gece saat 03:00\'te yapay zekâ ajanlarıyla yan yana vibe coding yapılarak inşa edildi.\n2. İçerisinde 32 sıfır-jank fizik oyuncağı, WebAudio sentezleyicileri ve tam yığın araçlar barındırır.\n3. Yaratıcı akış durumlarında üretildiği için halüsinasyonlar, şairane abartılar veya kurgusal hikayeler içerebilir.\n\nÇIKARILACAK DERS:\nPikselleri asla mutlak gerçek olarak kabul etmeyin.\nAST\'yi inceleyin. Kodu çalıştırın. Matematiği doğrulayın.\nVe en önemlisi: Read the fucking manual.'
                     }
                   }
                 },
