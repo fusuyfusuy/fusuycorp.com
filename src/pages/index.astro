@@ -51,7 +51,7 @@ const toySandboxes = projects.filter(p => p.category === 'sandbox');
           <span class="ml-1.5 font-mono">→</span>
         </a>
         <a href="/sandboxes" class="brutal-btn px-4 py-2.5 text-xs sm:text-sm bg-[#ffe600] text-black hover:bg-[#00f0ff]">
-          <span>🧪 {toySandboxes.length} KUM HAVUZU</span>
+          <span>🧪 {toySandboxes.length} DENEY</span>
           <span class="ml-1.5 font-mono">→</span>
         </a>
         <a href="/viblog" class="brutal-btn px-4 py-2.5 text-xs sm:text-sm bg-[#ff2a85] text-white hover:bg-black">
@@ -62,7 +62,7 @@ const toySandboxes = projects.filter(p => p.category === 'sandbox');
     </div>
   </section>
 
-  <!-- Interactive Toy Sandboxes -->
+  <!-- Interactive Experiments Section -->
   <section id="toy-sandboxes" class="mb-16 scroll-mt-20">
     <div class="flex flex-col sm:flex-row sm:items-end justify-between border-b-3 border-black pb-3 mb-6 gap-2">
       <div>
@@ -71,20 +71,21 @@ const toySandboxes = projects.filter(p => p.category === 'sandbox');
           <span>// YARATICI HESAPLAMA & CANLI DENEYLER</span>
         </div>
         <h2 class="text-2xl sm:text-3xl font-black uppercase tracking-tight">
-          İNTERAKTİF DENEYLER & KUM HAVUZLARI
+          İNTERAKTİF DENEYLER & HESAPLAMALI LABLAR
         </h2>
       </div>
       <a href="/sandboxes" class="text-xs font-mono font-bold px-2.5 py-1 bg-[#ffe600] text-black border-2 border-black hover:bg-[#ff2a85] hover:text-white transition-colors self-start sm:self-auto">
-        TÜM KUM HAVUZLARI ({toySandboxes.length}) [→]
+        TÜM DENEYLER ({toySandboxes.length}) [→]
       </a>
     </div>
 
     <p class="text-xs sm:text-sm font-mono text-neutral-600 mb-6 max-w-3xl">
+      <span class="bg-[#ffe600] px-1 py-0.5 border border-black font-bold text-black text-[11px] uppercase mr-1">Sizin İçin Özel Seçildi</span>
       HTML5 Canvas 2D fizik, hücresel otomat belirişi ve saf WebAudio API sentezi ile doğrudan tarayıcınızın içinde çalışan sıfır bağımlılıklı istemci taraflı deneyler.
     </p>
 
     <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
-      {toySandboxes.map(sandbox => (
+      {toySandboxes.slice(0, 6).map(sandbox => (
         <div class="brutal-box p-6 bg-white flex flex-col justify-between border-3 border-black shadow-[6px_6px_0px_0px_#000] relative group">
           <!-- Top Accent Stripe -->
           <div 
@@ -142,6 +143,17 @@ const toySandboxes = projects.filter(p => p.category === 'sandbox');
           </div>
         </div>
       ))}
+    </div>
+
+    <!-- Want More Experiments Callout Button -->
+    <div class="mt-8 text-center">
+      <a 
+        href="/sandboxes" 
+        class="brutal-btn py-3 px-6 text-xs sm:text-sm bg-[#ffe600] text-black hover:bg-[#ff2a85] hover:text-white inline-flex items-center space-x-2 border-3 border-black shadow-[4px_4px_0px_0px_#000] hover:translate-x-[-2px] hover:translate-y-[-2px] hover:shadow-[6px_6px_0px_0px_#000]"
+      >
+        <span>DAHA FAZLA DENEY İSTER MİSİNİZ? TÜM {toySandboxes.length} DENEYİ KEŞFET</span>
+        <span class="font-mono text-sm font-black">→</span>
+      </a>
     </div>
   </section>
 

@@ -51,7 +51,7 @@ const toySandboxes = projects.filter(p => p.category === 'sandbox');
           <span class="ml-1.5 font-mono">→</span>
         </a>
         <a href="/en/sandboxes" class="brutal-btn px-4 py-2.5 text-xs sm:text-sm bg-[#ffe600] text-black hover:bg-[#00f0ff]">
-          <span>🧪 {toySandboxes.length} SANDBOXES</span>
+          <span>🧪 {toySandboxes.length} EXPERIMENTS</span>
           <span class="ml-1.5 font-mono">→</span>
         </a>
         <a href="/en/viblog" class="brutal-btn px-4 py-2.5 text-xs sm:text-sm bg-[#ff2a85] text-white hover:bg-black">
@@ -62,7 +62,7 @@ const toySandboxes = projects.filter(p => p.category === 'sandbox');
     </div>
   </section>
 
-  <!-- Interactive Toy Sandboxes -->
+  <!-- Interactive Experiments Section -->
   <section id="toy-sandboxes" class="mb-16 scroll-mt-20">
     <div class="flex flex-col sm:flex-row sm:items-end justify-between border-b-3 border-black pb-3 mb-6 gap-2">
       <div>
@@ -71,20 +71,21 @@ const toySandboxes = projects.filter(p => p.category === 'sandbox');
           <span>// CREATIVE COMPUTING & LIVE EXPERIMENTS</span>
         </div>
         <h2 class="text-2xl sm:text-3xl font-black uppercase tracking-tight">
-          COMPUTATIONAL SANDBOXES & LABS
+          COMPUTATIONAL EXPERIMENTS & LABS
         </h2>
       </div>
       <a href="/en/sandboxes" class="text-xs font-mono font-bold px-2.5 py-1 bg-[#ffe600] text-black border-2 border-black hover:bg-[#ff2a85] hover:text-white transition-colors self-start sm:self-auto">
-        ALL SANDBOXES ({toySandboxes.length}) [→]
+        ALL EXPERIMENTS ({toySandboxes.length}) [→]
       </a>
     </div>
 
     <p class="text-xs sm:text-sm font-mono text-neutral-600 mb-6 max-w-3xl">
+      <span class="bg-[#ffe600] px-1 py-0.5 border border-black font-bold text-black text-[11px] uppercase mr-1">Selected Specifically For You</span>
       Zero-dependency client-side experiments running directly in your browser with HTML5 Canvas 2D physics, cellular automata emergence, and native WebAudio DSP synthesis.
     </p>
 
     <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
-      {toySandboxes.map(sandbox => (
+      {toySandboxes.slice(0, 6).map(sandbox => (
         <div class="brutal-box p-6 bg-white flex flex-col justify-between border-3 border-black shadow-[6px_6px_0px_0px_#000] relative group">
           <!-- Top Accent Stripe -->
           <div 
@@ -137,11 +138,22 @@ const toySandboxes = projects.filter(p => p.category === 'sandbox');
               ))}
             </div>
             <a href={sandbox.href} class="brutal-btn py-1.5 px-4 text-xs bg-[#ffe600] text-black hover:bg-[#ff2a85] hover:text-white">
-              LAUNCH TOY →
+              LAUNCH EXPERIMENT →
             </a>
           </div>
         </div>
       ))}
+    </div>
+
+    <!-- Want More Experiments Callout Button -->
+    <div class="mt-8 text-center">
+      <a 
+        href="/en/sandboxes" 
+        class="brutal-btn py-3 px-6 text-xs sm:text-sm bg-[#ffe600] text-black hover:bg-[#ff2a85] hover:text-white inline-flex items-center space-x-2 border-3 border-black shadow-[4px_4px_0px_0px_#000] hover:translate-x-[-2px] hover:translate-y-[-2px] hover:shadow-[6px_6px_0px_0px_#000]"
+      >
+        <span>WANT MORE EXPERIMENTS? EXPLORE ALL {toySandboxes.length} EXPERIMENTS</span>
+        <span class="font-mono text-sm font-black">→</span>
+      </a>
     </div>
   </section>
 
