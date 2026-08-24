@@ -22,11 +22,11 @@ const labels = {
     title: "BARNSLEY FRACTAL FERN",
     iterationsPerFrame: "ITERATIONS PER FRAME",
     colorMode: "COLOR PALETTE",
-    presetClassic: "{labels.presetClassic}",
-    presetThelypteris: "{labels.presetThelypteris}",
-    presetCulcita: "{labels.presetCulcita}",
-    presetMutant: "{labels.presetMutant}",
-    clear: "{labels.clear}",
+    presetClassic: "🌿 CLASSIC FERN",
+    presetThelypteris: "🌱 THELYPTERIS",
+    presetCulcita: "🍃 CULCITA FERN",
+    presetMutant: "🧬 MUTANT TREE",
+    clear: "🗑 CLEAR",
     tip: "💡 TIP: Watch 4 iterated affine matrix transforms render botanical fractal geometry via the chaos game."
   }
 }[lang === 'en' ? 'en' : 'tr'];
@@ -126,7 +126,10 @@ const labels = {
 </div>
 
 <script>
+  let rafId: number | null = null;
+
   function initBarnsleyFern() {
+    if (rafId !== null) cancelAnimationFrame(rafId);
     const container = document.getElementById('fern-container');
     const canvas = document.getElementById('fern-canvas') as HTMLCanvasElement;
     if (!container || !canvas) return;
@@ -290,7 +293,7 @@ const labels = {
   }
 
   initBarnsleyFern();
-    document.addEventListener('astro:page-load', initBarnsley);
+  document.addEventListener('astro:page-load', initBarnsleyFern);
   document.addEventListener('astro:before-swap', () => {
     if (rafId !== null) cancelAnimationFrame(rafId);
   }, { once: true });

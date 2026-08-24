@@ -22,9 +22,9 @@ const labels = {
     grainSize: "GRAIN SIZE (MS)",
     density: "GRAIN DENSITY",
     spray: "PITCH SPRAY",
-    audioOn: "{labels.audioOn}",
-    audioOff: "{labels.audioOff}",
-    random: "{labels.random}",
+    audioOn: "🔊 AUDIO: ON",
+    audioOff: "🔇 AUDIO: OFF",
+    random: "🎲 RANDOM CLOUD",
     tip: "💡 TIP: Scrub across the waveform buffer to synthesize dense micro-acoustic grain clouds."
   }
 }[lang === 'en' ? 'en' : 'tr'];
@@ -124,7 +124,6 @@ const labels = {
     const sprayVal = document.getElementById('spray-val');
     const bankBtns = document.querySelectorAll('.gran-bank');
 
-    let audioCtx: AudioContext | null = null;
     let masterGain: GainNode | null = null;
     let sampleBuffer: AudioBuffer | null = null;
 

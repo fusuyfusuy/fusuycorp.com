@@ -359,7 +359,7 @@ export class CommandDispatcher {
       'grep', 'find', 'head', 'tail', 'wc', 'top', 'htop', 'ps', 'uptime',
       'env', 'printenv', 'export', 'alias', 'unalias', 'rot13', 'base64', 'cal', 'who',
       'lang', 'cowsay', 'fortune', 'sl', 'matrix', 'snake', 'pipes', 'figlet', 'banner', 'git',
-      'theme', 'crt', 'sound', 'fullscreen', 'ping', 'curl', 'sh', 'bash', 'coffee', 'sudo', 'starwars', 'exit'
+      'theme', 'crt', 'sound', 'fullscreen', 'ping', 'curl', 'sh', 'bash', 'coffee', 'sudo', 'starwars', 'rabbithole', 'exit'
     ];
   }
 
@@ -723,6 +723,78 @@ export class CommandDispatcher {
         else out = `${lines}\t${words}\t${bytes}${targetFile ? '\t' + targetFile : ''}`;
 
         return { html: `<div class="text-neutral-200 font-mono text-xs">${out}</div>`, rawText: out };
+      }
+
+      case 'find': {
+        let searchRoot = this.ctx.vfs.cwd;
+        let pattern: string | undefined = undefined;
+        const nameIdx = args.indexOf('-name');
+        if (nameIdx !== -1 && args[nameIdx + 1]) {
+          pattern = args[nameIdx + 1].replace(/^["']|["']$/g, '');
+          if (nameIdx > 0 && !args[0].startsWith('-')) {
+            searchRoot = args[0];
+          }
+        } else if (args[0] && !args[0].startsWith('-')) {
+          searchRoot = args[0];
+          if (args[1]) pattern = args[1];
+        }
+        const nodes = this.ctx.vfs.findNodes(searchRoot, pattern);
+        const outputList = nodes.map(n => n.path);
+        const formatted = outputList.join('\n');
+        return {
+          html: `<div class="text-neutral-200 font-mono text-xs whitespace-pre-wrap">${escapeHtml(formatted)}</div>`,
+          rawText: formatted
+        };
+      }
+
+      case 'top':
+      case 'htop': {
+        const topOutput = `Tasks: 12 total, 1 running, 11 sleeping, 0 stopped, 0 zombie
+%Cpu(s):  1.2 us,  0.4 sy,  0.0 ni, 98.4 id,  0.0 wa,  0.0 hi,  0.0 si
+MiB Mem :   8192.0 total,   6124.0 free,   1450.0 used,    618.0 buff/cache
+
+  PID USER      PR  NI    VIRT    RES    SHR S  %CPU  %MEM     TIME+ COMMAND
+ 4096 fusuy     20   0  128.4M  32.1M  18.4M S   0.8   0.4   0:14.22 astro-engine
+ 1337 fusuy     20   0   64.2M  16.8M  12.1M S   0.3   0.2   0:04.10 terminal-vfs
+ 9001 fusuy     20   0   48.0M  12.0M   8.0M R   0.1   0.1   0:00.85 top
+    1 root      20   0   18.2M   4.1M   3.2M S   0.0   0.1   0:01.12 systemd`;
+        return {
+          html: `<div class="text-[#00f0ff] font-mono text-xs whitespace-pre leading-snug p-2 bg-black border border-neutral-800">${escapeHtml(topOutput)}</div>`,
+          rawText: topOutput
+        };
+      }
+
+      case 'ps': {
+        const psOutput = `  PID TTY          TIME CMD
+ 1337 pts/0    00:00:04 zsh
+ 4096 pts/0    00:00:14 astro
+ 9001 pts/0    00:00:00 ps`;
+        return {
+          html: `<div class="text-neutral-200 font-mono text-xs whitespace-pre">${escapeHtml(psOutput)}</div>`,
+          rawText: psOutput
+        };
+      }
+
+      case 'cal': {
+        const now = new Date();
+        const monthNames = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
+        const year = now.getFullYear();
+        const month = now.getMonth();
+        const firstDay = new Date(year, month, 1).getDay();
+        const daysInMonth = new Date(year, month + 1, 0).getDate();
+        const today = now.getDate();
+
+        let calText = `    ${monthNames[month]} ${year}\nSu Mo Tu We Th Fr Sa\n`;
+        for (let i = 0; i < firstDay; i++) calText += "   ";
+        for (let day = 1; day <= daysInMonth; day++) {
+          const dayStr = String(day).padStart(2, ' ');
+          calText += (day === today ? `[${dayStr.trim()}]` : dayStr) + (day === today && dayStr.trim().length === 1 ? ' ' : ' ');
+          if ((firstDay + day) % 7 === 0 || day === daysInMonth) calText += "\n";
+        }
+        return {
+          html: `<div class="text-[#ffe600] font-mono text-xs whitespace-pre p-2 bg-black border border-neutral-800">${escapeHtml(calText)}</div>`,
+          rawText: calText
+        };
       }
 
       case 'tree': {

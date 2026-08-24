@@ -19,8 +19,8 @@ const labels = {
   },
   en: {
     title: "OPTICAL THEREMIN HUD",
-    audioOn: "{labels.audioOn}",
-    audioOff: "{labels.audioOff}",
+    audioOn: "🔊 AUDIO: ON",
+    audioOff: "🔇 AUDIO: OFF",
     waveform: "WAVEFORM",
     reverb: "REVERB SEND",
     glide: "PORTAMENTO GLIDE",
@@ -120,7 +120,6 @@ const labels = {
     const scaleBtns = document.querySelectorAll('.scale-btn');
     const waveBtns = document.querySelectorAll('.wave-btn');
 
-    let audioCtx: AudioContext | null = null;
     let osc: OscillatorNode | null = null;
     let gain: GainNode | null = null;
     let filter: BiquadFilterNode | null = null;

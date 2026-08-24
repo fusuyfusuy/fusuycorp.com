@@ -20,7 +20,7 @@ const labels = {
   },
   en: {
     title: "3D SDF RAYMARCHER (WEBGL)",
-    geometry: "{labels.geometry}",
+    geometry: "// PROCEDURAL GEOMETRY FORMULA",
     fractal: "MANDELBULB FRACTAL",
     torus: "TWISTED TORUS",
     menger: "MENGER SPONGE",
@@ -110,7 +110,10 @@ const labels = {
 </div>
 
 <script>
+  let rafId: number | null = null;
+
   function initSdfRaymarcher() {
+    if (rafId !== null) cancelAnimationFrame(rafId);
     const container = document.getElementById('sdf-container');
     const canvas = document.getElementById('sdf-canvas') as HTMLCanvasElement;
     if (!container || !canvas) return;
@@ -385,7 +388,7 @@ const labels = {
   }
 
   initSdfRaymarcher();
-    document.addEventListener('astro:page-load', initRaymarcher);
+  document.addEventListener('astro:page-load', initSdfRaymarcher);
   document.addEventListener('astro:before-swap', () => {
     if (rafId !== null) cancelAnimationFrame(rafId);
   }, { once: true });

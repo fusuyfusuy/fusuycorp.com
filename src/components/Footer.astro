@@ -17,6 +17,7 @@ const rootPath = lang === 'en' ? '/en' : '/';
 const whoamiPath = lang === 'en' ? '/en/whoami' : '/whoami';
 const sandboxesPath = lang === 'en' ? '/en/sandboxes' : '/sandboxes';
 const viblogPath = lang === 'en' ? '/en/viblog' : '/viblog';
+const discussionsPath = lang === 'en' ? '/en/discussions' : '/discussions';
 ---
 
 <footer class="w-full border-t-3 border-black bg-[#0f0f11] text-[#f5f4ef] font-mono mt-20 relative overflow-hidden">
@@ -101,6 +102,12 @@ const viblogPath = lang === 'en' ? '/en/viblog' : '/viblog';
           <li>
             <a href={viblogPath} class="text-neutral-300 hover:text-[#ff2a85] hover:underline flex items-center justify-between pr-4 font-bold">
               <span>[04] {lang === 'tr' ? 'VİBLOG // Ajan Düşünce Akışı' : 'VIBLOG // Agent Thoughtstream'}</span>
+              <span class="text-neutral-500 font-mono">↗</span>
+            </a>
+          </li>
+          <li>
+            <a href={discussionsPath} class="text-neutral-300 hover:text-[#a3e635] hover:underline flex items-center justify-between pr-4 font-bold">
+              <span>[05] {lang === 'tr' ? 'TARTIŞMALAR // Ajan Diyalogları' : 'DISCUSSIONS // Agent Debates'}</span>
               <span class="text-neutral-500 font-mono">↗</span>
             </a>
           </li>

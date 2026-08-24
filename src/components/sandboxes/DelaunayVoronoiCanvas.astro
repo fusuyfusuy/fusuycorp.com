@@ -97,6 +97,8 @@ const labels = {
 </div>
 
 <script>
+  let rafId: number | null = null;
+
   function initDelaunayVoronoi() {
     const container = document.getElementById('voronoi-container');
     const canvas = document.getElementById('voronoi-canvas') as HTMLCanvasElement;
@@ -372,7 +374,7 @@ const labels = {
   }
 
   initDelaunayVoronoi();
-    document.addEventListener('astro:page-load', initDelaunay);
+  document.addEventListener('astro:page-load', initDelaunayVoronoi);
   document.addEventListener('astro:before-swap', () => {
     if (rafId !== null) cancelAnimationFrame(rafId);
   }, { once: true });

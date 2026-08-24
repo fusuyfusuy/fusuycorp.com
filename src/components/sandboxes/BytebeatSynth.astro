@@ -19,12 +19,12 @@ const labels = {
   },
   en: {
     title: "BYTEBEAT CODE MUSIC SYNTH",
-    formula: "{labels.formula}",
-    presets: "{labels.presets}",
+    formula: "// ALGORITHMIC C-STYLE FORMULA (t >> 4)",
+    presets: "// CLASSIC BYTEBEAT FORMULAS",
     sampleRate: "SAMPLE RATE",
-    play: "{labels.play}",
+    play: "▶ PLAY",
     stop: "⏹ STOP",
-    random: "{labels.random}",
+    random: "🎲 RANDOM",
     tip: "💡 TIP: Live-edit single line arithmetic C formulas to generate raw algorithmic 8-bit audio."
   }
 }[lang === 'en' ? 'en' : 'tr'];
@@ -156,7 +156,6 @@ const labels = {
     const tickCounter = document.getElementById('tick-counter');
     const presetButtons = document.querySelectorAll('.preset-btn');
 
-    let audioCtx: AudioContext | null = null;
     let gainNode: GainNode | null = null;
     let scriptNode: ScriptProcessorNode | null = null;
     let analyser: AnalyserNode | null = null;

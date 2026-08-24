@@ -20,13 +20,13 @@ const labels = {
   },
   en: {
     title: "POINCARÉ HYPERBOLIC DISK",
-    presets: "{labels.presets}",
+    presets: "// REGULAR HYPERBOLIC TILINGS",
     audioOn: "🔊 AUDIO: ON",
     audioOff: "🔇 AUDIO: OFF",
     renderDepth: "RECURSION DEPTH",
     colorPalette: "COLOR PALETTE",
-    invert: "{labels.invert}",
-    resetOrigin: "{labels.resetOrigin}",
+    invert: "🌓 INVERT PALETTE",
+    resetOrigin: "🎯 RECENTER ORIGIN",
     tip: "💡 TIP: Drag inside disk to apply Mobius transformations and explore non-Euclidean geometry."
   }
 }[lang === 'en' ? 'en' : 'tr'];
@@ -118,7 +118,11 @@ const labels = {
 </div>
 
 <script>
+  let rafId: number | null = null;
+  let audioCtx: AudioContext | null = null;
+
   function initPoincareDisk() {
+    if (rafId !== null) cancelAnimationFrame(rafId);
     const canvas = document.getElementById('poincare-canvas') as HTMLCanvasElement;
     if (!canvas) return;
     const ctx = canvas.getContext('2d');
@@ -136,7 +140,6 @@ const labels = {
     let laserAngle = 0;
 
     // WebAudio
-    let audioCtx: AudioContext | null = null;
     let osc: OscillatorNode | null = null;
     let gainNode: GainNode | null = null;
     let isAudioOn = false;
@@ -434,8 +437,8 @@ const labels = {
     rafId = requestAnimationFrame(render);
   }
 
-    initPoincare();
-  document.addEventListener('astro:page-load', initPoincare);
+  initPoincareDisk();
+  document.addEventListener('astro:page-load', initPoincareDisk);
   document.addEventListener('astro:before-swap', () => {
     if (rafId !== null) cancelAnimationFrame(rafId);
     if (audioCtx && audioCtx.state !== 'closed') audioCtx.close();

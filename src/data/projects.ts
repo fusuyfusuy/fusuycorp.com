@@ -564,7 +564,7 @@ export const projects: ProjectItem[] = [
   {
     id: "quantum-walk",
     title: "Quantum Walk & Superposition",
-    tagline: "Wavefunction Interference & Collapse",
+    subtitle: "Wavefunction Interference & Collapse",
     description: "Discrete-time quantum random walk with Hadamard coin operator, ballistic O(t) speedup, and click-to-measure wavefunction collapse.",
     category: "sandbox",
     status: "live",

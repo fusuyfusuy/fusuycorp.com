@@ -23,10 +23,10 @@ const labels = {
     modeM: "M MODAL PARAMETER",
     modeN: "N MODAL PARAMETER",
     particleCount: "SAND GRAIN COUNT",
-    audioOn: "{labels.audioOn}",
-    audioOff: "{labels.audioOff}",
-    clear: "{labels.clear}",
-    random: "{labels.random}",
+    audioOn: "🔊 AUDIO: ON",
+    audioOff: "🔇 AUDIO: OFF",
+    clear: "🗑 SCATTER",
+    random: "🎲 RANDOM FREQUENCY",
     tip: "💡 TIP: Modulate 2D acoustic resonant plate modes and observe sand grains accumulate at nodal lines."
   }
 }[lang === 'en' ? 'en' : 'tr'];
@@ -121,7 +121,11 @@ const labels = {
 </div>
 
 <script>
+  let rafId: number | null = null;
+  let audioCtx: AudioContext | null = null;
+
   function initChladniPlates() {
+    if (rafId !== null) cancelAnimationFrame(rafId);
     const container = document.getElementById('chladni-container');
     const canvas = document.getElementById('chladni-canvas') as HTMLCanvasElement;
     if (!container || !canvas) return;
@@ -140,7 +144,6 @@ const labels = {
     const nodalBtn = document.getElementById('chladni-nodal-btn');
     const presetBtns = document.querySelectorAll('.chladni-preset');
 
-    let audioCtx: AudioContext | null = null;
     let osc: OscillatorNode | null = null;
     let audioGain: GainNode | null = null;
     let isAudioOn = false;
@@ -196,7 +199,7 @@ const labels = {
         audioGain.gain.setTargetAtTime(isAudioOn ? 0.08 : 0, audioCtx.currentTime, 0.05);
       }
       if (audioBtn) {
-        audioBtn.textContent = isAudioOn ? '{labels.audioOn}' : '{labels.audioOff}';
+        audioBtn.textContent = isAudioOn ? '🔊 AUDIO: ON' : '🔊 AUDIO: OFF';
         audioBtn.className = isAudioOn
           ? 'px-2 py-0.5 bg-[#a3e635] text-black font-black uppercase border border-black text-[10px] cursor-pointer'
           : 'px-2 py-0.5 bg-[#ffe600] text-black font-black uppercase border border-black text-[10px] cursor-pointer';
@@ -319,7 +322,7 @@ const labels = {
   }
 
   initChladniPlates();
-    document.addEventListener('astro:page-load', initChladni);
+  document.addEventListener('astro:page-load', initChladniPlates);
   document.addEventListener('astro:before-swap', () => {
     if (rafId !== null) cancelAnimationFrame(rafId);
     if (audioCtx && audioCtx.state !== 'closed') audioCtx.close();

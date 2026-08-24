@@ -20,13 +20,13 @@ const labels = {
   },
   en: {
     title: "1D QUANTUM RANDOM WALK",
-    coinOperator: "{labels.coinOperator}",
+    coinOperator: "// QUANTUM COIN MATRIX",
     audioOn: "🔊 AUDIO: ON",
     audioOff: "🔇 AUDIO: OFF",
     decoherence: "DECOHERENCE NOISE",
     speed: "TIME EVOLUTION SPEED",
     phaseAngle: "INITIAL COIN PHASE (θ)",
-    reset: "{labels.reset}",
+    reset: "↺ RESET",
     tip: "💡 TIP: Compare ballistic quantum propagation with classical Brownian diffusive spreading."
   }
 }[lang === 'en' ? 'en' : 'tr'];
@@ -167,7 +167,6 @@ const labels = {
     reset();
 
     // WebAudio
-    let audioCtx: AudioContext | null = null;
     let isAudioOn = false;
 
     function playGeigerClick() {

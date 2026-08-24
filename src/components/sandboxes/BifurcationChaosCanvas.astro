@@ -21,14 +21,14 @@ const labels = {
   },
   en: {
     title: "BIFURCATION CHAOS TREE",
-    presets: "{labels.presets}",
+    presets: "// CHAOTIC MAP FUNCTION",
     audioOn: "🔊 AUDIO: ON",
     audioOff: "🔇 AUDIO: OFF",
     iterations: "ITERATION DEPTH",
     parameterR: "GROWTH PARAMETER (r)",
-    zoomIn: "{labels.zoomIn}",
-    zoomOut: "{labels.zoomOut}",
-    reset: "{labels.reset}",
+    zoomIn: "🔍 ZOOM IN",
+    zoomOut: "🔎 ZOOM OUT",
+    reset: "🎯 RESET",
     tip: "💡 TIP: Explore period-doubling cascades into deterministic chaos and Mitchell Feigenbaum's delta."
   }
 }[lang === 'en' ? 'en' : 'tr'];
@@ -139,7 +139,6 @@ const labels = {
     let selectCurrentY = 0;
 
     // WebAudio
-    let audioCtx: AudioContext | null = null;
     let synthOscs: OscillatorNode[] = [];
     let synthGains: GainNode[] = [];
     let masterGain: GainNode | null = null;

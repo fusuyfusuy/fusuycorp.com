@@ -21,14 +21,14 @@ const labels = {
   },
   en: {
     title: "BEFUNGE-93 2D VM",
-    cartridges: "{labels.cartridges}",
+    cartridges: "// PRELOADED ESOTERIC CARTRIDGES",
     audioOn: "🔊 AUDIO: ON",
     audioOff: "🔇 AUDIO: OFF",
     speed: "EXECUTION CLOCK SPEED",
-    pause: "{labels.pause}",
+    pause: "⏸ PAUSE",
     play: "▶ RUN",
-    step: "{labels.step}",
-    reset: "{labels.reset}",
+    step: "⏭ STEP",
+    reset: "↺ RESET",
     tip: "💡 TIP: Click on any matrix grid cell to live-edit the self-modifying Befunge byte code."
   }
 }[lang === 'en' ? 'en' : 'tr'];
@@ -196,7 +196,6 @@ const labels = {
     loadProgram('primes');
 
     // WebAudio Bleeps
-    let audioCtx: AudioContext | null = null;
     let isAudioOn = false;
 
     function playTickSound(freq: number) {
@@ -401,7 +400,7 @@ const labels = {
     function updatePlayBtn() {
       const btn = document.getElementById('befunge-play-btn');
       if (btn) {
-        btn.textContent = running ? '{labels.pause}' : '▶ RUN';
+        btn.textContent = running ? '⏸ PAUSE' : '▶ RUN';
         btn.className = running 
           ? 'flex-1 brutal-btn py-1 px-2 bg-[#ff2a85] font-black text-white' 
           : 'flex-1 brutal-btn py-1 px-2 bg-[#00f0ff] font-black text-black';

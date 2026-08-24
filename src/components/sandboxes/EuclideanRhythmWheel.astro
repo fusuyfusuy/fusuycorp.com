@@ -22,11 +22,11 @@ const labels = {
     title: "EUCLIDEAN POLYRHYTHM WHEEL",
     tempo: "TEMPO (BPM)",
     swing: "SWING FEEL",
-    play: "{labels.play}",
+    play: "▶ PLAY",
     stop: "⏹ STOP",
-    random: "{labels.random}",
-    muteAll: "{labels.muteAll}",
-    presets: "{labels.presets}",
+    random: "🎲 RANDOM POLYRHYTHM",
+    muteAll: "🔇 MUTE ALL",
+    presets: "// PRESET WORLD POLYRHYTHMS",
     tip: "💡 TIP: Adjust hits and step counts on concentric rings to generate E(k, n) algorithms."
   }
 }[lang === 'en' ? 'en' : 'tr'];
@@ -303,7 +303,6 @@ const labels = {
     });
 
     // Audio Engine
-    let audioCtx: AudioContext | null = null;
     let isPlaying = false;
     let bpm = 128;
     let masterGain: GainNode | null = null;

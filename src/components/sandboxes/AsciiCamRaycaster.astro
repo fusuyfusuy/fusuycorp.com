@@ -212,6 +212,7 @@ const labels = {
           const stream = await navigator.mediaDevices.getUserMedia({
             video: { width: { ideal: 640 }, height: { ideal: 480 }, facingMode: 'user' }
           });
+          videoStream = stream;
           video.srcObject = stream;
           await video.play();
           isCamActive = true;
@@ -221,8 +222,13 @@ const labels = {
           alert('Webcam access was not granted or is unavailable on this device. Running synthetic generative demo mode.');
         }
       } else {
-        const stream = video.srcObject as MediaStream;
-        if (stream) stream.getTracks().forEach(t => t.stop());
+        if (videoStream) {
+          videoStream.getTracks().forEach(t => t.stop());
+          videoStream = null;
+        } else {
+          const stream = video.srcObject as MediaStream;
+          if (stream) stream.getTracks().forEach(t => t.stop());
+        }
         video.srcObject = null;
         isCamActive = false;
         camBtn.textContent = '📷 START WEBCAM';

@@ -26,11 +26,11 @@ const labels = {
     tempo: "TEMPO (BPM)",
     volume: "MASTER VOLUME",
     arpSpeed: "ARP SPEED",
-    play: "{labels.play}",
+    play: "▶ PLAY",
     stop: "⏹ STOP",
-    random: "{labels.random}",
-    clear: "{labels.clear}",
-    presets: "{labels.presets}",
+    random: "🎲 RANDOM PATTERN",
+    clear: "🗑 CLEAR",
+    presets: "// PRESET CHIPTUNE LOOPS",
     tip: "💡 TIP: Click matrix cells to toggle notes or click bottom piano keys to jam live."
   }
 }[lang === 'en' ? 'en' : 'tr'];
@@ -185,11 +185,12 @@ const labels = {
 </div>
 
 <script>
+  let audioCtx: AudioContext | null = null;
+  let intervalId: number | null = null;
+
   function initChiptuneTracker() {
-    let audioCtx: AudioContext | null = null;
     let isPlaying = false;
     let currentStep = 0;
-    let intervalId: number | null = null;
     let bpm = 128;
 
     // 4 Tracks x 16 Steps matrix
@@ -323,7 +324,7 @@ const labels = {
       if (isPlaying) {
         stopSequencer();
         if (playBtn) {
-          playBtn.textContent = '{labels.play} SEQUENCE';
+          playBtn.textContent = '▶ PLAY SEQUENCE';
           playBtn.classList.remove('bg-[#ffe600]');
           playBtn.classList.add('bg-[#10b981]');
         }
@@ -453,9 +454,9 @@ const labels = {
   }
 
   initChiptuneTracker();
-    document.addEventListener('astro:page-load', initChiptune);
+  document.addEventListener('astro:page-load', initChiptuneTracker);
   document.addEventListener('astro:before-swap', () => {
-    if (seqInterval !== null) clearInterval(seqInterval);
+    if (intervalId !== null) clearInterval(intervalId);
     if (audioCtx && audioCtx.state !== 'closed') audioCtx.close();
   }, { once: true });
 </script>

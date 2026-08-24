@@ -19,12 +19,12 @@ const labels = {
   },
   en: {
     title: "ACOUSTIC FSK // V.34 MODEM",
-    dataStream: "{labels.dataStream}",
+    dataStream: "// TRANSMISSION DATA STREAM",
     baudRate: "BAUD RATE (SYMBOLS/SEC)",
     carrierFreq: "CARRIER FREQUENCY (HZ)",
-    transmit: "{labels.transmit}",
-    handshake: "{labels.handshake}",
-    stop: "{labels.stop}",
+    transmit: "📡 TRANSMIT DATA (MODULATE)",
+    handshake: "⚡ V.90 HANDSHAKE",
+    stop: "⏹ STOP",
     tip: "💡 TIP: Type text and listen to authentic Bell 202 FSK audio tones modulated in real time."
   }
 }[lang === 'en' ? 'en' : 'tr'];
@@ -110,7 +110,11 @@ const labels = {
 </div>
 
 <script>
+  let rafId: number | null = null;
+  let audioCtx: AudioContext | null = null;
+
   function initModemTelecom() {
+    if (rafId !== null) cancelAnimationFrame(rafId);
     const container = document.getElementById('modem-container');
     const canvas = document.getElementById('modem-canvas') as HTMLCanvasElement;
     if (!container || !canvas) return;
@@ -126,7 +130,6 @@ const labels = {
     const demodFeed = document.getElementById('demod-feed');
     const modBtns = document.querySelectorAll('.mod-btn');
 
-    let audioCtx: AudioContext | null = null;
     let isConnected = false;
     let activeMod = 'qam16';
 
@@ -330,7 +333,7 @@ const labels = {
   }
 
   initModemTelecom();
-    document.addEventListener('astro:page-load', initModem);
+  document.addEventListener('astro:page-load', initModemTelecom);
   document.addEventListener('astro:before-swap', () => {
     if (rafId !== null) cancelAnimationFrame(rafId);
     if (audioCtx && audioCtx.state !== 'closed') audioCtx.close();

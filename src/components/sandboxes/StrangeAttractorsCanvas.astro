@@ -20,7 +20,7 @@ const labels = {
   },
   en: {
     title: "STRANGE ATTRACTORS 3D",
-    selector: "{labels.selector}",
+    selector: "// CHAOTIC MANIFOLD SELECTOR",
     audioOn: "🔊 AUDIO: ON",
     audioOff: "🔇 AUDIO: OFF",
     particleCount: "PARTICLE COUNT",
@@ -293,7 +293,6 @@ const labels = {
     }
 
     // WebAudio Synthesizer
-    let audioCtx: AudioContext | null = null;
     let osc1: OscillatorNode | null = null;
     let osc2: OscillatorNode | null = null;
     let gainNode: GainNode | null = null;
