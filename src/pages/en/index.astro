@@ -1,7 +1,6 @@
 ---
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import ProjectCard from '../../components/ProjectCard.astro';
-import DirectoryFilter from '../../components/DirectoryFilter.astro';
 import { localizedProjects } from '../../i18n/projects';
 
 const lang = 'en';
@@ -56,7 +55,7 @@ const toySandboxes = projects.filter(p => p.category === 'sandbox');
           <span class="ml-1.5 font-mono">↓</span>
         </a>
         <a href="#toy-sandboxes" class="brutal-btn px-4 py-2.5 text-xs sm:text-sm bg-[#00f0ff] text-black hover:bg-[#a3e635]">
-          <span>🧪 20 SANDBOXES</span>
+          <span>🧪 {toySandboxes.length} SANDBOXES</span>
           <span class="ml-1.5 font-mono">↓</span>
         </a>
         <a href="/en/viblog" class="brutal-btn px-4 py-2.5 text-xs sm:text-sm bg-[#ff2a85] text-white hover:bg-black">
@@ -174,26 +173,6 @@ const toySandboxes = projects.filter(p => p.category === 'sandbox');
             </a>
           </div>
         </div>
-      ))}
-    </div>
-  </section>
-
-  <!-- SECTION 3: Unified Instant Search & Directory Filter -->
-  <section class="mb-16">
-    <div class="flex items-center space-x-2 mb-4">
-      <span class="w-3 h-3 bg-[#ffe600] border border-black inline-block"></span>
-      <h2 class="text-xl font-black uppercase tracking-tight">
-        EXPLORE FULL CATALOG & INSTANT SEARCH
-      </h2>
-    </div>
-
-    <!-- Client-Side Realtime Filter Component -->
-    <DirectoryFilter lang={lang} />
-
-    <!-- Project Cards Grid -->
-    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6" id="projects-grid">
-      {projects.map((project) => (
-        <ProjectCard project={project} lang={lang} />
       ))}
     </div>
   </section>
