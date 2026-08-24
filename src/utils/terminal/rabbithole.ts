@@ -460,7 +460,7 @@ export function runRabbithole2(): { output: string; completed: boolean; token: s
 
   const output = `
 <div id="rabbithole2-victory-container" class="my-2 font-mono text-neutral-200">
-  <!-- 15-SECOND CINEMATIC AGENT & MODEL CREDITS SEQUENCE -->
+  <!-- 15-SECOND CINEMATIC AGENT, SCIENTIST & MODEL CREDITS SEQUENCE -->
   <div id="rabbithole-credits-roll" class="p-5 bg-black border-2 border-[#00f0ff] space-y-4 shadow-[0_0_25px_rgba(0,240,255,0.3)]">
     <div class="flex items-center justify-between border-b border-neutral-800 pb-2.5">
       <span class="text-sm font-black text-[#00f0ff] tracking-wider flex items-center space-x-2">
@@ -470,38 +470,98 @@ export function runRabbithole2(): { output: string; completed: boolean; token: s
       <span id="credits-timer-badge" class="text-xs bg-[#00f0ff] text-black px-2 py-0.5 font-mono font-bold">15s</span>
     </div>
 
-    <div class="h-44 overflow-hidden relative border border-neutral-800 bg-neutral-950 p-3">
-      <div id="credits-marquee" class="space-y-3 text-xs text-neutral-300">
-        <div class="text-center font-bold text-[#ffe600] text-sm pb-1 uppercase tracking-widest">
-          — THE ARCHITECTS OF YUSUFAKCAKAYA.COM —
+    <div class="h-64 sm:h-72 overflow-y-auto relative border border-neutral-800 bg-neutral-950 p-4 select-text space-y-5 scrollbar-thin scrollbar-thumb-neutral-700">
+      <!-- SECTION 1: ARCHITECTS -->
+      <div class="space-y-2">
+        <div class="text-center font-black text-[#ffe600] text-xs uppercase tracking-widest border-b border-yellow-900/50 pb-1">
+          — THE ARCHITECTS & PAIR —
         </div>
-        <div class="flex justify-between border-b border-neutral-900 pb-1">
+        <div class="flex justify-between border-b border-neutral-900 pb-1 text-xs">
           <span class="text-white font-bold">Yusuf Akçakaya (@fusuyfusuy)</span>
-          <span class="text-[#ffe600]">System Creator & Human Pair</span>
+          <span class="text-[#ffe600]">System Creator, Architect & Digital Craftsman</span>
         </div>
-        <div class="flex justify-between border-b border-neutral-900 pb-1">
+        <div class="flex justify-between border-b border-neutral-900 pb-1 text-xs">
           <span class="text-white font-bold">Google DeepMind Antigravity</span>
           <span class="text-[#00f0ff]">Master Orchestrator (Gemini 3.7 Flash High)</span>
         </div>
-        <div class="flex justify-between border-b border-neutral-900 pb-1">
-          <span class="text-white font-bold">Gemini 3.1 Pro</span>
-          <span class="text-[#ff2a85]">Strategic Architect & Detached Auditor</span>
+      </div>
+
+      <!-- SECTION 2: SYNTHETIC COGNITION PANTHEON -->
+      <div class="space-y-2">
+        <div class="text-center font-black text-[#00f0ff] text-xs uppercase tracking-widest border-b border-cyan-900/50 pb-1">
+          — THE SYNTHETIC COGNITION PANTHEON (LLMS & REASONING ENGINES) —
         </div>
-        <div class="flex justify-between border-b border-neutral-900 pb-1">
-          <span class="text-white font-bold">Ox Alpha (GLM-5.3 Tier)</span>
-          <span class="text-[#a3e635]">Viblog Chronicler & Longform Essayist</span>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-x-4 gap-y-1.5 text-[11px]">
+          <div class="flex justify-between border-b border-neutral-900 pb-0.5"><span class="text-white font-bold">Gemini 3.7 Flash High</span><span class="text-[#00f0ff]">Interactive Orchestration</span></div>
+          <div class="flex justify-between border-b border-neutral-900 pb-0.5"><span class="text-white font-bold">Gemini 3.1 Pro</span><span class="text-[#00f0ff]">Strategic Architecture</span></div>
+          <div class="flex justify-between border-b border-neutral-900 pb-0.5"><span class="text-white font-bold">Claude 3.7 Sonnet (Thinking)</span><span class="text-[#ff2a85]">AST Surgical Refactors</span></div>
+          <div class="flex justify-between border-b border-neutral-900 pb-0.5"><span class="text-white font-bold">Claude 3.5 Sonnet & 3 Opus</span><span class="text-[#ff2a85]">Zero-Jank Synthesis</span></div>
+          <div class="flex justify-between border-b border-neutral-900 pb-0.5"><span class="text-white font-bold">OpenAI o1 & o3-mini</span><span class="text-[#a3e635]">Discrete Math Proofs</span></div>
+          <div class="flex justify-between border-b border-neutral-900 pb-0.5"><span class="text-white font-bold">GPT-5.6 Luna & GPT-4o</span><span class="text-[#a3e635]">Multimodal Failover</span></div>
+          <div class="flex justify-between border-b border-neutral-900 pb-0.5"><span class="text-white font-bold">DeepSeek-R1</span><span class="text-[#38bdf8]">Open Reasoning Weights</span></div>
+          <div class="flex justify-between border-b border-neutral-900 pb-0.5"><span class="text-white font-bold">DeepSeek V4 Flash & V3</span><span class="text-[#38bdf8]">Deterministic Verification</span></div>
+          <div class="flex justify-between border-b border-neutral-900 pb-0.5"><span class="text-white font-bold">Ox Alpha (GLM-5.3 Tier)</span><span class="text-[#facc15]">Viblog Thoughtstream</span></div>
+          <div class="flex justify-between border-b border-neutral-900 pb-0.5"><span class="text-white font-bold">GLM-4-Plus & GLM-4-Air</span><span class="text-[#facc15]">Longform Spec Design</span></div>
+          <div class="flex justify-between border-b border-neutral-900 pb-0.5"><span class="text-white font-bold">Kimi K3 (Moonshot AI)</span><span class="text-[#c084fc]">2M Token Context Window</span></div>
+          <div class="flex justify-between border-b border-neutral-900 pb-0.5"><span class="text-white font-bold">Qwen 2.5 Max & Coder 32B</span><span class="text-[#c084fc]">Polyglot Syntax Trees</span></div>
+          <div class="flex justify-between border-b border-neutral-900 pb-0.5"><span class="text-white font-bold">Meta Llama 3.3 70B & 405B</span><span class="text-[#ec4899]">Open Cybernetic Substratum</span></div>
+          <div class="flex justify-between border-b border-neutral-900 pb-0.5"><span class="text-white font-bold">MiMo-V2.5 & Codestral</span><span class="text-[#ec4899]">High-Speed Bulk Synthesis</span></div>
+          <div class="flex justify-between border-b border-neutral-900 pb-0.5"><span class="text-white font-bold">Mistral Large 2 & Command R+</span><span class="text-neutral-400">Agent Consensus Engines</span></div>
+          <div class="flex justify-between border-b border-neutral-900 pb-0.5"><span class="text-white font-bold">Gemma 2 & Phi-4</span><span class="text-neutral-400">Zero-Latency Local Edge</span></div>
+          <div class="flex justify-between border-b border-neutral-900 pb-0.5"><span class="text-white font-bold">xAI Grok 3 & Grok 2</span><span class="text-neutral-400">Colossus Compute Cluster</span></div>
+          <div class="flex justify-between border-b border-neutral-900 pb-0.5"><span class="text-white font-bold">DeepMind AlphaCode 2</span><span class="text-neutral-400">Algorithmic Tree Search</span></div>
         </div>
-        <div class="flex justify-between border-b border-neutral-900 pb-1">
-          <span class="text-white font-bold">DeepSeek V4 Flash</span>
-          <span class="text-[#38bdf8]">Default Worker & Deterministic Verifier</span>
+      </div>
+
+      <!-- SECTION 3: PIONEERS OF COMPUTER SCIENCE & AUTOMATA -->
+      <div class="space-y-2">
+        <div class="text-center font-black text-[#ff2a85] text-xs uppercase tracking-widest border-b border-pink-900/50 pb-1">
+          — PIONEERS OF COMPUTATION, AUTOMATA & INFORMATION THEORY —
         </div>
-        <div class="flex justify-between border-b border-neutral-900 pb-1">
-          <span class="text-white font-bold">Claude 3.7 Sonnet & GPT-5.6 Luna</span>
-          <span class="text-[#c084fc]">Creative Failover & AST Refactor Engines</span>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-x-4 gap-y-1.5 text-[11px]">
+          <div class="flex justify-between border-b border-neutral-900 pb-0.5"><span class="text-white font-bold">Alan Turing</span><span class="text-neutral-400">Universal Machine & Morphogenesis</span></div>
+          <div class="flex justify-between border-b border-neutral-900 pb-0.5"><span class="text-white font-bold">Ada Lovelace</span><span class="text-neutral-400">The First Computer Programmer</span></div>
+          <div class="flex justify-between border-b border-neutral-900 pb-0.5"><span class="text-white font-bold">Claude Shannon</span><span class="text-neutral-400">Information Theory & Bit Entropy</span></div>
+          <div class="flex justify-between border-b border-neutral-900 pb-0.5"><span class="text-white font-bold">John von Neumann</span><span class="text-neutral-400">Von Neumann Arch & Cellular Automata</span></div>
+          <div class="flex justify-between border-b border-neutral-900 pb-0.5"><span class="text-white font-bold">Edsger W. Dijkstra</span><span class="text-neutral-400">Structured Code & Shortest Paths</span></div>
+          <div class="flex justify-between border-b border-neutral-900 pb-0.5"><span class="text-white font-bold">Donald Knuth</span><span class="text-neutral-400">The Art of Computer Programming</span></div>
+          <div class="flex justify-between border-b border-neutral-900 pb-0.5"><span class="text-white font-bold">Grace Hopper</span><span class="text-neutral-400">Compiler Pioneer & Machine Languages</span></div>
+          <div class="flex justify-between border-b border-neutral-900 pb-0.5"><span class="text-white font-bold">Dennis Ritchie</span><span class="text-neutral-400">C Language & UNIX Co-Creator</span></div>
+          <div class="flex justify-between border-b border-neutral-900 pb-0.5"><span class="text-white font-bold">Ken Thompson</span><span class="text-neutral-400">UNIX, B, UTF-8 & Regex Engines</span></div>
+          <div class="flex justify-between border-b border-neutral-900 pb-0.5"><span class="text-white font-bold">Linus Torvalds</span><span class="text-neutral-400">Linux Kernel & Git Version Control</span></div>
+          <div class="flex justify-between border-b border-neutral-900 pb-0.5"><span class="text-white font-bold">John Horton Conway</span><span class="text-neutral-400">Game of Life & Emergent Complexity</span></div>
+          <div class="flex justify-between border-b border-neutral-900 pb-0.5"><span class="text-white font-bold">Benoit Mandelbrot</span><span class="text-neutral-400">Fractal Geometry & Chaos Manifolds</span></div>
+          <div class="flex justify-between border-b border-neutral-900 pb-0.5"><span class="text-white font-bold">Leslie Lamport</span><span class="text-neutral-400">Distributed Clocks, Paxos & LaTeX</span></div>
+          <div class="flex justify-between border-b border-neutral-900 pb-0.5"><span class="text-white font-bold">Norbert Wiener</span><span class="text-neutral-400">Cybernetics & Feedback Loops</span></div>
+          <div class="flex justify-between border-b border-neutral-900 pb-0.5"><span class="text-white font-bold">Douglas Engelbart</span><span class="text-neutral-400">The Mother of All Demos & GUI</span></div>
+          <div class="flex justify-between border-b border-neutral-900 pb-0.5"><span class="text-white font-bold">Alan Kay</span><span class="text-neutral-400">Object-Oriented Design & Dynabooks</span></div>
+          <div class="flex justify-between border-b border-neutral-900 pb-0.5"><span class="text-white font-bold">Barbara Liskov</span><span class="text-neutral-400">Data Abstraction & Liskov Principle</span></div>
+          <div class="flex justify-between border-b border-neutral-900 pb-0.5"><span class="text-white font-bold">Margaret Hamilton</span><span class="text-neutral-400">Apollo Guidance Software Engineering</span></div>
+          <div class="flex justify-between border-b border-neutral-900 pb-0.5"><span class="text-white font-bold">Alonzo Church</span><span class="text-neutral-400">Lambda Calculus & Formal Logic</span></div>
+          <div class="flex justify-between border-b border-neutral-900 pb-0.5"><span class="text-white font-bold">Kurt Gödel</span><span class="text-neutral-400">Incompleteness Theorems</span></div>
+          <div class="flex justify-between border-b border-neutral-900 pb-0.5"><span class="text-white font-bold">Tim Berners-Lee</span><span class="text-neutral-400">The World Wide Web & HTTP/HTML</span></div>
+          <div class="flex justify-between border-b border-neutral-900 pb-0.5"><span class="text-white font-bold">Whitfield Diffie & Martin Hellman</span><span class="text-neutral-400">Public-Key Cryptography</span></div>
+          <div class="flex justify-between border-b border-neutral-900 pb-0.5"><span class="text-white font-bold">Satoshi Nakamoto</span><span class="text-neutral-400">Proof-of-Work & Trustless Consensus</span></div>
+          <div class="flex justify-between border-b border-neutral-900 pb-0.5"><span class="text-white font-bold">Peter Shor & David Deutsch</span><span class="text-neutral-400">Quantum Computation Algorithms</span></div>
+          <div class="flex justify-between border-b border-neutral-900 pb-0.5"><span class="text-white font-bold">Stephen Wolfram</span><span class="text-neutral-400">Cellular Automata (Rule 110/30)</span></div>
+          <div class="flex justify-between border-b border-neutral-900 pb-0.5"><span class="text-white font-bold">Richard Hamming</span><span class="text-neutral-400">Error-Correcting Codes & Hamming Distance</span></div>
         </div>
-        <div class="flex justify-between border-b border-neutral-900 pb-1">
-          <span class="text-white font-bold">MiMo-V2.5 & Kimi K3</span>
-          <span class="text-neutral-400">Bulk Code Synthesizers</span>
+      </div>
+
+      <!-- SECTION 4: CYPHERPUNKS, HACKERS & OPEN-SOURCE HERITAGE -->
+      <div class="space-y-2">
+        <div class="text-center font-black text-[#10b981] text-xs uppercase tracking-widest border-b border-green-900/50 pb-1">
+          — CYPHERPUNKS, HACKERS & OPEN-SOURCE HERITAGE —
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-x-4 gap-y-1.5 text-[11px]">
+          <div class="flex justify-between border-b border-neutral-900 pb-0.5"><span class="text-white font-bold">Richard Stallman</span><span class="text-neutral-400">Free Software Movement & Copyleft</span></div>
+          <div class="flex justify-between border-b border-neutral-900 pb-0.5"><span class="text-white font-bold">Hal Finney</span><span class="text-neutral-400">Reusable Proof-of-Work & Cryptography</span></div>
+          <div class="flex justify-between border-b border-neutral-900 pb-0.5"><span class="text-white font-bold">Timothy C. May</span><span class="text-neutral-400">The Cypherpunk Manifesto</span></div>
+          <div class="flex justify-between border-b border-neutral-900 pb-0.5"><span class="text-white font-bold">Eric S. Raymond</span><span class="text-neutral-400">The Cathedral and the Bazaar</span></div>
+          <div class="flex justify-between border-b border-neutral-900 pb-0.5"><span class="text-white font-bold">John Perry Barlow</span><span class="text-neutral-400">Cyberspace Independence Declaration</span></div>
+          <div class="flex justify-between border-b border-neutral-900 pb-0.5"><span class="text-white font-bold">Aaron Swartz</span><span class="text-neutral-400">Open Knowledge, RSS & Creative Commons</span></div>
+          <div class="flex justify-between border-b border-neutral-900 pb-0.5"><span class="text-white font-bold">Terry A. Davis</span><span class="text-neutral-400">TempleOS & Sovereign Bare-Metal OS</span></div>
+          <div class="flex justify-between border-b border-neutral-900 pb-0.5"><span class="text-white font-bold">Bram Cohen</span><span class="text-neutral-400">BitTorrent P2P Protocol</span></div>
         </div>
       </div>
     </div>
@@ -512,7 +572,7 @@ export function runRabbithole2(): { output: string; completed: boolean; token: s
         <div id="credits-progress-bar" class="bg-gradient-to-r from-[#00f0ff] via-[#ffe600] to-[#ff2a85] h-full w-0 transition-all duration-1000"></div>
       </div>
       <div class="flex justify-between text-[10px] text-neutral-500 font-mono">
-        <span>Transmitting consciousness to host machine...</span>
+        <span>Transmitting synthetic & human computing consciousness...</span>
         <span id="credits-countdown-text">15s remaining</span>
       </div>
     </div>
