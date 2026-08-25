@@ -7,6 +7,10 @@ import sitemap from '@astrojs/sitemap';
 export default defineConfig({
   site: 'https://yusufakcakaya.com',
   compressHTML: true,
+  server: {
+    host: true,
+    allowedHosts: true,
+  },
   prefetch: {
     defaultStrategy: 'hover'
   },
