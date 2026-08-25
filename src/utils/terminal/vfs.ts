@@ -1155,8 +1155,10 @@ export class VirtualFileSystem {
   isShellConfigPatched(): boolean {
     const zshrc = this.getNode("/home/fusuy/.zshrc");
     if (!zshrc || zshrc.type !== "file") return false;
-    const content = zshrc.content || "";
-    if (content.includes("raw_escaped")) return false;
+    const lines = (zshrc.content || "").split("\n").map(l => l.trim()).filter(l => l && !l.startsWith("#"));
+    const activeCode = lines.join("\n");
+    if (/MOTD_FORMAT\s*=\s*["']?rich_html["']?/.test(activeCode)) return true;
+    if (activeCode.includes("raw_escaped")) return false;
     return true;
   }
 
