@@ -62,7 +62,7 @@ export const projects: ProjectItem[] = [
     ]
   },
   {
-    id: "boids-swarm",
+    id: "boids",
     title: "Boids Swarm & Predator Lab",
     subtitle: "Emergent Flocking Intelligence",
     description: "Craig Reynolds' emergent swarm simulation modeling Separation, Alignment, and Cohesion with cursor food bait and hunting hawk predators.",
@@ -82,7 +82,7 @@ export const projects: ProjectItem[] = [
     ]
   },
   {
-    id: "chiptune-synth",
+    id: "chiptune",
     title: "8-Bit Chiptune Tracker",
     subtitle: "WebAudio Step Sequencer & Synth",
     description: "In-browser 16-step polyphonic rhythm tracker and chiptune synth running native Web Audio API oscillators, pulse waves, and playable keyboard piano keys.",
@@ -98,11 +98,11 @@ export const projects: ProjectItem[] = [
     stats: [
       { label: "Steps", value: "16-Step" },
       { label: "Waveforms", value: "Square/Saw/Noise" },
-      { label: "Keyboard", value: "QWERTY Live" }
+      { label: "Sequencing", value: "Polyphonic" }
     ]
   },
   {
-    id: "bytebeat-synth",
+    id: "bytebeat",
     title: "Bytebeat Code Synthesizer",
     subtitle: "Algorithmic Byte-Stream Music",
     description: "One-line mathematical C/JS formula music generator with live code compilation, dual FFT frequency analyzer, and phosphor oscilloscope.",
@@ -202,7 +202,7 @@ export const projects: ProjectItem[] = [
     ]
   },
   {
-    id: "physarum-slime",
+    id: "physarum",
     title: "Physarum Slime Mold",
     subtitle: "Biological Transport Network",
     description: "Agent-based biological transport network emergence modeling 30,000 chemo-attractant foraging agents and optimal Steiner trees.",
@@ -222,7 +222,7 @@ export const projects: ProjectItem[] = [
     ]
   },
   {
-    id: "abelian-sandpile",
+    id: "sandpile",
     title: "Abelian Sandpile Avalanche",
     subtitle: "Self-Organized Criticality",
     description: "Bak-Tang-Wiesenfeld self-organized criticality simulator producing spontaneous fractal cascades and power-law avalanche avalanches.",
@@ -302,7 +302,7 @@ export const projects: ProjectItem[] = [
     ]
   },
   {
-    id: "theremin-audio",
+    id: "theremin",
     title: "Pointer Delay Theremin",
     subtitle: "Continuous Optical Pitch & Filter",
     description: "Continuous microtonal pitch and filter frequency synthesizer with pointer velocity feedback delay and neon ripple shockwaves.",
@@ -726,7 +726,7 @@ export const projects: ProjectItem[] = [
     ]
   },
   {
-    id: "3d-filament-finder",
+    id: "filament-finder",
     title: "3D Filament Finder",
     subtitle: "Material Indexer & Live Price Tracker",
     description: "Ingestion daemon and search platform tracking 300+ 3D printing filament brands, pricing, material densities, and colors with Astro SSR storefront and FastAPI scraper backend.",
@@ -747,7 +747,7 @@ export const projects: ProjectItem[] = [
     ]
   },
   {
-    id: "geriden-com",
+    id: "geriden",
     title: "geriden.com",
     subtitle: "Recent History Context & 'Out of the Loop' Knowledge Base",
     description: "A contextual knowledge engine helping you catch up on missed or forgotten events, cultural shifts, and major developments from the past 5, 10, and 20 years.",
@@ -768,7 +768,7 @@ export const projects: ProjectItem[] = [
     ]
   },
   {
-    id: "uniyok-atlas",
+    id: "atlas-bountools",
     title: "YÖK Atlas Explorer",
     subtitle: "University Entrance Analytics Engine",
     description: "National university entrance score explorer and historical ranking analytics engine built with React SPA and FastAPI backend.",
