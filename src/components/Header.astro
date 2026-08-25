@@ -69,7 +69,6 @@ const enPath = getLocalizedPath(currentPath, 'en');
         class="inline-flex items-center space-x-1 sm:space-x-1.5 px-1.5 sm:px-2 py-0.5 bg-[#ffe600] text-black font-black text-[10px] border border-black shadow-[1px_1px_0px_0px_#fff] hover:bg-[#ff2a85] hover:text-white active:translate-y-0.5 transition-all cursor-pointer select-none"
         title="Quake-style Unix Terminal (~)"
         data-open-terminal
-        onclick="window.dispatchEvent(new CustomEvent('toggle-fusuy-terminal'))"
       >
         <span>{t('header.cliBtn')}</span>
         <span class="bg-black text-[#ffe600] px-1 text-[9px]">{t('header.cliShortcut')}</span>
@@ -271,14 +270,6 @@ const enPath = getLocalizedPath(currentPath, 'en');
   }
   updateClock();
   setInterval(updateClock, 1000);
-
-  // Quake Terminal Trigger
-  const cliBtn = document.getElementById('header-cli-btn');
-  if (cliBtn) {
-    cliBtn.addEventListener('click', () => {
-      window.dispatchEvent(new CustomEvent('toggle-fusuy-terminal'));
-    });
-  }
 
   // Desktop Sandboxes Dropdown Grace Timer
   const dropdownContainers = document.querySelectorAll('.dropdown-container');

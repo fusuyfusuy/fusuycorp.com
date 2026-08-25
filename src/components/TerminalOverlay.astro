@@ -230,7 +230,11 @@ const { lang = 'tr' } = Astro.props;
       }, 260);
     }
 
+    let lastToggleTime = 0;
     function toggleTerminal() {
+      const now = performance.now();
+      if (now - lastToggleTime < 250) return;
+      lastToggleTime = now;
       if (isOpen) closeTerminal();
       else openTerminal();
     }
@@ -359,9 +363,10 @@ const { lang = 'tr' } = Astro.props;
 
     // Delegate click on any [data-open-terminal]
     document.addEventListener('click', (e) => {
-      const target = (e.target as HTMLElement)?.closest('[data-open-terminal], #header-cli-btn, .cli-launch-btn');
+      const target = (e.target as HTMLElement)?.closest('[data-open-terminal], #header-cli-btn, .cli-launch-btn, #open-terminal-404-btn, #open-terminal-404-en-btn');
       if (target) {
         e.preventDefault();
+        e.stopPropagation();
         toggleTerminal();
       }
     });
