@@ -10,6 +10,7 @@ export interface SandboxExperimentPrompt {
   label: string;
   instruction: string;
   expectedResult: string;
+  isPlus?: boolean;
 }
 
 export interface SandboxLearningData {
@@ -30,17 +31,41 @@ export const sandboxResources: Record<string, SandboxLearningData> = {
     tagline: "Newtonian kinematics, Euler integration, and radial inverse-square gravity wells.",
     historicalContext: "Formulated in Isaac Newton's 'Philosophiae Naturalis Principia Mathematica' (1687), classical particle mechanics models discrete point masses subjected to net external force vectors.",
     mathFormula: "F = m · a = G · (m₁ · m₂) / r² - γ · v",
-    algorithmSummary: "Simulates 3,000 discrete mass points with explicit Euler integration. Velocity updates every frame via net gravitational, vortex, and damping drag forces.",
+    algorithmSummary: "Simulates up to 10,000 discrete mass points with explicit Euler numerical integration. Forces include inverse-square gravity wells, rotational vortex cross-products, damping drag, and 5 distinct relativistic/quantum/plasma regimes.",
     experiments: [
       {
         label: "Orbit Vortex Balance",
-        instruction: "Select 'Vortex Force' mode and click near the center while particles are moving.",
-        expectedResult: "Particles collapse into an accretion spiral reminiscent of galactic whirlpools."
+        instruction: "Select '🌀 VORTEX' mode, click the 'COSMOS' preset, and hold down your mouse near the canvas center.",
+        expectedResult: "Particles gain angular momentum and lock into a stable galactic accretion disk."
       },
       {
-        label: "Zero-G Elastic Collision",
-        instruction: "Set Gravity to 0 and switch mode to 'Repulsor Wave'.",
-        expectedResult: "Observe energy conservation and isotropic shockwave dissipation."
+        label: "Kinetic Supernova Dispersal",
+        instruction: "Select '💥 REPULSOR', set gravity strength to 3.5x, and click the 'SUPERNOVA' preset.",
+        expectedResult: "Observe high-velocity outward particle shockwaves reflecting and dampening off the canvas boundary walls."
+      },
+      {
+        label: "Relativistic Kerr Polar Jets",
+        instruction: "In '⚡ PLUS' mode, select '🌌 KERR JETS', and click the '⚡ PULSAR' preset.",
+        expectedResult: "Observe particles entering the ergosphere get frame-dragged and violently re-erupted along perpendicular polar jet axes at 0.99c.",
+        isPlus: true
+      },
+      {
+        label: "Quantum Corral Eigenstates",
+        instruction: "In '⚡ PLUS' mode, switch to '🌊 PILOT WAVE', and select '⭕ CORRAL'.",
+        expectedResult: "Watch bouncing droplet walkers self-organize into concentric quantized orbital rings guided by the 2D surface wave field.",
+        isPlus: true
+      },
+      {
+        label: "Tokamak Magnetic Pinch & Fusion",
+        instruction: "In '⚡ PLUS' mode, switch to '⚡ TOKAMAK', and click the '💥 FUSION' preset.",
+        expectedResult: "Observe dual-species ions and electrons gyrating in helical Lorentz orbits, emitting micro-fusion radiant flashes upon collision.",
+        isPlus: true
+      },
+      {
+        label: "3-Body Galaxy Merger & Tidal Tails",
+        instruction: "In '⚡ PLUS' mode, switch to '🌀 MERGER', and select '🌌 ANTENNAE' or '🎯 CARTWHEEL'.",
+        expectedResult: "Watch three supermassive galactic cores gravitationally sling past each other, drawing 10,000 stellar particles into sweeping tidal bridges.",
+        isPlus: true
       }
     ],
     resources: [
@@ -65,18 +90,48 @@ export const sandboxResources: Record<string, SandboxLearningData> = {
     title: "Cellular Automata & Generative Emergence",
     tagline: "Conway's Game of Life, HighLife, Seeds, and discrete 2D toroidal lattice state transitions.",
     historicalContext: "Devised by British mathematician John Horton Conway in 1970 and popularized by Martin Gardner in Scientific American, proving that universal computation (Turing completeness) can emerge from just 4 local rules.",
-    mathFormula: "S_{t+1}(x, y) = f(\\sum_{i,j \\in \\text{Moore}} S_t(x+i, y+j))",
-    algorithmSummary: "Evaluates the 8-neighbor Moore neighborhood over a toroidal 2D grid using double-buffered Uint8Array buffers.",
+    mathFormula: "S_{t+1}(x, y) = f\\left(\\sum_{i,j \\in \\text{Moore}} S_t(x+i, y+j)\\right)",
+    algorithmSummary: "Evaluates the 8-neighbor Moore neighborhood over a toroidal 2D grid using double-buffered Uint8Array memory, with support for multiple discrete rule spaces and 5 exotic morphological regimes.",
     experiments: [
       {
         label: "Gosper Glider Gun Stamp",
-        instruction: "Select 'Gosper Gun' from the stamp library and press Play.",
+        instruction: "Select '🚀 GOSPER GUN' from the stamp library and press Play.",
         expectedResult: "Watch a stream of self-replicating gliders march infinitely across the toroidal canvas."
       },
       {
         label: "HighLife Replicator Rule",
-        instruction: "Switch algorithm rule to 'HighLife (B36/S23)'.",
-        expectedResult: "Observe the spontaneous birth of self-replicating diagonal diamonds that duplicate every 12 generations."
+        instruction: "Switch algorithm rule to 'HighLife (B36/S23)', click '🧬 REPLICATOR (HIGHLIFE)', and press Play.",
+        expectedResult: "Observe the 12-cell diamond replicator duplicate into 2 identical copies at generation 12, then 4 copies at generation 24."
+      },
+      {
+        label: "Lenia Continuous Orbium Soliton",
+        instruction: "In '⚡ PLUS' mode, select '🌌 LENIA' and click the '🪐 ORBIUM' preset.",
+        expectedResult: "Observe a continuous, self-organizing amoebic soliton organism smoothly crawling across the canvas using concentric Gaussian kernel growth fields.",
+        isPlus: true
+      },
+      {
+        label: "Brian's Brain Neural Spiral Vortex",
+        instruction: "In '⚡ PLUS' mode, select '🧠 BRIAN'S BRAIN' and click '🌀 SPIRAL VORTEX'.",
+        expectedResult: "Watch 3-state firing/refractory waves self-assemble into rotating Belousov-Zhabotinsky spiral cores reminiscent of cardiac arrhythmia.",
+        isPlus: true
+      },
+      {
+        label: "Wireworld Digital Clock & Logic Gates",
+        instruction: "In '⚡ PLUS' mode, select '⚡ WIREWORLD' and click '⏱ CLOCK & GATES'.",
+        expectedResult: "Observe electron heads and tails pulsing through copper conductor wires, demonstrating pure hardware logic and clock oscillations.",
+        isPlus: true
+      },
+      {
+        label: "5-Species Cyclic Ecological Turbulence",
+        instruction: "In '⚡ PLUS' mode, select '🌀 CYCLIC' and click '🌋 DEMON SEEDS'.",
+        expectedResult: "Watch 5 competing species engage in cyclic predator-prey dominance waves, generating spinning crystal vortexes and fluid territorial boundaries.",
+        isPlus: true
+      },
+      {
+        label: "Langton Turmite 4-Agent Highway",
+        instruction: "In '⚡ PLUS' mode, select '🐜 TURMITES' and click '🛣 4-AGENT HIGHWAY'.",
+        expectedResult: "Watch 4 autonomous internal-state Turing agents cooperatively construct rhythmic spiral highways and self-organizing grid barriers on the 2D lattice.",
+        isPlus: true
       }
     ],
     resources: [
@@ -88,7 +143,14 @@ export const sandboxResources: Record<string, SandboxLearningData> = {
         description: "The seminal article that introduced Conway's Game of Life to the world."
       },
       {
-        title: "LifeWiki: Complete Pattern Catalog",
+        title: "Lenia: Biology of Artificial Life to Artificial Chemistry",
+        type: "paper",
+        authorOrSource: "Bert Wang-Chak Chan (Complex Systems, 2019)",
+        url: "https://arxiv.org/abs/1812.05433",
+        description: "Foundational paper formalizing continuous cellular automata, smooth growth functions, and soliton creatures."
+      },
+      {
+        title: "LifeWiki: Complete Pattern & Automata Catalog",
         type: "tool",
         authorOrSource: "ConwayLife Community",
         url: "https://conwaylife.com/wiki/",
@@ -98,21 +160,45 @@ export const sandboxResources: Record<string, SandboxLearningData> = {
   },
   "boids": {
     id: "boids",
-    title: "Craig Reynolds Boids Swarm Intelligence",
-    tagline: "Autonomous steering behaviors: Separation, Alignment, and Cohesion.",
-    historicalContext: "Introduced by computer graphics pioneer Craig Reynolds at ACM SIGGRAPH 1987 in 'Flocks, Herds, and Schools: A Distributed Behavioral Model'.",
-    mathFormula: "\\vec{F}_{net} = w_s \\vec{F}_{sep} + w_a \\vec{F}_{ali} + w_c \\vec{F}_{coh}",
-    algorithmSummary: "Each autonomous agent queries neighbor positions within a visual perception radius to compute 3 steering vectors with Reynolds' force truncation.",
+    title: "Craig Reynolds Boids Swarm Intelligence & Topological Ecology",
+    tagline: "Autonomous steering behaviors, topological starling murmurations, 3-species predator-prey dynamics, and atmospheric updrafts.",
+    historicalContext: "Introduced by computer graphics pioneer Craig Reynolds at ACM SIGGRAPH 1987 in 'Flocks, Herds, and Schools: A Distributed Behavioral Model'. Later refined by Andrea Cavagna's STARFLAG project (PNAS 2010), proving that starlings interact topographically with their 7 nearest neighbors rather than within a metric radius.",
+    mathFormula: "\\vec{F}_{net} = w_s \\vec{F}_{sep} + w_a \\vec{F}_{ali} + w_c \\vec{F}_{coh} + w_w \\vec{F}_{wind} + \\vec{F}_{target}",
+    algorithmSummary: "Each autonomous boid computes separation (repulsion from close neighbors), alignment (steer towards average heading), and cohesion (steer towards center of mass). Accelerated by a spatial hash grid with support for 5 exotic ecological and aerodynamic regimes.",
     experiments: [
       {
-        label: "Predator Panic Scattering",
-        instruction: "Increase Predator speed and decrease Cohesion to minimum.",
-        expectedResult: "The flock fractures into chaotic panicked micro-clusters fleeing the predator."
+        label: "Predator Hawk Panic Scattering",
+        instruction: "Set Cursor Mode to '🦅 PREDATOR HAWK' and move mouse into the center of the dense flock.",
+        expectedResult: "Observe the flock fracture into panicked micro-clusters performing rapid evasive flash expansion to escape the predator's kill radius."
       },
       {
-        label: "Tight Schooling Swarm",
-        instruction: "Set Alignment and Cohesion to maximum while leaving Separation at 1.5.",
-        expectedResult: "Boids form a synchronized fluid ribbon resembling a school of sardines."
+        label: "Murmuration Schooling Ribbon",
+        instruction: "Select '🕊 MURMURATION' preset and observe autonomous ribbon turns.",
+        expectedResult: "Boids form a synchronized fluid ribbon resembling a school of fish or starling cloud with high spatial coherence."
+      },
+      {
+        label: "Topological Starling Vortex (k=7 Neighbors)",
+        instruction: "In '⚡ PLUS' mode, select '🕊️ STARLINGS' and click '🌪️ STARLING VORTEX'.",
+        expectedResult: "Watch 600+ starlings interact topographically with exactly 7 nearest neighbors, producing dense 3D pseudo-depth banking and hypnotic ribbon vortices.",
+        isPlus: true
+      },
+      {
+        label: "3-Species Apex Hawk War & Shield Escort",
+        instruction: "In '⚡ PLUS' mode, select '🦅 HAWK HUNT' and click '⚔️ 3-SPECIES WAR'.",
+        expectedResult: "Observe apex hawks dive-bombing prey clusters while guardian falcons intercept threats and form escort shields around vulnerable swifts.",
+        isPlus: true
+      },
+      {
+        label: "Abyssal Bioluminescent Bloom",
+        instruction: "In '⚡ PLUS' mode, select '✨ ABYSSAL' and click '🌊 ABYSSAL BLOOM'.",
+        expectedResult: "Watch deep-sea marine organisms swim through viscous fluid, leaving phosphorescent trails and emitting bright luminescent flares during sudden angular turns.",
+        isPlus: true
+      },
+      {
+        label: "Thermal Atmospheric Updraft Soaring",
+        instruction: "In '⚡ PLUS' mode, select '🌪️ THERMAL' and click '🌀 GLIDER SPIRAL'.",
+        expectedResult: "Observe soaring gliders navigate continuous Perlin wind turbulence vector fields and circle upward inside convective thermal updraft chimneys.",
+        isPlus: true
       }
     ],
     resources: [
@@ -124,29 +210,86 @@ export const sandboxResources: Record<string, SandboxLearningData> = {
         description: "The original seminal paper that established artificial life flocking algorithms."
       },
       {
-        title: "Steering Behaviors For Autonomous Characters",
-        type: "article",
-        authorOrSource: "Craig Reynolds (GDC 1999)",
-        url: "https://www.red3d.com/cwr/steer/",
-        description: "Comprehensive guide to seek, flee, arrive, wander, and obstacle avoidance."
+        title: "Scale-free correlations in starling flocks",
+        type: "paper",
+        authorOrSource: "Andrea Cavagna et al. (PNAS 2010 / STARFLAG)",
+        url: "https://www.pnas.org/doi/full/10.1073/pnas.1005766107",
+        description: "Groundbreaking empirical physics study proving starling flocks interact topographically with k=7 neighbors."
+      },
+      {
+        title: "Collective Memory and Self-Organization in Large Groups",
+        type: "paper",
+        authorOrSource: "Iain D. Couzin et al. (Journal of Theoretical Biology 2002)",
+        url: "https://www.princeton.edu/~icouzin/",
+        description: "Pioneering mathematical model of collective animal behavior and swarm intelligence regimes."
       }
     ]
   },
   "chiptune": {
     id: "chiptune",
-    title: "WebAudio DSP & 8-Bit Chiptune Tracker",
-    tagline: "Band-limited oscillator synthesis, pulse width modulation, and hardware soundchips.",
-    historicalContext: "Emulates the iconic sound chips of the 1980s: Nintendo NES 2A03, Commodore 64 SID 6581, and Game Boy Sharp LR35902.",
-    mathFormula: "s(t) = \\text{sign}(\\sin(2\\pi f t)) \\quad \\text{or} \\quad 2(t f - \\lfloor t f + 0.5 \\rfloor)",
-    algorithmSummary: "Constructs 16-step polyphonic sequences utilizing native WebAudio API OscillatorNode waveforms, BiquadFilter envelope sweeps, and linear decay curves.",
+    title: "WebAudio DSP, Sound Chip Emulation & 8-Bit Tracker",
+    tagline: "Band-limited oscillator synthesis, pulse width modulation, SID state-variable filters, and 4-operator FM synthesis.",
+    historicalContext: "Emulates the iconic hardware sound chips of the 1980s and 90s: Bob Yannes' MOS Technology 6581 SID (Commodore 64, 1981), the Ricoh 2A03 APU (Nintendo Famicom/NES, 1983), the Sharp LR35902 (Game Boy DMG-01, 1989), the Yamaha YM2612 OPN2 (Sega Genesis, 1988), and Karsten Obarski's revolutionary 4-channel Ultimate Soundtracker on the Commodore Amiga (1987).",
+    mathFormula: "s(t) = \\text{sign}\\big(\\sin(2\\pi f t) - (2D - 1)\\big), \\quad y_{\\text{FM}}(t) = A \\sin\\big(2\\pi f_c t + I \\sin(2\\pi f_m t)\\big), \\quad P(x) = x^{15} + x^{14} + 1",
+    algorithmSummary: "Constructs 16/32-step polyphonic sequences with discrete band-limited oscillators. Implements variable duty cycle square waves ($D \\in \\{12.5\\%, 25\\%, 50\\%, 75\\%\\}$), 15-bit Galois LFSR pseudo-random shift registers for noise, 2nd-order state-variable filter differential integration with adjustable $Q$, phase-modulated FM operator pairs, and 60Hz arpeggiator chord multiplexing.",
     experiments: [
       {
-        label: "Cyberpunk Arpeggio",
-        instruction: "Load the 'Cyberpunk 2084' preset and increase Tempo to 145 BPM.",
-        expectedResult: "Experience high-energy 16th-note square basslines and crunchy 8-bit lead arps."
+        label: "Cyberpunk 2084 Arpeggios",
+        instruction: "Select NES 2A03 chip, load the 'Cyberpunk 2084' preset, enable 60Hz Arpeggiator, and set Tempo to 140 BPM.",
+        expectedResult: "Hear classic rapid NES square wave arpeggios bouncing across octave intervals over a driving bassline."
+      },
+      {
+        label: "Arcade Boss Battle Groove",
+        instruction: "Load 'Arcade Boss Battle', set Tempo to 160 BPM, and adjust the Bitcrusher slider to 4 bits.",
+        expectedResult: "Experience crunchy low-resolution 8-bit quantization noise and punchy syncopated combat grooves."
+      },
+      {
+        label: "SID 6581 Resonant Filter Sweep",
+        instruction: "Switch to C64 SID 6581 chip regime, select 'Dungeon Crawl' preset, and sweep the Cutoff slider from 300Hz to 4000Hz with Resonance Q=12.",
+        expectedResult: "Observe the iconic analog 12dB/octave state-variable filter resonance peak shaping the harmonic overtone series.",
+        isPlus: true
+      },
+      {
+        label: "YM2612 FM Metallic Overtones",
+        instruction: "Activate Sega Genesis YM2612 FM regime, select 'Space Invaders FM' preset, and increase FM Modulation Depth to 1.8.",
+        expectedResult: "Hear rich metallic bell spectra and glassy FM harmonics produced by phase-modulated carrier-modulator operators.",
+        isPlus: true
+      },
+      {
+        label: "Amiga Paula Linear Interpolation & Filter",
+        instruction: "Switch to Amiga Paula regime, load 'Castlevania Baroque', and toggle the Amiga LED Hardware Filter button.",
+        expectedResult: "Hear the vintage 4.4kHz steep Butterworth lowpass filter attenuate high-frequency DAC imaging artifacts.",
+        isPlus: true
+      },
+      {
+        label: "Game Boy Custom Wavetable Synthesis",
+        instruction: "Switch to Game Boy DMG-01 regime, select custom Organ/Robot wavetable on Channel 3, and compose a 32-step melody.",
+        expectedResult: "Explore 4-bit 32-sample periodic custom wavetable shapes providing timbres beyond standard geometric primitives.",
+        isPlus: true
       }
     ],
     resources: [
+      {
+        title: "MOS 6581 Sound Interface Device (SID) Datasheet",
+        type: "paper",
+        authorOrSource: "Bob Yannes (MOS Technology, 1981)",
+        url: "https://archive.org/details/6581_sid",
+        description: "Original engineering hardware specification for the Commodore 64 analog-digital hybrid synthesizer chip."
+      },
+      {
+        title: "Nintendo NES 2A03 Audio Processing Unit Reference",
+        type: "rfc",
+        authorOrSource: "NESdev Community",
+        url: "https://www.nesdev.org/wiki/APU",
+        description: "Exhaustive hardware technical documentation on pulse duty timers, triangle stepped DAC, and LFSR noise."
+      },
+      {
+        title: "The Synthesis of Complex Audio Spectra by Means of Frequency Modulation",
+        type: "paper",
+        authorOrSource: "John M. Chowning (Stanford CCRMA / JAES 1973)",
+        url: "https://www.cs.cmu.edu/~music/mathews/papers/chowning.pdf",
+        description: "The seminal foundational paper introducing FM digital sound synthesis."
+      },
       {
         title: "W3C Web Audio API Specification",
         type: "rfc",

@@ -1,4 +1,7 @@
 @import "tailwindcss";
+@import "katex/dist/katex.min.css";
+
+@custom-variant dark (&:where(.dark, .dark *));
 
 @layer base {
   :root {
@@ -81,6 +84,11 @@
   text-transform: uppercase;
   letter-spacing: 0.05em;
   user-select: none;
+}
+
+.brutal-btn.hidden,
+.brutal-btn[hidden] {
+  display: none !important;
 }
 
 .brutal-btn:hover {
@@ -320,6 +328,7 @@
   background-color: #050608;
 }
 
+:fullscreen.brutal-border-thick,
 .sandbox-fullscreen-fallback {
   position: fixed !important;
   inset: 0 !important;

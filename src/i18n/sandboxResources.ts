@@ -1,6 +1,6 @@
-import type { SandboxLearningData } from '../data/sandboxResources';
-import { sandboxResources as enResources } from '../data/sandboxResources';
-import type { Locale } from './ui';
+import type { SandboxLearningData } from '../data/sandboxResources.ts';
+import { sandboxResources as enResources } from '../data/sandboxResources.ts';
+import type { Locale } from './ui.ts';
 
 export const trSandboxResources: Record<string, SandboxLearningData> = {
   "particle-physics": {
@@ -9,17 +9,41 @@ export const trSandboxResources: Record<string, SandboxLearningData> = {
     tagline: "Newton kinetiği, Euler entegrasyonu ve radyal ters kare yerçekimi kuyuları.",
     historicalContext: "Isaac Newton'un 1687 tarihli 'Philosophiae Naturalis Principia Mathematica' eserinde formüle edilen klasik parçacık mekaniği, net dış kuvvet vektörlerine maruz kalan ayrık kütle noktalarını modeller.",
     mathFormula: "F = m · a = G · (m₁ · m₂) / r² - γ · v",
-    algorithmSummary: "Açık Euler sayısal entegrasyonuyla 3.000 ayrık kütle noktasını simüle eder. Hızlar her karede net kütleçekim, girdap ve sürtünme sönümleme kuvvetlerine göre güncellenir.",
+    algorithmSummary: "Açık Euler sayısal entegrasyonuyla 10.000'e kadar ayrık kütle noktasını simüle eder. Kuvvetler arasında ters kare kütleçekim kuyuları, dikey dönel girdap vektörleri, sürtünme sönümlemesi ve 5 ayrı rölativistik/kuantum/plazma rejimi yer alır.",
     experiments: [
       {
         label: "Girdap Yörünge Dengesi",
-        instruction: "'Vortex Force' (Girdap) modunu seçin ve parçacıklar hareket halindeyken merkeze yakın bir yere tıklayın.",
-        expectedResult: "Parçacıklar galaktik girdapları andıran bir yığılma sarmalına çöker."
+        instruction: "'🌀 GİRDAP' modunu seçin, 'KOZMOS' presetine basın ve tuval merkezinde fareyi basılı tutun.",
+        expectedResult: "Parçacıklar açısal momentum kazanarak galaktik bir yığılma sarmalına kilitlenir."
       },
       {
-        label: "Sıfır-G Elastik Çarpışma",
-        instruction: "Yerçekimini 0'a getirin ve modu 'Repulsor Wave' (İtici Dalga) olarak değiştirin.",
-        expectedResult: "Enerji korunumunu ve izotropik şok dalgası yayılımını gözlemleyin."
+        label: "Kinetik Süpernova Dağılımı",
+        instruction: "'💥 İTİCİ' modunu seçin, yerçekimi kuvvetini 3.5x yapın ve 'SÜPERNOVA' presetine tıklayın.",
+        expectedResult: "Yüksek hızlı kinetik şok dalgalarının tuval sınırlarından yansıyarak sönümlenmesini izleyin."
+      },
+      {
+        label: "Relativistik Kerr Kutup Jetleri",
+        instruction: "'⚡ PLUS' modunda '🌌 KERR JETLERİ'ni seçin ve '⚡ PULSAR' presetine tıklayın.",
+        expectedResult: "Ergosfere giren parçacıkların çerçeve sürüklenmesine uğrayıp dik kutup eksenlerinden 0.99c hızında fışkıran plazma jetlerine dönüştüğünü gözlemleyin.",
+        isPlus: true
+      },
+      {
+        label: "Kuantum Koral Özvektörleri",
+        instruction: "'⚡ PLUS' modunda '🌊 PİLOT DALGA' rejimine geçin ve '⭕ KORAL' presetine tıklayın.",
+        expectedResult: "2D hiperbolik dalga alanı üzerinde sörf yapan damlacıkların dairesel sınırda kuantize Bessel halkalarına kendiliğinden dizilişini izleyin.",
+        isPlus: true
+      },
+      {
+        label: "Tokamak Manyetik Kıskacı & Füzyon",
+        instruction: "'⚡ PLUS' modunda '⚡ TOKAMAK' rejimine geçin ve '💥 FÜZYON' presetine tıklayın.",
+        expectedResult: "Zıt yüklü iyon ve elektronların Lorentz sarmal yörüngelerinde dönerek çarpışmalarda mikro-füzyon ışınım parlamaları saçtığını gözlemleyin.",
+        isPlus: true
+      },
+      {
+        label: "3 Cisimli Galaksi Çarpışması & Gelgit Kuyrukları",
+        instruction: "'⚡ PLUS' modunda '🌀 MERGER' rejimine geçin ve '🌌 ANTENNAE' veya '🎯 ÇARKIFELEK' presetini seçin.",
+        expectedResult: "Üç süper kütleli galaktik çekirdeğin karşılıklı yerçekimsel sapan etkisiyle 10.000 yıldız parçacığını devasa gelgit köprülerine savuruşunu izleyin.",
+        isPlus: true
       }
     ],
     resources: [
@@ -44,18 +68,48 @@ export const trSandboxResources: Record<string, SandboxLearningData> = {
     title: "Hücresel Otomat & Üretken Beliriş",
     tagline: "Conway'in Hayat Oyunu, HighLife, Seeds ve 2D toroidal ızgara durum geçişleri.",
     historicalContext: "1970 yılında İngiliz matematikçi John Horton Conway tarafından geliştirilen ve Martin Gardner tarafından Scientific American'da popülerleştirilen model, evrensel hesaplamanın (Turing tamlığı) sadece 4 yerel kuraldan doğabileceğini kanıtlamıştır.",
-    mathFormula: "S_{t+1}(x, y) = f(\\sum_{i,j \\in \\text{Moore}} S_t(x+i, y+j))",
-    algorithmSummary: "Çift tamponlu Uint8Array bellek yapıları üzerinde toroidal 2D ızgaradaki 8 komşulu Moore komşuluğunu hesaplar.",
+    mathFormula: "S_{t+1}(x, y) = f\\left(\\sum_{i,j \\in \\text{Moore}} S_t(x+i, y+j)\\right)",
+    algorithmSummary: "Çift tamponlu Uint8Array bellek yapıları üzerinde toroidal 2D ızgaradaki 8 komşulu Moore komşuluğunu hesaplar; 5 egzotik morfolojik ve sürekli rejime genişler.",
     experiments: [
       {
         label: "Gosper Planör Tabancası",
-        instruction: "Desen kütüphanesinden 'Gosper Gun'ı seçin ve Oynat'a basın.",
+        instruction: "Desen kütüphanesinden '🚀 GOSPER GUN'ı seçin ve Oynat'a basın.",
         expectedResult: "Toroidal tuval boyunca sonsuz bir şekilde ilerleyen planör akışını izleyin."
       },
       {
         label: "HighLife Kendini Kopyalayan Kural",
-        instruction: "Algoritma kuralını 'HighLife (B36/S23)' olarak değiştirin.",
-        expectedResult: "Her 12 nesilde bir kendisini kopyalayan köşegen elmasların kendiliğinden doğumunu izleyin."
+        instruction: "Algoritma kuralını 'HighLife (B36/S23)' yapın, '🧬 REPLICATOR (HIGHLIFE)' butonuna tıklayın ve Oynat'a basın.",
+        expectedResult: "12 hücreli elmas kopyalayıcının 12. nesilde 2 özdeş kopyaya, 24. nesilde ise 4 kopyaya bölündüğünü gözlemleyin."
+      },
+      {
+        label: "Lenia Sürekli Orbium Solitonu",
+        instruction: "'⚡ PLUS' modunda '🌌 LENIA' rejimini seçin ve '🪐 ORBIUM' presetine tıklayın.",
+        expectedResult: "Eşmerkezli Gauss çekirdek büyüme alanlarıyla tuvalde pürüzsüzce sürünen, kendi kendini organize eden sürekli bir amip yaşam formunu izleyin.",
+        isPlus: true
+      },
+      {
+        label: "Brian's Brain Nöral Spiral Girdabı",
+        instruction: "'⚡ PLUS' modunda '🧠 BRIAN'S BRAIN' rejimine geçin ve '🌀 SPİRAL GİRDAP' presetini seçin.",
+        expectedResult: "3 durumlu ateşleme/refrakter dalgalarının kalp aritmilerini andıran Belousov-Zhabotinsky spiral çekirdeklerine kilitlenişini gözlemleyin.",
+        isPlus: true
+      },
+      {
+        label: "Wireworld Dijital Saat & Mantık Kapıları",
+        instruction: "'⚡ PLUS' modunda '⚡ WIREWORLD' rejimini seçin ve '⏱ SAAT & KAPILAR' presetine tıklayın.",
+        expectedResult: "Elektron baş ve kuyruklarının bakır iletken hatlarda akarak saf donanım mantığı ve saat osilasyonu ürettiğini gözlemleyin.",
+        isPlus: true
+      },
+      {
+        label: "5-Türlü Döngüsel Ekolojik Türbülans",
+        instruction: "'⚡ PLUS' modunda '🌀 DÖNGÜSEL' rejimine geçin ve '🌋 İBLİS TOHUMLARI' presetini seçin.",
+        expectedResult: "5 rakip türün döngüsel av-avcı hakimiyet dalgalarına girerek dönen kristal girdaplar ve akışkan sınır desenleri ördüğünü izleyin.",
+        isPlus: true
+      },
+      {
+        label: "Langton Turmite 4-Ajanlı Otoyol İnşası",
+        instruction: "'⚡ PLUS' modunda '🐜 TURMITE' rejimini seçin ve '🛣 4-AJAN OTOYOL' presetine tıklayın.",
+        expectedResult: "Kendi iç durumlarına sahip 4 bağımsız Turing ajanının 2D ızgarada senkronize spiral otoyollar ve kendi kendini inşa eden desen duvarları ördüğünü gözlemleyin.",
+        isPlus: true
       }
     ],
     resources: [
@@ -65,6 +119,13 @@ export const trSandboxResources: Record<string, SandboxLearningData> = {
         authorOrSource: "Martin Gardner (Scientific American, 1970)",
         url: "https://www.scientificamerican.com/",
         description: "Conway'in Hayat Oyunu'nu dünyaya tanıtan dönüm noktası makale."
+      },
+      {
+        title: "Lenia: Biology of Artificial Life to Artificial Chemistry",
+        type: "paper",
+        authorOrSource: "Bert Wang-Chak Chan (Complex Systems, 2019)",
+        url: "https://arxiv.org/abs/1812.05433",
+        description: "Sürekli hücresel otomatları, pürüzsüz büyüme fonksiyonlarını ve soliton yapay yaşam formlarını kuran temel makale."
       },
       {
         title: "LifeWiki: Kapsamlı Desen ve Kural Ansiklopedisi",
@@ -77,21 +138,45 @@ export const trSandboxResources: Record<string, SandboxLearningData> = {
   },
   "boids": {
     id: "boids",
-    title: "Craig Reynolds Boids Sürü Zekâsı",
-    tagline: "Otonom yönlendirme davranışları: Ayrılma, Yönelme ve Bütünleşme.",
-    historicalContext: "Bilgisayar grafiği öncüsü Craig Reynolds tarafından 1987 yılında ACM SIGGRAPH'ta sunulan 'Flocks, Herds, and Schools: A Distributed Behavioral Model' makalesiyle ortaya atılmıştır.",
-    mathFormula: "\\vec{F}_{net} = w_s \\vec{F}_{sep} + w_a \\vec{F}_{ali} + w_c \\vec{F}_{coh}",
-    algorithmSummary: "Her otonom ajan, görsel algı yarıçapı içindeki komşu konumlarını sorgular ve Reynolds'ın kuvvet kesme mekanizmasıyla 3 yönlendirme vektörü hesaplar.",
+    title: "Craig Reynolds Boids Sürü Zekâsı & Topolojik Ekoloji",
+    tagline: "Otonom yönlendirme davranışları, topolojik sığırcık burguları, 3-türlü av-avcı dinamikleri ve atmosferik termal akımlar.",
+    historicalContext: "Bilgisayar grafiği öncüsü Craig Reynolds tarafından 1987 yılında ACM SIGGRAPH'ta sunulan 'Flocks, Herds, and Schools: A Distributed Behavioral Model' makalesiyle ortaya atılmıştır. Daha sonra Andrea Cavagna'nın STARFLAG projesi (PNAS 2010) ile sığırcıkların metrik bir yarıçap yerine topolojik olarak en yakın 7 komşuyla etkileşime girdiği kanıtlanmıştır.",
+    mathFormula: "\\vec{F}_{net} = w_s \\vec{F}_{sep} + w_a \\vec{F}_{ali} + w_c \\vec{F}_{coh} + w_w \\vec{F}_{wind} + \\vec{F}_{target}",
+    algorithmSummary: "Her otonom boid ayrılma (yakın komşulardan kaçınma), yönelme (ortalama rotaya hizalanma) ve bütünleşme (kütle merkezine yönelme) vektörlerini hesaplar. Uzamsal ızgara hızlandırması ve 5 egzotik ekolojik/aerodinamik rejim içerir.",
     experiments: [
       {
-        label: "Avcı Panik Dağılımı",
-        instruction: "Avcı hızını artırın ve Bütünleşmeyi (Cohesion) minimuma indirin.",
-        expectedResult: "Sürünün avcıdan kaçarken kaotik panik mikro kümelerine ayrıldığını görün."
+        label: "Avcı Şahin Panik Dağılımı",
+        instruction: "İmleç Modunu '🦅 AVCI ŞAHİN' olarak ayarlayın ve fareyi yoğun sürünün merkezine doğru hareket ettirin.",
+        expectedResult: "Sürünün avcının ölüm yarıçapından kaçmak için ani kaçış patlaması (flash expansion) yaparak mikro panik kümelerine ayrıldığını gözlemleyin."
       },
       {
-        label: "Sıkı Balık Sürüsü Kümelenmesi",
-        instruction: "Yönelme (Alignment) ve Bütünleşmeyi (Cohesion) maksimuma getirin, Ayrılmayı (Separation) 1.5 seviyesinde bırakın.",
-        expectedResult: "Boidlerin bir sardalya sürüsü gibi kusursuz senkronize akışkan bir şerit oluşturduğunu gözlemleyin."
+        label: "Sürü Akışkan Şerit Dinamiği",
+        instruction: "'🕊 SIĞIRCIK SÜRÜSÜ' ön ayarını seçin ve otonom akışkan şerit kıvrımlarını izleyin.",
+        expectedResult: "Kuşların yüksek uzamsal uyumla (coherence) bir balık sürüsü veya gökyüzü bulutu gibi senkronize döndüğünü görün."
+      },
+      {
+        label: "Topolojik Sığırcık Girdabı (k=7 Komşu)",
+        instruction: "'⚡ PLUS' modunda '🕊️ SIĞIRCIKLAR' seçin ve '🌪️ SIĞIRCIK GİRDABI' butonuna tıklayın.",
+        expectedResult: "600+ sığırcığın tam olarak en yakın 7 komşuyla topolojik olarak etkileşime girip 3D pseudo-derinlikli büyüleyici burgular oluşturduğunu izleyin.",
+        isPlus: true
+      },
+      {
+        label: "3-Türlü Av-Avcı Savaşı & Koruyucu Kalkan",
+        instruction: "'⚡ PLUS' modunda '🦅 AVCI AVI' seçin ve '⚔️ 3-TÜRLÜ SAVAŞ' butonuna tıklayın.",
+        expectedResult: "Avcı şahinlerin av kümelerine dalış yaptığını, koruyucu doğanların ise avları korumak için eskort kalkanı örüp şahinleri engellediğini izleyin.",
+        isPlus: true
+      },
+      {
+        label: "Derin Deniz Biyolüminesans Patlaması",
+        instruction: "'⚡ PLUS' modunda '✨ BİYOLÜMİNESANS' seçin ve '🌊 DERİN DENİZ ÇİÇEKLENMESİ' butonuna tıklayın.",
+        expectedResult: "Akışkan sürtünmeli derin deniz canlılarının fosforlu izler bıraktığını ve ani açısal dönüşlerde parlak biyolüminesans ışık parlamaları yaydığını görün.",
+        isPlus: true
+      },
+      {
+        label: "Termal Atmosferik Rüzgar & Süzülme",
+        instruction: "'⚡ PLUS' modunda '🌪️ TERMAL' seçin ve '🌀 PLANÖR SPİRALİ' butonuna tıklayın.",
+        expectedResult: "Süzülen planör kuşların sürekli Perlin rüzgar türbülansı vektör alanını kullanarak yükselen termal bacalarda kanat çırpmadan yükseldiğini izleyin.",
+        isPlus: true
       }
     ],
     resources: [
@@ -103,29 +188,86 @@ export const trSandboxResources: Record<string, SandboxLearningData> = {
         description: "Yapay yaşam sürü algoritmalarını kuran orijinal makale."
       },
       {
-        title: "Otonom Karakterler İçin Yönlendirme Davranışları",
-        type: "article",
-        authorOrSource: "Craig Reynolds (GDC 1999)",
-        url: "https://www.red3d.com/cwr/steer/",
-        description: "Arama, kaçma, varış, gezinme ve engellerden sakınma mekanizmalarının kapsamlı kılavuzu."
+        title: "Scale-free correlations in starling flocks",
+        type: "paper",
+        authorOrSource: "Andrea Cavagna ve ark. (PNAS 2010 / STARFLAG)",
+        url: "https://www.pnas.org/doi/full/10.1073/pnas.1005766107",
+        description: "Sığırcık sürülerinin k=7 komşuyla topolojik etkileşime girdiğini kanıtlayan çığır açıcı fizik çalışması."
+      },
+      {
+        title: "Collective Memory and Self-Organization in Large Groups",
+        type: "paper",
+        authorOrSource: "Iain D. Couzin ve ark. (Journal of Theoretical Biology 2002)",
+        url: "https://www.princeton.edu/~icouzin/",
+        description: "Kolektif hayvan davranışları ve sürü zekâsı rejimlerinin öncü matematiksel modeli."
       }
     ]
   },
   "chiptune": {
     id: "chiptune",
-    title: "WebAudio DSP & 8-Bit Chiptune Tracker",
-    tagline: "Bant sınırlı osilatör sentezi, darbe genişlik modülasyonu ve donanım ses çipleri.",
-    historicalContext: "1980'lerin efsanevi ses çiplerini (Nintendo NES 2A03, Commodore 64 SID 6581 ve Game Boy Sharp LR35902) modeller.",
-    mathFormula: "s(t) = \\text{sign}(\\sin(2\\pi f t)) \\quad \\text{veya} \\quad 2(t f - \\lfloor t f + 0.5 \\rfloor)",
-    algorithmSummary: "Yerel WebAudio API OscillatorNode dalga formları, BiquadFilter zarf taramaları ve doğrusal düşüş eğrileriyle 16 adımlı polifoni üretir.",
+    title: "WebAudio DSP, Ses Çipi Emülasyonu & 8-Bit Tracker",
+    tagline: "Bant sınırlı osilatör sentezi, darbe genişlik modülasyonu, SID durum değişkenli filtreler ve 4-operatörlü FM sentezi.",
+    historicalContext: "1980'lerin ve 90'ların efsanevi donanım ses çiplerini modeller: Bob Yannes'ın MOS Technology 6581 SID çipi (Commodore 64, 1981), Ricoh 2A03 APU (Nintendo Famicom/NES, 1983), Sharp LR35902 (Game Boy DMG-01, 1989), Yamaha YM2612 OPN2 (Sega Genesis, 1988) ve Karsten Obarski'nin Commodore Amiga üzerinde geliştirdiği devrimsel 4-kanallı Ultimate Soundtracker (1987).",
+    mathFormula: "s(t) = \\text{sign}\\big(\\sin(2\\pi f t) - (2D - 1)\\big), \\quad y_{\\text{FM}}(t) = A \\sin\\big(2\\pi f_c t + I \\sin(2\\pi f_m t)\\big), \\quad P(x) = x^{15} + x^{14} + 1",
+    algorithmSummary: "Ayrık bant sınırlı osilatörlerle 16/32 adımlı polifonik dizgiler oluşturur. Değişken doluluk oranlı kare dalgalar ($D \\in \\{12.5\\%, 25\\%, 50\\%, 75\\%\\}$), gürültü için 15-bit Galois LFSR sözde-rastgele kaydırma yazmaçları, ayarlanabilir $Q$ değerine sahip 2. derece durum değişkenli filtre diferansiyel entegrasyonu, faz modülasyonlu FM operatör çiftleri ve 60Hz arpejatör akor çoğullaması uygular.",
     experiments: [
       {
-        label: "Cyberpunk Arpej",
-        instruction: "'Cyberpunk 2084' ön ayarını yükleyin ve Tempoyu 145 BPM'e çıkarın.",
-        expectedResult: "Yüksek enerjili 16'lık kare basları ve çıtır 8-bit lead arpejlerini dinleyin."
+        label: "Cyberpunk 2084 Arpejleri",
+        instruction: "NES 2A03 çipini seçin, 'Cyberpunk 2084' ön ayarını yükleyin, 60Hz Arpejatörü etkinleştirin ve Tempoyu 140 BPM'e ayarlayın.",
+        expectedResult: "Sürükleyici bir bas hattı üzerinde oktav aralıklarında sıçrayan klasik hızlı NES kare dalga arpejlerini dinleyin."
+      },
+      {
+        label: "Arcade Boss Savaşı Ritmi",
+        instruction: "'Arcade Boss Battle' ön ayarını yükleyin, Tempoyu 160 BPM yapın ve Bitcrusher kaydırıcısını 4 bit seviyesine getirin.",
+        expectedResult: "Çıtır düşük çözünürlüklü 8-bit kuantizasyon gürültüsünü ve dinamik senkoplu savaş ritimlerini deneyimleyin."
+      },
+      {
+        label: "SID 6581 Rezonans Filtresi Süpürmesi",
+        instruction: "C64 SID 6581 çip rejimine geçin, 'Dungeon Crawl' ön ayarını seçin ve Cutoff kaydırıcısını Rezonans Q=12 iken 300Hz ile 4000Hz arasında süpürün.",
+        expectedResult: "Harmonik üst ton dizisini şekillendiren ikonik analog 12dB/oktav durum değişkenli filtre rezonans tepe noktasını gözlemleyin.",
+        isPlus: true
+      },
+      {
+        label: "YM2612 FM Metalik Harmonikleri",
+        instruction: "Sega Genesis YM2612 FM rejimini etkinleştirin, 'Space Invaders FM' ön ayarını seçin ve FM Modülasyon Derinliğini 1.8'e yükseltin.",
+        expectedResult: "Faz modülasyonlu taşıyıcı-modülatör operatörlerinin ürettiği zengin metalik çan spektrumlarını ve parlak FM harmoniklerini dinleyin.",
+        isPlus: true
+      },
+      {
+        label: "Amiga Paula Doğrusal Enterpolasyon & Filtre",
+        instruction: "Amiga Paula rejimine geçin, 'Castlevania Baroque' ön ayarını yükleyin ve Amiga LED Donanım Filtresi düğmesine basın.",
+        expectedResult: "Yüksek frekanslı DAC yansıma bozulmalarını filtreleyen 4.4kHz dik Butterworth alçak geçiren filtrenin ses rengini yumuşatmasını dinleyin.",
+        isPlus: true
+      },
+      {
+        label: "Game Boy Özel Dalga Tablosu Sentezi",
+        instruction: "Game Boy DMG-01 rejimine geçin, Kanal 3 üzerinde özel Organ/Robot dalga tablosunu seçin ve 32 adımlı bir melodi besteleyin.",
+        expectedResult: "Standart geometrik dalgaların ötesinde tınılar sunan 4-bit 32-örnekli periyodik özel dalga tablosu formlarını keşfedin.",
+        isPlus: true
       }
     ],
     resources: [
+      {
+        title: "MOS 6581 Sound Interface Device (SID) Datasheet",
+        type: "paper",
+        authorOrSource: "Bob Yannes (MOS Technology, 1981)",
+        url: "https://archive.org/details/6581_sid",
+        description: "Commodore 64 analog-dijital hibrit sentezleyici çipine ait orijinal donanım şartnamesi."
+      },
+      {
+        title: "Nintendo NES 2A03 Audio Processing Unit Reference",
+        type: "rfc",
+        authorOrSource: "NESdev Topluluğu",
+        url: "https://www.nesdev.org/wiki/APU",
+        description: "Darbe zamanlayıcıları, basamaklı üçgen DAC ve LFSR gürültü üreteci hakkında detaylı teknik dokümantasyon."
+      },
+      {
+        title: "The Synthesis of Complex Audio Spectra by Means of Frequency Modulation",
+        type: "paper",
+        authorOrSource: "John M. Chowning (Stanford CCRMA / JAES 1973)",
+        url: "https://www.cs.cmu.edu/~music/mathews/papers/chowning.pdf",
+        description: "FM dijital ses sentezini dünyaya tanıtan klasik temel makale."
+      },
       {
         title: "W3C Web Audio API Şartnamesi",
         type: "rfc",
