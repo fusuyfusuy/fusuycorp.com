@@ -268,7 +268,7 @@ const labels = {
         </label>
         
         <!-- Standard Presets -->
-        <div id="standard-presets" class="flex flex-wrap gap-1">
+        <div id="standard-presets" class="grid grid-cols-2 gap-1">
           <button id="preset-murmuration" class="brutal-btn py-1 px-1.5 text-[9px] bg-[#00f0ff] text-black">
             {labels.presetMurmuration}
           </button>
@@ -284,7 +284,7 @@ const labels = {
         </div>
 
         <!-- Plus Presets (Visible in Plus Mode) -->
-        <div id="plus-presets" class="hidden flex flex-wrap gap-1 pt-1 border-t border-dashed border-[#ff2a85]/40">
+        <div id="plus-presets" class="hidden grid grid-cols-2 gap-1 pt-1 border-t border-dashed border-[#ff2a85]/40">
           <button id="preset-starling-tornado" class="brutal-btn py-1 px-1.5 text-[9px] bg-[#ff2a85] text-white">
             {labels.presetStarlingTornado}
           </button>
@@ -297,13 +297,13 @@ const labels = {
           <button id="preset-glider-spiral" class="brutal-btn py-1 px-1.5 text-[9px] bg-[#ffe600] text-black">
             {labels.presetGliderSpiral}
           </button>
-          <button id="preset-biome-war" class="brutal-btn py-1 px-1.5 text-[9px] bg-white text-black">
+          <button id="preset-biome-war" class="brutal-btn py-1 px-1.5 text-[9px] bg-white text-black col-span-2">
             {labels.presetBiomeWar}
           </button>
         </div>
 
         <!-- Controls Toolbar -->
-        <div class="flex flex-wrap gap-1 pt-1">
+        <div class="grid grid-cols-2 gap-1 pt-1">
           <button 
             id="btn-toggle-play" 
             class="brutal-btn py-1 px-2 text-[10px] bg-black text-white font-bold"

@@ -109,6 +109,8 @@ assert.ok(componentCode.includes('<span class="truncate text-black">{labels.titl
 assert.ok(componentCode.includes('data-play-text={labels.play}'), 'Play button has data-play-text attribute');
 assert.ok(componentCode.includes('data-pause-text={labels.pause}'), 'Play button has data-pause-text attribute');
 assert.ok(componentCode.includes('data-label={labels.toggleVectors}'), 'Vector toggle button has data-label attribute');
+assert.ok(componentCode.includes('id="standard-presets" class="grid grid-cols-2 gap-1"'), 'Standard presets container uses grid-cols-2');
+assert.ok(componentCode.includes('id="plus-presets" class="hidden grid grid-cols-2 gap-1'), 'Plus presets container uses grid-cols-2');
 
 // Ensure client-side script has zero direct frontend `labels.` access (prevent ReferenceError)
 const scriptMatch = componentCode.match(/<script>([\s\S]*?)<\/script>/);
