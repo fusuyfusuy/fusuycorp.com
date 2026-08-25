@@ -98,7 +98,7 @@ const enPath = getLocalizedPath(currentPath, 'en');
     </a>
 
     <!-- Nav Items -->
-    <nav class="flex items-center gap-2 sm:gap-3 overflow-x-auto no-scrollbar max-w-full">
+    <nav class="flex items-center gap-1.5 sm:gap-2 md:gap-3 flex-wrap md:flex-nowrap">
       <!-- 01 Directory -->
       <a
         href={rootPath}
@@ -126,7 +126,7 @@ const enPath = getLocalizedPath(currentPath, 'en');
       </a>
 
       <!-- 03 Sandboxes Dropdown Container -->
-      <div class="relative group/sandboxes shrink-0">
+      <div class="relative dropdown-container shrink-0">
         <a
           href={sandboxesPath}
           class={`px-3 py-1.5 text-xs sm:text-sm font-bold border-2 border-black transition-all flex items-center space-x-1 shrink-0 whitespace-nowrap ${
@@ -137,11 +137,11 @@ const enPath = getLocalizedPath(currentPath, 'en');
         >
           <span class="text-[10px] opacity-70 mr-1 font-mono">[03]</span>
           <span>{lang === 'tr' ? 'KUM HAVUZU' : 'SANDBOXES'}</span>
-          <span class="text-xs ml-0.5 transition-transform group-hover/sandboxes:rotate-180">▾</span>
+          <span class="text-xs ml-0.5 transition-transform duration-150 dropdown-arrow">▾</span>
         </a>
 
         <!-- Hover Overlay Dropdown -->
-        <div class="absolute right-0 top-full pt-2 opacity-0 pointer-events-none group-hover/sandboxes:opacity-100 group-hover/sandboxes:pointer-events-auto transition-all duration-150 z-50 w-[320px] sm:w-[360px] max-w-[calc(100vw-2rem)]">
+        <div class="dropdown-menu absolute right-0 top-full pt-2 z-50 w-[320px] sm:w-[360px] max-w-[calc(100vw-2rem)]">
           <div class="brutal-box p-4 bg-white text-black border-3 border-black shadow-[6px_6px_0px_0px_#000]">
             <!-- Dropdown Header -->
             <div class="flex items-center justify-between border-b-2 border-black pb-2 mb-3">
@@ -218,6 +218,29 @@ const enPath = getLocalizedPath(currentPath, 'en');
     </nav>
   </div>
 </header>
+
+<style>
+  .dropdown-container .dropdown-menu {
+    display: none;
+    opacity: 0;
+    pointer-events: none;
+    transform: translateY(4px);
+    transition: opacity 0.15s ease, transform 0.15s ease;
+  }
+
+  .dropdown-container:hover .dropdown-menu,
+  .dropdown-container:focus-within .dropdown-menu {
+    display: block;
+    opacity: 1;
+    pointer-events: auto;
+    transform: translateY(0);
+  }
+
+  .dropdown-container:hover .dropdown-arrow,
+  .dropdown-container:focus-within .dropdown-arrow {
+    transform: rotate(180deg);
+  }
+</style>
 
 <script>
   // Live Client Local Clock
