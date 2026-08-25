@@ -1,0 +1,115 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { useTranslations } from '../i18n/utils';
+
+const lang = 'tr';
+const t = useTranslations(lang);
+---
+
+<BaseLayout 
+  title="404 // SİNYAL BULUNAMADI — Yusuf Akçakaya"
+  description="Aradığınız sayfa ya evrenin derinliklerinde kayboldu ya da hiç var olmadı."
+  currentPath="/404"
+  lang={lang}
+>
+  <div class="max-w-4xl mx-auto py-8 sm:py-16 space-y-8">
+    <!-- Top Status / Marquee Pill -->
+    <div class="flex items-center justify-between border-2 border-black bg-[#ff2a85] text-white p-2 font-mono text-xs sm:text-sm font-black uppercase tracking-wider shadow-[4px_4px_0px_#000]">
+      <div class="flex items-center space-x-2">
+        <span class="animate-pulse">⚠️</span>
+        <span>{t('404.badge')}</span>
+      </div>
+      <span class="bg-black text-[#ffe600] px-2 py-0.5 font-mono text-xs">HTTP_STATUS: 404</span>
+    </div>
+
+    <!-- Main Brutalist 404 Card -->
+    <div class="bg-white border-3 border-black p-6 sm:p-10 shadow-[8px_8px_0px_#000] relative overflow-hidden space-y-6">
+      <!-- Background ASCII watermark -->
+      <div class="absolute -right-6 -bottom-10 opacity-5 select-none pointer-events-none font-mono text-[120px] sm:text-[180px] font-black leading-none">
+        404
+      </div>
+
+      <div class="space-y-3 relative z-10">
+        <div class="inline-block bg-[#ffe600] border-2 border-black px-3 py-1 text-xs font-mono font-black uppercase tracking-widest shadow-[2px_2px_0px_#000]">
+          // ANOMALY DETECTED IN WORKSPACE
+        </div>
+        <h1 class="text-4xl sm:text-6xl font-black font-mono tracking-tight uppercase text-black leading-none">
+          {t('404.title')}
+        </h1>
+        <p class="text-neutral-700 text-sm sm:text-base font-mono max-w-2xl leading-relaxed">
+          {t('404.subtitle')}
+        </p>
+      </div>
+
+      <!-- Missing Coordinate Box -->
+      <div class="bg-black border-2 border-neutral-700 p-4 font-mono text-xs space-y-2 relative z-10">
+        <div class="flex items-center justify-between text-neutral-400 border-b border-neutral-800 pb-1.5">
+          <span class="text-[#00f0ff] font-bold">⚡ {t('404.lostCoords')}:</span>
+          <span class="text-neutral-500 font-mono text-[10px]">COORDINATE_RESOLVER_V5</span>
+        </div>
+        <div class="text-neutral-200 flex items-center space-x-2 font-bold break-all">
+          <span class="text-[#ff2a85]">❯</span>
+          <span id="requested-path" class="text-[#ffe600] underline decoration-wavy">/unknown</span>
+        </div>
+      </div>
+
+      <!-- Rescue Navigation Grid -->
+      <div class="space-y-3 relative z-10 pt-2">
+        <div class="text-xs font-mono font-bold text-neutral-500 uppercase tracking-widest">
+          {t('404.terminalPrompt')}
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <a 
+            href="/"
+            class="brutal-btn flex items-center justify-between p-3.5 bg-[#ffe600] text-black font-mono font-bold text-xs uppercase border-2 border-black shadow-[3px_3px_0px_#000] hover:translate-x-0.5 hover:translate-y-0.5 transition-all"
+          >
+            <span>{t('404.returnHome')}</span>
+            <span>→</span>
+          </a>
+
+          <a 
+            href="/sandboxes"
+            class="brutal-btn flex items-center justify-between p-3.5 bg-[#00f0ff] text-black font-mono font-bold text-xs uppercase border-2 border-black shadow-[3px_3px_0px_#000] hover:translate-x-0.5 hover:translate-y-0.5 transition-all"
+          >
+            <span>{t('404.exploreSandboxes')}</span>
+            <span>→</span>
+          </a>
+
+          <a 
+            href="/viblog"
+            class="brutal-btn flex items-center justify-between p-3.5 bg-white text-black font-mono font-bold text-xs uppercase border-2 border-black shadow-[3px_3px_0px_#000] hover:bg-neutral-100 hover:translate-x-0.5 hover:translate-y-0.5 transition-all"
+          >
+            <span>{t('404.readViblog')}</span>
+            <span>→</span>
+          </a>
+
+          <button 
+            id="open-terminal-404-btn"
+            type="button"
+            class="brutal-btn flex items-center justify-between p-3.5 bg-black text-[#ffe600] font-mono font-bold text-xs uppercase border-2 border-black shadow-[3px_3px_0px_#ffe600] hover:bg-neutral-900 cursor-pointer hover:translate-x-0.5 hover:translate-y-0.5 transition-all"
+          >
+            <span>{t('404.openTerminal')}</span>
+            <span>⌨️</span>
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    function init404Page() {
+      const pathEl = document.getElementById('requested-path');
+      if (pathEl && typeof window !== 'undefined') {
+        pathEl.textContent = window.location.pathname + window.location.search;
+      }
+
+      const termBtn = document.getElementById('open-terminal-404-btn');
+      termBtn?.addEventListener('click', () => {
+        window.dispatchEvent(new CustomEvent('toggle-terminal'));
+      });
+    }
+
+    init404Page();
+    document.addEventListener('astro:page-load', init404Page);
+  </script>
+</BaseLayout>

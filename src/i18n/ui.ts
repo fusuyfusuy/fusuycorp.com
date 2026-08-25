@@ -104,7 +104,18 @@ export const ui = {
     // Stickers & Shredder
     'stickers.shredderTitle': 'KAĞIT İMHA MAKİNESİ',
     'stickers.shredderDesc': 'İmha etmek için çıkartmaları buraya sürükleyin!',
-    'stickers.shredding': 'İMHA EDİLİYOR...'
+    'stickers.shredding': 'İMHA EDİLİYOR...',
+
+    // 404 Page
+    '404.badge': 'HATA 404 // KOORDİNAT KAYBI',
+    '404.title': '404 // SİNYAL BULUNAMADI',
+    '404.subtitle': 'Aradığınız sayfa ya evrenin derinliklerinde kayboldu ya da hiç var olmadı.',
+    '404.lostCoords': 'KAYIP ROTA KOORDİNATI',
+    '404.terminalPrompt': 'DİJİTAL SEYRÜSEFER / KURTARMA MENÜSÜ',
+    '404.returnHome': '[01] ANA SAYFAYA DÖN',
+    '404.exploreSandboxes': '[02] 32 KUM HAVUZUNU KEŞFET',
+    '404.readViblog': '[03] VİBLOG YAZILARINA GÖZ AT',
+    '404.openTerminal': '[04] QUAKE TERMİNALİ AÇ [~]'
   },
 
   en: {
@@ -208,7 +219,18 @@ export const ui = {
     // Stickers & Shredder
     'stickers.shredderTitle': 'STICKER SHREDDER',
     'stickers.shredderDesc': 'Drag stickers here to incinerate!',
-    'stickers.shredding': 'SHREDDING...'
+    'stickers.shredding': 'SHREDDING...',
+
+    // 404 Page
+    '404.badge': 'ERROR 404 // SIGNAL LOST',
+    '404.title': '404 // PAGE NOT FOUND',
+    '404.subtitle': 'The coordinate you requested dissolved into the digital ether or never existed.',
+    '404.lostCoords': 'LOST ROUTE COORDINATE',
+    '404.terminalPrompt': 'NAVIGATION RESCUE CONSOLE',
+    '404.returnHome': '[01] RETURN TO HOMEPAGE',
+    '404.exploreSandboxes': '[02] EXPLORE 32 SANDBOXES',
+    '404.readViblog': '[03] READ VIBLOG ESSAYS',
+    '404.openTerminal': '[04] OPEN QUAKE TERMINAL [~]'
   }
 } as const;
 

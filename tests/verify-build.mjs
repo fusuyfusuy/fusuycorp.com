@@ -41,6 +41,15 @@ checkHtml('index.html', [
   'umami.bogazici.app/script.js'
 ]);
 
+// 404 Not Found Page
+checkHtml('404.html', [
+  'HATA 404',
+  'SİNYAL BULUNAMADI',
+  'HTTP_STATUS: 404',
+  'DİJİTAL SEYRÜSEFER / KURTARMA MENÜSÜ',
+  'ANA SAYFAYA DÖN'
+]);
+
 // Turkish Whoami
 checkHtml('whoami/index.html', [
   'KİMİM BEN // KİMLİK & CEPHANELİK',
@@ -205,6 +214,15 @@ checkHtml('en/index.html', [
   'Boids Swarm',
   '8-Bit Chiptune Step Tracker',
   'umami.bogazici.app/script.js'
+]);
+
+// English 404 Page
+checkHtml('en/404/index.html', [
+  'ERROR 404',
+  'PAGE NOT FOUND',
+  'HTTP_STATUS: 404',
+  'NAVIGATION RESCUE CONSOLE',
+  'RETURN TO HOMEPAGE'
 ]);
 
 // English Whoami
