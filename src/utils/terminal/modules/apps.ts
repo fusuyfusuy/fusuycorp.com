@@ -55,23 +55,13 @@ export const appCommands: CommandDef[] = [
       const readRes = ctx.vfs.readFile(targetFile);
       const currentContent = readRes.success ? (readRes.content || '') : '';
 
+      if (ctx.ctx.nano) {
+        ctx.ctx.nano.open(targetFile, currentContent);
+        return { exitCode: 0 };
+      }
+
       return {
-        html: `
-<div class="p-3 bg-neutral-950 border-2 border-[#00f0ff] font-mono text-xs space-y-2 my-1 shadow-[4px_4px_0px_0px_#000]">
-  <div class="bg-[#00f0ff] text-black px-2 py-0.5 font-bold flex justify-between">
-    <span>GNU nano 8.0 (YusufOS Edition)</span>
-    <span>File: ${escapeHtml(targetFile)}</span>
-  </div>
-  <textarea id="nano-editor-input" class="w-full h-32 bg-black border border-neutral-700 text-neutral-200 p-2 font-mono text-xs focus:outline-none focus:border-[#ffe600]" spellcheck="false">${escapeHtml(currentContent)}</textarea>
-  <div class="flex items-center justify-between text-[11px] text-neutral-400">
-    <span>[ ^O WriteOut ] [ ^X Exit ]</span>
-    <button 
-      onclick="(function(){ const el = document.getElementById('nano-editor-input'); if (el) { window.__vfsInstance?.writeFile('${escapeHtml(targetFile)}', el.value); alert('File saved: ${escapeHtml(targetFile)}'); } })()"
-      class="px-2.5 py-0.5 bg-[#10b981] hover:bg-green-400 text-black font-bold cursor-pointer">
-      💾 SAVE FILE
-    </button>
-  </div>
-</div>`,
+        html: `<div class="text-[#00f0ff] font-mono text-xs">GNU nano 8.0: Opened ${escapeHtml(targetFile)} (${currentContent.length} bytes)</div>`,
         exitCode: 0
       };
     }

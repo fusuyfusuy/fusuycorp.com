@@ -103,6 +103,7 @@ const { lang = 'tr' } = Astro.props;
   import { PipesGame } from '../utils/terminal/pipes';
   import { LessPager } from '../utils/terminal/less';
   import { VimEditor } from '../utils/terminal/vim';
+  import { NanoEditor } from '../utils/terminal/nano';
   import { CommandDispatcher } from '../utils/terminal/commands';
   import { terminalSound } from '../utils/terminal/sound';
 
@@ -150,6 +151,7 @@ const { lang = 'tr' } = Astro.props;
     const pipes = new PipesGame(gameMount);
     const less = new LessPager(gameMount);
     const vim = new VimEditor(gameMount, vfs);
+    const nano = new NanoEditor(gameMount, vfs);
 
     if (typeof localStorage !== 'undefined' && localStorage.getItem('_sys_k_c9')) {
       promptBadge = '👑';
@@ -292,6 +294,7 @@ const { lang = 'tr' } = Astro.props;
       pipes,
       less,
       vim,
+      nano,
       history,
       outputEl: output,
       appendOutput,
@@ -349,6 +352,8 @@ const { lang = 'tr' } = Astro.props;
           less.stop();
         } else if (vim.isActive) {
           // Vim handles its own escape
+        } else if (nano.isActive) {
+          // Nano handles its own escape
         } else {
           closeTerminal();
         }

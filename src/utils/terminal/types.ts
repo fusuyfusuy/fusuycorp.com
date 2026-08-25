@@ -4,6 +4,7 @@ import type { SnakeGame } from './snake.ts';
 import type { PipesGame } from './pipes.ts';
 import type { LessPager } from './less.ts';
 import type { VimEditor } from './vim.ts';
+import type { NanoEditor } from './nano.ts';
 
 export interface ManPage {
   name: string;
@@ -19,6 +20,7 @@ export interface CommandContext {
   pipes?: PipesGame;
   less?: LessPager;
   vim?: VimEditor;
+  nano?: NanoEditor;
   history: string[];
   outputEl: HTMLElement | Record<string, unknown>;
   appendOutput: (html: string) => void;
