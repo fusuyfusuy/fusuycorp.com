@@ -310,9 +310,19 @@ export const trSandboxResources: Record<string, SandboxLearningData> = {
     algorithmSummary: "Kare başına 10 alt adımlı 4. Derece Runge-Kutta (RK4) sayısal entegrasyonuyla bağlı diferansiyel denklemleri çözer.",
     experiments: [
       {
-        label: "20 Sarkaçlık Kelebek Ayrışması",
-        instruction: "'Spawn 20-Divergence Swarm' düğmesine tıklayın ve uç noktaları izleyin.",
-        expectedResult: "Aralarında sadece 0.0001 radyan fark olan sarkaçların tamamen öngörülemez yörüngelere dağıldığını görün."
+        label: "100-Sarkaçlık Lyapunov Şerit Ayrışması",
+        instruction: "100-LYAPUNOV rejimine geçin ve parlayan fosfor şeridi izleyin.",
+        expectedResult: "Aralarında sadece 0.00002 radyan fark olan 100 eşlenik sarkacın faz uzayında üssel olarak ayrılarak organik bir şerit oluşturduğunu görün."
+      },
+      {
+        label: "Canlı Faz Uzayı Poincaré Portresi",
+        instruction: "Sağ alttaki faz tuvalinde (θ₁, ω₁) camgöbeği ve (θ₂, ω₂) pembe yörüngelerini inceleyin.",
+        expectedResult: "Toroidal çekiciler ve stroboskopik kesitler deterministik kaosun geometrik faz yapısını açığa çıkarır."
+      },
+      {
+        label: "Fraktal Flip-Zamanı Havza Haritası",
+        instruction: "FRAKTAL HAVZA rejimini açın ve 80x80 başlangıç koşulu haritasında herhangi bir noktaya tıklayın.",
+        expectedResult: "Sarkaç seçilen faz açılarından başlayarak anında kaotik yörüngesine girer."
       }
     ],
     resources: [

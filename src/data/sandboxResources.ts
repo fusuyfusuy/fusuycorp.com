@@ -332,9 +332,19 @@ export const sandboxResources: Record<string, SandboxLearningData> = {
     algorithmSummary: "Solves coupled nonlinear second-order differential equations via 4th-Order Runge-Kutta (RK4) integration with 10 sub-steps per frame.",
     experiments: [
       {
-        label: "20-Swarm Butterfly Divergence",
-        instruction: "Click 'Spawn 20-Divergence Swarm' and watch the tips.",
-        expectedResult: "Identical pendulums differing by only 0.0001 radians completely diverge into unpredictable orbits."
+        label: "100-Swarm Lyapunov Divergence Ribbon",
+        instruction: "Switch to 100-LYAPUNOV regime and observe the ethereal glowing ribbon.",
+        expectedResult: "100 coupled pendulums differing by only 0.00002 radians stretch exponentially into an organic phase-space ribbon."
+      },
+      {
+        label: "Real-Time Phase Space Poincaré Portrait",
+        instruction: "Observe the bottom-right phase canvas plotting (θ₁, ω₁) in cyan and (θ₂, ω₂) in pink.",
+        expectedResult: "Complex toroidal attractors and stroboscopic trajectory loops reveal deterministic chaos geometry."
+      },
+      {
+        label: "Fractal Flip-Time Basin Explorer",
+        instruction: "Open the FRACTAL BASIN regime and click any coordinate on the 80x80 initial condition map.",
+        expectedResult: "The pendulum launches instantly into the corresponding phase trajectory with matching flip time."
       }
     ],
     resources: [
