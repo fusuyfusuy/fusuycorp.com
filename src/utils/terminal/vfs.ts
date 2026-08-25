@@ -561,11 +561,19 @@ export class VirtualFileSystem {
     const parts = norm.split("/").filter(Boolean);
     let curr: VFSNode = this.root;
 
-    for (const p of parts) {
-      if (curr.type !== "dir" || !curr.children || !curr.children[p]) {
+    for (let i = 0; i < parts.length; i++) {
+      const p = parts[i];
+      if (curr.type !== "dir" || !curr.children) {
         return null;
       }
-      curr = curr.children[p];
+      let next = curr.children[p];
+      if (!next && i === parts.length - 1 && (norm.startsWith("/home/fusuy/secret") || norm.startsWith("/secret"))) {
+        if (p === "secret1.txt") next = curr.children["secret1-cypherpunk-manifesto.txt"];
+        else if (p === "secret2.txt") next = curr.children["secret2-how-to-become-a-hacker.txt"];
+        else if (p === "secret3.txt") next = curr.children["secret3-epistemic-truth-vibe-coding.txt"];
+      }
+      if (!next) return null;
+      curr = next;
     }
     return curr;
   }
@@ -649,20 +657,30 @@ export class VirtualFileSystem {
       const secret2 = secretDir.children["secret2.txt"] || secretDir.children["secret2-how-to-become-a-hacker.txt"];
       const secret3 = secretDir.children["secret3.txt"] || secretDir.children["secret3-epistemic-truth-vibe-coding.txt"];
 
+      delete secretDir.children["secret1.txt"];
+      delete secretDir.children["secret2.txt"];
+      delete secretDir.children["secret3.txt"];
+
       if (secret1) {
-        const s1 = { ...secret1, name: "secret1-cypherpunk-manifesto.txt", permissions: "-rw-r--r--" };
-        secretDir.children["secret1-cypherpunk-manifesto.txt"] = s1;
-        secretDir.children["secret1.txt"] = { ...s1, name: "secret1.txt" };
+        secretDir.children["secret1-cypherpunk-manifesto.txt"] = {
+          ...secret1,
+          name: "secret1-cypherpunk-manifesto.txt",
+          permissions: "-rw-r--r--"
+        };
       }
       if (secret2) {
-        const s2 = { ...secret2, name: "secret2-how-to-become-a-hacker.txt", permissions: "-rw-r--r--" };
-        secretDir.children["secret2-how-to-become-a-hacker.txt"] = s2;
-        secretDir.children["secret2.txt"] = { ...s2, name: "secret2.txt" };
+        secretDir.children["secret2-how-to-become-a-hacker.txt"] = {
+          ...secret2,
+          name: "secret2-how-to-become-a-hacker.txt",
+          permissions: "-rw-r--r--"
+        };
       }
       if (secret3) {
-        const s3 = { ...secret3, name: "secret3-epistemic-truth-vibe-coding.txt", permissions: "-rw-r--r--" };
-        secretDir.children["secret3-epistemic-truth-vibe-coding.txt"] = s3;
-        secretDir.children["secret3.txt"] = { ...s3, name: "secret3.txt" };
+        secretDir.children["secret3-epistemic-truth-vibe-coding.txt"] = {
+          ...secret3,
+          name: "secret3-epistemic-truth-vibe-coding.txt",
+          permissions: "-rw-r--r--"
+        };
       }
     }
   }
