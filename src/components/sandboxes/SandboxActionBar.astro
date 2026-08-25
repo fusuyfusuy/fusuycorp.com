@@ -1,5 +1,5 @@
 ---
-import { getPlusMode, hasPlusMode } from '../../data/sandboxPlusModes';
+import { getPlusMode, hasPlusMode, getNoPlusNotice } from '../../data/sandboxPlusModes';
 import { useTranslations } from '../../i18n/utils';
 
 interface Props {
@@ -12,11 +12,12 @@ const { sandboxId, containerId, lang = 'tr' } = Astro.props;
 const t = useTranslations(lang);
 const plusConfig = getPlusMode(sandboxId);
 const isPlusAvailable = hasPlusMode(sandboxId);
+const noPlusConfig = getNoPlusNotice(sandboxId);
 const targetContainerId = containerId || `${sandboxId}-sandbox-container`;
 ---
 
 <div class="sandbox-action-bar flex flex-wrap items-center justify-between gap-2.5 mb-2.5 select-none" data-sandbox-id={sandboxId} data-container-id={targetContainerId}>
-  <!-- Left Side: Surpriseful Plus Mode Button (if available) -->
+  <!-- Left Side: Special Plus Mode Button OR Special Curated "No Plus Mode" Easter Egg -->
   <div class="flex items-center space-x-2">
     {isPlusAvailable && plusConfig && (
       <>
@@ -29,7 +30,7 @@ const targetContainerId = containerId || `${sandboxId}-sandbox-container`;
           style="display: none;"
         >
           <span class="animate-bounce inline-block">✨</span>
-          <span class="font-black tracking-tight">{plusConfig.badge[lang]}</span>
+          <span class="font-black tracking-tight">{plusConfig.badge?.[lang]}</span>
           <span class="bg-black text-[#00f0ff] px-1.5 py-0.5 text-[10px] ml-1 font-mono font-bold uppercase rounded-none border border-black plus-status-indicator">
             {t('sandbox.plus.activate')}
           </span>
@@ -42,6 +43,16 @@ const targetContainerId = containerId || `${sandboxId}-sandbox-container`;
           {lang === 'tr' ? '✨ SÜRPRİZ PLUS MOD KİLİDİ AÇILDI!' : '✨ SURPRISE PLUS MODE UNLOCKED!'}
         </span>
       </>
+    )}
+    {!isPlusAvailable && noPlusConfig && (
+      <span 
+        id={`no-plus-toast-${sandboxId}`} 
+        class="hidden brutal-box py-1 px-2.5 text-[10px] sm:text-xs font-black uppercase bg-[#00f0ff] text-black border-2 border-black animate-bounce shadow-[3px_3px_0px_#000] flex items-center space-x-1.5"
+        style="display: none;"
+      >
+        <span>😅</span>
+        <span>{noPlusConfig.noPlusMessage?.[lang] || (lang === 'tr' ? 'ÜZGÜNÜZ, BU DENEYİN BİR PLUS MODU YOK!' : 'SORRY, THIS EXPERIMENT DOES NOT HAVE A PLUS MODE!')}</span>
+      </span>
     )}
   </div>
 
@@ -110,6 +121,7 @@ const targetContainerId = containerId || `${sandboxId}-sandbox-container`;
         exitFullscreenBtnId: exitFsBtnId,
         plusToggleBtnId: plusBtnId,
         plusUnlockToastId: `plus-unlock-toast-${sandboxId}`,
+        noPlusToastId: `no-plus-toast-${sandboxId}`,
         onPlusToggle: (active) => {
           if (plusBtn) {
             plusBtn.classList.toggle('bg-[#10b981]', active);

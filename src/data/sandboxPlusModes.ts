@@ -5,12 +5,14 @@ export interface PlusModeFeature {
 
 export interface PlusModeConfig {
   slug: string;
-  hasPlus: boolean;
+  hasPlus?: boolean;
+  hasNoPlusNotice?: boolean; // Special curated "No Plus Mode" Easter egg notification
   unlockThreshold?: number;
-  badge: { tr: string; en: string };
-  title: { tr: string; en: string };
-  description: { tr: string; en: string };
-  features: {
+  badge?: { tr: string; en: string };
+  noPlusMessage?: { tr: string; en: string };
+  title?: { tr: string; en: string };
+  description?: { tr: string; en: string };
+  features?: {
     tr: PlusModeFeature[];
     en: PlusModeFeature[];
   };
@@ -20,6 +22,7 @@ export const SANDBOX_PLUS_MODES: Record<string, PlusModeConfig> = {
   'particle-physics': {
     slug: 'particle-physics',
     hasPlus: true,
+    unlockThreshold: 300,
     badge: {
       tr: "SÜRPRİZ! BU DENEYİN BİR PLUS MODU VAR",
       en: "SURPRISE! THIS EXPERIMENT HAS A PLUS MODE"
@@ -106,6 +109,7 @@ export const SANDBOX_PLUS_MODES: Record<string, PlusModeConfig> = {
   'fluid-dynamics': {
     slug: 'fluid-dynamics',
     hasPlus: true,
+    unlockThreshold: 300,
     badge: {
       tr: "SÜRPRİZ! BU DENEYİN BİR PLUS MODU VAR",
       en: "SURPRISE! THIS EXPERIMENT HAS A PLUS MODE"
@@ -134,6 +138,7 @@ export const SANDBOX_PLUS_MODES: Record<string, PlusModeConfig> = {
   'reaction-diffusion': {
     slug: 'reaction-diffusion',
     hasPlus: true,
+    unlockThreshold: 300,
     badge: {
       tr: "SÜRPRİZ! BU DENEYİN BİR PLUS MODU VAR",
       en: "SURPRISE! THIS EXPERIMENT HAS A PLUS MODE"
@@ -187,6 +192,46 @@ export const SANDBOX_PLUS_MODES: Record<string, PlusModeConfig> = {
         { title: "32-Step Tracker & Bitcrusher", desc: "Extended 32-step pattern memory, per-track mute/solo, and 1-8 bit quantization." }
       ]
     }
+  },
+  'double-pendulum': {
+    slug: 'double-pendulum',
+    hasPlus: true,
+    unlockThreshold: 300,
+    badge: {
+      tr: "SÜRPRİZ! BU DENEYİN BİR PLUS MODU VAR",
+      en: "SURPRISE! THIS EXPERIMENT HAS A PLUS MODE"
+    },
+    title: {
+      tr: "4 REJİMLİ KAOS DİNAMİĞİ LABORATUVARI // RK4, LYAPUNOV & POINCARÉ",
+      en: "4-REGIME CHAOS DYNAMICS LAB // RK4, LYAPUNOV & POINCARÉ"
+    },
+    description: {
+      tr: "100-Sarkaçlı Lyapunov Şerit Ayrışması, Gerçek Zamanlı Faz Uzayı Poincaré Portresi, Fraktal Flip-Zamanı Havza Haritası ve Harmonik WebAudio Kaos Sonifikasyonu.",
+      en: "100-Pendulum Lyapunov Ribbon Divergence, Real-Time Phase Space Poincaré Portrait, Fractal Flip-Time Basin Map, and Harmonic WebAudio Chaos Sonification."
+    },
+    features: {
+      tr: [
+        { title: "100-Sarkaç Lyapunov Şeridi", desc: "10⁻⁵ radyanlık mikro farkla başlayan 100 eşlenik sarkacın faz uzayında kelebek etkisiyle üssel ayrışması." },
+        { title: "Faz Portresi & Fraktal Havza", desc: "Canlı açı-hız (θ, ω) Poincaré yörünge haritası ve ters dönme sürelerine göre taranmış interaktif başlangıç havzası." },
+        { title: "Harmonik Kaos Ses Sentezi", desc: "Açısal ivmeler ve döngüsel taklalarla tetiklenen pentatonik FM çan sesleri ve dinamik filtre rezonansı." }
+      ],
+      en: [
+        { title: "100-Pendulum Lyapunov Ribbon", desc: "Exponential phase divergence of 100 coupled pendulums initialized with 10⁻⁵ radian perturbations." },
+        { title: "Phase Portrait & Fractal Basin", desc: "Live (θ, ω) Poincaré trajectory mapping and interactive flip-time initial condition basin explorer." },
+        { title: "Harmonic Chaos Sonification", desc: "Angular acceleration and loop-driven pentatonic FM bell synthesis with dynamic filter resonance." }
+      ]
+    }
+  },
+  // Curated Special Item: Bytebeat has No Plus Mode Easter Egg Notification
+  'bytebeat': {
+    slug: 'bytebeat',
+    hasPlus: false,
+    hasNoPlusNotice: true,
+    unlockThreshold: 300,
+    noPlusMessage: {
+      tr: "ÜZGÜNÜZ, BU DENEYİN BİR PLUS MODU YOK!",
+      en: "SORRY, THIS EXPERIMENT DOES NOT HAVE A PLUS MODE!"
+    }
   }
 };
 
@@ -196,4 +241,12 @@ export function getPlusMode(slug: string): PlusModeConfig | undefined {
 
 export function hasPlusMode(slug: string): boolean {
   return Boolean(SANDBOX_PLUS_MODES[slug]?.hasPlus);
+}
+
+export function hasNoPlusNotice(slug: string): boolean {
+  return Boolean(SANDBOX_PLUS_MODES[slug]?.hasNoPlusNotice);
+}
+
+export function getNoPlusNotice(slug: string): PlusModeConfig | undefined {
+  return SANDBOX_PLUS_MODES[slug]?.hasNoPlusNotice ? SANDBOX_PLUS_MODES[slug] : undefined;
 }

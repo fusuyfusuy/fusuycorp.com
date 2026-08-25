@@ -63,9 +63,10 @@ export function trackSandboxInteractions(
   container: HTMLElement,
   sandboxId: string,
   onUnlock: () => void,
-  customThreshold?: number
+  customThreshold?: number,
+  customSessionKey?: string
 ): () => void {
-  const sessionKey = `plus_unlocked_${sandboxId}`;
+  const sessionKey = customSessionKey || `plus_unlocked_${sandboxId}`;
   const isAlreadyUnlocked = typeof window !== 'undefined' && sessionStorage.getItem(sessionKey) === 'true';
 
   if (isAlreadyUnlocked) {
@@ -75,7 +76,7 @@ export function trackSandboxInteractions(
 
   let score = 0;
   const config = getPlusMode(sandboxId);
-  const threshold = customThreshold || config?.unlockThreshold || 1000;
+  const threshold = customThreshold || config?.unlockThreshold || 300;
   let isUnlocked = false;
   let lastMoveTime = 0;
   let isPointerDown = false;
@@ -162,16 +163,18 @@ export function bindSandboxControls(container: HTMLElement, opts: {
   exitFullscreenBtnId?: string;
   plusToggleBtnId?: string;
   plusUnlockToastId?: string;
+  noPlusToastId?: string;
   onPlusToggle?: (active: boolean) => void;
 }) {
   const fsBtn = opts.fullscreenBtnId ? document.getElementById(opts.fullscreenBtnId) : null;
   const exitFsBtn = opts.exitFullscreenBtnId ? document.getElementById(opts.exitFullscreenBtnId) : null;
   const plusBtn = opts.plusToggleBtnId ? document.getElementById(opts.plusToggleBtnId) : null;
   const plusToast = opts.plusUnlockToastId ? document.getElementById(opts.plusUnlockToastId) : null;
+  const noPlusToast = opts.noPlusToastId ? document.getElementById(opts.noPlusToastId) : null;
 
   let interactionCleanup = () => {};
 
-  // Surprise Plus Mode Unlock Engine
+  // Surprise Plus Mode Unlock Engine (for sandboxes with plus mode)
   if (plusBtn && opts.sandboxId) {
     const sessionKey = `plus_unlocked_${opts.sandboxId}`;
     const alreadyUnlocked = typeof window !== 'undefined' && sessionStorage.getItem(sessionKey) === 'true';
@@ -198,6 +201,27 @@ export function bindSandboxControls(container: HTMLElement, opts: {
           }, 4000);
         }
       });
+    }
+  } else if (noPlusToast && opts.sandboxId) {
+    // "Sorry, no plus mode" Easter egg for sandboxes without a plus mode
+    const sessionKey = `no_plus_shown_${opts.sandboxId}`;
+    const alreadyShown = typeof window !== 'undefined' && sessionStorage.getItem(sessionKey) === 'true';
+
+    if (!alreadyShown) {
+      interactionCleanup = trackSandboxInteractions(
+        container,
+        opts.sandboxId,
+        () => {
+          noPlusToast.classList.remove('hidden');
+          noPlusToast.style.display = 'inline-flex';
+          setTimeout(() => {
+            noPlusToast.classList.add('hidden');
+            noPlusToast.style.display = 'none';
+          }, 5000);
+        },
+        300,
+        sessionKey
+      );
     }
   }
 
