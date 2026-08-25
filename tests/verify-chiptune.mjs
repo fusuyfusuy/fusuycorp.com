@@ -118,17 +118,33 @@ assert.ok(componentCode.includes('data-duty="0.5"'), 'Duty cycle 50% button exis
 assert.ok(componentCode.includes('data-arp="major"'), 'Major Arpeggiator button exists');
 assert.ok(componentCode.includes('data-arp="minor"'), 'Minor Arpeggiator button exists');
 
-// Keyboard Piano Keys
+// Keyboard Piano Keys & HUD Shortcuts
 assert.ok(componentCode.includes('class="piano-key'), 'QWERTY playable piano keys exist');
 assert.ok(componentCode.includes('freq: 261.63'), 'C4 piano key frequency is defined');
 assert.ok(componentCode.includes('freq: 523.25'), 'C5 piano key frequency is defined');
+assert.ok(componentCode.includes("e.key === 'Tab' || e.key === '\\\\'"), 'ChiptuneSynth maps Tab and \\ to HUD toggle');
+assert.ok(!componentCode.includes("if (e.key === 'h' || e.key === 'H') {\n        toggleHud();"), 'H key is not hijacked by HUD toggle in ChiptuneSynth');
+
+// Cross-Sandbox HUD Tab Shortcut Parity
+const automataCode = fs.readFileSync(path.resolve('src/components/sandboxes/AutomataCanvas.astro'), 'utf-8');
+const boidsCode = fs.readFileSync(path.resolve('src/components/sandboxes/BoidsCanvas.astro'), 'utf-8');
+const particleCode = fs.readFileSync(path.resolve('src/components/sandboxes/ParticleCanvas.astro'), 'utf-8');
+assert.ok(automataCode.includes("e.key === 'Tab'"), 'AutomataCanvas supports Tab HUD shortcut');
+assert.ok(boidsCode.includes("e.key === 'Tab'"), 'BoidsCanvas supports Tab HUD shortcut');
+assert.ok(particleCode.includes("e.key === 'Tab'"), 'ParticleCanvas supports Tab HUD shortcut');
+
+// 32-Step Matrix & Dynamic Switcher Invariants
+assert.ok(componentCode.includes('grid-cols-32'), 'grid-cols-32 CSS rule and classes exist');
+assert.ok(componentCode.includes('step-extra hidden'), 'Extra steps (17-32) are tagged with step-extra hidden');
+assert.ok(componentCode.includes('function setStepMode('), 'setStepMode dynamic step controller function is defined');
+assert.ok(componentCode.includes("Array.from({ length: 32 })"), '32 steps are generated in template loops');
 
 // Lifecycle & Zero Memory Leaks Invariants
 assert.ok(componentCode.includes("document.addEventListener('astro:before-swap'"), 'Strict astro:before-swap teardown listener registered');
 assert.ok(componentCode.includes('cancelAnimationFrame(rafScopeId)'), 'Scope animation frame is cleanly cancelled on teardown');
 assert.ok(componentCode.includes('clearInterval(sequencerIntervalId)'), 'Sequencer interval is cleanly cleared on teardown');
 assert.ok(componentCode.includes('audioCtx.close()'), 'AudioContext is cleanly closed on teardown');
-console.log('✓ Component template, Collapsible HUD, and all DOM controls verified');
+console.log('✓ Component template, Collapsible HUD, Tab shortcuts, 32-step matrix, and all DOM controls verified');
 
 // 4. Mathematical DSP & Sound Synthesis Unit Tests
 console.log('4. Verifying Mathematical DSP Audio Algorithms...');

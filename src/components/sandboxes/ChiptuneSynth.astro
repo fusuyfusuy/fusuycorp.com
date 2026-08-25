@@ -50,7 +50,7 @@ const labels = {
     audioToggle: "Sesi Aç/Kapat",
     pianoTitle: "🎹 CANLI QWERTY CHIPTUNE PİYANOSU (TIKLAYIN VEYA TUŞLARA BASIN)",
     scopeTitle: "📺 CANLI CRT VEKTÖR OSİLOSKOP & FFT SPEKTRUMU",
-    tip: "💡 İPUCU: 16 adımlı ritim matrisini düzenleyin veya alttaki piyanoyu çalın. 'H' tuşu ile HUD'ı gizleyebilirsiniz."
+    tip: "💡 İPUCU: 16 adımlı ritim matrisini düzenleyin veya alttaki piyanoyu çalın. 'Tab' veya '\\' tuşu ile HUD'ı gizleyebilirsiniz."
   },
   en: {
     title: "8-BIT CHIPTUNE SYNTHESIZER HUD",
@@ -95,7 +95,7 @@ const labels = {
     audioToggle: "Toggle Audio",
     pianoTitle: "🎹 LIVE QWERTY CHIPTUNE PIANO (CLICK OR PRESS KEYS)",
     scopeTitle: "📺 LIVE CRT VECTOR OSCILLOSCOPE & FFT SPECTRUM",
-    tip: "💡 TIP: Toggle matrix cells to edit the 16-step sequence or jam live on the piano. Press 'H' to toggle HUD."
+    tip: "💡 TIP: Toggle matrix cells to edit the 16-step sequence or jam live on the piano. Press 'Tab' or '\\' to toggle HUD."
   }
 }[lang === 'en' ? 'en' : 'tr'];
 ---
@@ -133,7 +133,7 @@ const labels = {
           type="button" 
           id="btn-toggle-hud" 
           class="brutal-btn px-1.5 py-0.5 text-[10px] font-black bg-[#ffe600] text-black hover:bg-black hover:text-[#ffe600]"
-          title="Toggle HUD (H)"
+          title="Toggle HUD (Tab / \)"
           aria-label="Toggle HUD"
         >
           [ − ]
@@ -182,14 +182,17 @@ const labels = {
           {labels.presetsTitle}
         </label>
         <div class="grid grid-cols-3 gap-1">
-          <button type="button" class="chiptune-preset-btn brutal-btn py-1 px-1 text-[8px] bg-white dark:bg-neutral-800 text-black dark:text-white" data-preset="cyber">
-            {labels.presetCyber}
+          <button type="button" class="chiptune-preset-btn brutal-btn p-1 text-[8px] bg-white dark:bg-neutral-800 text-black dark:text-white flex flex-col items-center justify-center text-center leading-tight hover:bg-[#ffe600] active:bg-[#ff2a85] min-h-[38px]" data-preset="cyber" title={labels.presetCyber}>
+            <span class="text-[11px] leading-none mb-0.5">⚡</span>
+            <span class="w-full font-black tracking-tight truncate">CYBERPUNK</span>
           </button>
-          <button type="button" class="chiptune-preset-btn brutal-btn py-1 px-1 text-[8px] bg-white dark:bg-neutral-800 text-black dark:text-white" data-preset="dungeon">
-            {labels.presetDungeon}
+          <button type="button" class="chiptune-preset-btn brutal-btn p-1 text-[8px] bg-white dark:bg-neutral-800 text-black dark:text-white flex flex-col items-center justify-center text-center leading-tight hover:bg-[#ffe600] active:bg-[#ff2a85] min-h-[38px]" data-preset="dungeon" title={labels.presetDungeon}>
+            <span class="text-[11px] leading-none mb-0.5">🏰</span>
+            <span class="w-full font-black tracking-tight truncate">DUNGEON</span>
           </button>
-          <button type="button" class="chiptune-preset-btn brutal-btn py-1 px-1 text-[8px] bg-white dark:bg-neutral-800 text-black dark:text-white" data-preset="boss">
-            {labels.presetBoss}
+          <button type="button" class="chiptune-preset-btn brutal-btn p-1 text-[8px] bg-white dark:bg-neutral-800 text-black dark:text-white flex flex-col items-center justify-center text-center leading-tight hover:bg-[#ffe600] active:bg-[#ff2a85] min-h-[38px]" data-preset="boss" title={labels.presetBoss}>
+            <span class="text-[11px] leading-none mb-0.5">👾</span>
+            <span class="w-full font-black tracking-tight truncate">ARCADE BOSS</span>
           </button>
         </div>
       </div>
@@ -202,20 +205,20 @@ const labels = {
             {labels.plusChipsTitle}
           </label>
           <div class="grid grid-cols-3 gap-1">
-            <button type="button" class="chip-btn brutal-btn py-1 px-0.5 text-[8px] bg-[#ff2a85] text-white font-bold truncate" data-chip="nes">
-              {labels.chipNes}
+            <button type="button" class="chip-btn brutal-btn py-1 px-0.5 text-[8px] bg-[#ff2a85] text-white font-bold truncate" data-chip="nes" title="NES 2A03">
+              🕹️ NES 2A03
             </button>
-            <button type="button" class="chip-btn brutal-btn py-1 px-0.5 text-[8px] bg-white dark:bg-neutral-800 text-black dark:text-white font-bold truncate" data-chip="gameboy">
-              {labels.chipGb}
+            <button type="button" class="chip-btn brutal-btn py-1 px-0.5 text-[8px] bg-white dark:bg-neutral-800 text-black dark:text-white font-bold truncate" data-chip="gameboy" title="GAME BOY DMG">
+              🎮 GAME BOY
             </button>
-            <button type="button" class="chip-btn brutal-btn py-1 px-0.5 text-[8px] bg-white dark:bg-neutral-800 text-black dark:text-white font-bold truncate" data-chip="sid">
-              {labels.chipSid}
+            <button type="button" class="chip-btn brutal-btn py-1 px-0.5 text-[8px] bg-white dark:bg-neutral-800 text-black dark:text-white font-bold truncate" data-chip="sid" title="C64 SID 6581">
+              📼 C64 SID
             </button>
-            <button type="button" class="chip-btn brutal-btn py-1 px-0.5 text-[8px] bg-white dark:bg-neutral-800 text-black dark:text-white font-bold truncate" data-chip="fm">
-              {labels.chipFm}
+            <button type="button" class="chip-btn brutal-btn py-1 px-0.5 text-[8px] bg-white dark:bg-neutral-800 text-black dark:text-white font-bold truncate" data-chip="fm" title="SEGA YM2612 FM">
+              ⚡ SEGA FM
             </button>
-            <button type="button" class="chip-btn brutal-btn py-1 px-0.5 text-[8px] bg-white dark:bg-neutral-800 text-black dark:text-white font-bold truncate col-span-2" data-chip="amiga">
-              {labels.chipAmiga}
+            <button type="button" class="chip-btn brutal-btn py-1 px-0.5 text-[8px] bg-white dark:bg-neutral-800 text-black dark:text-white font-bold truncate col-span-2" data-chip="amiga" title="AMIGA PAULA">
+              💾 AMIGA PAULA
             </button>
           </div>
         </div>
@@ -282,14 +285,17 @@ const labels = {
             {labels.plusPresetsTitle}
           </label>
           <div class="grid grid-cols-3 gap-1">
-            <button type="button" class="chiptune-preset-btn brutal-btn py-1 px-1 text-[8px] bg-white dark:bg-neutral-800 text-black dark:text-white truncate" data-preset="megaman">
-              {labels.presetMegaMan}
+            <button type="button" class="chiptune-preset-btn brutal-btn p-1 text-[8px] bg-white dark:bg-neutral-800 text-black dark:text-white flex flex-col items-center justify-center text-center leading-tight hover:bg-[#ffe600] active:bg-[#ff2a85] min-h-[38px]" data-preset="megaman" title={labels.presetMegaMan}>
+              <span class="text-[11px] leading-none mb-0.5">🚀</span>
+              <span class="w-full font-black tracking-tight truncate">MEGA MAN</span>
             </button>
-            <button type="button" class="chiptune-preset-btn brutal-btn py-1 px-1 text-[8px] bg-white dark:bg-neutral-800 text-black dark:text-white truncate" data-preset="castlevania">
-              {labels.presetCastlevania}
+            <button type="button" class="chiptune-preset-btn brutal-btn p-1 text-[8px] bg-white dark:bg-neutral-800 text-black dark:text-white flex flex-col items-center justify-center text-center leading-tight hover:bg-[#ffe600] active:bg-[#ff2a85] min-h-[38px]" data-preset="castlevania" title={labels.presetCastlevania}>
+              <span class="text-[11px] leading-none mb-0.5">🧛</span>
+              <span class="w-full font-black tracking-tight truncate">CASTLEVANIA</span>
             </button>
-            <button type="button" class="chiptune-preset-btn brutal-btn py-1 px-1 text-[8px] bg-white dark:bg-neutral-800 text-black dark:text-white truncate" data-preset="spacefm">
-              {labels.presetSpaceFm}
+            <button type="button" class="chiptune-preset-btn brutal-btn p-1 text-[8px] bg-white dark:bg-neutral-800 text-black dark:text-white flex flex-col items-center justify-center text-center leading-tight hover:bg-[#ffe600] active:bg-[#ff2a85] min-h-[38px]" data-preset="spacefm" title={labels.presetSpaceFm}>
+              <span class="text-[11px] leading-none mb-0.5">🌌</span>
+              <span class="w-full font-black tracking-tight truncate">SPACE FM</span>
             </button>
           </div>
         </div>
@@ -335,11 +341,11 @@ const labels = {
     <div class="space-y-2 mb-6 overflow-x-auto pb-2 no-scrollbar">
       
       <!-- Step Numbers Header -->
-      <div class="flex items-center min-w-[720px]">
-        <div class="w-36 text-[10px] font-bold text-neutral-500 uppercase tracking-widest pl-1">TRACK // STEP</div>
-        <div class="grid grid-cols-16 flex-1 gap-1" id="step-markers-grid">
-          {Array.from({ length: 16 }).map((_, i) => (
-            <div class={`step-marker text-center text-[9px] font-bold py-0.5 border border-neutral-800 ${i % 4 === 0 ? 'text-[#ffe600] bg-neutral-900' : 'text-neutral-500'}`} data-step={i}>
+      <div class="flex items-center min-w-[640px] sm:min-w-0 w-full">
+        <div class="w-28 sm:w-36 flex-shrink-0 text-[9px] sm:text-[10px] font-bold text-neutral-500 uppercase tracking-widest pl-1">TRACK // STEP</div>
+        <div class="grid grid-cols-16 flex-1 gap-0.5 sm:gap-1 min-w-0" id="step-markers-grid">
+          {Array.from({ length: 32 }).map((_, i) => (
+            <div class={`step-marker text-center text-[7px] sm:text-[8px] font-bold py-0.5 border border-neutral-800 ${i >= 16 ? 'step-extra hidden' : ''} ${i % 4 === 0 ? 'text-[#ffe600] bg-neutral-900' : 'text-neutral-500'}`} data-step={i}>
               {i + 1}
             </div>
           ))}
@@ -347,65 +353,65 @@ const labels = {
       </div>
 
       <!-- Track 0: Pulse Lead -->
-      <div class="flex items-center min-w-[720px] track-row" data-track="0">
-        <div class="w-36 flex items-center justify-between pr-2">
+      <div class="flex items-center min-w-[640px] sm:min-w-0 w-full track-row" data-track="0">
+        <div class="w-28 sm:w-36 flex-shrink-0 flex items-center justify-between pr-2">
           <span class="text-xs font-bold text-[#ff2a85] truncate">{labels.trackLead}</span>
           <div class="flex space-x-1">
             <button type="button" class="track-mute-btn px-1 py-0.2 text-[8px] font-bold border border-neutral-700 bg-neutral-800 text-neutral-300 hover:text-white" title="Mute">M</button>
             <button type="button" class="track-solo-btn px-1 py-0.2 text-[8px] font-bold border border-neutral-700 bg-neutral-800 text-neutral-300 hover:text-[#ffe600]" title="Solo">S</button>
           </div>
         </div>
-        <div class="grid grid-cols-16 flex-1 gap-1 track-cells-container" data-track="0">
-          {Array.from({ length: 16 }).map((_, i) => (
-            <button type="button" class="step-cell h-8 border border-neutral-700 bg-neutral-900 transition-all hover:border-[#ff2a85] cursor-pointer text-[8px] font-mono flex items-center justify-center" data-step={i} data-track="0"></button>
+        <div class="grid grid-cols-16 flex-1 gap-0.5 sm:gap-1 min-w-0 track-cells-container" data-track="0">
+          {Array.from({ length: 32 }).map((_, i) => (
+            <button type="button" class={`step-cell h-7 sm:h-8 border border-neutral-700 bg-neutral-900 transition-all hover:border-[#ff2a85] cursor-pointer text-[7px] sm:text-[8px] font-mono flex items-center justify-center p-0 ${i >= 16 ? 'step-extra hidden' : ''}`} data-step={i} data-track="0"></button>
           ))}
         </div>
       </div>
 
       <!-- Track 1: Bass Sub -->
-      <div class="flex items-center min-w-[720px] track-row" data-track="1">
-        <div class="w-36 flex items-center justify-between pr-2">
+      <div class="flex items-center min-w-[640px] sm:min-w-0 w-full track-row" data-track="1">
+        <div class="w-28 sm:w-36 flex-shrink-0 flex items-center justify-between pr-2">
           <span class="text-xs font-bold text-[#00f0ff] truncate">{labels.trackBass}</span>
           <div class="flex space-x-1">
             <button type="button" class="track-mute-btn px-1 py-0.2 text-[8px] font-bold border border-neutral-700 bg-neutral-800 text-neutral-300 hover:text-white" title="Mute">M</button>
             <button type="button" class="track-solo-btn px-1 py-0.2 text-[8px] font-bold border border-neutral-700 bg-neutral-800 text-neutral-300 hover:text-[#ffe600]" title="Solo">S</button>
           </div>
         </div>
-        <div class="grid grid-cols-16 flex-1 gap-1 track-cells-container" data-track="1">
-          {Array.from({ length: 16 }).map((_, i) => (
-            <button type="button" class="step-cell h-8 border border-neutral-700 bg-neutral-900 transition-all hover:border-[#00f0ff] cursor-pointer text-[8px] font-mono flex items-center justify-center" data-step={i} data-track="1"></button>
+        <div class="grid grid-cols-16 flex-1 gap-0.5 sm:gap-1 min-w-0 track-cells-container" data-track="1">
+          {Array.from({ length: 32 }).map((_, i) => (
+            <button type="button" class={`step-cell h-7 sm:h-8 border border-neutral-700 bg-neutral-900 transition-all hover:border-[#00f0ff] cursor-pointer text-[7px] sm:text-[8px] font-mono flex items-center justify-center p-0 ${i >= 16 ? 'step-extra hidden' : ''}`} data-step={i} data-track="1"></button>
           ))}
         </div>
       </div>
 
       <!-- Track 2: Kick Sub -->
-      <div class="flex items-center min-w-[720px] track-row" data-track="2">
-        <div class="w-36 flex items-center justify-between pr-2">
+      <div class="flex items-center min-w-[640px] sm:min-w-0 w-full track-row" data-track="2">
+        <div class="w-28 sm:w-36 flex-shrink-0 flex items-center justify-between pr-2">
           <span class="text-xs font-bold text-[#ffe600] truncate">{labels.trackKick}</span>
           <div class="flex space-x-1">
             <button type="button" class="track-mute-btn px-1 py-0.2 text-[8px] font-bold border border-neutral-700 bg-neutral-800 text-neutral-300 hover:text-white" title="Mute">M</button>
             <button type="button" class="track-solo-btn px-1 py-0.2 text-[8px] font-bold border border-neutral-700 bg-neutral-800 text-neutral-300 hover:text-[#ffe600]" title="Solo">S</button>
           </div>
         </div>
-        <div class="grid grid-cols-16 flex-1 gap-1 track-cells-container" data-track="2">
-          {Array.from({ length: 16 }).map((_, i) => (
-            <button type="button" class="step-cell h-8 border border-neutral-700 bg-neutral-900 transition-all hover:border-[#ffe600] cursor-pointer text-[8px] font-mono flex items-center justify-center" data-step={i} data-track="2"></button>
+        <div class="grid grid-cols-16 flex-1 gap-0.5 sm:gap-1 min-w-0 track-cells-container" data-track="2">
+          {Array.from({ length: 32 }).map((_, i) => (
+            <button type="button" class={`step-cell h-7 sm:h-8 border border-neutral-700 bg-neutral-900 transition-all hover:border-[#ffe600] cursor-pointer text-[7px] sm:text-[8px] font-mono flex items-center justify-center p-0 ${i >= 16 ? 'step-extra hidden' : ''}`} data-step={i} data-track="2"></button>
           ))}
         </div>
       </div>
 
       <!-- Track 3: Noise Snare / Hi-Hat -->
-      <div class="flex items-center min-w-[720px] track-row" data-track="3">
-        <div class="w-36 flex items-center justify-between pr-2">
+      <div class="flex items-center min-w-[640px] sm:min-w-0 w-full track-row" data-track="3">
+        <div class="w-28 sm:w-36 flex-shrink-0 flex items-center justify-between pr-2">
           <span class="text-xs font-bold text-[#10b981] truncate">{labels.trackNoise}</span>
           <div class="flex space-x-1">
             <button type="button" class="track-mute-btn px-1 py-0.2 text-[8px] font-bold border border-neutral-700 bg-neutral-800 text-neutral-300 hover:text-white" title="Mute">M</button>
             <button type="button" class="track-solo-btn px-1 py-0.2 text-[8px] font-bold border border-neutral-700 bg-neutral-800 text-neutral-300 hover:text-[#ffe600]" title="Solo">S</button>
           </div>
         </div>
-        <div class="grid grid-cols-16 flex-1 gap-1 track-cells-container" data-track="3">
-          {Array.from({ length: 16 }).map((_, i) => (
-            <button type="button" class="step-cell h-8 border border-neutral-700 bg-neutral-900 transition-all hover:border-[#10b981] cursor-pointer text-[8px] font-mono flex items-center justify-center" data-step={i} data-track="3"></button>
+        <div class="grid grid-cols-16 flex-1 gap-0.5 sm:gap-1 min-w-0 track-cells-container" data-track="3">
+          {Array.from({ length: 32 }).map((_, i) => (
+            <button type="button" class={`step-cell h-7 sm:h-8 border border-neutral-700 bg-neutral-900 transition-all hover:border-[#10b981] cursor-pointer text-[7px] sm:text-[8px] font-mono flex items-center justify-center p-0 ${i >= 16 ? 'step-extra hidden' : ''}`} data-step={i} data-track="3"></button>
           ))}
         </div>
       </div>
@@ -512,6 +518,9 @@ const labels = {
       if (plusBadge) plusBadge.classList.toggle('hidden', !active);
       if (plusPanel) plusPanel.classList.toggle('hidden', !active);
       if (stepsLengthContainer) stepsLengthContainer.classList.toggle('hidden', !active);
+      if (!active && totalSteps === 32) {
+        setStepMode(16);
+      }
     };
 
     const onPlusToggle = (e: any) => {
@@ -955,7 +964,8 @@ const labels = {
       const target = e.target as HTMLElement | null;
       if (target && (target.tagName === 'INPUT' || target.tagName === 'TEXTAREA' || target.tagName === 'SELECT')) return;
 
-      if (e.key === 'h' || e.key === 'H') {
+      if (e.key === 'Tab' || e.key === '\\') {
+        e.preventDefault();
         toggleHud();
         return;
       }
@@ -1172,29 +1182,49 @@ const labels = {
       });
     });
 
-    // 16 / 32 Steps Switcher
+    // 16 / 32 Steps Switcher Controller
     const btnSteps16 = document.getElementById('btn-steps-16');
     const btnSteps32 = document.getElementById('btn-steps-32');
 
-    btnSteps16?.addEventListener('click', () => {
-      totalSteps = 16;
-      btnSteps16.classList.add('bg-[#ff2a85]', 'text-white');
-      btnSteps16.classList.remove('bg-neutral-800', 'text-neutral-400');
-      btnSteps32?.classList.add('bg-neutral-800', 'text-neutral-400');
-      btnSteps32?.classList.remove('bg-[#ff2a85]', 'text-white');
-    });
+    function setStepMode(steps: 16 | 32) {
+      totalSteps = steps;
+      const is32 = steps === 32;
 
-    btnSteps32?.addEventListener('click', () => {
-      totalSteps = 32;
-      btnSteps32.classList.add('bg-[#ff2a85]', 'text-white');
-      btnSteps32.classList.remove('bg-neutral-800', 'text-neutral-400');
-      btnSteps16?.classList.add('bg-neutral-800', 'text-neutral-400');
-      btnSteps16?.classList.remove('bg-[#ff2a85]', 'text-white');
-    });
+      if (btnSteps16 && btnSteps32) {
+        btnSteps16.classList.toggle('bg-[#ff2a85]', !is32);
+        btnSteps16.classList.toggle('text-white', !is32);
+        btnSteps16.classList.toggle('bg-neutral-800', is32);
+        btnSteps16.classList.toggle('text-neutral-400', is32);
+
+        btnSteps32.classList.toggle('bg-[#ff2a85]', is32);
+        btnSteps32.classList.toggle('text-white', is32);
+        btnSteps32.classList.toggle('bg-neutral-800', !is32);
+        btnSteps32.classList.toggle('text-neutral-400', !is32);
+      }
+
+      // Toggle grid-cols-16 / grid-cols-32 on all matrix grids
+      const grids = document.querySelectorAll('.track-cells-container, #step-markers-grid');
+      grids.forEach((g) => {
+        g.classList.toggle('grid-cols-16', !is32);
+        g.classList.toggle('grid-cols-32', is32);
+      });
+
+      // Toggle visibility of extra steps 16..31
+      document.querySelectorAll('.step-extra').forEach((el) => {
+        el.classList.toggle('hidden', !is32);
+      });
+    }
+
+    btnSteps16?.addEventListener('click', () => setStepMode(16));
+    btnSteps32?.addEventListener('click', () => setStepMode(32));
 
     // Preset Loader
     function loadPreset(name: string) {
       grid = Array.from({ length: 4 }, () => Array(32).fill(false));
+
+      if (['megaman', 'castlevania', 'spacefm'].includes(name) && isPlusMode) {
+        setStepMode(32);
+      }
 
       if (name === 'cyber') {
         grid[0] = [true, false, true, false, true, true, false, true, true, false, true, false, true, true, false, true, ...Array(16).fill(false)];
@@ -1212,20 +1242,20 @@ const labels = {
         grid[2] = [true, false, false, true, true, false, false, true, true, false, false, true, true, false, false, true, ...Array(16).fill(false)];
         grid[3] = [false, true, false, true, false, true, false, true, false, true, false, true, false, true, false, true, ...Array(16).fill(false)];
       } else if (name === 'megaman') {
-        grid[0] = [true, false, true, true, false, true, false, true, true, false, true, true, false, true, true, false, ...Array(16).fill(false)];
-        grid[1] = [true, false, false, false, true, false, false, false, true, false, false, false, true, false, false, false, ...Array(16).fill(false)];
-        grid[2] = [true, false, false, false, true, false, false, false, true, false, false, false, true, false, false, false, ...Array(16).fill(false)];
-        grid[3] = [false, false, true, false, false, false, true, false, false, false, true, false, false, false, true, false, ...Array(16).fill(false)];
+        grid[0] = [true, false, true, true, false, true, false, true, true, false, true, true, false, true, true, false, true, true, false, true, false, true, true, false, true, true, false, true, true, true, false, true];
+        grid[1] = [true, false, false, false, true, false, false, false, true, false, false, false, true, false, false, false, true, false, false, false, true, false, false, false, true, false, false, false, true, false, true, false];
+        grid[2] = [true, false, false, false, true, false, false, false, true, false, false, false, true, false, false, false, true, false, false, false, true, false, false, false, true, false, false, false, true, false, true, false];
+        grid[3] = [false, false, true, false, false, false, true, false, false, false, true, false, false, false, true, false, false, false, true, false, false, false, true, false, false, false, true, false, false, true, true, true];
       } else if (name === 'castlevania') {
-        grid[0] = [true, true, true, false, true, true, true, false, true, true, true, false, true, false, true, false, ...Array(16).fill(false)];
-        grid[1] = [false, true, false, true, false, true, false, true, false, true, false, true, false, true, false, true, ...Array(16).fill(false)];
-        grid[2] = [true, false, false, false, true, false, false, false, true, false, false, false, true, false, false, false, ...Array(16).fill(false)];
-        grid[3] = [true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, ...Array(16).fill(false)];
+        grid[0] = [true, true, true, false, true, true, true, false, true, true, true, false, true, false, true, false, true, true, true, false, true, true, true, false, true, false, true, false, true, true, false, true];
+        grid[1] = [false, true, false, true, false, true, false, true, false, true, false, true, false, true, false, true, false, true, false, true, false, true, false, true, false, true, false, true, false, true, true, true];
+        grid[2] = [true, false, false, false, true, false, false, false, true, false, false, false, true, false, false, false, true, false, false, false, true, false, false, false, true, false, false, false, true, false, false, false];
+        grid[3] = [true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true];
       } else if (name === 'spacefm') {
-        grid[0] = [true, false, false, true, true, false, true, false, false, true, true, false, true, false, false, true, ...Array(16).fill(false)];
-        grid[1] = [true, false, false, false, true, false, false, false, true, false, false, false, true, false, false, false, ...Array(16).fill(false)];
-        grid[2] = [true, false, false, false, true, false, false, false, true, false, false, false, true, false, false, false, ...Array(16).fill(false)];
-        grid[3] = [false, true, true, false, false, true, true, false, false, true, true, false, false, true, true, false, ...Array(16).fill(false)];
+        grid[0] = [true, false, false, true, true, false, true, false, false, true, true, false, true, false, false, true, true, false, true, false, true, true, false, false, true, false, true, true, false, true, false, true];
+        grid[1] = [true, false, false, false, true, false, false, false, true, false, false, false, true, false, false, false, true, false, false, false, true, false, false, false, true, false, false, false, true, false, false, false];
+        grid[2] = [true, false, false, false, true, false, false, false, true, false, false, false, true, false, false, false, true, false, false, false, true, false, false, false, true, false, false, false, true, false, false, false];
+        grid[3] = [false, true, true, false, false, true, true, false, false, true, true, false, false, true, true, false, false, true, true, false, false, true, true, false, false, true, true, false, false, true, true, false];
       }
 
       // Refresh Grid UI
@@ -1287,5 +1317,8 @@ const labels = {
 <style>
   .grid-cols-16 {
     grid-template-columns: repeat(16, minmax(0, 1fr));
+  }
+  .grid-cols-32 {
+    grid-template-columns: repeat(32, minmax(0, 1fr));
   }
 </style>
