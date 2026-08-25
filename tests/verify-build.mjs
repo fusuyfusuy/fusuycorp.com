@@ -424,7 +424,7 @@ for (const slug of sandboxSlugs) {
     `btn-fullscreen-${slug}`,
     'TAM EKRAN'
   ];
-  if (['particle-physics', 'boids', 'fluid-dynamics', 'reaction-diffusion', 'chiptune'].includes(slug)) {
+  if (['particle-physics', 'cellular-automata', 'boids', 'fluid-dynamics', 'reaction-diffusion', 'chiptune'].includes(slug)) {
     trRequired.push(`btn-plus-${slug}`);
     trRequired.push('SÜRPRİZ! BU DENEYİN BİR PLUS MODU VAR');
   }
@@ -437,7 +437,7 @@ for (const slug of sandboxSlugs) {
     `btn-fullscreen-${slug}`,
     'FULLSCREEN'
   ];
-  if (['particle-physics', 'boids', 'fluid-dynamics', 'reaction-diffusion', 'chiptune'].includes(slug)) {
+  if (['particle-physics', 'cellular-automata', 'boids', 'fluid-dynamics', 'reaction-diffusion', 'chiptune'].includes(slug)) {
     enRequired.push(`btn-plus-${slug}`);
     enRequired.push('SURPRISE! THIS EXPERIMENT HAS A PLUS MODE');
   }
@@ -843,6 +843,12 @@ import('../src/utils/terminal/vfs.ts').then(async ({ VirtualFileSystem }) => {
   await import('./cruel-vfs-invariant-checker.mjs');
   await import('./cruel-sandbox-ast-auditor.mjs');
   await import('./cruel-content-collections-auditor.mjs');
+  await import('./verify-mobile-header.mjs');
+  await import('./verify-no-twitter.mjs');
+  await import('./verify-hidden-classes.mjs');
+  await import('./verify-cellular-automata.mjs');
+  await import('./verify-boids.mjs');
+  await import('./verify-chiptune.mjs');
 
   console.log('\n========================================================================');
   console.log('🏆 ALL 118 STATIC ROUTES & ALL 5 CRUEL STERN TEST BATTERIES PASSED (EXIT 0)');
