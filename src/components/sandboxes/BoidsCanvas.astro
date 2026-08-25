@@ -108,7 +108,7 @@ const labels = {
           type="button" 
           id="btn-toggle-hud" 
           class="brutal-btn px-1.5 py-0.5 text-[10px] font-black bg-[#ffe600] text-black hover:bg-black hover:text-[#ffe600]"
-          title="Toggle HUD (H)"
+          title="Toggle HUD (Tab / H)"
           aria-label="Toggle HUD"
         >
           [ − ]
@@ -1193,9 +1193,10 @@ const labels = {
     });
 
     const onKeyDown = (e: KeyboardEvent) => {
-      if (e.key === 'h' || e.key === 'H') {
+      if (e.key === 'Tab' || e.key === 'h' || e.key === 'H' || e.key === '\\') {
         const target = e.target as HTMLElement | null;
         if (target && (target.tagName === 'INPUT' || target.tagName === 'TEXTAREA' || target.tagName === 'SELECT')) return;
+        if (e.key === 'Tab') e.preventDefault();
         toggleHud();
       }
     };
