@@ -15,7 +15,7 @@ const t = useTranslations(validLang);
 const sandboxes = (localizedProjects[validLang] || []).filter((p) => p.category === 'sandbox');
 
 const isWhoami = currentPath === '/whoami' || currentPath === '/en/whoami' || currentPath.startsWith('/whoami/') || currentPath.startsWith('/en/whoami/');
-const isDirectory = currentPath === '/' || currentPath === '/en';
+const isDirectory = currentPath === '/' || currentPath === '/en' || currentPath === '/en/';
 const isSandboxes = currentPath.includes('/sandboxes');
 const isViblog = currentPath.includes('/viblog');
 const isDiscussions = currentPath.includes('/discussions');
@@ -98,7 +98,7 @@ const enPath = getLocalizedPath(currentPath, 'en');
     </a>
 
     <!-- Nav Items -->
-    <nav class="flex items-center space-x-2 sm:space-x-3">
+    <nav class="flex items-center space-x-2 sm:space-x-3 overflow-x-auto no-scrollbar max-w-full pb-1 sm:pb-0">
       <!-- 01 Directory -->
       <a
         href={rootPath}

@@ -476,9 +476,14 @@ const labels = {
       // Run clock cycles based on clockHz
       if (running) {
         const interval = 1000 / clockHz;
-        while (now - lastClockTime >= interval) {
+        if (now - lastClockTime > 500) {
+          lastClockTime = now - interval;
+        }
+        let cycles = 0;
+        while (now - lastClockTime >= interval && cycles < 20) {
           step();
           lastClockTime += interval;
+          cycles++;
           if (!running) break;
         }
       } else {
@@ -550,6 +555,9 @@ const labels = {
   document.addEventListener('astro:page-load', initBefungeVm);
   document.addEventListener('astro:before-swap', () => {
     if (rafId !== null) cancelAnimationFrame(rafId);
-    if (audioCtx && audioCtx.state !== 'closed') audioCtx.close();
-  }, { once: true });
+    if (audioCtx) {
+      audioCtx.close().catch(() => {});
+      audioCtx = null;
+    }
+  });
 </script>

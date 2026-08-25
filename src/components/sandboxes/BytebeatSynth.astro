@@ -380,9 +380,12 @@ const labels = {
   }
 
   initBytebeat();
-    document.addEventListener('astro:page-load', initBytebeat);
+  document.addEventListener('astro:page-load', initBytebeat);
   document.addEventListener('astro:before-swap', () => {
     if (rafId !== null) cancelAnimationFrame(rafId);
-    if (audioCtx && audioCtx.state !== 'closed') audioCtx.close();
-  }, { once: true });
+    if (audioCtx) {
+      audioCtx.close().catch(() => {});
+      audioCtx = null;
+    }
+  });
 </script>

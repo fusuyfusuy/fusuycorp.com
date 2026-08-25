@@ -65,6 +65,13 @@ export const trSandboxResources: Record<string, SandboxLearningData> = {
         authorOrSource: "Martin Gardner (Scientific American, 1970)",
         url: "https://www.scientificamerican.com/",
         description: "Conway'in Hayat Oyunu'nu dünyaya tanıtan dönüm noktası makale."
+      },
+      {
+        title: "LifeWiki: Kapsamlı Desen ve Kural Ansiklopedisi",
+        type: "tool",
+        authorOrSource: "ConwayLife Topluluğu",
+        url: "https://conwaylife.com/wiki/",
+        description: "Conway Hayat Oyunu'ndaki osilatörler, uzay gemileri, tabancalar ve Turing makinelerinin devasa arşivi."
       }
     ]
   },
@@ -80,6 +87,11 @@ export const trSandboxResources: Record<string, SandboxLearningData> = {
         label: "Avcı Panik Dağılımı",
         instruction: "Avcı hızını artırın ve Bütünleşmeyi (Cohesion) minimuma indirin.",
         expectedResult: "Sürünün avcıdan kaçarken kaotik panik mikro kümelerine ayrıldığını görün."
+      },
+      {
+        label: "Sıkı Balık Sürüsü Kümelenmesi",
+        instruction: "Yönelme (Alignment) ve Bütünleşmeyi (Cohesion) maksimuma getirin, Ayrılmayı (Separation) 1.5 seviyesinde bırakın.",
+        expectedResult: "Boidlerin bir sardalya sürüsü gibi kusursuz senkronize akışkan bir şerit oluşturduğunu gözlemleyin."
       }
     ],
     resources: [
@@ -89,6 +101,13 @@ export const trSandboxResources: Record<string, SandboxLearningData> = {
         authorOrSource: "Craig W. Reynolds (ACM SIGGRAPH 1987)",
         url: "https://www.red3d.com/cwr/boids/",
         description: "Yapay yaşam sürü algoritmalarını kuran orijinal makale."
+      },
+      {
+        title: "Otonom Karakterler İçin Yönlendirme Davranışları",
+        type: "article",
+        authorOrSource: "Craig Reynolds (GDC 1999)",
+        url: "https://www.red3d.com/cwr/steer/",
+        description: "Arama, kaçma, varış, gezinme ve engellerden sakınma mekanizmalarının kapsamlı kılavuzu."
       }
     ]
   },
@@ -233,6 +252,13 @@ export const trSandboxResources: Record<string, SandboxLearningData> = {
         authorOrSource: "Jos Stam (ACM SIGGRAPH 1999)",
         url: "https://www.dgp.toronto.edu/public_user/stam/reality/Research/pdf/ns.pdf",
         description: "Gerçek zamanlı akışkan simülasyonunu her zaman adımında kararlı kılan dönüm noktası makale."
+      },
+      {
+        title: "Real-Time Fluid Dynamics for Games (Oyunlar İçin Gerçek Zamanlı Akışkanlar)",
+        type: "article",
+        authorOrSource: "Jos Stam (GDC 2003)",
+        url: "https://www.dgp.toronto.edu/public_user/stam/reality/Research/pdf/GDC03.pdf",
+        description: "Izgara tabanlı akışkan çözücüler için C kaynak kodu içeren pratik uygulama rehberi."
       }
     ]
   },
@@ -257,6 +283,13 @@ export const trSandboxResources: Record<string, SandboxLearningData> = {
         authorOrSource: "Atsushi Tero et al. (Science, 2010)",
         url: "https://www.science.org/doi/10.1126/science.1177894",
         description: "Cıvık mantarın insan mühendislerle aynı verimlilikte taşıma ağı tasarlaması üzerine araştırma."
+      },
+      {
+        title: "Characteristics of Pattern Formation in Physarum Model (Physarum Modelinde Desen Oluşumu)",
+        type: "paper",
+        authorOrSource: "Jeff Jones (Artificial Life, 2010)",
+        url: "https://uwe-repository.worktribe.com/output/980579",
+        description: "Cıvık mantar belirişini modelleyen temel çoklu-ajan simülasyon algoritması."
       }
     ]
   },
@@ -425,6 +458,13 @@ export const trSandboxResources: Record<string, SandboxLearningData> = {
         authorOrSource: "John C. Hart (IEEE Visualization 1989)",
         url: "https://grail.cs.washington.edu/projects/implicit-surfaces/hart.pdf",
         description: "İşaretsel mesafe küreleriyle ışın yürütmeyi kuran makale."
+      },
+      {
+        title: "Distance Functions & 3D Modeling (Mesafe Fonksiyonları ve 3D Modelleme)",
+        type: "article",
+        authorOrSource: "Inigo Quilez (Shadertoy Yaratıcısı)",
+        url: "https://iquilezles.org/articles/distfunctions/",
+        description: "Temel geometriler, CSG boolean işlemleri ve aydınlatma tekniklerinin matematiksel kütüphanesi."
       }
     ]
   },
@@ -545,6 +585,13 @@ export const trSandboxResources: Record<string, SandboxLearningData> = {
         authorOrSource: "Alan M. Turing (1952)",
         url: "https://royalsocietypublishing.org/doi/10.1098/rstb.1952.0012",
         description: "Alan Turing'in biyolojide reaksiyon-difüzyon sistemlerini kuran dönüm noktası makalesi."
+      },
+      {
+        title: "Complex Patterns in a Simple System (Basit Bir Sistemde Karmaşık Desenler)",
+        type: "paper",
+        authorOrSource: "John E. Pearson (Science, 1993)",
+        url: "https://www.science.org/doi/10.1126/science.261.5118.189",
+        description: "Gray-Scott modelinde benek, çizgi ve spiral kaos faz uzaylarının sınıflandırılması."
       }
     ]
   },

@@ -204,16 +204,25 @@ const labels = {
       delayNode.delayTime.setValueAtTime(0.3, audioCtx.currentTime);
       delayFeedback.gain.setValueAtTime(feedbackAmount, audioCtx.currentTime);
 
+      // Master Compressor for ear safety
+      const compressor = audioCtx.createDynamicsCompressor();
+      compressor.threshold.setValueAtTime(-12, audioCtx.currentTime);
+      compressor.knee.setValueAtTime(30, audioCtx.currentTime);
+      compressor.ratio.setValueAtTime(12, audioCtx.currentTime);
+      compressor.attack.setValueAtTime(0.003, audioCtx.currentTime);
+      compressor.release.setValueAtTime(0.25, audioCtx.currentTime);
+      compressor.connect(audioCtx.destination);
+
       // Routing
       osc.connect(filter);
       filter.connect(gain);
-      gain.connect(audioCtx.destination);
+      gain.connect(compressor);
 
       // Delay loop
       gain.connect(delayNode);
       delayNode.connect(delayFeedback);
       delayFeedback.connect(delayNode);
-      delayFeedback.connect(audioCtx.destination);
+      delayFeedback.connect(compressor);
 
       osc.start();
       isPlaying = true;
@@ -351,9 +360,12 @@ const labels = {
   }
 
   initTheremin();
-    document.addEventListener('astro:page-load', initTheremin);
+  document.addEventListener('astro:page-load', initTheremin);
   document.addEventListener('astro:before-swap', () => {
     if (rafId !== null) cancelAnimationFrame(rafId);
-    if (audioCtx && audioCtx.state !== 'closed') audioCtx.close();
-  }, { once: true });
+    if (audioCtx) {
+      audioCtx.close().catch(() => {});
+      audioCtx = null;
+    }
+  });
 </script>

@@ -11,6 +11,7 @@ const t = useTranslations(lang);
   description="The coordinate you requested dissolved into the digital ether or never existed."
   currentPath="/en/404"
   lang={lang}
+  noindex={true}
 >
   <div class="max-w-4xl mx-auto py-8 sm:py-16 space-y-8">
     <!-- Top Status / Marquee Pill -->
@@ -100,13 +101,20 @@ const t = useTranslations(lang);
     function init404EnPage() {
       const pathEl = document.getElementById('requested-path');
       if (pathEl && typeof window !== 'undefined') {
-        pathEl.textContent = window.location.pathname + window.location.search;
+        try {
+          pathEl.textContent = decodeURIComponent(window.location.pathname + window.location.search + window.location.hash);
+        } catch {
+          pathEl.textContent = window.location.pathname + window.location.search + window.location.hash;
+        }
       }
 
       const termBtn = document.getElementById('open-terminal-404-en-btn');
-      termBtn?.addEventListener('click', () => {
-        window.dispatchEvent(new CustomEvent('toggle-terminal'));
-      });
+      if (termBtn && !(termBtn as any).__bound) {
+        (termBtn as any).__bound = true;
+        termBtn.addEventListener('click', () => {
+          window.dispatchEvent(new CustomEvent('toggle-terminal'));
+        });
+      }
     }
 
     init404EnPage();

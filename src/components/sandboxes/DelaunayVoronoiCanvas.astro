@@ -21,8 +21,8 @@ const labels = {
     pointCount: "POINT DENSITY",
     viewMode: "DUAL VIEW MODE",
     animate: "ANIMATED PARTICLES",
-    clear: "{labels.clear}",
-    random: "{labels.random}",
+    clear: "🗑 CLEAR",
+    random: "🎲 RANDOM RESEED",
     tip: "💡 TIP: Click to insert new geometry points or watch dynamic Bowyer-Watson mesh triangulation."
   }
 }[lang === 'en' ? 'en' : 'tr'];
@@ -100,6 +100,11 @@ const labels = {
   let rafId: number | null = null;
 
   function initDelaunayVoronoi() {
+    if (rafId !== null) {
+      cancelAnimationFrame(rafId);
+      rafId = null;
+    }
+
     const container = document.getElementById('voronoi-container');
     const canvas = document.getElementById('voronoi-canvas') as HTMLCanvasElement;
     if (!container || !canvas) return;

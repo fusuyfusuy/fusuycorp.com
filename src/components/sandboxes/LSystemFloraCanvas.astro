@@ -20,13 +20,13 @@ const labels = {
   },
   en: {
     title: "L-SYSTEM BOTANICAL FLORA",
-    species: "{labels.species}",
+    species: "// BOTANICAL SPECIES & TREES",
     audioOn: "🔊 AUDIO: ON",
     audioOff: "🔇 AUDIO: OFF",
     iteration: "GROWTH ITERATION",
     branchAngle: "BRANCHING ANGLE",
     windSpeed: "WIND OSCILLATION",
-    reseed: "{labels.reseed}",
+    reseed: "🌱 RESEED FLORA",
     tip: "💡 TIP: Observe Aristid Lindenmayer's parallel rewriting grammars generating biological flora."
   }
 }[lang === 'en' ? 'en' : 'tr'];
@@ -180,7 +180,6 @@ const labels = {
     let lastMouseY = 0;
 
     // WebAudio Wind Chimes
-    let audioCtx: AudioContext | null = null;
     let isAudioOn = false;
     const PENTATONIC_FREQS = [220, 247.5, 275, 330, 371.25, 440, 495, 550, 660, 742.5, 880];
 
@@ -402,6 +401,9 @@ const labels = {
   document.addEventListener('astro:page-load', initLSystem);
   document.addEventListener('astro:before-swap', () => {
     if (rafId !== null) cancelAnimationFrame(rafId);
-    if (audioCtx && audioCtx.state !== 'closed') audioCtx.close();
-  }, { once: true });
+    if (audioCtx) {
+      audioCtx.close().catch(() => {});
+      audioCtx = null;
+    }
+  });
 </script>

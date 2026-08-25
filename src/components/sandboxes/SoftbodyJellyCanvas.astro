@@ -23,8 +23,8 @@ const labels = {
     damping: "DAMPING FACTOR",
     pressure: "INTERNAL PRESSURE",
     gravity: "GRAVITY FORCE",
-    clear: "{labels.clear}",
-    dropJelly: "{labels.dropJelly}",
+    clear: "🗑 RESET",
+    dropJelly: "🍮 DROP JELLY",
     tip: "💡 TIP: Grab vertices and fling the deformable spring-mass lattice against boundaries."
   }
 }[lang === 'en' ? 'en' : 'tr'];
@@ -331,10 +331,10 @@ const labels = {
       mouseX = e.clientX - rect.left;
       mouseY = e.clientY - rect.top;
       if (draggedPoint) {
+        draggedPoint.oldX = draggedPoint.x;
+        draggedPoint.oldY = draggedPoint.y;
         draggedPoint.x = mouseX;
         draggedPoint.y = mouseY;
-        draggedPoint.oldX = mouseX;
-        draggedPoint.oldY = mouseY;
       }
     });
 

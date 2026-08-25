@@ -12,7 +12,7 @@ export const profiles: Record<Locale, ProfileData> = {
       "Selam, ben Yusuf (@fusuyfusuy). Dağınık internet dünyasında yüksek hızlı, sıfır-jank ve gerçek problemlere dokunan bağımsız sistemler inşa eden bir yazılım mühendisiyim.",
       "Modern webin şişkin paketlere, mor degrade SaaS şablonlarına ve yüzeysel yapay zeka çöpüne teslim olmasına karşıyım. Python/FastAPI, Bun, Meilisearch ve PostgreSQL ile yüksek verimli arka uçlar kurarken; ön yüzde ise sıfır harici bağımlılıkla saf Canvas2D, WebAudio ve TypedArray mimarileriyle tarayıcıyı bir oyun konsolu gibi kullanıyorum.",
       "Boğaziçi Üniversitesi için geliştirdiğim akademik arama ve planlama platformlarından (bountools.com), yapay zeka ajanlarıyla eş-kodlama kural motorumuza (fusuyfusuy/dot-agents) ve saf el emeği yazı bahçeme (daginikmasa.com) kadar her şeyi tam sahiplik ve el işçiliğiyle üretiyorum.",
-      "Bu web sitesi, steril bir CV sayfası değil: yapay zeka ajan arkadaşlarımla birlikte gece yarılarında geliştirdiğimiz canlı üretim servislerinin, 24 interaktif kum havuzunun ve açık kaynaklı araçlarımızın yaşayan dijital atölyesidir."
+      "Bu web sitesi, steril bir CV sayfası değil: yapay zeka ajan arkadaşlarımla birlikte gece yarılarında geliştirdiğimiz canlı üretim servislerinin, 32 interaktif kum havuzunun ve açık kaynaklı araçlarımızın yaşayan dijital atölyesidir."
     ],
     manifesto: [
       "TARAYICI BİR OYUN ALANIDIR: Ceplerimizde süper bilgisayarlar taşıyoruz; pencereleri sıkıcı gri kutular yerine 60 FPS canlı hesaplama laboratuvarlarına dönüştürmeliyiz.",
@@ -118,7 +118,7 @@ export const profiles: Record<Locale, ProfileData> = {
       "Hey there, I'm Yusuf (@fusuyfusuy). I'm a software engineer and builder dedicated to crafting high-velocity, zero-jank, and high-signal independent systems across the modern web.",
       "I reject the homogenization of the modern software landscape—bloated mega-libraries, sterile purple SaaS landing pages, and AI-generated content sludge. Instead, I build high-throughput backends with Python/FastAPI, Bun, Meilisearch, and PostgreSQL, while treating the browser window like a gaming console with zero-dependency Canvas2D, WebAudio, and TypedArray physics.",
       "From high-throughput university scheduling platforms (bountools.com) to deterministic agentic tooling suites (fusuyfusuy/dot-agents) and handcrafted non-commercial writing spaces (daginikmasa.com), every project is crafted with complete ownership and mechanical tactility.",
-      "This website is not a sterile corporate portfolio: it is a living digital workshop co-built alongside autonomous AI agents at 3 AM, hosting live production systems, 24 interactive computational toys, and open-source tooling."
+      "This website is not a sterile corporate portfolio: it is a living digital workshop co-built alongside autonomous AI agents at 3 AM, hosting live production systems, 32 interactive computational toys, and open-source tooling."
     ],
     manifesto: [
       "THE BROWSER IS A PLAYGROUND: We carry supercomputers in our pockets; browser windows should be vibrant 60 FPS computational laboratories, not boring gray boxes.",

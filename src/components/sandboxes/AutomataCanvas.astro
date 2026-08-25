@@ -12,7 +12,7 @@ const labels = {
     algorithm: "// OTOMATA ALGORİTMASI",
     stampTool: "// TUVALE DESEN DAMGALA",
     gliderGun: "🚀 PLANÖR TABANCASI",
-    pulsar: "{labels.pulsar}",
+    pulsar: "✨ PULSAR",
     spaceship: "🛸 UZAY GEMİSİ",
     random: "🎲 RASTGELE %25",
     density: "RASTGELE YOĞUNLUK",
@@ -25,18 +25,18 @@ const labels = {
   },
   en: {
     title: "CELLULAR AUTOMATA",
-    algorithm: "{labels.algorithm}",
-    stampTool: "{labels.stampTool}",
-    gliderGun: "{labels.gliderGun}",
-    pulsar: "{labels.pulsar}",
-    spaceship: "{labels.spaceship}",
-    random: "{labels.random}",
+    algorithm: "// AUTOMATA ALGORITHM",
+    stampTool: "// STAMP PATTERN ON CANVAS",
+    gliderGun: "🚀 GLIDER GUN",
+    pulsar: "✨ PULSAR",
+    spaceship: "🛸 SPACESHIP",
+    random: "🎲 RANDOM 25%",
     density: "RANDOM DENSITY",
     speed: "SIMULATION SPEED",
-    pause: "{labels.pause}",
+    pause: "⏸ PAUSE",
     play: "▶ PLAY",
-    step: "{labels.step}",
-    clear: "{labels.clear}",
+    step: "⏭ STEP",
+    clear: "🗑 CLEAR",
     tip: "💡 TIP: Click and drag on canvas to draw or erase living cells."
   }
 }[lang === 'en' ? 'en' : 'tr'];
@@ -154,6 +154,8 @@ const labels = {
 
     function resize() {
       if (!canvas || !container) return;
+      const oldCols = cols;
+      const oldRows = rows;
       const rect = container.getBoundingClientRect();
       canvas.width = rect.width;
       canvas.height = rect.height;
@@ -163,11 +165,11 @@ const labels = {
       const newGrid = new Uint8Array(cols * rows);
       nextGrid = new Uint8Array(cols * rows);
       
-      if (grid) {
-        // Copy existing cells
-        for (let r = 0; r < Math.min(rows, grid.length / cols); r++) {
-          for (let c = 0; c < cols; c++) {
-            newGrid[r * cols + c] = grid[r * cols + c] || 0;
+      if (grid && oldCols > 0) {
+        // Copy existing cells preserving 2D coordinates
+        for (let r = 0; r < Math.min(rows, oldRows); r++) {
+          for (let c = 0; c < Math.min(cols, oldCols); c++) {
+            newGrid[r * cols + c] = grid[r * oldCols + c] || 0;
           }
         }
       }
@@ -362,7 +364,7 @@ const labels = {
     playPauseBtn?.addEventListener('click', () => {
       isRunning = !isRunning;
       if (playPauseBtn) {
-        playPauseBtn.textContent = isRunning ? '{labels.pause}' : '▶ PLAY';
+        playPauseBtn.textContent = isRunning ? '⏸ PAUSE' : '▶ PLAY';
         playPauseBtn.classList.toggle('bg-[#ffe600]', !isRunning);
         playPauseBtn.classList.toggle('bg-[#10b981]', isRunning);
       }

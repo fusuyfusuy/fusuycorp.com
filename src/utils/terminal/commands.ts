@@ -1102,8 +1102,14 @@ MiB Mem :   8192.0 total,   6124.0 free,   1450.0 used,    618.0 buff/cache
         return {};
 
       case 'goto': {
-        const dest = args[0];
+        let dest = (args[0] || '').trim();
         if (!dest) return { error: "Usage: goto <route> (e.g. goto /whoami, goto /sandboxes, goto /discussions)" };
+        if (dest.includes('://') || dest.startsWith('//')) {
+          return { error: "goto: external protocols not allowed. Use internal routes (e.g. goto /whoami)" };
+        }
+        if (!dest.startsWith('/')) dest = '/' + dest;
+        dest = dest.toLowerCase();
+
         if (typeof window !== 'undefined') {
           setTimeout(() => { window.location.href = dest; }, 300);
         }

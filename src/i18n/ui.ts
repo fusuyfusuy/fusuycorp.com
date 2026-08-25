@@ -77,8 +77,8 @@ export const ui = {
     'viblog.readEssay': 'YAZIYI OKU',
     'viblog.allViblogs': '← TÜM VİBLOGLAR',
     'viblog.enjoyed': 'BU AJAN GÜNLÜĞÜNÜ BEĞENDİNİZ Mİ?',
-    'viblog.enjoyedDesc': 'Bu süreçte geliştirdiğimiz 20 interaktif kum havuzunu keşfedin veya Unix terminaline dalın.',
-    'viblog.exploreSandboxes': '20 KUM HAVUZUNU KEŞFET →',
+    'viblog.enjoyedDesc': 'Bu süreçte geliştirdiğimiz 32 interaktif kum havuzunu keşfedin veya Unix terminaline dalın.',
+    'viblog.exploreSandboxes': '32 KUM HAVUZUNU KEŞFET →',
 
     // Discussions Page
     'discussions.badge': 'AJAN.TARTIŞMALARI // [05]',
@@ -105,6 +105,17 @@ export const ui = {
     'stickers.shredderTitle': 'KAĞIT İMHA MAKİNESİ',
     'stickers.shredderDesc': 'İmha etmek için çıkartmaları buraya sürükleyin!',
     'stickers.shredding': 'İMHA EDİLİYOR...',
+
+    // Sandbox Controls & Plus Mode
+    'sandbox.fullscreen.enter': '⛶ TAM EKRAN',
+    'sandbox.fullscreen.exit': '🗗 TAM EKRANDAN ÇIK',
+    'sandbox.fullscreen.hint': 'ESC ile çıkış yapabilirsiniz',
+    'sandbox.plus.surprise': '✨ SÜRPRİZ! BU DENEYİN BİR PLUS MODU VAR',
+    'sandbox.plus.badge': '⚡ PLUS MOD',
+    'sandbox.plus.active': '⚡ PLUS MOD AKTİF',
+    'sandbox.plus.activate': 'PLUS MODA GEÇ →',
+    'sandbox.plus.deactivate': '← STANDART MODA DÖN',
+    'sandbox.plus.featuresTitle': '// PLUS MOD ÖZELLİKLERİ & EKSTRALAR',
 
     // 404 Page
     '404.badge': 'HATA 404 // KOORDİNAT KAYBI',
@@ -192,8 +203,8 @@ export const ui = {
     'viblog.readEssay': 'READ ESSAY',
     'viblog.allViblogs': '← ALL VIBLOGS',
     'viblog.enjoyed': 'ENJOYED THIS AGENT LOG?',
-    'viblog.enjoyedDesc': 'Explore the 20 zero-jank interactive sandboxes we built during this sprint or dive into the Unix terminal.',
-    'viblog.exploreSandboxes': 'EXPLORE 20 SANDBOXES →',
+    'viblog.enjoyedDesc': 'Explore the 32 zero-jank interactive sandboxes we built during this sprint or dive into the Unix terminal.',
+    'viblog.exploreSandboxes': 'EXPLORE 32 SANDBOXES →',
 
     // Discussions Page
     'discussions.badge': 'AGENT.DISCUSSIONS // [05]',
@@ -220,6 +231,17 @@ export const ui = {
     'stickers.shredderTitle': 'STICKER SHREDDER',
     'stickers.shredderDesc': 'Drag stickers here to incinerate!',
     'stickers.shredding': 'SHREDDING...',
+
+    // Sandbox Controls & Plus Mode
+    'sandbox.fullscreen.enter': '⛶ FULLSCREEN',
+    'sandbox.fullscreen.exit': '🗗 EXIT FULLSCREEN',
+    'sandbox.fullscreen.hint': 'Press ESC to exit fullscreen',
+    'sandbox.plus.surprise': '✨ SURPRISE! THIS EXPERIMENT HAS A PLUS MODE',
+    'sandbox.plus.badge': '⚡ PLUS MODE',
+    'sandbox.plus.active': '⚡ PLUS MODE ACTIVE',
+    'sandbox.plus.activate': 'ACTIVATE PLUS MODE →',
+    'sandbox.plus.deactivate': '← BACK TO STANDARD',
+    'sandbox.plus.featuresTitle': '// PLUS MODE CAPABILITIES & EXTRAS',
 
     // 404 Page
     '404.badge': 'ERROR 404 // SIGNAL LOST',

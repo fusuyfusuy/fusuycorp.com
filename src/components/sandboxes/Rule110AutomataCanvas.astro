@@ -20,13 +20,13 @@ const labels = {
   },
   en: {
     title: "RULE 110 TURING AUTOMATON",
-    ruleset: "{labels.ruleset}",
+    ruleset: "// WOLFRAM RULE CODE",
     audioOn: "🔊 AUDIO: ON",
     audioOff: "🔇 AUDIO: OFF",
     gridScale: "CELL RESOLUTION",
     speed: "SCROLL SPEED",
     seedMode: "SEED PATTERN",
-    reset: "{labels.reset}",
+    reset: "🔄 RESET",
     tip: "💡 TIP: Proven Turing-complete by Matthew Cook; watch localized glider particles transfer information."
   }
 }[lang === 'en' ? 'en' : 'tr'];
@@ -165,7 +165,6 @@ const labels = {
     window.addEventListener('resize', resize);
 
     // WebAudio
-    let audioCtx: AudioContext | null = null;
     let osc: OscillatorNode | null = null;
     let gainNode: GainNode | null = null;
     let isAudioOn = false;
@@ -319,9 +318,14 @@ const labels = {
 
       if (running) {
         const interval = 1000 / speedRowsPerSec;
-        while (now - lastRowTime >= interval) {
+        if (now - lastRowTime > 500) {
+          lastRowTime = now - interval;
+        }
+        let steps = 0;
+        while (now - lastRowTime >= interval && steps < 10) {
           generateNextRow();
           lastRowTime += interval;
+          steps++;
           if (!running) break;
         }
       } else {
@@ -362,6 +366,9 @@ const labels = {
   document.addEventListener('astro:page-load', initRule110);
   document.addEventListener('astro:before-swap', () => {
     if (rafId !== null) cancelAnimationFrame(rafId);
-    if (audioCtx && audioCtx.state !== 'closed') audioCtx.close();
-  }, { once: true });
+    if (audioCtx) {
+      audioCtx.close().catch(() => {});
+      audioCtx = null;
+    }
+  });
 </script>

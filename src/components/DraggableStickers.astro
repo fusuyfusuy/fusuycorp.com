@@ -67,7 +67,8 @@ const initialStickers = lang === 'tr' ? [
     const trashIcon = document.getElementById('trash-icon');
     const restoreBtn = document.getElementById('restore-stickers-btn');
 
-    if (!board || !rawTrashZone) return;
+    if (!board || !rawTrashZone || (board as any).__initialized) return;
+    (board as any).__initialized = true;
 
     const trashZone: HTMLElement = rawTrashZone;
     let trashedCount = 0;

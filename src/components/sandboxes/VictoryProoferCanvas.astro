@@ -238,13 +238,18 @@ const labels = {
     };
   }
 
+  let victoryAudioCtx: AudioContext | null = null;
+
   // WebAudio Synthesizer Victory Chime
   function playVictorySound() {
     try {
-      const AudioCtx = window.AudioContext || (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext;
-      if (!AudioCtx) return;
-      const ctx = new AudioCtx();
-      if (ctx.state === 'suspended') ctx.resume();
+      if (!victoryAudioCtx || victoryAudioCtx.state === 'closed') {
+        const AudioCtx = window.AudioContext || (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext;
+        if (!AudioCtx) return;
+        victoryAudioCtx = new AudioCtx();
+      }
+      if (victoryAudioCtx.state === 'suspended') victoryAudioCtx.resume();
+      const ctx = victoryAudioCtx;
       const now = ctx.currentTime;
 
       // Chord frequencies: C5 (523.25), E5 (659.25), G5 (783.99), C6 (1046.5)
@@ -427,6 +432,9 @@ const labels = {
   setupVictoryProofer();
   document.addEventListener('astro:page-load', setupVictoryProofer);
   document.addEventListener('astro:before-swap', () => {
-    // Teardown any lingering timers or audio
-  }, { once: true });
+    if (victoryAudioCtx) {
+      victoryAudioCtx.close().catch(() => {});
+      victoryAudioCtx = null;
+    }
+  });
 </script>
