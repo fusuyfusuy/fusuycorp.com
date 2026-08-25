@@ -11,18 +11,28 @@ interface Props {
   description?: string;
   currentPath?: string;
   lang?: Locale;
+  noindex?: boolean;
 }
 
 const {
   currentPath = "/",
   lang = getLocaleFromPath(currentPath),
+  noindex = false,
   title = lang === 'tr' 
     ? "Yusuf Akçakaya // Kişisel Kum Havuzu & Dijital Atölye"
     : "Yusuf Akçakaya // Personal Sandbox & Webzine",
   description = lang === 'tr'
-    ? "Yusuf Akçakaya'nın kişisel web sitesi, dijital atölye tezgâhı, 20 interaktif kum havuzu ve üretim uygulamaları."
-    : "A personal website, creative computation workbench, 20 sandbox projects, and deployed tools by Yusuf Akçakaya."
+    ? "Yusuf Akçakaya'nın kişisel web sitesi, dijital atölye tezgâhı, 32 interaktif kum havuzu ve üretim uygulamaları."
+    : "A personal website, creative computation workbench, 32 sandbox projects, and deployed tools by Yusuf Akçakaya."
 } = Astro.props;
+
+const isEn = currentPath.startsWith('/en');
+const basePath = isEn ? currentPath.replace(/^\/en/, '') || '/' : currentPath;
+const trPath = basePath;
+const enPath = basePath === '/' ? '/en' : `/en${basePath}`;
+const canonicalUrl = `https://yusufakcakaya.com${currentPath}`;
+const trUrl = `https://yusufakcakaya.com${trPath}`;
+const enUrl = `https://yusufakcakaya.com${enPath}`;
 ---
 
 <!doctype html>
@@ -30,9 +40,16 @@ const {
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    {noindex && <meta name="robots" content="noindex, nofollow" />}
     <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>👾</text></svg>" />
     <meta name="generator" content={Astro.generator} />
     <meta name="description" content={description} />
+
+    <!-- Canonical & Bilingual Hreflang SEO Tags -->
+    <link rel="canonical" href={canonicalUrl} />
+    <link rel="alternate" hreflang="tr" href={trUrl} />
+    <link rel="alternate" hreflang="en" href={enUrl} />
+    <link rel="alternate" hreflang="x-default" href={trUrl} />
 
     <!-- Google Fonts: JetBrains Mono & Space Grotesk -->
     <link rel="preconnect" href="https://fonts.googleapis.com" />
