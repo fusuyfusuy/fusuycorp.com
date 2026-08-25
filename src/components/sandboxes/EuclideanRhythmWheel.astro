@@ -147,9 +147,14 @@ const labels = {
 <script>
   let rafId: number | null = null;
   let audioCtx: AudioContext | null = null;
+  let onResize: (() => void) | null = null;
 
   function initEuclidean() {
     if (rafId !== null) cancelAnimationFrame(rafId);
+    if (onResize) {
+      window.removeEventListener('resize', onResize);
+      onResize = null;
+    }
     const container = document.getElementById('euclidean-container');
     const canvas = document.getElementById('euclidean-canvas') as HTMLCanvasElement;
     if (!container || !canvas) return;
@@ -405,7 +410,8 @@ const labels = {
       canvas.height = rect.height * (window.devicePixelRatio || 1);
     }
     resize();
-    window.addEventListener('resize', resize);
+    onResize = resize;
+    window.addEventListener('resize', onResize);
 
     // Render Animation Loop
     let startTime = performance.now();
@@ -512,6 +518,10 @@ const labels = {
     if (audioCtx) {
       audioCtx.close().catch(() => {});
       audioCtx = null;
+    }
+    if (onResize) {
+      window.removeEventListener('resize', onResize);
+      onResize = null;
     }
   });
 </script>

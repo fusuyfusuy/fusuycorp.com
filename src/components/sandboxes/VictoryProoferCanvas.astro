@@ -238,6 +238,7 @@ const labels = {
     };
   }
 
+  let confettiRafId: number | null = null;
   let victoryAudioCtx: AudioContext | null = null;
 
   // WebAudio Synthesizer Victory Chime
@@ -273,6 +274,10 @@ const labels = {
   }
 
   function setupVictoryProofer() {
+    if (confettiRafId !== null) {
+      cancelAnimationFrame(confettiRafId);
+      confettiRafId = null;
+    }
     const input = document.getElementById('token-input') as HTMLInputElement | null;
     const btnVerify = document.getElementById('btn-verify');
     const btnAutofill = document.getElementById('btn-autofill');
@@ -355,12 +360,16 @@ const labels = {
         }
 
         if (alive && elapsed < 4500) {
-          requestAnimationFrame(render);
-        } else if (ctx && canvas) {
-          ctx.clearRect(0, 0, canvas.width, canvas.height);
+          confettiRafId = requestAnimationFrame(render);
+        } else {
+          confettiRafId = null;
+          if (ctx && canvas) {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+          }
         }
       }
-      requestAnimationFrame(render);
+      if (confettiRafId !== null) cancelAnimationFrame(confettiRafId);
+      confettiRafId = requestAnimationFrame(render);
     }
 
     function handleVerification() {
@@ -434,6 +443,10 @@ const labels = {
   setupVictoryProofer();
   document.addEventListener('astro:page-load', setupVictoryProofer);
   document.addEventListener('astro:before-swap', () => {
+    if (confettiRafId !== null) {
+      cancelAnimationFrame(confettiRafId);
+      confettiRafId = null;
+    }
     if (victoryAudioCtx) {
       victoryAudioCtx.close().catch(() => {});
       victoryAudioCtx = null;

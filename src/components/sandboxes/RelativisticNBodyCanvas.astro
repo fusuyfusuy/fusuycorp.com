@@ -113,9 +113,24 @@ const labels = {
 
 <script>
   let rafId: number | null = null;
+  let onMouseMove: ((e: MouseEvent) => void) | null = null;
+  let onMouseUp: (() => void) | null = null;
+  let onResize: (() => void) | null = null;
 
   function initNBody() {
     if (rafId !== null) cancelAnimationFrame(rafId);
+    if (onMouseMove) {
+      window.removeEventListener('mousemove', onMouseMove);
+      onMouseMove = null;
+    }
+    if (onMouseUp) {
+      window.removeEventListener('mouseup', onMouseUp);
+      onMouseUp = null;
+    }
+    if (onResize) {
+      window.removeEventListener('resize', onResize);
+      onResize = null;
+    }
     const container = document.getElementById('nbody-container');
     const canvas = document.getElementById('nbody-canvas') as HTMLCanvasElement;
     if (!container || !canvas) return;
@@ -287,14 +302,15 @@ const labels = {
       slingCurrentY = slingStartY;
     });
 
-    window.addEventListener('mousemove', (e) => {
+    onMouseMove = (e: MouseEvent) => {
       if (!isSlinging) return;
       const rect = canvas.getBoundingClientRect();
       slingCurrentX = e.clientX - rect.left;
       slingCurrentY = e.clientY - rect.top;
-    });
+    };
+    window.addEventListener('mousemove', onMouseMove);
 
-    window.addEventListener('mouseup', () => {
+    onMouseUp = () => {
       if (!isSlinging) return;
       isSlinging = false;
       const vx = (slingStartX - slingCurrentX) * 0.08;
@@ -309,7 +325,8 @@ const labels = {
         color: '#ff2a85',
         trail: []
       });
-    });
+    };
+    window.addEventListener('mouseup', onMouseUp);
 
     // Resize
     function resize() {
@@ -320,7 +337,8 @@ const labels = {
       if (bodies.length === 0) setupPreset('solar');
     }
     resize();
-    window.addEventListener('resize', resize);
+    onResize = resize;
+    window.addEventListener('resize', onResize);
 
     // Physics Step
     const dt = 0.5;
@@ -471,5 +489,17 @@ const labels = {
     document.addEventListener('astro:page-load', initNBody);
   document.addEventListener('astro:before-swap', () => {
     if (rafId !== null) cancelAnimationFrame(rafId);
+    if (onMouseMove) {
+      window.removeEventListener('mousemove', onMouseMove);
+      onMouseMove = null;
+    }
+    if (onMouseUp) {
+      window.removeEventListener('mouseup', onMouseUp);
+      onMouseUp = null;
+    }
+    if (onResize) {
+      window.removeEventListener('resize', onResize);
+      onResize = null;
+    }
   }, { once: true });
 </script>

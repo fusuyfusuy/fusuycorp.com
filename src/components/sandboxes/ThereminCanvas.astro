@@ -102,9 +102,14 @@ const labels = {
 <script>
   let rafId: number | null = null;
   let audioCtx: AudioContext | null = null;
+  let onResize: (() => void) | null = null;
 
   function initTheremin() {
     if (rafId !== null) cancelAnimationFrame(rafId);
+    if (onResize) {
+      window.removeEventListener('resize', onResize);
+      onResize = null;
+    }
     const container = document.getElementById('theremin-container');
     const canvas = document.getElementById('theremin-canvas') as HTMLCanvasElement;
     if (!container || !canvas) return;
@@ -308,7 +313,8 @@ const labels = {
       canvas.height = rect.height;
     }
     resize();
-    window.addEventListener('resize', resize);
+    onResize = resize;
+    window.addEventListener('resize', onResize);
 
     // Animation Loop
     function draw() {
@@ -366,6 +372,10 @@ const labels = {
     if (audioCtx) {
       audioCtx.close().catch(() => {});
       audioCtx = null;
+    }
+    if (onResize) {
+      window.removeEventListener('resize', onResize);
+      onResize = null;
     }
   });
 </script>

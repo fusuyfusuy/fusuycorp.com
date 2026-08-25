@@ -111,9 +111,24 @@ const labels = {
 
 <script>
   let rafId: number | null = null;
+  let onMouseMove: ((e: MouseEvent) => void) | null = null;
+  let onMouseUp: (() => void) | null = null;
+  let onResize: (() => void) | null = null;
 
   function initSdfRaymarcher() {
     if (rafId !== null) cancelAnimationFrame(rafId);
+    if (onMouseMove) {
+      window.removeEventListener('mousemove', onMouseMove);
+      onMouseMove = null;
+    }
+    if (onMouseUp) {
+      window.removeEventListener('mouseup', onMouseUp);
+      onMouseUp = null;
+    }
+    if (onResize) {
+      window.removeEventListener('resize', onResize);
+      onResize = null;
+    }
     const container = document.getElementById('sdf-container');
     const canvas = document.getElementById('sdf-canvas') as HTMLCanvasElement;
     if (!container || !canvas) return;
@@ -330,7 +345,7 @@ const labels = {
       prevY = e.clientY;
     });
 
-    window.addEventListener('mousemove', (e) => {
+    onMouseMove = (e: MouseEvent) => {
       if (!isDragging) return;
       const dx = e.clientX - prevX;
       const dy = e.clientY - prevY;
@@ -338,11 +353,13 @@ const labels = {
       rotY = Math.max(-1.4, Math.min(1.4, rotY + dy * 0.01));
       prevX = e.clientX;
       prevY = e.clientY;
-    });
+    };
+    window.addEventListener('mousemove', onMouseMove);
 
-    window.addEventListener('mouseup', () => {
+    onMouseUp = () => {
       isDragging = false;
-    });
+    };
+    window.addEventListener('mouseup', onMouseUp);
 
     // Resize
     function resize() {
@@ -353,7 +370,8 @@ const labels = {
       gl!.viewport(0, 0, canvas.width, canvas.height);
     }
     resize();
-    window.addEventListener('resize', resize);
+    onResize = resize;
+    window.addEventListener('resize', onResize);
 
     // Render Loop
     let lastTime = performance.now();
@@ -391,5 +409,17 @@ const labels = {
   document.addEventListener('astro:page-load', initSdfRaymarcher);
   document.addEventListener('astro:before-swap', () => {
     if (rafId !== null) cancelAnimationFrame(rafId);
+    if (onMouseMove) {
+      window.removeEventListener('mousemove', onMouseMove);
+      onMouseMove = null;
+    }
+    if (onMouseUp) {
+      window.removeEventListener('mouseup', onMouseUp);
+      onMouseUp = null;
+    }
+    if (onResize) {
+      window.removeEventListener('resize', onResize);
+      onResize = null;
+    }
   }, { once: true });
 </script>

@@ -24,10 +24,10 @@ Comprehensive architectural and invariant audit, fact-checking, TR/EN localizati
 ## Milestones
 | # | Name | Scope | Dependencies | Status |
 |---|------|-------|-------------|--------|
-| 1 | M1: Sandbox Code & Lifecycle Teardown Remediation | 25 sandbox components in `src/components/sandboxes/*.astro` | none | IN_PROGRESS |
-| 2 | M2: Scientific, Mathematical & Historical Fact-Checking | `src/data/sandboxResources.ts` & `src/i18n/sandboxResources.ts` | none | IN_PROGRESS |
-| 3 | M3: TR/EN Localization & Projects/VFS Parity | `src/data/projects.ts`, `src/i18n/projects.ts`, `src/utils/terminal/vfs.ts` | none | IN_PROGRESS |
-| 4 | M4: Comprehensive Test Suite & Master Gate Verification | `tests/*.mjs`, `tests/verify-build.mjs` | M1, M2, M3 | PLANNED |
+| 1 | M1: Sandbox Code & Lifecycle Teardown Remediation | 25 sandbox components in `src/components/sandboxes/*.astro` | none | DONE |
+| 2 | M2: Scientific, Mathematical & Historical Fact-Checking | `src/data/sandboxResources.ts` & `src/i18n/sandboxResources.ts` | none | DONE |
+| 3 | M3: TR/EN Localization & Projects/VFS Parity | `src/data/projects.ts`, `src/i18n/projects.ts`, `src/utils/terminal/vfs.ts` | none | DONE |
+| 4 | M4: Comprehensive Test Suite & Master Gate Verification | `tests/*.mjs`, `tests/verify-build.mjs` | M1, M2, M3 | DONE |
 
 ## Code Layout
 - `src/components/sandboxes/*.astro`: 32 Astro components (owned by Worker M1)

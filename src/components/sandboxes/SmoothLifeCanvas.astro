@@ -120,9 +120,24 @@ const labels = {
 
 <script>
   let rafId: number | null = null;
+  let onMouseMove: ((e: MouseEvent) => void) | null = null;
+  let onMouseUp: (() => void) | null = null;
+  let onResize: (() => void) | null = null;
 
   function initSmoothLife() {
     if (rafId !== null) cancelAnimationFrame(rafId);
+    if (onMouseMove) {
+      window.removeEventListener('mousemove', onMouseMove);
+      onMouseMove = null;
+    }
+    if (onMouseUp) {
+      window.removeEventListener('mouseup', onMouseUp);
+      onMouseUp = null;
+    }
+    if (onResize) {
+      window.removeEventListener('resize', onResize);
+      onResize = null;
+    }
     const container = document.getElementById('smoothlife-container');
     const canvas = document.getElementById('smoothlife-canvas') as HTMLCanvasElement;
     if (!container || !canvas) return;
@@ -258,8 +273,10 @@ const labels = {
     }
 
     canvas.addEventListener('mousedown', (e) => { isMouseDown = true; paint(e.clientX, e.clientY); });
-    window.addEventListener('mousemove', (e) => { if (isMouseDown) paint(e.clientX, e.clientY); });
-    window.addEventListener('mouseup', () => { isMouseDown = false; });
+    onMouseMove = (e: MouseEvent) => { if (isMouseDown) paint(e.clientX, e.clientY); };
+    window.addEventListener('mousemove', onMouseMove);
+    onMouseUp = () => { isMouseDown = false; };
+    window.addEventListener('mouseup', onMouseUp);
 
     // Step SmoothLife Continuous Convolution
     function step() {
@@ -310,7 +327,8 @@ const labels = {
       canvas.height = rect.height;
     }
     resize();
-    window.addEventListener('resize', resize);
+    onResize = resize;
+    window.addEventListener('resize', onResize);
 
     // Offscreen render buffer
     const offscreen = document.createElement('canvas');
@@ -360,5 +378,17 @@ const labels = {
     document.addEventListener('astro:page-load', initSmoothLife);
   document.addEventListener('astro:before-swap', () => {
     if (rafId !== null) cancelAnimationFrame(rafId);
+    if (onMouseMove) {
+      window.removeEventListener('mousemove', onMouseMove);
+      onMouseMove = null;
+    }
+    if (onMouseUp) {
+      window.removeEventListener('mouseup', onMouseUp);
+      onMouseUp = null;
+    }
+    if (onResize) {
+      window.removeEventListener('resize', onResize);
+      onResize = null;
+    }
   }, { once: true });
 </script>

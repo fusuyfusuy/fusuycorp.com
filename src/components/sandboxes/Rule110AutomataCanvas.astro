@@ -117,9 +117,14 @@ const labels = {
 <script>
   let rafId: number | null = null;
   let audioCtx: AudioContext | null = null;
+  let onResize: (() => void) | null = null;
 
   function initRule110() {
     if (rafId !== null) cancelAnimationFrame(rafId);
+    if (onResize) {
+      window.removeEventListener('resize', onResize);
+      onResize = null;
+    }
     const canvas = document.getElementById('rule110-canvas') as HTMLCanvasElement;
     if (!canvas) return;
     const ctx = canvas.getContext('2d', { alpha: false });
@@ -162,7 +167,8 @@ const labels = {
     }
 
     resize();
-    window.addEventListener('resize', resize);
+    onResize = resize;
+    window.addEventListener('resize', onResize);
 
     // WebAudio
     let osc: OscillatorNode | null = null;
@@ -369,6 +375,10 @@ const labels = {
     if (audioCtx) {
       audioCtx.close().catch(() => {});
       audioCtx = null;
+    }
+    if (onResize) {
+      window.removeEventListener('resize', onResize);
+      onResize = null;
     }
   });
 </script>

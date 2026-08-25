@@ -128,9 +128,14 @@ const labels = {
 
 <script>
   let rafId: number | null = null;
+  let onResize: (() => void) | null = null;
 
   function initLangtonsAnt() {
     if (rafId !== null) cancelAnimationFrame(rafId);
+    if (onResize) {
+      window.removeEventListener('resize', onResize);
+      onResize = null;
+    }
     const container = document.getElementById('ant-container');
     const canvas = document.getElementById('ant-canvas') as HTMLCanvasElement;
     if (!container || !canvas) return;
@@ -286,7 +291,8 @@ const labels = {
       canvas.height = rect.height;
     }
     resize();
-    window.addEventListener('resize', resize);
+    onResize = resize;
+    window.addEventListener('resize', onResize);
 
     // Offscreen render buffer
     const offscreen = document.createElement('canvas');
@@ -343,5 +349,9 @@ const labels = {
     document.addEventListener('astro:page-load', initLangtonsAnt);
   document.addEventListener('astro:before-swap', () => {
     if (rafId !== null) cancelAnimationFrame(rafId);
+    if (onResize) {
+      window.removeEventListener('resize', onResize);
+      onResize = null;
+    }
   }, { once: true });
 </script>

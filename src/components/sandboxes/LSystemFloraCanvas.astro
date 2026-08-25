@@ -117,9 +117,19 @@ const labels = {
 <script>
   let rafId: number | null = null;
   let audioCtx: AudioContext | null = null;
+  let onMouseUp: (() => void) | null = null;
+  let onMouseMove: ((e: MouseEvent) => void) | null = null;
 
   function initLSystem() {
     if (rafId !== null) cancelAnimationFrame(rafId);
+    if (onMouseUp) {
+      window.removeEventListener('mouseup', onMouseUp);
+      onMouseUp = null;
+    }
+    if (onMouseMove) {
+      window.removeEventListener('mousemove', onMouseMove);
+      onMouseMove = null;
+    }
     const canvas = document.getElementById('lsystem-canvas') as HTMLCanvasElement;
     if (!canvas) return;
     const ctx = canvas.getContext('2d');
@@ -304,14 +314,16 @@ const labels = {
       lastMouseX = e.clientX;
       lastMouseY = e.clientY;
     });
-    window.addEventListener('mouseup', () => { isDragging = false; });
-    window.addEventListener('mousemove', (e) => {
+    onMouseUp = () => { isDragging = false; };
+    window.addEventListener('mouseup', onMouseUp);
+    onMouseMove = (e: MouseEvent) => {
       if (!isDragging) return;
       panX += (e.clientX - lastMouseX);
       panY += (e.clientY - lastMouseY);
       lastMouseX = e.clientX;
       lastMouseY = e.clientY;
-    });
+    };
+    window.addEventListener('mousemove', onMouseMove);
 
     // Render Turtle
     function render(now: number) {
@@ -404,6 +416,14 @@ const labels = {
     if (audioCtx) {
       audioCtx.close().catch(() => {});
       audioCtx = null;
+    }
+    if (onMouseUp) {
+      window.removeEventListener('mouseup', onMouseUp);
+      onMouseUp = null;
+    }
+    if (onMouseMove) {
+      window.removeEventListener('mousemove', onMouseMove);
+      onMouseMove = null;
     }
   });
 </script>

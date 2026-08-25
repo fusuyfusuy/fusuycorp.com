@@ -107,9 +107,24 @@ const labels = {
 
 <script>
   let rafId: number | null = null;
+  let onMouseMove: ((e: MouseEvent) => void) | null = null;
+  let onMouseUp: (() => void) | null = null;
+  let onResize: (() => void) | null = null;
 
   function initSoftbodyJelly() {
     if (rafId !== null) cancelAnimationFrame(rafId);
+    if (onMouseMove) {
+      window.removeEventListener('mousemove', onMouseMove);
+      onMouseMove = null;
+    }
+    if (onMouseUp) {
+      window.removeEventListener('mouseup', onMouseUp);
+      onMouseUp = null;
+    }
+    if (onResize) {
+      window.removeEventListener('resize', onResize);
+      onResize = null;
+    }
     const container = document.getElementById('jelly-container');
     const canvas = document.getElementById('jelly-canvas') as HTMLCanvasElement;
     if (!container || !canvas) return;
@@ -326,7 +341,7 @@ const labels = {
       });
     });
 
-    window.addEventListener('mousemove', (e) => {
+    onMouseMove = (e: MouseEvent) => {
       const rect = canvas.getBoundingClientRect();
       mouseX = e.clientX - rect.left;
       mouseY = e.clientY - rect.top;
@@ -336,11 +351,13 @@ const labels = {
         draggedPoint.x = mouseX;
         draggedPoint.y = mouseY;
       }
-    });
+    };
+    window.addEventListener('mousemove', onMouseMove);
 
-    window.addEventListener('mouseup', () => {
+    onMouseUp = () => {
       draggedPoint = null;
-    });
+    };
+    window.addEventListener('mouseup', onMouseUp);
 
     // Resize
     function resize() {
@@ -351,7 +368,8 @@ const labels = {
       if (bodies.length === 0) spawnShape('fusuy');
     }
     resize();
-    window.addEventListener('resize', resize);
+    onResize = resize;
+    window.addEventListener('resize', onResize);
 
     // Simulation & Render Loop
     let lastTime = performance.now();
@@ -456,5 +474,17 @@ const labels = {
     document.addEventListener('astro:page-load', initSoftbodyJelly);
   document.addEventListener('astro:before-swap', () => {
     if (rafId !== null) cancelAnimationFrame(rafId);
+    if (onMouseMove) {
+      window.removeEventListener('mousemove', onMouseMove);
+      onMouseMove = null;
+    }
+    if (onMouseUp) {
+      window.removeEventListener('mouseup', onMouseUp);
+      onMouseUp = null;
+    }
+    if (onResize) {
+      window.removeEventListener('resize', onResize);
+      onResize = null;
+    }
   }, { once: true });
 </script>

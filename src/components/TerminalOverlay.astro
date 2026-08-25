@@ -478,12 +478,13 @@ const { lang = 'tr' } = Astro.props;
         return;
       }
 
-      // Ctrl+C to cancel current line
+      // Ctrl+C to cancel current line / interrupt process
       if (e.ctrlKey && e.key === 'c') {
         appendOutput(`<div class="text-neutral-500 font-mono">${promptLabel.textContent} ${input.value}^C</div>`);
         input.value = '';
         historyIdx = -1;
         isReverseSearch = false;
+        dispatcher.getProcessManager().abortForeground();
         if (rabbithole.state !== 'idle') {
           rabbithole.state = 'idle';
           appendOutput('<div class="text-neutral-400 font-mono">// Cancelled.</div>');
@@ -508,10 +509,11 @@ const { lang = 'tr' } = Astro.props;
         historyIdx = -1;
 
         if (isReverseSearch) {
+          const matched = history.slice().reverse().find(h => h.includes(raw));
           isReverseSearch = false;
           updatePrompt();
-          if (raw.trim()) {
-            input.value = raw;
+          if (matched || raw.trim()) {
+            input.value = matched || raw;
           }
           return;
         }
@@ -525,6 +527,18 @@ const { lang = 'tr' } = Astro.props;
 
         dispatcher.execute(raw);
         updatePrompt();
+      }
+    });
+
+    input.addEventListener('input', () => {
+      if (isReverseSearch) {
+        reverseSearchQuery = input.value;
+        const matched = history.slice().reverse().find(h => h.includes(reverseSearchQuery));
+        if (matched) {
+          promptLabel.textContent = `(reverse-i-search)\`${reverseSearchQuery}': ${matched}`;
+        } else {
+          promptLabel.textContent = `(failed reverse-i-search)\`${reverseSearchQuery}': `;
+        }
       }
     });
   }

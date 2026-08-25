@@ -98,11 +98,16 @@ const labels = {
 
 <script>
   let rafId: number | null = null;
+  let onResize: (() => void) | null = null;
 
   function initDelaunayVoronoi() {
     if (rafId !== null) {
       cancelAnimationFrame(rafId);
       rafId = null;
+    }
+    if (onResize) {
+      window.removeEventListener('resize', onResize);
+      onResize = null;
     }
 
     const container = document.getElementById('voronoi-container');
@@ -293,7 +298,8 @@ const labels = {
       if (sites.length === 0) initRandomSites(45);
     }
     resize();
-    window.addEventListener('resize', resize);
+    onResize = resize;
+    window.addEventListener('resize', onResize);
 
     // Lloyd Relaxation
     lloydBtn?.addEventListener('click', () => {
@@ -382,5 +388,9 @@ const labels = {
   document.addEventListener('astro:page-load', initDelaunayVoronoi);
   document.addEventListener('astro:before-swap', () => {
     if (rafId !== null) cancelAnimationFrame(rafId);
+    if (onResize) {
+      window.removeEventListener('resize', onResize);
+      onResize = null;
+    }
   }, { once: true });
 </script>

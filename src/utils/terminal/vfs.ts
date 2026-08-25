@@ -376,6 +376,22 @@ export class VirtualFileSystem {
             export: { name: "export", type: "file", content: "Set environment variables" },
             alias: { name: "alias", type: "file", content: "Command alias manager" },
             unalias: { name: "unalias", type: "file", content: "Remove command alias" },
+            echo: { name: "echo", type: "file", content: "Shell built-in command" },
+            printf: { name: "printf", type: "file", content: "ELF 64-bit executable (built-in)" },
+            sort: { name: "sort", type: "file", content: "ELF 64-bit executable (built-in)" },
+            uniq: { name: "uniq", type: "file", content: "ELF 64-bit executable (built-in)" },
+            cut: { name: "cut", type: "file", content: "ELF 64-bit executable (built-in)" },
+            tr: { name: "tr", type: "file", content: "ELF 64-bit executable (built-in)" },
+            sed: { name: "sed", type: "file", content: "ELF 64-bit executable (built-in)" },
+            awk: { name: "awk", type: "file", content: "ELF 64-bit executable (built-in)" },
+            tee: { name: "tee", type: "file", content: "ELF 64-bit executable (built-in)" },
+            which: { name: "which", type: "file", content: "ELF 64-bit executable (built-in)" },
+            whereis: { name: "whereis", type: "file", content: "ELF 64-bit executable (built-in)" },
+            type: { name: "type", type: "file", content: "Shell built-in command" },
+            test: { name: "test", type: "file", content: "Shell built-in command" },
+            true: { name: "true", type: "file", content: "ELF 64-bit executable (built-in)" },
+            false: { name: "false", type: "file", content: "ELF 64-bit executable (built-in)" },
+            id: { name: "id", type: "file", content: "ELF 64-bit executable (built-in)" },
             man: { name: "man", type: "file", content: "An interface to the system reference manuals" },
             rtfm: { name: "rtfm", type: "file", content: "Read the fucking manual directive" }
           }
@@ -1032,6 +1048,42 @@ export class VirtualFileSystem {
       matches: formattedMatches,
       isSingle: false
     };
+  }
+
+  expandGlob(pattern: string): string[] {
+    if (!pattern.includes("*") && !pattern.includes("?")) {
+      return [pattern];
+    }
+
+    let dirPart = "";
+    let filePattern = pattern;
+    if (pattern.includes("/")) {
+      const lastSlash = pattern.lastIndexOf("/");
+      dirPart = pattern.slice(0, lastSlash + 1);
+      filePattern = pattern.slice(lastSlash + 1);
+    }
+
+    const searchDir = this.normalizePath(dirPart || this.cwd);
+    const dirNode = this.getNode(searchDir);
+    if (!dirNode || dirNode.type !== "dir" || !dirNode.children) {
+      return [pattern];
+    }
+
+    const regexStr = "^" + filePattern
+      .replace(/[.+^${}()|[\]\\]/g, "\\$&")
+      .replace(/\*/g, ".*")
+      .replace(/\?/g, ".") + "$";
+    const regex = new RegExp(regexStr);
+
+    const matches: string[] = [];
+    for (const name of Object.keys(dirNode.children)) {
+      if (name.startsWith(".") && !filePattern.startsWith(".")) continue;
+      if (regex.test(name)) {
+        matches.push(dirPart ? `${dirPart}${name}` : name);
+      }
+    }
+
+    return matches.length > 0 ? matches : [pattern];
   }
 
   findNodes(startPath = "/", pattern?: string): { path: string; node: VFSNode }[] {

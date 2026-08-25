@@ -119,9 +119,24 @@ const labels = {
 <script>
   let rafId: number | null = null;
   let audioCtx: AudioContext | null = null;
+  let onResize: (() => void) | null = null;
+  let onMouseUp: (() => void) | null = null;
+  let onMouseMove: ((e: MouseEvent) => void) | null = null;
 
   function initStrangeAttractor() {
     if (rafId !== null) cancelAnimationFrame(rafId);
+    if (onResize) {
+      window.removeEventListener('resize', onResize);
+      onResize = null;
+    }
+    if (onMouseUp) {
+      window.removeEventListener('mouseup', onMouseUp);
+      onMouseUp = null;
+    }
+    if (onMouseMove) {
+      window.removeEventListener('mousemove', onMouseMove);
+      onMouseMove = null;
+    }
     const canvas = document.getElementById('attractor-canvas') as HTMLCanvasElement;
     if (!canvas) return;
     const ctx = canvas.getContext('2d', { alpha: false });
@@ -135,7 +150,8 @@ const labels = {
       height = canvas.height = Math.floor(rect.height);
     }
     resize();
-    window.addEventListener('resize', resize);
+    onResize = resize;
+    window.addEventListener('resize', onResize);
 
     // Camera 3D State
     let rotX = 0.4;
@@ -151,8 +167,9 @@ const labels = {
       lastMouseY = e.clientY;
     });
 
-    window.addEventListener('mouseup', () => { isDragging = false; });
-    window.addEventListener('mousemove', (e) => {
+    onMouseUp = () => { isDragging = false; };
+    window.addEventListener('mouseup', onMouseUp);
+    onMouseMove = (e: MouseEvent) => {
       if (!isDragging) return;
       const dx = e.clientX - lastMouseX;
       const dy = e.clientY - lastMouseY;
@@ -160,7 +177,8 @@ const labels = {
       rotX += dy * 0.008;
       lastMouseX = e.clientX;
       lastMouseY = e.clientY;
-    });
+    };
+    window.addEventListener('mousemove', onMouseMove);
 
     canvas.addEventListener('wheel', (e) => {
       e.preventDefault();
@@ -503,6 +521,18 @@ const labels = {
     if (audioCtx) {
       audioCtx.close().catch(() => {});
       audioCtx = null;
+    }
+    if (onResize) {
+      window.removeEventListener('resize', onResize);
+      onResize = null;
+    }
+    if (onMouseUp) {
+      window.removeEventListener('mouseup', onMouseUp);
+      onMouseUp = null;
+    }
+    if (onMouseMove) {
+      window.removeEventListener('mousemove', onMouseMove);
+      onMouseMove = null;
     }
   });
 </script>
