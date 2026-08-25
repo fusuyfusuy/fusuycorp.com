@@ -172,6 +172,18 @@
   background: var(--accent-pink);
 }
 
+/* Scrollbar suppression utility */
+.no-scrollbar::-webkit-scrollbar {
+  display: none !important;
+  width: 0 !important;
+  height: 0 !important;
+}
+
+.no-scrollbar {
+  -ms-overflow-style: none !important; /* IE and Edge */
+  scrollbar-width: none !important; /* Firefox */
+}
+
 /* Viblog Prose Typography */
 .viblog-prose {
   font-family: 'JetBrains Mono', ui-monospace, monospace;

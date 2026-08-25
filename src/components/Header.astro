@@ -98,11 +98,11 @@ const enPath = getLocalizedPath(currentPath, 'en');
     </a>
 
     <!-- Nav Items -->
-    <nav class="flex items-center space-x-2 sm:space-x-3 overflow-x-auto no-scrollbar max-w-full pb-1 sm:pb-0">
+    <nav class="flex items-center gap-2 sm:gap-3 overflow-x-auto no-scrollbar max-w-full">
       <!-- 01 Directory -->
       <a
         href={rootPath}
-        class={`px-3 py-1.5 text-xs sm:text-sm font-bold border-2 border-black transition-all ${
+        class={`px-3 py-1.5 text-xs sm:text-sm font-bold border-2 border-black transition-all shrink-0 whitespace-nowrap ${
           isDirectory 
             ? 'bg-black text-[#ffe600] shadow-[3px_3px_0px_0px_#000]' 
             : 'bg-white text-black hover:bg-neutral-100 hover:shadow-[3px_3px_0px_0px_#000]'
@@ -115,7 +115,7 @@ const enPath = getLocalizedPath(currentPath, 'en');
       <!-- 02 Whoami -->
       <a
         href={whoamiPath}
-        class={`px-3 py-1.5 text-xs sm:text-sm font-bold border-2 border-black transition-all ${
+        class={`px-3 py-1.5 text-xs sm:text-sm font-bold border-2 border-black transition-all shrink-0 whitespace-nowrap ${
           isWhoami 
             ? 'bg-black text-[#ffe600] shadow-[3px_3px_0px_0px_#000]' 
             : 'bg-white text-black hover:bg-neutral-100 hover:shadow-[3px_3px_0px_0px_#000]'
@@ -126,10 +126,10 @@ const enPath = getLocalizedPath(currentPath, 'en');
       </a>
 
       <!-- 03 Sandboxes Dropdown Container -->
-      <div class="relative group/sandboxes">
+      <div class="relative group/sandboxes shrink-0">
         <a
           href={sandboxesPath}
-          class={`px-3 py-1.5 text-xs sm:text-sm font-bold border-2 border-black transition-all flex items-center space-x-1 ${
+          class={`px-3 py-1.5 text-xs sm:text-sm font-bold border-2 border-black transition-all flex items-center space-x-1 shrink-0 whitespace-nowrap ${
             isSandboxes 
               ? 'bg-black text-[#ffe600] shadow-[3px_3px_0px_0px_#000]' 
               : 'bg-white text-black hover:bg-neutral-100 hover:shadow-[3px_3px_0px_0px_#000]'
@@ -193,7 +193,7 @@ const enPath = getLocalizedPath(currentPath, 'en');
       <!-- 04 Viblog -->
       <a
         href={viblogPath}
-        class={`px-3 py-1.5 text-xs sm:text-sm font-bold border-2 border-black transition-all ${
+        class={`px-3 py-1.5 text-xs sm:text-sm font-bold border-2 border-black transition-all shrink-0 whitespace-nowrap ${
           isViblog 
             ? 'bg-black text-[#ffe600] shadow-[3px_3px_0px_0px_#000]' 
             : 'bg-white text-black hover:bg-neutral-100 hover:shadow-[3px_3px_0px_0px_#000]'
@@ -206,7 +206,7 @@ const enPath = getLocalizedPath(currentPath, 'en');
       <!-- 05 Discussions -->
       <a
         href={discussionsPath}
-        class={`px-3 py-1.5 text-xs sm:text-sm font-bold border-2 border-black transition-all ${
+        class={`px-3 py-1.5 text-xs sm:text-sm font-bold border-2 border-black transition-all shrink-0 whitespace-nowrap ${
           isDiscussions 
             ? 'bg-black text-[#ffe600] shadow-[3px_3px_0px_0px_#000]' 
             : 'bg-white text-black hover:bg-neutral-100 hover:shadow-[3px_3px_0px_0px_#000]'
