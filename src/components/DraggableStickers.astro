@@ -33,6 +33,56 @@ const initialStickers = lang === 'tr' ? [
     </div>
   ))}
 
+  <!-- Instant pre-paint hydration script (zero visual teleport / zero layout flash) -->
+  <script is:inline>
+    (function () {
+      try {
+        if (typeof localStorage === 'undefined') return;
+        var raw = localStorage.getItem('yusuf_stickers_state');
+        if (!raw) return;
+        var state = JSON.parse(raw);
+        if (!state) return;
+        var board = document.getElementById('sticker-board');
+        if (!board) return;
+
+        if (Array.isArray(state.deleted)) {
+          for (var i = 0; i < state.deleted.length; i++) {
+            var el = board.querySelector('.sticker-item[data-id="' + state.deleted[i] + '"]');
+            if (el) el.remove();
+          }
+        }
+
+        if (state.positions && typeof state.positions === 'object') {
+          for (var id in state.positions) {
+            var pos = state.positions[id];
+            if (!pos) continue;
+            var el = board.querySelector('.sticker-item[data-id="' + id + '"]');
+            if (el) {
+              var numLeft = parseFloat(pos.left);
+              var numTop = parseFloat(pos.top);
+              if (!isNaN(numLeft) && !isNaN(numTop)) {
+                var maxLeft = Math.max(10, window.innerWidth - 140);
+                var maxTop = Math.max(10, window.innerHeight - 60);
+                var clampedLeft = Math.max(10, Math.min(numLeft, maxLeft));
+                var clampedTop = Math.max(10, Math.min(numTop, maxTop));
+                el.style.left = clampedLeft + 'px';
+                el.style.top = clampedTop + 'px';
+                el.style.right = 'auto';
+                el.style.bottom = 'auto';
+              }
+            }
+          }
+        }
+
+        var headerBtn = document.getElementById('header-restore-stickers-btn');
+        if (headerBtn && (state.deleted?.length > 0 || Object.keys(state.positions || {}).length > 0)) {
+          headerBtn.classList.remove('hidden');
+          headerBtn.classList.add('inline-flex');
+        }
+      } catch (e) {}
+    })();
+  </script>
+
   <!-- Trash Zone (Peeks and slides up when dragging stickers) -->
   <div 
     id="sticker-trash-zone" 
@@ -50,14 +100,6 @@ const initialStickers = lang === 'tr' ? [
       </div>
     </div>
   </div>
-
-  <!-- Restore Button (shows if stickers have been trashed) -->
-  <button
-    id="restore-stickers-btn"
-    class="hidden pointer-events-auto fixed bottom-6 right-6 bg-black text-[#ffe600] border-2 border-black shadow-[3px_3px_0px_0px_#ffe600] px-3 py-1 text-xs font-mono font-bold hover:bg-[#ffe600] hover:text-black transition-all z-30 cursor-pointer"
-  >
-    <span>{lang === 'tr' ? '🔄 ÇIKARTMALARI GERİ YÜKLE' : '🔄 RESTORE STICKERS'}</span>
-  </button>
 </div>
 
 <script>
@@ -92,25 +134,8 @@ const initialStickers = lang === 'tr' ? [
     }
   }
 
-  function initDraggableStickers() {
-    const board = document.getElementById('sticker-board');
-    const rawTrashZone = document.getElementById('sticker-trash-zone');
-    const trashTitle = document.getElementById('trash-title');
-    const trashIcon = document.getElementById('trash-icon');
-    const restoreBtn = document.getElementById('restore-stickers-btn');
-
-    if (!board || !rawTrashZone || (board as any).__initialized) return;
-    (board as any).__initialized = true;
-
-    const trashZone: HTMLElement = rawTrashZone;
-    const defaultTrashText = trashZone.getAttribute('data-default-text') || 'DROP HERE TO TRASH';
-    const activeTrashText = trashZone.getAttribute('data-active-text') || 'SHREDDING PROTOCOL ACTIVE 🔥';
-
-    // Hydrate saved state from localStorage
-    const savedState = loadStickersState();
+  function hydrateStickers(board: HTMLElement, savedState: StickerStorageState) {
     const stickers = board.querySelectorAll<HTMLElement>('.sticker-item');
-    const totalCount = parseInt(board.getAttribute('data-total-count') || '4', 10);
-
     stickers.forEach((el) => {
       const id = el.getAttribute('data-id');
       if (!id) return;
@@ -138,19 +163,45 @@ const initialStickers = lang === 'tr' ? [
         }
       }
     });
+  }
+
+  function initDraggableStickers() {
+    const board = document.getElementById('sticker-board');
+    const rawTrashZone = document.getElementById('sticker-trash-zone');
+    const trashTitle = document.getElementById('trash-title');
+    const trashIcon = document.getElementById('trash-icon');
+    const headerRestoreBtn = document.getElementById('header-restore-stickers-btn');
+
+    if (!board || !rawTrashZone || (board as any).__initialized) return;
+    (board as any).__initialized = true;
+
+    const trashZone: HTMLElement = rawTrashZone;
+    const defaultTrashText = trashZone.getAttribute('data-default-text') || 'DROP HERE TO TRASH';
+    const activeTrashText = trashZone.getAttribute('data-active-text') || 'SHREDDING PROTOCOL ACTIVE 🔥';
+
+    // Hydrate saved state from localStorage
+    const savedState = loadStickersState();
+    hydrateStickers(board, savedState);
+    const totalCount = parseInt(board.getAttribute('data-total-count') || '4', 10);
 
     function checkStickerCount() {
       const remaining = board?.querySelectorAll('.sticker-item').length || 0;
       const curState = loadStickersState();
-      if ((remaining < totalCount || curState.deleted.length > 0) && restoreBtn) {
-        restoreBtn.classList.remove('hidden');
-      } else if (restoreBtn && curState.deleted.length === 0) {
-        restoreBtn.classList.add('hidden');
+      const hasCustom = (remaining < totalCount || curState.deleted.length > 0 || Object.keys(curState.positions).length > 0);
+      if (headerRestoreBtn) {
+        if (hasCustom) {
+          headerRestoreBtn.classList.remove('hidden');
+          headerRestoreBtn.classList.add('inline-flex');
+        } else {
+          headerRestoreBtn.classList.add('hidden');
+          headerRestoreBtn.classList.remove('inline-flex');
+        }
       }
     }
 
     checkStickerCount();
 
+    const stickers = board.querySelectorAll('.sticker-item');
     stickers.forEach((sticker) => {
       let isDragging = false;
       let startX = 0;
@@ -273,8 +324,8 @@ const initialStickers = lang === 'tr' ? [
       }
     });
 
-    if (restoreBtn) {
-      restoreBtn.addEventListener('click', () => {
+    if (headerRestoreBtn) {
+      headerRestoreBtn.addEventListener('click', () => {
         try {
           if (typeof localStorage !== 'undefined') {
             localStorage.removeItem(STICKER_STORAGE_KEY);
@@ -289,6 +340,15 @@ const initialStickers = lang === 'tr' ? [
 
   // Init on DOM ready and Astro page navigation
   document.addEventListener('DOMContentLoaded', initDraggableStickers);
+  document.addEventListener('astro:after-swap', () => {
+    const board = document.getElementById('sticker-board');
+    if (board) {
+      (board as any).__initialized = false;
+      const state = loadStickersState();
+      hydrateStickers(board, state);
+      initDraggableStickers();
+    }
+  });
   document.addEventListener('astro:page-load', () => {
     const board = document.getElementById('sticker-board');
     if (board) {

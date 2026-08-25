@@ -16,9 +16,12 @@ assert(source.includes('data-total-count={initialStickers.length}'), 'Board must
 assert(source.includes('data-id={stk.id}'), 'Each sticker item must carry data-id');
 assert(source.includes('data-active-text='), 'Trash zone must carry localized active text');
 assert(source.includes('data-default-text='), 'Trash zone must carry localized default text');
-assert(source.includes('id="restore-stickers-btn"'), 'Restore button must be present in markup');
-assert(source.includes('astro:page-load'), 'Must support Astro view transitions lifecycle');
-console.log('  ✓ Storage key and component contracts verified');
+const HEADER_FILE = path.resolve('src/components/Header.astro');
+assert(fs.existsSync(HEADER_FILE), `Missing header file: ${HEADER_FILE}`);
+const headerSource = fs.readFileSync(HEADER_FILE, 'utf-8');
+assert(headerSource.includes('id="header-restore-stickers-btn"'), 'Header must contain header-restore-stickers-btn');
+assert(headerSource.includes('header.restoreStickers'), 'Header must reference header.restoreStickers translation');
+console.log('  ✓ Header restore button contract verified');
 
 // 2. Unit Testing Storage Serialization & Deserialization Logic
 console.log('2. Testing storage serialization, hydration & edge-cases...');

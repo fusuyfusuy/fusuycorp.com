@@ -6,6 +6,7 @@ export const ui = {
   tr: {
     // Top Ticker & Header
     'header.systemOnline': 'SİSTEM: ÇEVRİMİÇİ',
+    'header.restoreStickers': 'ÇIKARTMALARI SIFIRLA',
     'header.cliBtn': '⚡ CLI KONSOL',
     'header.cliShortcut': '[~]',
     'header.nav.directory': '[01] DİZİN',
@@ -132,6 +133,7 @@ export const ui = {
   en: {
     // Top Ticker & Header
     'header.systemOnline': 'SYSTEM: ONLINE',
+    'header.restoreStickers': 'RESET STICKERS',
     'header.cliBtn': '⚡ CLI CONSOLE',
     'header.cliShortcut': '[~]',
     'header.nav.directory': '[01] DIRECTORY',

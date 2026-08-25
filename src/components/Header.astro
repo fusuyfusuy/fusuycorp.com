@@ -42,7 +42,18 @@ const enPath = getLocalizedPath(currentPath, 'en');
       <span class="hidden sm:inline" id="header-client-clock">00:00:00</span>
     </div>
 
-    <div class="flex items-center space-x-3">
+    <div class="flex items-center space-x-2 sm:space-x-3">
+      <!-- Restore Stickers Button (Header) -->
+      <button
+        id="header-restore-stickers-btn"
+        type="button"
+        class="hidden items-center space-x-1 px-1.5 py-0.5 bg-black text-[#ffe600] border border-[#ffe600] shadow-[1px_1px_0px_0px_#ffe600] hover:bg-[#ffe600] hover:text-black font-mono font-bold text-[10px] active:translate-y-0.5 transition-all cursor-pointer select-none"
+        title={t('header.restoreStickers')}
+      >
+        <span>📌🔄</span>
+        <span class="hidden md:inline">{t('header.restoreStickers')}</span>
+      </button>
+
       <!-- Language Switcher [ TR | EN ] -->
       <div class="flex items-center border border-[#ffe600] bg-neutral-900 text-[10px] font-bold">
         <a 
@@ -292,4 +303,17 @@ const enPath = getLocalizedPath(currentPath, 'en');
     container.addEventListener('focusin', open);
     container.addEventListener('focusout', close);
   });
+
+  // Restore Stickers button handler
+  const headerRestoreBtn = document.getElementById('header-restore-stickers-btn');
+  if (headerRestoreBtn) {
+    headerRestoreBtn.addEventListener('click', () => {
+      try {
+        if (typeof localStorage !== 'undefined') {
+          localStorage.removeItem('yusuf_stickers_state');
+        }
+      } catch {}
+      window.location.reload();
+    });
+  }
 </script>
