@@ -388,7 +388,7 @@ export const trSandboxResources: Record<string, SandboxLearningData> = {
     title: "Euler Akışkanlar Dinamiği & Jos Stam Çözücüsü",
     tagline: "Sıkıştırılamaz Navier-Stokes momentum denklemleri ve kararlı yarı-Lagrangian adveksiyon.",
     historicalContext: "Jos Stam tarafından ACM SIGGRAPH 1999'da yayınlanan 'Stable Fluids' makalesi, koşulsuz kararlı yarı-Lagrangian adveksiyonu tanıtarak gerçek zamanlı bilgisayar grafiklerinde devrim yarattı.",
-    mathFormula: "\\frac{\\partial \\mathbf{u}}{\\partial t} = -(\\mathbf{u} \\cdot \\nabla)\\mathbf{u} + \\nu \\nabla^2 \\mathbf{u} - \\frac{1}{\\rho}\\nabla p + \\mathbf{f}",
+    mathFormula: "\\frac{\\partial \\mathbf{u}}{\\partial t} = -(\\mathbf{u} \\cdot \\nabla)\\mathbf{u} + \\nu \\nabla^2 \\mathbf{u} - \\frac{1}{\\rho}\\nabla p + \\mathbf{f}, \\quad \\nabla \\cdot \\mathbf{u} = 0",
     algorithmSummary: "72x72 Euler ızgarasında hız difüzyonunu, yarı-Lagrangian geriye izleme adveksiyonunu ve Gauss-Seidel basınç Poisson izdüşümünü çözer.",
     experiments: [
       {
@@ -465,7 +465,7 @@ export const trSandboxResources: Record<string, SandboxLearningData> = {
         type: "paper",
         authorOrSource: "Per Bak, Chao Tang, Kurt Wiesenfeld (Physical Review Letters, 1987)",
         url: "https://journals.aps.org/prl/abstract/10.1103/PhysRevLett.59.381",
-        description: "İstatiksel fizikte öz-örgütlü kritikliği tanıtan çığır açıcı makale."
+        description: "İstatistiksel fizikte öz-örgütlü kritikliği tanıtan çığır açıcı makale."
       }
     ]
   },

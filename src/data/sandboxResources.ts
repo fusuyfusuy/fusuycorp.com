@@ -648,7 +648,7 @@ export const sandboxResources: Record<string, SandboxLearningData> = {
     tagline: "Pairwise gravitational summation, stable figure-8 choreography, and black hole accretion.",
     historicalContext: "Poincaré proved in 1887 that the general 3-body problem has no closed-form analytical solution, founding modern chaos theory. In 2000, Chenciner & Montgomery discovered the stable Figure-8 orbit.",
     mathFormula: "\\vec{a}_i = \\sum_{j \\ne i} \\frac{G m_j (\\vec{r}_j - \\vec{r}_i)}{(\\|\\vec{r}_j - \\vec{r}_i\\|^2 + \\epsilon^2)^{3/2}}",
-    algorithmSummary: "Computes pairwise gravitational force vectors with Plummer softening ($\epsilon$), tracking velocity vectors across sub-stepped leapfrog Euler timeframes.",
+    algorithmSummary: "Computes pairwise gravitational force vectors with Plummer softening ($\\epsilon$), tracking velocity vectors across sub-stepped leapfrog Euler timeframes.",
     experiments: [
       {
         label: "Figure-8 Chaos Perturbation",
