@@ -368,11 +368,11 @@ const labels = {
       if (!val) return;
 
       const res = verifyVictoryToken(val);
-      statusContainer.classList.remove('hidden');
+      if (statusContainer) statusContainer.classList.remove('hidden');
 
       if (res.valid) {
-        statusError.classList.add('hidden');
-        statusSuccess.classList.remove('hidden');
+        if (statusError) statusError.classList.add('hidden');
+        if (statusSuccess) statusSuccess.classList.remove('hidden');
 
         if (resSolvedLocal) resSolvedLocal.textContent = res.solveDateLocal || 'Verified';
         if (resSolvedIso) resSolvedIso.textContent = res.solveDateIso || 'Verified';
@@ -381,16 +381,18 @@ const labels = {
         triggerConfetti();
         playVictorySound();
       } else {
-        statusSuccess.classList.add('hidden');
-        statusError.classList.remove('hidden');
+        if (statusSuccess) statusSuccess.classList.add('hidden');
+        if (statusError) statusError.classList.remove('hidden');
         if (errorMessage) errorMessage.textContent = res.error || 'Invalid cryptographic signature.';
       }
     }
 
-    btnVerify.addEventListener('click', handleVerification);
-    input.addEventListener('keydown', (e) => {
-      if (e.key === 'Enter') handleVerification();
-    });
+    if (btnVerify) btnVerify.addEventListener('click', handleVerification);
+    if (input) {
+      input.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter') handleVerification();
+      });
+    }
 
     // Auto-fill from localStorage if available
     if (btnAutofill) {

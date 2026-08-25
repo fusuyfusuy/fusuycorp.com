@@ -1,11 +1,9 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
-import ProjectCard from '../components/ProjectCard.astro';
 import { localizedProjects } from '../i18n/projects';
 
 const lang = 'tr';
 const projects = localizedProjects[lang];
-const productionApps = projects.filter(p => p.category === 'deployed');
 const toySandboxes = projects.filter(p => p.category === 'sandbox');
 ---
 

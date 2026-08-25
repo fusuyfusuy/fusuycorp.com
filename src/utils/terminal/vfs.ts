@@ -8,6 +8,7 @@ export interface VFSNode {
   size?: number;
   permissions?: string;
   modified?: string;
+  updatedAt?: string;
 }
 
 export type VFSLanguage = "tr" | "en";
@@ -24,6 +25,7 @@ export interface LocalizedFileDefs {
   projects: Record<string, string>;
   sandboxes: Record<string, string>;
   viblog: Record<string, string>;
+  discussions: Record<string, string>;
 }
 
 export const VFS_LOCALIZED_CONTENT: Record<VFSLanguage, LocalizedFileDefs> = {
@@ -271,12 +273,12 @@ export class VirtualFileSystem {
     }
 
     const discDir = this.getNode("/home/fusuy/discussions");
-    if (discDir && discDir.type === "dir" && discDir.children) {
+    if (discDir && discDir.type === "dir" && discDir.children && defs.discussions) {
       for (const [filename, content] of Object.entries(defs.discussions)) {
         if (discDir.children[filename]) {
           discDir.children[filename].content = content;
         } else {
-          discDir.children[filename] = { name: filename, type: "file", content };
+          discDir.children[filename] = { name: filename, type: "file", content: String(content) };
         }
       }
     }
@@ -292,22 +294,24 @@ export class VirtualFileSystem {
 
     const projectChildren: Record<string, VFSNode> = {};
     for (const [fname, content] of Object.entries(defs.projects)) {
-      projectChildren[fname] = { name: fname, type: "file", content };
+      projectChildren[fname] = { name: fname, type: "file", content: String(content) };
     }
 
     const sandboxChildren: Record<string, VFSNode> = {};
     for (const [fname, content] of Object.entries(defs.sandboxes)) {
-      sandboxChildren[fname] = { name: fname, type: "file", content };
+      sandboxChildren[fname] = { name: fname, type: "file", content: String(content) };
     }
 
     const viblogChildren: Record<string, VFSNode> = {};
     for (const [fname, content] of Object.entries(defs.viblog)) {
-      viblogChildren[fname] = { name: fname, type: "file", content };
+      viblogChildren[fname] = { name: fname, type: "file", content: String(content) };
     }
 
     const discussionsChildren: Record<string, VFSNode> = {};
-    for (const [fname, content] of Object.entries(defs.discussions)) {
-      discussionsChildren[fname] = { name: fname, type: "file", content };
+    if (defs.discussions) {
+      for (const [fname, content] of Object.entries(defs.discussions)) {
+        discussionsChildren[fname] = { name: fname, type: "file", content: String(content) };
+      }
     }
 
     return {

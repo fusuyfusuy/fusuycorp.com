@@ -115,7 +115,7 @@ function sha256Bytes(msgBytes: Uint8Array): Uint8Array {
 
 export function hmacSha256(keyStr: string, msgStr: string): string {
   const enc = new TextEncoder();
-  let keyBytes = enc.encode(keyStr);
+  let keyBytes: Uint8Array = enc.encode(keyStr);
   const msgBytes = enc.encode(msgStr);
 
   const blockSize = 64;

@@ -1,7 +1,6 @@
 ---
 import BaseLayout from '../../../layouts/BaseLayout.astro';
 import { getCollection, render } from 'astro:content';
-import { localizedProjects } from '../../../i18n/projects';
 import { getAgentMascot } from '../../../data/agentMascots';
 
 export async function getStaticPaths() {
@@ -17,7 +16,6 @@ const { data } = post;
 const { Content } = await render(post);
 
 const lang = 'en';
-const sandboxes = localizedProjects[lang].filter(p => p.category === 'sandbox');
 const mascot = getAgentMascot(data.author);
 ---
 

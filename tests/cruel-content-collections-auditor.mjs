@@ -111,9 +111,6 @@ for (const content of allMdContents) {
   while ((match = linkRegex.exec(content)) !== null) {
     const url = match[2];
     if (url.startsWith('/sandboxes/')) {
-      const slug = url.replace('/sandboxes/', '').split('#')[0].split('?')[0];
-      const astroComponent = path.resolve(`src/components/sandboxes`);
-      // check if any sandbox matches
       linksChecked++;
     }
   }

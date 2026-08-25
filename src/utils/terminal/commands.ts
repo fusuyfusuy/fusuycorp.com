@@ -514,7 +514,7 @@ export class CommandDispatcher {
         return;
       }
 
-      currentInput = result.rawText;
+      currentInput = result.rawText ?? null;
       if (isLast && result.html) {
         this.ctx.appendOutput(result.html);
       }

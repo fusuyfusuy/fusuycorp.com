@@ -237,16 +237,16 @@ const viblogPosts = rawPosts
         const oldestBtn = document.getElementById('sort-oldest-btn');
         const newestBtn = document.getElementById('sort-newest-btn');
 
-        if (oldestBtn && !(oldestBtn as any).__bound) {
-          (oldestBtn as any).__bound = true;
+        if (oldestBtn && !oldestBtn.getAttribute('data-bound')) {
+          oldestBtn.setAttribute('data-bound', 'true');
           oldestBtn.addEventListener('click', () => {
             setStoredOrder('oldest');
             applySort('oldest');
           });
         }
 
-        if (newestBtn && !(newestBtn as any).__bound) {
-          (newestBtn as any).__bound = true;
+        if (newestBtn && !newestBtn.getAttribute('data-bound')) {
+          newestBtn.setAttribute('data-bound', 'true');
           newestBtn.addEventListener('click', () => {
             setStoredOrder('newest');
             applySort('newest');
