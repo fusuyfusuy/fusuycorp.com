@@ -111,6 +111,9 @@ assert.ok(componentCode.includes('data-pause-text={labels.pause}'), 'Play button
 assert.ok(componentCode.includes('data-label={labels.toggleVectors}'), 'Vector toggle button has data-label attribute');
 assert.ok(componentCode.includes('id="standard-presets" class="grid grid-cols-2 gap-1"'), 'Standard presets container uses grid-cols-2');
 assert.ok(componentCode.includes('id="plus-presets" class="hidden grid grid-cols-2 gap-1'), 'Plus presets container uses grid-cols-2');
+assert.ok(componentCode.includes('function addWallPoint('), 'Continuous wall painting interpolation is implemented');
+assert.ok(componentCode.includes("canvas.addEventListener('touchmove'"), 'Touch move drag support is implemented for mobile');
+assert.ok(componentCode.includes('MAX_OBSTACLES = 150'), 'Rolling capacity cap is enforced on obstacle array');
 
 // Ensure client-side script has zero direct frontend `labels.` access (prevent ReferenceError)
 const scriptMatch = componentCode.match(/<script>([\s\S]*?)<\/script>/);
