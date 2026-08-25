@@ -19,19 +19,29 @@ const targetContainerId = containerId || `${sandboxId}-sandbox-container`;
   <!-- Left Side: Surpriseful Plus Mode Button (if available) -->
   <div class="flex items-center space-x-2">
     {isPlusAvailable && plusConfig && (
-      <button
-        type="button"
-        id={`btn-plus-${sandboxId}`}
-        class="btn-plus-mode brutal-btn py-1.5 px-3 text-xs bg-[#ff2a85] text-white hover:bg-[#ffe600] hover:text-black font-black uppercase shadow-[3px_3px_0px_#000] plus-mode-pulse flex items-center space-x-1.5 cursor-pointer transition-transform"
-        data-sandbox-id={sandboxId}
-        aria-pressed="false"
-      >
-        <span class="animate-bounce inline-block">✨</span>
-        <span class="font-black tracking-tight">{plusConfig.badge[lang]}</span>
-        <span class="bg-black text-[#00f0ff] px-1.5 py-0.5 text-[10px] ml-1 font-mono font-bold uppercase rounded-none border border-black plus-status-indicator">
-          {t('sandbox.plus.activate')}
+      <>
+        <button
+          type="button"
+          id={`btn-plus-${sandboxId}`}
+          class="btn-plus-mode hidden brutal-btn py-1.5 px-3 text-xs bg-[#ff2a85] text-white hover:bg-[#ffe600] hover:text-black font-black uppercase shadow-[3px_3px_0px_#000] plus-mode-pulse flex items-center space-x-1.5 cursor-pointer transition-transform"
+          data-sandbox-id={sandboxId}
+          aria-pressed="false"
+          style="display: none;"
+        >
+          <span class="animate-bounce inline-block">✨</span>
+          <span class="font-black tracking-tight">{plusConfig.badge[lang]}</span>
+          <span class="bg-black text-[#00f0ff] px-1.5 py-0.5 text-[10px] ml-1 font-mono font-bold uppercase rounded-none border border-black plus-status-indicator">
+            {t('sandbox.plus.activate')}
+          </span>
+        </button>
+        <span 
+          id={`plus-unlock-toast-${sandboxId}`} 
+          class="hidden brutal-box py-1 px-2 text-[10px] font-black uppercase bg-[#ffe600] text-black border-2 border-black animate-bounce shadow-[2px_2px_0px_#000]"
+          style="display: none;"
+        >
+          {lang === 'tr' ? '✨ SÜRPRİZ PLUS MOD KİLİDİ AÇILDI!' : '✨ SURPRISE PLUS MODE UNLOCKED!'}
         </span>
-      </button>
+      </>
     )}
   </div>
 
@@ -73,19 +83,17 @@ const targetContainerId = containerId || `${sandboxId}-sandbox-container`;
       const explicitContainerId = bar.getAttribute('data-container-id');
       if (!sandboxId) return;
 
-      // Find the corresponding sandbox container
+      // Find the corresponding sandbox container (.brutal-border-thick)
       let container: HTMLElement | null = null;
       if (explicitContainerId) {
         container = document.getElementById(explicitContainerId);
       }
-      if (!container && bar.nextElementSibling) {
-        container = bar.nextElementSibling.matches('.brutal-border-thick') 
-          ? (bar.nextElementSibling as HTMLElement)
-          : (bar.nextElementSibling.querySelector('.brutal-border-thick') as HTMLElement);
+      if (!container && bar.parentElement) {
+        container = bar.parentElement.querySelector('.brutal-border-thick:not(.sandbox-action-bar)');
       }
       if (!container) {
-        container = (document.querySelector(`[id*="${sandboxId}"]`) || 
-                    document.querySelector('.brutal-border-thick[id$="-container"]')) as HTMLElement;
+        container = document.querySelector(`.brutal-border-thick[id*="${sandboxId}"]`) || 
+                    document.querySelector('.brutal-border-thick[id$="-container"]');
       }
       if (!container) return;
 
@@ -97,9 +105,11 @@ const targetContainerId = containerId || `${sandboxId}-sandbox-container`;
       const indicator = plusBtn?.querySelector('.plus-status-indicator');
 
       bindSandboxControls(container, {
+        sandboxId,
         fullscreenBtnId: fsBtnId,
         exitFullscreenBtnId: exitFsBtnId,
         plusToggleBtnId: plusBtnId,
+        plusUnlockToastId: `plus-unlock-toast-${sandboxId}`,
         onPlusToggle: (active) => {
           if (plusBtn) {
             plusBtn.classList.toggle('bg-[#10b981]', active);
