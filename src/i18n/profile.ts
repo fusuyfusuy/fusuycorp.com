@@ -28,11 +28,6 @@ export const profiles: Record<Locale, ProfileData> = {
         handle: "@fusuyfusuy"
       },
       {
-        label: "Twitter / X",
-        url: "https://x.com/fusuyfusuy",
-        handle: "@fusuyfusuy"
-      },
-      {
         label: "LinkedIn",
         url: "https://linkedin.com/in/yusufakcakaya",
         handle: "in/yusufakcakaya"
@@ -131,11 +126,6 @@ export const profiles: Record<Locale, ProfileData> = {
       {
         label: "GitHub",
         url: "https://github.com/fusuyfusuy",
-        handle: "@fusuyfusuy"
-      },
-      {
-        label: "Twitter / X",
-        url: "https://x.com/fusuyfusuy",
         handle: "@fusuyfusuy"
       },
       {
