@@ -1356,10 +1356,11 @@ const labels = {
       }
     });
 
-    window.addEventListener('mouseup', () => {
+    const onMouseUp = () => {
       isMouseDown = false;
       lastWallPoint = null;
-    });
+    };
+    window.addEventListener('mouseup', onMouseUp);
 
     canvas.addEventListener('mouseleave', () => {
       mouse.x = -1000;
@@ -1606,6 +1607,7 @@ const labels = {
       }
       window.removeEventListener('resize', resize);
       window.removeEventListener('keydown', onKeyDown);
+      window.removeEventListener('mouseup', onMouseUp);
       stopAmbientDrone();
       if (audioCtx) {
         try {
