@@ -8,7 +8,7 @@ const sandboxesDir = path.resolve('src/components/sandboxes');
 assert.ok(fs.existsSync(sandboxesDir), 'src/components/sandboxes directory exists');
 
 const allFiles = fs.readdirSync(sandboxesDir).filter(f => f.endsWith('.astro'));
-const helperComponents = ['SandboxFilter.astro', 'SandboxLearningDrawer.astro', 'SandboxPagination.astro'];
+const helperComponents = ['SandboxFilter.astro', 'SandboxLearningDrawer.astro', 'SandboxPagination.astro', 'SandboxActionBar.astro'];
 const files = allFiles.filter(f => !helperComponents.includes(f));
 assert.equal(files.length, 32, `Exactly 32 simulation canvas components must exist (found ${files.length})`);
 

@@ -47,6 +47,9 @@ const labels = {
       <span class="text-[10px] bg-neutral-800 px-2 py-0.5 text-[#00f0ff] border border-neutral-700">
         WEBAUDIO DSP
       </span>
+      <span id="chiptune-plus-badge" class="hidden text-[10px] bg-[#ffe600] text-black px-2 py-0.5 font-bold border border-black animate-pulse">
+        ⚡ PLUS: FM SYNTH
+      </span>
     </div>
 
     <!-- Play/Stop, BPM, Clear -->
@@ -208,6 +211,15 @@ const labels = {
       return audioCtx;
     }
 
+    const container = document.getElementById('chiptune-container') || document.querySelector('.brutal-border-thick');
+    let isPlusMode = container?.getAttribute('data-plus-active') === 'true';
+
+    container?.addEventListener('sandbox:plus-toggle', (e: any) => {
+      isPlusMode = Boolean(e.detail?.active);
+      const plusBadge = document.getElementById('chiptune-plus-badge');
+      if (plusBadge) plusBadge.classList.toggle('hidden', !isPlusMode);
+    });
+
     // DSP Generators
     function playTone(freq: number, type: OscillatorType = 'square', duration = 0.12, gainLvl = 0.15) {
       const ctx = getAudioContext();
@@ -215,6 +227,19 @@ const labels = {
       const gain = ctx.createGain();
       osc.type = type;
       osc.frequency.setValueAtTime(freq, ctx.currentTime);
+
+      if (isPlusMode) {
+        // FM Modulation for rich harmonic timbres
+        const mod = ctx.createOscillator();
+        const modGain = ctx.createGain();
+        mod.frequency.setValueAtTime(freq * 2.0, ctx.currentTime);
+        modGain.gain.setValueAtTime(freq * 0.7, ctx.currentTime);
+        modGain.gain.exponentialRampToValueAtTime(0.1, ctx.currentTime + duration);
+        mod.connect(osc.frequency);
+        mod.start();
+        mod.stop(ctx.currentTime + duration);
+      }
+
       gain.gain.setValueAtTime(gainLvl, ctx.currentTime);
       gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + duration);
       osc.connect(gain);
@@ -457,8 +482,11 @@ const labels = {
   document.addEventListener('astro:page-load', initChiptuneTracker);
   document.addEventListener('astro:before-swap', () => {
     if (intervalId !== null) clearInterval(intervalId);
-    if (audioCtx && audioCtx.state !== 'closed') audioCtx.close();
-  }, { once: true });
+    if (audioCtx) {
+      audioCtx.close().catch(() => {});
+      audioCtx = null;
+    }
+  });
 </script>
 
 <style>

@@ -1,0 +1,124 @@
+---
+import { getPlusMode, hasPlusMode } from '../../data/sandboxPlusModes';
+import { useTranslations } from '../../i18n/utils';
+
+interface Props {
+  sandboxId: string;
+  containerId?: string;
+  lang?: 'tr' | 'en';
+}
+
+const { sandboxId, containerId, lang = 'tr' } = Astro.props;
+const t = useTranslations(lang);
+const plusConfig = getPlusMode(sandboxId);
+const isPlusAvailable = hasPlusMode(sandboxId);
+const targetContainerId = containerId || `${sandboxId}-sandbox-container`;
+---
+
+<div class="sandbox-action-bar flex flex-wrap items-center justify-between gap-2.5 mb-2.5 select-none" data-sandbox-id={sandboxId} data-container-id={targetContainerId}>
+  <!-- Left Side: Surpriseful Plus Mode Button (if available) -->
+  <div class="flex items-center space-x-2">
+    {isPlusAvailable && plusConfig && (
+      <button
+        type="button"
+        id={`btn-plus-${sandboxId}`}
+        class="btn-plus-mode brutal-btn py-1.5 px-3 text-xs bg-[#ff2a85] text-white hover:bg-[#ffe600] hover:text-black font-black uppercase shadow-[3px_3px_0px_#000] plus-mode-pulse flex items-center space-x-1.5 cursor-pointer transition-transform"
+        data-sandbox-id={sandboxId}
+        aria-pressed="false"
+      >
+        <span class="animate-bounce inline-block">✨</span>
+        <span class="font-black tracking-tight">{plusConfig.badge[lang]}</span>
+        <span class="bg-black text-[#00f0ff] px-1.5 py-0.5 text-[10px] ml-1 font-mono font-bold uppercase rounded-none border border-black plus-status-indicator">
+          {t('sandbox.plus.activate')}
+        </span>
+      </button>
+    )}
+  </div>
+
+  <!-- Right Side: Fullscreen Toggle Button -->
+  <div class="flex items-center space-x-2 ml-auto">
+    <button
+      type="button"
+      id={`btn-fullscreen-${sandboxId}`}
+      class="btn-fullscreen-toggle brutal-btn py-1.5 px-3 text-xs bg-white text-black hover:bg-[#ffe600] font-bold uppercase shadow-[3px_3px_0px_#000] flex items-center space-x-1.5 cursor-pointer"
+      data-sandbox-id={sandboxId}
+      title={t('sandbox.fullscreen.hint')}
+      aria-label={t('sandbox.fullscreen.enter')}
+    >
+      <span class="text-sm font-bold">⛶</span>
+      <span>{t('sandbox.fullscreen.enter')}</span>
+    </button>
+  </div>
+</div>
+
+<!-- Floating Exit Fullscreen Button Overlay -->
+<button
+  type="button"
+  id={`btn-exit-fs-${sandboxId}`}
+  class="btn-exit-fullscreen fixed top-4 right-4 z-[10000] hidden brutal-btn py-2 px-4 text-xs bg-[#ff2a85] text-white hover:bg-black font-black uppercase shadow-[4px_4px_0px_#000] flex items-center space-x-2 cursor-pointer"
+  data-sandbox-id={sandboxId}
+  aria-label={t('sandbox.fullscreen.exit')}
+>
+  <span class="text-sm font-bold">✕</span>
+  <span>{t('sandbox.fullscreen.exit')} [ESC]</span>
+</button>
+
+<script>
+  import { bindSandboxControls } from '../../utils/sandboxFullscreen';
+
+  function setupActionBars() {
+    const actionBars = document.querySelectorAll('.sandbox-action-bar');
+    actionBars.forEach((bar) => {
+      const sandboxId = bar.getAttribute('data-sandbox-id');
+      const explicitContainerId = bar.getAttribute('data-container-id');
+      if (!sandboxId) return;
+
+      // Find the corresponding sandbox container
+      let container: HTMLElement | null = null;
+      if (explicitContainerId) {
+        container = document.getElementById(explicitContainerId);
+      }
+      if (!container && bar.nextElementSibling) {
+        container = bar.nextElementSibling.matches('.brutal-border-thick') 
+          ? (bar.nextElementSibling as HTMLElement)
+          : (bar.nextElementSibling.querySelector('.brutal-border-thick') as HTMLElement);
+      }
+      if (!container) {
+        container = (document.querySelector(`[id*="${sandboxId}"]`) || 
+                    document.querySelector('.brutal-border-thick[id$="-container"]')) as HTMLElement;
+      }
+      if (!container) return;
+
+      const fsBtnId = `btn-fullscreen-${sandboxId}`;
+      const exitFsBtnId = `btn-exit-fs-${sandboxId}`;
+      const plusBtnId = `btn-plus-${sandboxId}`;
+
+      const plusBtn = document.getElementById(plusBtnId);
+      const indicator = plusBtn?.querySelector('.plus-status-indicator');
+
+      bindSandboxControls(container, {
+        fullscreenBtnId: fsBtnId,
+        exitFullscreenBtnId: exitFsBtnId,
+        plusToggleBtnId: plusBtnId,
+        onPlusToggle: (active) => {
+          if (plusBtn) {
+            plusBtn.classList.toggle('bg-[#10b981]', active);
+            plusBtn.classList.toggle('text-black', active);
+            plusBtn.classList.toggle('bg-[#ff2a85]', !active);
+            plusBtn.classList.toggle('text-white', !active);
+            plusBtn.classList.toggle('plus-mode-pulse', !active);
+          }
+          if (indicator) {
+            const isTr = document.documentElement.lang === 'tr' || !window.location.pathname.startsWith('/en');
+            indicator.textContent = active 
+              ? (isTr ? '⚡ PLUS AKTİF' : '⚡ PLUS ACTIVE')
+              : (isTr ? 'PLUS MODA GEÇ →' : 'ACTIVATE PLUS MODE →');
+          }
+        }
+      });
+    });
+  }
+
+  setupActionBars();
+  document.addEventListener('astro:page-load', setupActionBars);
+</script>

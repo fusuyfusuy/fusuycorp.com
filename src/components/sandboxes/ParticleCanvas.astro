@@ -25,18 +25,18 @@ const labels = {
   },
   en: {
     title: "PARTICLE PHYSICS HUD",
-    interactionMode: "{labels.interactionMode}",
-    attractor: "{labels.attractor}",
-    repulsor: "{labels.repulsor}",
-    vortex: "{labels.vortex}",
-    emitter: "{labels.emitter}",
+    interactionMode: "// INTERACTION MODE",
+    attractor: "🧲 ATTRACTOR",
+    repulsor: "💥 REPULSOR",
+    vortex: "🌀 VORTEX",
+    emitter: "✨ EMITTER",
     particleCount: "PARTICLE COUNT",
     gravityStrength: "GRAVITY STRENGTH",
-    supernova: "{labels.supernova}",
-    cosmos: "{labels.cosmos}",
-    pause: "{labels.pause}",
+    supernova: "💥 SUPERNOVA",
+    cosmos: "🌀 COSMOS",
+    pause: "⏸ PAUSE",
     play: "▶ PLAY",
-    reset: "{labels.reset}",
+    reset: "🔄 RESET",
     tip: "💡 TIP: Click and drag anywhere inside canvas to warp physics vectors."
   }
 }[lang === 'en' ? 'en' : 'tr'];
@@ -52,6 +52,7 @@ const labels = {
       <div class="font-black text-sm uppercase flex items-center space-x-1.5">
         <span class="w-2.5 h-2.5 bg-[#ffe600] inline-block border border-black"></span>
         <span>{labels.title}</span>
+        <span id="particle-plus-badge" class="hidden px-1.5 py-0.5 bg-[#ff2a85] text-white font-black text-[9px] uppercase border border-black animate-pulse">⚡ PLUS</span>
       </div>
       <span class="px-1.5 py-0.5 bg-black text-[#00f0ff] font-bold text-[10px]" id="fps-display">60 FPS</span>
     </div>
@@ -152,9 +153,10 @@ const labels = {
     let width = 0;
     let height = 0;
     let isPaused = false;
+    let isPlusMode = container.getAttribute('data-plus-active') === 'true';
     let interactionMode = 'attract'; // 'attract' | 'repel' | 'vortex' | 'emitter'
     let gravityForce = 1.5;
-    let targetParticleCount = 1200;
+    let targetParticleCount = isPlusMode ? 10000 : 1200;
 
     let mouse = {
       x: -1000,
@@ -284,29 +286,55 @@ const labels = {
     function render() {
       if (!ctx) return;
       // Soft persistence motion blur trail
-      ctx.fillStyle = 'rgba(12, 13, 16, 0.25)';
+      ctx.fillStyle = isPlusMode ? 'rgba(8, 9, 14, 0.35)' : 'rgba(12, 13, 16, 0.25)';
       ctx.fillRect(0, 0, width, height);
 
       // Draw particles
-      for (let i = 0; i < particles.length; i++) {
-        const p = particles[i];
-        ctx.fillStyle = p.color;
-        ctx.globalAlpha = p.alpha;
-        ctx.beginPath();
-        ctx.arc(p.x, p.y, p.radius, 0, Math.PI * 2);
-        ctx.fill();
+      if (isPlusMode) {
+        // High-density velocity thermal heatmap rendering
+        for (let i = 0; i < particles.length; i++) {
+          const p = particles[i];
+          const spd = Math.sqrt(p.vx * p.vx + p.vy * p.vy);
+          const hue = (spd * 40 + 190) % 360;
+          ctx.fillStyle = `hsl(${hue}, 100%, 60%)`;
+          ctx.fillRect(p.x, p.y, p.radius * 1.2, p.radius * 1.2);
+        }
+      } else {
+        for (let i = 0; i < particles.length; i++) {
+          const p = particles[i];
+          ctx.fillStyle = p.color;
+          ctx.globalAlpha = p.alpha;
+          ctx.beginPath();
+          ctx.arc(p.x, p.y, p.radius, 0, Math.PI * 2);
+          ctx.fill();
+        }
+        ctx.globalAlpha = 1.0;
       }
-      ctx.globalAlpha = 1.0;
 
-      // Draw cursor influence ring
+      // Draw cursor influence ring & Event Horizon singularity
       if (mouse.x > 0 && mouse.y > 0) {
-        ctx.strokeStyle = interactionMode === 'repel' ? '#ff2a85' : (interactionMode === 'vortex' ? '#00f0ff' : '#ffe600');
-        ctx.lineWidth = 1.5;
-        ctx.setLineDash([4, 4]);
-        ctx.beginPath();
-        ctx.arc(mouse.x, mouse.y, interactionMode === 'repel' ? 180 : 140, 0, Math.PI * 2);
-        ctx.stroke();
-        ctx.setLineDash([]);
+        if (isPlusMode) {
+          // Cosmic Event Horizon Accretion Disk
+          ctx.strokeStyle = '#00f0ff';
+          ctx.lineWidth = 2.5;
+          ctx.beginPath();
+          ctx.arc(mouse.x, mouse.y, 22, 0, Math.PI * 2);
+          ctx.stroke();
+
+          ctx.strokeStyle = '#ff2a85';
+          ctx.lineWidth = 1.5;
+          ctx.beginPath();
+          ctx.arc(mouse.x, mouse.y, 160, 0, Math.PI * 2);
+          ctx.stroke();
+        } else {
+          ctx.strokeStyle = interactionMode === 'repel' ? '#ff2a85' : (interactionMode === 'vortex' ? '#00f0ff' : '#ffe600');
+          ctx.lineWidth = 1.5;
+          ctx.setLineDash([4, 4]);
+          ctx.beginPath();
+          ctx.arc(mouse.x, mouse.y, interactionMode === 'repel' ? 180 : 140, 0, Math.PI * 2);
+          ctx.stroke();
+          ctx.setLineDash([]);
+        }
       }
     }
 
@@ -393,7 +421,7 @@ const labels = {
     togglePauseBtn?.addEventListener('click', () => {
       isPaused = !isPaused;
       if (togglePauseBtn) {
-        togglePauseBtn.textContent = isPaused ? '▶ PLAY' : '{labels.pause}';
+        togglePauseBtn.textContent = isPaused ? '▶ PLAY' : '⏸ PAUSE';
         togglePauseBtn.classList.toggle('bg-[#ffe600]', isPaused);
         togglePauseBtn.classList.toggle('bg-[#10b981]', !isPaused);
       }
@@ -402,6 +430,22 @@ const labels = {
     const resetBtn = document.getElementById('btn-reset-particles');
     resetBtn?.addEventListener('click', () => {
       initParticles(targetParticleCount);
+    });
+
+    // Plus Mode Listener
+    container.addEventListener('sandbox:plus-toggle', (e: any) => {
+      isPlusMode = Boolean(e.detail?.active);
+      const plusBadge = document.getElementById('particle-plus-badge');
+      if (plusBadge) plusBadge.classList.toggle('hidden', !isPlusMode);
+      if (isPlusMode) {
+        targetParticleCount = 10000;
+        initParticles(10000);
+        if (countValue) countValue.textContent = '10000 [PLUS]';
+      } else {
+        targetParticleCount = 1200;
+        initParticles(1200);
+        if (countValue) countValue.textContent = '1200';
+      }
     });
 
     // Presets

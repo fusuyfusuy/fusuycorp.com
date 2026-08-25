@@ -1,5 +1,6 @@
 ---
 import BaseLayout from '../../layouts/BaseLayout.astro';
+import SandboxActionBar from '../../components/sandboxes/SandboxActionBar.astro';
 import EuclideanRhythmWheel from '../../components/sandboxes/EuclideanRhythmWheel.astro';
 import SandboxLearningDrawer from '../../components/sandboxes/SandboxLearningDrawer.astro';
 import SandboxPagination from '../../components/sandboxes/SandboxPagination.astro';
@@ -38,6 +39,7 @@ import SandboxPagination from '../../components/sandboxes/SandboxPagination.astr
   </div>
 
   <div class="mb-8">
+    <SandboxActionBar sandboxId="euclidean-rhythms" lang="tr" />
     <EuclideanRhythmWheel lang="tr" />
   </div>
 

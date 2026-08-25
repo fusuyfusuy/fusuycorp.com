@@ -21,8 +21,8 @@ const labels = {
     viscosity: "FLUID VISCOSITY",
     decay: "DYE DECAY RATE",
     dyeColor: "DYE COLOR PALETTE",
-    clear: "{labels.clear}",
-    vortices: "{labels.vortices}",
+    clear: "🗑 CLEAR",
+    vortices: "🌀 INJECT VORTICES",
     tip: "💡 TIP: Drag inside canvas to inject momentum and vivid fluid dye."
   }
 }[lang === 'en' ? 'en' : 'tr'];
@@ -37,6 +37,7 @@ const labels = {
       <div class="font-black text-sm uppercase flex items-center space-x-1.5">
         <span class="w-2.5 h-2.5 bg-[#00f0ff] inline-block border border-black animate-pulse"></span>
         <span>{labels.title}</span>
+        <span id="fluid-plus-badge" class="hidden px-1.5 py-0.5 bg-[#ff2a85] text-white font-black text-[9px] uppercase border border-black animate-pulse">⚡ PLUS</span>
       </div>
       <span class="px-1.5 py-0.5 bg-black text-[#10b981] font-bold text-[10px]" id="fluid-fps">60 FPS</span>
     </div>
@@ -318,6 +319,15 @@ const labels = {
       isMouseDown = false;
     });
 
+    let isPlusMode = container.getAttribute('data-plus-active') === 'true';
+
+    // Plus Mode Listener
+    container.addEventListener('sandbox:plus-toggle', (e: any) => {
+      isPlusMode = Boolean(e.detail?.active);
+      const plusBadge = document.getElementById('fluid-plus-badge');
+      if (plusBadge) plusBadge.classList.toggle('hidden', !isPlusMode);
+    });
+
     // Resize
     function resize() {
       const rect = container?.getBoundingClientRect();
@@ -351,6 +361,22 @@ const labels = {
         if (fpsDisplay) fpsDisplay.textContent = `${frameCount} FPS`;
         frameCount = 0;
         fpsTimer = 0;
+      }
+
+      if (isPlusMode) {
+        // Continuous 4-corner rotating dye fountain injection
+        const timeSec = now * 0.002;
+        const pts = [
+          { x: Math.floor(N * 0.25), y: Math.floor(N * 0.25), a: timeSec },
+          { x: Math.floor(N * 0.75), y: Math.floor(N * 0.25), a: -timeSec },
+          { x: Math.floor(N * 0.25), y: Math.floor(N * 0.75), a: -timeSec * 1.2 },
+          { x: Math.floor(N * 0.75), y: Math.floor(N * 0.75), a: timeSec * 1.2 }
+        ];
+        pts.forEach(pt => {
+          dens[IX(pt.x, pt.y)] = Math.min(255, dens[IX(pt.x, pt.y)] + 120);
+          u[IX(pt.x, pt.y)] += Math.cos(pt.a) * 40;
+          v[IX(pt.x, pt.y)] += Math.sin(pt.a) * 40;
+        });
       }
 
       stepFluid(0.1);

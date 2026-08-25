@@ -24,11 +24,11 @@ const labels = {
     feedRate: "FEED RATE (F)",
     killRate: "KILL RATE (K)",
     palette: "COLOR PALETTE",
-    presetSpots: "{labels.presetSpots}",
-    presetStripes: "{labels.presetStripes}",
-    presetSolitons: "{labels.presetSolitons}",
-    presetChaos: "{labels.presetChaos}",
-    clear: "{labels.clear}",
+    presetSpots: "🐆 LEOPARD SPOTS",
+    presetStripes: "🦓 ZEBRA STRIPES",
+    presetSolitons: "🌀 SOLITON WAVES",
+    presetChaos: "💥 SPIRAL CHAOS",
+    clear: "🗑 CLEAR",
     tip: "💡 TIP: Click and drag to seed Chemical B reactant and trigger Turing morphogenesis patterns."
   }
 }[lang === 'en' ? 'en' : 'tr'];
@@ -43,6 +43,7 @@ const labels = {
       <div class="font-black text-sm uppercase flex items-center space-x-1.5">
         <span class="w-2.5 h-2.5 bg-[#ff2a85] inline-block border border-black animate-pulse"></span>
         <span>GRAY-SCOTT TURING HUD</span>
+        <span id="rd-plus-badge" class="hidden px-1.5 py-0.5 bg-[#ffe600] text-black font-black text-[9px] uppercase border border-black animate-pulse">⚡ PLUS</span>
       </div>
       <button 
         id="rd-toggle-btn"
@@ -251,6 +252,15 @@ const labels = {
       v.set(nextV);
     }
 
+    let isPlusMode = container.getAttribute('data-plus-active') === 'true';
+
+    // Plus Mode Listener
+    container.addEventListener('sandbox:plus-toggle', (e: any) => {
+      isPlusMode = Boolean(e.detail?.active);
+      const plusBadge = document.getElementById('rd-plus-badge');
+      if (plusBadge) plusBadge.classList.toggle('hidden', !isPlusMode);
+    });
+
     // Resize
     function resize() {
       const rect = container?.getBoundingClientRect();
@@ -282,11 +292,19 @@ const labels = {
         const pIdx = i * 4;
 
         const val = Math.max(0, Math.min(1, valU - valV));
-        // High contrast acid magenta & black
-        pixels[pIdx] = Math.floor((1 - val) * 255);       // R
-        pixels[pIdx + 1] = Math.floor((1 - val) * 42);    // G
-        pixels[pIdx + 2] = Math.floor((1 - val) * 133);   // B
-        pixels[pIdx + 3] = 255;
+        if (isPlusMode) {
+          // Multiscale Chromatic Turing Spectrum
+          pixels[pIdx] = Math.floor((1 - val) * 255);
+          pixels[pIdx + 1] = Math.floor(Math.sin(val * Math.PI) * 230 + valV * 100);
+          pixels[pIdx + 2] = Math.floor(val * 255);
+          pixels[pIdx + 3] = 255;
+        } else {
+          // High contrast acid magenta & black
+          pixels[pIdx] = Math.floor((1 - val) * 255);       // R
+          pixels[pIdx + 1] = Math.floor((1 - val) * 42);    // G
+          pixels[pIdx + 2] = Math.floor((1 - val) * 133);   // B
+          pixels[pIdx + 3] = 255;
+        }
       }
 
       offCtx!.putImageData(imgData, 0, 0);

@@ -27,10 +27,10 @@ const labels = {
     cohesion: "COHESION FORCE",
     separation: "SEPARATION FORCE",
     predator: "🦅 PREDATOR",
-    predatorOn: "{labels.predatorOn}",
+    predatorOn: "🦅 PREDATOR: ON",
     predatorOff: "🦅 PREDATOR: OFF",
-    scatter: "{labels.scatter}",
-    reset: "{labels.reset}",
+    scatter: "💥 SCATTER FLOCK",
+    reset: "🔄 RESET",
     tip: "💡 TIP: Move mouse to attract the flock; click to scatter the birds with shockwaves."
   }
 }[lang === 'en' ? 'en' : 'tr'];
@@ -46,6 +46,7 @@ const labels = {
       <div class="font-black text-sm uppercase flex items-center space-x-1.5">
         <span class="w-2.5 h-2.5 bg-[#a3e635] inline-block border border-black"></span>
         <span>BOIDS SWARM HUD</span>
+        <span id="boids-plus-badge" class="hidden px-1.5 py-0.5 bg-[#ff2a85] text-white font-black text-[9px] uppercase border border-black animate-pulse">⚡ PLUS</span>
       </div>
       <span class="px-1.5 py-0.5 bg-black text-[#a3e635] font-bold text-[10px]" id="boids-fps-display">60 FPS</span>
     </div>
@@ -208,15 +209,23 @@ const labels = {
       acceleration: Vector;
       radius: number;
       color: string;
+      species: number; // 0 = prey, 1 = predator, 2 = guardian
 
-      constructor(x: number, y: number) {
+      constructor(x: number, y: number, species = 0) {
         this.position = new Vector(x, y);
+        this.species = species;
         const angle = Math.random() * Math.PI * 2;
-        this.velocity = new Vector(Math.cos(angle) * 2, Math.sin(angle) * 2);
+        const spd = species === 1 ? 4.2 : 2.5;
+        this.velocity = new Vector(Math.cos(angle) * spd, Math.sin(angle) * spd);
         this.acceleration = new Vector(0, 0);
-        this.radius = 3;
-        const palette = ['#a3e635', '#00f0ff', '#ffe600', '#ff2a85', '#ffffff'];
-        this.color = palette[Math.floor(Math.random() * palette.length)];
+        this.radius = species === 1 ? 5 : (species === 2 ? 4 : 3);
+        if (species === 1) {
+          this.color = '#ff2a85'; // Predator Hawk
+        } else if (species === 2) {
+          this.color = '#ffe600'; // Guardian Falcon
+        } else {
+          this.color = '#00f0ff'; // Prey Swift
+        }
       }
 
       applyForce(force: Vector) {
@@ -384,12 +393,32 @@ const labels = {
       height = canvas.height = rect.height;
     }
 
+    let isPlusMode = container.getAttribute('data-plus-active') === 'true';
+
     function initFlock(count: number) {
       boids = [];
-      for (let i = 0; i < count; i++) {
-        boids.push(new Boid(Math.random() * width, Math.random() * height));
+      if (isPlusMode) {
+        // 3-Species ecology: Swarms, Hunters, Protectors
+        for (let i = 0; i < count; i++) {
+          const sp = (i % 25 === 0) ? 1 : ((i % 12 === 0) ? 2 : 0);
+          boids.push(new Boid(Math.random() * width, Math.random() * height, sp));
+        }
+      } else {
+        for (let i = 0; i < count; i++) {
+          boids.push(new Boid(Math.random() * width, Math.random() * height, 0));
+        }
       }
     }
+
+    // Plus Mode Listener
+    container.addEventListener('sandbox:plus-toggle', (e: any) => {
+      isPlusMode = Boolean(e.detail?.active);
+      const plusBadge = document.getElementById('boids-plus-badge');
+      if (plusBadge) plusBadge.classList.toggle('hidden', !isPlusMode);
+      boidCount = isPlusMode ? 360 : 140;
+      if (countVal) countVal.textContent = isPlusMode ? '360 [PLUS]' : '140';
+      initFlock(boidCount);
+    });
 
     let lastTime = performance.now();
     let frameCount = 0;

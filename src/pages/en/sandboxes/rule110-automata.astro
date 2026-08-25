@@ -1,5 +1,6 @@
 ---
 import BaseLayout from '../../../layouts/BaseLayout.astro';
+import SandboxActionBar from '../../../components/sandboxes/SandboxActionBar.astro';
 import Rule110AutomataCanvas from '../../../components/sandboxes/Rule110AutomataCanvas.astro';
 import SandboxLearningDrawer from '../../../components/sandboxes/SandboxLearningDrawer.astro';
 import SandboxPagination from '../../../components/sandboxes/SandboxPagination.astro';
@@ -38,6 +39,7 @@ import SandboxPagination from '../../../components/sandboxes/SandboxPagination.a
   </div>
 
   <div class="mb-8">
+    <SandboxActionBar sandboxId="rule110-automata" lang="en" />
     <Rule110AutomataCanvas lang="en" />
   </div>
 
