@@ -82,6 +82,30 @@ export class CommandDispatcher {
     return this.processManager;
   }
 
+  getEnv(): Record<string, string> {
+    return { ...this.env };
+  }
+
+  getAliases(): Record<string, string> {
+    return { ...this.aliases };
+  }
+
+  exportState(): { env: Record<string, string>; aliases: Record<string, string>; lastExitCode: number; isGenesisGateActive: boolean } {
+    return {
+      env: { ...this.env },
+      aliases: { ...this.aliases },
+      lastExitCode: this.lastExitCode,
+      isGenesisGateActive: this.isGenesisGateActive
+    };
+  }
+
+  hydrateState(state: { env?: Record<string, string>; aliases?: Record<string, string>; lastExitCode?: number; isGenesisGateActive?: boolean }): void {
+    if (state.env) this.env = { ...this.env, ...state.env };
+    if (state.aliases) this.aliases = { ...this.aliases, ...state.aliases };
+    if (state.lastExitCode !== undefined) this.lastExitCode = state.lastExitCode;
+    if (state.isGenesisGateActive !== undefined) this.isGenesisGateActive = state.isGenesisGateActive;
+  }
+
   private getExecutionContext(stdinText: string | null = null, signal?: AbortSignal): ExecutionContext {
     return {
       vfs: this.ctx.vfs,

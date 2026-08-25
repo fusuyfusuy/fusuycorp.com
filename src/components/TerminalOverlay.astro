@@ -11,6 +11,7 @@ const { lang = 'tr' } = Astro.props;
 
 <div 
   id="quake-terminal-overlay" 
+  transition:persist="quake-terminal-overlay"
   class="fixed inset-x-0 top-0 z-[99999] bg-[#0c0d10]/95 backdrop-blur-md border-b-4 border-[#ffe600] text-neutral-200 font-mono shadow-[0px_10px_30px_rgba(0,0,0,0.8)] select-none flex flex-col pointer-events-auto transition-all duration-200"
   style="height: 65vh; max-height: 580px; transform: translateY(-100%); display: none;"
   data-lang={lang}
@@ -106,6 +107,7 @@ const { lang = 'tr' } = Astro.props;
   import { NanoEditor } from '../utils/terminal/nano';
   import { CommandDispatcher } from '../utils/terminal/commands';
   import { terminalSound } from '../utils/terminal/sound';
+  import { TerminalSessionStore } from '../utils/terminal/session';
 
   function setupQuakeTerminal() {
     const rawOverlay = document.getElementById('quake-terminal-overlay');
@@ -216,6 +218,7 @@ const { lang = 'tr' } = Astro.props;
       overlay.style.transform = 'translateY(0%)';
       isOpen = true;
       terminalSound.playSlideSound(true);
+      persistSession();
       setTimeout(() => {
         input.focus();
       }, 50);
@@ -225,6 +228,7 @@ const { lang = 'tr' } = Astro.props;
       overlay.style.transform = 'translateY(-100%)';
       isOpen = false;
       terminalSound.playSlideSound(false);
+      persistSession();
       setTimeout(() => {
         if (!isOpen) {
           overlay.style.display = 'none';
@@ -252,6 +256,7 @@ const { lang = 'tr' } = Astro.props;
         overlay.style.maxHeight = '580px';
         fullscreenBtn?.classList.remove('border-[#10b981]', 'text-[#10b981]');
       }
+      persistSession();
     }
 
     function toggleCrt() {
@@ -267,6 +272,7 @@ const { lang = 'tr' } = Astro.props;
       if (typeof localStorage !== 'undefined') {
         localStorage.setItem('yusuf_terminal_crt', String(isCrtEnabled));
       }
+      persistSession();
     }
 
     // Expose on window for direct access
@@ -276,15 +282,38 @@ const { lang = 'tr' } = Astro.props;
       toggle: toggleTerminal
     };
 
+    function persistSession() {
+      TerminalSessionStore.save({
+        version: 1,
+        outputHtml: output.innerHTML,
+        history: [...history],
+        cwd: vfs.cwd,
+        env: dispatcher.getEnv(),
+        aliases: dispatcher.getAliases(),
+        lastExitCode: dispatcher.lastExitCode,
+        isOpen,
+        isFullscreen,
+        promptBadge,
+        customPromptText,
+        rabbitholeState: rabbithole.state,
+        rabbitholeStage2Step: rabbithole.stage2Step,
+        isGenesisGateActive: dispatcher.isGenesisGateActive,
+        theme: overlay.getAttribute('data-theme') || 'cyberpunk',
+        isCrtEnabled
+      });
+    }
+
     function appendOutput(html: string) {
       const line = document.createElement('div');
       line.innerHTML = html;
       output.appendChild(line);
       output.scrollTop = output.scrollHeight;
+      persistSession();
     }
 
     function clearOutput() {
       output.innerHTML = '';
+      persistSession();
     }
 
     const dispatcher = new CommandDispatcher({
@@ -302,12 +331,62 @@ const { lang = 'tr' } = Astro.props;
       setPromptBadge: (b) => {
         promptBadge = b;
         updatePrompt();
+        persistSession();
       },
       setPromptText: (p) => {
         customPromptText = p;
         updatePrompt();
+        persistSession();
       }
     });
+
+    // Hydrate existing terminal session across page navigation or refresh
+    const savedSession = TerminalSessionStore.load();
+    if (savedSession) {
+      if (savedSession.outputHtml) {
+        output.innerHTML = savedSession.outputHtml;
+      }
+      if (savedSession.history && Array.isArray(savedSession.history)) {
+        history.length = 0;
+        history.push(...savedSession.history);
+      }
+      if (savedSession.cwd) {
+        vfs.cwd = savedSession.cwd;
+      }
+      if (savedSession.promptBadge) {
+        promptBadge = savedSession.promptBadge;
+      }
+      if (savedSession.customPromptText) {
+        customPromptText = savedSession.customPromptText;
+      }
+      if (savedSession.rabbitholeState) {
+        rabbithole.state = savedSession.rabbitholeState;
+        rabbithole.stage2Step = savedSession.rabbitholeStage2Step || 0;
+      }
+      if (savedSession.env || savedSession.aliases || savedSession.lastExitCode !== undefined || savedSession.isGenesisGateActive !== undefined) {
+        dispatcher.hydrateState({
+          env: savedSession.env,
+          aliases: savedSession.aliases,
+          lastExitCode: savedSession.lastExitCode,
+          isGenesisGateActive: savedSession.isGenesisGateActive
+        });
+      }
+      if (savedSession.theme) {
+        overlay.setAttribute('data-theme', savedSession.theme);
+      }
+      if (savedSession.isOpen) {
+        openTerminal();
+      }
+      if (savedSession.isFullscreen) {
+        isFullscreen = true;
+        overlay.classList.add('h-screen', 'max-h-none');
+        overlay.classList.remove('max-h-[580px]');
+      }
+      updatePrompt();
+    }
+
+    window.addEventListener('beforeunload', persistSession);
+    document.addEventListener('astro:before-swap', persistSession);
 
     // Toolbar Listeners
     soundBtn?.addEventListener('click', () => {
@@ -532,6 +611,7 @@ const { lang = 'tr' } = Astro.props;
 
         dispatcher.execute(raw);
         updatePrompt();
+        persistSession();
       }
     });
 
