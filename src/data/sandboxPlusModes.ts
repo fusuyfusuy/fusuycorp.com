@@ -6,6 +6,7 @@ export interface PlusModeFeature {
 export interface PlusModeConfig {
   slug: string;
   hasPlus: boolean;
+  unlockThreshold?: number;
   badge: { tr: string; en: string };
   title: { tr: string; en: string };
   description: { tr: string; en: string };
@@ -20,55 +21,85 @@ export const SANDBOX_PLUS_MODES: Record<string, PlusModeConfig> = {
     slug: 'particle-physics',
     hasPlus: true,
     badge: {
-      tr: "✨ SÜRPRİZ! BU DENEYİN BİR PLUS MODU VAR",
-      en: "✨ SURPRISE! THIS EXPERIMENT HAS A PLUS MODE"
+      tr: "SÜRPRİZ! BU DENEYİN BİR PLUS MODU VAR",
+      en: "SURPRISE! THIS EXPERIMENT HAS A PLUS MODE"
     },
     title: {
-      tr: "KOZMİK SÜPERNOVA // 10.000 PARÇACIK",
-      en: "COSMIC SUPERNOVA // 10,000 PARTICLES"
+      tr: "5 REJİMLİ BÜYÜK FİZİK LABORATUVARI // 10.000 PARÇACIK",
+      en: "5-REGIME GRAND PHYSICS LABORATORY // 10,000 PARTICLES"
     },
     description: {
-      tr: "10 kat parçacık yoğunluğu, gökkuşağı hız termal haritası ve olay ufku kara delik tekilliği.",
-      en: "10x particle density, rainbow velocity heatmap trace, and Event Horizon black hole singularity."
+      tr: "Süpernova Termal Haritası, Relativistik Kerr Kutup Jetleri, Pilot Dalga Kuantumu, Tokamak Manyetik Plazma Füzyonu ve 3 Cisimli Galaksi Çarpışması.",
+      en: "Supernova Velocity Heatmap, Relativistic Kerr Polar Jets, Pilot-Wave Quantum Hydrodynamics, Tokamak Magnetic Pinch Fusion, and 3-Body Galaxy Merger."
     },
     features: {
       tr: [
-        { title: "10.000 Parçacık", desc: "Aşırı yoğun kinetik parçacık alanı." },
-        { title: "Hız Termal Haritası", desc: "Hıza göre renk değiştiren spektrum izleri." },
-        { title: "Kara Delik Tekilliği", desc: "Olay ufkunda zamanı büken çekim kuyusu." }
+        { title: "Kerr Kutup Jetleri & Süpernova", desc: "Olay ufkuna çekilen parçacıkların ışık hızında fışkırması ve 10k termal hız haritası." },
+        { title: "Kuantum Pilot Dalgası", desc: "2D dalga PDE yüzeyinde kuantize Bessel halkaları ve çift yarık kırınımı." },
+        { title: "Tokamak Plazma & Galaksi Çarpışması", desc: "Lorentz manyetik kıskacı, füzyon parlamaları ve 3 galaktik çekirdeğin kütleçekimsel gelgit kuyrukları." }
       ],
       en: [
-        { title: "10,000 Particles", desc: "Ultra-dense kinetic particle field." },
-        { title: "Velocity Heatmap", desc: "Dynamic color-shifting spectrum vectors." },
-        { title: "Event Horizon", desc: "Spacetime-warping black hole singularity." }
+        { title: "Kerr Polar Jets & Supernova", desc: "Relativistic light-speed beam eruptions and 10k velocity heatmap tracing." },
+        { title: "Pilot-Wave Hydrodynamics", desc: "2D wave PDE surface with quantized Bessel corrals and double-slit diffraction." },
+        { title: "Tokamak Plasma & Galaxy Merger", desc: "Lorentz magnetic pinch fusion sparks and 3-body galactic tidal bridges." }
+      ]
+    }
+  },
+  'cellular-automata': {
+    slug: 'cellular-automata',
+    hasPlus: true,
+    unlockThreshold: 300,
+    badge: {
+      tr: "SÜRPRİZ! BU DENEYİN BİR PLUS MODU VAR",
+      en: "SURPRISE! THIS EXPERIMENT HAS A PLUS MODE"
+    },
+    title: {
+      tr: "5 REJİMLİ EVRİM VE HESAPLAMA LABORATUVARI // LENIA, BRIAN'S BRAIN & WIREWORLD",
+      en: "5-REGIME EVOLUTION & COMPUTATION LAB // LENIA, BRIAN'S BRAIN & WIREWORLD"
+    },
+    description: {
+      tr: "Sürekli Morfolojik Lenia Solitonları, Brian's Brain Uyarılabilir Spiral Medyası, Langton Turmite Çoklu-Ajan Kolonisi, Wireworld Dijital Mantık Kapıları ve 5-Türlü Döngüsel Ekolojik Girdap.",
+      en: "Continuous Morphological Lenia Solitons, Brian's Brain Excitable Spiral Media, Langton's Turmites Multi-Agent Colony, Wireworld Digital Logic Gates, and 5-Species Cyclic Ecological Vortex."
+    },
+    features: {
+      tr: [
+        { title: "Sürekli Lenia & Solitonlar", desc: "Kesintisiz uzayda Gauss çekirdek konvolüsyonuyla kendiliğinden bölünen organik yapay yaşam formları." },
+        { title: "Brian's Brain & Wireworld Mantık", desc: "Nöral aksiyon dalgaları, BZ spiral girdapları ve çalışan sayısal mantık devreleri / saat osilatörleri." },
+        { title: "Turmite Kolonileri & 5-Türlü Ekoloji", desc: "Çoklu Turing ajanlarının inşa ettiği otoyollar ve yırtıcı-av döngüsel türbülansı." }
+      ],
+      en: [
+        { title: "Continuous Lenia & Solitons", desc: "Smooth Gaussian kernel convolution giving rise to self-replicating artificial life creatures." },
+        { title: "Brian's Brain & Wireworld Logic", desc: "Neural action waves, BZ spiral vortexes, and operational digital boolean logic gates." },
+        { title: "Turmite Colonies & 5-Species Ecology", desc: "Multi-agent Turing highway construction and predator-prey cyclic ecological turbulence." }
       ]
     }
   },
   'boids': {
     slug: 'boids',
     hasPlus: true,
+    unlockThreshold: 300,
     badge: {
-      tr: "✨ SÜRPRİZ! BU DENEYİN BİR PLUS MODU VAR",
-      en: "✨ SURPRISE! THIS EXPERIMENT HAS A PLUS MODE"
+      tr: "SÜRPRİZ! BU DENEYİN BİR PLUS MODU VAR",
+      en: "SURPRISE! THIS EXPERIMENT HAS A PLUS MODE"
     },
     title: {
-      tr: "3-TÜRLÜ AV-AVCI EKOLOJİSİ",
-      en: "3-SPECIES PREDATOR-PREY ECOLOGY"
+      tr: "5 REJİMLİ SÜRÜ DİNAMİĞİ & EKOLOJİ LABORATUVARI // 600+ KUŞ",
+      en: "5-REGIME FLOCKING DYNAMICS & ECOLOGY LAB // 600+ BOIDS"
     },
     description: {
-      tr: "Lider kuşlar, avcı şahinler ve sürü savunma koruyucu dinamikleri.",
-      en: "Flock leaders, apex predatory falcons, and protective murmuration shields."
+      tr: "Sığırcık Sürüsü Girdabı (k=7 Topolojik Mesafe), 3-Türlü Av-Avcı Savaşı, Derin Deniz Biyolüminesansı, Termal Atmosferik Rüzgarlar ve Çoklu-Biyom Koloni Rekabeti.",
+      en: "Starling Murmuration Vortex (k=7 Topological Distance), 3-Species Apex Predator War, Abyssal Bioluminescence, Thermal Atmospheric Updrafts, and Multi-Biome Colony Competition."
     },
     features: {
       tr: [
-        { title: "3 Farklı Tür", desc: "Avcılar, avlar ve koruyuculardan oluşan ekosistem." },
-        { title: "Sürü Lideri", desc: "Sürünün yönünü belirleyen otonom lider kuş." },
-        { title: "Rüzgar Türbülansı", desc: "Havadaki dinamik termal rüzgar akımları." }
+        { title: "Topolojik Sığırcık Girdabı", desc: "Metrik yarıçap yerine en yakın 7 komşuyla haberleşen 3D pseudo-derinlikli devasa sığırcık burgusu." },
+        { title: "3-Türlü Av-Avcı & Koruyucu Savunması", desc: "Avcı şahinlerin pike saldırıları, avların küresel panik kalkanı ve koruyucu doğan eskortları." },
+        { title: "Biyolüminesans & Termal Rüzgar Akımları", desc: "Açısal ivmeyle parlayan deniz organizmaları ve termal bacalarda süzülen atmosferik planörler." }
       ],
       en: [
-        { title: "3 Species Ecology", desc: "Ecosystem of predators, prey, and protectors." },
-        { title: "Flock Leader", desc: "Autonomous guide steering murmuration paths." },
-        { title: "Thermal Wind", desc: "Dynamic atmospheric cross-current turbulence." }
+        { title: "Topological Starling Murmuration", desc: "Dynamic 3D pseudo-depth starling ribbon banking interacting with k=7 topological nearest neighbors." },
+        { title: "3-Species Apex Hawk War", desc: "Predatory diving strikes, defensive flash expansion spheres, and falcon guardian escort interceptors." },
+        { title: "Bioluminescence & Thermal Wind Fields", desc: "Acceleration-luminescent abyssal marine swarms and atmospheric updraft soaring dynamics." }
       ]
     }
   },
@@ -76,8 +107,8 @@ export const SANDBOX_PLUS_MODES: Record<string, PlusModeConfig> = {
     slug: 'fluid-dynamics',
     hasPlus: true,
     badge: {
-      tr: "✨ SÜRPRİZ! BU DENEYİN BİR PLUS MODU VAR",
-      en: "✨ SURPRISE! THIS EXPERIMENT HAS A PLUS MODE"
+      tr: "SÜRPRİZ! BU DENEYİN BİR PLUS MODU VAR",
+      en: "SURPRISE! THIS EXPERIMENT HAS A PLUS MODE"
     },
     title: {
       tr: "HİPER-VİSKOZ GİRDAP FIRTINASI",
@@ -104,8 +135,8 @@ export const SANDBOX_PLUS_MODES: Record<string, PlusModeConfig> = {
     slug: 'reaction-diffusion',
     hasPlus: true,
     badge: {
-      tr: "✨ SÜRPRİZ! BU DENEYİN BİR PLUS MODU VAR",
-      en: "✨ SURPRISE! THIS EXPERIMENT HAS A PLUS MODE"
+      tr: "SÜRPRİZ! BU DENEYİN BİR PLUS MODU VAR",
+      en: "SURPRISE! THIS EXPERIMENT HAS A PLUS MODE"
     },
     title: {
       tr: "ÇOK BOYUTLU TURING RENK MORFOGENEZİ",
@@ -131,28 +162,29 @@ export const SANDBOX_PLUS_MODES: Record<string, PlusModeConfig> = {
   'chiptune': {
     slug: 'chiptune',
     hasPlus: true,
+    unlockThreshold: 300,
     badge: {
-      tr: "✨ SÜRPRİZ! BU DENEYİN BİR PLUS MODU VAR",
-      en: "✨ SURPRISE! THIS EXPERIMENT HAS A PLUS MODE"
+      tr: "SÜRPRİZ! BU DENEYİN BİR PLUS MODU VAR",
+      en: "SURPRISE! THIS EXPERIMENT HAS A PLUS MODE"
     },
     title: {
-      tr: "32-ADIM POLİFONİK FM TRACKER",
-      en: "32-STEP POLYPHONIC FM TRACKER"
+      tr: "5 SES ÇİPİ VE 32-ADIM POLİFONİK TRACKER // NES, SID 6581 & YM2612 FM",
+      en: "5 SOUND CHIPS & 32-STEP POLYPHONIC TRACKER // NES, SID 6581 & YM2612 FM"
     },
     description: {
-      tr: "32 adımlı melodi dizici, FM modülasyonu ve teyp yankı döngüsü.",
-      en: "Extended 32-step sequence grid, FM modulation, and tape-delay feedback loop."
+      tr: "Commodore 64 SID 6581 Rezonanslı Filtresi & Halka Modülasyonu, Sega Genesis YM2612 4-Operatörlü FM Sentezi, NES 2A03 Değişken Darbe Genişliği, Game Boy DMG Özel Dalga Tablosu ve Amiga Paula MOD Örnekleyici.",
+      en: "Commodore 64 SID 6581 Resonant Filter & Ring Modulation, Sega Genesis YM2612 4-Operator FM Synthesis, NES 2A03 Variable Pulse Duty Cycles, Game Boy DMG Custom Wavetable, and Amiga Paula MOD Sampler."
     },
     features: {
       tr: [
-        { title: "32-Adım Izgara", desc: "2 kat uzunlukta polifonik sekans örüntüsü." },
-        { title: "FM Modülasyonu", desc: "Metalik tınılar ve zengin harmonikler." },
-        { title: "Teyp Yankı Döngüsü", desc: "Analog teyp doygunluğu ve geri besleme." }
+        { title: "SID 6581 & Rezonanslı Filtre", desc: "Durum değişkenli alçak/bant/yüksek geçiren filtre, rezonans süpürmesi ve halka modülasyonu." },
+        { title: "YM2612 4-Operatör FM Sentezi", desc: "Taşıyıcı-modülatör faz modülasyonu ile metalik çan tınıları ve vurucu FM basları." },
+        { title: "32-Adım Tracker & Bitcrusher", desc: "Genişletilmiş 32 adımlı melodi hafızası, kanal susturma/solo ve 1-8 bit kuantizasyon." }
       ],
       en: [
-        { title: "32-Step Sequence", desc: "Double-length polyphonic pattern memory." },
-        { title: "FM Synthesis", desc: "Metallic timbres and rich harmonic overtones." },
-        { title: "Tape Delay Loop", desc: "Analog tape saturation and echo feedback." }
+        { title: "SID 6581 & Resonant Filter", desc: "State-variable LP/BP/HP filter sweep, adjustable Q resonance, and ring modulation." },
+        { title: "YM2612 4-Operator FM Synthesis", desc: "Carrier-modulator phase modulation yielding metallic bell timbres and punchy FM bass." },
+        { title: "32-Step Tracker & Bitcrusher", desc: "Extended 32-step pattern memory, per-track mute/solo, and 1-8 bit quantization." }
       ]
     }
   }
