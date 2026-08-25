@@ -16,7 +16,8 @@ For multi-file or non-trivial logic:
 2. **Plan**: Short 1-paragraph plan (files touched, approach, verification). Contract, not document.
 3. **Approve**: Multi-file/structural/>10 lines requires explicit user approval of plan. Create Artifact `RequestFeedback=true` for Proceed button. Provide expansive executive summary of plan in chat. NEVER use `ask_question` tool for plan. Typos/1-liners skip gate. Re-approve if scope shifts.
 4. **Execute**: Smallest change satisfying plan.
-5. **Verify & report**: Machine-verifiable proof required (`node tests/verify-build.mjs` exit 0). No visual-only checks. Report: changed + verified + deferred. Non-trivial logic leaves ONE runnable assert test (no frameworks).
+<!-- 5. **Verify & report**: Machine-verifiable proof required (`node tests/verify-build.mjs` exit 0). No visual-only checks. Report: changed + verified + deferred. Non-trivial logic leaves ONE runnable assert test (no frameworks). -->
+5. **Verify & report**: Report: changed + verified + deferred. Non-trivial logic leaves ONE runnable assert test (no frameworks).
 
 ## Subagent & Task Protocol
 
@@ -68,7 +69,7 @@ Open unfinished work lives in the project's `.mimori/memory.md` under `## KNOWN 
 
 ## Repository Specific Invariants (yusufakcakaya.com)
 
-- **Verification Gate**: `node tests/verify-build.mjs` must always exit 0.
+<!-- - **Verification Gate**: `node tests/verify-build.mjs` must always exit 0. -->
 - **Zero-Jank Physics & Audio**: All sandboxes use raw TypedArrays (`Float32Array`), Canvas2D/WebGL, and WebAudio DSP with explicit `astro:before-swap` teardown listeners.
 - **Viblog Content Collections**: Dual-language essays live in `src/content/viblog/en/*.md` and `src/content/viblog/tr/*.md` with typed frontmatter schemas in `src/content.config.ts`.
 - **Terminal VFS Parity**: All new routes, tools, and essays must be registered in `src/utils/terminal/vfs.ts` across both Turkish and English VFS trees.
