@@ -10,6 +10,9 @@ const labels = {
   tr: {
     title: "PARÇACIK FİZİĞİ HUD",
     interactionMode: "// ETKİLEŞİM MODU",
+    triggerMode: "// TETİKLEME DAVRANIŞI",
+    triggerHold: "🖱️ TIKLA & TUT",
+    triggerAlways: "⚡ SÜREKLİ AKTİF",
     plusRegimeTitle: "// ÖZEL REJİMLER",
     standardPlus: "✨ SÜPERNOVA",
     kerrJets: "🌌 KERR JETLERİ",
@@ -40,6 +43,9 @@ const labels = {
   en: {
     title: "PARTICLE PHYSICS HUD",
     interactionMode: "// INTERACTION MODE",
+    triggerMode: "// TRIGGER BEHAVIOR",
+    triggerHold: "🖱️ HOLD CLICK",
+    triggerAlways: "⚡ ALWAYS ACTIVE",
     plusRegimeTitle: "// SPECIAL REGIMES",
     standardPlus: "✨ SUPERNOVA",
     kerrJets: "🌌 KERR JETS",
@@ -117,6 +123,21 @@ const labels = {
           <button type="button" class="mode-btn brutal-btn py-1 px-2 text-[10px] bg-white text-black" data-mode="emitter">
             {labels.emitter}
           </button>
+        </div>
+
+        <!-- Mouse Trigger Mode (Hold vs Always Active) -->
+        <div class="pt-1.5 border-t border-dashed border-neutral-300">
+          <label class="block font-bold uppercase text-[10px] text-neutral-600 mb-1">
+            {labels.triggerMode}
+          </label>
+          <div class="grid grid-cols-2 gap-1.5">
+            <button type="button" class="trigger-btn brutal-btn py-1 px-1.5 text-[9px] font-bold bg-black text-[#ffe600]" data-trigger="hold">
+              {labels.triggerHold}
+            </button>
+            <button type="button" class="trigger-btn brutal-btn py-1 px-1.5 text-[9px] font-bold bg-white text-black" data-trigger="always">
+              {labels.triggerAlways}
+            </button>
+          </div>
         </div>
       </div>
 
@@ -314,6 +335,7 @@ const labels = {
       prevY: -1000,
       isDown: false
     };
+    let triggerMode: 'hold' | 'always' = 'hold';
 
     interface Particle {
       x: number;
@@ -525,6 +547,9 @@ const labels = {
         }
       }
 
+      const isForceActive = (triggerMode === 'always' && mouse.x > 0 && mouse.y > 0) || (mouse.isDown && mouse.x > 0 && mouse.y > 0);
+      const isBurstActive = mouse.isDown && mouse.x > 0 && mouse.y > 0;
+
       // Regime 3: Pilot Wave Quantum Hydrodynamics
       if (isPlusMode && plusRegime === 'pilot') {
         stepPilotWaveField();
@@ -532,11 +557,11 @@ const labels = {
         const scaleX = WG / width;
         const scaleY = HG / height;
 
-        if (mouse.isDown && mouse.x > 0 && mouse.y > 0) {
+        if (isForceActive) {
           const gx = Math.floor(mouse.x * scaleX);
           const gy = Math.floor(mouse.y * scaleY);
           if (gx >= 2 && gx < WG - 2 && gy >= 2 && gy < HG - 2) {
-            waveU0[gy * WG + gx] += 8.0;
+            waveU0[gy * WG + gx] += isBurstActive ? 12.0 : 6.0;
           }
         }
 
@@ -578,7 +603,7 @@ const labels = {
       if (isPlusMode && plusRegime === 'tokamak') {
         const pinchX = mouse.x > 0 && mouse.y > 0 ? mouse.x : width / 2;
         const pinchY = mouse.x > 0 && mouse.y > 0 ? mouse.y : height / 2;
-        const Bz = mouse.isDown ? 3.8 : 2.2;
+        const Bz = isForceActive ? (isBurstActive ? 4.2 : 3.2) : 2.2;
 
         for (let i = 0; i < particles.length; i++) {
           const p = particles[i];
@@ -684,12 +709,12 @@ const labels = {
           }
 
           // Dark Matter cursor perturbation
-          if (mouse.isDown && mouse.x > 0 && mouse.y > 0) {
+          if (isForceActive) {
             const mdx = mouse.x - p.x;
             const mdy = mouse.y - p.y;
             const mdSq = mdx * mdx + mdy * mdy + 300;
             const md = Math.sqrt(mdSq);
-            const mForce = 180 / mdSq;
+            const mForce = (isBurstActive ? 240 : 160) / mdSq;
             p.vx += (mdx / md) * mForce;
             p.vy += (mdy / md) * mForce;
           }
@@ -745,13 +770,14 @@ const labels = {
           }
         } else {
           // Standard / Supernova normal interactivity
-          if (mouse.isDown && mouse.x > 0 && mouse.y > 0) {
+          if (isForceActive) {
             const dx = mouse.x - p.x;
             const dy = mouse.y - p.y;
             const dist = Math.sqrt(dx * dx + dy * dy);
 
             if (dist < effectiveRadius && dist > 1) {
-              const force = (1 - dist / effectiveRadius) * gravityForce;
+              const boost = (triggerMode === 'always' && mouse.isDown) ? 1.35 : 1.0;
+              const force = (1 - dist / effectiveRadius) * gravityForce * boost;
               const nx = dx / dist;
               const ny = dy / dist;
 
@@ -782,9 +808,10 @@ const labels = {
       }
 
       // Emitter continuous spawn
-      if (interactionMode === 'emitter' && mouse.isDown && mouse.x > 0 && mouse.y > 0) {
+      if (interactionMode === 'emitter' && isForceActive) {
         let spawned = false;
-        for (let k = 0; k < 6; k++) {
+        const spawnCount = isBurstActive ? 8 : (triggerMode === 'always' ? 4 : 6);
+        for (let k = 0; k < spawnCount; k++) {
           if (particles.length < 10000) {
             particles.push(createParticle(mouse.x, mouse.y, 4));
             spawned = true;
@@ -1018,9 +1045,10 @@ const labels = {
       // Draw standard cursor influence ring
       if ((!isPlusMode || plusRegime === 'supernova') && mouse.x > 0 && mouse.y > 0) {
         const baseColor = interactionMode === 'repel' ? '#ff2a85' : (interactionMode === 'vortex' ? '#00f0ff' : '#ffe600');
-        ctx.strokeStyle = mouse.isDown ? baseColor : 'rgba(255, 255, 255, 0.3)';
-        ctx.lineWidth = mouse.isDown ? 2 : 1;
-        ctx.setLineDash(mouse.isDown ? [] : [4, 4]);
+        const isActive = (triggerMode === 'always' && mouse.x > 0 && mouse.y > 0) || mouse.isDown;
+        ctx.strokeStyle = isActive ? baseColor : 'rgba(255, 255, 255, 0.35)';
+        ctx.lineWidth = isActive ? 2 : 1;
+        ctx.setLineDash(isActive ? [] : [4, 4]);
         ctx.beginPath();
         const r = interactionMode === 'emitter' ? 60 : mouseRadius;
         ctx.arc(mouse.x, mouse.y, r, 0, Math.PI * 2);
@@ -1135,6 +1163,19 @@ const labels = {
         btn.classList.remove('bg-white');
         btn.classList.add('bg-[#ffe600]');
         interactionMode = (btn as HTMLElement).dataset.mode || 'attract';
+      });
+    });
+
+    const triggerBtns = document.querySelectorAll('.trigger-btn');
+    triggerBtns.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        triggerBtns.forEach(b => {
+          b.classList.remove('bg-black', 'text-[#ffe600]');
+          b.classList.add('bg-white', 'text-black');
+        });
+        btn.classList.remove('bg-white', 'text-black');
+        btn.classList.add('bg-black', 'text-[#ffe600]');
+        triggerMode = ((btn as HTMLElement).dataset.trigger as any) || 'hold';
       });
     });
 

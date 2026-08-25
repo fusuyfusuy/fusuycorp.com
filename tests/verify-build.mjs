@@ -851,6 +851,7 @@ import('../src/utils/terminal/vfs.ts').then(async ({ VirtualFileSystem }) => {
   await import('./verify-chiptune.mjs');
   await import('./verify-terminal-trigger.mjs');
   await import('./verify-stickers.mjs');
+  await import('./verify-particle-physics.mjs');
 
   console.log('\n========================================================================');
   console.log('🏆 ALL 118 STATIC ROUTES & ALL 5 CRUEL STERN TEST BATTERIES PASSED (EXIT 0)');
