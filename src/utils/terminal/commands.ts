@@ -11,6 +11,7 @@ import { appCommands, FORTUNES } from './modules/apps.ts';
 import { verifyVictoryToken } from './rabbithole.ts';
 import { decryptGenesisChronicle } from '../../data/genesisPayload.ts';
 import { escapeHtml } from './ansi.ts';
+import { TerminalSessionStore } from './session.ts';
 
 export type { CommandContext, ExecutionContext, CommandResult, ManPage };
 export { FORTUNES };
@@ -106,6 +107,39 @@ export class CommandDispatcher {
     if (state.isGenesisGateActive !== undefined) this.isGenesisGateActive = state.isGenesisGateActive;
   }
 
+  reset(): void {
+    this.isGenesisGateActive = false;
+    this.lastExitCode = 0;
+    this.env = {
+      USER: 'fusuy',
+      HOME: '/home/fusuy',
+      SHELL: '/bin/zsh',
+      TERM: 'xterm-256color',
+      LANG: 'en_US.UTF-8',
+      PATH: '/bin:/usr/bin:/usr/local/bin',
+      EDITOR: 'vim',
+      PAGER: 'less',
+      HOSTNAME: 'workbench'
+    };
+    this.aliases = {
+      ll: 'ls -la',
+      la: 'ls -a',
+      cls: 'clear',
+      gs: 'git status',
+      gl: 'git log',
+      gd: 'git diff'
+    };
+    this.processManager.abortForeground();
+    this.ctx.vfs.reset();
+    this.ctx.history.length = 0;
+    if (this.ctx.rabbithole) {
+      this.ctx.rabbithole.state = 'idle';
+      this.ctx.rabbithole.stage2Step = 0;
+    }
+    if (this.ctx.setPromptBadge) this.ctx.setPromptBadge('');
+    if (this.ctx.setPromptText) this.ctx.setPromptText(null);
+  }
+
   private getExecutionContext(stdinText: string | null = null, signal?: AbortSignal): ExecutionContext {
     return {
       vfs: this.ctx.vfs,
@@ -124,6 +158,56 @@ export class CommandDispatcher {
   execute(rawInput: string): void {
     const trimmed = rawInput.trim();
     if (!trimmed) return;
+
+    // 0. Unconditional Full Reset Interception
+    if (trimmed === 'full-reset' || trimmed.startsWith('full-reset ')) {
+      const parts = trimmed.split(' ');
+      const args = parts.slice(1);
+      const isFull = args.includes('--full') || args.includes('-f');
+      this.reset();
+      TerminalSessionStore.clear();
+      this.ctx.clearOutput();
+
+      if (isFull) {
+        if (typeof localStorage !== 'undefined') localStorage.clear();
+        if (typeof sessionStorage !== 'undefined') sessionStorage.clear();
+        if (typeof window !== 'undefined') {
+          window.dispatchEvent(new CustomEvent('stickers-restored'));
+          window.dispatchEvent(new CustomEvent('terminal-set-theme', { detail: { theme: 'cyberpunk' } }));
+          setTimeout(() => {
+            if (typeof window !== 'undefined' && window.location && typeof window.location.reload === 'function') {
+              window.location.reload();
+            }
+          }, 600);
+        }
+        this.ctx.appendOutput(`
+<div class="p-4 bg-black border-2 border-[#ff2a85] text-neutral-200 font-mono space-y-2 my-2 shadow-[0_0_25px_rgba(255,42,133,0.4)] animate-pulse">
+  <div class="text-[#ff2a85] font-black text-sm flex items-center space-x-2">
+    <span>⚠️</span>
+    <span>// FACTORY PURGE: COMPLETE WEBPAGE STATE ZEROED</span>
+  </div>
+  <p class="text-xs text-neutral-300">
+    All browser storage (<code class="text-[#ffe600]">localStorage</code> & <code class="text-[#00f0ff]">sessionStorage</code>), sticker offsets, sandbox presets, and terminal sessions have been eradicated.
+  </p>
+  <div class="text-[11px] text-[#00f0ff] font-bold">
+    Re-hydrating initial layout and reloading environment in 600ms...
+  </div>
+</div>`);
+        return;
+      }
+
+      this.ctx.appendOutput(`
+<div class="p-3 bg-black border border-[#10b981] text-neutral-200 font-mono space-y-1.5 my-1">
+  <div class="text-[#10b981] font-bold text-xs flex items-center space-x-2">
+    <span>⚡</span>
+    <span>[SYSTEM]: Terminal state reset to ground zero.</span>
+  </div>
+  <div class="text-neutral-400 text-[11px]">
+    Virtual filesystem restored, environment variables refreshed, and session cache cleared. (Use <code class="text-[#ffe600]">full-reset --full</code> to purge entire site storage).
+  </div>
+</div>`);
+      return;
+    }
 
     // 1. Genesis Gate Interception
     if (this.isGenesisGateActive) {

@@ -216,6 +216,19 @@ export class VirtualFileSystem {
     this.syncSecretFiles();
   }
 
+  reset(): void {
+    if (typeof localStorage !== "undefined") {
+      localStorage.removeItem(STORAGE_KEYS.RABBITHOLE_CLEARED);
+      localStorage.removeItem(STORAGE_KEYS.PROC_UNLOCKED);
+      localStorage.removeItem(STORAGE_KEYS.VICTORY_TOKEN);
+      localStorage.removeItem(STORAGE_KEYS.VFS_DELTA);
+    }
+    this.isSecretUnlockedFlag = false;
+    this.isProcUnlockedFlag = false;
+    this.cwd = "/home/fusuy";
+    this.root = this.buildVFS(this.lang);
+  }
+
   setLanguage(lang: VFSLanguage): void {
     this.lang = lang === "en" ? "en" : "tr";
     const defs = VFS_LOCALIZED_CONTENT[this.lang];

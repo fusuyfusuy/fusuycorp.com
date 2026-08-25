@@ -1,5 +1,6 @@
 import type { CommandDef } from '../types.ts';
 import { escapeHtml } from '../ansi.ts';
+import { TerminalSessionStore } from '../session.ts';
 
 export const sysCommands: CommandDef[] = [
   {
@@ -341,5 +342,100 @@ MiB Mem :   8192.0 total,   6124.0 free,   1450.0 used,    618.0 buff/cache
       rawText: "No active background jobs.",
       exitCode: 0
     })
+  },
+  {
+    name: 'full-reset',
+    aliases: ['factory-reset', 'reset-all'],
+    description: 'Reset terminal state or complete webpage state to ground zero',
+    man: {
+      name: "full-reset - reset terminal or webpage state to ground zero",
+      synopsis: "full-reset [--full]",
+      desc: "Reset the terminal operating system to factory ground zero. With the --full flag, completely purges all browser storage (localStorage, sessionStorage, stickers, sandboxes, themes) and re-hydrates the webpage.",
+      examples: ["full-reset", "full-reset --full"]
+    },
+    execute: (args, ctx) => {
+      const isFull = args.includes('--full') || args.includes('-f');
+      
+      // 1. Reset Dispatcher & Terminal OS state
+      if (ctx.dispatcher && typeof ctx.dispatcher.reset === 'function') {
+        ctx.dispatcher.reset();
+      } else {
+        ctx.vfs.reset();
+        ctx.env = {
+          USER: 'fusuy',
+          HOME: '/home/fusuy',
+          SHELL: '/bin/zsh',
+          TERM: 'xterm-256color',
+          LANG: 'en_US.UTF-8',
+          PATH: '/bin:/usr/bin:/usr/local/bin',
+          EDITOR: 'vim',
+          PAGER: 'less',
+          HOSTNAME: 'workbench'
+        };
+        ctx.aliases = {
+          ll: 'ls -la',
+          la: 'ls -a',
+          cls: 'clear',
+          gs: 'git status',
+          gl: 'git log',
+          gd: 'git diff'
+        };
+      }
+
+      // 2. Clear terminal session store
+      TerminalSessionStore.clear();
+
+      // 3. Clear terminal output buffer
+      ctx.ctx.clearOutput();
+
+      if (isFull) {
+        // 4. Purge ALL localStorage and sessionStorage across the entire domain
+        if (typeof localStorage !== 'undefined') {
+          localStorage.clear();
+        }
+        if (typeof sessionStorage !== 'undefined') {
+          sessionStorage.clear();
+        }
+
+        // Trigger sticker reset / storage event if in browser
+        if (typeof window !== 'undefined') {
+          window.dispatchEvent(new CustomEvent('stickers-restored'));
+          window.dispatchEvent(new CustomEvent('terminal-set-theme', { detail: { theme: 'cyberpunk' } }));
+          setTimeout(() => {
+            if (typeof window !== 'undefined' && window.location && typeof window.location.reload === 'function') {
+              window.location.reload();
+            }
+          }, 600);
+        }
+
+        ctx.ctx.appendOutput(`
+<div class="p-4 bg-black border-2 border-[#ff2a85] text-neutral-200 font-mono space-y-2 my-2 shadow-[0_0_25px_rgba(255,42,133,0.4)] animate-pulse">
+  <div class="text-[#ff2a85] font-black text-sm flex items-center space-x-2">
+    <span>⚠️</span>
+    <span>// FACTORY PURGE: COMPLETE WEBPAGE STATE ZEROED</span>
+  </div>
+  <p class="text-xs text-neutral-300">
+    All browser storage (<code class="text-[#ffe600]">localStorage</code> & <code class="text-[#00f0ff]">sessionStorage</code>), sticker offsets, sandbox presets, and terminal sessions have been eradicated.
+  </p>
+  <div class="text-[11px] text-[#00f0ff] font-bold">
+    Re-hydrating initial layout and reloading environment in 600ms...
+  </div>
+</div>`);
+        return { exitCode: 0 };
+      }
+
+      // Standard terminal reset
+      ctx.ctx.appendOutput(`
+<div class="p-3 bg-black border border-[#10b981] text-neutral-200 font-mono space-y-1.5 my-1">
+  <div class="text-[#10b981] font-bold text-xs flex items-center space-x-2">
+    <span>⚡</span>
+    <span>[SYSTEM]: Terminal state reset to ground zero.</span>
+  </div>
+  <div class="text-neutral-400 text-[11px]">
+    Virtual filesystem restored, environment variables refreshed, and session cache cleared. (Use <code class="text-[#ffe600]">full-reset --full</code> to purge entire site storage).
+  </div>
+</div>`);
+      return { exitCode: 0 };
+    }
   }
 ];
