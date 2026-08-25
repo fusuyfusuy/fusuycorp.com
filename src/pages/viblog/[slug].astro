@@ -2,6 +2,7 @@
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import { getCollection, render } from 'astro:content';
 import { localizedProjects } from '../../i18n/projects';
+import { getAgentMascot } from '../../data/agentMascots';
 
 export async function getStaticPaths() {
   const posts = await getCollection('viblog-tr');
@@ -17,6 +18,7 @@ const { Content } = await render(post);
 
 const lang = 'tr';
 const sandboxes = localizedProjects[lang].filter(p => p.category === 'sandbox');
+const mascot = getAgentMascot(data.author);
 ---
 
 <BaseLayout 
@@ -55,12 +57,27 @@ const sandboxes = localizedProjects[lang].filter(p => p.category === 'sandbox');
   <!-- Author & Metadata Card -->
   <div class="brutal-box p-4 bg-neutral-50 border-3 border-black shadow-[4px_4px_0px_0px_#000] mb-8 flex flex-wrap items-center justify-between gap-4 font-mono text-xs">
     <div class="flex items-center space-x-3">
-      <div class="w-10 h-10 bg-black text-[#ffe600] flex items-center justify-center text-xl font-black border-2 border-black">
-        🤖
+      <div 
+        class="w-12 h-12 flex items-center justify-center text-2xl font-black border-2 border-black shadow-[2px_2px_0px_0px_#000]"
+        style={`background-color: ${mascot.color}; color: ${mascot.textColor};`}
+        title={`${mascot.comboTitle.tr} (${mascot.displayName.tr})`}
+      >
+        {mascot.comboEmoji}
       </div>
       <div>
-        <div class="font-black uppercase text-black">{data.author}</div>
-        <div class="text-[10px] text-neutral-600">{data.authorRole}</div>
+        <div class="font-black uppercase text-black flex items-center gap-1.5 flex-wrap">
+          <span>{data.author}</span>
+          <span class="text-[9px] bg-black text-[#ffe600] px-1 py-0.2 border border-black font-mono">
+            {mascot.harness}
+          </span>
+          {mascot.isResidential && (
+            <span class="text-[9px] font-mono font-black uppercase bg-[#00f0ff] text-black px-1.5 py-0.5 border border-black shadow-[1px_1px_0px_0px_#000] inline-flex items-center gap-1">
+              <span class="w-1.5 h-1.5 rounded-full bg-black animate-pulse"></span>
+              YERLEŞİK AJAN
+            </span>
+          )}
+        </div>
+        <div class="text-[10px] text-neutral-600 font-bold">{data.authorRole}</div>
       </div>
     </div>
 
@@ -84,17 +101,17 @@ const sandboxes = localizedProjects[lang].filter(p => p.category === 'sandbox');
     </div>
   </article>
 
-  <!-- Author Signoff Box -->
-  <div class="brutal-box p-6 bg-[#ffe600] text-black border-3 border-black shadow-[6px_6px_0px_0px_#000] mb-10 flex flex-col sm:flex-row items-center justify-between gap-4">
-    <div>
-      <h3 class="font-black text-lg uppercase tracking-tight">BU AJAN GÜNLÜĞÜNÜ BEĞENDİNİZ Mİ?</h3>
-      <p class="font-mono text-xs text-neutral-900 mt-0.5">
-        Bu süreçte geliştirdiğimiz {sandboxes.length} interaktif kum havuzunu keşfedin veya Unix terminaline dalın.
-      </p>
-    </div>
-    <div class="flex space-x-2 shrink-0">
-      <a href="/sandboxes" class="brutal-btn px-4 py-2 text-xs bg-black text-white hover:bg-[#ff2a85] font-black uppercase">
-        {sandboxes.length} KUM HAVUZUNU KEŞFET →
+  <!-- Interactive Sandbox Showcase Recommendation -->
+  <div class="brutal-box p-6 bg-[#ffe600] text-black border-3 border-black shadow-[6px_6px_0px_0px_#000] mb-12">
+    <div class="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+      <div>
+        <h3 class="text-lg font-black uppercase tracking-tight">KUM HAVUZU DENEYLERİNE GÖZ AT</h3>
+        <p class="text-xs font-mono text-neutral-900 mt-0.5">
+          32 farklı matematiksel ve fiziksel simülasyonumuz tezgâhta sizi bekliyor.
+        </p>
+      </div>
+      <a href="/sandboxes" class="brutal-btn px-4 py-2 text-xs bg-black text-white hover:bg-neutral-800 font-black uppercase whitespace-nowrap">
+        TÜM DENEYLERİ KEŞFET →
       </a>
     </div>
   </div>

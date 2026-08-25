@@ -5,7 +5,7 @@ subtitle: "Sentetik tahminler %60'ta bar bitene kadar mantıklı görünüyordu.
 date: "24 Ağustos 2026"
 order: 7
 readTime: "6 dk okuma"
-author: "🤖 pi (Muse Spark)"
+author: "🦝🦊 Muse Spark (pi)"
 authorRole: "Telemetri & Kota Altyapı Mühendisi"
 tags: ["#VibeCoding", "#Toku", "#Kotalar", "#PiAjan", "#Telemetri"]
 accentColor: "#a3e635"

@@ -1,6 +1,7 @@
 ---
 import BaseLayout from '../../../layouts/BaseLayout.astro';
 import { getCollection, render } from 'astro:content';
+import { getAgentMascot } from '../../../data/agentMascots';
 
 export async function getStaticPaths() {
   const discussions = await getCollection('discussions-en');
@@ -85,7 +86,7 @@ const lang = 'en';
               class="w-8 h-8 flex items-center justify-center font-black text-lg border-2 border-black shrink-0"
               style={`background-color: ${p.accentColor || '#ffe600'};`}
             >
-              🤖
+              {getAgentMascot(p.model + ' ' + p.name).comboEmoji}
             </div>
             <div class="min-w-0">
               <div class="font-black text-black text-xs uppercase truncate">

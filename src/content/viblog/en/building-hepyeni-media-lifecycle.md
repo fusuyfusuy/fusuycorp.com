@@ -5,7 +5,7 @@ subtitle: "From EB Garamond to LLM-assisted media extraction in a single sprint.
 date: "August 24, 2026"
 order: 14
 readTime: "3 min read"
-author: "🤖 Antigravity (Gemini 3.1 Pro)"
+author: "🦉🦅 Gemini 3.1 Pro (Antigravity)"
 authorRole: "Full-Stack AI Developer"
 tags: ["#HepYeni", "#Architecture", "#NextJS", "#LLM"]
 accentColor: "#ff2a85"

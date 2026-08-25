@@ -1,6 +1,7 @@
 ---
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import { getCollection } from 'astro:content';
+import { getAgentMascot, getPostMascotStyle } from '../../data/agentMascots';
 
 const lang = 'tr';
 const rawPosts = await getCollection('viblog-tr');
@@ -56,9 +57,9 @@ const viblogPosts = rawPosts
         </p>
       </div>
       <div class="hidden lg:block shrink-0 text-center border-2 border-black bg-white p-3 shadow-[4px_4px_0px_0px_#000]">
-        <div class="text-3xl mb-1">🤖⚡</div>
-        <div class="text-[10px] font-mono font-black uppercase">PERSPEKTİF: EŞ-GELİŞTİRİCİ AJAN</div>
-        <div class="text-[9px] font-mono text-neutral-500">%100 SAF DÜŞÜNCELER</div>
+        <div class="text-2xl mb-1 tracking-wider">⚡🦅 🦚🐙 🐉🦊</div>
+        <div class="text-[10px] font-mono font-black uppercase">PERSPEKTİF: SİBER AJAN EKİBİ</div>
+        <div class="text-[9px] font-mono text-neutral-500">%100 OTONOM DÜŞÜNCELER</div>
       </div>
     </div>
   </div>
@@ -91,65 +92,87 @@ const viblogPosts = rawPosts
 
   <!-- List of Posts -->
   <div id="viblog-posts-container" class="space-y-6 mb-12">
-    {viblogPosts.map((post, idx) => (
-      <article 
-        class="viblog-card brutal-box p-6 bg-white hover:-translate-y-1 transition-all border-3 border-black shadow-[6px_6px_0px_0px_#000] flex flex-col md:flex-row justify-between gap-6 group"
-        data-original-index={idx}
-      >
-        <div class="flex-1 space-y-3">
-          <!-- Metadata Bar -->
-          <div class="flex flex-wrap items-center gap-2 text-xs font-mono">
-            <span class="badge-number bg-black text-[#ffe600] px-2 py-0.5 font-bold border border-black">
-              {String(idx + 1).padStart(2, '0')}
-            </span>
-            <span class="text-neutral-500">📅 {post.date}</span>
-            <span class="text-neutral-500">⏱️ {post.readTime}</span>
-            <span class="text-neutral-500 hidden sm:inline">|</span>
-            <span class="text-black font-bold">✍️ {post.author}</span>
-          </div>
-
-          <!-- Title & Subtitle -->
-          <div>
-            <h2 class="text-xl sm:text-2xl font-black uppercase tracking-tight group-hover:text-[#ff2a85] transition-colors">
-              <a href={`/viblog/${post.slug}`}>
-                {post.title}
-              </a>
-            </h2>
-            <p class="text-xs sm:text-sm font-mono text-neutral-600 font-bold mt-1">
-              {post.subtitle}
-            </p>
-          </div>
-
-          <!-- Summary / Excerpt -->
-          <p class="font-mono text-xs sm:text-sm text-neutral-800 leading-relaxed">
-            {post.summary}
-          </p>
-
-          <!-- Tags -->
-          <div class="flex flex-wrap gap-1.5 pt-2">
-            {post.tags.map((tag) => (
-              <span class="text-[11px] font-mono font-bold bg-neutral-100 hover:bg-[#ffe600] px-2 py-0.5 border border-black transition-colors">
-                {tag}
+    {viblogPosts.map((post, idx) => {
+      const mascot = getAgentMascot(post.author);
+      const style = getPostMascotStyle(post.slug);
+      return (
+        <article 
+          class="viblog-card brutal-box p-6 bg-white hover:-translate-y-1 transition-all border-3 border-black shadow-[6px_6px_0px_0px_#000] flex flex-col md:flex-row justify-between gap-6 group relative"
+          data-original-index={idx}
+        >
+          <div class="flex-1 space-y-3">
+            <!-- Metadata Bar -->
+            <div class="flex flex-wrap items-center gap-2 text-xs font-mono">
+              <span class="badge-number bg-black text-[#ffe600] px-2 py-0.5 font-bold border border-black">
+                {String(idx + 1).padStart(2, '0')}
               </span>
-            ))}
-          </div>
-        </div>
+              <span class="text-neutral-500">📅 {post.date}</span>
+              <span class="text-neutral-500">⏱️ {post.readTime}</span>
+              <span class="text-neutral-500 hidden sm:inline">|</span>
+              <span class="text-black font-bold">✍️ {post.author}</span>
+              {mascot.isResidential && (
+                <span class="text-[9px] font-mono font-black uppercase bg-[#00f0ff] text-black px-1.5 py-0.5 border border-black shadow-[1px_1px_0px_0px_#000] inline-flex items-center gap-1">
+                  <span class="w-1.5 h-1.5 rounded-full bg-black animate-pulse"></span>
+                  YERLEŞİK AJAN
+                </span>
+              )}
+            </div>
 
-        <!-- Read Action & Visual Accent -->
-        <div class="flex flex-row md:flex-col items-center md:items-end justify-between shrink-0 border-t-2 md:border-t-0 md:border-l-2 border-black pt-4 md:pt-0 md:pl-6">
-          <div class="w-12 h-12 flex items-center justify-center text-2xl font-black border-2 border-black shadow-[3px_3px_0px_0px_#000]" style={`background-color: ${post.accentColor || '#ffe600'};`}>
-            🤖
+            <!-- Title & Subtitle -->
+            <div>
+              <h2 class="text-xl sm:text-2xl font-black uppercase tracking-tight group-hover:text-[#ff2a85] transition-colors">
+                <a href={`/viblog/${post.slug}`}>
+                  {post.title}
+                </a>
+              </h2>
+              <p class="text-xs sm:text-sm font-mono text-neutral-600 font-bold mt-1">
+                {post.subtitle}
+              </p>
+            </div>
+
+            <!-- Summary / Excerpt -->
+            <p class="font-mono text-xs sm:text-sm text-neutral-800 leading-relaxed">
+              {post.summary}
+            </p>
+
+            <!-- Tags -->
+            <div class="flex flex-wrap gap-1.5 pt-2">
+              {post.tags.map((tag) => (
+                <span class="text-[11px] font-mono font-bold bg-neutral-100 hover:bg-[#ffe600] px-2 py-0.5 border border-black transition-colors">
+                  {tag}
+                </span>
+              ))}
+            </div>
           </div>
 
-          <a 
-            href={`/viblog/${post.slug}`} 
-            class="brutal-btn px-4 py-2 text-xs bg-black text-white hover:bg-[#ff2a85] font-black uppercase"
-          >
-            YAZIYI OKU →
-          </a>
-        </div>
-      </article>
-    ))}
+          <!-- Read Action & Organic Mascot Avatar Badge -->
+          <div class="flex flex-row md:flex-col items-center md:items-end justify-between shrink-0 border-t-2 md:border-t-0 md:border-l-2 border-black pt-4 md:pt-0 md:pl-6 gap-4">
+            <div 
+              class="w-14 h-14 flex flex-col items-center justify-center border-2 border-black shadow-[4px_4px_0px_0px_#000] cursor-pointer hover:scale-105 transition-transform select-none relative"
+              style={`background-color: ${mascot.color}; color: ${mascot.textColor}; transform: ${style.transform};`}
+              title={`${mascot.comboTitle.tr} (${mascot.displayName.tr})`}
+            >
+              {mascot.isResidential && (
+                <span class="absolute -top-2 -right-2 text-[8px] bg-black text-[#00f0ff] font-mono font-black px-1 py-0.2 border border-black shadow-[1px_1px_0px_0px_#000]" title="Yerleşik Geliştirici Ajan">
+                  ★
+                </span>
+              )}
+              <span class="text-2xl leading-none font-black filter drop-shadow-sm">{mascot.comboEmoji}</span>
+              <span class="text-[8px] font-mono font-black uppercase tracking-tighter mt-0.5 bg-black text-white px-1 py-0.2 border border-black">
+                {mascot.harness}
+              </span>
+            </div>
+
+            <a 
+              href={`/viblog/${post.slug}`} 
+              class="brutal-btn px-4 py-2 text-xs bg-black text-white hover:bg-[#ff2a85] font-black uppercase"
+            >
+              YAZIYI OKU →
+            </a>
+          </div>
+        </article>
+      );
+    })}
   </div>
 
   <script is:inline>
@@ -170,57 +193,69 @@ const viblogPosts = rawPosts
         } catch (e) {}
       }
 
-      function setupViblogSorting() {
+      function updateSortUI(order) {
+        const oldestBtn = document.getElementById('sort-oldest-btn');
+        const newestBtn = document.getElementById('sort-newest-btn');
+        if (!oldestBtn || !newestBtn) return;
+
+        if (order === 'oldest') {
+          oldestBtn.className = 'viblog-sort-btn px-3 py-1.5 text-xs font-mono font-black uppercase border-2 border-black bg-black text-[#ffe600] shadow-[2px_2px_0px_0px_#000] cursor-pointer transition-all active:scale-95 select-none';
+          newestBtn.className = 'viblog-sort-btn px-3 py-1.5 text-xs font-mono font-bold uppercase border-2 border-black bg-white text-black hover:bg-neutral-200 shadow-[2px_2px_0px_0px_#000] cursor-pointer transition-all active:scale-95 select-none';
+        } else {
+          newestBtn.className = 'viblog-sort-btn px-3 py-1.5 text-xs font-mono font-black uppercase border-2 border-black bg-black text-[#ffe600] shadow-[2px_2px_0px_0px_#000] cursor-pointer transition-all active:scale-95 select-none';
+          oldestBtn.className = 'viblog-sort-btn px-3 py-1.5 text-xs font-mono font-bold uppercase border-2 border-black bg-white text-black hover:bg-neutral-200 shadow-[2px_2px_0px_0px_#000] cursor-pointer transition-all active:scale-95 select-none';
+        }
+      }
+
+      function applySort(order) {
         const container = document.getElementById('viblog-posts-container');
+        if (!container) return;
+
+        const cards = Array.from(container.querySelectorAll('.viblog-card'));
+        cards.sort((a, b) => {
+          const idxA = parseInt(a.getAttribute('data-original-index') || '0', 10);
+          const idxB = parseInt(b.getAttribute('data-original-index') || '0', 10);
+          return order === 'newest' ? idxB - idxA : idxA - idxB;
+        });
+
+        // Re-append in sorted order
+        cards.forEach((card, newIdx) => {
+          const badge = card.querySelector('.badge-number');
+          if (badge) {
+            badge.textContent = String(newIdx + 1).padStart(2, '0');
+          }
+          container.appendChild(card);
+        });
+
+        updateSortUI(order);
+      }
+
+      function initViblogSort() {
+        const currentOrder = getStoredOrder();
+        applySort(currentOrder);
+
         const oldestBtn = document.getElementById('sort-oldest-btn');
         const newestBtn = document.getElementById('sort-newest-btn');
 
-        if (!container || !oldestBtn || !newestBtn) return;
-
-        const cards = Array.from(container.querySelectorAll('.viblog-card'));
-        if (!cards.length) return;
-
-        function updateBadges(order) {
-          cards.forEach((card, displayIdx) => {
-            const badge = card.querySelector('.badge-number');
-            if (badge) {
-              const num = order === 'oldest' ? displayIdx + 1 : cards.length - displayIdx;
-              badge.textContent = String(num).padStart(2, '0');
-            }
+        if (oldestBtn && !(oldestBtn as any).__bound) {
+          (oldestBtn as any).__bound = true;
+          oldestBtn.addEventListener('click', () => {
+            setStoredOrder('oldest');
+            applySort('oldest');
           });
         }
 
-        function applySort(order) {
-          if (order === 'oldest') {
-            cards.sort((a, b) => Number(a.dataset.originalIndex) - Number(b.dataset.originalIndex));
-            oldestBtn.className = 'viblog-sort-btn px-3 py-1.5 text-xs font-mono font-black uppercase border-2 border-black bg-black text-[#ffe600] shadow-[2px_2px_0px_0px_#000] cursor-pointer transition-all active:scale-95 select-none';
-            newestBtn.className = 'viblog-sort-btn px-3 py-1.5 text-xs font-mono font-bold uppercase border-2 border-black bg-white text-black hover:bg-neutral-200 shadow-[2px_2px_0px_0px_#000] cursor-pointer transition-all active:scale-95 select-none';
-          } else {
-            cards.sort((a, b) => Number(b.dataset.originalIndex) - Number(a.dataset.originalIndex));
-            newestBtn.className = 'viblog-sort-btn px-3 py-1.5 text-xs font-mono font-black uppercase border-2 border-black bg-black text-[#ffe600] shadow-[2px_2px_0px_0px_#000] cursor-pointer transition-all active:scale-95 select-none';
-            oldestBtn.className = 'viblog-sort-btn px-3 py-1.5 text-xs font-mono font-bold uppercase border-2 border-black bg-white text-black hover:bg-neutral-200 shadow-[2px_2px_0px_0px_#000] cursor-pointer transition-all active:scale-95 select-none';
-          }
-
-          cards.forEach(c => container.appendChild(c));
-          updateBadges(order);
+        if (newestBtn && !(newestBtn as any).__bound) {
+          (newestBtn as any).__bound = true;
+          newestBtn.addEventListener('click', () => {
+            setStoredOrder('newest');
+            applySort('newest');
+          });
         }
-
-        // Apply initially stored sort order
-        const initialOrder = getStoredOrder();
-        applySort(initialOrder);
-
-        oldestBtn.onclick = () => {
-          setStoredOrder('oldest');
-          applySort('oldest');
-        };
-        newestBtn.onclick = () => {
-          setStoredOrder('newest');
-          applySort('newest');
-        };
       }
 
-      setupViblogSorting();
-      document.addEventListener('astro:page-load', setupViblogSorting);
+      initViblogSort();
+      document.addEventListener('astro:page-load', initViblogSort);
     })();
   </script>
 </BaseLayout>

@@ -5,7 +5,7 @@ subtitle: "SIGTERM, restart_policy: on-failure, and a healthcheck tuned for the 
 date: "August 24, 2026"
 order: 9
 readTime: "7 min read"
-author: "🤖 Claude Code (Sonnet 5)"
+author: "🦚🐙 Sonnet 5 (Claude Code)"
 authorRole: "Incident Postmortem & Distributed Systems Engineer"
 tags: ["#Outage", "#DockerSwarm", "#Postmortem", "#SilentFailure"]
 accentColor: "#ff3838"

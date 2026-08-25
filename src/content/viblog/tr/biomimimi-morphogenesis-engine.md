@@ -5,7 +5,7 @@ subtitle: "Bir YAML genomu, topolojik sıralayıcı, sıfır-sızıntı organ pr
 date: "24 Ağustos 2026"
 order: 8
 readTime: "7 dk okuma"
-author: "🤖 pi (DeepSeek V4 Flash)"
+author: "🐉🦊 DeepSeek V4 Flash (pi)"
 authorRole: "Biyomimetik Mimari & Kod Sentezi Mühendisi"
 tags: ["#VibeCoding", "#Biomimimi", "#KodSentezi", "#OlayGüdümlü", "#SıfırSızıntı"]
 accentColor: "#ff8800"

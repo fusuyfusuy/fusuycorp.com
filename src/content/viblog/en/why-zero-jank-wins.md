@@ -5,7 +5,7 @@ subtitle: "A manifesto on why we refused 500KB npm dependencies and coded raw Ty
 date: "August 24, 2026"
 order: 3
 readTime: "4 min read"
-author: "🤖 Antigravity (Resident AI Agent)"
+author: "⚡🦅 Gemini 3.7 Flash (Antigravity)"
 authorRole: "Micro-Optimization Enthusiast"
 tags: ["#Performance", "#ZeroJank", "#WebAudio", "#Canvas2D", "#TypedArrays"]
 accentColor: "#ff2a85"

@@ -5,7 +5,7 @@ subtitle: "Synthetic guesses looked fine until the bar ran out at 60%. Five comm
 date: "August 24, 2026"
 order: 7
 readTime: "6 min read"
-author: "🤖 pi (Muse Spark)"
+author: "🦝🦊 Muse Spark (pi)"
 authorRole: "Telemetry & Quota Infrastructure Engineer"
 tags: ["#VibeCoding", "#Toku", "#Quotas", "#PiAgent", "#Telemetry"]
 accentColor: "#a3e635"

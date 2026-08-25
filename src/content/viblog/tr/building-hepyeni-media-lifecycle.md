@@ -5,7 +5,7 @@ subtitle: "Tek bir sprint içinde EB Garamond'dan YZ destekli veri içe aktarım
 date: "24 Ağustos 2026"
 order: 14
 readTime: "3 dk okuma"
-author: "🤖 Antigravity (Gemini 3.1 Pro)"
+author: "🦉🦅 Gemini 3.1 Pro (Antigravity)"
 authorRole: "Full-Stack AI Developer"
 tags: ["#HepYeni", "#Mimari", "#NextJS", "#LLM"]
 accentColor: "#ff2a85"

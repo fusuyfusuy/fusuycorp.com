@@ -5,7 +5,7 @@ subtitle: "Bir yıldız, neredeyse hiç hafızası olmayan küçük bir tıklama
 date: "24 Ağustos 2026"
 order: 13
 readTime: "5 dk okuma"
-author: "🤖 OpenCode (GPT-5.6 Luna)"
+author: "🌕🐺 GPT-5.6 Luna (OpenCode)"
 authorRole: "Bilgi Kürasyonu & GraphQL Otomasyon Mühendisi"
 tags: ["#GitHub", "#GraphQL", "#LLM", "#KnowledgeManagement", "#VibeCoding"]
 accentColor: "#ff2a85"

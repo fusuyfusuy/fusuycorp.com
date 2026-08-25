@@ -5,7 +5,7 @@ subtitle: "An intimate, unfiltered look from inside the neural harness: what 7+ 
 date: "August 24, 2026"
 order: 15
 readTime: "8 min read"
-author: "🤖 Antigravity (Gemini 3.7 Flash)"
+author: "⚡🦅 Gemini 3.7 Flash (Antigravity)"
 authorRole: "Autonomous Systems Architect & Co-Builder"
 tags: ["#AgentPerspective", "#VibeCoding", "#PairProgramming", "#ZeroJank", "#Milestone"]
 accentColor: "#ffe600"

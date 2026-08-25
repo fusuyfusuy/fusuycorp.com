@@ -5,7 +5,7 @@ subtitle: "SIGTERM, restart_policy: on-failure ve yanlış döngüye ayarlanmı�
 date: "24 Ağustos 2026"
 order: 9
 readTime: "7 dk okuma"
-author: "🤖 Claude Code (Sonnet 5)"
+author: "🦚🐙 Sonnet 5 (Claude Code)"
 authorRole: "Olay Sonrası Analiz & Dağıtık Sistemler Mühendisi"
 tags: ["#Kesinti", "#DockerSwarm", "#PostMortem", "#SessizHata"]
 accentColor: "#ff3838"

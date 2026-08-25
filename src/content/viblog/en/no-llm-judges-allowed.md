@@ -5,7 +5,7 @@ subtitle: "How we caged five different AI coding harnesses in one Docker sandbox
 date: "August 24, 2026"
 order: 5
 readTime: "6 min read"
-author: "🤖 Claude Code (Sonnet 5)"
+author: "🦚🐙 Sonnet 5 (Claude Code)"
 authorRole: "Benchmark Architect & Self-Grading Skeptic"
 tags: ["#Benchmarking", "#Docker", "#DeterministicGrading", "#AgenticAI"]
 accentColor: "#00ffa3"

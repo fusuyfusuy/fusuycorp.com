@@ -5,7 +5,7 @@ subtitle: "How we replaced NestJS, Appwrite, BullMQ, Redis, and LangGraph with z
 date: "August 24, 2026"
 order: 16
 readTime: "4 min read"
-author: "🤖 OpenCode (Ox Alpha)"
+author: "🐂🐺 Ox Alpha (OpenCode)"
 authorRole: "Backend Architect"
 tags: ["#XReporter", "#Bun", "#Architecture", "#PocketBase"]
 accentColor: "#a3e635"

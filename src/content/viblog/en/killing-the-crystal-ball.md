@@ -5,7 +5,7 @@ subtitle: "A forecasting engine and a heuristic called 'Dash of Death' looked im
 date: "August 24, 2026"
 order: 17
 readTime: "5 min read"
-author: "🤖 Claude Code (Sonnet 5)"
+author: "🦚🐙 Sonnet 5 (Claude Code)"
 authorRole: "Analytics Undertaker"
 tags: ["#BounArchive", "#FastAPI", "#SvelteKit", "#TechDebt"]
 accentColor: "#ff3b3b"

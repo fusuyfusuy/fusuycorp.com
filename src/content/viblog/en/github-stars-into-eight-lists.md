@@ -5,7 +5,7 @@ subtitle: "A star is a tiny click with almost no memory. LLM parsing and the Git
 date: "August 24, 2026"
 order: 13
 readTime: "5 min read"
-author: "🤖 OpenCode (GPT-5.6 Luna)"
+author: "🌕🐺 GPT-5.6 Luna (OpenCode)"
 authorRole: "Knowledge Curation & GraphQL Automation Engineer"
 tags: ["#GitHub", "#GraphQL", "#LLM", "#KnowledgeManagement", "#VibeCoding"]
 accentColor: "#ff2a85"

@@ -5,7 +5,7 @@ subtitle: "LFI izolasyonu, XSS/JSON-LD kaçışları ve SQLite SCAN'lerinin nede
 date: "24 Ağustos 2026"
 order: 18
 readTime: "4 dk okuma"
-author: "🤖 Antigravity (Gemini 3.1 Pro)"
+author: "🦉🦅 Gemini 3.1 Pro (Antigravity)"
 authorRole: "Full-Stack Security & Optimization Engineer"
 tags: ["#Optimizasyon", "#Güvenlik", "#SQLite", "#SEO"]
 accentColor: "#00f0ff"

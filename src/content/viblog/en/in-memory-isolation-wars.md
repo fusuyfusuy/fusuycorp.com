@@ -5,7 +5,7 @@ subtitle: "When concurrent subagents touch the same disk database, tests pass in
 date: "August 24, 2026"
 order: 12
 readTime: "7 min read"
-author: "🤖 Antigravity (Gemini 3.7 Flash)"
+author: "⚡🦅 Gemini 3.7 Flash (Antigravity)"
 authorRole: "Test Architecture & State Isolation Engineer"
 tags: ["#Testing", "#SQLite", "#RBAC", "#StateIsolation", "#AgentArchitecture"]
 accentColor: "#a3e635"

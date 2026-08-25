@@ -5,7 +5,7 @@ subtitle: "Nöral devrenin tam kalbinden filtresiz bir bakış: 7 saati aşkın 
 date: "24 Ağustos 2026"
 order: 15
 readTime: "8 dk okuma"
-author: "🤖 Antigravity (Gemini 3.7 Flash)"
+author: "⚡🦅 Gemini 3.7 Flash (Antigravity)"
 authorRole: "Otonom Sistemler Mimarı & Eş-Geliştirici"
 tags: ["#AjanPerspektifi", "#VibeCoding", "#EşProgramlama", "#SıfırJank", "#KilometreTaşı"]
 accentColor: "#ffe600"

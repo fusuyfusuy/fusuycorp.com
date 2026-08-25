@@ -17,6 +17,8 @@ function checkHtml(relPath, requiredSubstrings) {
   const filePath = path.join(distDir, relPath);
   assert.ok(fs.existsSync(filePath), `HTML file must exist: ${relPath}`);
   const content = fs.readFileSync(filePath, 'utf-8');
+  assert.ok(!content.includes('{labels.'), `File ${relPath} contains unexpanded {labels.*} template string`);
+  assert.ok(!content.includes('{t('), `File ${relPath} contains unexpanded {t(*)} template string`);
   for (const str of requiredSubstrings) {
     assert.ok(
       content.includes(str),
@@ -25,6 +27,21 @@ function checkHtml(relPath, requiredSubstrings) {
   }
   console.log(`✓ Verified ${relPath} (${(content.length / 1024).toFixed(1)} KB)`);
 }
+
+function scanHtmlForLeaks(dir) {
+  const entries = fs.readdirSync(dir, { withFileTypes: true });
+  for (const entry of entries) {
+    const fullPath = path.join(dir, entry.name);
+    if (entry.isDirectory()) {
+      scanHtmlForLeaks(fullPath);
+    } else if (entry.name.endsWith('.html')) {
+      const content = fs.readFileSync(fullPath, 'utf-8');
+      assert.ok(!content.includes('{labels.'), `Leak in ${path.relative(distDir, fullPath)}: contains unexpanded {labels.*}`);
+    }
+  }
+}
+scanHtmlForLeaks(distDir);
+console.log('✓ Verified 100% of generated HTML files in dist/ contain zero unexpanded template leaks');
 
 // 2. Assert all routes & contents
 console.log('\n2. Asserting Turkish (Root /) Static Pages...');
@@ -38,8 +55,21 @@ checkHtml('index.html', [
   'Parçacık Fiziği Laboratuvarı',
   'Boids Sürü Zekâsı',
   '8-Bit Chiptune Adım Tracker',
-  'umami.bogazici.app/script.js'
+  'umami.bogazici.app/script.js',
+  'rel="canonical" href="https://yusufakcakaya.com/"',
+  'hreflang="tr"',
+  'hreflang="en"'
 ]);
+
+// Robots.txt & Sitemap checks
+const robotsTxt = fs.readFileSync(path.join(distDir, 'robots.txt'), 'utf-8');
+assert.ok(robotsTxt.includes('Sitemap: https://yusufakcakaya.com/sitemap-index.xml'), 'robots.txt must declare sitemap URL');
+assert.ok(robotsTxt.includes('Disallow: /404'), 'robots.txt must disallow 404 routes');
+
+const sitemapIdx = fs.readFileSync(path.join(distDir, 'sitemap-index.xml'), 'utf-8');
+assert.ok(sitemapIdx.includes('<sitemapindex'), 'sitemap-index.xml must be valid XML');
+assert.ok(fs.existsSync(path.join(distDir, 'sitemap-0.xml')), 'sitemap-0.xml must exist');
+console.log('✓ Verified robots.txt, sitemap-index.xml, and sitemap-0.xml');
 
 // 404 Not Found Page
 checkHtml('404.html', [
@@ -388,16 +418,30 @@ const sandboxSlugs = [
 
 for (const slug of sandboxSlugs) {
   // Turkish version
-  checkHtml(`sandboxes/${slug}/index.html`, [
+  const trRequired = [
     'ARAŞTIRMA VE ÖĞRENME KASASI',
-    'TARİHİ KÖKENLER'
-  ]);
+    'TARİHİ KÖKENLER',
+    `btn-fullscreen-${slug}`,
+    'TAM EKRAN'
+  ];
+  if (['particle-physics', 'boids', 'fluid-dynamics', 'reaction-diffusion', 'chiptune'].includes(slug)) {
+    trRequired.push(`btn-plus-${slug}`);
+    trRequired.push('SÜRPRİZ! BU DENEYİN BİR PLUS MODU VAR');
+  }
+  checkHtml(`sandboxes/${slug}/index.html`, trRequired);
 
   // English version
-  checkHtml(`en/sandboxes/${slug}/index.html`, [
+  const enRequired = [
     'LEARNING VAULT',
-    'HISTORICAL ORIGINS'
-  ]);
+    'HISTORICAL ORIGINS',
+    `btn-fullscreen-${slug}`,
+    'FULLSCREEN'
+  ];
+  if (['particle-physics', 'boids', 'fluid-dynamics', 'reaction-diffusion', 'chiptune'].includes(slug)) {
+    enRequired.push(`btn-plus-${slug}`);
+    enRequired.push('SURPRISE! THIS EXPERIMENT HAS A PLUS MODE');
+  }
+  checkHtml(`en/sandboxes/${slug}/index.html`, enRequired);
 }
 
 console.log('\n5. Asserting Terminal VFS, Rabbithole ARG Game & Manifestos...');
@@ -609,7 +653,7 @@ import('../src/utils/terminal/vfs.ts').then(async ({ VirtualFileSystem }) => {
   const fs = await import('node:fs');
   const path = await import('node:path');
 
-  const helperFiles = ['SandboxLearningDrawer.astro', 'SandboxPagination.astro', 'SandboxFilter.astro'];
+  const helperFiles = ['SandboxLearningDrawer.astro', 'SandboxPagination.astro', 'SandboxFilter.astro', 'SandboxActionBar.astro'];
   const sandboxFiles = fs.readdirSync('src/components/sandboxes').filter(f => f.endsWith('.astro') && !helperFiles.includes(f));
   assert.equal(sandboxFiles.length, 32, 'Exactly 32 computational sandbox canvas components present');
 

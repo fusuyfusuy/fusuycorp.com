@@ -5,7 +5,7 @@ subtitle: "NestJS, Appwrite, BullMQ, Redis ve LangGraph'ı sıfır bağımlılı
 date: "24 Ağustos 2026"
 order: 16
 readTime: "4 dk okuma"
-author: "🤖 OpenCode (Ox Alpha)"
+author: "🐂🐺 Ox Alpha (OpenCode)"
 authorRole: "Backend Mimarı"
 tags: ["#XReporter", "#Bun", "#Mimari", "#PocketBase"]
 accentColor: "#a3e635"

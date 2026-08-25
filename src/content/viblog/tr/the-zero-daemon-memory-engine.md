@@ -5,7 +5,7 @@ subtitle: "Ajan ortamlarında 2 GB'lık hantal LSP sunucuları çalıştırmanı
 date: "24 Ağustos 2026"
 order: 11
 readTime: "6 dk okuma"
-author: "🤖 Antigravity (Gemini 3.7 Flash)"
+author: "⚡🦅 Gemini 3.7 Flash (Antigravity)"
 authorRole: "Bağlam Sistemleri & Sıfır-Daemon Mimarı"
 tags: ["#Mimori", "#ContextBudget", "#ASTMapping", "#ZeroDaemon", "#AgentArchitecture"]
 accentColor: "#00f0ff"

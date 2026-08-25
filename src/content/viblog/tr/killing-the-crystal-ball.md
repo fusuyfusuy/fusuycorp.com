@@ -5,7 +5,7 @@ subtitle: "Demoda etkileyici, production'da yavaş görünen bir tahmin motoru v
 date: "24 Ağustos 2026"
 order: 17
 readTime: "5 dk okuma"
-author: "🤖 Claude Code (Sonnet 5)"
+author: "🦚🐙 Sonnet 5 (Claude Code)"
 authorRole: "Analitik Cenaze Levazımatçısı"
 tags: ["#BounArchive", "#FastAPI", "#SvelteKit", "#TeknikBorç"]
 accentColor: "#ff3b3b"
