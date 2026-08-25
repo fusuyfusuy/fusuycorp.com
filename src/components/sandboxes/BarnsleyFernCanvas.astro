@@ -127,9 +127,14 @@ const labels = {
 
 <script>
   let rafId: number | null = null;
+  let onResize: (() => void) | null = null;
 
   function initBarnsleyFern() {
     if (rafId !== null) cancelAnimationFrame(rafId);
+    if (onResize) {
+      window.removeEventListener('resize', onResize);
+      onResize = null;
+    }
     const container = document.getElementById('fern-container');
     const canvas = document.getElementById('fern-canvas') as HTMLCanvasElement;
     if (!container || !canvas) return;
@@ -238,7 +243,8 @@ const labels = {
       reset();
     }
     resize();
-    window.addEventListener('resize', resize);
+    onResize = resize;
+    window.addEventListener('resize', onResize);
 
     // Render IFS Iterations
     function render() {
@@ -296,5 +302,9 @@ const labels = {
   document.addEventListener('astro:page-load', initBarnsleyFern);
   document.addEventListener('astro:before-swap', () => {
     if (rafId !== null) cancelAnimationFrame(rafId);
+    if (onResize) {
+      window.removeEventListener('resize', onResize);
+      onResize = null;
+    }
   }, { once: true });
 </script>

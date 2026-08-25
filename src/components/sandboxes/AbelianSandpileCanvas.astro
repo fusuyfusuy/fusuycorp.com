@@ -114,9 +114,14 @@ const labels = {
 
 <script>
   let rafId: number | null = null;
+  let onResize: (() => void) | null = null;
 
   function initSandpile() {
     if (rafId !== null) cancelAnimationFrame(rafId);
+    if (onResize) {
+      window.removeEventListener('resize', onResize);
+      onResize = null;
+    }
     const container = document.getElementById('sandpile-container');
     const canvas = document.getElementById('sandpile-canvas') as HTMLCanvasElement;
     if (!container || !canvas) return;
@@ -239,7 +244,8 @@ const labels = {
       canvas.height = rect.height;
     }
     resize();
-    window.addEventListener('resize', resize);
+    onResize = resize;
+    window.addEventListener('resize', onResize);
 
     // Offscreen render buffer
     const offscreen = document.createElement('canvas');
@@ -309,5 +315,9 @@ const labels = {
     document.addEventListener('astro:page-load', initSandpile);
   document.addEventListener('astro:before-swap', () => {
     if (rafId !== null) cancelAnimationFrame(rafId);
+    if (onResize) {
+      window.removeEventListener('resize', onResize);
+      onResize = null;
+    }
   }, { once: true });
 </script>

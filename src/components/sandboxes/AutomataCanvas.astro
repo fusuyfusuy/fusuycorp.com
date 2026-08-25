@@ -1444,9 +1444,10 @@ const labels = {
       handleDraw(e.clientX, e.clientY);
     });
 
-    window.addEventListener('mouseup', () => {
+    const onMouseUp = () => {
       isDrawing = false;
-    });
+    };
+    window.addEventListener('mouseup', onMouseUp);
 
     // Touch support
     canvas.addEventListener('touchstart', (e) => {
@@ -1462,9 +1463,10 @@ const labels = {
       }
     }, { passive: true });
 
-    window.addEventListener('touchend', () => {
+    const onTouchEnd = () => {
       isDrawing = false;
-    });
+    };
+    window.addEventListener('touchend', onTouchEnd);
 
     // Control Buttons
     const isTr = container.getAttribute('data-lang') === 'tr' || document.documentElement.lang === 'tr' || !window.location.pathname.startsWith('/en');
@@ -1612,6 +1614,8 @@ const labels = {
       if (animTimer !== null) clearTimeout(animTimer);
       window.removeEventListener('resize', resize);
       window.removeEventListener('keydown', onKeyDown);
+      window.removeEventListener('mouseup', onMouseUp);
+      window.removeEventListener('touchend', onTouchEnd);
       container.removeEventListener('sandbox:plus-toggle', onPlusToggle);
       if (audioCtx) {
         try {
