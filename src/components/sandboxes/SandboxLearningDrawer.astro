@@ -25,6 +25,34 @@ if (data?.mathFormula) {
     renderedFormulaHtml = null;
   }
 }
+
+function escapeHtml(str: string): string {
+  return str
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#039;');
+}
+
+function renderWithMath(text: string): string {
+  if (!text) return '';
+  const parts = text.split(/(\$[^\$]+\$)/g);
+  return parts.map((part) => {
+    if (part.startsWith('$') && part.endsWith('$') && part.length > 2) {
+      const math = part.slice(1, -1);
+      try {
+        return katex.renderToString(math, {
+          throwOnError: false,
+          displayMode: false
+        });
+      } catch {
+        return escapeHtml(part);
+      }
+    }
+    return escapeHtml(part);
+  }).join('');
+}
 ---
 
 {data && (
@@ -37,8 +65,7 @@ if (data?.mathFormula) {
           <h3 class="text-lg font-black uppercase tracking-tight text-black">
             {t('vault.title')} // {data.title}
           </h3>
-          <p class="text-xs font-mono text-neutral-600 font-bold">
-            {data.tagline}
+          <p class="text-xs font-mono text-neutral-600 font-bold" set:html={renderWithMath(data.tagline)}>
           </p>
         </div>
       </div>
@@ -54,8 +81,7 @@ if (data?.mathFormula) {
           <div class="text-[10px] font-mono font-black uppercase text-[#ff2a85] mb-1">
             {t('vault.origins')}
           </div>
-          <p class="text-xs font-mono text-neutral-800 leading-relaxed">
-            {data.historicalContext}
+          <p class="text-xs font-mono text-neutral-800 leading-relaxed" set:html={renderWithMath(data.historicalContext)}>
           </p>
         </div>
 
@@ -78,8 +104,7 @@ if (data?.mathFormula) {
           <div class="text-[10px] font-mono font-black uppercase text-[#10b981] mb-1">
             {t('vault.implementation')}
           </div>
-          <p class="text-xs font-mono text-neutral-700 leading-relaxed">
-            {data.algorithmSummary}
+          <p class="text-xs font-mono text-neutral-700 leading-relaxed" set:html={renderWithMath(data.algorithmSummary)}>
           </p>
         </div>
       </div>
@@ -110,10 +135,10 @@ if (data?.mathFormula) {
                 )}
               </div>
               <p class={`text-[11px] font-bold ${exp.isPlus ? 'text-neutral-200' : 'text-neutral-700'}`}>
-                🎯 <strong>{t('vault.action')}</strong> {exp.instruction}
+                🎯 <strong>{t('vault.action')}</strong> <span set:html={renderWithMath(exp.instruction)} />
               </p>
               <p class={`text-[11px] italic ${exp.isPlus ? 'text-[#ffe600]' : 'text-neutral-600'}`}>
-                ✨ <strong>{t('vault.observe')}</strong> {exp.expectedResult}
+                ✨ <strong>{t('vault.observe')}</strong> <span set:html={renderWithMath(exp.expectedResult)} />
               </p>
             </div>
           ))}
@@ -168,8 +193,7 @@ if (data?.mathFormula) {
               <div class="text-[10px] font-mono text-neutral-500 mb-1">
                 {validLang === 'tr' ? 'Yazar / Kaynak: ' : 'By '}{res.authorOrSource}
               </div>
-              <p class="text-[11px] font-mono text-neutral-700 leading-snug line-clamp-2">
-                {res.description}
+              <p class="text-[11px] font-mono text-neutral-700 leading-snug line-clamp-2" set:html={renderWithMath(res.description)}>
               </p>
             </a>
           ))}

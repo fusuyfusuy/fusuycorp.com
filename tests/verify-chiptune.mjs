@@ -70,7 +70,51 @@ for (let i = 0; i < 6; i++) {
     assert.equal(trExp.isPlus, true, `TR experiment #${i + 1} is marked isPlus: true`);
   }
 }
-console.log('✓ Learning Vault & dual-language experiments verified');
+// 2.1 Verify Inline LaTeX KaTeX Rendering in Learning Drawer
+const drawerPath = path.resolve('src/components/sandboxes/SandboxLearningDrawer.astro');
+const drawerCode = fs.readFileSync(drawerPath, 'utf-8');
+assert.ok(drawerCode.includes('function renderWithMath('), 'SandboxLearningDrawer defines renderWithMath helper');
+assert.ok(drawerCode.includes('set:html={renderWithMath(data.algorithmSummary)}'), 'algorithmSummary is rendered via renderWithMath');
+
+// Test inline math parser behavior with chiptune formula strings
+const katex = (await import('katex')).default;
+function escapeHtml(str) {
+  return str
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#039;');
+}
+function renderWithMath(text) {
+  if (!text) return '';
+  const parts = text.split(/(\$[^\$]+\$)/g);
+  return parts.map((part) => {
+    if (part.startsWith('$') && part.endsWith('$') && part.length > 2) {
+      const math = part.slice(1, -1);
+      try {
+        return katex.renderToString(math, {
+          throwOnError: false,
+          displayMode: false
+        });
+      } catch {
+        return escapeHtml(part);
+      }
+    }
+    return escapeHtml(part);
+  }).join('');
+}
+
+const renderedEnAlgorithm = renderWithMath(enVault.algorithmSummary);
+const renderedTrAlgorithm = renderWithMath(trVault.algorithmSummary);
+assert.ok(renderedEnAlgorithm.includes('class="katex"'), 'EN algorithmSummary includes rendered KaTeX HTML');
+assert.ok(renderedEnAlgorithm.includes('15-bit Galois LFSR'), 'EN algorithmSummary preserves 15-bit Galois LFSR text');
+assert.ok(!renderedEnAlgorithm.includes('$D \\in'), 'Raw dollar LaTeX syntax is eliminated in EN algorithmSummary');
+assert.ok(renderedTrAlgorithm.includes('class="katex"'), 'TR algorithmSummary includes rendered KaTeX HTML');
+assert.ok(renderedTrAlgorithm.includes('15-bit Galois LFSR'), 'TR algorithmSummary preserves 15-bit Galois LFSR text');
+assert.ok(!renderedTrAlgorithm.includes('$D \\in'), 'Raw dollar LaTeX syntax is eliminated in TR algorithmSummary');
+
+console.log('✓ Learning Vault, dual-language experiments & inline KaTeX math verified');
 
 // 3. Verify ChiptuneSynth.astro Component Integrity
 console.log('3. Verifying ChiptuneSynth.astro Component Integrity...');
