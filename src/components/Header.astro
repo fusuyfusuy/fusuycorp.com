@@ -81,31 +81,31 @@ const enPath = getLocalizedPath(currentPath, 'en');
   </div>
 
   <!-- Main Navigation Row -->
-  <div class="max-w-7xl mx-auto px-4 sm:px-6 py-3 flex items-center justify-between">
+  <div class="max-w-7xl mx-auto px-3 sm:px-6 py-2 sm:py-3 flex flex-col md:flex-row md:items-center md:justify-between gap-2 md:gap-0">
     <!-- Brand / Identity -->
     <a href={rootPath} class="flex items-center space-x-2 group">
-      <div class="w-8 h-8 bg-black text-[#ffe600] flex items-center justify-center font-black text-xl border-2 border-black group-hover:bg-[#ff2a85] group-hover:text-white transition-colors">
+      <div class="w-7 h-7 sm:w-8 sm:h-8 bg-black text-[#ffe600] flex items-center justify-center font-black text-lg sm:text-xl border-2 border-black group-hover:bg-[#ff2a85] group-hover:text-white transition-colors">
         Y
       </div>
       <div>
-        <div class="font-black text-lg sm:text-xl tracking-tight leading-none uppercase">
+        <div class="font-black text-base sm:text-xl tracking-tight leading-none uppercase">
           YUSUF AKÇAKAYA
         </div>
-        <div class="text-[10px] font-mono font-bold tracking-widest text-neutral-800 leading-tight">
+        <div class="text-[9px] sm:text-[10px] font-mono font-bold tracking-widest text-neutral-800 leading-tight">
           FUSUY.DIGITAL.LAB
         </div>
       </div>
     </a>
 
-    <!-- Nav Items -->
-    <nav class="flex items-center gap-1.5 sm:gap-2 md:gap-3 flex-wrap md:flex-nowrap">
+    <!-- Nav Items: Sleek horizontal scroll track on mobile, flex row on desktop -->
+    <nav class="flex items-center gap-1.5 sm:gap-2 md:gap-3 overflow-x-auto no-scrollbar w-full md:w-auto pb-0.5 md:pb-0 md:overflow-visible">
       <!-- 01 Directory -->
       <a
         href={rootPath}
-        class={`px-3 py-1.5 text-xs sm:text-sm font-bold border-2 border-black transition-all shrink-0 whitespace-nowrap ${
+        class={`px-2.5 sm:px-3 py-1 sm:py-1.5 text-xs sm:text-sm font-bold border-2 border-black transition-all shrink-0 whitespace-nowrap ${
           isDirectory 
-            ? 'bg-black text-[#ffe600] shadow-[3px_3px_0px_0px_#000]' 
-            : 'bg-white text-black hover:bg-neutral-100 hover:shadow-[3px_3px_0px_0px_#000]'
+            ? 'bg-black text-[#ffe600] shadow-[2px_2px_0px_0px_#000] sm:shadow-[3px_3px_0px_0px_#000]' 
+            : 'bg-white text-black hover:bg-neutral-100 hover:shadow-[2px_2px_0px_0px_#000] sm:hover:shadow-[3px_3px_0px_0px_#000]'
         }`}
       >
         <span class="text-[10px] opacity-70 mr-1 font-mono">[01]</span>
@@ -115,10 +115,10 @@ const enPath = getLocalizedPath(currentPath, 'en');
       <!-- 02 Whoami -->
       <a
         href={whoamiPath}
-        class={`px-3 py-1.5 text-xs sm:text-sm font-bold border-2 border-black transition-all shrink-0 whitespace-nowrap ${
+        class={`px-2.5 sm:px-3 py-1 sm:py-1.5 text-xs sm:text-sm font-bold border-2 border-black transition-all shrink-0 whitespace-nowrap ${
           isWhoami 
-            ? 'bg-black text-[#ffe600] shadow-[3px_3px_0px_0px_#000]' 
-            : 'bg-white text-black hover:bg-neutral-100 hover:shadow-[3px_3px_0px_0px_#000]'
+            ? 'bg-black text-[#ffe600] shadow-[2px_2px_0px_0px_#000] sm:shadow-[3px_3px_0px_0px_#000]' 
+            : 'bg-white text-black hover:bg-neutral-100 hover:shadow-[2px_2px_0px_0px_#000] sm:hover:shadow-[3px_3px_0px_0px_#000]'
         }`}
       >
         <span class="text-[10px] opacity-70 mr-1 font-mono">[02]</span>
@@ -129,18 +129,18 @@ const enPath = getLocalizedPath(currentPath, 'en');
       <div class="relative dropdown-container shrink-0">
         <a
           href={sandboxesPath}
-          class={`px-3 py-1.5 text-xs sm:text-sm font-bold border-2 border-black transition-all flex items-center space-x-1 shrink-0 whitespace-nowrap ${
+          class={`px-2.5 sm:px-3 py-1 sm:py-1.5 text-xs sm:text-sm font-bold border-2 border-black transition-all flex items-center space-x-1 shrink-0 whitespace-nowrap ${
             isSandboxes 
-              ? 'bg-black text-[#ffe600] shadow-[3px_3px_0px_0px_#000]' 
-              : 'bg-white text-black hover:bg-neutral-100 hover:shadow-[3px_3px_0px_0px_#000]'
+              ? 'bg-black text-[#ffe600] shadow-[2px_2px_0px_0px_#000] sm:shadow-[3px_3px_0px_0px_#000]' 
+              : 'bg-white text-black hover:bg-neutral-100 hover:shadow-[2px_2px_0px_0px_#000] sm:hover:shadow-[3px_3px_0px_0px_#000]'
           }`}
         >
           <span class="text-[10px] opacity-70 mr-1 font-mono">[03]</span>
           <span>{lang === 'tr' ? 'KUM HAVUZU' : 'SANDBOXES'}</span>
-          <span class="text-xs ml-0.5 transition-transform duration-150 dropdown-arrow">▾</span>
+          <span class="hidden md:inline text-xs ml-0.5 transition-transform duration-150 dropdown-arrow">▾</span>
         </a>
 
-        <!-- Hover Overlay Dropdown -->
+        <!-- Hover Overlay Dropdown (Desktop Only) -->
         <div class="dropdown-menu absolute right-0 top-full pt-2 z-50 w-[320px] sm:w-[360px] max-w-[calc(100vw-2rem)]">
           <div class="brutal-box p-4 bg-white text-black border-3 border-black shadow-[6px_6px_0px_0px_#000]">
             <!-- Dropdown Header -->
@@ -193,10 +193,10 @@ const enPath = getLocalizedPath(currentPath, 'en');
       <!-- 04 Viblog -->
       <a
         href={viblogPath}
-        class={`px-3 py-1.5 text-xs sm:text-sm font-bold border-2 border-black transition-all shrink-0 whitespace-nowrap ${
+        class={`px-2.5 sm:px-3 py-1 sm:py-1.5 text-xs sm:text-sm font-bold border-2 border-black transition-all shrink-0 whitespace-nowrap ${
           isViblog 
-            ? 'bg-black text-[#ffe600] shadow-[3px_3px_0px_0px_#000]' 
-            : 'bg-white text-black hover:bg-neutral-100 hover:shadow-[3px_3px_0px_0px_#000]'
+            ? 'bg-black text-[#ffe600] shadow-[2px_2px_0px_0px_#000] sm:shadow-[3px_3px_0px_0px_#000]' 
+            : 'bg-white text-black hover:bg-neutral-100 hover:shadow-[2px_2px_0px_0px_#000] sm:hover:shadow-[3px_3px_0px_0px_#000]'
         }`}
       >
         <span class="text-[10px] opacity-70 mr-1 font-mono">[04]</span>
@@ -206,10 +206,10 @@ const enPath = getLocalizedPath(currentPath, 'en');
       <!-- 05 Discussions -->
       <a
         href={discussionsPath}
-        class={`px-3 py-1.5 text-xs sm:text-sm font-bold border-2 border-black transition-all shrink-0 whitespace-nowrap ${
+        class={`px-2.5 sm:px-3 py-1 sm:py-1.5 text-xs sm:text-sm font-bold border-2 border-black transition-all shrink-0 whitespace-nowrap ${
           isDiscussions 
-            ? 'bg-black text-[#ffe600] shadow-[3px_3px_0px_0px_#000]' 
-            : 'bg-white text-black hover:bg-neutral-100 hover:shadow-[3px_3px_0px_0px_#000]'
+            ? 'bg-black text-[#ffe600] shadow-[2px_2px_0px_0px_#000] sm:shadow-[3px_3px_0px_0px_#000]' 
+            : 'bg-white text-black hover:bg-neutral-100 hover:shadow-[2px_2px_0px_0px_#000] sm:hover:shadow-[3px_3px_0px_0px_#000]'
         }`}
       >
         <span class="text-[10px] opacity-70 mr-1 font-mono">[05]</span>
@@ -220,25 +220,42 @@ const enPath = getLocalizedPath(currentPath, 'en');
 </header>
 
 <style>
-  .dropdown-container .dropdown-menu {
-    display: none;
-    opacity: 0;
-    pointer-events: none;
-    transform: translateY(4px);
-    transition: opacity 0.15s ease, transform 0.15s ease;
+  /* Desktop Hover Dropdown */
+  @media (min-width: 768px) {
+    .dropdown-container {
+      position: relative;
+    }
+
+    .dropdown-container .dropdown-menu {
+      visibility: hidden;
+      opacity: 0;
+      pointer-events: none;
+      transform: translateY(6px);
+      transition: opacity 0.15s cubic-bezier(0.16, 1, 0.3, 1), transform 0.15s cubic-bezier(0.16, 1, 0.3, 1), visibility 0.15s linear;
+      display: block !important;
+    }
+
+    .dropdown-container:hover .dropdown-menu,
+    .dropdown-container:focus-within .dropdown-menu,
+    .dropdown-container.is-open .dropdown-menu {
+      visibility: visible;
+      opacity: 1;
+      pointer-events: auto;
+      transform: translateY(0);
+    }
+
+    .dropdown-container:hover .dropdown-arrow,
+    .dropdown-container:focus-within .dropdown-arrow,
+    .dropdown-container.is-open .dropdown-arrow {
+      transform: rotate(180deg);
+    }
   }
 
-  .dropdown-container:hover .dropdown-menu,
-  .dropdown-container:focus-within .dropdown-menu {
-    display: block;
-    opacity: 1;
-    pointer-events: auto;
-    transform: translateY(0);
-  }
-
-  .dropdown-container:hover .dropdown-arrow,
-  .dropdown-container:focus-within .dropdown-arrow {
-    transform: rotate(180deg);
+  /* Mobile: completely suppress dropdown container menu on small screens */
+  @media (max-width: 767px) {
+    .dropdown-menu {
+      display: none !important;
+    }
   }
 </style>
 
@@ -262,4 +279,26 @@ const enPath = getLocalizedPath(currentPath, 'en');
       window.dispatchEvent(new CustomEvent('toggle-fusuy-terminal'));
     });
   }
+
+  // Desktop Sandboxes Dropdown Grace Timer
+  const dropdownContainers = document.querySelectorAll('.dropdown-container');
+  dropdownContainers.forEach((container) => {
+    let timeoutId: any = null;
+    const open = () => {
+      if (window.innerWidth >= 768) {
+        clearTimeout(timeoutId);
+        container.classList.add('is-open');
+      }
+    };
+    const close = () => {
+      timeoutId = setTimeout(() => {
+        container.classList.remove('is-open');
+      }, 150);
+    };
+
+    container.addEventListener('mouseenter', open);
+    container.addEventListener('mouseleave', close);
+    container.addEventListener('focusin', open);
+    container.addEventListener('focusout', close);
+  });
 </script>
