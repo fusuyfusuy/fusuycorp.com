@@ -1,5 +1,5 @@
 ---
-// Interactive draggable stickers with trash drop-zone and shredding animations
+// Interactive draggable stickers with trash drop-zone, shredding animations, and localStorage persistence
 import type { Locale } from '../i18n/ui';
 
 interface Props {
@@ -21,7 +21,7 @@ const initialStickers = lang === 'tr' ? [
 ];
 ---
 
-<div class="hidden xl:block pointer-events-none fixed inset-0 z-30 overflow-hidden" id="sticker-board">
+<div class="hidden xl:block pointer-events-none fixed inset-0 z-30 overflow-hidden" id="sticker-board" data-total-count={initialStickers.length}>
   {initialStickers.map((stk) => (
     <div
       class={`sticker-item pointer-events-auto absolute cursor-grab active:cursor-grabbing px-3.5 py-2 text-xs font-mono font-black border-2 border-black shadow-[4px_4px_0px_0px_#000] select-none uppercase transition-transform hover:scale-105 active:scale-95 ${stk.bg}`}
@@ -37,6 +37,8 @@ const initialStickers = lang === 'tr' ? [
   <div 
     id="sticker-trash-zone" 
     class="pointer-events-auto fixed bottom-6 right-6 transform translate-y-32 opacity-0 transition-all duration-200 ease-out bg-[#ff2a85] text-white border-3 border-black shadow-[6px_6px_0px_0px_#000] px-5 py-3.5 font-mono font-black text-xs flex items-center space-x-3 select-none z-40"
+    data-active-text={lang === 'tr' ? 'ÖĞÜTME PROTOKOLÜ AKTİF 🔥' : 'SHREDDING PROTOCOL ACTIVE 🔥'}
+    data-default-text={lang === 'tr' ? 'İMHA İÇİN BURAYA BIRAKIN' : 'DROP HERE TO TRASH'}
   >
     <span id="trash-icon" class="text-2xl transition-transform">🗑️</span>
     <div>
@@ -59,11 +61,41 @@ const initialStickers = lang === 'tr' ? [
 </div>
 
 <script>
+  interface StickerStorageState {
+    positions: Record<string, { left: string; top: string }>;
+    deleted: string[];
+  }
+
+  const STICKER_STORAGE_KEY = 'yusuf_stickers_state';
+
+  function loadStickersState(): StickerStorageState {
+    try {
+      if (typeof localStorage === 'undefined') return { positions: {}, deleted: [] };
+      const raw = localStorage.getItem(STICKER_STORAGE_KEY);
+      if (!raw) return { positions: {}, deleted: [] };
+      const parsed = JSON.parse(raw);
+      return {
+        positions: (typeof parsed.positions === 'object' && parsed.positions) ? parsed.positions : {},
+        deleted: Array.isArray(parsed.deleted) ? parsed.deleted : []
+      };
+    } catch {
+      return { positions: {}, deleted: [] };
+    }
+  }
+
+  function saveStickersState(state: StickerStorageState) {
+    try {
+      if (typeof localStorage === 'undefined') return;
+      localStorage.setItem(STICKER_STORAGE_KEY, JSON.stringify(state));
+    } catch {
+      // Ignore localStorage write quota or security errors
+    }
+  }
+
   function initDraggableStickers() {
     const board = document.getElementById('sticker-board');
     const rawTrashZone = document.getElementById('sticker-trash-zone');
     const trashTitle = document.getElementById('trash-title');
-    const trashSubtitle = document.getElementById('trash-subtitle');
     const trashIcon = document.getElementById('trash-icon');
     const restoreBtn = document.getElementById('restore-stickers-btn');
 
@@ -71,16 +103,54 @@ const initialStickers = lang === 'tr' ? [
     (board as any).__initialized = true;
 
     const trashZone: HTMLElement = rawTrashZone;
-    let trashedCount = 0;
+    const defaultTrashText = trashZone.getAttribute('data-default-text') || 'DROP HERE TO TRASH';
+    const activeTrashText = trashZone.getAttribute('data-active-text') || 'SHREDDING PROTOCOL ACTIVE 🔥';
+
+    // Hydrate saved state from localStorage
+    const savedState = loadStickersState();
+    const stickers = board.querySelectorAll<HTMLElement>('.sticker-item');
+    const totalCount = parseInt(board.getAttribute('data-total-count') || '4', 10);
+
+    stickers.forEach((el) => {
+      const id = el.getAttribute('data-id');
+      if (!id) return;
+
+      if (savedState.deleted.includes(id)) {
+        el.remove();
+        return;
+      }
+
+      if (savedState.positions[id]) {
+        const pos = savedState.positions[id];
+        const numLeft = parseFloat(pos.left);
+        const numTop = parseFloat(pos.top);
+        if (!isNaN(numLeft) && !isNaN(numTop)) {
+          // Clamp safely within viewport bounds
+          const maxLeft = Math.max(10, window.innerWidth - 140);
+          const maxTop = Math.max(10, window.innerHeight - 60);
+          const clampedLeft = Math.max(10, Math.min(numLeft, maxLeft));
+          const clampedTop = Math.max(10, Math.min(numTop, maxTop));
+
+          el.style.left = `${clampedLeft}px`;
+          el.style.top = `${clampedTop}px`;
+          el.style.right = 'auto';
+          el.style.bottom = 'auto';
+        }
+      }
+    });
 
     function checkStickerCount() {
       const remaining = board?.querySelectorAll('.sticker-item').length || 0;
-      if (remaining === 0 && restoreBtn) {
+      const curState = loadStickersState();
+      if ((remaining < totalCount || curState.deleted.length > 0) && restoreBtn) {
         restoreBtn.classList.remove('hidden');
+      } else if (restoreBtn && curState.deleted.length === 0) {
+        restoreBtn.classList.add('hidden');
       }
     }
 
-    const stickers = board.querySelectorAll('.sticker-item');
+    checkStickerCount();
+
     stickers.forEach((sticker) => {
       let isDragging = false;
       let startX = 0;
@@ -103,6 +173,7 @@ const initialStickers = lang === 'tr' ? [
         el.style.left = `${initialLeft}px`;
         el.style.top = `${initialTop}px`;
         el.style.right = 'auto';
+        el.style.bottom = 'auto';
         el.style.zIndex = '100';
 
         // Slide up trash zone
@@ -136,16 +207,16 @@ const initialStickers = lang === 'tr' ? [
           trashZone.classList.add('bg-black', 'text-[#ffe600]');
           trashZone.classList.remove('bg-[#ff2a85]', 'text-white');
           if (trashIcon) trashIcon.style.transform = 'scale(1.4) rotate(15deg)';
-          if (trashTitle) trashTitle.textContent = "SHREDDING PROTOCOL ACTIVE 🔥";
+          if (trashTitle) trashTitle.textContent = activeTrashText;
         } else {
           trashZone.classList.remove('bg-black', 'text-[#ffe600]');
           trashZone.classList.add('bg-[#ff2a85]', 'text-white');
           if (trashIcon) trashIcon.style.transform = 'scale(1) rotate(0deg)';
-          if (trashTitle) trashTitle.textContent = "DROP HERE TO TRASH";
+          if (trashTitle) trashTitle.textContent = defaultTrashText;
         }
       }
 
-      function onMouseUp(e: MouseEvent) {
+      function onMouseUp() {
         if (!isDragging) return;
         isDragging = false;
 
@@ -155,6 +226,7 @@ const initialStickers = lang === 'tr' ? [
         // Check if dropped inside trash zone
         const stickerRect = el.getBoundingClientRect();
         const trashRect = trashZone.getBoundingClientRect();
+        const id = el.getAttribute('data-id');
 
         const isOverTrash = !(
           stickerRect.right < trashRect.left ||
@@ -170,29 +242,60 @@ const initialStickers = lang === 'tr' ? [
           el.style.opacity = '0';
           setTimeout(() => {
             el.remove();
-            trashedCount++;
+            if (id) {
+              const curState = loadStickersState();
+              if (!curState.deleted.includes(id)) {
+                curState.deleted.push(id);
+              }
+              delete curState.positions[id];
+              saveStickersState(curState);
+            }
             checkStickerCount();
           }, 300);
         } else {
           el.style.zIndex = `${currentZ}`;
+          // Persist new position
+          if (id) {
+            const curState = loadStickersState();
+            curState.positions[id] = {
+              left: el.style.left,
+              top: el.style.top
+            };
+            saveStickersState(curState);
+          }
         }
 
         // Hide trash zone
         trashZone.classList.remove('translate-y-0', 'opacity-100', 'bg-black', 'text-[#ffe600]');
         trashZone.classList.add('translate-y-32', 'opacity-0', 'bg-[#ff2a85]', 'text-white');
         if (trashIcon) trashIcon.style.transform = 'scale(1) rotate(0deg)';
-        if (trashTitle) trashTitle.textContent = "DROP HERE TO TRASH";
+        if (trashTitle) trashTitle.textContent = defaultTrashText;
       }
     });
 
     if (restoreBtn) {
       restoreBtn.addEventListener('click', () => {
+        try {
+          if (typeof localStorage !== 'undefined') {
+            localStorage.removeItem(STICKER_STORAGE_KEY);
+          }
+        } catch {
+          // Ignore error
+        }
         window.location.reload();
       });
     }
   }
 
-  // Init on DOM ready
+  // Init on DOM ready and Astro page navigation
   document.addEventListener('DOMContentLoaded', initDraggableStickers);
+  document.addEventListener('astro:page-load', () => {
+    const board = document.getElementById('sticker-board');
+    if (board) {
+      (board as any).__initialized = false;
+      initDraggableStickers();
+    }
+  });
   initDraggableStickers();
 </script>
+
