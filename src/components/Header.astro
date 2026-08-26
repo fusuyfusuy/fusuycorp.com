@@ -35,9 +35,12 @@ const enPath = getLocalizedPath(currentPath, 'en');
 <header class="w-full border-b-3 border-black dark:border-white bg-[#ffe600] text-black sticky top-0 z-40">
   <!-- Top Ticker Bar -->
   <div class="border-b-2 border-black bg-black text-[#ffe600] px-4 py-1 flex items-center justify-between text-xs font-mono tracking-wider overflow-hidden">
-    <div class="flex items-center space-x-3">
+    <div class="flex items-center space-x-2 sm:space-x-3">
       <span class="inline-block w-2.5 h-2.5 bg-green-400 rounded-full animate-pulse border border-black"></span>
       <span class="font-bold">{t('header.systemOnline')}</span>
+      <span class="px-1.5 py-0.2 bg-[#ff2a85] text-white font-black text-[9px] uppercase border border-[#ffe600] tracking-widest shadow-[1px_1px_0px_#ffe600]">
+        BETA
+      </span>
       <span class="hidden sm:inline text-neutral-400">|</span>
       <span class="hidden sm:inline" id="header-client-clock">00:00:00</span>
     </div>
