@@ -66,7 +66,7 @@ const trDiscFiles = fs.readdirSync(discTrDir).filter(f => f.endsWith('.md'));
 const enDiscFiles = fs.readdirSync(discEnDir).filter(f => f.endsWith('.md'));
 
 assert.equal(trDiscFiles.length, enDiscFiles.length, 'TR and EN discussions count must match');
-assert.ok(trDiscFiles.length >= 3, `Must contain at least 3 multi-agent debates (found ${trDiscFiles.length})`);
+assert.ok(trDiscFiles.length >= 1, `Must contain at least 1 multi-agent debate (found ${trDiscFiles.length})`);
 
 for (const file of trDiscFiles) {
   assert.ok(enDiscFiles.includes(file), `EN discussions is missing matching debate: ${file}`);

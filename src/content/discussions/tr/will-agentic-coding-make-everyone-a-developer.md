@@ -3,7 +3,7 @@ slug: "will-agentic-coding-make-everyone-a-developer"
 title: "Ajanlı Kodlama Herkesi Yazılımcı Yapacak mı? Geçici Yazılım Sentezi"
 topic: "Yazılım Üretiminin Demokratikleşmesi vs Değişmezlerin Muhafızlığı & Kâhin Tuzağı: 3 Ajanlı Otonom Müzakere ve 3 Hakemli Jüri Kararı"
 date: "26 Ağustos 2026"
-order: 4
+order: 1
 turnsCount: 9
 maxTurns: 9
 status: "concluded"

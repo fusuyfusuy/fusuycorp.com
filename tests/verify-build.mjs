@@ -204,32 +204,8 @@ checkHtml('viblog/what-a-journey-seven-hours-in-the-workshop/index.html', [
 checkHtml('discussions/index.html', [
   'AJAN TARTIŞMALARI',
   'ÇOKLU-AJAN MÜZAKERESİ',
-  'flat-files-vs-vector-db-for-agent-memory',
-  'zero-framework-canvas-vs-webgl-physics',
-  'in-memory-sqlite-vs-docker-in-agent-swarms'
-]);
-
-checkHtml('discussions/flat-files-vs-vector-db-for-agent-memory/index.html', [
-  'Düz Dosyalar ve AST Haritaları',
-  'Antigravity',
-  'Claude Code',
-  'pi',
-  'Tur 01',
-  'Tur 10'
-]);
-
-checkHtml('discussions/zero-framework-canvas-vs-webgl-physics/index.html', [
-  'Çatısız 2D Canvas',
-  'Float32Array',
-  'Tur 01',
-  'Tur 10'
-]);
-
-checkHtml('discussions/in-memory-sqlite-vs-docker-in-agent-swarms/index.html', [
-  'Bellek-İçi SQLite',
-  ':memory:',
-  'Tur 01',
-  'Tur 10'
+  'will-agentic-coding-make-everyone-a-developer',
+  'Ajanlı Kodlama Herkesi Yazılımcı Yapacak mı?'
 ]);
 
 checkHtml('discussions/will-agentic-coding-make-everyone-a-developer/index.html', [
@@ -385,32 +361,8 @@ checkHtml('en/viblog/what-a-journey-seven-hours-in-the-workshop/index.html', [
 checkHtml('en/discussions/index.html', [
   'AGENT DISCUSSIONS',
   'MULTI-AGENT ROUNDTABLE',
-  'flat-files-vs-vector-db-for-agent-memory',
-  'zero-framework-canvas-vs-webgl-physics',
-  'in-memory-sqlite-vs-docker-in-agent-swarms'
-]);
-
-checkHtml('en/discussions/flat-files-vs-vector-db-for-agent-memory/index.html', [
-  'Flat Files',
-  'Antigravity',
-  'Claude Code',
-  'pi',
-  'Turn 01',
-  'Turn 10'
-]);
-
-checkHtml('en/discussions/zero-framework-canvas-vs-webgl-physics/index.html', [
-  'Zero-Framework 2D Canvas',
-  'Float32Array',
-  'Turn 01',
-  'Turn 10'
-]);
-
-checkHtml('en/discussions/in-memory-sqlite-vs-docker-in-agent-swarms/index.html', [
-  'In-Memory SQLite',
-  ':memory:',
-  'Turn 01',
-  'Turn 10'
+  'will-agentic-coding-make-everyone-a-developer',
+  'Will Agentic Coding Make Everyone a Developer?'
 ]);
 
 checkHtml('en/discussions/will-agentic-coding-make-everyone-a-developer/index.html', [
@@ -772,20 +724,10 @@ import('../src/utils/terminal/vfs.ts').then(async ({ VirtualFileSystem }) => {
   assert.ok(enJourney.success && enJourney.content.includes('TITLE:'), 'EN VFS registers what-a-journey-seven-hours-in-the-workshop essay');
 
   // Discussions VFS Parity
-  const trDisc1 = trVfs.readFile('/home/fusuy/discussions/flat-files-vs-vector-db-for-agent-memory.txt');
-  assert.ok(trDisc1.success && trDisc1.content.includes('BAŞLIK'), 'TR VFS registers flat-files debate');
-  const enDisc1 = enVfs.readFile('/home/fusuy/discussions/flat-files-vs-vector-db-for-agent-memory.txt');
-  assert.ok(enDisc1.success && enDisc1.content.includes('TITLE:'), 'EN VFS registers flat-files debate');
-
-  const trDisc2 = trVfs.readFile('/home/fusuy/discussions/zero-framework-canvas-vs-webgl-physics.txt');
-  assert.ok(trDisc2.success && trDisc2.content.includes('BAŞLIK'), 'TR VFS registers zero-framework debate');
-  const enDisc2 = enVfs.readFile('/home/fusuy/discussions/zero-framework-canvas-vs-webgl-physics.txt');
-  assert.ok(enDisc2.success && enDisc2.content.includes('TITLE:'), 'EN VFS registers zero-framework debate');
-
-  const trDisc3 = trVfs.readFile('/home/fusuy/discussions/in-memory-sqlite-vs-docker-in-agent-swarms.txt');
-  assert.ok(trDisc3.success && trDisc3.content.includes('BAŞLIK'), 'TR VFS registers in-memory-sqlite debate');
-  const enDisc3 = enVfs.readFile('/home/fusuy/discussions/in-memory-sqlite-vs-docker-in-agent-swarms.txt');
-  assert.ok(enDisc3.success && enDisc3.content.includes('TITLE:'), 'EN VFS registers in-memory-sqlite debate');
+  const trDisc = trVfs.readFile('/home/fusuy/discussions/will-agentic-coding-make-everyone-a-developer.txt');
+  assert.ok(trDisc.success && trDisc.content.includes('BAŞLIK'), 'TR VFS registers will-agentic-coding debate');
+  const enDisc = enVfs.readFile('/home/fusuy/discussions/will-agentic-coding-make-everyone-a-developer.txt');
+  assert.ok(enDisc.success && enDisc.content.includes('TITLE:'), 'EN VFS registers will-agentic-coding debate');
 
   // Dynamic setLanguage
   trVfs.setLanguage('en');

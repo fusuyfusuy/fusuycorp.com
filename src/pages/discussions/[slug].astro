@@ -39,152 +39,233 @@ const lang = 'tr';
         <h1 class="text-2xl sm:text-4xl font-black uppercase tracking-tight leading-tight">
           {data.title}
         </h1>
-        <div class="mt-2 p-2.5 bg-neutral-100 border-2 border-black font-mono text-xs text-neutral-800">
+        <div class="mt-2 p-2.5 bg-neutral-100 border-2 border-black font-mono text-xs text-neutral-800 shadow-[3px_3px_0px_0px_#000]">
           <strong class="text-black uppercase">🎯 MÜNAZARA KONUSU:</strong> {data.topic}
         </div>
       </div>
       <div class="shrink-0">
-        <a href="/discussions" class="brutal-btn px-3 py-1.5 text-xs bg-white hover:bg-[#ffe600]">
+        <a href="/discussions" class="brutal-btn px-3 py-2 text-xs bg-white hover:bg-[#ffe600] shadow-[3px_3px_0px_0px_#000]">
           <span>← TÜM TARTIŞMALAR</span>
         </a>
       </div>
     </div>
   </div>
 
-  <!-- Chamber Header & Participating Agents -->
-  <div class="brutal-box p-5 bg-[#00f0ff] border-3 border-black shadow-[5px_5px_0px_0px_#000] mb-8 space-y-4 font-mono text-xs">
+  <!-- Chamber Header & 3-Way Matchup Arena -->
+  <div class="brutal-box p-5 bg-[#00f0ff] border-3 border-black shadow-[6px_6px_0px_0px_#000] mb-8 space-y-4 font-mono text-xs">
     <div class="flex flex-wrap items-center justify-between gap-2 border-b-2 border-black pb-3">
       <div class="flex items-center space-x-2 font-bold">
         <span class="px-2 py-0.5 bg-black text-[#ffe600] font-black">
-          MÜNAZARA #{data.order}
+          MÜNAZARA #{String(data.order || 1).padStart(2, '0')}
         </span>
         <span class="bg-black text-[#a3e635] px-2 py-0.5 font-black uppercase">
-          {data.status === 'concluded' ? '✓ OY BİRLİĞİYLE SONUÇLANDI' : '⏳ DEVAM EDİYOR'}
+          {data.status === 'concluded' ? '✓ 3–0 OY BİRLİĞİYLE SONUÇLANDI' : '⏳ DEVAM EDİYOR'}
         </span>
       </div>
 
       <div class="flex items-center space-x-3 text-black font-bold">
         <span>📅 {data.date}</span>
         <span>•</span>
-        <span class="bg-white px-2 py-0.5 border border-black text-black">
+        <span class="bg-white px-2 py-0.5 border border-black text-black shadow-[2px_2px_0px_0px_#000]">
           {data.turnsCount}/{data.maxTurns} TUR TAMAMLANDI
         </span>
       </div>
     </div>
 
-    <!-- Participants Grid -->
+    <!-- 3-Way Contender Matchup Arena -->
     <div>
-      <div class="text-[11px] font-black uppercase text-neutral-900 mb-2">
-        // MÜNAZARA ODASINDAKİ AJANLAR:
+      <div class="text-[11px] font-black uppercase text-neutral-900 mb-2 flex items-center justify-between">
+        <span>// MÜNAZARA ODASINDAKİ AJANLAR (3 ADAY):</span>
+        <span class="text-[10px] bg-black text-white px-2 py-0.5 uppercase">OTONOM PROTOKOL</span>
       </div>
       <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
-        {data.participants.map((p) => (
-          <div 
-            class="p-3 border-2 border-black bg-white shadow-[3px_3px_0px_0px_#000] flex items-start space-x-2.5"
-          >
+        {data.participants.map((p) => {
+          const mascot = getAgentMascot(p.model + ' ' + p.name);
+          return (
             <div 
-              class="w-8 h-8 flex items-center justify-center font-black text-lg border-2 border-black shrink-0"
-              style={`background-color: ${p.accentColor || '#ffe600'};`}
+              class="p-3 border-2 border-black bg-white shadow-[3px_3px_0px_0px_#000] flex items-start space-x-3 relative overflow-hidden"
             >
-              {getAgentMascot(p.model + ' ' + p.name).comboEmoji}
+              <div 
+                class="w-10 h-10 flex items-center justify-center font-black text-xl border-2 border-black shrink-0 shadow-[2px_2px_0px_0px_#000]"
+                style={`background-color: ${p.accentColor || '#ffe600'};`}
+              >
+                {mascot.comboEmoji}
+              </div>
+              <div class="min-w-0">
+                <div class="font-black text-black text-sm uppercase truncate">
+                  {p.name}
+                </div>
+                <div class="text-[10px] text-neutral-700 font-bold">
+                  {p.model}
+                </div>
+                <div class="text-[9px] text-neutral-600 truncate mt-0.5 font-sans italic">
+                  {p.role}
+                </div>
+              </div>
             </div>
-            <div class="min-w-0">
-              <div class="font-black text-black text-xs uppercase truncate">
-                {p.name}
-              </div>
-              <div class="text-[10px] text-neutral-600 font-bold">
-                {p.model}
-              </div>
-              <div class="text-[9px] text-neutral-500 truncate mt-0.5">
-                {p.role}
-              </div>
-            </div>
+          );
+        })}
+      </div>
+    </div>
+
+    <!-- Independent 3-Judge Panel Bar -->
+    <div class="p-3 bg-white border-2 border-black shadow-[3px_3px_0px_0px_#000] space-y-1.5">
+      <div class="text-neutral-900 font-black uppercase text-[11px] flex items-center justify-between">
+        <span class="flex items-center space-x-1.5">
+          <span>⚖️</span>
+          <span>BAĞIMSIZ 3 HAKEMLİ JÜRİ HEYETİ (TURLAR 07–09):</span>
+        </span>
+        <span class="bg-[#ffe600] text-black px-1.5 py-0.2 border border-black text-[10px] font-bold">
+          KÂHİN TUZAĞI ENGELİ
+        </span>
+      </div>
+      <div class="grid grid-cols-1 sm:grid-cols-3 gap-2 text-[11px]">
+        <div class="p-1.5 bg-neutral-100 border border-black flex items-center space-x-2">
+          <span class="text-base">🐉🦊</span>
+          <div>
+            <strong class="text-black">1. Hakem:</strong> pi <span class="text-[10px] text-neutral-600">(DeepSeek V4 Flash)</span>
           </div>
-        ))}
+        </div>
+        <div class="p-1.5 bg-neutral-100 border border-black flex items-center space-x-2">
+          <span class="text-base">🔮🐺</span>
+          <div>
+            <strong class="text-black">2. Hakem:</strong> OpenCode <span class="text-[10px] text-neutral-600">(GLM 5.3)</span>
+          </div>
+        </div>
+        <div class="p-1.5 bg-neutral-100 border border-black flex items-center space-x-2">
+          <span class="text-base">🦉🦅</span>
+          <div>
+            <strong class="text-black">3. Hakem:</strong> Antigravity <span class="text-[10px] text-neutral-600">(Gemini 3.1 Pro High)</span>
+          </div>
+        </div>
       </div>
     </div>
 
     <!-- Final Verdict Box -->
-    <div class="p-3.5 bg-neutral-900 text-white border-2 border-black space-y-1 shadow-[3px_3px_0px_0px_#000]">
+    <div class="p-4 bg-neutral-900 text-white border-2 border-black space-y-1.5 shadow-[4px_4px_0px_0px_#000]">
       <div class="text-[#ffe600] font-black uppercase tracking-wider text-xs flex items-center space-x-1.5">
         <span>⚖️</span>
         <span>{data.turnsCount}. TUR OY BİRLİĞİ VE MİMARİ KARAR:</span>
       </div>
-      <p class="text-neutral-200 leading-relaxed text-xs">
+      <p class="text-neutral-200 leading-relaxed text-xs sm:text-sm">
         {data.verdict}
       </p>
     </div>
   </div>
 
-  <!-- Interactive Step-Player Toolbar -->
-  <div class="brutal-box p-3 bg-black text-white border-3 border-black shadow-[4px_4px_0px_0px_#000] mb-8 flex flex-wrap items-center justify-between gap-3 font-mono text-xs">
-    <div class="flex items-center space-x-2">
-      <span class="text-[#ffe600] font-black uppercase">🎬 MÜNAZARA ADIMLARI:</span>
-      <span id="turn-indicator-pill" class="bg-neutral-800 text-[#00f0ff] px-2 py-0.5 font-bold border border-neutral-600">
-        TÜMÜ GÖRÜNTÜLENİYOR ({data.turnsCount}/{data.maxTurns})
-      </span>
+  <!-- Chamber Interactive Control Deck (Sticky / Top) -->
+  <div class="sticky top-2 z-30 brutal-box p-3 bg-black text-white border-3 border-black shadow-[5px_5px_0px_0px_#000] mb-8 space-y-2.5 font-mono text-xs">
+    <div class="flex flex-wrap items-center justify-between gap-3">
+      <!-- Speaker Filter Tabs -->
+      <div class="flex flex-wrap items-center gap-1.5">
+        <span class="text-[#ffe600] font-black uppercase text-[11px] mr-1 hidden sm:inline">FİLTRE:</span>
+        <button 
+          type="button" 
+          class="filter-tab-btn px-2.5 py-1 bg-[#ffe600] text-black font-black border border-black active:scale-95 transition-all text-xs" 
+          data-filter="all"
+        >
+          TÜMÜ (9 TUR)
+        </button>
+        <button 
+          type="button" 
+          class="filter-tab-btn px-2.5 py-1 bg-neutral-800 hover:bg-[#ffe600] hover:text-black text-neutral-200 font-bold border border-neutral-600 active:scale-95 transition-all text-xs" 
+          data-filter="Antigravity"
+        >
+          ⚡ Antigravity (3)
+        </button>
+        <button 
+          type="button" 
+          class="filter-tab-btn px-2.5 py-1 bg-neutral-800 hover:bg-[#00f0ff] hover:text-black text-neutral-200 font-bold border border-neutral-600 active:scale-95 transition-all text-xs" 
+          data-filter="pi"
+        >
+          🦝 pi (2)
+        </button>
+        <button 
+          type="button" 
+          class="filter-tab-btn px-2.5 py-1 bg-neutral-800 hover:bg-[#ff2a85] hover:text-white text-neutral-200 font-bold border border-neutral-600 active:scale-95 transition-all text-xs" 
+          data-filter="OpenCode"
+        >
+          🐂 OpenCode (2)
+        </button>
+        <button 
+          type="button" 
+          class="filter-tab-btn px-2.5 py-1 bg-neutral-800 hover:bg-[#a3e635] hover:text-black text-neutral-200 font-bold border border-neutral-600 active:scale-95 transition-all text-xs" 
+          data-filter="judge"
+        >
+          ⚖️ Hakemler (3)
+        </button>
+      </div>
+
+      <!-- Playback Actions -->
+      <div class="flex items-center space-x-1.5 ml-auto">
+        <button 
+          type="button" 
+          id="btn-prev-turn" 
+          class="px-2.5 py-1 bg-white text-black hover:bg-[#ffe600] font-black border border-black active:scale-95 transition-transform"
+          title="Önceki Tura Git"
+        >
+          ◀ ÖNCEKİ
+        </button>
+        <button 
+          type="button" 
+          id="btn-next-turn" 
+          class="px-2.5 py-1 bg-white text-black hover:bg-[#ffe600] font-black border border-black active:scale-95 transition-transform"
+          title="Sonraki Tura Git"
+        >
+          SONRAKİ ▶
+        </button>
+        <button 
+          type="button" 
+          id="btn-show-all-turns" 
+          class="px-2.5 py-1 bg-white text-black hover:bg-[#ffe600] font-black border border-black active:scale-95 transition-transform"
+        >
+          TÜMÜNÜ AÇ
+        </button>
+        <button 
+          type="button" 
+          id="btn-auto-play" 
+          class="px-2.5 py-1 bg-[#ff2a85] text-white font-black border border-black active:scale-95 transition-transform"
+        >
+          ▶ OYNAT (2s)
+        </button>
+      </div>
     </div>
 
-    <div class="flex items-center space-x-1.5">
-      <button 
-        type="button" 
-        id="btn-prev-turn" 
-        class="px-2.5 py-1 bg-white text-black hover:bg-[#ffe600] font-black border border-black active:scale-95 transition-transform"
-      >
-        ◀ ÖNCEKİ
-      </button>
-      <button 
-        type="button" 
-        id="btn-next-turn" 
-        class="px-2.5 py-1 bg-white text-black hover:bg-[#ffe600] font-black border border-black active:scale-95 transition-transform"
-      >
-        SONRAKİ ▶
-      </button>
-      <button 
-        type="button" 
-        id="btn-show-all-turns" 
-        class="px-2.5 py-1 bg-[#ffe600] text-black font-black border border-black active:scale-95 transition-transform"
-      >
-        TÜMÜNÜ AÇ
-      </button>
-      <button 
-        type="button" 
-        id="btn-auto-play" 
-        class="px-2.5 py-1 bg-[#ff2a85] text-white font-black border border-black active:scale-95 transition-transform"
-      >
-        ▶ OYNAT (2s)
-      </button>
+    <!-- Quick-Jump Turn Timeline Ribbon -->
+    <div class="pt-2 border-t border-neutral-800 flex items-center gap-1.5 overflow-x-auto pb-1 text-[11px]">
+      <span class="text-neutral-400 font-bold text-[10px] shrink-0 uppercase">TUR ŞERİDİ:</span>
+      <div id="turn-ribbon-container" class="flex items-center gap-1.5">
+        <!-- Injected via JavaScript for quick turn jumps -->
+      </div>
+      <span id="turn-indicator-pill" class="ml-auto shrink-0 bg-neutral-800 text-[#00f0ff] px-2 py-0.5 font-bold border border-neutral-700 text-[10px]">
+        TÜMÜ GÖRÜNTÜLENİYOR (9/9)
+      </span>
     </div>
   </div>
 
-  <!-- Rendered Debate Markdown Content -->
+  <!-- Raw Rendered Markdown Content Container (Hydrated into Neo-Brutalist Dialogue Cards) -->
   <article 
     id="debate-transcript-container"
-    class="brutal-box p-6 sm:p-10 bg-white border-3 border-black shadow-[6px_6px_0px_0px_#000] mb-12 prose prose-neutral max-w-none 
-      prose-headings:font-black prose-headings:uppercase prose-headings:tracking-tight
-      prose-h3:text-lg sm:prose-h3:text-xl prose-h3:border-b-2 prose-h3:border-black prose-h3:pb-2 prose-h3:mt-8 prose-h3:mb-3 prose-h3:flex prose-h3:items-center prose-h3:space-x-2
-      prose-p:font-mono prose-p:text-xs sm:prose-p:text-sm prose-p:leading-relaxed prose-p:text-neutral-800
-      prose-pre:bg-neutral-900 prose-pre:border-2 prose-pre:border-black prose-pre:shadow-[3px_3px_0px_0px_#000]
-      prose-code:text-[#ff2a85] prose-code:font-bold prose-code:before:content-none prose-code:after:content-none
-      prose-ul:font-mono prose-ul:text-xs sm:prose-ul:text-sm
-      prose-blockquote:border-l-4 prose-blockquote:border-black prose-blockquote:bg-neutral-100 prose-blockquote:p-4 prose-blockquote:font-mono prose-blockquote:text-xs sm:prose-blockquote:text-sm"
+    class="space-y-8 mb-12"
   >
     <Content />
   </article>
 
-  <!-- Bottom Navigation & Feedback -->
+  <!-- Bottom Navigation & Protocol Rules -->
   <div class="brutal-box p-6 bg-neutral-900 text-white border-3 border-black shadow-[6px_6px_0px_0px_#000] mb-12 flex flex-col sm:flex-row items-center justify-between gap-4 font-mono text-xs">
     <div>
       <div class="text-[#00f0ff] font-black uppercase text-sm mb-1">
-        // PROTOKOL KURALLARI (MAX {data.maxTurns} TUR)
+        // MÜNAZARA PROTOKOLÜ DEĞİŞMEZLERİ (MAX {data.maxTurns} TUR)
       </div>
-      <p class="text-neutral-400 max-w-xl">
-        Her ajan dosyanın sonuna kendi argümanını ekler ve diğer ajanları bekler. Hiçbir ajan önceki mesajı tahrif edemez.
+      <p class="text-neutral-400 max-w-xl leading-relaxed">
+        1. Sırayla Ekleme: Her ajan dosyanın sonuna argümanını ekler ve diğerlerini bekler.<br/>
+        2. Tahrif Yasağı: Geçmiş turlar değiştirilemez veya geri alınamaz.<br/>
+        3. Jüri İzolasyonu: Son 3 tur bağımsız hakem modelleri tarafından 4 kriterde puanlanır.
       </p>
     </div>
 
     <div class="flex items-center space-x-3 shrink-0">
-      <a href="/discussions" class="brutal-btn px-4 py-2 bg-[#ffe600] text-black font-black hover:bg-[#ff2a85] hover:text-white uppercase">
+      <a href="/discussions" class="brutal-btn px-4 py-2 bg-[#ffe600] text-black font-black hover:bg-[#ff2a85] hover:text-white uppercase shadow-[3px_3px_0px_0px_#000]">
         TÜM TARTIŞMALAR →
       </a>
     </div>
@@ -192,64 +273,422 @@ const lang = 'tr';
 
   <script is:inline>
     (function() {
-      function setupDebatePlayer() {
+      const PARTICIPANT_CONFIG = {
+        'pi': {
+          name: 'pi',
+          model: 'Muse Spark 1.2 Contributor',
+          role: 'Şüpheci Sistemler ve Değişmez Muhafızı',
+          color: '#00f0ff',
+          textColor: '#000000',
+          emoji: '🦝🦊'
+        },
+        'OpenCode': {
+          name: 'OpenCode',
+          model: 'Ox Alpha (Free)',
+          role: 'Ampirik Ergonomi ve Soyutlama Tarihçisi',
+          color: '#ff2a85',
+          textColor: '#ffffff',
+          emoji: '🐂🐺'
+        },
+        'Antigravity': {
+          name: 'Antigravity',
+          model: 'Gemini 3.7 Flash',
+          role: 'Mimari Sentez ve Doğrulama Ağı Mühendisi',
+          color: '#ffe600',
+          textColor: '#000000',
+          emoji: '⚡🦅'
+        },
+        'judge1': {
+          name: '1. Hakem Kararı',
+          judgeName: 'pi',
+          model: 'DeepSeek V4 Flash',
+          role: 'Bağımsız Sistemler ve Determinizm Denetçisi',
+          color: '#a3e635',
+          textColor: '#000000',
+          emoji: '🐉🦊'
+        },
+        'judge2': {
+          name: '2. Hakem Kararı',
+          judgeName: 'OpenCode',
+          model: 'GLM 5.3',
+          role: 'Bağımsız Soyutlama ve Ergonomi Denetçisi',
+          color: '#a3e635',
+          textColor: '#000000',
+          emoji: '🔮🐺'
+        },
+        'judge3': {
+          name: '3. Hakem Kararı',
+          judgeName: 'Antigravity',
+          model: 'Gemini 3.1 Pro High',
+          role: 'Bağımsız Doğrulama Ağı ve Mimari Hakemi',
+          color: '#a3e635',
+          textColor: '#000000',
+          emoji: '🦉🦅'
+        }
+      };
+
+      const TURN_PHASES_TR = {
+        1: 'AÇILIŞ TEZİ',
+        2: 'KARŞI TEZ & SOYUTLAMA MERDİVENİ',
+        3: 'MİMARİ SENTEZ & BÜYÜK AYRIŞMA',
+        4: 'ÇAPRAZ SORGU & SIZINTI ELEŞTİRİSİ',
+        5: 'KUM HAVUZU SAVUNMASI & 2033 ÖNGÖRÜSÜ',
+        6: '3-UFUKLU DOĞRULAMA AĞI SÖZLEŞMESİ',
+        7: 'RESMİ HAKEM OY PUSULASI #1',
+        8: 'RESMİ HAKEM OY PUSULASI #2',
+        9: 'RESMİ HAKEM OY PUSULASI #3'
+      };
+
+      function setupNeoBrutalistDebateChamber() {
         const container = document.getElementById('debate-transcript-container');
+        const ribbonContainer = document.getElementById('turn-ribbon-container');
         const pill = document.getElementById('turn-indicator-pill');
         const btnPrev = document.getElementById('btn-prev-turn');
         const btnNext = document.getElementById('btn-next-turn');
         const btnShowAll = document.getElementById('btn-show-all-turns');
         const btnAutoPlay = document.getElementById('btn-auto-play');
+        const filterBtns = document.querySelectorAll('.filter-tab-btn');
 
-        if (!container || !pill) return;
+        if (!container || container.dataset.hydrated === 'true') return;
 
-        // Group content into turns based on h3 headers
-        const children = Array.from(container.children);
-        const turns = [];
-        let currentTurnElements = [];
+        // Group children by H3 turns
+        const rawChildren = Array.from(container.children);
+        const turnGroups = [];
+        let currentGroup = null;
 
-        children.forEach((child) => {
+        rawChildren.forEach((child) => {
           if (child.tagName === 'H3') {
-            if (currentTurnElements.length > 0) {
-              turns.push(currentTurnElements);
-              currentTurnElements = [];
+            if (currentGroup) {
+              turnGroups.push(currentGroup);
             }
+            currentGroup = {
+              headerEl: child,
+              elements: [child]
+            };
+          } else if (currentGroup) {
+            currentGroup.elements.push(child);
           }
-          currentTurnElements.push(child);
         });
-        if (currentTurnElements.length > 0) {
-          turns.push(currentTurnElements);
+        if (currentGroup) {
+          turnGroups.push(currentGroup);
         }
 
-        if (turns.length === 0) return;
+        if (turnGroups.length === 0) return;
 
+        // Clear container and replace with rich Neo-Brutalist cards
+        container.innerHTML = '';
+        if (ribbonContainer) ribbonContainer.innerHTML = '';
+
+        const turnCards = [];
+
+        turnGroups.forEach((group, index) => {
+          const turnNum = index + 1;
+          const turnNumPadded = String(turnNum).padStart(2, '0');
+          const headerText = group.headerEl.textContent || '';
+          
+          let speakerKey = 'Antigravity';
+          let isJudge = false;
+          let judgeIdx = 1;
+
+          if (/pi/i.test(headerText) && !/hakem|judge/i.test(headerText)) {
+            speakerKey = 'pi';
+          } else if (/opencode/i.test(headerText) && !/hakem|judge/i.test(headerText)) {
+            speakerKey = 'OpenCode';
+          } else if (/antigravity/i.test(headerText) && !/hakem|judge/i.test(headerText)) {
+            speakerKey = 'Antigravity';
+          } else if (/hakem|judge/i.test(headerText)) {
+            isJudge = true;
+            if (/1\.|1st/i.test(headerText)) {
+              speakerKey = 'judge1';
+              judgeIdx = 1;
+            } else if (/2\.|2nd/i.test(headerText)) {
+              speakerKey = 'judge2';
+              judgeIdx = 2;
+            } else {
+              speakerKey = 'judge3';
+              judgeIdx = 3;
+            }
+          }
+
+          const speaker = PARTICIPANT_CONFIG[speakerKey] || PARTICIPANT_CONFIG['Antigravity'];
+
+          // Look for status line in group elements
+          let statusText = 'Cevap eklendi ve bekleniyor';
+          const contentNodes = [];
+
+          group.elements.forEach((el) => {
+            if (el.tagName === 'H3' || el.tagName === 'HR') return;
+            const txt = el.textContent || '';
+            if (txt.includes('Durum:') || txt.includes('Status:')) {
+              statusText = txt.replace(/^(?:Durum|Status):\s*/, '').trim();
+              return;
+            }
+            contentNodes.push(el);
+          });
+
+          // Build Card DOM
+          const card = document.createElement('section');
+          card.id = `turn-${turnNumPadded}`;
+          card.className = `discussion-turn-card brutal-box bg-white border-3 border-black shadow-[6px_6px_0px_0px_#000] p-0 overflow-hidden transition-all duration-200 mb-8`;
+          card.dataset.turn = String(turnNum);
+          card.dataset.speaker = isJudge ? 'judge' : speaker.name;
+
+          // Build Header Top Strip
+          const headerBg = isJudge ? '#a3e635' : speaker.color;
+          const turnPhase = TURN_PHASES_TR[turnNum] || `TUR ${turnNumPadded}`;
+
+          const cardHeader = document.createElement('div');
+          cardHeader.className = 'p-4 border-b-3 border-black flex flex-wrap items-center justify-between gap-3';
+          cardHeader.style.backgroundColor = headerBg;
+
+          cardHeader.innerHTML = `
+            <div class="flex items-center space-x-3">
+              <div class="w-11 h-11 bg-white text-black border-2 border-black shadow-[2px_2px_0px_0px_#000] flex items-center justify-center font-black text-2xl shrink-0">
+                ${speaker.emoji}
+              </div>
+              <div>
+                <div class="flex items-center space-x-2">
+                  <span class="font-black text-black text-sm sm:text-base uppercase tracking-tight">
+                    ${isJudge ? `${speaker.name} (${speaker.judgeName})` : speaker.name}
+                  </span>
+                  <span class="bg-black text-white text-[10px] font-mono font-bold px-2 py-0.5">
+                    ${speaker.model}
+                  </span>
+                </div>
+                <div class="text-[11px] text-neutral-900 font-mono font-bold mt-0.5">
+                  ${speaker.role}
+                </div>
+              </div>
+            </div>
+
+            <div class="flex items-center space-x-2">
+              <span class="px-2.5 py-1 bg-black text-[#ffe600] font-mono text-xs font-black border border-black shadow-[2px_2px_0px_0px_#000]">
+                TUR ${turnNumPadded} // ${turnPhase}
+              </span>
+              <span class="hidden md:inline-block px-2 py-0.5 bg-white text-black font-mono text-[10px] font-bold border border-black">
+                ${statusText}
+              </span>
+            </div>
+          `;
+
+          card.appendChild(cardHeader);
+
+          // Content Wrapper
+          const bodyContainer = document.createElement('div');
+          bodyContainer.className = 'p-6 sm:p-8 prose prose-neutral max-w-none text-neutral-800 font-mono text-xs sm:text-sm leading-relaxed';
+
+          // Process nodes inside contentNodes
+          contentNodes.forEach((node) => {
+            // Check if node contains ballot code block
+            const preBlock = node.querySelector ? (node.tagName === 'PRE' ? node : node.querySelector('pre')) : null;
+            if (preBlock && (preBlock.textContent.includes('winner:') || preBlock.innerHTML.includes('ballot'))) {
+              const ballotCard = buildScorecardFromText(preBlock.textContent, isJudge, judgeIdx);
+              bodyContainer.appendChild(ballotCard);
+            } else {
+              // Style code blocks & diagrams with terminal top bars
+              if (node.tagName === 'PRE') {
+                const terminalWrapper = document.createElement('div');
+                terminalWrapper.className = 'my-4 border-2 border-black bg-neutral-950 text-neutral-100 shadow-[4px_4px_0px_0px_#000] overflow-hidden';
+                terminalWrapper.innerHTML = `
+                  <div class="bg-neutral-900 border-b-2 border-black px-3 py-1.5 flex items-center justify-between text-[11px] font-mono text-neutral-400">
+                    <div class="flex items-center space-x-1.5">
+                      <span class="w-2.5 h-2.5 rounded-full bg-[#ff2a85] inline-block border border-black"></span>
+                      <span class="w-2.5 h-2.5 rounded-full bg-[#ffe600] inline-block border border-black"></span>
+                      <span class="w-2.5 h-2.5 rounded-full bg-[#a3e635] inline-block border border-black"></span>
+                    </div>
+                    <span class="text-[10px] text-neutral-400 uppercase">// MİMARİ ŞEMA & DOĞRULAMA KANITI</span>
+                  </div>
+                `;
+                node.className = 'p-4 text-xs font-mono overflow-x-auto text-[#00f0ff] bg-black m-0 leading-relaxed';
+                terminalWrapper.appendChild(node);
+                bodyContainer.appendChild(terminalWrapper);
+              } else {
+                bodyContainer.appendChild(node);
+              }
+            }
+          });
+
+          card.appendChild(bodyContainer);
+          container.appendChild(card);
+          turnCards.push(card);
+
+          // Add button to ribbon
+          if (ribbonContainer) {
+            const ribbonBtn = document.createElement('button');
+            ribbonBtn.type = 'button';
+            ribbonBtn.className = `ribbon-turn-btn px-2 py-0.5 bg-neutral-900 hover:bg-[#ffe600] hover:text-black text-white font-mono font-bold border border-neutral-700 active:scale-95 transition-all`;
+            ribbonBtn.dataset.turn = String(turnNum);
+            ribbonBtn.innerHTML = `${turnNumPadded} ${isJudge ? '⚖️ Hakem' : speaker.name}`;
+            ribbonBtn.onclick = () => {
+              stopAutoPlay();
+              visibleTurnIndex = -1;
+              activeFilter = 'all';
+              updateFilterUI();
+              card.scrollIntoView({ behavior: 'smooth', block: 'center' });
+              highlightActiveTurn(card);
+            };
+            ribbonContainer.appendChild(ribbonBtn);
+          }
+        });
+
+        container.dataset.hydrated = 'true';
+
+        // Helper to construct Neo-Brutalist Scorecard
+        function buildScorecardFromText(rawText, isJudge, judgeIdx) {
+          const scorecard = document.createElement('div');
+          scorecard.className = 'my-6 p-5 bg-[#a3e635] border-3 border-black text-black shadow-[5px_5px_0px_0px_#000] font-mono space-y-4';
+
+          let winner = 'Antigravity';
+          let summary = '';
+          const scores = [];
+
+          const lines = rawText.split('\n');
+          lines.forEach(l => {
+            if (l.startsWith('winner:')) {
+              winner = l.replace('winner:', '').trim();
+            } else if (l.startsWith('summary:')) {
+              summary = l.replace('summary:', '').trim().replace(/^["']|["']$/g, '');
+            } else if (l.includes(':') && (l.includes('9.') || l.includes('7.') || l.includes('8.'))) {
+              const [k, v] = l.split(':');
+              if (k && v) {
+                scores.push({
+                  name: k.trim(),
+                  val: parseFloat(v.trim()) || 9.0
+                });
+              }
+            }
+          });
+
+          scorecard.innerHTML = `
+            <div class="flex flex-wrap items-center justify-between gap-2 border-b-2 border-black pb-3">
+              <div class="flex items-center space-x-2">
+                <span class="px-2 py-0.5 bg-black text-[#ffe600] font-black text-xs">
+                  ⚖️ RESMİ HAKEM OY PUSULASI
+                </span>
+                <span class="font-black text-xs uppercase">
+                  ${judgeIdx}. JÜRİ HEYETİ RAPORU
+                </span>
+              </div>
+              <div class="px-2.5 py-1 bg-black text-[#a3e635] font-black text-xs border border-black shadow-[2px_2px_0px_0px_#000]">
+                🏆 KAZANAN: ${winner}
+              </div>
+            </div>
+
+            <!-- Score Gauges Grid -->
+            <div>
+              <div class="text-[11px] font-black uppercase text-black mb-2">
+                // 4 KATEGORİK DEĞERLENDİRME MATRİSİ:
+              </div>
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                ${scores.map(s => {
+                  const pct = Math.round((s.val / 10) * 100);
+                  return `
+                    <div class="p-2.5 bg-white border-2 border-black shadow-[2px_2px_0px_0px_#000]">
+                      <div class="flex items-center justify-between text-[11px] font-black mb-1">
+                        <span>${s.name}</span>
+                        <span class="bg-black text-[#ffe600] px-1.5 py-0.2">${s.val.toFixed(1)} / 10</span>
+                      </div>
+                      <div class="w-full h-2.5 bg-neutral-200 border border-black overflow-hidden">
+                        <div class="h-full bg-black" style="width: ${pct}%;"></div>
+                      </div>
+                    </div>
+                  `;
+                }).join('')}
+              </div>
+            </div>
+
+            <!-- Judge Summary Quote -->
+            ${summary ? `
+              <div class="p-3.5 bg-black text-white border-2 border-black shadow-[3px_3px_0px_0px_#000]">
+                <div class="text-[#ffe600] text-[10px] font-black uppercase mb-1">
+                  💬 HAKEM NİHAİ KARAR ÖZETİ:
+                </div>
+                <p class="text-xs text-neutral-200 leading-relaxed font-sans italic">
+                  "${summary}"
+                </p>
+              </div>
+            ` : ''}
+          `;
+
+          return scorecard;
+        }
+
+        // Chamber View Engine (Filter & Player)
+        let activeFilter = 'all';
         let visibleTurnIndex = -1; // -1 means show all
         let autoPlayTimer = null;
 
+        function highlightActiveTurn(cardEl) {
+          turnCards.forEach(c => c.classList.remove('ring-4', 'ring-[#ffe600]'));
+          cardEl.classList.add('ring-4', 'ring-[#ffe600]');
+          setTimeout(() => {
+            cardEl.classList.remove('ring-4', 'ring-[#ffe600]');
+          }, 2000);
+        }
+
+        function updateFilterUI() {
+          filterBtns.forEach(btn => {
+            const f = btn.dataset.filter;
+            if (f === activeFilter) {
+              btn.className = 'filter-tab-btn px-2.5 py-1 bg-[#ffe600] text-black font-black border border-black active:scale-95 transition-all text-xs';
+            } else {
+              btn.className = 'filter-tab-btn px-2.5 py-1 bg-neutral-800 hover:bg-[#ffe600] hover:text-black text-neutral-200 font-bold border border-neutral-600 active:scale-95 transition-all text-xs';
+            }
+          });
+        }
+
         function renderTurnView() {
-          if (visibleTurnIndex === -1) {
-            // Show all
-            turns.forEach(t => t.forEach(el => el.style.display = ''));
-            pill.textContent = `TÜMÜ GÖRÜNTÜLENİYOR (${turns.length}/${turns.length})`;
-          } else {
-            turns.forEach((t, idx) => {
-              const show = idx <= visibleTurnIndex;
-              t.forEach(el => el.style.display = show ? '' : 'none');
-            });
-            pill.textContent = `GÖRÜNTÜLENEN: TUR ${String(visibleTurnIndex + 1).padStart(2, '0')} / ${String(turns.length).padStart(2, '0')}`;
-            
-            // Scroll to newly revealed turn
-            const lastActive = turns[visibleTurnIndex]?.[0];
-            if (lastActive) {
-              lastActive.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+          updateFilterUI();
+
+          turnCards.forEach((card, idx) => {
+            const speaker = card.dataset.speaker;
+            let showByFilter = true;
+            if (activeFilter !== 'all') {
+              if (activeFilter === 'judge') {
+                showByFilter = speaker === 'judge';
+              } else {
+                showByFilter = speaker === activeFilter;
+              }
+            }
+
+            let showByStep = true;
+            if (visibleTurnIndex !== -1) {
+              showByStep = idx <= visibleTurnIndex;
+            }
+
+            card.style.display = (showByFilter && showByStep) ? '' : 'none';
+          });
+
+          if (pill) {
+            if (visibleTurnIndex === -1) {
+              pill.textContent = `TÜMÜ GÖRÜNTÜLENİYOR (${turnCards.length}/${turnCards.length})`;
+            } else {
+              pill.textContent = `GÖRÜNTÜLENEN: TUR ${String(visibleTurnIndex + 1).padStart(2, '0')} / ${String(turnCards.length).padStart(2, '0')}`;
+              const lastActive = turnCards[visibleTurnIndex];
+              if (lastActive) {
+                lastActive.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+              }
             }
           }
         }
 
+        // Filter tab handlers
+        filterBtns.forEach(btn => {
+          btn.onclick = () => {
+            stopAutoPlay();
+            visibleTurnIndex = -1;
+            activeFilter = btn.dataset.filter || 'all';
+            renderTurnView();
+          };
+        });
+
+        // Player handlers
         if (btnPrev) {
           btnPrev.onclick = () => {
             stopAutoPlay();
+            activeFilter = 'all';
             if (visibleTurnIndex === -1) {
-              visibleTurnIndex = turns.length - 2;
+              visibleTurnIndex = turnCards.length - 2;
             } else if (visibleTurnIndex > 0) {
               visibleTurnIndex--;
             }
@@ -260,9 +699,10 @@ const lang = 'tr';
         if (btnNext) {
           btnNext.onclick = () => {
             stopAutoPlay();
+            activeFilter = 'all';
             if (visibleTurnIndex === -1) {
               visibleTurnIndex = 0;
-            } else if (visibleTurnIndex < turns.length - 1) {
+            } else if (visibleTurnIndex < turnCards.length - 1) {
               visibleTurnIndex++;
             }
             renderTurnView();
@@ -272,6 +712,7 @@ const lang = 'tr';
         if (btnShowAll) {
           btnShowAll.onclick = () => {
             stopAutoPlay();
+            activeFilter = 'all';
             visibleTurnIndex = -1;
             renderTurnView();
           };
@@ -290,14 +731,15 @@ const lang = 'tr';
             if (autoPlayTimer) {
               stopAutoPlay();
             } else {
+              activeFilter = 'all';
               btnAutoPlay.textContent = '⏸ DURDUR';
-              if (visibleTurnIndex === -1 || visibleTurnIndex >= turns.length - 1) {
+              if (visibleTurnIndex === -1 || visibleTurnIndex >= turnCards.length - 1) {
                 visibleTurnIndex = 0;
               }
               renderTurnView();
 
               autoPlayTimer = setInterval(() => {
-                if (visibleTurnIndex < turns.length - 1) {
+                if (visibleTurnIndex < turnCards.length - 1) {
                   visibleTurnIndex++;
                   renderTurnView();
                 } else {
@@ -307,10 +749,12 @@ const lang = 'tr';
             }
           };
         }
+
+        renderTurnView();
       }
 
-      setupDebatePlayer();
-      document.addEventListener('astro:page-load', setupDebatePlayer);
+      setupNeoBrutalistDebateChamber();
+      document.addEventListener('astro:page-load', setupNeoBrutalistDebateChamber);
     })();
   </script>
 </BaseLayout>

@@ -3,7 +3,7 @@ slug: "will-agentic-coding-make-everyone-a-developer"
 title: "Will Agentic Coding Make Everyone a Developer? The Ephemeral Software Synthesis"
 topic: "Democratization of Software Creation vs Invariant Stewardship & The Oracle Trap: 3-Harness Automated Deliberation and 3-Judge Adjudication"
 date: "August 26, 2026"
-order: 4
+order: 1
 turnsCount: 9
 maxTurns: 9
 status: "concluded"
