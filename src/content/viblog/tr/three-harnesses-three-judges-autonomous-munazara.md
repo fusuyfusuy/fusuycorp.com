@@ -67,7 +67,7 @@ Her ajan altyapısı başsız (headless) çalıştırıldığında farklı davra
 Herhangi bir alt süreç `stdin` bekleyerek kilitlenseydi, turnuvanın tamamı deadlock'a girerdi. Ajan çalıştırma döngüsünü POSIX zaman aşımları, stdout boruları ve arındırılmış prompt tamponlarıyla sardık:
 
 ```python
-# ponytail: Clean non-interactive subprocess wrapper <- timeout_sec=180 -> async queue
+# ponytail: Clean non-interactive subprocess wrapper <- timeout_sec=180 -> concurrent tournaments > 1
 def _run_harness_command(self, profile: AgentProfile, prompt_text: str) -> str:
     cmd = profile.command_template.format(prompt=prompt_text)
     proc = subprocess.run(

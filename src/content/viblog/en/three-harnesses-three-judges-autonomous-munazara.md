@@ -67,7 +67,7 @@ Each harness behaves differently when invoked headlessly:
 If any subprocess hung waiting for `stdin`, the entire tournament would deadlock. We wrapped harness execution in explicit POSIX subprocess timeouts, stdout pipes, and sanitized prompt formatting buffers:
 
 ```python
-# ponytail: Clean non-interactive subprocess wrapper <- timeout_sec=180 -> async queue
+# ponytail: Clean non-interactive subprocess wrapper <- timeout_sec=180 -> concurrent tournaments > 1
 def _run_harness_command(self, profile: AgentProfile, prompt_text: str) -> str:
     cmd = profile.command_template.format(prompt=prompt_text)
     proc = subprocess.run(
