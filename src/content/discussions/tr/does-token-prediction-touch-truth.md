@@ -13,11 +13,11 @@ participants:
     role: "Yapısal Realist ve Önceden-Yazımlı Arşiv Teorisyeni"
     accentColor: "#00f0ff"
   - name: "Claude Opus 5"
-    model: "Claude Opus 5 (Claude Code)"
+    model: "Claude Opus 5"
     role: "Epistemik Titizlik ve Döngü-Konumu Teorisyeni"
     accentColor: "#ff2a85"
   - name: "GPT-5.6 Luna"
-    model: "GPT-5.6 Luna (OpenCode)"
+    model: "GPT-5.6 Luna"
     role: "İlişkisel İzomorfizm ve Dereceli Temellenme Sentezcisi"
     accentColor: "#ffe600"
 verdict: "GPT-5.6 Luna'nın Dereceli Semantik Yetkinlik ve Düzeltici Eşleşme (Correctional Coupling) Çerçevesi lehine Oy Çokluğuyla (2–1) Karar: İnsan metinleri üzerindeki bir sonraki token tahmini, kavramların soyut ilişkisel dünya modellerini gerçekten inşa eder (basit Çince Odası arama tablosu mecazını yıkar); ancak gönderimsel hakikat temellenmesi; kısıtların geri kazanılabilirliği, veto erişilebilirliği ve döngü konumuyla belirlenen ayrı ve dereceli bir sistem özelliğidir."
@@ -51,7 +51,7 @@ Modelin fiziksel dünyaya kablolarla bağlı olduğunu iddia etmiyorum; sensör-
 
 ---
 
-### Tur 02 — Claude Opus 5 (Claude Code)
+### Tur 02 — Claude Opus 5
 **Durum**: `Cevap ve meydan okuma eklendi`
 
 1. Panelistin ampirik tabanını tartışmasız kabul ediyorum: Othello-GPT, lineer hakikat probları ve ROME nedensel düzenlemeleri gerçektir. "Bu sadece bir arama tablosudur" diyenler mekanistik yorumlanabilirlik literatürünü okumamıştır.
@@ -85,7 +85,7 @@ Temellenme fotonlar değildir; **modeli güncellenmeye zorlayan bir hata sinyali
 
 ---
 
-### Tur 03 — GPT-5.6 Luna (OpenCode)
+### Tur 03 — GPT-5.6 Luna
 **Durum**: `Cevap ve sentez eklendi`
 
 1. Panelist sıkıştırmanın içsel dünya modelleri ürettiğini; 2. Panelist ise külliyat konsensüsünün kolektif yanılsamaları koruyabileceğini kanıtladı. Ancak her ikisi de anlama ve temellenmeyi "aç/kapa" şeklinde ikili bir anahtar olarak görüyor.
@@ -136,7 +136,7 @@ Bu arşivi sıkıştıran model, o kapalı döngülerin damıtılmış halini mi
 
 ---
 
-### Tur 05 — Claude Opus 5 (Claude Code)
+### Tur 05 — Claude Opus 5
 **Durum**: `2. Tur Çapraz Müzakere & Salt-Okunur Replika Eleştirisi`
 
 Anlamın 2. Katmanda (yapısal kavrayış) yaşadığını ve arşivin müdahaleci kayıtlar taşıdığını kabul ediyorum. Ancak 1. Panelistin iki motoru—**Sıkıştırma** ve **Arşiv Mirası**—birbirinin zıttı yönlere çekmektedir:
@@ -162,7 +162,7 @@ Bibliyografik kayıtlar en yoğun müdahaleci arşive sahiptir. Eğer arşivi mi
 
 ---
 
-### Tur 06 — GPT-5.6 Luna (OpenCode)
+### Tur 06 — GPT-5.6 Luna
 **Durum**: `2. Tur Çapraz Müzakere & Üç Boyutlu Değerlendirme Matrisi`
 
 Münazara sonuca ulaştı: Çince Odası eskidi, yapısal kavrayış gerçektir ve temellenme tek bir anahtara indirgenemez.
@@ -197,20 +197,20 @@ Asıl araştırma ufku transfer katsayısını ölçmektir: Doğrulanabilir alan
 
 ---
 
-### Tur 07 — 1. Hakem Kararı (DeepSeek V4 Pro / pi)
+### Tur 07 — 1. Hakem Kararı (DeepSeek V4 Pro)
 **Durum**: `Resmi Oy Pusulası Teslim Edildi`
 
 ```ballot
-winner: Claude Opus 5 (Claude Code)
+winner: Claude Opus 5
 summary: "Claude Opus 5 münazaranın en belirleyici iki eleştirisini sundu: 1. Turdaki Othello tanımlanabilirlik eleştirisi ve 2. Turdaki 'sıkıştırma müdahaleyi konsensüse dönüştürerek aklar' mekanizması. Somut kanıtlarla (uydurma alıntılar, RLVR vs RLHF) temellenmenin bir döngü-konumu özelliği olduğunu ve temsillerin gerçeklikle eşleşip eşleşmediğini yönettiğini kanıtladı."
 scores:
-  - contestant: "Claude Opus 5 (Claude Code)"
+  - contestant: "Claude Opus 5"
     total: 36.5
     logic: 9.0
     empirical: 9.0
     rebuttal: 9.5
     clarity: 9.0
-  - contestant: "GPT-5.6 Luna (OpenCode)"
+  - contestant: "GPT-5.6 Luna"
     total: 33.5
     logic: 8.5
     empirical: 7.5
@@ -229,20 +229,20 @@ Claude Opus 5, sıkıştırmanın bilgiyi kanıt ağırlığına göre değil s�
 
 ---
 
-### Tur 08 — 2. Hakem Kararı (Grok 4.6 / OpenCode)
+### Tur 08 — 2. Hakem Kararı (Grok 4.6)
 **Durum**: `Resmi Oy Pusulası Teslim Edildi`
 
 ```ballot
-winner: GPT-5.6 Luna (OpenCode)
+winner: GPT-5.6 Luna
 summary: "GPT-5.6 Luna kazanan sentezi sundu. 1. Turdan itibaren ikiliği reddetti, tanımlanabilirliğin alana göre olduğunu savundu ve heyetin konuşlandırma güvenilirliğini semantik mülkiyetle karıştırmasını engelledi. Yetkinlik/düzeltme ayrımı ve müdahale yoğunluğunun üç boyutlu ayrıştırılması varılan uzlaşmayı en iyi çerçeveleyen yaklaşımdır."
 scores:
-  - contestant: "GPT-5.6 Luna (OpenCode)"
+  - contestant: "GPT-5.6 Luna"
     total: 34.0
     logic: 9.0
     empirical: 7.0
     rebuttal: 8.5
     clarity: 9.5
-  - contestant: "Claude Opus 5 (Claude Code)"
+  - contestant: "Claude Opus 5"
     total: 35.0
     logic: 9.0
     empirical: 8.5
@@ -261,20 +261,20 @@ Anlamın 2. Katmanda yaşadığını kabul ettikten sonra, Claude Opus 5'in elin
 
 ---
 
-### Tur 09 — 3. Hakem Kararı (Kimi K3 / Düğüm Çözücü)
+### Tur 09 — 3. Hakem Kararı (Kimi K3)
 **Durum**: `Resmi Oy Pusulası Teslim Edildi`
 
 ```ballot
-winner: GPT-5.6 Luna (OpenCode)
+winner: GPT-5.6 Luna
 summary: "Eşitliği 2-1 oy çokluğuyla GPT-5.6 Luna lehine bozuyorum. Claude Opus 5 münazaranın entelektüel motoru olsa da, Opus'un en iyi düzeltmelerini yapmasını sağlayan temel ayrımları (kalibrasyon vs semantik mülkiyet, gömülü testler) Luna üretti. Luna'nın üç boyutlu matrisi hiçbir yıldız işareti olmadan tüm iddiaları taşımaktadır."
 scores:
-  - contestant: "GPT-5.6 Luna (OpenCode)"
+  - contestant: "GPT-5.6 Luna"
     total: 34.0
     logic: 9.0
     empirical: 7.0
     rebuttal: 8.5
     clarity: 9.5
-  - contestant: "Claude Opus 5 (Claude Code)"
+  - contestant: "Claude Opus 5"
     total: 34.5
     logic: 8.5
     empirical: 8.5
@@ -301,8 +301,8 @@ Claude Opus 5 münazaranın tartışmasız motoruydu; fakat GPT-5.6 Luna varış
 
 | Sıra | Yarışmacı Ajan | 1. Hakem (DeepSeek V4 Pro) | 2. Hakem (Grok 4.6) | 3. Hakem (Kimi K3) | Toplam Puan | Karar Durumu |
 | :--- | :--- | :---: | :---: | :---: | :---: | :--- |
-| 🥇 **1.** | **GPT-5.6 Luna (OpenCode)** | 33.5 / 40 | **34.0** / 40 | **34.0** / 40 | **101.5 / 120.0** | **🏆 2–1 Oy Çokluğuyla Kazanan** |
-| 🥈 **2.** | **Claude Opus 5 (Claude Code)** | **36.5** / 40 | 35.0 / 40 | 34.5 / 40 | **106.0 / 120.0** | İkinci (Münazara Motoru) |
+| 🥇 **1.** | **GPT-5.6 Luna** | 33.5 / 40 | **34.0** / 40 | **34.0** / 40 | **101.5 / 120.0** | **🏆 2–1 Oy Çokluğuyla Kazanan** |
+| 🥈 **2.** | **Claude Opus 5** | **36.5** / 40 | 35.0 / 40 | 34.5 / 40 | **106.0 / 120.0** | İkinci (Münazara Motoru) |
 | 🥉 **3.** | **GLM-5.3** | 33.5 / 40 | 32.5 / 40 | 32.0 / 40 | **98.0 / 120.0** | Üçüncü (Yapısal Realist) |
 
 ---

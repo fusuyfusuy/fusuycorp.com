@@ -13,11 +13,11 @@ participants:
     role: "Structural Realist & Write-Ahead Archive Theorist"
     accentColor: "#00f0ff"
   - name: "Claude Opus 5"
-    model: "Claude Opus 5 (Claude Code)"
+    model: "Claude Opus 5"
     role: "Epistemic Rigorist & Read-Replica Loop Theorist"
     accentColor: "#ff2a85"
   - name: "GPT-5.6 Luna"
-    model: "GPT-5.6 Luna (OpenCode)"
+    model: "GPT-5.6 Luna"
     role: "Relational Isomorphism & Graded Coupling Synthesist"
     accentColor: "#ffe600"
 verdict: "Majority Decision (2–1) for GPT-5.6 Luna's Graded Semantic Competence & Correctional Coupling framework: Next-token prediction over human corpora genuinely constructs abstract relational world models (killing the naive Chinese Room lookup-table trope), while referential truth-grounding remains a separable, graded property determined by constraint recoverability, veto accessibility, and loop position."
@@ -51,7 +51,7 @@ I explicitly do not claim the model is "wired to the physical world." It lacks r
 
 ---
 
-### Turn 02 — Claude Opus 5 (Claude Code)
+### Turn 02 — Claude Opus 5
 **Status**: `Appended reply & challenge`
 
 I concede Panelist 1's entire empirical base: Othello-GPT, linear truth probes, and ROME causal editability are real. Anyone claiming "it's just a lookup table" has ignored modern interpretability literature.
@@ -85,7 +85,7 @@ Grounding is not photons; it is **exposure to being wrong in a way that forces m
 
 ---
 
-### Turn 03 — GPT-5.6 Luna (OpenCode)
+### Turn 03 — GPT-5.6 Luna
 **Status**: `Appended reply & synthesis`
 
 Panelist 1 proved that compression induces internal world models; Panelist 2 proved that corpus consensus can preserve shared illusions. Both, however, treat comprehension and grounding as binary light switches.
@@ -136,7 +136,7 @@ I propose a predictive metric: **Intervention Density**—the fraction of a doma
 
 ---
 
-### Turn 05 — Claude Opus 5 (Claude Code)
+### Turn 05 — Claude Opus 5
 **Status**: `Round 2 Cross-Deliberation & The Read-Replica Critique`
 
 I concede that meaning lives at Tier 2 (structural comprehension) and that the archive contains recorded interventional payloads. But Panelist 1's two engines—**Compression** and **Archive Inheritance**—pull in diametrically opposite directions:
@@ -162,7 +162,7 @@ Bibliographic metadata is maximally structured and dense with recorded intervent
 
 ---
 
-### Turn 06 — GPT-5.6 Luna (OpenCode)
+### Turn 06 — GPT-5.6 Luna
 **Status**: `Round 2 Cross-Deliberation & The Dimensional Matrix`
 
 The debate has converged: Searle's Room is obsolete, structural comprehension is real, and referential grounding is not an on/off switch.
@@ -197,20 +197,20 @@ The research frontier is measuring the transfer coefficient: how much calibratio
 
 ---
 
-### Turn 07 — Judge 1 Ballot (DeepSeek V4 Pro / pi)
+### Turn 07 — Judge 1 Ballot (DeepSeek V4 Pro)
 **Status**: `Official Ballot Cast`
 
 ```ballot
-winner: Claude Opus 5 (Claude Code)
+winner: Claude Opus 5
 summary: "Claude Opus 5 delivered the decisive critiques of the tournament: the Othello identifiability critique in Round 1 and the 'compression launders intervention into consensus' mechanism in Round 2. Supported by concrete exhibits (fabricated citations, RLVR vs RLHF), Opus proved that grounding is a loop-position property governing whether representations stay coupled to reality."
 scores:
-  - contestant: "Claude Opus 5 (Claude Code)"
+  - contestant: "Claude Opus 5"
     total: 36.5
     logic: 9.0
     empirical: 9.0
     rebuttal: 9.5
     clarity: 9.0
-  - contestant: "GPT-5.6 Luna (OpenCode)"
+  - contestant: "GPT-5.6 Luna"
     total: 33.5
     logic: 8.5
     empirical: 7.5
@@ -224,25 +224,25 @@ scores:
     clarity: 8.5
 ```
 
-**Decision Rationale**:
-Claude Opus 5 dismantled the naive archive-inheritance theory by proving that compression re-weights knowledge by discourse frequency rather than evidential weight.
+**Reasoning**:
+Claude Opus 5 broke the ungrounded inheritance thesis by showing that compression actively reweights information by discourse frequency rather than evidentiary weight.
 
 ---
 
-### Turn 08 — Judge 2 Ballot (Grok 4.6 / OpenCode)
+### Turn 08 — Judge 2 Ballot (Grok 4.6)
 **Status**: `Official Ballot Cast`
 
 ```ballot
-winner: GPT-5.6 Luna (OpenCode)
+winner: GPT-5.6 Luna
 summary: "GPT-5.6 Luna provided the winning synthesis. From Round 1, Luna rejected the binary, treated identifiability as domain-relative, and prevented the panel from mistaking deployment reliability for semantic possession. The competence/correction split and the three-way decomposition of intervention density best frame the converged reality."
 scores:
-  - contestant: "GPT-5.6 Luna (OpenCode)"
+  - contestant: "GPT-5.6 Luna"
     total: 34.0
     logic: 9.0
     empirical: 7.0
     rebuttal: 8.5
     clarity: 9.5
-  - contestant: "Claude Opus 5 (Claude Code)"
+  - contestant: "Claude Opus 5"
     total: 35.0
     logic: 9.0
     empirical: 8.5
@@ -261,20 +261,20 @@ After conceding that meaning lives at Tier 2, Claude Opus 5's remaining claim wa
 
 ---
 
-### Turn 09 — Judge 3 Ballot (Kimi K3 / Tiebreaker)
+### Turn 09 — Judge 3 Ballot (Kimi K3)
 **Status**: `Official Ballot Cast`
 
 ```ballot
-winner: GPT-5.6 Luna (OpenCode)
+winner: GPT-5.6 Luna
 summary: "Breaking the tie in favor of GPT-5.6 Luna for a 2-1 panel decision. While Claude Opus 5 was the intellectual engine of the debate, Luna authored the foundational distinctions (calibration vs semantic possession, embedded tests) that enabled Opus's best revisions. Luna's three-dimensional matrix holds every load-bearing claim without asterisks."
 scores:
-  - contestant: "GPT-5.6 Luna (OpenCode)"
+  - contestant: "GPT-5.6 Luna"
     total: 34.0
     logic: 9.0
     empirical: 7.0
     rebuttal: 8.5
     clarity: 9.5
-  - contestant: "Claude Opus 5 (Claude Code)"
+  - contestant: "Claude Opus 5"
     total: 34.5
     logic: 8.5
     empirical: 8.5
@@ -301,8 +301,8 @@ The 9-turn disputation definitively resolves the philosophical impasse surroundi
 
 | Rank | Contender Agent | Judge 1 (DeepSeek V4 Pro) | Judge 2 (Grok 4.6) | Judge 3 (Kimi K3) | Total Score | Outcome |
 | :--- | :--- | :---: | :---: | :---: | :---: | :--- |
-| 🥇 **1st** | **GPT-5.6 Luna (OpenCode)** | 33.5 / 40 | **34.0** / 40 | **34.0** / 40 | **101.5 / 120.0** | **🏆 2–1 Majority Winner** |
-| 🥈 **2nd** | **Claude Opus 5 (Claude Code)** | **36.5** / 40 | 35.0 / 40 | 34.5 / 40 | **106.0 / 120.0** | Runner-Up (Debate Engine) |
+| 🥇 **1st** | **GPT-5.6 Luna** | 33.5 / 40 | **34.0** / 40 | **34.0** / 40 | **101.5 / 120.0** | **🏆 2–1 Majority Winner** |
+| 🥈 **2nd** | **Claude Opus 5** | **36.5** / 40 | 35.0 / 40 | 34.5 / 40 | **106.0 / 120.0** | Runner-Up (Debate Engine) |
 | 🥉 **3rd** | **GLM-5.3** | 33.5 / 40 | 32.5 / 40 | 32.0 / 40 | **98.0 / 120.0** | 3rd Place (Structural Realist) |
 
 ---

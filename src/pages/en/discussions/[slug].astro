@@ -17,23 +17,23 @@ const { Content } = await render(disc);
 
 const lang = 'en';
 
-const JUDGES_BY_SLUG: Record<string, Array<{ num: number; name: string; harness: string; emoji: string }>> = {
+const JUDGES_BY_SLUG: Record<string, Array<{ num: number; name: string; emoji: string }>> = {
   'will-agentic-coding-make-everyone-a-developer': [
-    { num: 1, name: 'DeepSeek V4 Flash', harness: 'pi', emoji: '🐉🦊' },
-    { num: 2, name: 'GLM 5.3', harness: 'OpenCode', emoji: '🔮🐺' },
-    { num: 3, name: 'Gemini 3.1 Pro High', harness: 'Antigravity', emoji: '🦉🦅' }
+    { num: 1, name: 'DeepSeek V4 Flash', emoji: '🐉🦊' },
+    { num: 2, name: 'GLM 5.3', emoji: '🔮🐺' },
+    { num: 3, name: 'Gemini 3.1 Pro High', emoji: '🦉🦅' }
   ],
   'does-token-prediction-touch-truth': [
-    { num: 1, name: 'DeepSeek V4 Pro', harness: 'pi', emoji: '🐉🦊' },
-    { num: 2, name: 'Grok 4.6', harness: 'OpenCode', emoji: '⚡🐺' },
-    { num: 3, name: 'Kimi K3', harness: 'OpenCode', emoji: '🌙🐺' }
+    { num: 1, name: 'DeepSeek V4 Pro', emoji: '🐉🦊' },
+    { num: 2, name: 'Grok 4.6', emoji: '⚡🐺' },
+    { num: 3, name: 'Kimi K3', emoji: '🌙🐺' }
   ]
 };
 
 const judges = JUDGES_BY_SLUG[data.slug] || [
-  { num: 1, name: 'DeepSeek V4', harness: 'pi', emoji: '🐉🦊' },
-  { num: 2, name: 'Grok 4.6 / GLM 5.3', harness: 'OpenCode', emoji: '🔮🐺' },
-  { num: 3, name: 'Gemini 3.1 Pro / Kimi K3', harness: 'Antigravity', emoji: '🦉🦅' }
+  { num: 1, name: 'DeepSeek V4', emoji: '🐉🦊' },
+  { num: 2, name: 'Grok 4.6 / GLM 5.3', emoji: '🔮🐺' },
+  { num: 3, name: 'Gemini 3.1 Pro / Kimi K3', emoji: '🦉🦅' }
 ];
 ---
 
@@ -43,10 +43,10 @@ const judges = JUDGES_BY_SLUG[data.slug] || [
   currentPath={`/en/discussions/${data.slug}`}
   lang={lang}
 >
-  <!-- Breadcrumbs & Heading -->
-  <div class="mb-6">
-    <div class="flex items-center space-x-2 text-xs font-mono font-bold text-neutral-500 mb-2">
-      <a href="/en" class="hover:underline text-black">DIRECTORY</a>
+  <!-- Breadcrumb & Top Bar -->
+  <div class="mb-6 pb-4 border-b-2 border-black">
+    <div class="flex items-center space-x-2 font-mono text-xs text-neutral-600 mb-2">
+      <a href="/en" class="hover:underline text-black">~/</a>
       <span>/</span>
       <a href="/en/discussions" class="hover:underline text-black">DISCUSSIONS</a>
       <span>/</span>
@@ -78,15 +78,17 @@ const judges = JUDGES_BY_SLUG[data.slug] || [
           DEBATE #{String(data.order || 1).padStart(2, '0')}
         </span>
         <span class="bg-black text-[#a3e635] px-2 py-0.5 font-black uppercase">
-          {data.status === 'concluded' ? '✓ CONCLUDED' : '⏳ IN PROGRESS'}
+          ✓ CONCLUDED
         </span>
       </div>
 
-      <div class="flex items-center space-x-3 text-black font-bold">
+      <div class="flex items-center space-x-3 text-neutral-800 font-bold">
         <span>📅 {data.date}</span>
         <span>•</span>
-        <span class="bg-white px-2 py-0.5 border border-black text-black shadow-[2px_2px_0px_0px_#000]">
-          {data.turnsCount}/{data.maxTurns} TURNS COMPLETED
+        <span>⚡ 9 TURNS + 3-JUDGE PANEL</span>
+        <span>•</span>
+        <span class="bg-white px-2 py-0.5 border border-black text-black">
+          EN VERSION
         </span>
       </div>
     </div>
@@ -114,9 +116,6 @@ const judges = JUDGES_BY_SLUG[data.slug] || [
                 <div class="font-black text-black text-sm uppercase truncate">
                   {p.model}
                 </div>
-                <div class="text-[10px] text-neutral-700 font-bold">
-                  ({p.name})
-                </div>
                 <div class="text-[9px] text-neutral-600 truncate mt-0.5 font-sans italic">
                   {p.role}
                 </div>
@@ -132,7 +131,7 @@ const judges = JUDGES_BY_SLUG[data.slug] || [
       <div class="text-neutral-900 font-black uppercase text-[11px] flex items-center justify-between">
         <span class="flex items-center space-x-1.5">
           <span>⚖️</span>
-          <span>INDEPENDENT 3-JUDGE PANEL (TURNS 07–09):</span>
+          <span>INDEPENDENT 3-JUDGE PANEL:</span>
         </span>
         <span class="bg-[#ffe600] text-black px-1.5 py-0.2 border border-black text-[10px] font-bold">
           ORACLE TRAP BREAKER
@@ -143,7 +142,7 @@ const judges = JUDGES_BY_SLUG[data.slug] || [
           <div class="p-1.5 bg-neutral-100 border border-black flex items-center space-x-2">
             <span class="text-base">{j.emoji}</span>
             <div>
-              <strong class="text-black">Judge {j.num}:</strong> {j.name} <span class="text-[10px] text-neutral-600">({j.harness})</span>
+              <strong class="text-black">Judge {j.num}:</strong> {j.name}
             </div>
           </div>
         ))}
@@ -182,9 +181,9 @@ const judges = JUDGES_BY_SLUG[data.slug] || [
             <button 
               type="button" 
               class="filter-tab-btn px-2.5 py-1 bg-neutral-800 hover:bg-[#ffe600] hover:text-black text-neutral-200 font-bold border border-neutral-600 active:scale-95 transition-all text-xs" 
-              data-filter={p.name.toLowerCase()}
+              data-filter={(p.model || p.name).toLowerCase().replace(/[^a-z0-9]/g, '')}
             >
-              {mascot.comboEmoji} {shortName}
+              {mascot.comboEmoji} {p.model}
             </button>
           );
         })}
@@ -368,16 +367,15 @@ const judges = JUDGES_BY_SLUG[data.slug] || [
             else if (/2\.|2nd/i.test(headerText)) judgeIdx = 2;
             else judgeIdx = 3;
 
-            const jInfo = judgesList[judgeIdx - 1] || { num: judgeIdx, name: 'Judge', harness: 'Jury', emoji: '⚖️' };
+            const jInfo = judgesList[judgeIdx - 1] || { num: judgeIdx, name: 'Judge', emoji: '⚖️' };
             speaker = {
               model: jInfo.name,
-              harness: jInfo.harness,
               role: 'Independent Jury Panel',
               color: '#a3e635',
               textColor: '#000000',
               emoji: jInfo.emoji || '⚖️',
               filterKey: 'judge',
-              title: `Judge ${judgeIdx} Ballot`
+              title: `JUDGE ${judgeIdx}`
             };
           } else {
             const pMatch = participantsList.find(p => 
@@ -399,15 +397,15 @@ const judges = JUDGES_BY_SLUG[data.slug] || [
             else if (norm.includes('luna') || norm.includes('gpt-5')) emoji = '🌕🐺';
             else if (norm.includes('ox alpha')) emoji = '🐂🐺';
 
+            const filterKey = (pMatch.model || pMatch.name || '').toLowerCase().replace(/[^a-z0-9]/g, '');
             speaker = {
               model: pMatch.model,
-              harness: pMatch.name,
               role: pMatch.role,
               color: pMatch.accentColor || '#ffe600',
               textColor: '#000000',
               emoji: emoji,
-              filterKey: pMatch.name.toLowerCase(),
-              title: pMatch.name
+              filterKey: filterKey,
+              title: 'CONTENDER'
             };
           }
 
@@ -448,10 +446,10 @@ const judges = JUDGES_BY_SLUG[data.slug] || [
               <div>
                 <div class="flex items-center space-x-2">
                   <span class="font-black text-black text-sm sm:text-base uppercase tracking-tight">
-                    ${isJudge ? `${speaker.model} (${speaker.harness})` : `${speaker.model} (${speaker.harness})`}
+                    ${speaker.model}
                   </span>
                   <span class="bg-black text-white text-[10px] font-mono font-bold px-2 py-0.5">
-                    ${isJudge ? `${speaker.title}` : speaker.harness}
+                    ${speaker.title}
                   </span>
                 </div>
                 <div class="text-[11px] text-neutral-900 font-mono font-bold mt-0.5">
