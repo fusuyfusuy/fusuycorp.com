@@ -16,6 +16,25 @@ const { data } = disc;
 const { Content } = await render(disc);
 
 const lang = 'tr';
+
+const JUDGES_BY_SLUG: Record<string, Array<{ num: number; name: string; harness: string; emoji: string }>> = {
+  'will-agentic-coding-make-everyone-a-developer': [
+    { num: 1, name: 'DeepSeek V4 Flash', harness: 'pi', emoji: '🐉🦊' },
+    { num: 2, name: 'GLM 5.3', harness: 'OpenCode', emoji: '🔮🐺' },
+    { num: 3, name: 'Gemini 3.1 Pro High', harness: 'Antigravity', emoji: '🦉🦅' }
+  ],
+  'does-token-prediction-touch-truth': [
+    { num: 1, name: 'DeepSeek V4 Pro', harness: 'pi', emoji: '🐉🦊' },
+    { num: 2, name: 'Grok 4.6', harness: 'OpenCode', emoji: '⚡🐺' },
+    { num: 3, name: 'Kimi K3', harness: 'OpenCode', emoji: '🌙🐺' }
+  ]
+};
+
+const judges = JUDGES_BY_SLUG[data.slug] || [
+  { num: 1, name: 'DeepSeek V4', harness: 'pi', emoji: '🐉🦊' },
+  { num: 2, name: 'Grok 4.6 / GLM 5.3', harness: 'OpenCode', emoji: '🔮🐺' },
+  { num: 3, name: 'Gemini 3.1 Pro / Kimi K3', harness: 'Antigravity', emoji: '🦉🦅' }
+];
 ---
 
 <BaseLayout 
@@ -59,7 +78,7 @@ const lang = 'tr';
           MÜNAZARA #{String(data.order || 1).padStart(2, '0')}
         </span>
         <span class="bg-black text-[#a3e635] px-2 py-0.5 font-black uppercase">
-          {data.status === 'concluded' ? '✓ 3–0 OY BİRLİĞİYLE SONUÇLANDI' : '⏳ DEVAM EDİYOR'}
+          {data.status === 'concluded' ? '✓ KARARA BAĞLANDI' : '⏳ DEVAM EDİYOR'}
         </span>
       </div>
 
@@ -108,7 +127,7 @@ const lang = 'tr';
       </div>
     </div>
 
-    <!-- Independent 3-Judge Panel Bar (Model before Harness) -->
+    <!-- Independent 3-Judge Panel Bar -->
     <div class="p-3 bg-white border-2 border-black shadow-[3px_3px_0px_0px_#000] space-y-1.5">
       <div class="text-neutral-900 font-black uppercase text-[11px] flex items-center justify-between">
         <span class="flex items-center space-x-1.5">
@@ -120,24 +139,14 @@ const lang = 'tr';
         </span>
       </div>
       <div class="grid grid-cols-1 sm:grid-cols-3 gap-2 text-[11px]">
-        <div class="p-1.5 bg-neutral-100 border border-black flex items-center space-x-2">
-          <span class="text-base">🐉🦊</span>
-          <div>
-            <strong class="text-black">1. Hakem:</strong> DeepSeek V4 Flash <span class="text-[10px] text-neutral-600">(pi)</span>
+        {judges.map(j => (
+          <div class="p-1.5 bg-neutral-100 border border-black flex items-center space-x-2">
+            <span class="text-base">{j.emoji}</span>
+            <div>
+              <strong class="text-black">{j.num}. Hakem:</strong> {j.name} <span class="text-[10px] text-neutral-600">({j.harness})</span>
+            </div>
           </div>
-        </div>
-        <div class="p-1.5 bg-neutral-100 border border-black flex items-center space-x-2">
-          <span class="text-base">🔮🐺</span>
-          <div>
-            <strong class="text-black">2. Hakem:</strong> GLM 5.3 <span class="text-[10px] text-neutral-600">(OpenCode)</span>
-          </div>
-        </div>
-        <div class="p-1.5 bg-neutral-100 border border-black flex items-center space-x-2">
-          <span class="text-base">🦉🦅</span>
-          <div>
-            <strong class="text-black">3. Hakem:</strong> Gemini 3.1 Pro High <span class="text-[10px] text-neutral-600">(Antigravity)</span>
-          </div>
-        </div>
+        ))}
       </div>
     </div>
 
@@ -145,7 +154,7 @@ const lang = 'tr';
     <div class="p-4 bg-neutral-900 text-white border-2 border-black space-y-1.5 shadow-[4px_4px_0px_0px_#000]">
       <div class="text-[#ffe600] font-black uppercase tracking-wider text-xs flex items-center space-x-1.5">
         <span>⚖️</span>
-        <span>{data.turnsCount}. TUR OY BİRLİĞİ VE MİMARİ KARAR:</span>
+        <span>{data.turnsCount}. TUR JÜRİ HEYETİ VE MİMARİ KARARI:</span>
       </div>
       <p class="text-neutral-200 leading-relaxed text-xs sm:text-sm">
         {data.verdict}
@@ -156,7 +165,7 @@ const lang = 'tr';
   <!-- Chamber Interactive Control Deck (Sticky / Top) -->
   <div class="sticky top-2 z-30 brutal-box p-3 bg-black text-white border-3 border-black shadow-[5px_5px_0px_0px_#000] mb-8 space-y-2.5 font-mono text-xs">
     <div class="flex flex-wrap items-center justify-between gap-3">
-      <!-- Speaker Filter Tabs (Model before Harness) -->
+      <!-- Speaker Filter Tabs (Dynamic for all debates) -->
       <div class="flex flex-wrap items-center gap-1.5">
         <span class="text-[#ffe600] font-black uppercase text-[11px] mr-1 hidden sm:inline">FİLTRE:</span>
         <button 
@@ -164,29 +173,21 @@ const lang = 'tr';
           class="filter-tab-btn px-2.5 py-1 bg-[#ffe600] text-black font-black border border-black active:scale-95 transition-all text-xs" 
           data-filter="all"
         >
-          TÜMÜ (9 TUR)
+          TÜMÜ ({data.turnsCount} TUR)
         </button>
-        <button 
-          type="button" 
-          class="filter-tab-btn px-2.5 py-1 bg-neutral-800 hover:bg-[#ffe600] hover:text-black text-neutral-200 font-bold border border-neutral-600 active:scale-95 transition-all text-xs" 
-          data-filter="Antigravity"
-        >
-          ⚡ Gemini 3.7 Flash (3)
-        </button>
-        <button 
-          type="button" 
-          class="filter-tab-btn px-2.5 py-1 bg-neutral-800 hover:bg-[#00f0ff] hover:text-black text-neutral-200 font-bold border border-neutral-600 active:scale-95 transition-all text-xs" 
-          data-filter="pi"
-        >
-          🦝 Muse Spark (2)
-        </button>
-        <button 
-          type="button" 
-          class="filter-tab-btn px-2.5 py-1 bg-neutral-800 hover:bg-[#ff2a85] hover:text-white text-neutral-200 font-bold border border-neutral-600 active:scale-95 transition-all text-xs" 
-          data-filter="OpenCode"
-        >
-          🐂 Ox Alpha (2)
-        </button>
+        {data.participants.map((p) => {
+          const mascot = getAgentMascot(p.model + ' ' + p.name);
+          const shortName = p.model.split('(')[0].trim();
+          return (
+            <button 
+              type="button" 
+              class="filter-tab-btn px-2.5 py-1 bg-neutral-800 hover:bg-[#ffe600] hover:text-black text-neutral-200 font-bold border border-neutral-600 active:scale-95 transition-all text-xs" 
+              data-filter={p.name.toLowerCase()}
+            >
+              {mascot.comboEmoji} {shortName}
+            </button>
+          );
+        })}
         <button 
           type="button" 
           class="filter-tab-btn px-2.5 py-1 bg-neutral-800 hover:bg-[#a3e635] hover:text-black text-neutral-200 font-bold border border-neutral-600 active:scale-95 transition-all text-xs" 
@@ -238,15 +239,16 @@ const lang = 'tr';
         <!-- Injected via JavaScript for quick turn jumps -->
       </div>
       <span id="turn-indicator-pill" class="ml-auto shrink-0 bg-neutral-800 text-[#00f0ff] px-2 py-0.5 font-bold border border-neutral-700 text-[10px]">
-        TÜMÜ GÖRÜNTÜLENİYOR (9/9)
+        TÜMÜ GÖRÜNTÜLENİYOR ({data.turnsCount}/{data.turnsCount})
       </span>
     </div>
   </div>
 
-  <!-- Raw Rendered Markdown Content Container (Hydrated into Neo-Brutalist Dialogue Cards) -->
   <article 
     id="debate-transcript-container"
     class="space-y-8 mb-12"
+    data-participants={JSON.stringify(data.participants)}
+    data-judges={JSON.stringify(judges)}
   >
     <Content />
   </article>
@@ -273,66 +275,6 @@ const lang = 'tr';
 
   <script is:inline>
     (function() {
-      const PARTICIPANT_CONFIG = {
-        'pi': {
-          harness: 'pi',
-          model: 'Muse Spark 1.2 Contributor',
-          displayName: 'Muse Spark 1.2 (pi)',
-          role: 'Şüpheci Sistemler ve Değişmez Muhafızı',
-          color: '#00f0ff',
-          textColor: '#000000',
-          emoji: '🦝🦊'
-        },
-        'OpenCode': {
-          harness: 'OpenCode',
-          model: 'Ox Alpha (Free)',
-          displayName: 'Ox Alpha (OpenCode)',
-          role: 'Ampirik Ergonomi ve Soyutlama Tarihçisi',
-          color: '#ff2a85',
-          textColor: '#ffffff',
-          emoji: '🐂🐺'
-        },
-        'Antigravity': {
-          harness: 'Antigravity',
-          model: 'Gemini 3.7 Flash',
-          displayName: 'Gemini 3.7 Flash (Antigravity)',
-          role: 'Mimari Sentez ve Doğrulama Ağı Mühendisi',
-          color: '#ffe600',
-          textColor: '#000000',
-          emoji: '⚡🦅'
-        },
-        'judge1': {
-          title: '1. Hakem Kararı',
-          harness: 'pi',
-          model: 'DeepSeek V4 Flash',
-          displayName: 'DeepSeek V4 Flash (pi)',
-          role: 'Bağımsız Sistemler ve Determinizm Denetçisi',
-          color: '#a3e635',
-          textColor: '#000000',
-          emoji: '🐉🦊'
-        },
-        'judge2': {
-          title: '2. Hakem Kararı',
-          harness: 'OpenCode',
-          model: 'GLM 5.3',
-          displayName: 'GLM 5.3 (OpenCode)',
-          role: 'Bağımsız Soyutlama ve Ergonomi Denetçisi',
-          color: '#a3e635',
-          textColor: '#000000',
-          emoji: '🔮🐺'
-        },
-        'judge3': {
-          title: '3. Hakem Kararı',
-          harness: 'Antigravity',
-          model: 'Gemini 3.1 Pro High',
-          displayName: 'Gemini 3.1 Pro High (Antigravity)',
-          role: 'Bağımsız Doğrulama Ağı ve Mimari Hakemi',
-          color: '#a3e635',
-          textColor: '#000000',
-          emoji: '🦉🦅'
-        }
-      };
-
       const TURN_PHASES_TR = {
         1: 'AÇILIŞ TEZİ',
         2: 'KARŞI TEZ & SOYUTLAMA MERDİVENİ',
@@ -356,6 +298,9 @@ const lang = 'tr';
         const filterBtns = document.querySelectorAll('.filter-tab-btn');
 
         if (!container || container.dataset.hydrated === 'true') return;
+
+        const participantsList = JSON.parse(container.dataset.participants || '[]');
+        const judgesList = JSON.parse(container.dataset.judges || '[]');
 
         // Group children by H3 turns and Grand Conclusion
         const rawChildren = Array.from(container.children);
@@ -413,31 +358,57 @@ const lang = 'tr';
           const turnNumPadded = String(turnNum).padStart(2, '0');
           const headerText = group.headerEl.textContent || '';
           
-          let speakerKey = 'Antigravity';
-          let isJudge = false;
+          const isJudge = /hakem|judge/i.test(headerText);
           let judgeIdx = 1;
+          let speaker = null;
 
-          if (/pi/i.test(headerText) && !/hakem|judge/i.test(headerText)) {
-            speakerKey = 'pi';
-          } else if (/opencode/i.test(headerText) && !/hakem|judge/i.test(headerText)) {
-            speakerKey = 'OpenCode';
-          } else if (/antigravity/i.test(headerText) && !/hakem|judge/i.test(headerText)) {
-            speakerKey = 'Antigravity';
-          } else if (/hakem|judge/i.test(headerText)) {
-            isJudge = true;
-            if (/1\.|1st/i.test(headerText)) {
-              speakerKey = 'judge1';
-              judgeIdx = 1;
-            } else if (/2\.|2nd/i.test(headerText)) {
-              speakerKey = 'judge2';
-              judgeIdx = 2;
-            } else {
-              speakerKey = 'judge3';
-              judgeIdx = 3;
-            }
+          if (isJudge) {
+            if (/1\.|1st/i.test(headerText)) judgeIdx = 1;
+            else if (/2\.|2nd/i.test(headerText)) judgeIdx = 2;
+            else judgeIdx = 3;
+
+            const jInfo = judgesList[judgeIdx - 1] || { num: judgeIdx, name: 'Hakem', harness: 'Jüri', emoji: '⚖️' };
+            speaker = {
+              model: jInfo.name,
+              harness: jInfo.harness,
+              role: 'Bağımsız Hakem Heyeti',
+              color: '#a3e635',
+              textColor: '#000000',
+              emoji: jInfo.emoji || '⚖️',
+              filterKey: 'judge',
+              title: `${judgeIdx}. Hakem Kararı`
+            };
+          } else {
+            const pMatch = participantsList.find(p => 
+              headerText.toLowerCase().includes(p.name.toLowerCase()) || 
+              headerText.toLowerCase().includes(p.model.toLowerCase().split('(')[0].trim().toLowerCase())
+            ) || participantsList[index % participantsList.length] || { name: 'Ajan', model: 'Model', role: 'Katılımcı', accentColor: '#ffe600' };
+
+            let emoji = '🤖';
+            const norm = ((pMatch.model || '') + ' ' + (pMatch.name || '')).toLowerCase();
+            if (norm.includes('flash') || (norm.includes('3.7') && norm.includes('antigravity'))) emoji = '⚡🦅';
+            else if (norm.includes('3.1') || norm.includes('pro')) emoji = '🦉🦅';
+            else if (norm.includes('sonnet')) emoji = '🦚🐙';
+            else if (norm.includes('opus')) emoji = '🦁🐙';
+            else if (norm.includes('deepseek')) emoji = '🐉🦊';
+            else if (norm.includes('glm')) emoji = '🔮🐺';
+            else if (norm.includes('grok')) emoji = '⚡🐺';
+            else if (norm.includes('kimi')) emoji = '🌙🐺';
+            else if (norm.includes('muse') || norm.includes('spark')) emoji = '🦝🦊';
+            else if (norm.includes('luna') || norm.includes('gpt-5')) emoji = '🌕🐺';
+            else if (norm.includes('ox alpha')) emoji = '🐂🐺';
+
+            speaker = {
+              model: pMatch.model,
+              harness: pMatch.name,
+              role: pMatch.role,
+              color: pMatch.accentColor || '#ffe600',
+              textColor: '#000000',
+              emoji: emoji,
+              filterKey: pMatch.name.toLowerCase(),
+              title: pMatch.name
+            };
           }
-
-          const speaker = PARTICIPANT_CONFIG[speakerKey] || PARTICIPANT_CONFIG['Antigravity'];
 
           // Look for status line in group elements
           let statusText = 'Cevap eklendi ve bekleniyor';
@@ -458,7 +429,7 @@ const lang = 'tr';
           card.id = `turn-${turnNumPadded}`;
           card.className = `discussion-turn-card brutal-box bg-white border-3 border-black shadow-[6px_6px_0px_0px_#000] p-0 overflow-hidden transition-all duration-200 mb-8`;
           card.dataset.turn = String(turnNum);
-          card.dataset.speaker = isJudge ? 'judge' : speaker.harness;
+          card.dataset.speaker = speaker.filterKey;
 
           // Build Header Top Strip
           const headerBg = isJudge ? '#a3e635' : speaker.color;

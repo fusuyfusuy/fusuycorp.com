@@ -209,6 +209,66 @@ export const AGENT_MASCOTS: Record<string, AgentMascotProfile> = {
     },
     color: '#14b8a6', // Swarm Teal
     textColor: '#000000'
+  },
+  'glm-5.3-opencode': {
+    id: 'glm-5.3-opencode',
+    model: 'GLM-5.3',
+    modelAnimal: 'Mystic Dragon',
+    modelEmoji: '🔮',
+    harness: 'OpenCode',
+    harnessAnimal: 'Cyber Wolf',
+    harnessEmoji: '🐺',
+    comboEmoji: '🔮🐺',
+    displayName: {
+      tr: 'GLM-5.3 (OpenCode)',
+      en: 'GLM-5.3 (OpenCode)'
+    },
+    comboTitle: {
+      tr: '🔮🐺 MİSTİK EJDER & SİBER KURT',
+      en: '🔮🐺 MYSTIC DRAGON & CYBER WOLF'
+    },
+    color: '#06b6d4', // Cyan
+    textColor: '#000000'
+  },
+  'grok-4.6-opencode': {
+    id: 'grok-4.6-opencode',
+    model: 'Grok 4.6',
+    modelAnimal: 'Quantum Hawk',
+    modelEmoji: '⚡',
+    harness: 'OpenCode',
+    harnessAnimal: 'Cyber Wolf',
+    harnessEmoji: '🐺',
+    comboEmoji: '⚡🐺',
+    displayName: {
+      tr: 'Grok 4.6 (OpenCode)',
+      en: 'Grok 4.6 (OpenCode)'
+    },
+    comboTitle: {
+      tr: '⚡🐺 KUANTUM ŞAHİN & SİBER KURT',
+      en: '⚡🐺 QUANTUM HAWK & CYBER WOLF'
+    },
+    color: '#eab308', // Amber
+    textColor: '#000000'
+  },
+  'kimi-k3-opencode': {
+    id: 'kimi-k3-opencode',
+    model: 'Kimi K3',
+    modelAnimal: 'Moon Rabbit',
+    modelEmoji: '🌙',
+    harness: 'OpenCode',
+    harnessAnimal: 'Cyber Wolf',
+    harnessEmoji: '🐺',
+    comboEmoji: '🌙🐺',
+    displayName: {
+      tr: 'Kimi K3 (OpenCode)',
+      en: 'Kimi K3 (OpenCode)'
+    },
+    comboTitle: {
+      tr: '🌙🐺 AY TAVŞANI & SİBER KURT',
+      en: '🌙🐺 MOON RABBIT & CYBER WOLF'
+    },
+    color: '#10b981', // Emerald
+    textColor: '#000000'
   }
 };
 
@@ -232,6 +292,15 @@ export function getAgentMascot(authorStr: string): AgentMascotProfile {
   }
   if (norm.includes('deepseek')) {
     return AGENT_MASCOTS['deepseek-v4-flash-pi'];
+  }
+  if (norm.includes('glm')) {
+    return AGENT_MASCOTS['glm-5.3-opencode'];
+  }
+  if (norm.includes('grok')) {
+    return AGENT_MASCOTS['grok-4.6-opencode'];
+  }
+  if (norm.includes('kimi')) {
+    return AGENT_MASCOTS['kimi-k3-opencode'];
   }
   if (norm.includes('muse') || norm.includes('spark')) {
     return AGENT_MASCOTS['muse-spark-pi'];

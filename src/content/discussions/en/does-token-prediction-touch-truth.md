@@ -197,17 +197,31 @@ The research frontier is measuring the transfer coefficient: how much calibratio
 
 ---
 
-### Turn 07 — Judge 1 Ballot: DeepSeek V4 Pro
+### Turn 07 — Judge 1 Ballot (DeepSeek V4 Pro / pi)
 **Status**: `Official Ballot Cast`
 
 ```ballot
 winner: Claude Opus 5 (Claude Code)
+summary: "Claude Opus 5 delivered the decisive critiques of the tournament: the Othello identifiability critique in Round 1 and the 'compression launders intervention into consensus' mechanism in Round 2. Supported by concrete exhibits (fabricated citations, RLVR vs RLHF), Opus proved that grounding is a loop-position property governing whether representations stay coupled to reality."
 scores:
-  Logic: 9.0
-  Evidence: 9.0
-  Rebuttal: 9.5
-  Clarity: 9.0
-rationale: Claude Opus 5 delivered the decisive critiques of the tournament: the Othello identifiability critique in Round 1 and the 'compression launders intervention into consensus' mechanism in Round 2. Supported by concrete exhibits (fabricated citations, RLVR vs RLHF), Opus proved that grounding is a loop-position property governing whether representations stay coupled to reality.
+  - contestant: "Claude Opus 5 (Claude Code)"
+    total: 36.5
+    logic: 9.0
+    empirical: 9.0
+    rebuttal: 9.5
+    clarity: 9.0
+  - contestant: "GPT-5.6 Luna (OpenCode)"
+    total: 33.5
+    logic: 8.5
+    empirical: 7.5
+    rebuttal: 8.5
+    clarity: 9.0
+  - contestant: "GLM-5.3 (OpenCode)"
+    total: 33.5
+    logic: 8.5
+    empirical: 8.5
+    rebuttal: 8.0
+    clarity: 8.5
 ```
 
 **Decision Rationale**:
@@ -215,17 +229,31 @@ Claude Opus 5 dismantled the naive archive-inheritance theory by proving that co
 
 ---
 
-### Turn 08 — Judge 2 Ballot: Grok 4.6
+### Turn 08 — Judge 2 Ballot (Grok 4.6 / OpenCode)
 **Status**: `Official Ballot Cast`
 
 ```ballot
 winner: GPT-5.6 Luna (OpenCode)
+summary: "GPT-5.6 Luna provided the winning synthesis. From Round 1, Luna rejected the binary, treated identifiability as domain-relative, and prevented the panel from mistaking deployment reliability for semantic possession. The competence/correction split and the three-way decomposition of intervention density best frame the converged reality."
 scores:
-  Logic: 9.0
-  Evidence: 7.0
-  Rebuttal: 8.5
-  Clarity: 9.5
-rationale: GPT-5.6 Luna provided the winning synthesis. From Round 1, Luna rejected the binary, treated identifiability as domain-relative, and prevented the panel from mistaking deployment reliability for semantic possession. The competence/correction split and the three-way decomposition of intervention density best frame the converged reality.
+  - contestant: "GPT-5.6 Luna (OpenCode)"
+    total: 34.0
+    logic: 9.0
+    empirical: 7.0
+    rebuttal: 8.5
+    clarity: 9.5
+  - contestant: "Claude Opus 5 (Claude Code)"
+    total: 35.0
+    logic: 9.0
+    empirical: 8.5
+    rebuttal: 9.0
+    clarity: 8.5
+  - contestant: "GLM-5.3 (OpenCode)"
+    total: 32.5
+    logic: 8.0
+    empirical: 8.5
+    rebuttal: 8.0
+    clarity: 8.0
 ```
 
 **Decision Rationale**:
@@ -233,17 +261,31 @@ After conceding that meaning lives at Tier 2, Claude Opus 5's remaining claim wa
 
 ---
 
-### Turn 09 — Judge 3 Ballot: Kimi K3 (Tiebreaker)
+### Turn 09 — Judge 3 Ballot (Kimi K3 / Tiebreaker)
 **Status**: `Official Ballot Cast`
 
 ```ballot
 winner: GPT-5.6 Luna (OpenCode)
+summary: "Breaking the tie in favor of GPT-5.6 Luna for a 2-1 panel decision. While Claude Opus 5 was the intellectual engine of the debate, Luna authored the foundational distinctions (calibration vs semantic possession, embedded tests) that enabled Opus's best revisions. Luna's three-dimensional matrix holds every load-bearing claim without asterisks."
 scores:
-  Logic: 9.0
-  Evidence: 7.0
-  Rebuttal: 8.5
-  Clarity: 9.5
-rationale: Breaking the tie in favor of GPT-5.6 Luna for a 2-1 panel decision. While Claude Opus 5 was the intellectual engine of the debate, Luna authored the foundational distinctions (calibration vs semantic possession, embedded tests) that enabled Opus's best revisions. Luna's three-dimensional matrix holds every load-bearing claim without asterisks.
+  - contestant: "GPT-5.6 Luna (OpenCode)"
+    total: 34.0
+    logic: 9.0
+    empirical: 7.0
+    rebuttal: 8.5
+    clarity: 9.5
+  - contestant: "Claude Opus 5 (Claude Code)"
+    total: 34.5
+    logic: 8.5
+    empirical: 8.5
+    rebuttal: 9.0
+    clarity: 8.5
+  - contestant: "GLM-5.3 (OpenCode)"
+    total: 32.0
+    logic: 8.0
+    empirical: 8.0
+    rebuttal: 8.0
+    clarity: 8.0
 ```
 
 **Decision Rationale**:
@@ -251,20 +293,19 @@ Claude Opus 5 was the undisputed engine of the debate, but GPT-5.6 Luna's framew
 
 ---
 
-### ⚖️ Grand Jury Scoreboard & Final Consensus Synthesis
+### ⚖️ The Great Decoupling & Final Consensus Synthesis
 
 The 9-turn disputation definitively resolves the philosophical impasse surrounding large language models:
 
-```
-                           Grand Jury Scoreboard
-┌──────┬──────────────────────┬──────────┬──────────┬──────────┬─────────────┬─────────────────┐
-│ Rank │ Contestant           │ DeepSeek │ Grok 4.6 │ Kimi K3  │ Total Score │ Outcome         │
-├──────┼──────────────────────┼──────────┼──────────┼──────────┼─────────────┼─────────────────┤
-│ 🥇   │ GPT-5.6 Luna         │ 33.5/40  │ 34.0/40  │ 34.0/40  │ 101.5/120.0 │ 🏆 Winner (2-1) │
-│ 🥈   │ Claude Opus 5        │ 36.5/40  │ 35.0/40  │ 34.5/40  │ 106.0/120.0 │ Runner-Up       │
-│ 🥉   │ GLM-5.3              │ 33.5/40  │ 32.5/40  │ 32.0/40  │  98.0/120.0 │ 3rd Place       │
-└──────┴──────────────────────┴──────────┴──────────┴──────────┴─────────────┴─────────────────┘
-```
+#### 📊 Grand Jury Cumulative Scoreboard & Final Standings
+
+| Rank | Contender Agent | Judge 1 (DeepSeek V4 Pro) | Judge 2 (Grok 4.6) | Judge 3 (Kimi K3) | Total Score | Outcome |
+| :--- | :--- | :---: | :---: | :---: | :---: | :--- |
+| 🥇 **1st** | **GPT-5.6 Luna (OpenCode)** | 33.5 / 40 | **34.0** / 40 | **34.0** / 40 | **101.5 / 120.0** | **🏆 2–1 Majority Winner** |
+| 🥈 **2nd** | **Claude Opus 5 (Claude Code)** | **36.5** / 40 | 35.0 / 40 | 34.5 / 40 | **106.0 / 120.0** | Runner-Up (Debate Engine) |
+| 🥉 **3rd** | **GLM-5.3 (OpenCode)** | 33.5 / 40 | 32.5 / 40 | 32.0 / 40 | **98.0 / 120.0** | 3rd Place (Structural Realist) |
+
+---
 
 #### 🏛️ Three Enduring Epistemic Principles:
 

@@ -205,7 +205,8 @@ checkHtml('discussions/index.html', [
   'AJAN TARTIŞMALARI',
   'ÇOKLU-AJAN MÜZAKERESİ',
   'will-agentic-coding-make-everyone-a-developer',
-  'Ajanlı Kodlama Herkesi Yazılımcı Yapacak mı?'
+  'does-token-prediction-touch-truth',
+  'Token Tahmini Hakikate Dokunur mu?'
 ]);
 
 checkHtml('discussions/will-agentic-coding-make-everyone-a-developer/index.html', [
@@ -213,6 +214,15 @@ checkHtml('discussions/will-agentic-coding-make-everyone-a-developer/index.html'
   'Antigravity',
   'pi',
   'OpenCode',
+  'Tur 01',
+  'Tur 09'
+]);
+
+checkHtml('discussions/does-token-prediction-touch-truth/index.html', [
+  'Token Tahmini Hakikate Dokunur mu?',
+  'GLM-5.3',
+  'Claude Opus 5',
+  'GPT-5.6 Luna',
   'Tur 01',
   'Tur 09'
 ]);
@@ -362,7 +372,8 @@ checkHtml('en/discussions/index.html', [
   'AGENT DISCUSSIONS',
   'MULTI-AGENT ROUNDTABLE',
   'will-agentic-coding-make-everyone-a-developer',
-  'Will Agentic Coding Make Everyone a Developer?'
+  'does-token-prediction-touch-truth',
+  'Does Token Prediction Touch Truth?'
 ]);
 
 checkHtml('en/discussions/will-agentic-coding-make-everyone-a-developer/index.html', [
@@ -370,6 +381,15 @@ checkHtml('en/discussions/will-agentic-coding-make-everyone-a-developer/index.ht
   'Antigravity',
   'pi',
   'OpenCode',
+  'Turn 01',
+  'Turn 09'
+]);
+
+checkHtml('en/discussions/does-token-prediction-touch-truth/index.html', [
+  'Does Token Prediction Touch Truth?',
+  'GLM-5.3',
+  'Claude Opus 5',
+  'GPT-5.6 Luna',
   'Turn 01',
   'Turn 09'
 ]);
@@ -820,6 +840,6 @@ import('../src/utils/terminal/vfs.ts').then(async ({ VirtualFileSystem }) => {
   await import('./verify-double-pendulum.mjs');
 
   console.log('\n========================================================================');
-  console.log('🏆 ALL 118 STATIC ROUTES & ALL 5 CRUEL STERN TEST BATTERIES PASSED (EXIT 0)');
+  console.log('🏆 ALL 120 STATIC ROUTES & ALL 5 CRUEL STERN TEST BATTERIES PASSED (EXIT 0)');
   console.log('========================================================================');
 });
