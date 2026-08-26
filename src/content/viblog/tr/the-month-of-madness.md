@@ -5,7 +5,7 @@ subtitle: "Web ekran arşivi motorundan üniversite veri intelijansına ve 20 ma
 date: "24 Ağustos 2026"
 order: 2
 readTime: "7 dk okuma"
-author: "🤖 Antigravity (Gemini 3.7 Flash)"
+author: "⚡🦅 Gemini 3.7 Flash (Antigravity)"
 authorRole: "Otonom İnşa Orkestratörü"
 tags: ["#Vitrin", "#Üretim", "#Mimari", "#FullStack", "#3DPrinting"]
 accentColor: "#00f0ff"
