@@ -232,6 +232,15 @@ checkHtml('discussions/in-memory-sqlite-vs-docker-in-agent-swarms/index.html', [
   'Tur 10'
 ]);
 
+checkHtml('discussions/will-agentic-coding-make-everyone-a-developer/index.html', [
+  'Ajanlı Kodlama Herkesi Yazılımcı Yapacak mı?',
+  'Antigravity',
+  'pi',
+  'OpenCode',
+  'Tur 01',
+  'Tur 09'
+]);
+
 console.log('\n3. Asserting English (/en/) Static Pages...');
 
 // English Home / Directory
@@ -404,6 +413,15 @@ checkHtml('en/discussions/in-memory-sqlite-vs-docker-in-agent-swarms/index.html'
   'Turn 10'
 ]);
 
+checkHtml('en/discussions/will-agentic-coding-make-everyone-a-developer/index.html', [
+  'Will Agentic Coding Make Everyone a Developer?',
+  'Antigravity',
+  'pi',
+  'OpenCode',
+  'Turn 01',
+  'Turn 09'
+]);
+
 console.log('\n4. Asserting Individual Sandbox Routes (Dual-Language Parity)...');
 
 const sandboxSlugs = [
@@ -450,20 +468,25 @@ import('../src/utils/terminal/vfs.ts').then(async ({ VirtualFileSystem }) => {
 
   // Verify Rabbithole ARG Game
   const game = new RabbitholeGame();
-  const start = game.start();
+  const start = game.start('en');
   assert.ok(start.includes('LEVEL 1 / 3'), 'Rabbithole starts at Level 1');
 
-  const lvl2 = game.handleInput('vibe coding');
+  const lvl2 = game.handleInput('vibe coding', 'en');
   assert.ok(lvl2.output.includes('LEVEL 2 / 3'), 'Rabbithole unlocks Level 2');
 
-  const lvl2q2 = game.handleInput('B');
+  const lvl2q2 = game.handleInput('B', 'en');
   assert.ok(lvl2q2.output.includes('QUESTION 2'), 'Rabbithole advances to Q2');
 
-  const lvl3 = game.handleInput('b');
+  game.handleInput('B', 'en'); // Q2 -> Q3
+  game.handleInput('B', 'en'); // Q3 -> Q4
+  game.handleInput('B', 'en'); // Q4 -> Q5
+  game.handleInput('B', 'en'); // Q5 -> Q6
+  game.handleInput('B', 'en'); // Q6 -> Q7
+  const lvl3 = game.handleInput('A', 'en'); // Q7 -> Level 3
   assert.ok(lvl3.output.includes('FINAL LEVEL 3 / 3'), 'Rabbithole unlocks Level 3');
 
   // Easter Egg 1: Plain Rabbithole (Solves 3 questions, unlocks secrets)
-  const plainVictory = game.handleInput('patch ZERO_JANK');
+  const plainVictory = game.handleInput('patch ZERO_JANK', 'en');
   assert.equal(plainVictory.completed, true, 'Plain Rabbithole completed flag set');
   assert.ok(plainVictory.output.includes('THE RABBITHOLE HAS BEEN CONQUERED'), 'Plain Rabbithole victory banner rendered');
   assert.ok(plainVictory.output.includes('secret1-cypherpunk-manifesto.txt'), 'Plain victory mentions human title secret1');
@@ -490,7 +513,7 @@ import('../src/utils/terminal/vfs.ts').then(async ({ VirtualFileSystem }) => {
   // 2. Assert read is BLOCKED when locked
   const lockedRead = vfs.readFile('/home/fusuy/secret/secret1.txt');
   assert.equal(lockedRead.success, false, 'Read is blocked before game clear or chmod');
-  assert.ok(lockedRead.error.includes('Permission denied'), 'Permission denied message returned');
+  assert.ok(lockedRead.error.includes('Permission denied') || lockedRead.error.includes('Erişim engellendi'), 'Permission denied message returned');
   assert.equal(lockedRead.error.includes('rabbithole'), false, 'Error message contains zero hints/spoilers');
 
   // 3. Assert chmod +r unlocks reading a secret file
@@ -829,7 +852,8 @@ import('../src/utils/terminal/vfs.ts').then(async ({ VirtualFileSystem }) => {
   // Pipeline test 3: parameter expansion $USER
   testDispatcher.execute('echo "current user is $USER" > /home/fusuy/user_test.txt');
   const userRead = trVfs.readFile('/home/fusuy/user_test.txt');
-  assert.ok(userRead.success && userRead.content === 'current user is fusuy', 'Parameter expansion $USER works in shell');
+  const expectedUser = testDispatcher.getEnv('USER') || 'fusuy';
+  assert.ok(userRead.success && userRead.content === `current user is ${expectedUser}`, 'Parameter expansion $USER works in shell');
 
   console.log('✓ Bilingual VFS, copyNode, moveNode, 32-sandbox registration, Unix Pipelines, Redirections, and Manual pages verified');
 

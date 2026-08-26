@@ -2,6 +2,7 @@ import type { ExecutionContext, CommandResult } from './types.ts';
 import type { CommandRegistry } from './registry.ts';
 import { escapeHtml } from './ansi.ts';
 import { terminalSound } from './sound.ts';
+import { getTerminalDifficulty, getCommandSuggestions } from './difficulty.ts';
 
 export interface RedirectionNode {
   type: '>' | '>>' | '<';
@@ -283,13 +284,19 @@ export class ShellEvaluator {
     // Script execution delegation
     if (cleanName.startsWith('./') || cleanName.endsWith('.sh') || cleanName.endsWith('.run')) {
       const shCmd = this.registry.get('sh');
-      if (shCmd) return shCmd.execute([cmdName, ...args], { ...ctx, stdinText });
+      if (shCmd) {
+        const res = shCmd.execute([cmdName, ...args], { ...ctx, stdinText });
+        return res instanceof Promise ? { rawText: "Async script running in background.", exitCode: 0 } : res;
+      }
     }
 
     // Special test bracket command
     if (cleanName === '[') {
       const testCmd = this.registry.get('test');
-      if (testCmd) return testCmd.execute(args, { ...ctx, stdinText });
+      if (testCmd) {
+        const res = testCmd.execute(args, { ...ctx, stdinText });
+        return res instanceof Promise ? { rawText: "Async test running in background.", exitCode: 0 } : res;
+      }
     }
 
     // Man command delegation with full registry manpages
@@ -341,7 +348,58 @@ export class ShellEvaluator {
       return execRes;
     }
 
-    return { error: `command not found: "${cmdName}". Type help or man for manuals.`, exitCode: 127 };
+    const diff = ctx.difficulty || getTerminalDifficulty();
+    const isTr = ctx.vfs?.lang === 'tr';
+    const allCmds = this.registry.getNames();
+
+    if (diff === 'beginner') {
+      const suggestions = getCommandSuggestions(cleanName, allCmds);
+      if (suggestions.length > 0) {
+        const buttons = suggestions
+          .map(
+            s =>
+              `<button type="button" class="term-chip px-2 py-0.5 bg-neutral-900 border border-[#00f0ff] hover:bg-[#00f0ff] hover:text-black text-[#00f0ff] text-xs font-mono rounded cursor-pointer transition-colors" data-command="${escapeHtml(s)}${args.length ? ' ' + escapeHtml(args.join(' ')) : ''}">${escapeHtml(s)}</button>`
+          )
+          .join(' ');
+        const html = `
+<div class="p-2.5 bg-neutral-950 border border-neutral-800 text-neutral-300 font-mono text-xs space-y-1.5 my-1">
+  <div class="text-[#ff2a85] font-bold">yusufsh: ${isTr ? `komut bulunamadı: "${cmdName}"` : `command not found: "${cmdName}"`}</div>
+  <div class="flex items-center space-x-2 text-[11px]">
+    <span class="text-[#ffe600] font-bold">💡 ${isTr ? 'Bunu mu demek istediniz?' : 'Did you mean:'}</span>
+    <span class="flex flex-wrap gap-1.5">${buttons}</span>
+  </div>
+  <div class="text-[10px] text-neutral-500 pt-0.5">${isTr ? 'Tüm komutları görmek için ' : 'To see all available commands, type '}<code class="text-white">help</code>.</div>
+</div>`;
+        return {
+          html,
+          error: isTr ? `yusufsh: komut bulunamadı: "${cmdName}".` : `yusufsh: command not found: "${cmdName}".`,
+          exitCode: 127
+        };
+      }
+
+      return {
+        html: `
+<div class="p-2 bg-neutral-950 border border-neutral-800 text-neutral-300 font-mono text-xs space-y-1 my-1">
+  <div class="text-[#ff2a85] font-bold">yusufsh: ${isTr ? `komut bulunamadı: "${cmdName}"` : `command not found: "${cmdName}"`}</div>
+  <div class="text-[11px] text-neutral-400">💡 ${isTr ? 'Kullanılabilir komutların listesi için <code class="text-white">help</code> yazın veya başlangıç kartındaki butonlara tıklayın.' : 'Type <code class="text-white">help</code> to see available commands or click buttons in the welcome card.'}</div>
+</div>`,
+        error: isTr ? `yusufsh: komut bulunamadı: "${cmdName}".` : `yusufsh: command not found: "${cmdName}".`,
+        exitCode: 127
+      };
+    }
+
+    if (diff === 'intermediate') {
+      const notFoundMsg = isTr
+        ? `yusufsh: komut bulunamadı: "${cmdName}". Kullanım kılavuzları için "help" veya "man" yazın.`
+        : `yusufsh: command not found: "${cmdName}". Type help or man for manuals.`;
+      return { error: notFoundMsg, exitCode: 127 };
+    }
+
+    // Expert mode: raw minimalist Unix error
+    const expertMsg = isTr
+      ? `yusufsh: komut bulunamadı: "${cmdName}"`
+      : `yusufsh: command not found: "${cmdName}"`;
+    return { error: expertMsg, exitCode: 127 };
   }
 
   evalPipeline(pipelineStr: string, ctx: ExecutionContext): number {
@@ -378,17 +436,22 @@ export class ShellEvaluator {
 
       let result: CommandResult;
       if (cmdDef) {
-        const res = cmdDef.execute(tokens.slice(1), { ...ctx, stdinText: currentStdin });
+        const res = cmdDef.execute(tokens.slice(1), { ...ctx, stdinText: currentStdin, registry: this.registry });
         if (res instanceof Promise) {
           result = { rawText: "Async task started in background.", exitCode: 0 };
         } else {
           result = res;
         }
       } else {
-        result = this.evalSingleCommand(tokens, currentStdin, ctx);
+        result = this.evalSingleCommand(tokens, currentStdin, { ...ctx, registry: this.registry });
       }
 
-      if (result.error) {
+      if (result.html && result.error) {
+        ctx.lastExitCode = result.exitCode ?? 1;
+        ctx.ctx.appendOutput(result.html);
+        terminalSound.playTerminalBell(true);
+        return ctx.lastExitCode;
+      } else if (result.error) {
         ctx.lastExitCode = result.exitCode ?? 1;
         ctx.ctx.appendOutput(`<div class="text-red-400 font-mono text-xs">${escapeHtml(result.error)}</div>`);
         terminalSound.playTerminalBell(true);

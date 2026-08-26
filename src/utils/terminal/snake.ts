@@ -16,9 +16,12 @@ export class SnakeGame {
     this.container = container;
   }
 
+  private isGameOver = false;
+
   start(): void {
     this.stop();
     this.isActive = true;
+    this.isGameOver = false;
     this.snake = [
       { x: 6, y: 6 },
       { x: 5, y: 6 },
@@ -48,29 +51,48 @@ export class SnakeGame {
 
     this.keyListener = (e: KeyboardEvent) => {
       if (!this.isActive) return;
+
+      const navKeys = ['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', ' ', 'PageUp', 'PageDown', 'Home', 'End'];
+      if (navKeys.includes(e.key)) {
+        e.preventDefault();
+      }
+
+      if (this.isGameOver) {
+        if (e.key === 'q' || e.key === 'Q' || e.key === 'Escape' || e.key === 'Enter' || e.key === ' ') {
+          e.preventDefault();
+          this.stop();
+        }
+        return;
+      }
+
       if (e.key === 'ArrowUp' || e.key === 'w' || e.key === 'W') {
-        if (this.dir.y === 0) { this.dir = { x: 0, y: -1 }; e.preventDefault(); }
+        e.preventDefault();
+        if (this.dir.y === 0) { this.dir = { x: 0, y: -1 }; }
       } else if (e.key === 'ArrowDown' || e.key === 's' || e.key === 'S') {
-        if (this.dir.y === 0) { this.dir = { x: 0, y: 1 }; e.preventDefault(); }
+        e.preventDefault();
+        if (this.dir.y === 0) { this.dir = { x: 0, y: 1 }; }
       } else if (e.key === 'ArrowLeft' || e.key === 'a' || e.key === 'A') {
-        if (this.dir.x === 0) { this.dir = { x: -1, y: 0 }; e.preventDefault(); }
+        e.preventDefault();
+        if (this.dir.x === 0) { this.dir = { x: -1, y: 0 }; }
       } else if (e.key === 'ArrowRight' || e.key === 'd' || e.key === 'D') {
-        if (this.dir.x === 0) { this.dir = { x: 1, y: 0 }; e.preventDefault(); }
+        e.preventDefault();
+        if (this.dir.x === 0) { this.dir = { x: 1, y: 0 }; }
       } else if (e.key === 'q' || e.key === 'Q' || e.key === 'Escape') {
+        e.preventDefault();
         this.stop();
-        this.container.innerHTML += '<div class="text-xs text-neutral-400 mt-2">// Snake game terminated.</div>';
       }
     };
 
-    window.addEventListener('keydown', this.keyListener);
-
-    this.intervalId = window.setInterval(() => {
-      this.step(boardEl, scoreEl);
-    }, 130);
+    if (typeof window !== 'undefined') {
+      window.addEventListener('keydown', this.keyListener);
+      this.intervalId = window.setInterval(() => {
+        this.step(boardEl, scoreEl);
+      }, 130);
+    }
   }
 
   private step(boardEl: HTMLElement | null, scoreEl: HTMLElement | null): void {
-    if (!this.isActive) return;
+    if (!this.isActive || this.isGameOver) return;
 
     const head = {
       x: (this.snake[0].x + this.dir.x + this.W) % this.W,
@@ -79,10 +101,14 @@ export class SnakeGame {
 
     // Collision check
     if (this.snake.some(seg => seg.x === head.x && seg.y === head.y)) {
-      this.stop();
+      this.isGameOver = true;
+      if (this.intervalId !== null) {
+        if (typeof window !== 'undefined') clearInterval(this.intervalId);
+        this.intervalId = null;
+      }
       if (this.score > this.highScore) this.highScore = this.score;
       if (boardEl) {
-        boardEl.textContent += `\n💥 GAME OVER! Final Score: ${this.score}. Type 'snake' to play again.`;
+        boardEl.textContent += `\n💥 GAME OVER! Score: ${this.score}. Press [Q] or [Enter] to exit.`;
       }
       return;
     }
@@ -130,13 +156,15 @@ export class SnakeGame {
 
   stop(): void {
     this.isActive = false;
+    this.isGameOver = false;
     if (this.intervalId !== null) {
-      clearInterval(this.intervalId);
+      if (typeof window !== 'undefined') clearInterval(this.intervalId);
       this.intervalId = null;
     }
     if (this.keyListener) {
-      window.removeEventListener('keydown', this.keyListener);
+      if (typeof window !== 'undefined') window.removeEventListener('keydown', this.keyListener);
       this.keyListener = null;
     }
+    this.container.innerHTML = '';
   }
 }

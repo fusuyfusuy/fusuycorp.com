@@ -1,5 +1,7 @@
 import type { CommandDef } from '../types.ts';
 import { escapeHtml } from '../ansi.ts';
+import { parseCliArgs } from '../parser.ts';
+import { getTerminalI18n } from '../i18n.ts';
 
 export const textCommands: CommandDef[] = [
   {
@@ -241,16 +243,19 @@ export const textCommands: CommandDef[] = [
       examples: ["cat /etc/passwd | sort", "sort -n numbers.txt", "sort -r -u whoami.txt"]
     },
     execute: (args, ctx) => {
-      const isNumeric = args.includes('-n');
-      const isReverse = args.includes('-r');
-      const isUnique = args.includes('-u');
-      const isIgnoreCase = args.includes('-f') || args.includes('-i');
-      const keyIdx = args.indexOf('-k');
-      const colNum = keyIdx !== -1 && args[keyIdx + 1] ? parseInt(args[keyIdx + 1], 10) - 1 : null;
-      const delimIdx = args.indexOf('-t');
-      const delim = delimIdx !== -1 && args[delimIdx + 1] ? args[delimIdx + 1] : null;
+      const parsed = parseCliArgs(args, {
+        booleanFlags: ['-n', '-r', '-u', '-f', '-i'],
+        valueFlags: ['-k', '-t']
+      });
 
-      const fileArgs = args.filter((a, i) => !a.startsWith('-') && (keyIdx === -1 || i !== keyIdx + 1) && (delimIdx === -1 || i !== delimIdx + 1));
+      const isNumeric = parsed.flags['-n'];
+      const isReverse = parsed.flags['-r'];
+      const isUnique = parsed.flags['-u'];
+      const isIgnoreCase = parsed.flags['-f'] || parsed.flags['-i'];
+      const colNum = parsed.values['-k'] ? parseInt(parsed.values['-k'], 10) - 1 : null;
+      const delim = parsed.values['-t'] || null;
+
+      const fileArgs = parsed.positional;
       let sourceText = ctx.stdinText || '';
 
       if (fileArgs.length > 0) {
@@ -463,9 +468,12 @@ export const textCommands: CommandDef[] = [
       examples: ["sed 's/fusuy/yusuf/g' whoami.txt", "cat .zshrc | sed 's/raw_escaped/rich_html/g'"]
     },
     execute: (args, ctx) => {
-      const exprIdx = args.indexOf('-e');
-      const expr = exprIdx !== -1 && args[exprIdx + 1] ? args[exprIdx + 1] : args[0];
-      const fileArgs = args.filter((a, i) => !a.startsWith('-') && (exprIdx === -1 || i !== exprIdx + 1) && a !== expr);
+      const parsed = parseCliArgs(args, {
+        valueFlags: ['-e']
+      });
+
+      const expr = parsed.values['-e'] || parsed.positional[0];
+      const fileArgs = parsed.values['-e'] ? parsed.positional : parsed.positional.slice(1);
 
       if (!expr) return { error: "sed: missing command", exitCode: 1 };
 
@@ -595,6 +603,12 @@ export const textCommands: CommandDef[] = [
   {
     name: 'rot13',
     description: 'ROT13 Caesar cipher encoder/decoder',
+    man: {
+      name: "rot13 - ROT13 Caesar cipher encoder/decoder",
+      synopsis: "rot13 [string...]  or  cat <file> | rot13",
+      desc: "Rotate ASCII alphabet characters by 13 positions. Self-inverse encryption function commonly used for spoiler text and ARG puzzle stages.",
+      examples: ["rot13 \"IVOR PBQVAT\"", "echo 'hello' | rot13", "rot13 URYYB"]
+    },
     execute: (args, ctx) => {
       const text = args.join(' ') || (ctx.stdinText ? ctx.stdinText : '');
       if (!text) return { error: "rot13: missing input text", exitCode: 1 };
@@ -608,6 +622,12 @@ export const textCommands: CommandDef[] = [
   {
     name: 'base64',
     description: 'Base64 encoder and decoder',
+    man: {
+      name: "base64 - base64 encode/decode data and print to standard output",
+      synopsis: "base64 [-d|--decode] [file|string]",
+      desc: "Base64 encode or decode FILE, or standard input, to standard output.",
+      examples: ["echo 'hello world' | base64", "base64 -d payload.b64", "echo 'Y3liZXJwdW5r' | base64 -d"]
+    },
     execute: (args, ctx) => {
       const isDecode = args.includes('-d') || args.includes('--decode');
       const cleanArgs = args.filter(a => a !== '-d' && a !== '--decode');

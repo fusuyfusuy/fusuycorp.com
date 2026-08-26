@@ -5,6 +5,12 @@ import type { PipesGame } from './pipes.ts';
 import type { LessPager } from './less.ts';
 import type { VimEditor } from './vim.ts';
 import type { NanoEditor } from './nano.ts';
+import type { StarfieldSimulation } from './starfield.ts';
+import type { CavaVisualizer } from './visualizer.ts';
+import type { BtopMonitor } from './btop.ts';
+import type { IcebreakGame } from './icebreak.ts';
+import type { TmuxManager } from './tmux.ts';
+import type { TerminalDifficulty } from './difficulty.ts';
 
 export interface ManPage {
   name: string;
@@ -21,6 +27,12 @@ export interface CommandContext {
   less?: LessPager;
   vim?: VimEditor;
   nano?: NanoEditor;
+  starfield?: StarfieldSimulation;
+  cava?: CavaVisualizer;
+  btop?: BtopMonitor;
+  icebreak?: IcebreakGame;
+  tmux?: TmuxManager;
+  difficulty?: TerminalDifficulty;
   history: string[];
   outputEl: HTMLElement | Record<string, unknown>;
   appendOutput: (html: string) => void;
@@ -37,8 +49,10 @@ export interface ExecutionContext {
   signal?: AbortSignal;
   lastExitCode: number;
   pid?: number;
+  difficulty?: TerminalDifficulty;
   ctx: CommandContext;
   dispatcher?: any;
+  registry?: any;
   spawnProcess?: (cmd: string, runner: (signal: AbortSignal) => Promise<void>) => number;
   executeCommand?: (raw: string) => Promise<void> | void;
 }
@@ -65,3 +79,5 @@ export interface VirtualJob {
   controller: AbortController;
   startTime: number;
 }
+
+export type { TerminalDifficulty } from './difficulty.ts';

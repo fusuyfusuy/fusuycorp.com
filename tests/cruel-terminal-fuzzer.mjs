@@ -52,7 +52,7 @@ exec('export FOO="bar_value_123"');
 exec('echo "FOO is $FOO and user is $USER" > /home/fusuy/env_exp_test.txt');
 const envRead = vfs.readFile('/home/fusuy/env_exp_test.txt');
 assert.ok(envRead.content.includes('bar_value_123'), 'Custom exported variable $FOO expanded');
-assert.ok(envRead.content.includes('fusuy'), 'System variable $USER expanded');
+assert.ok(envRead.content.includes(dispatcher.getEnv('USER')) || envRead.content.includes('fusuy'), 'System variable $USER expanded');
 
 // Non-existent variable must not crash
 assert.doesNotThrow(() => exec('echo "unknown $DOES_NOT_EXIST_XYZ_999"'), 'Unknown variable expansion does not throw');

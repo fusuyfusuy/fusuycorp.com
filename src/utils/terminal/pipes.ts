@@ -5,6 +5,7 @@ export class PipesGame {
   private mountEl: HTMLElement;
   private timer: number | null = null;
   private canvasEl: HTMLElement | null = null;
+  private keyListener: ((e: KeyboardEvent) => void) | null = null;
   isActive: boolean = false;
   private width: number = 60;
   private height: number = 18;
@@ -88,9 +89,20 @@ export class PipesGame {
 
     this.render();
 
-    this.timer = window.setInterval(() => {
-      this.step();
-    }, 60);
+    if (typeof window !== 'undefined') {
+      this.timer = window.setInterval(() => {
+        this.step();
+      }, 60);
+
+      this.keyListener = (e: KeyboardEvent) => {
+        if (!this.isActive) return;
+        if (e.key === 'Escape' || e.key === 'q' || e.key === 'Q') {
+          e.preventDefault();
+          this.stop();
+        }
+      };
+      window.addEventListener('keydown', this.keyListener);
+    }
   }
 
   private step() {
@@ -98,25 +110,29 @@ export class PipesGame {
 
     for (const pipe of this.pipes) {
       const oldDir = pipe.dir;
-      // 25% chance to change direction
-      if (Math.random() < 0.25) {
-        // Can turn left or right, but not 180 reverse
-        const turns = [ (oldDir + 1) % 4, (oldDir + 3) % 4 ];
-        pipe.dir = turns[Math.floor(Math.random() * turns.length)];
+      const turnProb = Math.random();
+
+      // 25% chance to turn left or right
+      if (turnProb < 0.25) {
+        pipe.dir = (pipe.dir + 3) % 4; // Turn left
+      } else if (turnProb < 0.5) {
+        pipe.dir = (pipe.dir + 1) % 4; // Turn right
       }
 
-      const key = `${oldDir},${pipe.dir}`;
-      const char = this.pipeChars[key] || (pipe.dir % 2 === 0 ? '│' : '─');
+      const charKey = `${oldDir},${pipe.dir}`;
+      const char = this.pipeChars[charKey] || '+';
 
       const idx = pipe.y * this.width + pipe.x;
       this.grid[idx] = char;
       this.colorGrid[idx] = pipe.color;
 
-      // Move forward in current direction
-      if (pipe.dir === 0) pipe.y--; // Up
-      else if (pipe.dir === 1) pipe.x++; // Right
-      else if (pipe.dir === 2) pipe.y++; // Down
-      else if (pipe.dir === 3) pipe.x--; // Left
+      // Advance in current direction
+      switch (pipe.dir) {
+        case 0: pipe.y--; break; // Up
+        case 1: pipe.x++; break; // Right
+        case 2: pipe.y++; break; // Down
+        case 3: pipe.x--; break; // Left
+      }
 
       // Toroidal wrap around edges
       if (pipe.x < 0) pipe.x = this.width - 1;
@@ -151,8 +167,12 @@ export class PipesGame {
   stop() {
     this.isActive = false;
     if (this.timer) {
-      clearInterval(this.timer);
+      if (typeof window !== 'undefined') clearInterval(this.timer);
       this.timer = null;
+    }
+    if (this.keyListener) {
+      if (typeof window !== 'undefined') window.removeEventListener('keydown', this.keyListener);
+      this.keyListener = null;
     }
     this.mountEl.innerHTML = '';
   }

@@ -12,7 +12,7 @@ const { lang = 'tr' } = Astro.props;
 <div 
   id="quake-terminal-overlay" 
   transition:persist="quake-terminal-overlay"
-  class="fixed inset-x-0 top-0 z-[99999] bg-[#0c0d10]/95 backdrop-blur-md border-b-4 border-[#ffe600] text-neutral-200 font-mono shadow-[0px_10px_30px_rgba(0,0,0,0.8)] select-none flex flex-col pointer-events-auto transition-all duration-200"
+  class="fixed inset-x-0 top-0 z-[99999] bg-[#0c0d10]/95 backdrop-blur-md border-b-4 border-[#ffe600] text-neutral-200 font-mono shadow-[0px_10px_30px_rgba(0,0,0,0.8)] select-none flex flex-col pointer-events-auto transition-all duration-200 overscroll-contain"
   style="height: 65vh; max-height: 580px; transform: translateY(-100%); display: none;"
   data-lang={lang}
   data-theme="cyberpunk"
@@ -32,6 +32,14 @@ const { lang = 'tr' } = Astro.props;
 
     <!-- Quick Toolbar Controls -->
     <div class="flex items-center space-x-2 text-[11px]">
+      <button 
+        id="term-difficulty-btn" 
+        type="button" 
+        title="Toggle Difficulty Mode (Beginner / Intermediate / Expert)"
+        class="px-2 py-0.5 border border-[#10b981] bg-neutral-900 hover:border-[#ffe600] hover:text-[#ffe600] text-[#10b981] font-mono cursor-pointer transition-colors font-bold">
+        🌱 BEGINNER
+      </button>
+
       <button 
         id="term-sound-btn" 
         type="button" 
@@ -84,8 +92,8 @@ const { lang = 'tr' } = Astro.props;
   <div id="terminal-game-mount" class="px-4 empty:hidden shrink-0 z-20"></div>
 
   <!-- Terminal Input Bar -->
-  <div class="border-t-2 border-neutral-800 bg-[#0c0d10] p-3 flex items-center space-x-2 shrink-0 z-20">
-    <span id="terminal-prompt-label" class="text-[#10b981] font-black text-xs sm:text-sm whitespace-nowrap">fusuy@workbench:~$</span>
+  <div id="terminal-input-bar" class="border-t-2 border-neutral-800 bg-[#0c0d10] p-3 flex items-center space-x-2 shrink-0 z-20 transition-opacity duration-150">
+    <span id="terminal-prompt-label" class="text-[#10b981] font-black text-xs sm:text-sm whitespace-nowrap">anonymous@quantum-relay:~$</span>
     <input 
       type="text" 
       id="terminal-input" 
@@ -105,33 +113,58 @@ const { lang = 'tr' } = Astro.props;
   import { LessPager } from '../utils/terminal/less';
   import { VimEditor } from '../utils/terminal/vim';
   import { NanoEditor } from '../utils/terminal/nano';
-  import { CommandDispatcher } from '../utils/terminal/commands';
+  import { StarfieldSimulation } from '../utils/terminal/starfield';
+  import { CavaVisualizer } from '../utils/terminal/visualizer';
+  import { BtopMonitor } from '../utils/terminal/btop';
+  import { IcebreakGame } from '../utils/terminal/icebreak';
+  import { TmuxManager } from '../utils/terminal/tmux';
+  import { CommandDispatcher, getOrAssignUserIdentity } from '../utils/terminal/commands';
   import { terminalSound } from '../utils/terminal/sound';
   import { TerminalSessionStore } from '../utils/terminal/session';
+  import {
+    getTerminalDifficulty,
+    setTerminalDifficulty,
+    cycleTerminalDifficulty,
+    DIFFICULTY_CONFIGS,
+    getWelcomeBannerHtml,
+    type TerminalDifficulty
+  } from '../utils/terminal/difficulty';
 
   function setupQuakeTerminal() {
     const rawOverlay = document.getElementById('quake-terminal-overlay');
     const rawInput = document.getElementById('terminal-input') as HTMLInputElement | null;
+    const rawInputBar = document.getElementById('terminal-input-bar');
     const rawOutput = document.getElementById('terminal-output');
     const rawGameMount = document.getElementById('terminal-game-mount');
     const rawPromptLabel = document.getElementById('terminal-prompt-label');
     const closeBtn = document.getElementById('close-terminal-btn');
     const soundBtn = document.getElementById('term-sound-btn');
+    const diffBtn = document.getElementById('term-difficulty-btn');
     const crtBtn = document.getElementById('term-crt-btn');
     const fullscreenBtn = document.getElementById('term-fullscreen-btn');
     const crtLayer = document.getElementById('terminal-crt-layer');
 
-    if (!rawOverlay || !rawInput || !rawOutput || !rawGameMount || !rawPromptLabel) return;
-
-    // Prevent double initialization if already bound
-    if ((rawOverlay as any).__initialized) return;
-    (rawOverlay as any).__initialized = true;
+    if (!rawOverlay || !rawInput || !rawInputBar || !rawOutput || !rawGameMount || !rawPromptLabel) return;
 
     const overlay: HTMLElement = rawOverlay;
     const input: HTMLInputElement = rawInput;
+    const inputBar: HTMLElement = rawInputBar;
     const output: HTMLElement = rawOutput;
     const gameMount: HTMLElement = rawGameMount;
     const promptLabel: HTMLElement = rawPromptLabel;
+
+    const pageLang = (document.documentElement.lang === 'en' || (typeof window !== 'undefined' && window.location.pathname.startsWith('/en')) || overlay.getAttribute('data-lang') === 'en' ? 'en' : 'tr') as 'tr' | 'en';
+
+    // Prevent double initialization if already bound, BUT synchronize language across page transitions
+    if ((rawOverlay as any).__initialized) {
+      const activeVfs = (window as any).__vfsInstance as VirtualFileSystem | undefined;
+      if (activeVfs && activeVfs.lang !== pageLang) {
+        activeVfs.setLanguage(pageLang);
+        window.dispatchEvent(new CustomEvent('terminal-lang-updated', { detail: { lang: pageLang } }));
+      }
+      return;
+    }
+    (rawOverlay as any).__initialized = true;
 
     let isOpen = false;
     let isFullscreen = false;
@@ -140,13 +173,13 @@ const { lang = 'tr' } = Astro.props;
     let historyIdx = -1;
     let promptBadge = '';
     let customPromptText: string | null = null;
+    const currentIdent = getOrAssignUserIdentity();
     let isReverseSearch = false;
     let reverseSearchQuery = '';
+    let dispatcher: CommandDispatcher | null = null;
 
-    const currentLang = (document.documentElement.lang === 'en' || overlay.getAttribute('data-lang') === 'en' ? 'en' : 'tr') as 'tr' | 'en';
-
-    // Initialize VFS, Rabbithole, Snake, Pipes, Less, Vim
-    const vfs = new VirtualFileSystem(currentLang);
+    // Initialize VFS, Rabbithole, Snake, Pipes, Less, Vim, Starfield, Cava
+    const vfs = new VirtualFileSystem(pageLang);
     (window as any).__vfsInstance = vfs;
     const rabbithole = new RabbitholeGame();
     const snake = new SnakeGame(gameMount);
@@ -154,6 +187,11 @@ const { lang = 'tr' } = Astro.props;
     const less = new LessPager(gameMount);
     const vim = new VimEditor(gameMount, vfs);
     const nano = new NanoEditor(gameMount, vfs);
+    const starfield = new StarfieldSimulation(gameMount);
+    const cava = new CavaVisualizer(gameMount);
+    const btop = new BtopMonitor(gameMount);
+    const icebreak = new IcebreakGame(gameMount);
+    const tmux = new TmuxManager(overlay, output);
 
     if (typeof localStorage !== 'undefined' && localStorage.getItem('_sys_k_c9')) {
       promptBadge = '👑';
@@ -173,7 +211,8 @@ const { lang = 'tr' } = Astro.props;
     function updateSoundButtonState() {
       if (!soundBtn) return;
       if (terminalSound.enabled) {
-        soundBtn.textContent = '🔊 AUDIO';
+        const ambientTag = terminalSound.ambientType !== 'off' ? ` (${terminalSound.ambientType})` : '';
+        soundBtn.textContent = `🔊 AUDIO${ambientTag}`;
         soundBtn.classList.add('border-[#ffe600]', 'text-[#ffe600]');
       } else {
         soundBtn.textContent = '🔇 MUTED';
@@ -181,15 +220,37 @@ const { lang = 'tr' } = Astro.props;
       }
     }
 
+    function updateDifficultyButtonState() {
+      if (!diffBtn) return;
+      const diff = getTerminalDifficulty();
+      const conf = DIFFICULTY_CONFIGS[diff];
+      const activeLang = vfs.lang;
+      const label = activeLang === 'tr' ? conf.badgeTr : conf.badgeEn;
+      diffBtn.textContent = `${conf.icon} ${label}`;
+      if (diff === 'beginner') {
+        diffBtn.className = 'px-2 py-0.5 border border-[#10b981] bg-neutral-900 hover:border-[#ffe600] hover:text-[#ffe600] text-[#10b981] font-mono cursor-pointer transition-colors font-bold';
+      } else if (diff === 'intermediate') {
+        diffBtn.className = 'px-2 py-0.5 border border-[#00f0ff] bg-neutral-900 hover:border-[#ffe600] hover:text-[#ffe600] text-[#00f0ff] font-mono cursor-pointer transition-colors font-bold';
+      } else {
+        diffBtn.className = 'px-2 py-0.5 border border-[#ff2a85] bg-neutral-900 hover:border-[#ffe600] hover:text-[#ffe600] text-[#ff2a85] font-mono cursor-pointer transition-colors font-bold';
+      }
+    }
+    updateDifficultyButtonState();
+
     const welcomeMsgEl = document.getElementById('terminal-welcome-msg');
     function updateWelcomeBanner() {
       if (welcomeMsgEl) {
-        welcomeMsgEl.innerHTML = vfs.getWelcomeBannerHtml(vfs.lang);
+        const diff = getTerminalDifficulty();
+        welcomeMsgEl.innerHTML = getWelcomeBannerHtml(vfs.lang, diff);
       }
     }
     updateWelcomeBanner();
 
     function updatePrompt() {
+      const activeLang = vfs.lang;
+      const diff = getTerminalDifficulty();
+      updateDifficultyButtonState();
+
       if (isReverseSearch) {
         promptLabel.textContent = `(reverse-i-search)\`${reverseSearchQuery}': `;
         promptLabel.className = 'text-[#ff2a85] font-black text-xs sm:text-sm whitespace-nowrap animate-pulse';
@@ -197,36 +258,89 @@ const { lang = 'tr' } = Astro.props;
       } else if (customPromptText) {
         promptLabel.textContent = customPromptText;
         promptLabel.className = 'text-[#ff2a85] font-black text-xs sm:text-sm whitespace-nowrap animate-pulse';
-        input.placeholder = currentLang === 'tr' 
+        input.placeholder = activeLang === 'tr' 
           ? "cevabınızı girin... (çıkmak için 'exit' yazın)" 
           : "enter your answer... (type 'exit' to abort)";
+      } else if (diff === 'beginner') {
+        const displayPath = vfs.getDisplayPath();
+        promptLabel.textContent = `🌱 beginner${promptBadge}@workbench:${displayPath}$`;
+        promptLabel.className = 'text-[#10b981] font-black text-xs sm:text-sm whitespace-nowrap';
+        input.placeholder = activeLang === 'tr' 
+          ? "komut yazın veya butonlara tıklayın... (örn: whoami, projects, ls)" 
+          : "type command or click chips... (e.g. whoami, projects, ls)";
+      } else if (diff === 'intermediate') {
+        const displayPath = vfs.getDisplayPath();
+        promptLabel.textContent = `⚡ dev${promptBadge}@workbench:${displayPath}$`;
+        promptLabel.className = 'text-[#00f0ff] font-black text-xs sm:text-sm whitespace-nowrap';
+        input.placeholder = activeLang === 'tr' 
+          ? "unix komutu yazın... (örn: help, ls, cat manifesto.md, snake)" 
+          : "type unix command... (e.g. help, ls, cat manifesto.md, snake)";
       } else {
         const displayPath = vfs.getDisplayPath();
-        promptLabel.textContent = `fusuy${promptBadge}@workbench:${displayPath}$`;
-        promptLabel.className = 'text-[#10b981] font-black text-xs sm:text-sm whitespace-nowrap';
-        input.placeholder = currentLang === 'tr' 
-          ? "unix komutu yazın... (örn: help, ls, cat whoami.txt | grep engineer, vim notes.txt)" 
-          : "type unix command... (e.g. help, ls, cat whoami.txt | grep engineer, vim notes.txt)";
+        const user = dispatcher?.getEnv('USER') || currentIdent.username;
+        const host = dispatcher?.getEnv('HOSTNAME') || currentIdent.hostname;
+        const uIcon = dispatcher?.getEnv('UNIVERSE_ICON') || currentIdent.universeIcon || '💀';
+        promptLabel.textContent = `${uIcon} ${user}${promptBadge}@${host}:${displayPath}$`;
+        promptLabel.className = 'text-[#ff2a85] font-black text-xs sm:text-sm whitespace-nowrap';
+        input.placeholder = activeLang === 'tr' 
+          ? "komut yazın... (örn: help, ls, rabbithole, vim)" 
+          : "type command... (e.g. help, ls, rabbithole, vim)";
       }
       updateWelcomeBanner();
     }
     updatePrompt();
+
+    function updateModalPromptVisibility() {
+      if (!inputBar) return;
+      const isModal = Boolean(
+        snake.isActive ||
+        pipes.isActive ||
+        less.isActive ||
+        vim.isActive ||
+        nano.isActive ||
+        starfield.isActive ||
+        cava.isActive ||
+        btop.isActive ||
+        icebreak.isActive ||
+        (gameMount.children.length > 0 && gameMount.innerHTML.trim() !== '')
+      );
+      if (isModal) {
+        inputBar.classList.add('hidden');
+      } else {
+        inputBar.classList.remove('hidden');
+        if (isOpen) {
+          setTimeout(() => input.focus(), 50);
+        }
+      }
+    }
+
+    const modalObserver = new MutationObserver(() => {
+      updateModalPromptVisibility();
+    });
+    modalObserver.observe(gameMount, { childList: true, subtree: true });
 
     function openTerminal() {
       overlay.style.display = 'flex';
       void overlay.offsetHeight;
       overlay.style.transform = 'translateY(0%)';
       isOpen = true;
+      document.documentElement.style.overflow = 'hidden';
+      document.body.style.overflow = 'hidden';
       terminalSound.playSlideSound(true);
       persistSession();
       setTimeout(() => {
-        input.focus();
+        updateModalPromptVisibility();
+        if (!snake.isActive && !pipes.isActive && !less.isActive && !vim.isActive && !nano.isActive) {
+          input.focus();
+        }
       }, 50);
     }
 
     function closeTerminal() {
       overlay.style.transform = 'translateY(-100%)';
       isOpen = false;
+      document.documentElement.style.overflow = '';
+      document.body.style.overflow = '';
       terminalSound.playSlideSound(false);
       persistSession();
       setTimeout(() => {
@@ -283,21 +397,22 @@ const { lang = 'tr' } = Astro.props;
     };
 
     function persistSession() {
+      if ((window as any).__terminalIsPurged || TerminalSessionStore.isPurged) return;
       TerminalSessionStore.save({
         version: 1,
         outputHtml: output.innerHTML,
         history: [...history],
         cwd: vfs.cwd,
-        env: dispatcher.getEnv(),
-        aliases: dispatcher.getAliases(),
-        lastExitCode: dispatcher.lastExitCode,
+        env: dispatcher ? dispatcher.getEnv() : {},
+        aliases: dispatcher ? dispatcher.getAliases() : {},
+        lastExitCode: dispatcher ? dispatcher.lastExitCode : 0,
         isOpen,
         isFullscreen,
         promptBadge,
         customPromptText,
         rabbitholeState: rabbithole.state,
         rabbitholeStage2Step: rabbithole.stage2Step,
-        isGenesisGateActive: dispatcher.isGenesisGateActive,
+        isGenesisGateActive: dispatcher ? dispatcher.isGenesisGateActive : false,
         theme: overlay.getAttribute('data-theme') || 'cyberpunk',
         isCrtEnabled
       });
@@ -307,6 +422,16 @@ const { lang = 'tr' } = Astro.props;
       const line = document.createElement('div');
       line.innerHTML = html;
       output.appendChild(line);
+
+      // Execute any dynamic script tags in appended DOM fragments
+      const scripts = line.querySelectorAll('script');
+      scripts.forEach(oldScript => {
+        const newScript = document.createElement('script');
+        Array.from(oldScript.attributes).forEach(attr => newScript.setAttribute(attr.name, attr.value));
+        newScript.textContent = oldScript.textContent;
+        oldScript.parentNode?.replaceChild(newScript, oldScript);
+      });
+
       output.scrollTop = output.scrollHeight;
       persistSession();
     }
@@ -316,7 +441,7 @@ const { lang = 'tr' } = Astro.props;
       persistSession();
     }
 
-    const dispatcher = new CommandDispatcher({
+    dispatcher = new CommandDispatcher({
       vfs,
       rabbithole,
       snake,
@@ -324,6 +449,11 @@ const { lang = 'tr' } = Astro.props;
       less,
       vim,
       nano,
+      starfield,
+      cava,
+      btop,
+      icebreak,
+      tmux,
       history,
       outputEl: output,
       appendOutput,
@@ -389,6 +519,11 @@ const { lang = 'tr' } = Astro.props;
     document.addEventListener('astro:before-swap', persistSession);
 
     // Toolbar Listeners
+    diffBtn?.addEventListener('click', () => {
+      terminalSound.playKeyClick(true);
+      cycleTerminalDifficulty();
+    });
+
     soundBtn?.addEventListener('click', () => {
       terminalSound.toggle();
       updateSoundButtonState();
@@ -399,6 +534,11 @@ const { lang = 'tr' } = Astro.props;
     closeBtn?.addEventListener('click', closeTerminal);
 
     // Custom Event Listeners
+    window.addEventListener('terminal-difficulty-updated', () => {
+      updatePrompt();
+      persistSession();
+    });
+
     window.addEventListener('terminal-set-theme', (e: any) => {
       const theme = e.detail?.theme;
       if (theme) overlay.setAttribute('data-theme', theme);
@@ -408,21 +548,67 @@ const { lang = 'tr' } = Astro.props;
       toggleCrt();
     });
 
+    window.addEventListener('terminal-glitch', (e: any) => {
+      const duration = e.detail?.duration || 600;
+      overlay.classList.add('terminal-glitch-active');
+      setTimeout(() => {
+        overlay.classList.remove('terminal-glitch-active');
+      }, duration);
+    });
+
     window.addEventListener('toggle-terminal-fullscreen', () => {
       toggleFullscreen();
     });
 
-    // Global Key Listeners
+    window.addEventListener('terminal-identity-updated', () => {
+      updatePrompt();
+      persistSession();
+    });
+
+    window.addEventListener('terminal-lang-updated', () => {
+      updatePrompt();
+      updateWelcomeBanner();
+      persistSession();
+    });
+
+    // Global Key Listeners with Capture
     window.addEventListener('keydown', (e) => {
-      if (e.key === '`' || e.key === '~' || e.code === 'Backquote') {
-        if (e.target !== input) {
+      if (!isOpen) {
+        if (e.key === '`' || e.key === '~' || e.code === 'Backquote') {
+          if (e.target !== input) {
+            e.preventDefault();
+            toggleTerminal();
+          }
+        } else if ((e.metaKey || e.ctrlKey) && (e.key === 'k' || e.key === 'K' || e.code === 'KeyK')) {
           e.preventDefault();
           toggleTerminal();
         }
+        return;
+      }
+
+      // --- When Terminal is OPEN: All input belongs to Terminal ---
+      if (less.isActive) {
+        less.handleKey(e);
+        e.stopPropagation();
+        return;
+      }
+
+      if (e.key === '`' || e.key === '~' || e.code === 'Backquote') {
+        const isEditing = (vim.isActive || nano.isActive) && (e.target as HTMLElement)?.tagName === 'TEXTAREA';
+        if (e.target !== input && !isEditing) {
+          e.preventDefault();
+          e.stopPropagation();
+          toggleTerminal();
+          return;
+        }
       } else if ((e.metaKey || e.ctrlKey) && (e.key === 'k' || e.key === 'K' || e.code === 'KeyK')) {
         e.preventDefault();
+        e.stopPropagation();
         toggleTerminal();
-      } else if (e.key === 'Escape' && isOpen) {
+        return;
+      } else if (e.key === 'Escape') {
+        e.preventDefault();
+        e.stopPropagation();
         if (snake.isActive) {
           snake.stop();
         } else if (pipes.isActive) {
@@ -430,12 +616,69 @@ const { lang = 'tr' } = Astro.props;
         } else if (less.isActive) {
           less.stop();
         } else if (vim.isActive) {
-          // Vim handles its own escape
+          // Vim handles its own escape inside its key listener
         } else if (nano.isActive) {
-          // Nano handles its own escape
+          // Nano handles its own escape inside its key listener
         } else {
           closeTerminal();
         }
+        return;
+      }
+
+      if (snake.isActive || pipes.isActive) {
+        const navKeys = ['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', ' ', 'PageUp', 'PageDown', 'Home', 'End', 'Tab'];
+        if (navKeys.includes(e.key)) {
+          e.preventDefault();
+        }
+        return;
+      }
+
+      if (vim.isActive || nano.isActive) {
+        return;
+      }
+
+      // If regular terminal prompt is active and focus was lost from input:
+      // Auto-refocus input on typing (unless user is currently selecting text)
+      const isInputFocused = document.activeElement === input;
+      const isSelectingText = typeof window.getSelection === 'function' && Boolean(window.getSelection()?.toString());
+      if (!isInputFocused && !isSelectingText) {
+        if (!e.ctrlKey && !e.metaKey && !e.altKey && e.key.length === 1) {
+          input.focus();
+        }
+      }
+    }, { capture: true });
+
+    // Focus input and handle command chips when clicking anywhere inside overlay
+    overlay.addEventListener('click', (e) => {
+      const chip = (e.target as HTMLElement)?.closest('.term-chip, .term-suggest-btn') as HTMLElement | null;
+      if (chip && chip.dataset.command && dispatcher) {
+        e.preventDefault();
+        e.stopPropagation();
+        const cmdToRun = chip.dataset.command;
+        terminalSound.playKeyClick(true);
+        appendOutput(`<div class="text-neutral-400 font-mono"><span class="text-[#10b981]">${promptLabel.textContent}</span> ${cmdToRun}</div>`);
+        history.push(cmdToRun);
+        if (history.length > 60) history.shift();
+        dispatcher.execute(cmdToRun);
+        updatePrompt();
+        persistSession();
+        setTimeout(() => {
+          output.scrollTop = output.scrollHeight;
+          if (!snake.isActive && !pipes.isActive && !less.isActive && !vim.isActive && !nano.isActive) {
+            input.focus();
+          }
+        }, 30);
+        return;
+      }
+
+      const isSelectingText = typeof window.getSelection === 'function' && Boolean(window.getSelection()?.toString());
+      if (isSelectingText) return;
+
+      const target = e.target as HTMLElement | null;
+      if (target?.closest('button, input, textarea, a, [data-prevent-refocus]')) return;
+
+      if (!snake.isActive && !pipes.isActive && !less.isActive && !vim.isActive && !nano.isActive) {
+        input.focus();
       }
     });
 
@@ -713,3 +956,73 @@ const { lang = 'tr' } = Astro.props;
   setupQuakeTerminal();
   document.addEventListener('astro:page-load', setupQuakeTerminal);
 </script>
+
+<style is:global>
+  /* Phosphor Themes & Glitch Styling */
+  #quake-terminal-overlay[data-theme="amber"] {
+    background-color: rgba(16, 10, 0, 0.96) !important;
+    border-bottom-color: #ffb000 !important;
+    color: #ffb000 !important;
+    text-shadow: 0 0 4px rgba(255, 176, 0, 0.35);
+  }
+  #quake-terminal-overlay[data-theme="amber"] [class*="text-[#00f0ff]"],
+  #quake-terminal-overlay[data-theme="amber"] [class*="text-[#10b981]"] {
+    color: #ffd040 !important;
+  }
+  #quake-terminal-overlay[data-theme="amber"] [class*="text-[#ffe600]"] {
+    color: #ffffff !important;
+  }
+
+  #quake-terminal-overlay[data-theme="matrix"] {
+    background-color: rgba(0, 16, 4, 0.96) !important;
+    border-bottom-color: #00ff66 !important;
+    color: #00ff66 !important;
+    text-shadow: 0 0 4px rgba(0, 255, 102, 0.35);
+  }
+  #quake-terminal-overlay[data-theme="matrix"] [class*="text-[#00f0ff]"],
+  #quake-terminal-overlay[data-theme="matrix"] [class*="text-[#ffe600]"] {
+    color: #a3ffc7 !important;
+  }
+
+  #quake-terminal-overlay[data-theme="apple-ii"] {
+    background-color: rgba(2, 14, 2, 0.96) !important;
+    border-bottom-color: #33ff33 !important;
+    color: #33ff33 !important;
+  }
+
+  #quake-terminal-overlay[data-theme="synthwave"] {
+    background-color: rgba(20, 5, 32, 0.96) !important;
+    border-bottom-color: #ff71ce !important;
+    color: #ff71ce !important;
+  }
+  #quake-terminal-overlay[data-theme="synthwave"] [class*="text-[#00f0ff]"] {
+    color: #01cdfe !important;
+  }
+  #quake-terminal-overlay[data-theme="synthwave"] [class*="text-[#ffe600]"] {
+    color: #05ffa1 !important;
+  }
+
+  #quake-terminal-overlay[data-theme="dracula"] {
+    background-color: rgba(40, 42, 54, 0.96) !important;
+    border-bottom-color: #bd93f9 !important;
+    color: #f8f8f2 !important;
+  }
+  #quake-terminal-overlay[data-theme="dracula"] [class*="text-[#00f0ff]"] {
+    color: #8be9fd !important;
+  }
+  #quake-terminal-overlay[data-theme="dracula"] [class*="text-[#ffe600]"] {
+    color: #50fa7b !important;
+  }
+
+  @keyframes termGlitchAnim {
+    0% { transform: translateY(0%) translate(0, 0) skew(0deg); filter: hue-rotate(0deg); }
+    20% { transform: translateY(0%) translate(-4px, 2px) skew(-2deg); filter: hue-rotate(90deg) contrast(150%); }
+    40% { transform: translateY(0%) translate(4px, -2px) skew(2deg); filter: invert(20%); }
+    60% { transform: translateY(0%) translate(-3px, -1px) skew(-1deg); filter: contrast(180%); }
+    80% { transform: translateY(0%) translate(3px, 1px) skew(1deg); filter: hue-rotate(-90deg); }
+    100% { transform: translateY(0%) translate(0, 0) skew(0deg); filter: hue-rotate(0deg); }
+  }
+  .terminal-glitch-active {
+    animation: termGlitchAnim 0.15s ease-in-out infinite !important;
+  }
+</style>

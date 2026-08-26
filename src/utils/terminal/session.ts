@@ -24,8 +24,10 @@ export const SESSION_STORAGE_KEY = 'fusuy_terminal_session_v1';
 
 export class TerminalSessionStore {
   private static memoryFallback: TerminalSessionState | null = null;
+  static isPurged = false;
 
   static save(state: TerminalSessionState): void {
+    if (TerminalSessionStore.isPurged) return;
     TerminalSessionStore.memoryFallback = { ...state };
     if (typeof window !== 'undefined') {
       (window as unknown as { __terminalSession__?: TerminalSessionState }).__terminalSession__ = state;
@@ -82,5 +84,10 @@ export class TerminalSessionStore {
         // Ignore
       }
     }
+  }
+
+  static purge(): void {
+    TerminalSessionStore.isPurged = true;
+    TerminalSessionStore.clear();
   }
 }

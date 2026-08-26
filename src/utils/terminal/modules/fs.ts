@@ -1,5 +1,7 @@
 import type { CommandDef } from '../types.ts';
 import { escapeHtml } from '../ansi.ts';
+import { parseCliArgs } from '../parser.ts';
+import { getTerminalI18n } from '../i18n.ts';
 
 export const fsCommands: CommandDef[] = [
   {
@@ -159,18 +161,13 @@ export const fsCommands: CommandDef[] = [
       examples: ["find", "find sandboxes", "find -name *.run", "find . -type f"]
     },
     execute: (args, ctx) => {
-      let searchRoot = ctx.vfs.cwd;
-      let pattern: string | undefined = undefined;
-      const nameIdx = args.indexOf('-name');
-      if (nameIdx !== -1 && args[nameIdx + 1]) {
-        pattern = args[nameIdx + 1].replace(/^["']|["']$/g, '');
-        if (nameIdx > 0 && !args[0].startsWith('-')) {
-          searchRoot = args[0];
-        }
-      } else if (args[0] && !args[0].startsWith('-')) {
-        searchRoot = args[0];
-        if (args[1]) pattern = args[1];
-      }
+      const parsed = parseCliArgs(args, {
+        valueFlags: ['-name', '-type']
+      });
+
+      let searchRoot = parsed.positional[0] || ctx.vfs.cwd;
+      let pattern = parsed.values['-name'] ? parsed.values['-name'].replace(/^["']|["']$/g, '') : (parsed.positional[1] || undefined);
+
       const nodes = ctx.vfs.findNodes(searchRoot, pattern);
       const outputList = nodes.map(n => n.path);
       const formatted = outputList.join('\n');

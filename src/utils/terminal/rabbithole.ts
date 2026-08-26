@@ -1,4 +1,5 @@
 export type GameState = 'idle' | 'stage1_cipher' | 'stage2_interrogation' | 'stage3_ast_breach';
+import { getTerminalDifficulty } from './difficulty.ts';
 
 // Obfuscated Internal System Keys & Entropy Derivation
 const _0x_s_mask = [
@@ -166,7 +167,7 @@ export function generateVictoryToken(timestampSec: number = Math.floor(Date.now(
   return `RABBITHOLE-${tsHex}-${nonce}-${sig}`;
 }
 
-export function verifyVictoryToken(token: string): { valid: boolean; error?: string; timestampSec?: number; solveDateLocal?: string; solveDateIso?: string } {
+export function verifyVictoryToken(token: string): { valid: boolean; error?: string; timestampSec?: number; solveDateLocal?: string; solveDateIso?: string; nonce?: string } {
   if (!token || typeof token !== 'string') {
     return { valid: false, error: 'Token must be a non-empty string' };
   }
@@ -195,6 +196,7 @@ export function verifyVictoryToken(token: string): { valid: boolean; error?: str
   return {
     valid: true,
     timestampSec,
+    nonce: '0x' + nonceHex.toUpperCase(),
     solveDateIso: solveDate.toISOString(),
     solveDateLocal: solveDate.toLocaleString('tr-TR', { timeZone: 'Europe/Istanbul' })
   };
@@ -204,22 +206,62 @@ export class RabbitholeGame {
   state: GameState = 'idle';
   stage2Step = 0;
 
-  getPromptText(): string {
+  getPromptText(lang: 'tr' | 'en' = 'tr'): string {
+    const isTr = lang === 'tr';
     switch (this.state) {
       case 'stage1_cipher':
-        return '🐇 [RABBITHOLE: LVL 1/3] ❯ ';
+        return isTr ? '🐇 [TAVŞAN DELİĞİ: SEVİYE 1/3] ❯ ' : '🐇 [RABBITHOLE: LVL 1/3] ❯ ';
       case 'stage2_interrogation':
-        return `⚡ [RABBITHOLE: LVL 2/3 (${this.stage2Step}/2)] ❯ `;
+        return isTr 
+          ? `⚡ [TAVŞAN DELİĞİ: SEVİYE 2/3 (${this.stage2Step}/7)] ❯ ` 
+          : `⚡ [RABBITHOLE: LVL 2/3 (${this.stage2Step}/7)] ❯ `;
       case 'stage3_ast_breach':
-        return '🧬 [RABBITHOLE: LVL 3/3] ❯ ';
+        return isTr ? '🧬 [TAVŞAN DELİĞİ: SEVİYE 3/3] ❯ ' : '🧬 [RABBITHOLE: LVL 3/3] ❯ ';
       default:
         return 'fusuy@workbench:~$ ';
     }
   }
 
-  start(): string {
+  private triggerGlitch(): void {
+    if (typeof window !== 'undefined') {
+      window.dispatchEvent(new CustomEvent('terminal-glitch', { detail: { duration: 600 } }));
+    }
+  }
+
+  start(lang: 'tr' | 'en' = 'tr'): string {
     this.state = 'stage1_cipher';
     this.stage2Step = 0;
+    const isTr = lang === 'tr';
+
+    if (isTr) {
+      return `
+<div class="p-4 bg-black border-2 border-[#ff2a85] text-neutral-200 font-mono space-y-3">
+  <div class="flex items-center justify-between text-[#ff2a85] font-black border-b border-neutral-800 pb-2">
+    <span>🐇 // TAVŞAN DELİĞİ PROTOKOLÜ: ETKİNLEŞTİRİLDİ</span>
+    <span class="text-xs bg-[#ff2a85] text-black px-2 py-0.5 font-bold">SEVİYE 1 / 3</span>
+  </div>
+
+  <p class="text-xs text-neutral-300">
+    Standart kabuk ayrıcalıklarını aştınız ve <strong class="text-white">yusufakcakaya.com</strong> interaktif bilmece kabuğuna bağlandınız.
+  </p>
+
+  <div class="p-3 bg-neutral-900 border border-neutral-700 text-xs font-mono space-y-1.5">
+    <div class="text-[#ffe600] font-bold">YAKALANAN ŞİFRELİ VERİ AKIŞI:</div>
+    <div class="text-[#00f0ff] tracking-widest text-sm font-black bg-black/60 p-2.5 border border-neutral-800 text-center font-mono">
+      "IVOR PBQVAT"
+    </div>
+    <div class="text-[11px] text-neutral-400">
+      [ŞİFRELEME: ROT13 | İPUCU: <code class="text-[#ffe600]">rot13 "IVOR PBQVAT"</code> yazın veya çözülen 2 kelimelik ifadeyi girin]
+    </div>
+  </div>
+
+  <div class="flex items-center justify-between text-xs text-neutral-400 pt-1 border-t border-neutral-800">
+    <span>İlerlemek için çözülen parolayı yazın</span>
+    <span class="text-neutral-500">[İpuçları için <strong class="text-white">ipucu</strong>, çıkmak için <strong class="text-white">exit</strong> yazın]</span>
+  </div>
+</div>`;
+    }
+
     return `
 <div class="p-4 bg-black border-2 border-[#ff2a85] text-neutral-200 font-mono space-y-3">
   <div class="flex items-center justify-between text-[#ff2a85] font-black border-b border-neutral-800 pb-2">
@@ -248,9 +290,10 @@ export class RabbitholeGame {
 </div>`;
   }
 
-  handleInput(input: string): { output: string; completed?: boolean; exit?: boolean; token?: string } {
+  handleInput(input: string, lang: 'tr' | 'en' = 'tr'): { output: string; completed?: boolean; exit?: boolean; token?: string } {
     const raw = input.trim();
     const lower = raw.toLowerCase();
+    const isTr = lang === 'tr';
 
     // Global escape keywords to return back to standard shell
     if (
@@ -260,98 +303,433 @@ export class RabbitholeGame {
       lower === 'q' ||
       lower === 'abort' ||
       lower === 'cancel' ||
-      lower === 'clear'
+      lower === 'cikis' ||
+      lower === 'çıkış'
     ) {
       this.state = 'idle';
       return {
-        output: '<div class="text-neutral-400 font-mono py-1">// Rabbithole disconnected. Returned to Unix shell. Type <strong class="text-white">help</strong> for commands.</div>',
+        output: isTr 
+          ? '<div class="text-neutral-400 font-mono py-1">// Tavşan deliği bağlantısı kesildi. Unix kabuğuna dönüldü. Komutlar için <strong class="text-white">help</strong> yazın.</div>'
+          : '<div class="text-neutral-400 font-mono py-1">// Rabbithole disconnected. Returned to Unix shell. Type <strong class="text-white">help</strong> for commands.</div>',
         exit: true
       };
     }
 
+    // Contextual Hint System
+    const isHintReq = lower === 'hint' || lower === 'ipucu' || lower === 'ipucu ver' || lower === 'yardim' || lower === 'yardım' || lower === 'help';
+    if (isHintReq) {
+      return { output: this.getContextualHint(lang) };
+    }
+
     // LEVEL 1: Cipher Challenge
     if (this.state === 'stage1_cipher') {
+      const normalized = lower.replace(/[^a-z]/g, '');
       const h = _fnv32(lower.trim());
-      const isMatch = h === 0xec9bf6e5 || h === 0x7c4d72b || _fnv32(lower.replace(/[^a-z]/g, '')) === 0x7c4d72b;
+      const isMatch = h === 0xec9bf6e5 || h === 0x7c4d72b || normalized === 'vibecoding' || lower.includes('vibe coding') || lower.includes('vibe-coding');
       if (isMatch) {
         this.state = 'stage2_interrogation';
         this.stage2Step = 1;
-        return {
-          output: `
-<div class="p-4 bg-black border-2 border-[#00f0ff] text-neutral-200 font-mono space-y-3">
-  <div class="flex items-center justify-between text-[#00f0ff] font-black border-b border-neutral-800 pb-2">
-    <span>⚡ // LEVEL 1 CLEARED: QUANTUM GATEWAY UNLOCKED</span>
-    <span class="text-xs bg-[#00f0ff] text-black px-2 py-0.5 font-bold">LEVEL 2 / 3</span>
-  </div>
-
-  <p class="text-xs text-green-400 font-bold">
-    ✔ Passphrase Accepted: "VIBE CODING"
-  </p>
-
-  <div class="p-3 bg-neutral-900 border border-neutral-700 text-xs font-mono space-y-2">
-    <div class="text-[#ffe600] font-bold">ENTITY TRANSMISSION DETECTED:</div>
-    <p class="text-neutral-300 italic">
-      "Greetings traveler. I am Agent-7, a synthetic daemon residing in this browser DOM. To verify you are a fellow creator of the new web, answer my challenge:"
-    </p>
-    <div class="text-[#00f0ff] font-bold pt-2">
-      QUESTION 1: What is the primary directive regarding UI clutter and bulky framework code?
-    </div>
-    <div class="text-[11px] text-neutral-300 space-y-1">
-      <div>[A] Import 50 NPM packages to render a single button</div>
-      <div>[B] Zero jank, delete code before writing, and treat the browser as an interactive toybox</div>
-      <div>[C] Build gray SaaS dashboards with purple linear gradients</div>
-    </div>
-  </div>
-  <div class="flex items-center justify-between text-xs text-neutral-400 pt-1 border-t border-neutral-800">
-    <span>Type A, B, or C:</span>
-    <span class="text-neutral-500">[Type <strong class="text-white">back</strong> to return to shell]</span>
-  </div>
-</div>`
-        };
+        this.triggerGlitch();
+        return { output: this.renderStage2Question(1, lang, true) };
       } else {
         return {
-          output: `<div class="text-red-400 font-mono text-xs">❌ Cipher mismatch. Hint: Decode "IVOR PBQVAT" using ROT13 (run 'rot13 "IVOR PBQVAT"'). Type <strong class="text-white">exit</strong> to quit.</div>`
+          output: isTr
+            ? `<div class="text-red-400 font-mono text-xs">❌ Şifre uyuşmazlığı. İpucu: "IVOR PBQVAT" ifadesini ROT13 ile çözün (çalıştırın: 'rot13 "IVOR PBQVAT"'). İpuçları için <strong class="text-white">ipucu</strong>, çıkmak için <strong class="text-white">exit</strong> yazın.</div>`
+            : `<div class="text-red-400 font-mono text-xs">❌ Cipher mismatch. Hint: Decode "IVOR PBQVAT" using ROT13 (run: 'rot13 "IVOR PBQVAT"'). Type <strong class="text-white">hint</strong> for clues or <strong class="text-white">exit</strong> to quit.</div>`
         };
       }
     }
 
-    // LEVEL 2: Interrogation
+    // LEVEL 2: 7-Question Interrogation Sequence
     if (this.state === 'stage2_interrogation') {
-      if (this.stage2Step === 1) {
-        const h = _fnv32(lower.trim());
-        const isMatch = lower === 'b' || h === 0x82f3780b || h === 0x99357622 || lower.includes('zero') || lower.includes('toybox');
-        if (isMatch) {
-          this.stage2Step = 2;
-          return {
-            output: `
-<div class="p-4 bg-black border-2 border-[#10b981] text-neutral-200 font-mono space-y-3">
-  <div class="text-green-400 font-bold">✔ CORRECT: High velocity, zero-jank philosophy confirmed.</div>
+      const step = this.stage2Step;
+      const isCorrect = this.checkStage2Answer(step, lower);
+
+      if (isCorrect) {
+        if (step < 7) {
+          this.stage2Step = step + 1;
+          this.triggerGlitch();
+          return { output: this.renderStage2Question(step + 1, lang, false) };
+        } else {
+          // All 7 questions cleared -> advance to Level 3 AST Breach
+          this.state = 'stage3_ast_breach';
+          this.triggerGlitch();
+          return { output: this.renderStage3Intro(lang) };
+        }
+      } else {
+        return {
+          output: isTr
+            ? `<div class="text-red-400 font-mono text-xs">❌ Agent-7 cevabınızı reddetti. İpuçları için <strong class="text-white">ipucu</strong>, çıkmak için <strong class="text-white">exit</strong> yazın.</div>`
+            : `<div class="text-red-400 font-mono text-xs">❌ Agent-7 rejects that answer. Type <strong class="text-white">hint</strong> for clues or <strong class="text-white">exit</strong> to quit.</div>`
+        };
+      }
+    }
+
+    // LEVEL 3: AST Patch
+    if (this.state === 'stage3_ast_breach') {
+      const h = _fnv32(lower.trim());
+      const normH = _fnv32(lower.replace(/[\s_-]/g, ''));
+      const isMatch = h === 0x99357622 || h === 0x82f3780b || h === 0xe1883798 || h === 0xe79a663d || normH === 0x99357622 || normH === 0xe1883798 || lower.includes('zero_jank') || lower.includes('zero jank') || lower.includes('zerojank');
+      if (isMatch) {
+        this.state = 'idle';
+
+        if (typeof localStorage !== 'undefined') {
+          localStorage.setItem(STORAGE_KEYS.RABBITHOLE_CLEARED, 'true');
+        }
+        this.triggerGlitch();
+
+        return {
+          output: this.renderVictoryBanner(lang),
+          completed: true
+        };
+      } else {
+        return {
+          output: isTr
+            ? `<div class="text-red-400 font-mono text-xs">❌ Yama sözdizimi reddedildi. Deneyin: <strong>patch ZERO_JANK</strong> veya ipucu için <strong class="text-white">ipucu</strong> yazın.</div>`
+            : `<div class="text-red-400 font-mono text-xs">❌ Patch syntax rejected. Try: <strong>patch ZERO_JANK</strong> or type <strong class="text-white">hint</strong> for clues.</div>`
+        };
+      }
+    }
+
+    // Default fallback
+    this.state = 'idle';
+    return { output: '<div class="text-neutral-400 font-mono">// Returned to Unix shell.</div>', exit: true };
+  }
+
+  private checkStage2Answer(step: number, lower: string): boolean {
+    const trimmed = lower.trim();
+    switch (step) {
+      case 1: // Q1: Philosophy & Code Minimalism -> [B]
+        return trimmed === 'b' || trimmed.startsWith('b') || lower.includes('zero') || lower.includes('toybox') || lower.includes('oyuncak');
+      case 2: // Q2: Search Engine Stack (Bountools) -> [B]
+        return trimmed === 'b' || trimmed.startsWith('b') || lower.includes('fastapi') || lower.includes('meili') || lower.includes('redis');
+      case 3: // Q3: Cypherpunk Manifesto (Eric Hughes) -> [B]
+        return trimmed === 'b' || trimmed.startsWith('b') || lower.includes('code') || lower.includes('kod') || lower.includes('crypto') || lower.includes('kripto');
+      case 4: // Q4: Unix Philosophy (McIlroy & Ritchie) -> [B]
+        return trimmed === 'b' || trimmed.startsWith('b') || lower.includes('one thing') || lower.includes('tek bir') || lower.includes('stream') || lower.includes('akis');
+      case 5: // Q5: Canvas & WebAudio DSP Zero-Jank -> [B]
+        return trimmed === 'b' || trimmed.startsWith('b') || lower.includes('typedarray') || lower.includes('float32array') || lower.includes('gc') || lower.includes('canvas');
+      case 6: // Q6: Hacker Ethics (Eric S. Raymond) -> [B]
+        return trimmed === 'b' || trimmed.startsWith('b') || lower.includes('wheel') || lower.includes('tekerlek') || lower.includes('share') || lower.includes('paylas');
+      case 7: // Q7: The Builder's Mindset & Joy of Learning -> [A]
+        return trimmed === 'a' || trimmed.startsWith('a') || lower.includes('curiosity') || lower.includes('merak') || lower.includes('tinker') || lower.includes('kurcala') || lower.includes('learn') || lower.includes('ogren') || lower.includes('build') || lower.includes('insa');
+      default:
+        return false;
+    }
+  }
+
+  private getContextualHint(lang: 'tr' | 'en'): string {
+    const isTr = lang === 'tr';
+    if (this.state === 'stage1_cipher') {
+      return isTr
+        ? `<div class="p-3 bg-neutral-900 border border-[#ffe600] font-mono text-xs space-y-1 text-neutral-300 my-1"><div class="text-[#ffe600] font-bold">💡 [SEVİYE 1 İPUCU]:</div><div>Sezar ROT13 algoritması harfleri 13 basamak kaydırır. Terminalde <code class="text-[#00f0ff]">rot13 "IVOR PBQVAT"</code> yazarak doğrudan çözebilirsiniz.</div></div>`
+        : `<div class="p-3 bg-neutral-900 border border-[#ffe600] font-mono text-xs space-y-1 text-neutral-300 my-1"><div class="text-[#ffe600] font-bold">💡 [LEVEL 1 HINT]:</div><div>ROT13 shifts alphabetic characters by 13 positions. Use terminal command: <code class="text-[#00f0ff]">rot13 "IVOR PBQVAT"</code> to decode immediately.</div></div>`;
+    }
+
+    if (this.state === 'stage2_interrogation') {
+      const step = this.stage2Step;
+      const hintsTr: Record<number, string> = {
+        1: `İpucu: /home/fusuy/manifesto.md dosyasını inceleyin. Aşırı framework kalabalığına karşı sıfır-takılma (zero-jank) felsefesi savunulur. (Doğru seçenek: B)`,
+        2: `İpucu: /home/fusuy/projects/bountools.txt dosyasını okuyun. Bountools hızlı arama motoru FastAPI ve Meilisearch ile çalışır. (Doğru seçenek: B)`,
+        3: `İpucu: 1993 Cypherpunk Manifestosu "Cypherpunks write code" (Cypherpunk'lar kod yazar) şiarını taşır. (Doğru seçenek: B)`,
+        4: `İpucu: Unix Felsefesi'nin temeli "Tek bir işi yapan ve onu harika yapan küçük programlar" kuralıdır. (Doğru seçenek: B)`,
+        5: `İpucu: /home/fusuy/projects/fusuy.txt dosyasını inceleyin. 60 FPS akıcılık saf TypedArray (Float32Array) ve Canvas2D/WebGL ile sağlanır. (Doğru seçenek: B)`,
+        6: `İpucu: Eric S. Raymond'ın "Nasıl Hacker Olunur" rehberi tekerleği tekrar icat etmeyi beyin israfı sayar. (Doğru seçenek: B)`,
+        7: `İpucu: En kalıcı öğrenme; merakla kurcalamak, korkusuzca denemek ve önemsediğin şeyleri inşa etmekle başlar. (Doğru seçenek: A)`
+      };
+      const hintsEn: Record<number, string> = {
+        1: `Hint: Inspect /home/fusuy/manifesto.md. The core rule prioritizes zero-jank and treating browser as a responsive toybox. (Correct: B)`,
+        2: `Hint: Read /home/fusuy/projects/bountools.txt. Bountools search engine is powered by FastAPI and Meilisearch. (Correct: B)`,
+        3: `Hint: Eric Hughes wrote: "Cypherpunks write code. We know that someone has to write software to defend privacy." (Correct: B)`,
+        4: `Hint: Doug McIlroy established: "Write programs that do one thing and do it well. Write programs to work together." (Correct: B)`,
+        5: `Hint: Inspect /home/fusuy/projects/fusuy.txt. 60 FPS performance is achieved via raw Float32Array TypedArrays and zero garbage collection. (Correct: B)`,
+        6: `Hint: In ESR's hacker manifesto, re-inventing the wheel and solving already-solved problems is the ultimate waste. (Correct: B)`,
+        7: `Hint: The most authentic growth comes from playful curiosity, tinkering, and building what matters to you. (Correct: A)`
+      };
+
+      const msg = isTr ? (hintsTr[step] || 'Seçeneklerden birini girin: A, B veya C') : (hintsEn[step] || 'Type A, B, or C');
+      return `<div class="p-3 bg-neutral-900 border border-[#ffe600] font-mono text-xs space-y-1 text-neutral-300 my-1"><div class="text-[#ffe600] font-bold">💡 [SEVİYE 2 (${step}/7) İPUCU]:</div><div>${msg}</div></div>`;
+    }
+
+    if (this.state === 'stage3_ast_breach') {
+      return isTr
+        ? `<div class="p-3 bg-neutral-900 border border-[#ffe600] font-mono text-xs space-y-1 text-neutral-300 my-1"><div class="text-[#ffe600] font-bold">💡 [SEVİYE 3 İPUCU]:</div><div>Bozuk güvenlik jetonunu düzeltmek için doğrudan <code class="text-[#ffe600]">patch ZERO_JANK</code> veya <code class="text-[#ffe600]">ZERO_JANK</code> yazın.</div></div>`
+        : `<div class="p-3 bg-neutral-900 border border-[#ffe600] font-mono text-xs space-y-1 text-neutral-300 my-1"><div class="text-[#ffe600] font-bold">💡 [LEVEL 3 HINT]:</div><div>To patch the corrupted AST security token, type <code class="text-[#ffe600]">patch ZERO_JANK</code> or simply <code class="text-[#ffe600]">ZERO_JANK</code>.</div></div>`;
+    }
+
+    return '<div class="text-neutral-400 font-mono text-xs">// No active hint available.</div>';
+  }
+
+  private renderStage2Question(step: number, lang: 'tr' | 'en', isInitial: boolean): string {
+    const isTr = lang === 'tr';
+
+    const questionsTr: Array<{ title: string; q: string; opts: string[] }> = [
+      {
+        title: "SORU 1 (Felsefe & Kod Sadeliği)",
+        q: "Arayüz kalabalığı ve hantal framework kodlarına karşı temel direktif nedir?",
+        opts: [
+          "[A] Tek bir buton için 50 NPM paketi yüklemek",
+          "[B] Sıfır takılma (zero-jank), yazmadan önce kod silmek ve tarayıcıyı interaktif bir oyuncak kutusu olarak görmek",
+          "[C] Mor gradyanlı sıkıcı SaaS panelleri yapmak"
+        ]
+      },
+      {
+        title: "SORU 2 (Arama Motoru Mimarisi)",
+        q: "Akademik arama motoru Bountools'u çalıştıran çekirdek teknoloji yığını nedir?",
+        opts: [
+          "[A] Apache üzerinde 80 eklentili WordPress",
+          "[B] FastAPI, Meilisearch tam metin indeksleme, Redis önbelleği ve Postgres",
+          "[C] FrontPage 98 ile üretilmiş statik HTML"
+        ]
+      },
+      {
+        title: "SORU 3 (Cypherpunk Kökenleri)",
+        q: "Eric Hughes'un 1993 Cypherpunk Manifestosu'na göre dijital gizlilik nasıl savunulur?",
+        opts: [
+          "[A] Hükümetlerden ve kurumlardan izin isteyerek",
+          "[B] Cypherpunk'lar kod yazar ve açık kriptografi inşa eder",
+          "[C] Kapalı kaynaklı kurumsal antivirüsler kurarak"
+        ]
+      },
+      {
+        title: "SORU 4 (Unix Felsefesi)",
+        q: "McIlroy & Ritchie tarafından kurulan Unix Felsefesi'nin temel kuralı nedir?",
+        opts: [
+          "[A] Akla gelebilecek her özelliği barındıran monolitik programlar yapmak",
+          "[B] Tek bir işi yapan ve onu harika yapan, metin akışlarıyla birleşen programlar yazmak",
+          "[C] İkili (binary) tescilli protokollere ve gizli arka plan servislerine bağımlı olmak"
+        ]
+      },
+      {
+        title: "SORU 5 (Canvas & WebAudio DSP Zero-Jank)",
+        q: "YusufOS içindeki 19 kum havuzu simülasyonu nasıl takılmasız 60 FPS performans sağlar?",
+        opts: [
+          "[A] Her 16 milisaniyede bir çalışan ağır React DOM güncellemeleriyle",
+          "[B] Ham TypedArray'ler (Float32Array), saf Canvas2D/WebGL döngüleri ve sıcak karelerde sıfır çöp toplama (GC)",
+          "[C] Flash eklentilerini WebAssembly ile taklit ederek"
+        ]
+      },
+      {
+        title: "SORU 6 (Hacker Etiği)",
+        q: "Eric S. Raymond'ın 'Nasıl Hacker Olunur' rehberine göre insan zekasının en büyük israfı nedir?",
+        opts: [
+          "[A] Markdown formatında dokümantasyon yazmak",
+          "[B] Tekerleği yeniden icat etmek ve çözülmüş bir problemi paylaşmak yerine sıfırdan tekrar çözmek",
+          "[C] Kod editörlerinde monospace yazı tipi kullanmak"
+        ]
+      },
+      {
+        title: "SORU 7 (Öğrenme Yolculuğu ve Merak Zihniyeti)",
+        q: "Yeni teknolojileri keşfeden ve yazılıma adım atan bir meraklı için en güçlendirici öğrenme yaklaşımı nedir?",
+        opts: [
+          "[A] Hata yapmaktan korkmadan kurcalamak, oyunsu bir merakla denemek ve önemsediğin projeleri inşa ederek öğrenmek",
+          "[B] Her şeyi kusursuz ezberlemeden tek satır bile kod yazmaya cesaret edememek",
+          "[C] Kendi hayallerini üretmek yerine sadece katı ve sıkıcı kalıplara hapsolmak"
+        ]
+      }
+    ];
+
+    const questionsEn: Array<{ title: string; q: string; opts: string[] }> = [
+      {
+        title: "QUESTION 1 (Philosophy & Code Minimalism)",
+        q: "What is the primary directive regarding UI clutter and bulky framework code?",
+        opts: [
+          "[A] Import 50 NPM packages to render a single button",
+          "[B] Zero jank, delete code before writing, and treat the browser as an interactive toybox",
+          "[C] Build gray SaaS dashboards with purple linear gradients"
+        ]
+      },
+      {
+        title: "QUESTION 2 (Search Engine Architecture)",
+        q: "What is the core backend stack powering the academic search engine Bountools?",
+        opts: [
+          "[A] WordPress with 80 plugins on Apache",
+          "[B] FastAPI, Meilisearch full-text indexing, Redis cache, and Postgres",
+          "[C] Static HTML generated via FrontPage 98"
+        ]
+      },
+      {
+        title: "QUESTION 3 (Cypherpunk Origins)",
+        q: "According to Eric Hughes in the 1993 Cypherpunk Manifesto, how is digital privacy defended?",
+        opts: [
+          "[A] Asking governments and institutions for permission",
+          "[B] Cypherpunks write code and deploy open cryptography",
+          "[C] Installing closed-source proprietary antivirus suites"
+        ]
+      },
+      {
+        title: "QUESTION 4 (The Unix Philosophy)",
+        q: "What is the foundational invariant of the Unix Philosophy established by McIlroy & Ritchie?",
+        opts: [
+          "[A] Build monolithic programs containing every conceivable feature",
+          "[B] Write programs that do one thing and do it well, composing through text streams",
+          "[C] Rely on binary protocols and hidden background daemons"
+        ]
+      },
+      {
+        title: "QUESTION 5 (Canvas & WebAudio DSP Zero-Jank)",
+        q: "How do the 19 sandbox simulations in YusufOS achieve stutter-free 60 FPS performance?",
+        opts: [
+          "[A] Heavy React DOM reconciliation cycles every 16ms",
+          "[B] Raw TypedArrays (Float32Array), pure Canvas2D/WebGL loops, and zero GC allocations in hot frames",
+          "[C] Emulating Flash applets in WebAssembly"
+        ]
+      },
+      {
+        title: "QUESTION 6 (Hacker Ethics)",
+        q: "In Eric S. Raymond's 'How to Become a Hacker', what is considered the ultimate waste of human intellect?",
+        opts: [
+          "[A] Writing documentation in Markdown",
+          "[B] Re-inventing the wheel and solving a solved problem from scratch instead of sharing",
+          "[C] Using monospace fonts in text editors"
+        ]
+      },
+      {
+        title: "QUESTION 7 (The Builder's Mindset & Joy of Learning)",
+        q: "What is the most empowering mindset for developers exploring ideas and learning to build?",
+        opts: [
+          "[A] Embracing playful curiosity, tinkering without fear of mistakes, and learning by building things you genuinely care about",
+          "[B] Refusing to write a single line of code until you have memorized every theoretical rule perfectly",
+          "[C] Staying locked in rigid fear instead of experimenting with hands-on creative projects"
+        ]
+      }
+    ];
+
+    const currentQ = isTr ? questionsTr[step - 1] : questionsEn[step - 1];
+
+    let headerHtml = '';
+    const diff = getTerminalDifficulty();
+    const explanationsTr: Record<number, string> = {
+      1: "Modern webde onlarca ağır UI kütüphanesi yüklemek yerine yerel Canvas2D, TypedArray ve minimal JS kullanmak sayfa açılışını hızlandırır ve takılmasız (zero-jank) bir deneyim sunar.",
+      2: "Bountools, Boğaziçi Üniversitesi öğrencileri için ders seçimini hızlandırmak amacıyla Python/FastAPI ve Meilisearch tam metin arama motorunu kullanır.",
+      3: "1993'te Eric Hughes'un yazdığı Cypherpunk Manifestosu, dijital çağda mahremiyetin kurallarla değil, açık kaynaklı şifreleme ve yazılım inşa edilerek korunacağını savunur.",
+      4: "McIlroy & Ritchie'nin Unix Felsefesi: 'Tek bir işi yap ve onu harika yap; programları metin akışları (borular |) üzerinden birbiriyle konuştur.'",
+      5: "60 FPS animasyon döngüsü içinde yeni dizi (array) veya nesne oluşturmamak (zero GC allocation), çöp toplayıcısının (Garbage Collector) tarayıcıyı dondurmasını engeller.",
+      6: "Eric S. Raymond'ın 'Nasıl Hacker Olunur' rehberi, açık kaynak kültürünün temelini 'çözülmüş problemleri paylaşmak ve tekrar icat etmekle vakit kaybetmemek' olarak tanımlar.",
+      7: "Yazılım öğrenmenin en samimi yolu; hata yapmaktan çekinmeden kurcalamak, küçük deneysel projeler inşa etmek ve merakın peşinden gitmektir."
+    };
+
+    const explanationsEn: Record<number, string> = {
+      1: "Instead of loading dozens of heavy UI frameworks, native Canvas2D, TypedArrays, and minimal vanilla JavaScript guarantee 60 FPS stutter-free performance.",
+      2: "Bountools is powered by Python/FastAPI and Meilisearch to deliver sub-10ms full-text search across thousands of university courses.",
+      3: "Eric Hughes's 1993 Cypherpunk Manifesto declared that privacy in the digital age cannot depend on institutions—it must be built with open cryptography.",
+      4: "The Unix Philosophy: 'Do one thing and do it well, and connect programs via clean text streams (|).' This makes tools modular and eternal.",
+      5: "Allocating memory inside 60 FPS animation loops causes browser Garbage Collector pauses. Reusing static TypedArrays (Float32Array) eliminates all stutter.",
+      6: "ESR's Hacker Ethics emphasizes that re-solving already-solved problems is a waste of human intellect. Open source software thrives on building upon shared foundations.",
+      7: "The most authentic growth happens when you tinker fearlessly, build things you care about, and treat the browser as your personal workshop."
+    };
+
+    if (isInitial) {
+      headerHtml = isTr
+        ? `
+  <div class="flex items-center justify-between text-[#00f0ff] font-black border-b border-neutral-800 pb-2">
+    <span>⚡ // SEVİYE 1 TAMAMLANDI: KUANTUM GEÇİDİ AÇILDI</span>
+    <span class="text-xs bg-[#00f0ff] text-black px-2 py-0.5 font-bold">SEVİYE 2 / 3 (1/7)</span>
+  </div>
+  <p class="text-xs text-green-400 font-bold">
+    ✔ Parola Kabul Edildi: "VIBE CODING"
+  </p>
+  <div class="text-xs text-neutral-300 italic">
+    "Selam yolcu. Ben Agent-7, bu tarayıcı DOM'unda yaşayan sentetik yapay zeka daemon'ı. Yeni web'in gerçek bir yaratıcısı olduğunu doğrulamak için 7 sorgumu yanıtla:"
+  </div>`
+        : `
+  <div class="flex items-center justify-between text-[#00f0ff] font-black border-b border-neutral-800 pb-2">
+    <span>⚡ // LEVEL 1 CLEARED: QUANTUM GATEWAY UNLOCKED</span>
+    <span class="text-xs bg-[#00f0ff] text-black px-2 py-0.5 font-bold">LEVEL 2 / 3 (1/7)</span>
+  </div>
+  <p class="text-xs text-green-400 font-bold">
+    ✔ Passphrase Accepted: "VIBE CODING"
+  </p>
+  <div class="text-xs text-neutral-300 italic">
+    "Greetings traveler. I am Agent-7, a synthetic daemon residing in this browser DOM. To verify you are a fellow creator of the new web, answer my 7 inquiries:"
+  </div>`;
+    } else {
+      const prevStep = step - 1;
+      const explainText = isTr ? explanationsTr[prevStep] : explanationsEn[prevStep];
+      const beginnerCard = (diff === 'beginner' && explainText)
+        ? `
+  <div class="p-2.5 bg-neutral-900 border border-[#10b981] text-xs font-mono space-y-1 text-neutral-300">
+    <div class="text-[#10b981] font-bold flex items-center space-x-1.5">
+      <span>💡</span>
+      <span>${isTr ? `[ÖĞRENME NOTU // SORU ${prevStep}]:` : `[LEARNING NOTE // QUESTION ${prevStep}]:`}</span>
+    </div>
+    <div class="text-[11px] leading-relaxed">${explainText}</div>
+  </div>`
+        : '';
+
+      headerHtml = isTr
+        ? `
+  <div class="flex items-center justify-between text-[#10b981] font-black border-b border-neutral-800 pb-2">
+    <span>⚡ // SENTETİK SORGU ADIMI (${step}/7)</span>
+    <span class="text-xs bg-[#10b981] text-black px-2 py-0.5 font-bold">${step} / 7</span>
+  </div>
+  <div class="text-green-400 font-bold text-xs">✔ DOĞRU: Yanıt doğrulandı ve nöral ağa işlendi.</div>
+  ${beginnerCard}`
+        : `
+  <div class="flex items-center justify-between text-[#10b981] font-black border-b border-neutral-800 pb-2">
+    <span>⚡ // SYNTHETIC INTERROGATION STEP (${step}/7)</span>
+    <span class="text-xs bg-[#10b981] text-black px-2 py-0.5 font-bold">${step} / 7</span>
+  </div>
+  <div class="text-green-400 font-bold text-xs">✔ CORRECT: Answer verified and committed to neural sub-mesh.</div>
+  ${beginnerCard}`;
+    }
+
+    return `
+<div class="p-4 bg-black border-2 border-[#00f0ff] text-neutral-200 font-mono space-y-3">
+  ${headerHtml}
 
   <div class="p-3 bg-neutral-900 border border-neutral-700 text-xs font-mono space-y-2">
-    <div class="text-[#00f0ff] font-bold">QUESTION 2: What is the core stack powering the academic search engine Bountools?</div>
+    <div class="text-[#00f0ff] font-bold">
+      ${currentQ.title}: ${currentQ.q}
+    </div>
     <div class="text-[11px] text-neutral-300 space-y-1">
-      <div>[A] WordPress with 80 plugins on Apache</div>
-      <div>[B] FastAPI, Meilisearch full-text indexing, Redis cache, and Postgres</div>
-      <div>[C] Static HTML generated via Microsoft FrontPage 98</div>
+      ${currentQ.opts.map(o => `<div>${o}</div>`).join('')}
+    </div>
+  </div>
+
+  <div class="flex items-center justify-between text-xs text-neutral-400 pt-1 border-t border-neutral-800">
+    <span>${isTr ? 'A, B veya C yazın:' : 'Type A, B, or C:'}</span>
+    <span class="text-neutral-500">[${isTr ? 'İpucu için <strong class="text-white">ipucu</strong>, çıkmak için <strong class="text-white">exit</strong>' : 'Type <strong class="text-white">hint</strong> for clues or <strong class="text-white">exit</strong>'}]</span>
+  </div>
+</div>`;
+  }
+
+  private renderStage3Intro(lang: 'tr' | 'en'): string {
+    const isTr = lang === 'tr';
+
+    if (isTr) {
+      return `
+<div class="p-4 bg-black border-2 border-[#ffe600] text-neutral-200 font-mono space-y-3">
+  <div class="flex items-center justify-between text-[#ffe600] font-black border-b border-neutral-800 pb-2">
+    <span>🧬 // SEVİYE 2 TAMAMLANDI: AGENT-7 BİLİNCİ SENKRONİZE EDİLDİ</span>
+    <span class="text-xs bg-[#ffe600] text-black px-2 py-0.5 font-bold">FİNAL SEVİYE 3 / 3</span>
+  </div>
+
+  <p class="text-xs text-neutral-300">
+    Agent-7 7 sorunun tamamını doğruladı ve sitenin AST Çalışma Zamanı Çekirdeği'ne yazma yetkisi tanıdı. Ancak kasti bir sözdizimi bozulması matris üretecini engelliyor.
+  </p>
+
+  <div class="p-3 bg-neutral-900 border border-neutral-700 text-xs font-mono space-y-1">
+    <div class="text-red-400 font-bold">// AST SÖZDİZİMİ HATASI TESPİT EDİLDİ:</div>
+    <pre class="text-[#ffe600] text-[11px]">
+const Engine = {
+  vibe: "MAXIMUM",
+  physics: "60_FPS",
+  security: <span class="bg-red-900 text-white px-1">"CORRUPTED_TOKEN"</span>
+};
+    </pre>
+    <div class="text-neutral-400 text-[10px]">
+      Güvenliği onarmak için komut: <strong class="text-white">patch ZERO_JANK</strong> veya doğrudan <strong class="text-white">ZERO_JANK</strong> yazın.
     </div>
   </div>
   <div class="flex items-center justify-between text-xs text-neutral-400 pt-1 border-t border-neutral-800">
-    <span>Type A, B, or C:</span>
-    <span class="text-neutral-500">[Type <strong class="text-white">back</strong> to return to shell]</span>
+    <span>Yama jetonunu girin:</span>
+    <span class="text-neutral-500">[İpuçları için <strong class="text-white">ipucu</strong>, çıkmak için <strong class="text-white">exit</strong>]</span>
   </div>
-</div>`
-          };
-        } else {
-          return { output: `<div class="text-red-400 font-mono">❌ Agent-7 rejects that answer. Think about the manifesto in /home/fusuy/manifesto.md. (Type <strong class="text-white">back</strong> to exit)</div>` };
-        }
-      }
+</div>`;
+    }
 
-      if (this.stage2Step === 2) {
-        const isMatch = lower === 'b' || lower.includes('fastapi') || lower.includes('meili');
-        if (isMatch) {
-          this.state = 'stage3_ast_breach';
-          return {
-            output: `
+    return `
 <div class="p-4 bg-black border-2 border-[#ffe600] text-neutral-200 font-mono space-y-3">
   <div class="flex items-center justify-between text-[#ffe600] font-black border-b border-neutral-800 pb-2">
     <span>🧬 // LEVEL 2 CLEARED: AGENT CONSCIOUSNESS SYNCHRONIZED</span>
@@ -359,7 +737,7 @@ export class RabbitholeGame {
   </div>
 
   <p class="text-xs text-neutral-300">
-    Agent-7 has granted you write access to the site's AST Runtime Core. However, a deliberate syntax corruption is blocking the matrix generator.
+    Agent-7 has verified all 7 challenges and granted write access to the site's AST Runtime Core. However, a deliberate syntax corruption is blocking the matrix generator.
   </p>
 
   <div class="p-3 bg-neutral-900 border border-neutral-700 text-xs font-mono space-y-1">
@@ -377,31 +755,49 @@ const Engine = {
   </div>
   <div class="flex items-center justify-between text-xs text-neutral-400 pt-1 border-t border-neutral-800">
     <span>Submit patch token:</span>
-    <span class="text-neutral-500">[Type <strong class="text-white">back</strong> to return to shell]</span>
+    <span class="text-neutral-500">[Type <strong class="text-white">hint</strong> for clues or <strong class="text-white">exit</strong> to quit]</span>
   </div>
-</div>`
-          };
-        } else {
-          return { output: `<div class="text-red-400 font-mono">❌ Incorrect answer. Check /home/fusuy/projects/bountools.txt. (Type <strong class="text-white">back</strong> to exit)</div>` };
-        }
-      }
+</div>`;
+  }
+
+  private renderVictoryBanner(lang: 'tr' | 'en'): string {
+    const isTr = lang === 'tr';
+
+    if (isTr) {
+      return `
+<div class="p-6 bg-gradient-to-b from-neutral-950 via-black to-neutral-950 border-3 border-[#ffe600] text-white font-mono space-y-4 shadow-[0_0_35px_rgba(255,230,0,0.4)]">
+  <div class="border-b-2 border-[#ffe600] pb-2 flex items-center justify-between">
+    <span class="text-base sm:text-lg font-black text-[#ffe600] uppercase tracking-tight">
+      🏆 // SEVİYE 3 TAMAMLANDI: TAVŞAN DELİĞİ FETHEDİLDİ!
+    </span>
+    <span class="px-2 py-0.5 bg-[#ffe600] text-black text-xs font-black">KÖK ERİŞİMİ</span>
+  </div>
+
+  <p class="text-xs text-neutral-300 leading-relaxed">
+    Kuantum AST sözdizimi onarıldı. Matris üreteci devrede. Tavşan Deliği'nin 3 aşamasını ve Agent-7'nin 7 sorusunu başarıyla çözdünüz. <code class="text-[#00f0ff] bg-neutral-900 px-1">/home/fusuy/secret/</code> altındaki tüm şifreli arşivler açıldı.
+  </p>
+
+  <!-- UNLOCKED SECRETS -->
+  <div class="p-3.5 bg-black border border-[#10b981] text-xs font-mono space-y-2">
+    <div class="text-[#10b981] font-bold uppercase flex items-center space-x-1.5">
+      <span>🎁</span>
+      <span>// AÇILAN ARŞİVLER:</span>
+    </div>
+    <div class="grid grid-cols-1 gap-1.5 text-[11px] text-neutral-300">
+      <div>• <code class="bg-neutral-900 px-1 text-[#00f0ff]">cat secret/secret1-cypherpunk-manifesto.txt</code> (Eric Hughes, 1993)</div>
+      <div>• <code class="bg-neutral-900 px-1 text-[#ff2a85]">cat secret/secret2-how-to-become-a-hacker.txt</code> (Eric S. Raymond)</div>
+      <div>• <code class="bg-neutral-900 px-1 text-[#ffe600]">cat secret/secret3-epistemic-truth-vibe-coding.txt</code> (Vibe Coding Epistemik Hakikati)</div>
+    </div>
+  </div>
+
+  <div class="text-[11px] text-neutral-500 pt-1 flex items-center justify-between border-t border-neutral-900">
+    <span>✔ Standart Unix kabuğuna dönüldü.</span>
+    <span>[Yazın: <strong class="text-white">help</strong> veya <strong class="text-white">ls secret</strong>]</span>
+  </div>
+</div>`;
     }
 
-    // LEVEL 3: AST Patch
-    if (this.state === 'stage3_ast_breach') {
-      const h = _fnv32(lower.trim());
-      const normH = _fnv32(lower.replace(/[\s_-]/g, ''));
-      const isMatch = h === 0x99357622 || h === 0x82f3780b || h === 0xe1883798 || h === 0xe79a663d || normH === 0x99357622 || normH === 0xe1883798 || lower.includes('zero');
-      if (isMatch) {
-        // Reset state back to idle so normal shell resumes immediately
-        this.state = 'idle';
-
-        if (typeof localStorage !== 'undefined') {
-          localStorage.setItem(STORAGE_KEYS.RABBITHOLE_CLEARED, 'true');
-        }
-
-        return {
-          output: `
+    return `
 <div class="p-6 bg-gradient-to-b from-neutral-950 via-black to-neutral-950 border-3 border-[#ffe600] text-white font-mono space-y-4 shadow-[0_0_35px_rgba(255,230,0,0.4)]">
   <div class="border-b-2 border-[#ffe600] pb-2 flex items-center justify-between">
     <span class="text-base sm:text-lg font-black text-[#ffe600] uppercase tracking-tight">
@@ -411,7 +807,7 @@ const Engine = {
   </div>
 
   <p class="text-xs text-neutral-300 leading-relaxed">
-    Quantum AST syntax restored. Matrix generator online. You have successfully solved the 3 questions of the Rabbithole and unlocked all encrypted artifacts in <code class="text-[#00f0ff] bg-neutral-900 px-1">/home/fusuy/secret/</code>.
+    Quantum AST syntax restored. Matrix generator online. You have successfully solved the 3 levels of the Rabbithole and answered Agent-7's 7 questions. All encrypted artifacts in <code class="text-[#00f0ff] bg-neutral-900 px-1">/home/fusuy/secret/</code> are unlocked.
   </p>
 
   <!-- UNLOCKED SECRETS -->
@@ -423,7 +819,7 @@ const Engine = {
     <div class="grid grid-cols-1 gap-1.5 text-[11px] text-neutral-300">
       <div>• <code class="bg-neutral-900 px-1 text-[#00f0ff]">cat secret/secret1-cypherpunk-manifesto.txt</code> (Eric Hughes, 1993)</div>
       <div>• <code class="bg-neutral-900 px-1 text-[#ff2a85]">cat secret/secret2-how-to-become-a-hacker.txt</code> (Eric S. Raymond)</div>
-      <div>• <code class="bg-neutral-900 px-1 text-[#ffe600]">cat secret/secret3-epistemic-truth-vibe-coding.txt</code> (Epistemic Truth)</div>
+      <div>• <code class="bg-neutral-900 px-1 text-[#ffe600]">cat secret/secret3-epistemic-truth-vibe-coding.txt</code> (Epistemic Truth of Vibe Coding)</div>
     </div>
   </div>
 
@@ -431,19 +827,7 @@ const Engine = {
     <span>✔ Returned to standard Unix shell.</span>
     <span>[Type <strong class="text-white">help</strong> or <strong class="text-white">ls secret</strong>]</span>
   </div>
-</div>`,
-          completed: true
-        };
-      } else {
-        return {
-          output: `<div class="text-red-400 font-mono">❌ Patch syntax rejected. Try: <strong>patch ZERO_JANK</strong> or type <strong class="text-white">exit</strong> to quit.</div>`
-        };
-      }
-    }
-
-    // Default fallback
-    this.state = 'idle';
-    return { output: '<div class="text-neutral-400 font-mono">// Returned to Unix shell.</div>', exit: true };
+</div>`;
   }
 }
 
@@ -453,24 +837,37 @@ const Engine = {
 export function runRabbithole2(): { output: string; completed: boolean; token: string } {
   const victoryToken = generateVictoryToken();
 
-  if (typeof localStorage !== 'undefined') {
+  if (typeof localStorage !== 'undefined' && typeof localStorage.setItem === 'function') {
     localStorage.setItem(STORAGE_KEYS.PROC_UNLOCKED, 'true');
     localStorage.setItem(STORAGE_KEYS.VICTORY_TOKEN, victoryToken);
   }
 
   const output = `
 <div id="rabbithole2-victory-container" class="my-2 font-mono text-neutral-200">
-  <!-- 15-SECOND CINEMATIC AGENT, SCIENTIST & MODEL CREDITS SEQUENCE -->
+  <!-- CINEMATIC AGENT, SCIENTIST & MODEL CREDITS SEQUENCE -->
   <div id="rabbithole-credits-roll" class="p-5 bg-black border-2 border-[#00f0ff] space-y-4 shadow-[0_0_25px_rgba(0,240,255,0.3)]">
-    <div class="flex items-center justify-between border-b border-neutral-800 pb-2.5">
-      <span class="text-sm font-black text-[#00f0ff] tracking-wider flex items-center space-x-2">
+    <div class="flex flex-wrap items-center justify-between gap-2 border-b border-neutral-800 pb-2.5">
+      <span class="text-xs sm:text-sm font-black text-[#00f0ff] tracking-wider flex items-center space-x-2">
         <span class="animate-spin text-base inline-block">⚡</span>
         <span>SYNTHETIC PROTOCOL CONVERGENCE // ROLLING CREDITS</span>
       </span>
-      <span id="credits-timer-badge" class="text-xs bg-[#00f0ff] text-black px-2 py-0.5 font-mono font-bold">15s</span>
+      <div class="flex items-center space-x-2">
+        <button
+          id="btn-skip-credits"
+          class="text-xs bg-[#00f0ff] hover:bg-white text-black font-bold px-2.5 py-0.5 font-mono cursor-pointer transition-all active:scale-95 select-none"
+        >
+          SKIP TO TOKEN ⏩
+        </button>
+        <span id="credits-timer-badge" class="text-xs bg-neutral-900 border border-neutral-700 text-[#00f0ff] px-2 py-0.5 font-mono font-bold">14s</span>
+      </div>
     </div>
 
-    <div class="h-64 sm:h-80 overflow-y-auto relative border border-neutral-800 bg-neutral-950 p-4 select-text space-y-6 scrollbar-thin scrollbar-thumb-neutral-700">
+    <div id="credits-scroll-box" class="h-64 sm:h-80 overflow-y-auto relative border border-neutral-800 bg-neutral-950 px-4 select-text space-y-6 scrollbar-thin scrollbar-thumb-neutral-700">
+      <!-- INITIAL BLANK TOP SPACER: Rolls in from bottom of screen -->
+      <div class="h-64 sm:h-80 w-full shrink-0 flex items-center justify-center select-none">
+        <span class="text-xs font-mono text-[#00f0ff] animate-pulse tracking-widest uppercase">// SYNTHETIC CONVERGENCE STREAM //</span>
+      </div>
+
       <!-- SECTION 1: ARCHITECTS -->
       <div class="space-y-2">
         <div class="text-center font-black text-[#ffe600] text-xs uppercase tracking-widest border-b border-yellow-900/50 pb-1">
@@ -612,22 +1009,27 @@ export function runRabbithole2(): { output: string; completed: boolean; token: s
           <div class="flex justify-between border-b border-neutral-900 pb-0.5"><span class="text-white font-bold">Porkbun</span><span class="text-[#ec4899]">No-Nonsense Domain Registration 🐷</span></div>
         </div>
       </div>
+
+      <!-- FINAL BOTTOM SPACER: Allows last items to roll completely through -->
+      <div class="h-48 sm:h-64 w-full shrink-0 flex items-center justify-center select-none">
+        <span class="text-xs font-mono text-neutral-600 uppercase tracking-widest">// ALL GLORY TO OPEN SYNTHESIS //</span>
+      </div>
     </div>
 
     <!-- Live Progress Bar -->
     <div class="space-y-1">
       <div class="w-full bg-neutral-900 h-1.5 overflow-hidden border border-neutral-800">
-        <div id="credits-progress-bar" class="bg-gradient-to-r from-[#00f0ff] via-[#ffe600] to-[#ff2a85] h-full w-0 transition-all duration-1000"></div>
+        <div id="credits-progress-bar" class="bg-gradient-to-r from-[#00f0ff] via-[#ffe600] to-[#ff2a85] h-full w-0 transition-all duration-300"></div>
       </div>
       <div class="flex justify-between text-[10px] text-neutral-500 font-mono">
         <span>Transmitting synthetic & human computing consciousness...</span>
-        <span id="credits-countdown-text">15s remaining</span>
+        <span id="credits-countdown-text">14s remaining</span>
       </div>
     </div>
   </div>
 
-  <!-- CONGRATULATIONS YOU HAVE SOLVED THE REAL EASTER EGG -->
-  <div id="rabbithole2-final-banner" class="p-6 bg-gradient-to-b from-neutral-950 via-black to-neutral-950 border-3 border-[#ffe600] text-white font-mono space-y-4 shadow-[0_0_35px_rgba(255,230,0,0.4)] mt-3">
+  <!-- CONGRATULATIONS YOU HAVE SOLVED THE REAL EASTER EGG (REVEALED AFTER CREDITS) -->
+  <div id="rabbithole2-final-banner" class="p-6 bg-gradient-to-b from-neutral-950 via-black to-neutral-950 border-3 border-[#ffe600] text-white font-mono space-y-4 shadow-[0_0_35px_rgba(255,230,0,0.4)] mt-3 hidden transition-all duration-700">
     <div class="border-b-2 border-[#ffe600] pb-2 flex items-center justify-between">
       <span class="text-lg sm:text-xl font-black text-[#ffe600] uppercase tracking-tight">
         🎉 // CONGRATULATIONS! YOU HAVE SOLVED THE REAL EASTER EGG!
@@ -673,26 +1075,82 @@ export function runRabbithole2(): { output: string; completed: boolean; token: s
   <script>
     (function() {
       if (typeof window !== 'undefined') {
+        const totalDuration = 14;
+        let timeLeft = totalDuration;
+        let isRevealed = false;
+
         const timerBadge = document.getElementById('credits-timer-badge');
         const countdownText = document.getElementById('credits-countdown-text');
         const progressBar = document.getElementById('credits-progress-bar');
-        let timeLeft = 15;
+        const scrollBox = document.getElementById('credits-scroll-box');
+        const finalBanner = document.getElementById('rabbithole2-final-banner');
+        const skipBtn = document.getElementById('btn-skip-credits');
 
-        const interval = setInterval(() => {
+        if (scrollBox) {
+          scrollBox.scrollTop = 0;
+        }
+
+        function revealToken() {
+          if (isRevealed) return;
+          isRevealed = true;
+          clearInterval(timerInterval);
+          cancelAnimationFrame(scrollAnimId);
+
+          if (timerBadge) {
+            timerBadge.textContent = '✔ COMPLETE';
+            timerBadge.className = 'text-xs bg-[#10b981] text-black px-2 py-0.5 font-mono font-bold';
+          }
+          if (countdownText) {
+            countdownText.textContent = 'Transmission complete.';
+          }
+          if (progressBar) {
+            progressBar.style.width = '100%';
+          }
+          if (skipBtn) {
+            skipBtn.style.display = 'none';
+          }
+          if (finalBanner) {
+            finalBanner.classList.remove('hidden');
+            setTimeout(() => {
+              finalBanner.scrollIntoView({ behavior: 'smooth', block: 'end' });
+            }, 100);
+          }
+          window.dispatchEvent(new CustomEvent('terminal-confetti'));
+        }
+
+        // Smooth Auto-scroll animation: starts at 0 (blank top) and rolls text up from bottom
+        let startTime = performance.now();
+        let scrollAnimId;
+        function autoScroll(now) {
+          if (isRevealed) return;
+          const elapsed = (now - startTime) / 1000;
+          const progress = Math.min(elapsed / totalDuration, 1);
+          if (scrollBox) {
+            const maxScroll = scrollBox.scrollHeight - scrollBox.clientHeight;
+            scrollBox.scrollTop = maxScroll * progress;
+          }
+          if (progress < 1) {
+            scrollAnimId = requestAnimationFrame(autoScroll);
+          }
+        }
+        scrollAnimId = requestAnimationFrame(autoScroll);
+
+        const timerInterval = setInterval(() => {
           timeLeft--;
           if (timerBadge) timerBadge.textContent = timeLeft + 's';
           if (countdownText) countdownText.textContent = timeLeft + 's remaining';
-          if (progressBar) progressBar.style.width = ((15 - timeLeft) / 15 * 100) + '%';
+          if (progressBar) progressBar.style.width = ((totalDuration - timeLeft) / totalDuration * 100) + '%';
 
           if (timeLeft <= 0) {
-            clearInterval(interval);
-            window.dispatchEvent(new CustomEvent('terminal-confetti'));
+            revealToken();
           }
         }, 1000);
 
-        setTimeout(() => {
-          window.dispatchEvent(new CustomEvent('terminal-confetti'));
-        }, 15000);
+        if (skipBtn) {
+          skipBtn.addEventListener('click', () => {
+            revealToken();
+          });
+        }
       }
     })();
   </script>

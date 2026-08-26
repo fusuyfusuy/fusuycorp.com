@@ -13,8 +13,10 @@ import { decryptGenesisChronicle } from '../../data/genesisPayload.ts';
 import { escapeHtml } from './ansi.ts';
 import { TerminalSessionStore } from './session.ts';
 
-export type { CommandContext, ExecutionContext, CommandResult, ManPage };
-export { FORTUNES };
+import { getOrAssignUserIdentity, type SciFiIdentity } from './identities.ts';
+
+export type { CommandContext, ExecutionContext, CommandResult, ManPage, SciFiIdentity };
+export { FORTUNES, getOrAssignUserIdentity };
 
 // Global registry instance initialized with all modular domain commands
 export function createDefaultRegistry(): CommandRegistry {
@@ -47,25 +49,12 @@ export class CommandDispatcher {
   private evaluator: ShellEvaluator;
   private processManager: ProcessManager;
 
-  private env: Record<string, string> = {
-    USER: 'fusuy',
-    HOME: '/home/fusuy',
-    SHELL: '/bin/zsh',
-    TERM: 'xterm-256color',
-    LANG: 'en_US.UTF-8',
-    PATH: '/bin:/usr/bin:/usr/local/bin',
-    EDITOR: 'vim',
-    PAGER: 'less',
-    HOSTNAME: 'workbench'
-  };
+  private env: Record<string, string>;
 
   private aliases: Record<string, string> = {
     ll: 'ls -la',
     la: 'ls -a',
-    cls: 'clear',
-    gs: 'git status',
-    gl: 'git log',
-    gd: 'git diff'
+    cls: 'clear'
   };
 
   constructor(ctx: CommandContext, registry?: CommandRegistry) {
@@ -73,6 +62,35 @@ export class CommandDispatcher {
     this.registry = registry || defaultRegistry;
     this.evaluator = new ShellEvaluator(this.registry);
     this.processManager = new ProcessManager();
+
+    const ident = getOrAssignUserIdentity();
+    this.env = {
+      USER: ident?.username || 'anonymous',
+      LOGNAME: ident?.username || 'anonymous',
+      HOSTNAME: ident?.hostname || 'quantum-relay',
+      HOME: '/home/fusuy',
+      SHELL: '/bin/zsh',
+      TERM: 'xterm-256color',
+      LANG: 'en_US.UTF-8',
+      PATH: '/bin:/usr/bin:/usr/local/bin',
+      EDITOR: 'vim',
+      PAGER: 'less',
+      TOKEN: ident?.token || 'VOID-0xDE-AD77',
+      ALIAS: ident?.alias || 'Cyber-Drifter',
+      UID: String(ident?.uid || 1337),
+      GID: String(ident?.gid || 1337),
+      GROUP: ident?.group || 'netrunners',
+      GROUPS: Array.isArray(ident?.groups) ? ident.groups.join(',') : (ident?.group || 'netrunners'),
+      NEURAL_LINK: ident?.neuralLink || 'tty/neural-link-0 (Cortex Sub-Mesh)',
+      SPECIALTY: ident?.specialty || 'Military-Grade ICE Penetration',
+      CLEARANCE: ident?.clearanceLevel || '⚡ [NETRUNNER CLASS-3]',
+      UNIVERSE: ident?.universe || 'Sci-Fi',
+      UNIVERSE_ICON: ident?.universeIcon || '⚡',
+      QUOTE: ident?.quote || 'In the neon rain, all code returns to silence.',
+      INVENTORY: Array.isArray(ident?.inventory) ? ident.inventory.join(', ') : '',
+      THREAT_RATING: ident?.threatRating || 'Class-3 Active Netrunner',
+      HOMEWORLD: ident?.homeworld || 'Subterranean Sector'
+    };
   }
 
   getCommandList(): string[] {
@@ -83,7 +101,8 @@ export class CommandDispatcher {
     return this.processManager;
   }
 
-  getEnv(): Record<string, string> {
+  getEnv(key?: string): any {
+    if (key) return this.env[key];
     return { ...this.env };
   }
 
@@ -124,10 +143,7 @@ export class CommandDispatcher {
     this.aliases = {
       ll: 'ls -la',
       la: 'ls -a',
-      cls: 'clear',
-      gs: 'git status',
-      gl: 'git log',
-      gd: 'git diff'
+      cls: 'clear'
     };
     this.processManager.abortForeground();
     this.ctx.vfs.reset();
@@ -169,16 +185,20 @@ export class CommandDispatcher {
       this.ctx.clearOutput();
 
       if (isFull) {
+        TerminalSessionStore.purge();
         if (typeof localStorage !== 'undefined') localStorage.clear();
         if (typeof sessionStorage !== 'undefined') sessionStorage.clear();
         if (typeof window !== 'undefined') {
-          window.dispatchEvent(new CustomEvent('stickers-restored'));
+          (window as any).__terminalIsPurged = true;
           window.dispatchEvent(new CustomEvent('terminal-set-theme', { detail: { theme: 'cyberpunk' } }));
           setTimeout(() => {
+            if (typeof localStorage !== 'undefined') localStorage.clear();
+            if (typeof sessionStorage !== 'undefined') sessionStorage.clear();
+            TerminalSessionStore.clear();
             if (typeof window !== 'undefined' && window.location && typeof window.location.reload === 'function') {
               window.location.reload();
             }
-          }, 600);
+          }, 700);
         }
         this.ctx.appendOutput(`
 <div class="p-4 bg-black border-2 border-[#ff2a85] text-neutral-200 font-mono space-y-2 my-2 shadow-[0_0_25px_rgba(255,42,133,0.4)] animate-pulse">
@@ -187,10 +207,10 @@ export class CommandDispatcher {
     <span>// FACTORY PURGE: COMPLETE WEBPAGE STATE ZEROED</span>
   </div>
   <p class="text-xs text-neutral-300">
-    All browser storage (<code class="text-[#ffe600]">localStorage</code> & <code class="text-[#00f0ff]">sessionStorage</code>), sticker offsets, sandbox presets, and terminal sessions have been eradicated.
+    All browser storage (<code class="text-[#ffe600]">localStorage</code> & <code class="text-[#00f0ff]">sessionStorage</code>), sandbox presets, and terminal sessions have been eradicated.
   </p>
   <div class="text-[11px] text-[#00f0ff] font-bold">
-    Re-hydrating initial layout and reloading environment in 600ms...
+    Re-hydrating initial layout and reloading environment in 700ms...
   </div>
 </div>`);
         return;
@@ -309,7 +329,8 @@ ${escapeHtml(decryptedPayload)}
   }
 
   private handleRabbithole(trimmed: string): void {
-    const res = this.ctx.rabbithole.handleInput(trimmed);
+    const lang = this.ctx.vfs.lang || 'tr';
+    const res = this.ctx.rabbithole.handleInput(trimmed, lang);
     this.ctx.appendOutput(res.output);
     if (res.completed) {
       this.ctx.setPromptBadge('👑');
@@ -318,7 +339,7 @@ ${escapeHtml(decryptedPayload)}
     } else if (res.exit) {
       if (this.ctx.setPromptText) this.ctx.setPromptText(null);
     } else {
-      if (this.ctx.setPromptText) this.ctx.setPromptText(this.ctx.rabbithole.getPromptText());
+      if (this.ctx.setPromptText) this.ctx.setPromptText(this.ctx.rabbithole.getPromptText(lang));
     }
   }
 }

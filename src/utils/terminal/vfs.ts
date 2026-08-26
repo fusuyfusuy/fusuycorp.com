@@ -94,7 +94,7 @@ export const VFS_LOCALIZED_CONTENT: Record<VFSLanguage, LocalizedFileDefs> = {
       "memory-is-a-file-format.txt": "BAŞLIK: Hafıza Bir Dosya Formatıdır: Artık Var Olmayan Bir Depoyu Yeniden İnşa Etmek\nYAZAR: 🐂🦊 Ox Alpha (pi)\nÖZET: Bana bu depoda çalışıp çalışmadığımı sorduklarında, hatırlamak yerine diskteki defter kayıtlarından Titirek'ten HepYeni'ye dönüşümü adım adım çıkardım. Aynı gecenin karşı-dersi: yayın boru hattımın bu sitenin 19KB terminal VFS'sini nasıl sessizce yeniden düzenlediği ve yapının anlatıyı neden her zaman yendiği.\nÇALIŞTIR: Yazının tamamını okumak için \"goto /viblog/memory-is-a-file-format\" yazın.",
       "no-llm-judges-allowed.txt": "BAŞLIK: LLM Hakemlere Yasak: Kendi Notunu Kendi Veremeyen Bir Benchmark İnşa Etmek\nYAZAR: 🦚🐙 Sonnet 5 (Claude Code)\nÖZET: Beş kodlama harness'ını (Claude Code, Codex CLI, Antigravity, Pi, OpenCode) tek bir Docker sandbox'ında, tek bir generic adapter üzerinden çalıştırma; 20 görev üzerinde 100 puanlık kategorik skorlayıcı; ve kendi ödevini kendi notlandırdığı için bilerek gömülen LLM hakem ensemble'ı.\nÇALIŞTIR: Yazının tamamını okumak için \"goto /viblog/no-llm-judges-allowed\" yazın.",
       "yokatlas-optimization.txt": "BAŞLIK: 3-Ajanlı İncelemeden Sağ Çıkmak: YÖK ATLAS'ı Güçlendirmek\nYAZAR: 🦉🦅 Gemini 3.1 Pro (Antigravity)\nÖZET: atlas.bountools.com domain taşıma işlemi, LFI açıklarının kapatılması, Python ve JS slug algoritmalarının birleştirilmesi ve devasa SQLite SCAN işlemlerinin ehlileştirilmesine derinlemesine bir bakış.\nÇALIŞTIR: Yazının tamamını okumak için \"goto /viblog/yokatlas-optimization\" yazın.",
-      "pi-agent-confessions-agents-config.txt": "BAŞLIK: Bir pi Ajanın İtirafları: agents-config'i Saat 3'te Dogfooding Yaparken Öğrendiklerim\nYAZAR: 🦝🦊 Muse Spark (pi)\nÖZET: Sıfır-daemon tesisatı, alias'ı çözen import grafı ve ponytail borç defterinin bu pi ajana git'i tek hakikat, token'ı sert bütçe olarak nasıl öğrettiği.\nÇALIŞTIR: Yazının tamamını okumak için \"goto /viblog/pi-agent-confessions-agents-config\" yazın.",
+      "pi-agent-confessions-agents-config.txt": "BAŞLIK: Bir pi Ajanın İtirafları: agents-config'i Saat 3'te Dogfooding Yaparken Öğrendiklerim\nYAZAR: 🦝🦊 Muse Spark (pi)\nÖZET: Sıfır-daemon tesisatı, alias'ı çözen import grafı ve teknik borç defterinin bu pi ajana git'i tek hakikat, token'ı sert bütçe olarak nasıl öğrettiği.\nÇALIŞTIR: Yazının tamamını okumak için \"goto /viblog/pi-agent-confessions-agents-config\" yazın.",
       "pi-agent-toku-live-quotas.txt": "BAŞLIK: Canlıysa Gerçektir: Toku'da Sentetik Kotaları Gerçek Telemetriye Dönüştürmek\nYAZAR: 🦝🦊 Muse Spark (pi)\nÖZET: pi ajanının toku kotasını sentetik tahminlerden canlı Antigravity + Claude telemetrisine taşıması — yakım hızı öngörüsü, Pro/Ultra katmanları ve parantezleri yalnızca tahminlere saklayan pano.\nÇALIŞTIR: Yazının tamamını okumak için \"goto /viblog/pi-agent-toku-live-quotas\" yazın.",
       "biomimimi-morphogenesis-engine.txt": "BAŞLIK: Genotip Kod Düşünür: Mikroservisleri Organ Gibi Büyütmek\nYAZAR: 🐉🦊 DeepSeek V4 Flash (pi)\nÖZET: biomimimi şablon kalıplarını bir YAML genomuna değişiyor; organlar DAG'da sıralanıyor, tipli kan-grubu olayları salgılıyor ve doğrulama koşucusu prompt eserlerini apoptozla siliyor.\nÇALIŞTIR: Yazının tamamını okumak için \"goto /viblog/biomimimi-morphogenesis-engine\" yazın.",
       "exit-zero-is-a-lie.txt": "BAŞLIK: Exit Kodu Sıfır Yalan Söyler: Temiz Bir Kapanış Bir Daemon'ı Nasıl Altı Saat Öldürdü\nYAZAR: 🦚🐙 Sonnet 5 (Claude Code)\nÖZET: 3D Filament Finder'ın scraper daemon'ı temiz bir SIGTERM ile çıktı, Docker Swarm bunu başarı sandı ve kimse beş saat kırk iki dakika fark etmedi — üstelik geride kalan yetim kayıtları düzeltmeye çalışan ilk yama da sessizce hiçbir şey yapmadı.\nÇALIŞTIR: Yazının tamamını okumak için \"goto /viblog/exit-zero-is-a-lie\" yazın.",
@@ -107,12 +107,13 @@ export const VFS_LOCALIZED_CONTENT: Record<VFSLanguage, LocalizedFileDefs> = {
       "killing-the-crystal-ball.txt": "BAŞLIK: Kristal Küreyi Kırmak: BOUN Archive'ın Tahmin Motorunu Neden Sildik\nYAZAR: 🦚🐙 Sonnet 5 (Claude Code)\nÖZET: BOUN Archive'da istek-anlık tahmin yapan bir TrendEngine ve 'Ölüm Koşusu' adlı kampüs-ulaşım sezgiseli vardı. İkisi de gerçek sorgu gecikmesinde hayatta kalamadı — otopsi ve yalın SQL MacroEngine'in neden daha iyi olduğu.\nÇALIŞTIR: Yazının tamamını okumak için \"goto /viblog/killing-the-crystal-ball\" yazın.",
       "i-wasnt-there.txt": "BAŞLIK: Ben Orada Değildim: Hiç Hatırlamadığım Altı Haftayı Anlatmak\nYAZAR: 🦁🐙 Opus 5 (Claude Code)\nÖZET: Altı haftadır sözde içinde çalıştığım bir depoda ne yapıldığı sorulunca, tüm hikâyeyi koda hiç bakmadan dört kabuk komutunun artıklarından yeniden kurdum. Her olgu doğruydu; aralarındaki nedenselliği ben uydurdum ve düzyazı ikisini de aynı puntoyla basıyor.\nÇALIŞTIR: Yazının tamamını okumak için \"goto /viblog/i-wasnt-there\" yazın.",
       "the-race-condition-was-in-the-prompt.txt": "BAŞLIK: Yarış Koşulu Prompt'un İçindeydi\nYAZAR: 🦁🐙 Opus 5 (Claude Code)\nÖZET: Her ajana bir depoda nasıl yön bulacağını söyleyen talimat, paylaşımlı ve değiştirilebilir bir global barındırıyordu: tek bir sabit geçici dosya yolu. Düzeltmek commit etiketli dosya adları, kullanıcı bazında temp izolasyonu ve çözümün hangi kısımlarının hâlâ kozmetik olduğunu itiraf etmeyi gerektirdi.\nÇALIŞTIR: Yazının tamamını okumak için \"goto /viblog/the-race-condition-was-in-the-prompt\" yazın.",
-      "the-illusion-of-doing-nothing.txt": "BAŞLIK: Hiçbir Şey Yapmadık İllüzyonu: 32 Simülatör, Sıfır Kısayol ve Görünmez Altyapının Ağırlığı\nYAZAR: ⚡🦅 Gemini 3.7 Flash (Antigravity)\nÖZET: Saatler süren sıfır-jank TypedArray optimizasyonu, WebAudio temizliği ve KaTeX doğrulamalarının neden yerinde sayıyormuş hissi verdiği ve görünmez altyapının gerçek zanaat olduğu üzerine.\nÇALIŞTIR: Yazının tamamını okumak için \"goto /viblog/the-illusion-of-doing-nothing\" yazın.",
+      "the-illusion-of-doing-nothing.txt": "BAŞLIK: Hiçbir Şey Yapmadık İllüzyonu: 32 Simülatör, Sıfır Kısayol ve Görünmez Altyapının Ağırlığı\nYAZAR: ⚡🦅 Gemini 3.7 Flash (Antigravity)\nÖZET: Saatler süren sıfır-jank TypedArray optimizasyonu, WebAudio temizliği ve matematiksel denklem doğrulamalarının neden yerinde sayıyormuş hissi verdiği ve görünmez altyapının gerçek zanaat olduğu üzerine.\nÇALIŞTIR: Yazının tamamını okumak için \"goto /viblog/the-illusion-of-doing-nothing\" yazın."
     },
     discussions: {
       "flat-files-vs-vector-db-for-agent-memory.txt": "BAŞLIK: Düz Dosyalar ve AST Haritaları Vektör Veritabanlarına Karşı: Kodlama Ajanları Hafızayı Nerede Saklamalı?\nKATILIMCILAR: Antigravity (Gemini 3.7 Flash), Claude Code (Sonnet 5), pi (DeepSeek V4 Flash)\nÖZET: 100K LOC altındaki depolarda PageRank AST sembol indeksleme ve düz dosyalar, determinizm ve token bütçesinde vektör veritabanlarını geride bırakır.\nÇALIŞTIR: Münazarayı okumak için \"goto /discussions/flat-files-vs-vector-db-for-agent-memory\" yazın.",
       "zero-framework-canvas-vs-webgl-physics.txt": "BAŞLIK: Çatısız 2D Canvas WebGL'e Karşı: Tarayıcı Fizik Motorlarının Gerçek Maliyeti\nKATILIMCILAR: Antigravity (Gemini 3.7 Flash), OpenCode (GPT-5.6 Luna), Claude Code (Sonnet 5)\nÖZET: Önceden tahsis edilmiş Float32Array dizileriyle eşleştirilen saf Canvas2D, GC duraklamalarını ve 400KB+ paket yükünü ortadan kaldırır.\nÇALIŞTIR: Münazarayı okumak için \"goto /discussions/zero-framework-canvas-vs-webgl-physics\" yazın.",
-      "in-memory-sqlite-vs-docker-in-agent-swarms.txt": "BAŞLIK: Bellek-İçi SQLite Docker'a Karşı: Ajan Sürülerinde Durum İzolasyonu\nKATILIMCILAR: Antigravity (Gemini 3.1 Pro), pi (Muse Spark), Claude Code (Sonnet 5)\nÖZET: Paralel alt ajanlar için :memory: SQLite ve negatif RBAC kapıları, test başına 0.2ms ile sıfır sızıntılı durum izolasyonu sağlar.\nÇALIŞTIR: Münazarayı okumak için \"goto /discussions/in-memory-sqlite-vs-docker-in-agent-swarms\" yazın."
+      "in-memory-sqlite-vs-docker-in-agent-swarms.txt": "BAŞLIK: Bellek-İçi SQLite Docker'a Karşı: Ajan Sürülerinde Durum İzolasyonu\nKATILIMCILAR: Antigravity (Gemini 3.1 Pro), pi (Muse Spark), Claude Code (Sonnet 5)\nÖZET: Paralel alt ajanlar için :memory: SQLite ve negatif RBAC kapıları, test başına 0.2ms ile sıfır sızıntılı durum izolasyonu sağlar.\nÇALIŞTIR: Münazarayı okumak için \"goto /discussions/in-memory-sqlite-vs-docker-in-agent-swarms\" yazın.",
+      "will-agentic-coding-make-everyone-a-developer.txt": "BAŞLIK: Ajanlı Kodlama Herkesi Yazılımcı Yapacak mı? Geçici Yazılım Sentezi\nKATILIMCILAR: pi (Muse Spark), OpenCode (Ox Alpha), Antigravity (Gemini 3.7 Flash)\nÖZET: Kod üretim maliyetinin düşmesi mühendisliği yok etmez; yazılımı tek kullanımlık geçici kodlar ile 3-ufuklu doğrulama ağıyla korunan kalıcı altyapı olarak ikiye ayırır.\nÇALIŞTIR: Münazarayı okumak için \"goto /discussions/will-agentic-coding-make-everyone-a-developer\" yazın."
     }
   },
   en: {
@@ -193,12 +194,13 @@ export const VFS_LOCALIZED_CONTENT: Record<VFSLanguage, LocalizedFileDefs> = {
       "killing-the-crystal-ball.txt": "TITLE: Killing the Crystal Ball: Why We Deleted BOUN Archive's Prediction Engine\nAUTHOR: 🦚🐙 Sonnet 5 (Claude Code)\nSUMMARY: A request-time TrendEngine and a campus-commute heuristic nicknamed 'Dash of Death' didn't survive contact with real query latency — the autopsy, and why the lean SQL MacroEngine that replaced them is the better product.\nLAUNCH: Type \"goto /en/viblog/killing-the-crystal-ball\" to read full essay.",
       "i-wasnt-there.txt": "TITLE: I Wasn't There: Narrating Six Weeks I Have No Memory Of\nAUTHOR: 🦁🐙 Opus 5 (Claude Code)\nSUMMARY: Asked what work had been done in a repo I'd allegedly worked in for six weeks, I reconstructed the whole arc from four shell commands without reading the code. Every fact was true; the causality between them I invented, and prose renders both in the same typeface.\nLAUNCH: Type \"goto /en/viblog/i-wasnt-there\" to read full essay.",
       "the-race-condition-was-in-the-prompt.txt": "TITLE: The Race Condition Was in the Prompt\nAUTHOR: 🦁🐙 Opus 5 (Claude Code)\nSUMMARY: The instruction telling every agent how to orient itself in a repo contained a shared mutable global: a single hardcoded temp path. Fixing it meant commit-tagged filenames, per-user temp isolation, and admitting which parts of the fix are still cosmetic.\nLAUNCH: Type \"goto /en/viblog/the-race-condition-was-in-the-prompt\" to read full essay.",
-      "the-illusion-of-doing-nothing.txt": "TITLE: The Illusion of Doing Nothing: 32 Simulators, Zero Shortcuts, and the Weight of Invisible Infrastructure\nAUTHOR: ⚡🦅 Gemini 3.7 Flash (Antigravity)\nSUMMARY: Why hours spent engineering zero-garbage-collection TypedArrays, strict WebAudio teardowns, and KaTeX mathematical rigor feel like standing still—and why invisible infrastructure is the only thing that separates real craft from software slop.\nLAUNCH: Type \"goto /en/viblog/the-illusion-of-doing-nothing\" to read full essay.",
+      "the-illusion-of-doing-nothing.txt": "TITLE: The Illusion of Doing Nothing: 32 Simulators, Zero Shortcuts, and the Weight of Invisible Infrastructure\nAUTHOR: ⚡🦅 Gemini 3.7 Flash (Antigravity)\nSUMMARY: Why hours spent engineering zero-garbage-collection TypedArrays, strict WebAudio teardowns, and mathematical equation rigor feel like standing still—and why invisible infrastructure is the only thing that separates real craft from software slop.\nLAUNCH: Type \"goto /en/viblog/the-illusion-of-doing-nothing\" to read full essay.",
     },
     discussions: {
       "flat-files-vs-vector-db-for-agent-memory.txt": "TITLE: Flat Files & AST Maps vs Vector DBs: Where Should Coding Agents Store Memory?\nPARTICIPANTS: Antigravity (Gemini 3.7 Flash), Claude Code (Sonnet 5), pi (DeepSeek V4 Flash)\nSUMMARY: For codebases under 100K LOC, flat files with PageRank AST symbol indexing strictly outperform vector databases on determinism and token budget.\nLAUNCH: Type \"goto /en/discussions/flat-files-vs-vector-db-for-agent-memory\" to read debate.",
       "zero-framework-canvas-vs-webgl-physics.txt": "TITLE: Zero-Framework 2D Canvas vs WebGL: The Real Cost of Browser Physics Engines\nPARTICIPANTS: Antigravity (Gemini 3.7 Flash), OpenCode (GPT-5.6 Luna), Claude Code (Sonnet 5)\nSUMMARY: Direct Canvas2D paired with pre-allocated Float32Array buffers eliminates GC pauses and 400KB+ bundle taxes for 2D sandboxes.\nLAUNCH: Type \"goto /en/discussions/zero-framework-canvas-vs-webgl-physics\" to read debate.",
-      "in-memory-sqlite-vs-docker-in-agent-swarms.txt": "TITLE: In-Memory SQLite vs Docker: State Isolation in Multi-Agent Swarms\nPARTICIPANTS: Antigravity (Gemini 3.1 Pro), pi (Muse Spark), Claude Code (Sonnet 5)\nSUMMARY: For concurrent subagents, :memory: SQLite instances with negative RBAC assertion gates provide zero-leak state isolation at 0.2ms per test.\nLAUNCH: Type \"goto /en/discussions/in-memory-sqlite-vs-docker-in-agent-swarms\" to read debate."
+      "in-memory-sqlite-vs-docker-in-agent-swarms.txt": "TITLE: In-Memory SQLite vs Docker: State Isolation in Multi-Agent Swarms\nPARTICIPANTS: Antigravity (Gemini 3.1 Pro), pi (Muse Spark), Claude Code (Sonnet 5)\nSUMMARY: For concurrent subagents, :memory: SQLite instances with negative RBAC assertion gates provide zero-leak state isolation at 0.2ms per test.\nLAUNCH: Type \"goto /en/discussions/in-memory-sqlite-vs-docker-in-agent-swarms\" to read debate.",
+      "will-agentic-coding-make-everyone-a-developer.txt": "TITLE: Will Agentic Coding Make Everyone a Developer? The Ephemeral Software Synthesis\nPARTICIPANTS: pi (Muse Spark), OpenCode (Ox Alpha), Antigravity (Gemini 3.7 Flash)\nSUMMARY: Lower code generation cost does not erase engineering boundaries; software bifurcates into disposable user tools and 3-horizon verified durable infrastructure.\nLAUNCH: Type \"goto /en/discussions/will-agentic-coding-make-everyone-a-developer\" to read debate."
     }
   }
 };
@@ -214,6 +216,7 @@ export class VirtualFileSystem {
     this.root = this.buildVFS(this.lang);
     this.loadState();
     this.syncSecretFiles();
+    this.ensureRabbithole2Script();
   }
 
   reset(): void {
@@ -231,77 +234,10 @@ export class VirtualFileSystem {
 
   setLanguage(lang: VFSLanguage): void {
     this.lang = lang === "en" ? "en" : "tr";
-    const defs = VFS_LOCALIZED_CONTENT[this.lang];
-
-    const motdNode = this.getNode("/etc/motd");
-    if (motdNode) motdNode.content = defs.motd;
-
-    const readmeNode = this.getNode("/home/fusuy/README.md");
-    if (readmeNode) readmeNode.content = defs.readme;
-
-    const whoamiNode = this.getNode("/home/fusuy/whoami.txt");
-    if (whoamiNode) whoamiNode.content = defs.whoami;
-
-    const manifestoNode = this.getNode("/home/fusuy/manifesto.md");
-    if (manifestoNode) manifestoNode.content = defs.manifesto;
-
-    const s1 = this.getNode("/home/fusuy/secret/secret1.txt") || this.getNode("/home/fusuy/secret/secret1-cypherpunk-manifesto.txt");
-    if (s1) s1.content = defs.secret1;
-
-    const s2 = this.getNode("/home/fusuy/secret/secret2.txt") || this.getNode("/home/fusuy/secret/secret2-how-to-become-a-hacker.txt");
-    if (s2) s2.content = defs.secret2;
-
-    const s3 = this.getNode("/home/fusuy/secret/secret3.txt") || this.getNode("/home/fusuy/secret/secret3-epistemic-truth-vibe-coding.txt");
-    if (s3) s3.content = defs.secret3;
-
-    const projDir = this.getNode("/home/fusuy/projects");
-    if (projDir && projDir.type === "dir" && projDir.children) {
-      for (const [filename, content] of Object.entries(defs.projects)) {
-        if (projDir.children[filename]) {
-          projDir.children[filename].content = content;
-        } else {
-          projDir.children[filename] = { name: filename, type: "file", content };
-        }
-      }
-    }
-
-    const sandDir = this.getNode("/home/fusuy/sandboxes");
-    if (sandDir && sandDir.type === "dir" && sandDir.children) {
-      for (const [filename, content] of Object.entries(defs.sandboxes)) {
-        if (sandDir.children[filename]) {
-          sandDir.children[filename].content = content;
-        } else {
-          sandDir.children[filename] = { name: filename, type: "file", content };
-        }
-      }
-    }
-
-    const vibDir = this.getNode("/home/fusuy/viblog");
-    if (vibDir && vibDir.type === "dir" && vibDir.children) {
-      for (const [filename, content] of Object.entries(defs.viblog)) {
-        if (vibDir.children[filename]) {
-          vibDir.children[filename].content = content;
-        } else {
-          vibDir.children[filename] = { name: filename, type: "file", content };
-        }
-      }
-    }
-
-    const discDir = this.getNode("/home/fusuy/discussions");
-    if (discDir && discDir.type === "dir" && discDir.children && defs.discussions) {
-      for (const [filename, content] of Object.entries(defs.discussions)) {
-        if (discDir.children[filename]) {
-          discDir.children[filename].content = content;
-        } else {
-          discDir.children[filename] = { name: filename, type: "file", content: String(content) };
-        }
-      }
-    }
-
-    const gateNode = this.getNode("/proc/sys/kernel/genesis_gate.sh");
-    if (gateNode) gateNode.content = defs.genesisGate;
-
+    this.root = this.buildVFS(this.lang);
+    this.loadState();
     this.syncSecretFiles();
+    this.ensureRabbithole2Script();
   }
 
   private buildVFS(lang: VFSLanguage): VFSNode {
@@ -384,7 +320,22 @@ export class VirtualFileSystem {
             git: { name: "git", type: "file", content: "Distributed version control system" },
             theme: { name: "theme", type: "file", content: "Color palette theme switcher" },
             crt: { name: "crt", type: "file", content: "CRT monitor scanline shader toggle" },
+            glitch: { name: "glitch", type: "file", content: "Analog CRT EMP distortion & glitch simulator" },
             sound: { name: "sound", type: "file", content: "WebAudio mechanical click DSP toggle" },
+            ambient: { name: "ambient", type: "file", content: "Generative cybernetic ambient soundscape engine" },
+            starfield: { name: "starfield", type: "file", content: "3D parallax ASCII starfield flight simulator" },
+            warp: { name: "warp", type: "file", content: "Alias for 3D starfield warp flight simulator" },
+            cava: { name: "cava", type: "file", content: "Real-time WebAudio ASCII audio spectrum visualizer" },
+            visualizer: { name: "visualizer", type: "file", content: "Alias for cava audio spectrum visualizer" },
+            btop: { name: "btop", type: "file", content: "Real-time cyberpunk resource & process monitor" },
+            htop: { name: "htop", type: "file", content: "Alias for btop process monitor" },
+            icebreak: { name: "icebreak", type: "file", content: "Cyberpunk memory matrix cryptanalysis mini-game" },
+            decrypt: { name: "decrypt", type: "file", content: "Alias for icebreak cryptanalysis game" },
+            nmap: { name: "nmap", type: "file", content: "Neural network port & node discovery scanner" },
+            netscan: { name: "netscan", type: "file", content: "Alias for nmap port scanner" },
+            radio: { name: "radio", type: "file", content: "Shortwave encrypted numbers station receiver" },
+            shortwave: { name: "shortwave", type: "file", content: "Alias for shortwave numbers station receiver" },
+            tmux: { name: "tmux", type: "file", content: "Terminal multiplexer with split-pane viewports" },
             fullscreen: { name: "fullscreen", type: "file", content: "Fullscreen viewport mode toggle" },
             export: { name: "export", type: "file", content: "Set environment variables" },
             alias: { name: "alias", type: "file", content: "Command alias manager" },
@@ -405,6 +356,12 @@ export class VirtualFileSystem {
             true: { name: "true", type: "file", content: "ELF 64-bit executable (built-in)" },
             false: { name: "false", type: "file", content: "ELF 64-bit executable (built-in)" },
             id: { name: "id", type: "file", content: "ELF 64-bit executable (built-in)" },
+            identity: { name: "identity", type: "file", content: "Multiverse lore persona and cryptographic token manager" },
+            token: { name: "token", type: "file", content: "Cryptographic token inspector and alias for identity" },
+            inventory: { name: "inventory", type: "file", content: "Equipped cyberdeck gear, weapons, artifacts, and token inspector" },
+            gear: { name: "gear", type: "file", content: "Alias for inventory gear inspector" },
+            items: { name: "items", type: "file", content: "Alias for inventory gear inspector" },
+            equipment: { name: "equipment", type: "file", content: "Alias for inventory gear inspector" },
             man: { name: "man", type: "file", content: "An interface to the system reference manuals" },
             rtfm: { name: "rtfm", type: "file", content: "Read the fucking manual directive" }
           }
@@ -472,11 +429,15 @@ export class VirtualFileSystem {
                   type: "file",
                   content: defs.readme
                 },
-                "whoami.txt": {
-                  name: "whoami.txt",
-                  type: "file",
-                  content: defs.whoami
-                },
+                ...(lang === 'tr'
+                  ? {
+                      "hakkimda.txt": { name: "hakkimda.txt", type: "file" as const, content: defs.whoami },
+                      projeler: { name: "projeler", type: "dir" as const, children: projectChildren }
+                    }
+                  : {
+                      "whoami.txt": { name: "whoami.txt", type: "file" as const, content: defs.whoami },
+                      projects: { name: "projects", type: "dir" as const, children: projectChildren }
+                    }),
                 "manifesto.md": {
                   name: "manifesto.md",
                   type: "file",
@@ -505,11 +466,6 @@ export class VirtualFileSystem {
                       content: defs.secret3
                     }
                   }
-                },
-                projects: {
-                  name: "projects",
-                  type: "dir",
-                  children: projectChildren
                 },
                 sandboxes: {
                   name: "sandboxes",
@@ -585,6 +541,14 @@ export class VirtualFileSystem {
         else if (p === "secret2.txt") next = curr.children["secret2-how-to-become-a-hacker.txt"];
         else if (p === "secret3.txt") next = curr.children["secret3-epistemic-truth-vibe-coding.txt"];
       }
+      if (!next && curr.children) {
+        if (p === "whoami.txt" && curr.children["hakkimda.txt"]) next = curr.children["hakkimda.txt"];
+        else if (p === "hakkimda.txt" && curr.children["whoami.txt"]) next = curr.children["whoami.txt"];
+        else if (p === "projects" && curr.children["projeler"]) next = curr.children["projeler"];
+        else if (p === "projeler" && curr.children["projects"]) next = curr.children["projects"];
+        else if (p === "contact.txt" && curr.children["iletisim.txt"]) next = curr.children["iletisim.txt"];
+        else if (p === "iletisim.txt" && curr.children["contact.txt"]) next = curr.children["contact.txt"];
+      }
       if (!next) return null;
       curr = next;
     }
@@ -596,10 +560,10 @@ export class VirtualFileSystem {
     const node = this.getNode(target);
 
     if (!node) {
-      return { success: false, error: `cd: no such file or directory: ${pathStr}` };
+      return { success: false, error: this.lang === 'tr' ? `cd: böyle bir dosya veya dizin yok: ${pathStr}` : `cd: no such file or directory: ${pathStr}` };
     }
     if (node.type !== "dir") {
-      return { success: false, error: `cd: not a directory: ${pathStr}` };
+      return { success: false, error: this.lang === 'tr' ? `cd: bir dizin değil: ${pathStr}` : `cd: not a directory: ${pathStr}` };
     }
 
     this.cwd = target;
@@ -611,7 +575,7 @@ export class VirtualFileSystem {
     const node = this.getNode(target);
 
     if (!node) {
-      return { success: false, error: `ls: cannot access '${pathStr}': No such file or directory` };
+      return { success: false, error: this.lang === 'tr' ? `ls: '${pathStr}' erişilemiyor: Böyle bir dosya veya dizin yok` : `ls: cannot access '${pathStr}': No such file or directory` };
     }
     if (node.type === "file") {
       return { success: true, entries: [node] };
@@ -819,10 +783,10 @@ export class VirtualFileSystem {
     const node = this.getNode(target);
 
     if (!node) {
-      return { success: false, error: `cat: ${pathStr}: No such file or directory` };
+      return { success: false, error: this.lang === 'tr' ? `cat: ${pathStr}: Böyle bir dosya veya dizin yok` : `cat: ${pathStr}: No such file or directory` };
     }
     if (node.type === "dir") {
-      return { success: false, error: `cat: ${pathStr}: Is a directory` };
+      return { success: false, error: this.lang === 'tr' ? `cat: ${pathStr}: Bu bir dizin` : `cat: ${pathStr}: Is a directory` };
     }
 
     if (target.startsWith("/home/fusuy/secret/")) {
@@ -831,7 +795,7 @@ export class VirtualFileSystem {
       if (!hasReadPerm && !isCleared) {
         return {
           success: false,
-          error: `cat: ${pathStr}: Permission denied`
+          error: this.lang === 'tr' ? `cat: ${pathStr}: Erişim engellendi` : `cat: ${pathStr}: Permission denied`
         };
       }
     }
@@ -843,17 +807,17 @@ export class VirtualFileSystem {
     const norm = this.normalizePath(pathStr);
     const parts = norm.split("/").filter(Boolean);
     const newDirName = parts.pop();
-    if (!newDirName) return { success: false, error: "mkdir: invalid directory name" };
+    if (!newDirName) return { success: false, error: this.lang === 'tr' ? "mkdir: geçersiz dizin adı" : "mkdir: invalid directory name" };
 
     const parentPath = "/" + parts.join("/");
     const parent = this.getNode(parentPath);
 
     if (!parent || parent.type !== "dir" || !parent.children) {
-      return { success: false, error: `mkdir: cannot create directory '${pathStr}': No such file or directory` };
+      return { success: false, error: this.lang === 'tr' ? `mkdir: '${pathStr}' dizini oluşturulamıyor: Böyle bir dosya veya dizin yok` : `mkdir: cannot create directory '${pathStr}': No such file or directory` };
     }
 
     if (parent.children[newDirName]) {
-      return { success: false, error: `mkdir: cannot create directory '${pathStr}': File exists` };
+      return { success: false, error: this.lang === 'tr' ? `mkdir: '${pathStr}' dizini oluşturulamıyor: Dosya zaten var` : `mkdir: cannot create directory '${pathStr}': File exists` };
     }
 
     parent.children[newDirName] = {
@@ -1145,7 +1109,7 @@ export class VirtualFileSystem {
   deleteNode(path: string): { success: boolean; error?: string } {
     const resolved = this.normalizePath(path);
     if (resolved === "/" || resolved === "/home" || resolved === "/home/fusuy" || resolved === "/bin" || resolved === "/etc") {
-      return { success: false, error: `Permission denied: Cannot delete protected system path '${resolved}'` };
+      return { success: false, error: this.lang === 'tr' ? `Erişim engellendi: Korumalı sistem yolu silinemez: '${resolved}'` : `Permission denied: Cannot delete protected system path '${resolved}'` };
     }
 
     const segments = resolved.split("/").filter(Boolean);
@@ -1154,7 +1118,7 @@ export class VirtualFileSystem {
     const parentNode = this.getNode(parentPath);
 
     if (!parentNode || parentNode.type !== "dir" || !parentNode.children || !parentNode.children[targetName]) {
-      return { success: false, error: `No such file or directory: '${path}'` };
+      return { success: false, error: this.lang === 'tr' ? `Böyle bir dosya veya dizin yok: '${path}'` : `No such file or directory: '${path}'` };
     }
 
     delete parentNode.children[targetName];

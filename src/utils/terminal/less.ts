@@ -10,6 +10,7 @@ export class LessPager {
   private onExitCallback: (() => void) | null = null;
   private contentEl: HTMLElement | null = null;
   private statusEl: HTMLElement | null = null;
+  private keyListener: ((e: KeyboardEvent) => void) | null = null;
 
   constructor(mountEl: HTMLElement) {
     this.mountEl = mountEl;
@@ -26,7 +27,7 @@ export class LessPager {
     this.mountEl.innerHTML = '';
 
     const container = document.createElement('div');
-    container.className = 'p-3 bg-black border-2 border-[#ffe600] font-mono text-xs my-2 shadow-[4px_4px_0px_0px_#000] relative space-y-2';
+    container.className = 'p-3 bg-black border-2 border-[#ffe600] font-mono text-xs my-2 shadow-[4px_4px_0px_0px_#000] relative space-y-2 select-text';
 
     const header = document.createElement('div');
     header.className = 'flex justify-between items-center bg-[#ffe600] text-black px-2 py-0.5 font-black text-xs';
@@ -46,10 +47,23 @@ export class LessPager {
 
     this.mountEl.appendChild(container);
     this.render();
+
+    this.keyListener = (e: KeyboardEvent) => {
+      if (!this.isActive) return;
+      this.handleKey(e);
+    };
+    if (typeof window !== 'undefined') {
+      window.addEventListener('keydown', this.keyListener);
+    }
   }
 
   handleKey(e: KeyboardEvent): boolean {
     if (!this.isActive) return false;
+
+    const navKeys = ['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', ' ', 'PageUp', 'PageDown', 'Home', 'End', 'j', 'k', 'b', 'd', 'u', 'g', 'G', 'q', 'Q', 'Escape'];
+    if (navKeys.includes(e.key)) {
+      e.preventDefault();
+    }
 
     if (e.key === 'q' || e.key === 'Q' || e.key === 'Escape') {
       e.preventDefault();
@@ -67,6 +81,22 @@ export class LessPager {
     if (e.key === 'b' || e.key === 'B' || e.key === 'PageUp') {
       e.preventDefault();
       this.currentLine = Math.max(0, this.currentLine - this.pageSize);
+      this.render();
+      return true;
+    }
+
+    if (e.key === 'd') {
+      e.preventDefault();
+      const halfPage = Math.floor(this.pageSize / 2);
+      this.currentLine = Math.min(this.currentLine + halfPage, Math.max(0, this.lines.length - this.pageSize));
+      this.render();
+      return true;
+    }
+
+    if (e.key === 'u') {
+      e.preventDefault();
+      const halfPage = Math.floor(this.pageSize / 2);
+      this.currentLine = Math.max(0, this.currentLine - halfPage);
       this.render();
       return true;
     }
@@ -89,14 +119,14 @@ export class LessPager {
       return true;
     }
 
-    if (e.key === 'g') {
+    if (e.key === 'g' || e.key === 'Home') {
       e.preventDefault();
       this.currentLine = 0;
       this.render();
       return true;
     }
 
-    if (e.key === 'G') {
+    if (e.key === 'G' || e.key === 'End') {
       e.preventDefault();
       this.currentLine = Math.max(0, this.lines.length - this.pageSize);
       this.render();
@@ -125,6 +155,10 @@ export class LessPager {
   stop() {
     if (!this.isActive) return;
     this.isActive = false;
+    if (this.keyListener && typeof window !== 'undefined') {
+      window.removeEventListener('keydown', this.keyListener);
+      this.keyListener = null;
+    }
     this.mountEl.innerHTML = '';
     if (this.onExitCallback) {
       this.onExitCallback();

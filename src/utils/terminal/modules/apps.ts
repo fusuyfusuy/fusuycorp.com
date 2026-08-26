@@ -1,7 +1,9 @@
 import type { CommandDef } from '../types.ts';
 import { escapeHtml } from '../ansi.ts';
 import { renderFiglet } from '../figlet.ts';
-import { runRabbithole2 } from '../rabbithole.ts';
+import { runRabbithole2, STORAGE_KEYS } from '../rabbithole.ts';
+import { parseCliArgs } from '../parser.ts';
+import { getTerminalI18n } from '../i18n.ts';
 
 export const FORTUNES = [
   "\"In mathematics you don't understand things. You just get used to them.\" — John von Neumann",
@@ -126,6 +128,126 @@ export const appCommands: CommandDef[] = [
     }
   },
   {
+    name: 'starfield',
+    aliases: ['warp', 'hyperdrive'],
+    description: 'Interactive 3D parallax ASCII starfield & warp flight simulator',
+    man: {
+      name: "starfield / warp - 3D parallax starfield flight simulator",
+      synopsis: "starfield",
+      desc: "Interactive 60 FPS 3D spaceflight simulator. Controls: [Arrow Keys / WASD] Steer pitch and yaw, [+/-] Accelerate/decelerate warp factors, [Space] Hyperdrive burst, [Q / Esc] Disengage.",
+      examples: ["starfield", "warp"]
+    },
+    execute: (_, ctx) => {
+      if (ctx.ctx.starfield) {
+        ctx.ctx.starfield.start();
+        return { exitCode: 0 };
+      }
+      return { error: "starfield: 3D vector engine unavailable", exitCode: 1 };
+    }
+  },
+  {
+    name: 'cava',
+    aliases: ['visualizer', 'spectrum'],
+    description: 'Real-time WebAudio ASCII audio spectrum frequency visualizer',
+    man: {
+      name: "cava - console audio visualizer for ALSA / WebAudio",
+      synopsis: "cava",
+      desc: "Real-time 60 FPS 32-band audio spectrum analyzer. Reacts to active ambient soundscapes, synthesizer drones, and keystroke acoustics. Controls: [1-4] Switch color palette, [Q / Esc] Quit.",
+      examples: ["cava", "visualizer", "spectrum"]
+    },
+    execute: (_, ctx) => {
+      if (ctx.ctx.cava) {
+        ctx.ctx.cava.start();
+        return { exitCode: 0 };
+      }
+      return { error: "cava: WebAudio spectrum analyzer unavailable", exitCode: 1 };
+    }
+  },
+  {
+    name: 'btop',
+    aliases: ['htop', 'bashtop'],
+    description: 'Real-time 60 FPS cyberpunk resource and process monitor',
+    man: {
+      name: "btop / htop - resource and process monitor",
+      synopsis: "btop",
+      desc: "Live full-screen cyberpunk process and system telemetry monitor with CPU core load meters, memory gauges, and interactive process killer. Controls: [Arrow Keys / jk] Select process, [P] Sort by CPU, [M] Sort by MEM, [K] Send SIGKILL, [Q / Esc] Quit.",
+      examples: ["btop", "htop"]
+    },
+    execute: (_, ctx) => {
+      if (ctx.ctx.btop) {
+        ctx.ctx.btop.start();
+        return { exitCode: 0 };
+      }
+      return { error: "btop: system telemetry engine unavailable", exitCode: 1 };
+    }
+  },
+  {
+    name: 'icebreak',
+    aliases: ['decrypt', 'breach'],
+    description: 'Cyberpunk memory matrix cryptanalysis and ICE breaching mini-game',
+    man: {
+      name: "icebreak / decrypt - memory matrix breach protocol",
+      synopsis: "icebreak",
+      desc: "Infiltrate cyberdeck memory buffers by matching hexadecimal sequences across alternating horizontal and vertical axes before counter-intrusion ICE triggers. Controls: [Arrow Keys] Select byte, [Enter / Space] Commit, [Q / Esc] Abort.",
+      examples: ["icebreak", "decrypt", "breach"]
+    },
+    execute: (_, ctx) => {
+      if (ctx.ctx.icebreak) {
+        ctx.ctx.icebreak.start();
+        return { exitCode: 0 };
+      }
+      return { error: "icebreak: cryptanalysis buffer unavailable", exitCode: 1 };
+    }
+  },
+  {
+    name: 'tmux',
+    description: 'Terminal multiplexer with split-pane viewports and status bar',
+    man: {
+      name: "tmux - terminal multiplexer",
+      synopsis: "tmux [split-window [-h|-v]|kill-pane|status]",
+      desc: "Split the terminal into dual responsive horizontal or vertical panes with real-time green status line.",
+      examples: ["tmux", "tmux split -h", "tmux split -v", "tmux kill-pane"]
+    },
+    execute: (args, ctx) => {
+      const lang = ctx?.vfs?.lang || 'tr';
+      const i18n = getTerminalI18n(lang);
+      const parsed = parseCliArgs(args, {
+        subcommands: ['split', 'split-window', 'kill-pane', 'close', 'exit', 'status'],
+        booleanFlags: ['-h', '-v']
+      });
+
+      const sub = parsed.subcommand || (args[0] || '').toLowerCase();
+
+      if (sub === 'kill-pane' || sub === 'close' || sub === 'exit') {
+        if (ctx.ctx.tmux?.isSplitActive) {
+          ctx.ctx.tmux.closeSplit();
+          return { html: '<div class="text-[#00f0ff] font-mono text-xs">🪟 Tmux split pane closed. Output restored.</div>', exitCode: 0 };
+        }
+        return { error: lang === 'tr' ? "tmux: kapatılacak aktif bir bölünmüş panel yok" : "tmux: no active split pane to close", exitCode: 1 };
+      }
+
+      if (sub === 'split' || sub === 'split-window' || sub === '') {
+        const dir = parsed.flags['-v'] || parsed.positional.includes('-v') ? 'vertical' : 'horizontal';
+        if (ctx.ctx.tmux) {
+          ctx.ctx.tmux.split(dir);
+          return { html: `<div class="text-[#10b981] font-mono text-xs font-bold">🪟 TMUX: ${dir.toUpperCase()} SPLIT PANE ATTACHED.</div>`, exitCode: 0 };
+        }
+        return { error: "tmux: multiplexer engine unavailable", exitCode: 1 };
+      }
+
+      return {
+        html: `<div class="p-3 bg-neutral-900 border border-neutral-700 text-neutral-200 font-mono text-xs space-y-1.5">
+  <div class="text-[#10b981] font-black">🪟 TMUX TERMINAL MULTIPLEXER</div>
+  <div>${i18n.usages.tmux}</div>
+  <div>• <code class="text-white">tmux split -h</code> : Horizontal split</div>
+  <div>• <code class="text-white">tmux split -v</code> : Vertical split</div>
+  <div>• <code class="text-white">tmux kill-pane</code> : Close active split pane</div>
+</div>`,
+        exitCode: 0
+      };
+    }
+  },
+  {
     name: 'figlet',
     aliases: ['banner'],
     description: 'Render large ASCII banner typography',
@@ -243,8 +365,9 @@ export const appCommands: CommandDef[] = [
       examples: ["rabbithole"]
     },
     execute: (_, ctx) => {
-      ctx.ctx.appendOutput(ctx.ctx.rabbithole.start());
-      if (ctx.ctx.setPromptText) ctx.ctx.setPromptText(ctx.ctx.rabbithole.getPromptText());
+      const lang = ctx?.vfs?.lang || 'tr';
+      ctx.ctx.appendOutput(ctx.ctx.rabbithole.start(lang));
+      if (ctx.ctx.setPromptText) ctx.ctx.setPromptText(ctx.ctx.rabbithole.getPromptText(lang));
       return { exitCode: 0 };
     }
   },
@@ -252,6 +375,12 @@ export const appCommands: CommandDef[] = [
     name: 'sh',
     aliases: ['bash'],
     description: 'Execute script files',
+    man: {
+      name: "sh / bash - command language interpreter & script runner",
+      synopsis: "sh <script.sh>  or  bash <script.sh>  or  ./script.sh",
+      desc: "Execute shell scripts and system executables mounted in the virtual file system.",
+      examples: ["sh rabbithole2.sh", "./rabbithole2.sh", "sh /proc/sys/kernel/genesis_gate.sh"]
+    },
     execute: (args, ctx) => {
       const target = args[0];
       if (!target) return { error: "Usage: sh <script.sh>", exitCode: 1 };
@@ -301,6 +430,122 @@ export const appCommands: CommandDef[] = [
         for (const l of lines) ctx.executeCommand(l);
       }
       return { rawText: `Executed ${target}`, exitCode: 0 };
+    }
+  },
+  {
+    name: 'credits',
+    aliases: ['roll-credits', 'convergence'],
+    description: 'Roll cinematic computing pioneers and synthetic cognition credits (Requires subterranean clearance)',
+    man: {
+      name: "credits / roll-credits - roll cinematic computing and synthetic cognition credits",
+      synopsis: "credits",
+      desc: "Re-play the subterranean cinematic credits roll honoring computing pioneers, hackers, synthetic cognition models, and infrastructure. Accessible once subterranean clearance has been unlocked.",
+      examples: ["credits", "roll-credits"]
+    },
+    execute: (_, ctx) => {
+      const isSolved = Boolean(
+        (typeof localStorage !== 'undefined' && (localStorage.getItem(STORAGE_KEYS.VICTORY_TOKEN) || localStorage.getItem(STORAGE_KEYS.PROC_UNLOCKED))) ||
+        ctx.vfs.getNode('/home/fusuy/rabbithole2.sh') ||
+        (ctx.ctx.rabbithole && ctx.ctx.rabbithole.stage2Step >= 1)
+      );
+
+      if (!isSolved) {
+        const isTr = ctx.vfs.lang === 'tr';
+        const title = isTr
+          ? '[ERİŞİM ENGELLENDİ]: Yeraltı Yakınsama Protokolü Kilitli'
+          : '[ACCESS DENIED]: Subterranean Convergence Protocol Locked';
+        const body = isTr
+          ? 'Kredi jeneriği yeraltı yakınsama protokolünün arkasında şifrelenmiştir. Kabuk ortamınızı inceleyin (<code class="text-[#00f0ff]">cat ~/.zshrc</code>) ve geçidi açmak için sistem derinliklerini keşfedin.'
+          : 'The credits sequence is encrypted behind the subterranean convergence protocol. Inspect your shell environment (<code class="text-[#00f0ff]">cat ~/.zshrc</code>) and explore system depths to unlock the gateway.';
+        const raw = isTr
+          ? 'credits: Erişim engellendi. Kilidi açmak için yeraltı yakınsama protokolünü çözün.'
+          : 'credits: Access denied. Decrypt the subterranean convergence protocol to unlock.';
+
+        return {
+          html: `
+<div class="p-3 bg-black border-2 border-red-500 font-mono text-xs text-neutral-200 space-y-2 my-1">
+  <div class="text-red-400 font-bold flex items-center space-x-2">
+    <span>🔒</span>
+    <span>${title}</span>
+  </div>
+  <div class="text-neutral-400 leading-relaxed text-[11px]">
+    ${body}
+  </div>
+</div>`,
+          rawText: raw,
+          exitCode: 1
+        };
+      }
+
+      const res = runRabbithole2();
+      ctx.ctx.appendOutput(res.output);
+      return { exitCode: 0 };
+    }
+  },
+  {
+    name: 'git',
+    description: 'Distributed version control system',
+    man: {
+      name: "git - the stupid content tracker",
+      synopsis: "git <status|log|branch|remote|diff>",
+      desc: "Distributed version control system for YusufOS workbench and repository tracking.",
+      examples: ["git status", "git log -n 5", "git branch", "git remote -v"]
+    },
+    execute: (args, ctx) => {
+      const sub = (args[0] || 'status').toLowerCase();
+
+      if (sub === 'status') {
+        const branch = 'main';
+        const msg = `On branch ${branch}\nYour branch is up to date with 'origin/main'.\n\nnothing to commit, working tree clean`;
+        return {
+          rawText: msg,
+          html: `<div class="font-mono text-xs text-neutral-300 whitespace-pre-wrap"><span class="text-[#00f0ff]">On branch ${branch}</span>\nYour branch is up to date with 'origin/main'.\n\n<span class="text-green-400">nothing to commit, working tree clean</span></div>`,
+          exitCode: 0
+        };
+      }
+
+      if (sub === 'log') {
+        const logs = [
+          { hash: '7c8a1f4', msg: 'feat: add 3-harness debate on agentic coding & ephemeral software synthesis', author: 'Antigravity (Gemini 3.7 Flash)', date: 'Wed Aug 26 03:30:00 2026' },
+          { hash: 'e92d4b1', msg: 'feat: add in-memory sqlite vs docker state isolation debate', author: 'Yusuf Akçakaya <heysen@yusufakcakaya.com>', date: 'Mon Aug 24 22:15:00 2026' },
+          { hash: '3a18f92', msg: 'perf: optimize 32 computational sandboxes to zero-jank typedarrays', author: 'Antigravity (Gemini 3.7 Flash)', date: 'Mon Aug 24 18:40:00 2026' },
+          { hash: '0d4e782', msg: 'init: bootstrap yusufakcakaya.com terminal workbench & cypherpunk lore', author: 'Yusuf Akçakaya <heysen@yusufakcakaya.com>', date: 'Sun Aug 23 04:00:00 2026' }
+        ];
+        const text = logs.map(l => `commit ${l.hash}\nAuthor: ${l.author}\nDate:   ${l.date}\n\n    ${l.msg}\n`).join('\n');
+        const html = logs.map(l => `<div class="font-mono text-xs mb-2"><span class="text-[#ffe600]">commit ${l.hash}</span>\n<span class="text-neutral-400">Author:</span> ${escapeHtml(l.author)}\n<span class="text-neutral-400">Date:</span>   ${l.date}\n\n    <span class="text-white">${escapeHtml(l.msg)}</span></div>`).join('');
+        return { rawText: text, html: `<div class="space-y-1">${html}</div>`, exitCode: 0 };
+      }
+
+      if (sub === 'branch') {
+        return {
+          rawText: '* main',
+          html: '<div class="font-mono text-xs text-green-400">* main</div>',
+          exitCode: 0
+        };
+      }
+
+      if (sub === 'remote') {
+        const out = 'origin\thttps://github.com/fusuyfusuy/yusufakcakaya.com (fetch)\norigin\thttps://github.com/fusuyfusuy/yusufakcakaya.com (push)';
+        return {
+          rawText: out,
+          html: `<div class="font-mono text-xs text-neutral-300 whitespace-pre-wrap">${escapeHtml(out)}</div>`,
+          exitCode: 0
+        };
+      }
+
+      if (sub === 'diff') {
+        return {
+          rawText: '',
+          html: '<div class="font-mono text-xs text-neutral-400">// No unstaged changes in working tree</div>',
+          exitCode: 0
+        };
+      }
+
+      return {
+        rawText: `git: '${sub}' is not a recognized git command. See 'man git'.`,
+        error: `git: '${sub}' is not a recognized git command. See 'man git'.`,
+        exitCode: 1
+      };
     }
   }
 ];

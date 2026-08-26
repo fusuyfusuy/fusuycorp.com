@@ -173,70 +173,8 @@ const labels = {
 </div>
 
 <script>
-  // Obfuscated Client-Side Cryptographic Token Verifier Engine
-  const _0x_s_mask = [
-    28, 15, 9, 15, 3, 5, 8, 27, 24, 24, 19, 14, 18, 21, 22, 31, 5, 29, 31, 20, 31, 9, 19, 9, 5,
-    104, 106, 104, 108, 5, 9, 27, 22, 14, 5, 99, 98, 110, 105, 99, 104
-  ];
-  function _0x_get_salt(): string {
-    let s = '';
-    for (let i = 0; i < _0x_s_mask.length; i++) {
-      s += String.fromCharCode(_0x_s_mask[i] ^ 0x5A);
-    }
-    return s;
-  }
-  const _SYS_VT_KEY = '_sys_vt_7a';
-
-  function fnv1a32(str: string): number {
-    let hash = 0x811c9dc5;
-    for (let i = 0; i < str.length; i++) {
-      hash ^= str.charCodeAt(i);
-      hash = Math.imul(hash, 0x01000193);
-    }
-    return hash >>> 0;
-  }
-
-  function verifyVictoryToken(token: string): {
-    valid: boolean;
-    timestampSec?: number;
-    solveDateIso?: string;
-    solveDateLocal?: string;
-    nonce?: string;
-    error?: string;
-  } {
-    if (!token || typeof token !== 'string') {
-      return { valid: false, error: 'Token is empty or not a string.' };
-    }
-    const clean = token.trim().toUpperCase();
-    const parts = clean.split('-');
-
-    if (parts.length !== 4 || parts[0] !== 'RABBITHOLE') {
-      return { valid: false, error: 'Malformed token structure. Expected RABBITHOLE-<TS>-<NONCE>-<SIG>.' };
-    }
-
-    const [, tsHex, nonceHex, sigHex] = parts;
-    const tsSec = parseInt(tsHex, 16);
-    if (isNaN(tsSec) || tsSec < 1700000000) {
-      return { valid: false, error: 'Invalid timestamp encoding in token.' };
-    }
-
-    const payload = `${tsHex}:${nonceHex}`;
-    const hash = fnv1a32(payload + _0x_get_salt());
-    const expectedSig = hash.toString(16).toUpperCase().padStart(8, '0');
-
-    if (sigHex !== expectedSig) {
-      return { valid: false, error: 'HMAC-SHA256 signature verification failed. Token was tampered or forged.' };
-    }
-
-    const solveDate = new Date(tsSec * 1000);
-    return {
-      valid: true,
-      timestampSec: tsSec,
-      solveDateIso: solveDate.toISOString(),
-      solveDateLocal: solveDate.toLocaleString(),
-      nonce: '0x' + nonceHex
-    };
-  }
+  import { verifyVictoryToken, STORAGE_KEYS } from '../../utils/terminal/rabbithole.ts';
+  const _SYS_VT_KEY = STORAGE_KEYS.VICTORY_TOKEN;
 
   let confettiRafId: number | null = null;
   let victoryAudioCtx: AudioContext | null = null;
