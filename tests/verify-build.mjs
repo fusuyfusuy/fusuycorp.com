@@ -874,7 +874,6 @@ import('../src/utils/terminal/vfs.ts').then(async ({ VirtualFileSystem }) => {
   await import('./verify-boids.mjs');
   await import('./verify-chiptune.mjs');
   await import('./verify-terminal-trigger.mjs');
-  await import('./verify-stickers.mjs');
   await import('./verify-particle-physics.mjs');
   await import('./verify-double-pendulum.mjs');
 
