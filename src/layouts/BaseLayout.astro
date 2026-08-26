@@ -1,8 +1,8 @@
 ---
 import Header from '../components/Header.astro';
 import Footer from '../components/Footer.astro';
-import DraggableStickers from '../components/DraggableStickers.astro';
 import TerminalOverlay from '../components/TerminalOverlay.astro';
+import GuidedTour from '../components/GuidedTour.astro';
 import { ClientRouter } from 'astro:transitions';
 import { getLocaleFromPath, type Locale } from '../i18n/utils';
 import '../styles/global.css';
@@ -74,8 +74,8 @@ const enUrl = `https://yusufakcakaya.com${enPath}`;
 
     <Header currentPath={currentPath} lang={lang} />
     
-    <!-- Floating Draggable Stickers Layer -->
-    <DraggableStickers lang={lang} />
+    <!-- Interactive Guided Tour Overlay -->
+    <GuidedTour lang={lang} currentPath={currentPath} />
 
     <!-- Main Content Area -->
     <main class="flex-grow max-w-7xl w-full mx-auto px-4 sm:px-6 py-8 sm:py-12 z-10 relative">

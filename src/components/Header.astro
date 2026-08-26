@@ -43,15 +43,15 @@ const enPath = getLocalizedPath(currentPath, 'en');
     </div>
 
     <div class="flex items-center space-x-2 sm:space-x-3">
-      <!-- Restore Stickers Button (Header) -->
+      <!-- Guided Tour Launcher Button -->
       <button
-        id="header-restore-stickers-btn"
+        id="header-start-tour-btn"
         type="button"
-        class="hidden items-center space-x-1 px-1.5 py-0.5 bg-black text-[#ffe600] border border-[#ffe600] shadow-[1px_1px_0px_0px_#ffe600] hover:bg-[#ffe600] hover:text-black font-mono font-bold text-[10px] active:translate-y-0.5 transition-all cursor-pointer select-none"
-        title={t('header.restoreStickers')}
+        class="inline-flex items-center space-x-1 px-1.5 sm:px-2 py-0.5 bg-black text-[#ffe600] border border-[#ffe600] shadow-[1px_1px_0px_0px_#ffe600] hover:bg-[#ffe600] hover:text-black font-mono font-black text-[10px] active:translate-y-0.5 transition-all cursor-pointer select-none"
+        title={lang === 'tr' ? '2 Dakikalık Rehberli Site Turu' : '2-Minute Guided Site Tour'}
       >
-        <span>📌🔄</span>
-        <span class="hidden md:inline">{t('header.restoreStickers')}</span>
+        <span>🚀</span>
+        <span>{lang === 'tr' ? 'HIZLI TUR' : 'TOUR'}</span>
       </button>
 
       <!-- Language Switcher [ TR | EN ] -->
@@ -303,17 +303,4 @@ const enPath = getLocalizedPath(currentPath, 'en');
     container.addEventListener('focusin', open);
     container.addEventListener('focusout', close);
   });
-
-  // Restore Stickers button handler
-  const headerRestoreBtn = document.getElementById('header-restore-stickers-btn');
-  if (headerRestoreBtn) {
-    headerRestoreBtn.addEventListener('click', () => {
-      try {
-        if (typeof localStorage !== 'undefined') {
-          localStorage.removeItem('yusuf_stickers_state');
-        }
-      } catch {}
-      window.location.reload();
-    });
-  }
 </script>

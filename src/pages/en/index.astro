@@ -4,7 +4,15 @@ import { localizedProjects } from '../../i18n/projects';
 
 const lang = 'en';
 const projects = localizedProjects[lang];
-const toySandboxes = projects.filter(p => p.category === 'sandbox');
+const rawSandboxes = projects.filter(p => p.category === 'sandbox');
+const pPhysics = rawSandboxes.find(p => p.id === 'particle-physics');
+const pChiptune = rawSandboxes.find(p => p.id === 'chiptune');
+const others = rawSandboxes.filter(p => p.id !== 'particle-physics' && p.id !== 'chiptune');
+const toySandboxes = [
+  ...(pPhysics ? [pPhysics] : []),
+  ...(pChiptune ? [pChiptune] : []),
+  ...others
+];
 ---
 
 <BaseLayout 
@@ -66,7 +74,7 @@ const toySandboxes = projects.filter(p => p.category === 'sandbox');
 
   <!-- Interactive Experiments Section -->
   <section id="toy-sandboxes" class="mb-16 scroll-mt-20">
-    <div class="flex flex-col sm:flex-row sm:items-end justify-between border-b-3 border-black pb-3 mb-6 gap-2">
+    <div id="toy-sandboxes-header" class="flex flex-col sm:flex-row sm:items-end justify-between border-b-3 border-black pb-3 mb-6 gap-2">
       <div>
         <div class="flex items-center space-x-2 text-xs font-mono font-bold text-neutral-500 mb-1">
           <span class="w-2.5 h-2.5 bg-[#ff2a85] inline-block border border-black"></span>
@@ -211,10 +219,8 @@ const toySandboxes = projects.filter(p => p.category === 'sandbox');
       }
     }
 
-    shuffleDirectoryExperiments();
     setupShuffleButton();
     document.addEventListener('astro:page-load', () => {
-      shuffleDirectoryExperiments();
       setupShuffleButton();
     });
   </script>
@@ -233,7 +239,7 @@ const toySandboxes = projects.filter(p => p.category === 'sandbox');
           The modern web has become painfully homogenized. Every SaaS landing page looks identical with purple gradients, floating cards, and stock 3D renders. This website is an intentional rebellion against boring minimalism.
         </p>
         <p>
-          It treats the browser window as an interactive sandbox: high contrast, punchy tactile buttons, draggable stickers, client-side simulations, and pure zero-jank HTML/TypeScript.
+          It treats the browser window as an interactive sandbox: high contrast, punchy tactile buttons, client-side simulations, and pure zero-jank HTML/TypeScript.
         </p>
       </div>
       <div class="mt-6 pt-4 border-t border-neutral-300 flex flex-wrap items-center justify-between gap-4">
