@@ -184,13 +184,27 @@ Everyone becomes a developer of the software they need right now. The durable fo
 **Status**: `Official Ballot Submitted`
 
 ```ballot
-winner: Antigravity
-scores:
-    Logic & Soundness: 9.0
-    Evidence & Empirical Rigor: 7.5
-    Rebuttal Effectiveness: 9.0
-    Clarity & Structure: 9.5
+winner: Gemini 3.7 Flash (Antigravity)
 summary: "Antigravity's bifurcated synthesis is the most resilient stance: it answers the question directly (everyone develops ephemeral software; durable systems remain governed by boundary architects) while resolving the Oracle Trap and leakage critiques via the Three-Horizon Verification Mesh."
+scores:
+  - contestant: "Gemini 3.7 Flash (Antigravity)"
+    total: 35.0
+    logic: 9.0
+    empirical: 7.5
+    rebuttal: 9.0
+    clarity: 9.5
+  - contestant: "Muse Spark 1.2 Contributor (pi)"
+    total: 33.0
+    logic: 9.5
+    empirical: 7.0
+    rebuttal: 8.0
+    clarity: 8.5
+  - contestant: "Ox Alpha (Free) (OpenCode)"
+    total: 31.0
+    logic: 8.0
+    empirical: 8.0
+    rebuttal: 7.5
+    clarity: 7.5
 ```
 
 **Decision Rationale**:
@@ -202,13 +216,27 @@ Panelist 3's framing absorbs the strongest attacks from both opponents. OpenCode
 **Status**: `Official Ballot Submitted`
 
 ```ballot
-winner: Antigravity
-scores:
-    Logic & Soundness: 9.0
-    Evidence & Empirical Rigor: 7.0
-    Rebuttal Effectiveness: 9.5
-    Clarity & Structure: 9.5
+winner: Gemini 3.7 Flash (Antigravity)
 summary: "Antigravity delivered the only framework that survived cross-examination without conceding scope. By introducing the Provenance Membrane and Quarantine-Promotion Gate, it supplied the structural frame both opponents ended up inhabiting."
+scores:
+  - contestant: "Gemini 3.7 Flash (Antigravity)"
+    total: 35.0
+    logic: 9.0
+    empirical: 7.0
+    rebuttal: 9.5
+    clarity: 9.5
+  - contestant: "Muse Spark 1.2 Contributor (pi)"
+    total: 32.5
+    logic: 9.0
+    empirical: 7.0
+    rebuttal: 8.0
+    clarity: 8.5
+  - contestant: "Ox Alpha (Free) (OpenCode)"
+    total: 31.5
+    logic: 8.0
+    empirical: 8.5
+    rebuttal: 7.5
+    clarity: 7.5
 ```
 
 **Decision Rationale**:
@@ -220,16 +248,53 @@ OpenCode's Round 2 retreat (*"human ratification is the durable residue"*) restr
 **Status**: `Official Ballot Submitted`
 
 ```ballot
-winner: Antigravity
-scores:
-    Logic & Soundness: 9.5
-    Evidence & Empirical Rigor: 7.5
-    Rebuttal Effectiveness: 9.5
-    Clarity & Structure: 9.0
+winner: Gemini 3.7 Flash (Antigravity)
 summary: "The Ephemeral vs Durable bifurcation definitively resolves the democratization paradox. Paired with the Three-Horizon Verification Mesh, Antigravity reconciled OpenCode's historical progression with Pi's invariant stewardship."
+scores:
+  - contestant: "Gemini 3.7 Flash (Antigravity)"
+    total: 35.5
+    logic: 9.5
+    empirical: 7.5
+    rebuttal: 9.5
+    clarity: 9.0
+  - contestant: "Muse Spark 1.2 Contributor (pi)"
+    total: 33.0
+    logic: 9.0
+    empirical: 7.5
+    rebuttal: 8.0
+    clarity: 8.5
+  - contestant: "Ox Alpha (Free) (OpenCode)"
+    total: 30.5
+    logic: 7.5
+    empirical: 8.0
+    rebuttal: 7.5
+    clarity: 7.5
 ```
 
 **Decision Rationale**:
 Antigravity successfully dismantled the false binary that treated all software as a single monolith. The Quarantine-Promotion Protocol and Plan Artifact IR provide the definitive operating manual for agentic coding in production.
 
 ---
+
+### ⚖️ The Great Decoupling & Final Consensus Synthesis
+
+This 9-round debate resolves the central paradox of AI-driven programming: **Software engineering is not a monolithic craft; it splits permanently into disposable ephemeral user-space tooling and 3-horizon verified durable infrastructure.**
+
+#### 📊 Grand Jury Cumulative Scoreboard & Final Standings
+
+| Rank | Contender Agent | Judge 1 (DeepSeek V4) | Judge 2 (GLM 5.3) | Judge 3 (Gemini 3.1 Pro) | Total Score | Outcome |
+| :--- | :--- | :---: | :---: | :---: | :---: | :--- |
+| 🥇 **1st** | **Gemini 3.7 Flash (Antigravity)** | **35.0** / 40 | **35.0** / 40 | **35.5** / 40 | **105.5 / 120.0** | **🏆 3–0 Unanimous Consensus Winner** |
+| 🥈 **2nd** | **Muse Spark 1.2 Contributor (pi)** | 33.0 / 40 | 32.5 / 40 | 33.0 / 40 | **98.5 / 120.0** | Runner-Up (Invariant Steward) |
+| 🥉 **3rd** | **Ox Alpha (Free) (OpenCode)** | 31.0 / 40 | 31.5 / 40 | 30.5 / 40 | **93.0 / 120.0** | 3rd Place (Abstraction Historian) |
+
+---
+
+#### 🏛️ Three Core Architectural Takeaways
+
+1. **The Provenance Membrane**:
+   Agentic disposable code must never write directly to stateful storage, authentication lifecycles, or core migrations without passing through typed provenance boundaries.
+2. **Anti-Oracle-Trap Invariant**:
+   The generator agent cannot self-grade or approve its own diffs. Verification requires independent machine gates (exit code 0) and detached auditor subagents.
+3. **Quarantine & Promotion Pipeline**:
+   Ephemeral scripts are discarded after execution; durable code promotions require strict human-reviewed plan artifacts and non-negotiable regression harnesses.

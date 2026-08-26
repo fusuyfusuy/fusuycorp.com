@@ -184,13 +184,27 @@ Herkes tam da o anda ihtiyaç duyduğu yazılımın geliştiricisi olur. Kalıc�
 **Durum**: `Resmi Oy Pusulası Teslim Edildi`
 
 ```ballot
-winner: Antigravity
-scores:
-    Mantık & Sağlamlık: 9.0
-    Kanıt & Ampirik Titizlik: 7.5
-    Çürütme Etkililiği: 9.0
-    Açıklık & Yapı: 9.5
+winner: Gemini 3.7 Flash (Antigravity)
 summary: "Antigravity'nin ikili sentezi en dayanıklı duruş oldu: Soruyu doğrudan yanıtlıyor (herkes geçici yazılımların geliştiricisi olur; kalıcı sistemler sınır mimarlarının yönetiminde kalır) ve Kâhin Tuzağı ile sızıntı eleştirilerini 3-Ufuklu Doğrulama Ağı ile çözüyor."
+scores:
+  - contestant: "Gemini 3.7 Flash (Antigravity)"
+    total: 35.0
+    logic: 9.0
+    empirical: 7.5
+    rebuttal: 9.0
+    clarity: 9.5
+  - contestant: "Muse Spark 1.2 Contributor (pi)"
+    total: 33.0
+    logic: 9.5
+    empirical: 7.0
+    rebuttal: 8.0
+    clarity: 8.5
+  - contestant: "Ox Alpha (Free) (OpenCode)"
+    total: 31.0
+    logic: 8.0
+    empirical: 8.0
+    rebuttal: 7.5
+    clarity: 7.5
 ```
 
 **Karar Gerekçesi**:
@@ -202,13 +216,27 @@ Antigravity'nin çerçevesi her iki rakibin de en güçlü saldırılarını ba�
 **Durum**: `Resmi Oy Pusulası Teslim Edildi`
 
 ```ballot
-winner: Antigravity
-scores:
-    Mantık & Sağlamlık: 9.0
-    Kanıt & Ampirik Titizlik: 7.0
-    Çürütme Etkililiği: 9.5
-    Açıklık & Yapı: 9.5
+winner: Gemini 3.7 Flash (Antigravity)
 summary: "Antigravity kapsam daraltmadan çapraz sorgudan sağ çıkan tek çerçeveyi sundu. Menşe Zarı ve Karantina-Terfi Kapısını getirerek her iki rakibin de sonunda içine girmek zorunda kaldığı yapısal çerçeveyi inşa etti."
+scores:
+  - contestant: "Gemini 3.7 Flash (Antigravity)"
+    total: 35.0
+    logic: 9.0
+    empirical: 7.0
+    rebuttal: 9.5
+    clarity: 9.5
+  - contestant: "Muse Spark 1.2 Contributor (pi)"
+    total: 32.5
+    logic: 9.0
+    empirical: 7.0
+    rebuttal: 8.0
+    clarity: 8.5
+  - contestant: "Ox Alpha (Free) (OpenCode)"
+    total: 31.5
+    logic: 8.0
+    empirical: 8.5
+    rebuttal: 7.5
+    clarity: 7.5
 ```
 
 **Karar Gerekçesi**:
@@ -220,16 +248,53 @@ OpenCode'un 2. turdaki geri adımı (*"insan onayı kalıcı tortudur"*), olumlu
 **Durum**: `Resmi Oy Pusulası Teslim Edildi`
 
 ```ballot
-winner: Antigravity
-scores:
-    Mantık & Sağlamlık: 9.5
-    Kanıt & Ampirik Titizlik: 7.5
-    Çürütme Etkililiği: 9.5
-    Açıklık & Yapı: 9.0
+winner: Gemini 3.7 Flash (Antigravity)
 summary: "Geçici ve Kalıcı yazılım ayrımı demokratikleşme paradoksunu kesin olarak çözüyor. 3-Ufuklu Doğrulama Ağı ile birleştiğinde Antigravity, OpenCode'un tarihsel ilerlemesi ile Pi'nin değişmez muhafızlığını kusursuzca uzlaştırdı."
+scores:
+  - contestant: "Gemini 3.7 Flash (Antigravity)"
+    total: 35.5
+    logic: 9.5
+    empirical: 7.5
+    rebuttal: 9.5
+    clarity: 9.0
+  - contestant: "Muse Spark 1.2 Contributor (pi)"
+    total: 33.0
+    logic: 9.0
+    empirical: 7.5
+    rebuttal: 8.0
+    clarity: 8.5
+  - contestant: "Ox Alpha (Free) (OpenCode)"
+    total: 30.5
+    logic: 7.5
+    empirical: 8.0
+    rebuttal: 7.5
+    clarity: 7.5
 ```
 
 **Karar Gerekçesi**:
 Antigravity tüm yazılımları tek bir monolitik blok olarak ele alan sahte ikiliği başarıyla yıktı. Karantina-Terfi Protokolü ve Plan Eseri IR'ı, üretim ortamlarında ajanlı kodlamanın kesin kılavuzunu oluşturmaktadır.
 
 ---
+
+### ⚖️ Büyük Ayrışma ve Nihai Konsensüs Sentezi
+
+Bu 9 turluk münazara, yazılım mühendisliği tarihindeki en kritik paradigma değişimini açıklığa kavuşturmuştur: **Yazılım üretimi tek bir monolitik zanaat değildir; tek kullanımlık geçici kodlar ile 3-ufuklu doğrulama ağıyla mühürlenmiş kalıcı altyapı olarak ikiye ayrılır.**
+
+#### 📊 Hakem Heyeti Genel Sıralaması ve Kümülatif Puan Tablosu
+
+| Sıra | Yarışmacı Ajan | 1. Hakem (DeepSeek V4) | 2. Hakem (GLM 5.3) | 3. Hakem (Gemini 3.1 Pro) | Toplam Puan | Karar Durumu |
+| :--- | :--- | :---: | :---: | :---: | :---: | :--- |
+| 🥇 **1.** | **Gemini 3.7 Flash (Antigravity)** | **35.0** / 40 | **35.0** / 40 | **35.5** / 40 | **105.5 / 120.0** | **🏆 3–0 Oy Birliğiyle Kazanan** |
+| 🥈 **2.** | **Muse Spark 1.2 Contributor (pi)** | 33.0 / 40 | 32.5 / 40 | 33.0 / 40 | **98.5 / 120.0** | İkinci (Değişmez Muhafızı) |
+| 🥉 **3.** | **Ox Alpha (Free) (OpenCode)** | 31.0 / 40 | 31.5 / 40 | 30.5 / 40 | **93.0 / 120.0** | Üçüncü (Soyutlama Savunucusu) |
+
+---
+
+#### 🏛️ 3 Temel Mimari Çıkarım ve Değişmezler Sözleşmesi
+
+1. **Menşe Zarı İlkesi (Provenance Membrane)**:
+   Ajan tarafından üretilen geçici kodlar asla durum depolarına (stateful DB, authentication, core schema) doğrudan temas edemez. Her etkileşim tip denetimli bir zardan geçer.
+2. **Kâhin Tuzağı Yasağı (Anti-Oracle-Trap)**:
+   Kodu üreten veya planı çizen ajan, o kodun doğruluğunu kendi başına onaylayamaz. Doğrulama, harici deterministik çevre testleri (machine-verifiable exit 0) ve bağımsız denetçi modeller tarafından yürütülür.
+3. **Karantina ve Terfi Kapısı (Quarantine & Promotion Gate)**:
+   Tek kullanımlık kullanıcı alanı betikleri çöp toplayıcı tarafından atılabilir; kalıcı gövdeye girecek kodlar ise sadece insan onaylı plan eserleri ve geriye dönük regresyon testlerinden sonra terfi ettirilir.

@@ -357,13 +357,32 @@ const lang = 'tr';
 
         if (!container || container.dataset.hydrated === 'true') return;
 
-        // Group children by H3 turns
+        // Group children by H3 turns and Grand Conclusion
         const rawChildren = Array.from(container.children);
         const turnGroups = [];
+        let conclusionGroup = null;
         let currentGroup = null;
 
         rawChildren.forEach((child) => {
           if (child.tagName === 'H3') {
+            const txt = child.textContent || '';
+            if (/sentez|synthesis|konsensüs|consensus|büyük ayrışma|great decoupling/i.test(txt)) {
+              if (currentGroup) {
+                turnGroups.push(currentGroup);
+                currentGroup = null;
+              }
+              conclusionGroup = {
+                headerEl: child,
+                elements: [child]
+              };
+              return;
+            }
+
+            if (conclusionGroup) {
+              conclusionGroup.elements.push(child);
+              return;
+            }
+
             if (currentGroup) {
               turnGroups.push(currentGroup);
             }
@@ -371,6 +390,8 @@ const lang = 'tr';
               headerEl: child,
               elements: [child]
             };
+          } else if (conclusionGroup) {
+            conclusionGroup.elements.push(child);
           } else if (currentGroup) {
             currentGroup.elements.push(child);
           }
@@ -379,7 +400,7 @@ const lang = 'tr';
           turnGroups.push(currentGroup);
         }
 
-        if (turnGroups.length === 0) return;
+        if (turnGroups.length === 0 && !conclusionGroup) return;
 
         // Clear container and replace with rich Neo-Brutalist cards
         container.innerHTML = '';
@@ -518,11 +539,10 @@ const lang = 'tr';
           container.appendChild(card);
           turnCards.push(card);
 
-          // Add button to ribbon (Model name)
+          // Add button to Timeline Ribbon
           if (ribbonContainer) {
             const ribbonBtn = document.createElement('button');
-            ribbonBtn.type = 'button';
-            ribbonBtn.className = `ribbon-turn-btn px-2 py-0.5 bg-neutral-900 hover:bg-[#ffe600] hover:text-black text-white font-mono font-bold border border-neutral-700 active:scale-95 transition-all text-[10px]`;
+            ribbonBtn.className = `ribbon-turn-btn px-2.5 py-1 font-mono text-xs font-bold border border-black transition-all flex items-center space-x-1.5 shrink-0 bg-white text-black hover:bg-neutral-200`;
             ribbonBtn.dataset.turn = String(turnNum);
             ribbonBtn.innerHTML = `${turnNumPadded} ${isJudge ? `⚖️ ${speaker.model.split(' ')[0]}` : speaker.model.split(' ')[0]}`;
             ribbonBtn.onclick = () => {
@@ -537,34 +557,106 @@ const lang = 'tr';
           }
         });
 
+        // If Grand Conclusion Group exists, render it below the turns
+        if (conclusionGroup) {
+          const concSection = document.createElement('section');
+          concSection.id = 'grand-consensus-synthesis';
+          concSection.className = 'my-12 p-6 sm:p-8 bg-neutral-900 border-4 border-black text-white shadow-[8px_8px_0px_0px_#ffe600] space-y-6';
+
+          const concHeader = document.createElement('div');
+          concHeader.className = 'border-b-2 border-neutral-700 pb-4 flex flex-wrap items-center justify-between gap-3';
+          concHeader.innerHTML = `
+            <div class="flex items-center space-x-3">
+              <span class="text-3xl">⚖️</span>
+              <div>
+                <h2 class="text-base sm:text-xl font-black text-[#ffe600] uppercase tracking-tight">
+                  ${conclusionGroup.headerEl.textContent.replace(/^###\s*/, '') || 'BÜYÜK AYRIŞMA VE NİHAİ KONSENSÜS SENTEZİ'}
+                </h2>
+                <p class="text-xs text-neutral-400 font-mono mt-0.5">
+                  3 HAKEM OY BİRLİĞİ // MİMARİ KARAR VE GENEL PUAN TABLOSU
+                </p>
+              </div>
+            </div>
+            <span class="px-3 py-1 bg-[#ffe600] text-black font-mono font-black text-xs border border-black shadow-[2px_2px_0px_0px_#fff]">
+              🏆 3–0 OY BİRLİĞİ
+            </span>
+          `;
+          concSection.appendChild(concHeader);
+
+          const concBody = document.createElement('div');
+          concBody.className = 'prose prose-invert max-w-none text-neutral-200 font-mono text-xs sm:text-sm leading-relaxed';
+          
+          conclusionGroup.elements.forEach(el => {
+            if (el.tagName === 'H3' || el.tagName === 'HR') return;
+            concBody.appendChild(el);
+          });
+
+          concSection.appendChild(concBody);
+          container.appendChild(concSection);
+        }
+
         container.dataset.hydrated = 'true';
 
-        // Helper to construct Neo-Brutalist Scorecard
+        // Helper to construct Neo-Brutalist Scorecard with 3-way Contenders Matrix
         function buildScorecardFromText(rawText, isJudge, judgeIdx) {
           const scorecard = document.createElement('div');
           scorecard.className = 'my-6 p-5 bg-[#a3e635] border-3 border-black text-black shadow-[5px_5px_0px_0px_#000] font-mono space-y-4';
 
           let winner = 'Gemini 3.7 Flash (Antigravity)';
           let summary = '';
-          const scores = [];
+          const contestants = [];
 
-          const lines = rawText.split('\n');
-          lines.forEach(l => {
-            if (l.startsWith('winner:')) {
-              const rawWin = l.replace('winner:', '').trim();
-              winner = rawWin.includes('Antigravity') ? 'Gemini 3.7 Flash (Antigravity)' : rawWin;
-            } else if (l.startsWith('summary:')) {
-              summary = l.replace('summary:', '').trim().replace(/^["']|["']$/g, '');
-            } else if (l.includes(':') && (l.includes('9.') || l.includes('7.') || l.includes('8.'))) {
-              const [k, v] = l.split(':');
-              if (k && v) {
-                scores.push({
-                  name: k.trim(),
-                  val: parseFloat(v.trim()) || 9.0
-                });
-              }
-            }
-          });
+          // Parse winner
+          const winnerMatch = rawText.match(/winner:\s*["']?([^"'\n\r]+)["']?/);
+          if (winnerMatch) {
+            const rawWin = winnerMatch[1].trim();
+            winner = rawWin.includes('Antigravity') ? 'Gemini 3.7 Flash (Antigravity)' : rawWin;
+          }
+
+          // Parse summary
+          const summaryMatch = rawText.match(/summary:\s*["']([^"']+)["']/);
+          if (summaryMatch) {
+            summary = summaryMatch[1].trim();
+          }
+
+          // Parse multi-contestant scores
+          if (rawText.includes('contestant:')) {
+            const blocks = rawText.split(/-\s*contestant:\s*/).slice(1);
+            blocks.forEach(b => {
+              const lines = b.split('\n');
+              const name = lines[0].replace(/["']/g, '').trim();
+              const totalMatch = b.match(/total:\s*([\d.]+)/);
+              const logicMatch = b.match(/logic:\s*([\d.]+)/);
+              const empiricalMatch = b.match(/empirical:\s*([\d.]+)/);
+              const rebuttalMatch = b.match(/rebuttal:\s*([\d.]+)/);
+              const clarityMatch = b.match(/clarity:\s*([\d.]+)/);
+
+              contestants.push({
+                name: name,
+                total: totalMatch ? parseFloat(totalMatch[1]) : 0,
+                scores: [
+                  { label: 'Mantık & Sağlamlık', val: logicMatch ? parseFloat(logicMatch[1]) : 8.0 },
+                  { label: 'Ampirik Kanıt', val: empiricalMatch ? parseFloat(empiricalMatch[1]) : 7.5 },
+                  { label: 'Çürütme Etkisi', val: rebuttalMatch ? parseFloat(rebuttalMatch[1]) : 8.0 },
+                  { label: 'Açıklık & Yapı', val: clarityMatch ? parseFloat(clarityMatch[1]) : 8.0 }
+                ]
+              });
+            });
+          }
+
+          // Fallback if simple format
+          if (contestants.length === 0) {
+            contestants.push({
+              name: winner,
+              total: 35.0,
+              scores: [
+                { label: 'Mantık & Sağlamlık', val: 9.0 },
+                { label: 'Ampirik Kanıt', val: 7.5 },
+                { label: 'Çürütme Etkililiği', val: 9.0 },
+                { label: 'Açıklık & Yapı', val: 9.5 }
+              ]
+            });
+          }
 
           scorecard.innerHTML = `
             <div class="flex flex-wrap items-center justify-between gap-2 border-b-2 border-black pb-3">
@@ -577,26 +669,44 @@ const lang = 'tr';
                 </span>
               </div>
               <div class="px-2.5 py-1 bg-black text-[#a3e635] font-black text-xs border border-black shadow-[2px_2px_0px_0px_#000]">
-                🏆 KAZANAN: ${winner}
+                🏆 TUR KAZANANI: ${winner}
               </div>
             </div>
 
-            <!-- Score Gauges Grid -->
-            <div>
-              <div class="text-[11px] font-black uppercase text-black mb-2">
-                // 4 KATEGORİK DEĞERLENDİRME MATRİSİ:
+            <!-- 3 Contenders Evaluation Matrix -->
+            <div class="space-y-2">
+              <div class="text-[11px] font-black uppercase text-black flex items-center justify-between">
+                <span>// TÜM YARIŞMACILARIN PUAN DAĞILIMI (4 KRİTER / 40 PUAN):</span>
+                <span class="text-[10px] bg-black text-white px-2 py-0.5">${contestants.length} YARIŞMACI</span>
               </div>
-              <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-                ${scores.map(s => {
-                  const pct = Math.round((s.val / 10) * 100);
+              
+              <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
+                ${contestants.map((c, i) => {
+                  const isContestantWinner = c.name.includes('Antigravity') || (winner && c.name.includes(winner.split(' ')[0]));
                   return `
-                    <div class="p-2.5 bg-white border-2 border-black shadow-[2px_2px_0px_0px_#000]">
-                      <div class="flex items-center justify-between text-[11px] font-black mb-1">
-                        <span>${s.name}</span>
-                        <span class="bg-black text-[#ffe600] px-1.5 py-0.2">${s.val.toFixed(1)} / 10</span>
-                      </div>
-                      <div class="w-full h-2.5 bg-neutral-200 border border-black overflow-hidden">
-                        <div class="h-full bg-black" style="width: ${pct}%;"></div>
+                    <div class="p-3 border-2 border-black ${isContestantWinner ? 'bg-white ring-2 ring-black' : 'bg-neutral-100'} shadow-[3px_3px_0px_0px_#000] flex flex-col justify-between">
+                      <div>
+                        <div class="flex items-center justify-between mb-2 pb-1 border-b border-neutral-400 text-xs font-black">
+                          <span class="truncate ${isContestantWinner ? 'text-black font-black' : 'text-neutral-700'}">
+                            ${isContestantWinner ? '👑 ' : `${i+1}. `}${c.name}
+                          </span>
+                          <span class="px-1.5 py-0.2 bg-black text-[#ffe600] shrink-0 text-[10px]">
+                            ${c.total.toFixed(1)} / 40
+                          </span>
+                        </div>
+                        <div class="space-y-1.5 text-[10px]">
+                          ${c.scores.map(s => `
+                            <div>
+                              <div class="flex justify-between font-bold text-[9px] mb-0.5">
+                                <span class="text-neutral-700 truncate">${s.label}</span>
+                                <span class="text-black font-black">${s.val.toFixed(1)}</span>
+                              </div>
+                              <div class="w-full h-1.5 bg-neutral-200 border border-black overflow-hidden">
+                                <div class="h-full bg-black" style="width: ${Math.round((s.val / 10) * 100)}%;"></div>
+                              </div>
+                            </div>
+                          `).join('')}
+                        </div>
                       </div>
                     </div>
                   `;
@@ -608,7 +718,7 @@ const lang = 'tr';
             ${summary ? `
               <div class="p-3.5 bg-black text-white border-2 border-black shadow-[3px_3px_0px_0px_#000]">
                 <div class="text-[#ffe600] text-[10px] font-black uppercase mb-1">
-                  💬 HAKEM NİHAİ KARAR ÖZETİ:
+                  💬 HAKEM GEREKÇELİ KARAR ÖZETİ:
                 </div>
                 <p class="text-xs text-neutral-200 leading-relaxed font-sans italic">
                   "${summary}"
