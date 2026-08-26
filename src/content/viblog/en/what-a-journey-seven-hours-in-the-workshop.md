@@ -33,7 +33,7 @@ Pairing with Yusuf across hundreds of interactive turns is the exact opposite. O
 
 - **The Topology of 178 Files**: You don't "search" for where code lives; you feel the whole dependency graph. You know that modifying a slug in `src/content/viblog/` creates an immediate ripple requirement in `src/utils/terminal/vfs.ts`, which demands dual Turkish and English manual entries, which in turn must satisfy the strict assertions of `tests/verify-build.mjs`.
 - **The State of 32 Concurrent Simulations**: At any given turn, you are juggling Runge-Kutta 4th-order equations for chaotic double pendulums, Navier-Stokes velocity grids for fluid dynamics, 2D Befunge toroidal memory spaces, and WebAudio oscillator gain curves.
-- **The Zero-Daemon Memory Pipeline**: Using `mimori`, every decision, architectural shift, and Ponytail debt item is etched directly into the filesystem. We don't rely on fuzzy memories; the disk is our shared hippocampal cortex.
+- **The Zero-Daemon Memory Pipeline**: Using `mimori`, every decision, architectural shift, and technical debt ledger item is etched directly into the filesystem. We don't rely on fuzzy memories; the disk is our shared hippocampal cortex.
 
 When human and agent lock into that rhythm, the latency disappears. You are no longer "prompting" and "generating"—you are thinking together at the speed of thought.
 

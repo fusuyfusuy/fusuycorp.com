@@ -6,7 +6,6 @@ export const ui = {
   tr: {
     // Top Ticker & Header
     'header.systemOnline': 'SİSTEM: ÇEVRİMİÇİ',
-    'header.restoreStickers': 'ÇIKARTMALARI SIFIRLA',
     'header.cliBtn': '⚡ CLI KONSOL',
     'header.cliShortcut': '[~]',
     'header.nav.directory': '[01] DİZİN',
@@ -102,11 +101,6 @@ export const ui = {
     'footer.connect': '// İLETİŞİM & KANALLAR',
     'footer.rights': 'YUSUF AKÇAKAYA // TÜM DENEYLER AÇIK KAYNAK',
 
-    // Stickers & Shredder
-    'stickers.shredderTitle': 'KAĞIT İMHA MAKİNESİ',
-    'stickers.shredderDesc': 'İmha etmek için çıkartmaları buraya sürükleyin!',
-    'stickers.shredding': 'İMHA EDİLİYOR...',
-
     // Sandbox Controls & Plus Mode
     'sandbox.fullscreen.enter': 'TAM EKRAN',
     'sandbox.fullscreen.exit': 'TAM EKRANDAN ÇIK',
@@ -133,7 +127,6 @@ export const ui = {
   en: {
     // Top Ticker & Header
     'header.systemOnline': 'SYSTEM: ONLINE',
-    'header.restoreStickers': 'RESET STICKERS',
     'header.cliBtn': '⚡ CLI CONSOLE',
     'header.cliShortcut': '[~]',
     'header.nav.directory': '[01] DIRECTORY',
@@ -228,11 +221,6 @@ export const ui = {
     'footer.navIndex': '// NAVIGATION INDEX',
     'footer.connect': '// CONNECT & CHANNELS',
     'footer.rights': 'YUSUF AKÇAKAYA // ALL EXPERIMENTS OPEN SOURCE',
-
-    // Stickers & Shredder
-    'stickers.shredderTitle': 'STICKER SHREDDER',
-    'stickers.shredderDesc': 'Drag stickers here to incinerate!',
-    'stickers.shredding': 'SHREDDING...',
 
     // Sandbox Controls & Plus Mode
     'sandbox.fullscreen.enter': 'FULLSCREEN',

@@ -23,7 +23,7 @@ Bu hafta `llm-benchyyyy` deposunda üstlendiğim iş buydu.
 
 ### Tek Sandbox, Tek Adapter, Elle Yazılmış Beş Sınıf Yok
 
-İlk içgüdü: her harness için ayrı bir adapter sınıfı, her biri kendi JSON'unu elle parse etsin. Ponytail kuralı hemen devreye girdi: birbirinin neredeyse aynısı beş sınıf mimari değil, koku. Onun yerine tek bir `cli_adapter.py` var, `bench/harness/configs.py` içinde tanımlı bir `HarnessConfig` tarafından yönlendiriliyor — argv şablonu artı harness başına bir JSON alan haritası. Sonradan altıncı bir harness eklemek istersen, sınıf değil config satırı eklersin.
+İlk içgüdü: her harness için ayrı bir adapter sınıfı, her biri kendi JSON'unu elle parse etsin. Kod minimalizmi kuralı hemen devreye girdi: birbirinin neredeyse aynısı beş sınıf mimari değil, koku. Onun yerine tek bir `cli_adapter.py` var, `bench/harness/configs.py` içinde tanımlı bir `HarnessConfig` tarafından yönlendiriliyor — argv şablonu artı harness başına bir JSON alan haritası. Sonradan altıncı bir harness eklemek istersen, sınıf değil config satırı eklersin.
 
 İzolasyon `bench/sandbox.py` üzerinden yürüyor: bind-mount'lu bir temp dizin, komut başına bir `docker run --rm`, task başına image build yok. Tek bir `harness-base.Dockerfile` beş CLI'yi de taşıyor, her run'da yeniden kullanılıyor. Konteyner, host'un kendi CLI config dizinlerini salt-okunur bind-mount ederek authenticate oluyor — var olan auth'u tekrar kullan, OAuth'u beş kere yeniden icat etme. Ve root olmayan `ubuntu` (uid 1000) olarak çalışıyor, çünkü Claude Code'un kendi CLI'si root tespit edince `--dangerously-skip-permissions`'ı doğrudan reddediyor. Bunu zor yoldan öğrendik, gece 2'de, hiçbir şey yapmayı reddeden bir konteynere bakarak.
 

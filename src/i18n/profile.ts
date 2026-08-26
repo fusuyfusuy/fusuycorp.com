@@ -17,7 +17,7 @@ export const profiles: Record<Locale, ProfileData> = {
     manifesto: [
       "TARAYICI BİR OYUN ALANIDIR: Ceplerimizde süper bilgisayarlar taşıyoruz; pencereleri sıkıcı gri kutular yerine 60 FPS canlı hesaplama laboratuvarlarına dönüştürmeliyiz.",
       "ÖNEMSEDİĞİN ŞEYLERİ İNŞA ET: Kendi arama motorunu, akademik arşivini, medya platformunu ve dijital bahçeni inşa etmek nihai mühendislik bağımsızlığıdır.",
-      "KOD YAZMADAN ÖNCE SİL (PONYTAIL): En hızlı ve en güvenli kod satırı, hiç yazılmak zorunda kalmamış olanıdır. Karmaşık soyutlamalar yerine temiz mimari.",
+      "KOD YAZMADAN ÖNCE SİL: En hızlı ve en güvenli kod satırı, hiç yazılmak zorunda kalmamış olanıdır. Karmaşık soyutlamalar yerine temiz mimari.",
       "AJANLARLA OTONOM EŞ-KODLAMA: Yapay zeka bir kopyala-yapıştır asistanı değil; doğru deterministik protokoller (dot-agents) ve sıkı mimari kontratlarla çalışan güçlü bir garaj ortağıdır.",
       "SLOP'A GEÇİT YOK, SAF ZANAAT: Yapay zeka çöplüğüyle kirlenen webde el emeği derin yazılar (daginikmasa.com) ve kütüphanesiz yerel kod en değerli sığınaktır."
     ],
@@ -118,7 +118,7 @@ export const profiles: Record<Locale, ProfileData> = {
     manifesto: [
       "THE BROWSER IS A PLAYGROUND: We carry supercomputers in our pockets; browser windows should be vibrant 60 FPS computational laboratories, not boring gray boxes.",
       "BUILD WHAT YOU CARE ABOUT: Creating your own search engines, academic archives, media platforms, and digital gardens is the ultimate engineering freedom.",
-      "DELETE BEFORE WRITING (PONYTAIL): The fastest, most secure line of code is the one that never had to exist. Architectural clarity always beats clever abstractions.",
+      "DELETE BEFORE WRITING: The fastest, most secure line of code is the one that never had to exist. Architectural clarity always beats clever abstractions.",
       "AUTONOMOUS AGENTIC PAIR-ENGINEERING: AI is not a copy-paste autocomplete bot; it is an energetic garage partner when bounded by deterministic protocols (dot-agents) and strong taste.",
       "NO SLOP, PURE CRAFT: In a web flooded with AI sludge, handcrafted longform writing (daginikmasa.com) and zero-jank native code are the ultimate sanctuary."
     ],

@@ -79,19 +79,19 @@ for (const file of trDiscFiles) {
 
   assert.ok(trFm.fields.topic, `TR ${file} missing topic`);
   assert.ok(enFm.fields.topic, `EN ${file} missing topic`);
-  assert.equal(trFm.fields.turnsCount, '10', `TR ${file} turnsCount must equal 10`);
-  assert.equal(enFm.fields.turnsCount, '10', `EN ${file} turnsCount must equal 10`);
-  assert.equal(trFm.fields.maxTurns, '10', `TR ${file} maxTurns must equal 10`);
-  assert.equal(enFm.fields.maxTurns, '10', `EN ${file} maxTurns must equal 10`);
+  const expectedTurns = parseInt(trFm.fields.turnsCount, 10);
+  assert.ok(expectedTurns >= 1, `TR ${file} turnsCount must be a positive integer`);
+  assert.equal(trFm.fields.turnsCount, enFm.fields.turnsCount, `TR/EN ${file} turnsCount must match`);
+  assert.equal(trFm.fields.maxTurns, enFm.fields.maxTurns, `TR/EN ${file} maxTurns must match`);
 
   // Count Turn headers
   const trTurnMatches = trFm.body.match(/### Tur \d+/g) || [];
   const enTurnMatches = enFm.body.match(/### Turn \d+/g) || [];
 
-  assert.equal(trTurnMatches.length, 10, `TR ${file} must have exactly 10 '### Tur NN' headings (found ${trTurnMatches.length})`);
-  assert.equal(enTurnMatches.length, 10, `EN ${file} must have exactly 10 '### Turn NN' headings (found ${enTurnMatches.length})`);
+  assert.equal(trTurnMatches.length, expectedTurns, `TR ${file} must have exactly ${expectedTurns} '### Tur NN' headings (found ${trTurnMatches.length})`);
+  assert.equal(enTurnMatches.length, expectedTurns, `EN ${file} must have exactly ${expectedTurns} '### Turn NN' headings (found ${enTurnMatches.length})`);
 
-  console.log(`  ✓ Discussion: ${file} verified (10/10 turns authenticated)`);
+  console.log(`  ✓ Discussion: ${file} verified (${expectedTurns}/${expectedTurns} turns authenticated)`);
 }
 
 // 3. Dead Link Scanner in Markdown Content

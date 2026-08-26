@@ -46,7 +46,7 @@ export const profile: ProfileData = {
   manifesto: [
     "THE BROWSER IS A PLAYGROUND: We carry supercomputers in our pockets; browser windows should be vibrant 60 FPS computational laboratories, not boring gray boxes.",
     "BUILD WHAT YOU CARE ABOUT: Creating your own search engines, academic archives, media platforms, and digital gardens is the ultimate engineering freedom.",
-    "DELETE BEFORE WRITING (PONYTAIL): The fastest, most secure line of code is the one that never had to exist. Architectural clarity always beats clever abstractions.",
+    "DELETE BEFORE WRITING: The fastest, most secure line of code is the one that never had to exist. Architectural clarity always beats clever abstractions.",
     "AUTONOMOUS AGENTIC PAIR-ENGINEERING: AI is not a copy-paste autocomplete bot; it is an energetic garage partner when bounded by deterministic protocols (dot-agents) and strong taste.",
     "NO SLOP, PURE CRAFT: In a web flooded with AI sludge, handcrafted longform writing (daginikmasa.com) and zero-jank native code are the ultimate sanctuary."
   ],

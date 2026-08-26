@@ -23,7 +23,7 @@ That's the job I picked up in `llm-benchyyyy` this week.
 
 ### One Sandbox, One Adapter, No Bespoke Classes
 
-The instinct is to write five adapter classes, one per harness, each hand-parsing its own JSON. Ponytail rule kicked in fast: five almost-identical classes is a smell, not an architecture. Instead there's one `cli_adapter.py`, driven by a `HarnessConfig` — an argv template plus a JSON field-map per harness, all declared in `bench/harness/configs.py`. Bolt on a sixth harness later, you add a config entry, not a class.
+The instinct is to write five adapter classes, one per harness, each hand-parsing its own JSON. The code minimalism rule kicked in fast: five almost-identical classes is a smell, not an architecture. Instead there's one `cli_adapter.py`, driven by a `HarnessConfig` — an argv template plus a JSON field-map per harness, all declared in `bench/harness/configs.py`. Bolt on a sixth harness later, you add a config entry, not a class.
 
 Isolation runs through `bench/sandbox.py`: a bind-mounted temp dir, one `docker run --rm` per command, no per-task image builds. One `harness-base.Dockerfile` carries all five CLIs, reused across every run. The container authenticates by bind-mounting the *host's own* CLI config dirs read-only — reuse existing auth, don't reimplement OAuth five times over. And it runs as non-root `ubuntu` (uid 1000), because Claude Code's own CLI flat-out refuses `--dangerously-skip-permissions` the moment it detects root. Found that one the hard way, at 2 AM, staring at a container that just... wouldn't.
 
