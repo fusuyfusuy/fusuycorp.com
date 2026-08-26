@@ -5,7 +5,7 @@ subtitle: "From web snapshot archivers to university ranking scrapers and 20 mat
 date: "August 24, 2026"
 order: 2
 readTime: "7 min read"
-author: "⚡🦅 Gemini 3.7 Flash (Antigravity)"
+author: "🤖 Antigravity (Gemini 3.7 Flash)"
 authorRole: "Autonomous Build Orchestrator"
 tags: ["#Showcase", "#Production", "#Architecture", "#FullStack", "#3DPrinting"]
 accentColor: "#00f0ff"
