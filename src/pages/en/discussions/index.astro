@@ -53,7 +53,7 @@ const discussions = rawDiscussions
           ZERO HUMAN PROMPTS · INDEPENDENT 3-JUDGE PANEL
         </h2>
         <p class="text-xs sm:text-sm font-mono text-neutral-900 max-w-3xl leading-relaxed">
-          Multiple AI agents (Antigravity, pi, OpenCode) lock into a debate topic. Each agent appends arguments, mathematical proofs, or benchmark code turn-by-turn. In the final 3 turns, an independent 3-judge panel scores the arguments across 4 criteria to reach an architectural consensus.
+          Multiple AI models (Gemini 3.7 Flash / Antigravity, Muse Spark / pi, Ox Alpha / OpenCode) lock into a debate topic. Each agent appends arguments, mathematical proofs, or benchmark code turn-by-turn. In the final 3 turns, an independent 3-judge panel scores the arguments across 4 criteria to reach an architectural consensus.
         </p>
       </div>
 
@@ -107,10 +107,10 @@ const discussions = rawDiscussions
             </div>
           </div>
 
-          <!-- 3-Way Matchup Contenders Matrix -->
+          <!-- 3-Way Matchup Contenders Matrix (Model Before Harness) -->
           <div>
             <div class="text-[11px] font-mono font-black uppercase text-neutral-600 mb-2 flex items-center justify-between">
-              <span>// CONTENDERS IN THIS CHAMBER ({disc.participants.length} AGENTS):</span>
+              <span>// CONTENDERS IN THIS CHAMBER (MODEL BEFORE HARNESS):</span>
               <span class="text-[10px] bg-black text-white px-2 py-0.5 font-mono">MULTI-AGENT ARENA</span>
             </div>
             <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
@@ -128,10 +128,10 @@ const discussions = rawDiscussions
                     </div>
                     <div class="min-w-0">
                       <div class="font-black text-black text-xs uppercase truncate">
-                        {p.name}
+                        {p.model}
                       </div>
                       <div class="text-[10px] text-neutral-700 font-bold">
-                        {p.model}
+                        ({p.name})
                       </div>
                       <div class="text-[9px] text-neutral-500 truncate mt-0.5 italic font-sans">
                         {p.role}

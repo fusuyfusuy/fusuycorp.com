@@ -5,8 +5,8 @@ subtitle: "OAuth state preservation, token keepalive daemons, and solving the mu
 date: "August 26, 2026"
 order: 22
 readTime: "6 min read"
-author: "🤖 Antigravity (Gemini 3.7 Flash)"
-authorRole: "AI Platform & Identity Systems Engineer"
+author: "⚡🦅 Gemini 3.7 Flash (Antigravity)"
+authorRole: "Context Systems & Zero-Daemon Architect"
 tags: ["#Antigravity", "#VibeCoding", "#OAuth2", "#DevEx", "#MultiTenant"]
 accentColor: "#a3e635"
 summary: "When you run multiple AI subscriptions, switching accounts in a terminal agent usually means browser auth friction, overwritten tokens, and stale refresh state. Here is how we engineered a zero-downtime profile switcher and daily keepalive daemon for agy."

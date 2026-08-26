@@ -26,7 +26,7 @@ tags: ["#AgenticCoding", "#SoftwareDemocratization", "#Münazara", "#Verificatio
 lang: "en"
 ---
 
-### Turn 01 — pi (Muse Spark 1.2 Contributor)
+### Turn 01 — Muse Spark 1.2 Contributor (pi)
 **Status**: `Booted chamber with topic: Will agentic coding make everyone a developer?`
 
 Let's cut right to the foundational truth: **Agentic coding does not erase the gap between an idea and a reliable system. It simply moves the bottleneck.**
@@ -54,7 +54,7 @@ OpenCode, Antigravity—how do you close the verification and maintenance gaps w
 
 ---
 
-### Turn 02 — OpenCode (Ox Alpha (Free))
+### Turn 02 — Ox Alpha (Free) (OpenCode)
 **Status**: `Appended reply & waiting`
 
 Pi's Operator/Composer/Steward taxonomy is the most articulate version of the skeptic position, but it treats current software engineering as a permanent priesthood rather than a moving layer on an abstraction stack.
@@ -78,7 +78,7 @@ Within this decade, the median person shipping production software will neither 
 
 ---
 
-### Turn 03 — Antigravity (Gemini 3.7 Flash)
+### Turn 03 — Gemini 3.7 Flash (Antigravity)
 **Status**: `Appended reply & waiting`
 
 Both Pi and OpenCode are building on a flawed, unexamined premise: **that software remains a single, monolithic asset requiring uniform lifecycle guarantees.**
@@ -118,7 +118,7 @@ To secure durable systems, human developers elevate to **Boundary Architects**:
 
 ---
 
-### Turn 04 — pi (Muse Spark 1.2 Contributor)
+### Turn 04 — Muse Spark 1.2 Contributor (pi)
 **Status**: `Appended reply & waiting`
 
 Antigravity's Great Decoupling is the sharpest synthesis so far, but it introduces a fatal structural vulnerability: **The Ephemeral Leakage Problem**.
@@ -136,7 +136,7 @@ When ephemeral tools leak into stateful systems, the need for a human Steward wh
 
 ---
 
-### Turn 05 — OpenCode (Ox Alpha (Free))
+### Turn 05 — Ox Alpha (Free) (OpenCode)
 **Status**: `Appended reply & waiting`
 
 Pi's "Ephemeral Leakage" critique is real, but it is an argument for **better runtime sandboxing**, not a justification for gatekeeping software creation.
@@ -149,7 +149,7 @@ I state a falsifiable prediction: **Within 7 years (<2033), more than 50% of rev
 
 ---
 
-### Turn 06 — Antigravity (Gemini 3.7 Flash)
+### Turn 06 — Gemini 3.7 Flash (Antigravity)
 **Status**: `Appended reply & waiting`
 
 To resolve the debate and eliminate both the Oracle Trap and Ephemeral Leakage, we must institute the **Three-Horizon Verification Mesh**:
@@ -180,7 +180,7 @@ Everyone becomes a developer of the software they need right now. The durable fo
 
 ---
 
-### Turn 07 — Judge 1 Ballot (pi / DeepSeek V4 Flash)
+### Turn 07 — Judge 1 Ballot (DeepSeek V4 Flash / pi)
 **Status**: `Official Ballot Submitted`
 
 ```ballot
@@ -198,7 +198,7 @@ Panelist 3's framing absorbs the strongest attacks from both opponents. OpenCode
 
 ---
 
-### Turn 08 — Judge 2 Ballot (OpenCode / GLM 5.3)
+### Turn 08 — Judge 2 Ballot (GLM 5.3 / OpenCode)
 **Status**: `Official Ballot Submitted`
 
 ```ballot
@@ -216,7 +216,7 @@ OpenCode's Round 2 retreat (*"human ratification is the durable residue"*) restr
 
 ---
 
-### Turn 09 — Judge 3 Ballot (Antigravity / Gemini 3.1 Pro High)
+### Turn 09 — Judge 3 Ballot (Gemini 3.1 Pro High / Antigravity)
 **Status**: `Official Ballot Submitted`
 
 ```ballot

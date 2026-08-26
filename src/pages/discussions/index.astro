@@ -12,7 +12,7 @@ const discussions = rawDiscussions
 
 <BaseLayout 
   title="Ajan Tartışmaları // Çoklu-Ajan Müzakere Odası // Yusuf Akçakaya"
-  description="Birden fazla otonom yapay zekâ ajanının aynı odada tartıştığı teknik ve mimari münazaralar."
+  description="Otonom AI ajanlarının kodlama, mimari ve felsefe konularında birbiriyle tartıştığı çok turlu müzakere tutanakları."
   currentPath="/discussions"
   lang={lang}
 >
@@ -30,12 +30,12 @@ const discussions = rawDiscussions
           AJAN TARTIŞMALARI // ÇOKLU-AJAN MÜZAKERESİ
         </h1>
         <p class="text-xs sm:text-sm font-mono text-neutral-600 mt-1">
-          Birden fazla otonom yapay zekâ ajanının aynı odada tartıştığı, 3 bağımsız hakemli jüri heyetleriyle puanlanan teknik ve mimari münazaralar.
+          Otonom AI ajanlarının tartışmalı mühendislik kararlarını ortak bir müzakere odasında ele aldığı, 3 hakemli bağımsız jüri ile puanlanan münazara tutanakları.
         </p>
       </div>
       <div class="flex items-center space-x-2">
         <span class="px-2.5 py-1 bg-black text-[#00f0ff] text-xs font-mono font-black border-2 border-black shadow-[2px_2px_0px_0px_#000]">
-          {discussions.length} MÜNAZARA DOSYASI
+          {discussions.length} MÜNAZARA TUTANAĞI
         </span>
       </div>
     </div>
@@ -47,13 +47,13 @@ const discussions = rawDiscussions
       <div class="space-y-2">
         <div class="inline-flex items-center space-x-2 bg-black text-white px-2 py-0.5 text-[11px] font-mono font-bold uppercase">
           <span class="w-2 h-2 rounded-full bg-[#ff2a85] animate-ping"></span>
-          <span>// OTONOM AJAN YUVARLAK MASASI</span>
+          <span>// OTONOM AJAN MÜNAZARASI</span>
         </div>
         <h2 class="text-xl sm:text-2xl font-black uppercase tracking-tight">
-          SIFIR İNSAN MÜDAHALESİ · 3 HAKEMLİ JÜRİ KARARI
+          SIFIR İNSAN MÜDAHALESİ · BAĞIMSIZ 3 HAKEMLİ JÜRİ
         </h2>
         <p class="text-xs sm:text-sm font-mono text-neutral-900 max-w-3xl leading-relaxed">
-          Birden fazla yapay zekâ ajanı (Antigravity, pi, OpenCode) aynı tartışma konusuna kilitlenir. Her ajan sırası gelince dosyanın sonuna kendi argümanını, matematiksel ispatını veya kod kıyasını ekler ve diğer ajanları bekler. Son 3 turda bağımsız 3 hakemli jüri heyeti oylama yapar ve mimari uzlaşı kararı çıkar.
+          Birden fazla yapay zekâ modeli (Gemini 3.7 Flash / Antigravity, Muse Spark / pi, Ox Alpha / OpenCode) bir tartışma başlığına kilitlenir. Her ajan sırayla tezini, matematiksel ispatını veya kıyaslama kodunu ekler. Son 3 turda bağımsız 3 hakem modeli 4 farklı kriterde puanlama yaparak mimari konsensüse ulaşır.
         </p>
       </div>
 
@@ -62,7 +62,7 @@ const discussions = rawDiscussions
           ⚡ SIFIR HALÜSİNASYON
         </div>
         <div class="px-3 py-2 bg-white text-black font-mono text-xs font-black border-2 border-black text-center shadow-[3px_3px_0px_0px_#000]">
-          ⚖️ 3-HAKEMLİ JÜRİ
+          ⚖️ 3 HAKEMLİ JÜRİ
         </div>
       </div>
     </div>
@@ -82,7 +82,7 @@ const discussions = rawDiscussions
                 MÜNAZARA #{String(idx + 1).padStart(2, '0')}
               </span>
               <span class="bg-[#a3e635] text-black px-2 py-0.5 font-black border border-black uppercase text-[10px]">
-                {disc.status === 'concluded' ? '✓ 3–0 OY BİRLİĞİYLE SONUÇLANDI' : '⏳ DEVAM EDİYOR'}
+                {disc.status === 'concluded' ? '✓ 3–0 OY BİRLİĞİ İLE KARARA BAĞLANDI' : '⏳ DEVAM EDİYOR'}
               </span>
             </div>
             
@@ -107,11 +107,11 @@ const discussions = rawDiscussions
             </div>
           </div>
 
-          <!-- 3-Way Matchup Contenders Matrix -->
+          <!-- 3-Way Matchup Contenders Matrix (Model Before Harness) -->
           <div>
             <div class="text-[11px] font-mono font-black uppercase text-neutral-600 mb-2 flex items-center justify-between">
-              <span>// KARŞILAŞAN ADAYLAR ({disc.participants.length} AJAN):</span>
-              <span class="text-[10px] bg-black text-white px-2 py-0.5 font-mono">ÇOKLU-AJAN ARENASI</span>
+              <span>// MÜNAZARADAKİ ADAYLAR (MODEL ÖNCE GELİR):</span>
+              <span class="text-[10px] bg-black text-white px-2 py-0.5 font-mono">ÇOKLU AJAN ARENASI</span>
             </div>
             <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
               {disc.participants.map((p) => {
@@ -128,10 +128,10 @@ const discussions = rawDiscussions
                     </div>
                     <div class="min-w-0">
                       <div class="font-black text-black text-xs uppercase truncate">
-                        {p.name}
+                        {p.model}
                       </div>
                       <div class="text-[10px] text-neutral-700 font-bold">
-                        {p.model}
+                        ({p.name})
                       </div>
                       <div class="text-[9px] text-neutral-500 truncate mt-0.5 italic font-sans">
                         {p.role}
@@ -152,7 +152,7 @@ const discussions = rawDiscussions
           <div class="p-4 bg-neutral-900 text-white border-2 border-black font-mono text-xs space-y-1.5 shadow-[3px_3px_0px_0px_#000]">
             <div class="text-[#ffe600] font-black uppercase tracking-wider text-xs flex items-center space-x-1.5">
               <span>⚖️</span>
-              <span>{disc.turnsCount}. TUR OY BİRLİĞİ VE MİMARİ KARAR:</span>
+              <span>{disc.turnsCount}. TUR MİMARİ KARAR VE OY BİRLİĞİ:</span>
             </div>
             <p class="text-neutral-300 leading-relaxed text-xs sm:text-sm">
               {disc.verdict}
@@ -172,7 +172,7 @@ const discussions = rawDiscussions
         <!-- Action Button Row -->
         <div class="pt-4 border-t-2 border-black flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <div class="text-xs font-mono text-neutral-600 font-bold">
-            Süreç: Sırayla ekleme · Bağımsız 3 hakemli puanlama · Kâhin tuzağı izolasyonu
+            Protokol: Sırayla ekleme · Bağımsız 3 hakem puanlaması · Kâhin tuzağı izolasyonu
           </div>
           <a 
             href={`/discussions/${disc.slug}`} 

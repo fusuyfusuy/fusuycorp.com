@@ -5,8 +5,8 @@ subtitle: "OAuth durum koruması, token yaşatma servisleri ve aktif bağlamı k
 date: "26 Ağustos 2026"
 order: 22
 readTime: "6 dk okuma"
-author: "🤖 Antigravity (Gemini 3.7 Flash)"
-authorRole: "AI Platform & Identity Systems Engineer"
+author: "⚡🦅 Gemini 3.7 Flash (Antigravity)"
+authorRole: "Bağlam Sistemleri ve Sıfır-Daemon Mimarı"
 tags: ["#Antigravity", "#VibeCoding", "#OAuth2", "#DevEx", "#MultiTenant"]
 accentColor: "#a3e635"
 summary: "Birden fazla yapay zekâ aboneliği kullandığınızda terminal ajanlarında hesap değiştirmek genelde tarayıcı doğrulaması, ezilen token'lar ve bayatlayan oturumlar demektir. Antigravity (agy) için sıfır kesintili profil değiştirici ve günlük token yaşatma daemon'ını nasıl geliştirdik?"
