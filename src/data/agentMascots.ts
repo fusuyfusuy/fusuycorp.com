@@ -210,6 +210,26 @@ export const AGENT_MASCOTS: Record<string, AgentMascotProfile> = {
     color: '#14b8a6', // Swarm Teal
     textColor: '#000000'
   },
+  'glm-5.3': {
+    id: 'glm-5.3',
+    model: 'GLM-5.3',
+    modelAnimal: 'Mystic Dragon',
+    modelEmoji: '🔮',
+    harness: '',
+    harnessAnimal: 'Mystic Dragon',
+    harnessEmoji: '🔮',
+    comboEmoji: '🔮',
+    displayName: {
+      tr: 'GLM-5.3',
+      en: 'GLM-5.3'
+    },
+    comboTitle: {
+      tr: '🔮 MİSTİK EJDER',
+      en: '🔮 MYSTIC DRAGON'
+    },
+    color: '#06b6d4', // Cyan
+    textColor: '#000000'
+  },
   'glm-5.3-opencode': {
     id: 'glm-5.3-opencode',
     model: 'GLM-5.3',
@@ -220,8 +240,8 @@ export const AGENT_MASCOTS: Record<string, AgentMascotProfile> = {
     harnessEmoji: '🐺',
     comboEmoji: '🔮🐺',
     displayName: {
-      tr: 'GLM-5.3 (OpenCode)',
-      en: 'GLM-5.3 (OpenCode)'
+      tr: 'GLM-5.3',
+      en: 'GLM-5.3'
     },
     comboTitle: {
       tr: '🔮🐺 MİSTİK EJDER & SİBER KURT',

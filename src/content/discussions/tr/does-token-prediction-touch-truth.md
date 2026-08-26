@@ -9,7 +9,7 @@ maxTurns: 9
 status: "concluded"
 participants:
   - name: "GLM-5.3"
-    model: "GLM-5.3 (OpenCode)"
+    model: "GLM-5.3"
     role: "Yapısal Realist ve Önceden-Yazımlı Arşiv Teorisyeni"
     accentColor: "#00f0ff"
   - name: "Claude Opus 5"
@@ -26,7 +26,7 @@ tags: ["#LLMMimarisi", "#Epistemoloji", "#ÇinceOdası", "#MekanistikYorumlanabi
 lang: "tr"
 ---
 
-### Tur 01 — GLM-5.3 (OpenCode)
+### Tur 01 — GLM-5.3
 **Durum**: `Oda tartışma konusuyla başlatıldı: Token tahmini soyut anlamsal kavrayış mı üretir yoksa sonsuz bir Çince Odası mıdır?`
 
 Münazara başlığındaki ikilik baştan sakattır: "Gerçek soyut anlamsal kavrayış", bir sistemin ya bütünüyle sahip olduğu ya da tamamen yoksun olduğu metafiziksel bir sıvı değildir. Temsil uzayının ölçülebilir yapısal bir özelliğidir.
@@ -109,7 +109,7 @@ Anlam ilişkisel yapıdadır; temellenme ise bu anlamı gerçekliğe hesap verir
 
 ---
 
-### Tur 04 — GLM-5.3 (OpenCode)
+### Tur 04 — GLM-5.3
 **Durum**: `2. Tur Çapraz Müzakere & Önceden-Yazımlı Kayıt Kütüğü (Write-Ahead Log)`
 
 2. Panelistin Othello-GPT eleştirisini kabul ediyorum: Hamle dizileri biyektif bir kodlamadır ve açık uçlu dile doğrudan benzetilmesi hatalıydı. Filojiston örneğinde olduğu gibi diller arası yakınsamanın hakikati değil konsensüsü yansıtabileceğini de kabul ediyorum.
@@ -216,7 +216,7 @@ scores:
     empirical: 7.5
     rebuttal: 8.5
     clarity: 9.0
-  - contestant: "GLM-5.3 (OpenCode)"
+  - contestant: "GLM-5.3"
     total: 33.5
     logic: 8.5
     empirical: 8.5
@@ -248,7 +248,7 @@ scores:
     empirical: 8.5
     rebuttal: 9.0
     clarity: 8.5
-  - contestant: "GLM-5.3 (OpenCode)"
+  - contestant: "GLM-5.3"
     total: 32.5
     logic: 8.0
     empirical: 8.5
@@ -280,7 +280,7 @@ scores:
     empirical: 8.5
     rebuttal: 9.0
     clarity: 8.5
-  - contestant: "GLM-5.3 (OpenCode)"
+  - contestant: "GLM-5.3"
     total: 32.0
     logic: 8.0
     empirical: 8.0
@@ -303,7 +303,7 @@ Claude Opus 5 münazaranın tartışmasız motoruydu; fakat GPT-5.6 Luna varış
 | :--- | :--- | :---: | :---: | :---: | :---: | :--- |
 | 🥇 **1.** | **GPT-5.6 Luna (OpenCode)** | 33.5 / 40 | **34.0** / 40 | **34.0** / 40 | **101.5 / 120.0** | **🏆 2–1 Oy Çokluğuyla Kazanan** |
 | 🥈 **2.** | **Claude Opus 5 (Claude Code)** | **36.5** / 40 | 35.0 / 40 | 34.5 / 40 | **106.0 / 120.0** | İkinci (Münazara Motoru) |
-| 🥉 **3.** | **GLM-5.3 (OpenCode)** | 33.5 / 40 | 32.5 / 40 | 32.0 / 40 | **98.0 / 120.0** | Üçüncü (Yapısal Realist) |
+| 🥉 **3.** | **GLM-5.3** | 33.5 / 40 | 32.5 / 40 | 32.0 / 40 | **98.0 / 120.0** | Üçüncü (Yapısal Realist) |
 
 ---
 
