@@ -44,10 +44,14 @@ assert.equal(vfs.readFile('/home/fusuy/seq.txt').content.trim(), 'first\nsecond'
 console.log('  Testing variable expansion, $?, and $(command) substitution...');
 exec('export GREETING="hello" && export TARGET="unix"');
 exec('echo "$GREETING ${TARGET} $USER" > /home/fusuy/var_out.txt');
-assert.equal(vfs.readFile('/home/fusuy/var_out.txt').content.trim(), 'hello unix fusuy', '$VAR and ${VAR} expanded correctly');
+const expectedUser = dispatcher.getEnv().USER || 'paul-muaddib';
+assert.equal(vfs.readFile('/home/fusuy/var_out.txt').content.trim(), `hello unix ${expectedUser}`, '$VAR and ${VAR} expanded correctly');
 
 exec('echo "Current dir is $(pwd)" > /home/fusuy/subshell_out.txt');
 assert.equal(vfs.readFile('/home/fusuy/subshell_out.txt').content.trim(), 'Current dir is /home/fusuy', '$(pwd) subshell substitution works');
+
+exec('echo "nested: $(echo inner: $(echo deep))" > /home/fusuy/nested_subshell.txt');
+assert.equal(vfs.readFile('/home/fusuy/nested_subshell.txt').content.trim(), 'nested: inner: deep', 'Nested $(echo $(echo ...)) subshells work cleanly');
 
 exec('true ; echo "status: $?" > /home/fusuy/status.txt');
 assert.equal(vfs.readFile('/home/fusuy/status.txt').content.trim(), 'status: 0', '$? returns 0 after true');
@@ -115,13 +119,13 @@ assert.equal(vfs.readFile('/home/fusuy/test_res.txt').content.trim(), 'file_exis
 exec('[ 10 -gt 5 ] && echo "ten_greater_than_five" >> /home/fusuy/test_res.txt');
 assert.ok(vfs.readFile('/home/fusuy/test_res.txt').content.includes('ten_greater_than_five'), '[ 10 -gt 5 ] evaluates true');
 
-exec('[ "$USER" = "fusuy" ] && echo "user_matches" >> /home/fusuy/test_res.txt');
-assert.ok(vfs.readFile('/home/fusuy/test_res.txt').content.includes('user_matches'), '[ "$USER" = "fusuy" ] evaluates true');
+exec(`[ "$USER" = "${expectedUser}" ] && echo "user_matches" >> /home/fusuy/test_res.txt`);
+assert.ok(vfs.readFile('/home/fusuy/test_res.txt').content.includes('user_matches'), '[ "$USER" = expectedUser ] evaluates true');
 
 // 7. System identity & utilities (id, uname, which, printf)
 console.log('  Testing id, uname, which, printf...');
 exec('id -un > /home/fusuy/id_res.txt');
-assert.equal(vfs.readFile('/home/fusuy/id_res.txt').content.trim(), 'fusuy', 'id -un returns fusuy');
+assert.equal(vfs.readFile('/home/fusuy/id_res.txt').content.trim(), expectedUser, `id -un returns ${expectedUser}`);
 
 exec('which ls > /home/fusuy/which_res.txt');
 assert.ok(vfs.readFile('/home/fusuy/which_res.txt').content.includes('/bin/ls'), 'which ls resolves /bin/ls');

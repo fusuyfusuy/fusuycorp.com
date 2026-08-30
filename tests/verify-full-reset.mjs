@@ -111,6 +111,8 @@ console.log('✓ Standard full-reset verified: Complete Terminal OS ground zero 
 console.log('  2. Testing full-reset --full (Entire Webpage & Browser Storage Purge)...');
 
 // Set site-wide storage items (stickers, theme, sound, custom state)
+mockLocalStorage.clear();
+mockSessionStorage.clear();
 mockLocalStorage.set('yusuf_stickers_positions', JSON.stringify([{ id: 'st1', x: 100, y: 200 }]));
 mockLocalStorage.set('yusuf_terminal_crt', 'true');
 mockLocalStorage.set('umami_custom_test', '123');

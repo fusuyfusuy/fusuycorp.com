@@ -223,9 +223,9 @@ export const SANDBOX_TOUR_STEPS: TourStep[] = [
     actionLabelEn: '⚡🦅 View Viblog in Menu ↑',
     placement: 'top',
     onEnter: () => {
-      if (typeof window !== 'undefined') {
+      if (typeof document !== 'undefined' && typeof document.querySelector === 'function') {
         const drawer = document.querySelector('[id^="learning-drawer-"]');
-        if (drawer) drawer.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        if (drawer && typeof drawer.scrollIntoView === 'function') drawer.scrollIntoView({ behavior: 'smooth', block: 'center' });
       }
     }
   },
@@ -351,7 +351,7 @@ export class TourManager {
     this.isActive = true;
     if (mode) {
       this.activeMode = mode;
-    } else if (typeof window !== 'undefined' && window.location.pathname.includes('/sandboxes/')) {
+    } else if (typeof window !== 'undefined' && window.location && typeof window.location.pathname === 'string' && window.location.pathname.includes('/sandboxes/')) {
       this.activeMode = 'sandbox';
     } else {
       this.activeMode = 'global';
@@ -361,7 +361,7 @@ export class TourManager {
     const step = this.currentStep;
     if (step?.onEnter) step.onEnter();
 
-    if (typeof window !== 'undefined') {
+    if (typeof window !== 'undefined' && typeof window.dispatchEvent === 'function') {
       window.dispatchEvent(
         new CustomEvent('tour-step-change', {
           detail: { stepIndex: this.currentStepIdx, step, total: this.activeSteps.length, mode: this.activeMode }
@@ -380,7 +380,7 @@ export class TourManager {
       const nextStep = this.currentStep;
       if (nextStep?.onEnter) nextStep.onEnter();
 
-      if (typeof window !== 'undefined') {
+      if (typeof window !== 'undefined' && typeof window.dispatchEvent === 'function') {
         window.dispatchEvent(
           new CustomEvent('tour-step-change', {
             detail: { stepIndex: this.currentStepIdx, step: nextStep, total: this.activeSteps.length, mode: this.activeMode }
@@ -401,7 +401,7 @@ export class TourManager {
     const prevStep = this.currentStep;
     if (prevStep?.onEnter) prevStep.onEnter();
 
-    if (typeof window !== 'undefined') {
+    if (typeof window !== 'undefined' && typeof window.dispatchEvent === 'function') {
       window.dispatchEvent(
         new CustomEvent('tour-step-change', {
           detail: { stepIndex: this.currentStepIdx, step: prevStep, total: this.activeSteps.length, mode: this.activeMode }
@@ -425,7 +425,7 @@ export class TourManager {
       } catch {}
     }
 
-    if (typeof window !== 'undefined') {
+    if (typeof window !== 'undefined' && typeof window.dispatchEvent === 'function') {
       window.dispatchEvent(new CustomEvent('close-terminal'));
       window.dispatchEvent(new CustomEvent('tour-end', { detail: { completed: true } }));
     }
@@ -445,7 +445,7 @@ export class TourManager {
     }
     this.markCompleted();
 
-    if (typeof window !== 'undefined') {
+    if (typeof window !== 'undefined' && typeof window.dispatchEvent === 'function') {
       window.dispatchEvent(new CustomEvent('close-terminal'));
       window.dispatchEvent(new CustomEvent('tour-end', { detail: { completed: false, skipped: true } }));
     }
@@ -498,7 +498,7 @@ export class TourManager {
 export const globalTour = new TourManager();
 
 export function isDirectoryPage(): boolean {
-  if (typeof window === 'undefined') return true;
+  if (typeof window === 'undefined' || !window.location || typeof window.location.pathname !== 'string') return true;
   const path = window.location.pathname.replace(/\/$/, '') || '/';
   return path === '/' || path === '/en';
 }
@@ -511,8 +511,10 @@ export function launchGuidedTour(stepIndex = 0, lang?: 'tr' | 'en'): void {
         sessionStorage.setItem(STORAGE_KEYS.PENDING_TOUR_STEP, String(stepIndex));
       }
     } catch {}
-    const currentIsEn = lang === 'en' || window.location.pathname.startsWith('/en');
-    window.location.href = currentIsEn ? '/en' : '/';
+    if (window.location && typeof window.location.pathname === 'string') {
+      const currentIsEn = lang === 'en' || window.location.pathname.startsWith('/en');
+      window.location.href = currentIsEn ? '/en' : '/';
+    }
     return;
   }
   globalTour.start(stepIndex, 'global');

@@ -1072,7 +1072,7 @@ export function runRabbithole2(): { output: string; completed: boolean; token: s
     </div>
   </div>
 
-  <script>
+  <script data-trusted-terminal-script="true">
     (function() {
       if (typeof window !== 'undefined') {
         const totalDuration = 14;

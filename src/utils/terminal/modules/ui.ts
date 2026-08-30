@@ -380,7 +380,7 @@ export const uiCommands: CommandDef[] = [
           ctx.env.THREAT_RATING = ident.threatRating;
           ctx.env.HOMEWORLD = ident.homeworld;
         }
-        if (typeof window !== 'undefined') {
+        if (typeof window !== 'undefined' && typeof window.dispatchEvent === 'function') {
           window.dispatchEvent(new CustomEvent('terminal-identity-updated', { detail: ident }));
         }
       }

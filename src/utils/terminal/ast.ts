@@ -37,9 +37,19 @@ export class ShellLexer {
 
     for (let i = 0; i < input.length; i++) {
       const char = input[i];
-      const prev = i > 0 ? input[i - 1] : '';
 
-      if ((char === '"' || char === "'") && prev !== '\\') {
+      let isEscaped = false;
+      if (i > 0) {
+        let backslashCount = 0;
+        let k = i - 1;
+        while (k >= 0 && input[k] === '\\') {
+          backslashCount++;
+          k--;
+        }
+        isEscaped = backslashCount % 2 !== 0;
+      }
+
+      if ((char === '"' || char === "'") && !isEscaped) {
         if (!inQuote) inQuote = char;
         else if (inQuote === char) inQuote = null;
         current += char;
@@ -220,12 +230,41 @@ export class ShellEvaluator {
   }
 
   expandSubshells(input: string, ctx: ExecutionContext): string {
-    return input.replace(/\$\(([^)]+)\)|`([^`]+)`/g, (_, p1, p2) => {
-      const subCmd = (p1 || p2 || '').trim();
-      if (!subCmd) return '';
-      const subRes = this.evalSubshell(subCmd, ctx);
-      return (subRes.rawText || '').replace(/[\r\n]+$/, '');
-    });
+    let result = '';
+    let i = 0;
+    while (i < input.length) {
+      if (input[i] === '$' && input[i + 1] === '(') {
+        let depth = 1;
+        const start = i + 2;
+        let j = start;
+        while (j < input.length && depth > 0) {
+          if (input[j] === '(') depth++;
+          else if (input[j] === ')') depth--;
+          j++;
+        }
+        if (depth === 0) {
+          const subCmd = input.slice(start, j - 1).trim();
+          const expandedSubCmd = this.expandSubshells(subCmd, ctx);
+          const subRes = this.evalSubshell(expandedSubCmd, ctx);
+          result += (subRes.rawText || '').replace(/[\r\n]+$/, '');
+          i = j;
+          continue;
+        }
+      } else if (input[i] === '`') {
+        const end = input.indexOf('`', i + 1);
+        if (end !== -1) {
+          const subCmd = input.slice(i + 1, end).trim();
+          const expandedSubCmd = this.expandSubshells(subCmd, ctx);
+          const subRes = this.evalSubshell(expandedSubCmd, ctx);
+          result += (subRes.rawText || '').replace(/[\r\n]+$/, '');
+          i = end + 1;
+          continue;
+        }
+      }
+      result += input[i];
+      i++;
+    }
+    return result;
   }
 
   evalSubshell(cmdStr: string, ctx: ExecutionContext): { rawText?: string; exitCode?: number } {

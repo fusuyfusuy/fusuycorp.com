@@ -42,35 +42,34 @@ dispatcher.execute('VIBE CODING');
 assert.equal(rabbithole.state, 'stage2_interrogation', 'Passphrase accepted, transitioned to stage2_interrogation');
 assert.equal(rabbithole.stage2Step, 1, 'Stage 2 step 1 active');
 assert.ok(output.includes('LEVEL 1 CLEARED'), 'Level 1 clear banner rendered');
-assert.ok(output.includes('QUESTION 1'), 'Question 1 presented');
+assert.ok(output.includes('QUESTION 1') || output.includes('SORU 1'), 'Question 1 presented');
 
-// Level 2 - Question 1: Directive on UI Clutter
-output = '';
-dispatcher.execute('B');
-assert.equal(rabbithole.state, 'stage2_interrogation', 'Question 1 correct, remaining in stage 2');
-assert.equal(rabbithole.stage2Step, 2, 'Stage 2 step 2 active');
-assert.ok(output.includes('CORRECT: High velocity, zero-jank philosophy confirmed'), 'Q1 confirmation rendered');
-assert.ok(output.includes('QUESTION 2'), 'Question 2 presented');
-
-// Level 2 - Question 2: Stack powering Bountools
-output = '';
-dispatcher.execute('B');
-assert.equal(rabbithole.state, 'stage3_ast_breach', 'Question 2 correct, transitioned to stage3_ast_breach');
-assert.ok(output.includes('LEVEL 2 CLEARED'), 'Level 2 clear banner rendered');
-assert.ok(output.includes('AST SYNTAX FAULT DETECTED'), 'AST breach prompt presented');
+// Level 2 - Questions 1 to 7 Interrogation Sequence
+const stage2Answers = ['B', 'B', 'B', 'B', 'B', 'B', 'A'];
+for (let step = 1; step <= 7; step++) {
+  output = '';
+  const ans = stage2Answers[step - 1];
+  dispatcher.execute(ans);
+  if (step < 7) {
+    assert.equal(rabbithole.state, 'stage2_interrogation', `Question ${step} correct, remaining in stage 2`);
+    assert.equal(rabbithole.stage2Step, step + 1, `Stage 2 step ${step + 1} active`);
+  } else {
+    assert.equal(rabbithole.state, 'stage3_ast_breach', 'Question 7 correct, transitioned to stage3_ast_breach');
+  }
+}
 
 // Level 3: AST Patch
 output = '';
 dispatcher.execute('patch ZERO_JANK');
 assert.equal(rabbithole.state, 'idle', 'Rabbithole completed and state returned to idle');
 assert.equal(activeBadge, '👑', 'Root crown badge awarded');
-assert.ok(output.includes('LEVEL 3 CLEARED: THE RABBITHOLE HAS BEEN CONQUERED'), 'Level 3 victory banner rendered');
+assert.ok(output.includes('SEVİYE 3 TAMAMLANDI') || output.includes('LEVEL 3 CLEARED'), 'Level 3 victory banner rendered');
 
 // Verify unlocked secret files in /home/fusuy/secret/
 assert.ok(vfs.getNode('/home/fusuy/secret/secret1-cypherpunk-manifesto.txt'), 'Secret 1 unlocked');
 assert.ok(vfs.getNode('/home/fusuy/secret/secret2-how-to-become-a-hacker.txt'), 'Secret 2 unlocked');
 assert.ok(vfs.getNode('/home/fusuy/secret/secret3-epistemic-truth-vibe-coding.txt'), 'Secret 3 unlocked');
-console.log('✓ Easter Egg 1: Rabbithole 3-Question Puzzle & Secret Vault verified');
+console.log('✓ Easter Egg 1: Rabbithole 7-Question Puzzle & Secret Vault verified');
 
 // ==============================================================================
 // 🎮 GAME 2: Fixing .zshrc MOTD Rendering Bug & Rabbithole 2

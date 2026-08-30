@@ -26,11 +26,13 @@ globalThis.localStorage = {
 };
 
 globalThis.window = {
-  __terminalSession__: undefined
+  __terminalSession__: undefined,
+  dispatchEvent: () => true
 };
 
 // 1. Test TerminalSessionStore core contract
 console.log('  1. Testing TerminalSessionStore save & load roundtrip...');
+TerminalSessionStore.isPurged = false;
 const mockState = {
   version: 1,
   outputHtml: '<div class="line">Output 1</div><div class="line">Output 2</div>',

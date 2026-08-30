@@ -838,8 +838,17 @@ import('../src/utils/terminal/vfs.ts').then(async ({ VirtualFileSystem }) => {
   await import('./verify-terminal-trigger.mjs');
   await import('./verify-particle-physics.mjs');
   await import('./verify-double-pendulum.mjs');
+  await import('./verify-bytebeat.mjs');
+  await import('./verify-easter-eggs.mjs');
+  await import('./verify-editors.mjs');
+  await import('./verify-full-reset.mjs');
+  await import('./verify-terminal-persistence.mjs');
+  await import('./verify-unix-terminal.mjs');
+  await import('./audit-terminal-suite.mjs');
+  await import('./challenger-katex-vfs-symmetry.mjs');
+  await import('./stress-automata-regimes.mjs');
 
   console.log('\n========================================================================');
-  console.log('🏆 ALL 120 STATIC ROUTES & ALL 5 CRUEL STERN TEST BATTERIES PASSED (EXIT 0)');
+  console.log('🏆 ALL 124 STATIC ROUTES & ALL 23 COMPREHENSIVE TEST BATTERIES PASSED (EXIT 0)');
   console.log('========================================================================');
 });

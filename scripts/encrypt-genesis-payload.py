@@ -102,6 +102,8 @@ ts_content = f"""// AUTO-GENERATED ENCRYPTED GENESIS PAYLOAD (Token-Keyed Cipher
 // Sealed using high-entropy RC4 stream cipher.
 // Mathematically unreadable in static bundle without authentic HMAC signature token.
 
+import {{ verifyVictoryToken }} from '../utils/terminal/rabbithole.ts';
+
 const _0x_k_mask = new Uint8Array({json.dumps(key_xor_array)});
 function _0x_get_key(): Uint8Array {{
   const k = new Uint8Array(_0x_k_mask.length);
@@ -121,14 +123,19 @@ function _rc4(key: Uint8Array, data: Uint8Array): Uint8Array {{
   let j = 0;
   for (let i = 0; i < 256; i++) {{
     j = (j + S[i] + key[i % key.length]) % 256;
-    const t = S[i]; S[i] = S[j]; S[j] = t;
+    const tmp = S[i];
+    S[i] = S[j];
+    S[j] = tmp;
   }}
-  let i = 0; j = 0;
+  let i = 0;
+  j = 0;
   const out = new Uint8Array(data.length);
   for (let idx = 0; idx < data.length; idx++) {{
     i = (i + 1) % 256;
     j = (j + S[i]) % 256;
-    const t = S[i]; S[i] = S[j]; S[j] = t;
+    const tmp = S[i];
+    S[i] = S[j];
+    S[j] = tmp;
     out[idx] = data[idx] ^ S[(S[i] + S[j]) % 256];
   }}
   return out;
@@ -152,6 +159,10 @@ function _base64ToBytes(b64: string): Uint8Array {{
 export function decryptGenesisChronicle(validToken: string): string {{
   if (!validToken || !validToken.startsWith('RABBITHOLE-')) {{
     throw new Error('Invalid token structure');
+  }}
+  const check = verifyVictoryToken(validToken);
+  if (!check.valid) {{
+    throw new Error('Invalid or unauthenticated token signature');
   }}
   const combinedB64 = _CIPHER_BLOCKS.join('');
   const cipherBytes = _base64ToBytes(combinedB64);

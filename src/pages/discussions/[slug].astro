@@ -568,15 +568,19 @@ const judges = JUDGES_BY_SLUG[data.slug] || [
           const scorecard = document.createElement('div');
           scorecard.className = 'my-6 p-5 bg-[#a3e635] border-3 border-black text-black shadow-[5px_5px_0px_0px_#000] font-mono space-y-4';
 
-          let winner = 'Gemini 3.7 Flash (Antigravity)';
+          const cleanPureModelName = (str) => {
+            if (!str) return '';
+            return str.replace(/\s*\([^)]*\)/g, '').trim();
+          };
+
+          let winner = 'Gemini 3.7 Flash';
           let summary = '';
           const contestants = [];
 
           // Parse winner
           const winnerMatch = rawText.match(/winner:\s*["']?([^"'\n\r]+)["']?/);
           if (winnerMatch) {
-            const rawWin = winnerMatch[1].trim();
-            winner = rawWin.includes('Antigravity') ? 'Gemini 3.7 Flash (Antigravity)' : rawWin;
+            winner = cleanPureModelName(winnerMatch[1]);
           }
 
           // Parse summary
@@ -590,7 +594,7 @@ const judges = JUDGES_BY_SLUG[data.slug] || [
             const blocks = rawText.split(/-\s*contestant:\s*/).slice(1);
             blocks.forEach(b => {
               const lines = b.split('\n');
-              const name = lines[0].replace(/["']/g, '').trim();
+              const name = cleanPureModelName(lines[0].replace(/["']/g, ''));
               const totalMatch = b.match(/total:\s*([\d.]+)/);
               const logicMatch = b.match(/logic:\s*([\d.]+)/);
               const empiricalMatch = b.match(/empirical:\s*([\d.]+)/);
@@ -603,7 +607,7 @@ const judges = JUDGES_BY_SLUG[data.slug] || [
                 scores: [
                   { label: 'Mantık & Sağlamlık', val: logicMatch ? parseFloat(logicMatch[1]) : 8.0 },
                   { label: 'Ampirik Kanıt', val: empiricalMatch ? parseFloat(empiricalMatch[1]) : 7.5 },
-                  { label: 'Çürütme Etkisi', val: rebuttalMatch ? parseFloat(rebuttalMatch[1]) : 8.0 },
+                  { label: 'Çürütme Etkililiği', val: rebuttalMatch ? parseFloat(rebuttalMatch[1]) : 8.0 },
                   { label: 'Açıklık & Yapı', val: clarityMatch ? parseFloat(clarityMatch[1]) : 8.0 }
                 ]
               });
@@ -648,7 +652,7 @@ const judges = JUDGES_BY_SLUG[data.slug] || [
               
               <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
                 ${contestants.map((c, i) => {
-                  const isContestantWinner = c.name.includes('Antigravity') || (winner && c.name.includes(winner.split(' ')[0]));
+                  const isContestantWinner = winner && (c.name.toLowerCase() === winner.toLowerCase() || c.name.toLowerCase().includes(winner.toLowerCase()) || winner.toLowerCase().includes(c.name.toLowerCase()));
                   return `
                     <div class="p-3 border-2 border-black ${isContestantWinner ? 'bg-white ring-2 ring-black' : 'bg-neutral-100'} shadow-[3px_3px_0px_0px_#000] flex flex-col justify-between">
                       <div>

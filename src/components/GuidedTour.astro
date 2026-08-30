@@ -449,24 +449,77 @@ const isHomePage = currentPath === '/' || currentPath === '/en' || currentPath =
       }
     }
 
-    // Event Listeners
-    window.addEventListener('tour-step-change', (e: any) => {
-      const stepIdx = e.detail?.stepIndex ?? 0;
-      if (root.classList.contains('hidden')) {
-        root.classList.remove('hidden');
-        void root.offsetHeight;
-        root.classList.remove('opacity-0');
-        root.classList.add('opacity-100');
-      }
-      updateTourView(stepIdx);
-    });
+    // Event Listeners (Singleton window & document listener binding)
+    if (!(window as any).__tourGlobalListenersBound) {
+      (window as any).__tourGlobalListenersBound = true;
 
-    window.addEventListener('tour-end', () => {
-      root.classList.add('opacity-0');
-      setTimeout(() => {
-        root.classList.add('hidden');
-      }, 300);
-    });
+      window.addEventListener('tour-step-change', (e: any) => {
+        const rootEl = document.getElementById('guided-tour-root');
+        if (!rootEl) return;
+        const stepIdx = e.detail?.stepIndex ?? 0;
+        if (rootEl.classList.contains('hidden')) {
+          rootEl.classList.remove('hidden');
+          void rootEl.offsetHeight;
+          rootEl.classList.remove('opacity-0');
+          rootEl.classList.add('opacity-100');
+        }
+        updateTourView(stepIdx);
+      });
+
+      window.addEventListener('tour-end', () => {
+        const rootEl = document.getElementById('guided-tour-root');
+        if (!rootEl) return;
+        rootEl.classList.add('opacity-0');
+        setTimeout(() => {
+          rootEl.classList.add('hidden');
+        }, 300);
+      });
+
+      // Keyboard shortcuts
+      window.addEventListener('keydown', (e) => {
+        if (!globalTour.isRunning) return;
+        if (e.key === 'ArrowRight' || e.key === 'Enter') {
+          if (document.activeElement?.tagName === 'INPUT' || document.activeElement?.tagName === 'TEXTAREA') return;
+          e.preventDefault();
+          terminalSound.playKeyClick(true);
+          globalTour.next();
+        } else if (e.key === 'ArrowLeft') {
+          if (document.activeElement?.tagName === 'INPUT' || document.activeElement?.tagName === 'TEXTAREA') return;
+          e.preventDefault();
+          terminalSound.playKeyClick(false);
+          globalTour.prev();
+        } else if (e.key === 'Escape') {
+          e.preventDefault();
+          terminalSound.playKeyClick(false);
+          globalTour.skip();
+        }
+      });
+
+      // Header tour launcher button listener (teleports to directory if on other page)
+      document.addEventListener('click', (e) => {
+        const target = (e.target as HTMLElement)?.closest('#header-start-tour-btn, [data-start-tour]');
+        if (target) {
+          e.preventDefault();
+          terminalSound.playKeyClick(true);
+          launchGuidedTour(0, lang);
+        }
+      });
+
+      // Intercept card clicks during global tour to follow into sandbox tour
+      document.addEventListener('click', (e) => {
+        if (!globalTour.isRunning || globalTour.mode !== 'global') return;
+        const card = (e.target as HTMLElement)?.closest('.dir-sandbox-card[data-slug]');
+        const link = (e.target as HTMLElement)?.closest('a');
+        if (card && link && link.getAttribute('href')?.includes('/sandboxes/')) {
+          if (typeof sessionStorage !== 'undefined') {
+            try {
+              sessionStorage.setItem(STORAGE_KEYS.PENDING_TOUR_STEP, 'sandbox:0');
+              sessionStorage.setItem(STORAGE_KEYS.RETURN_TOUR_STEP, String(globalTour.stepIndex + 1));
+            } catch {}
+          }
+        }
+      });
+    }
 
     nextBtn?.addEventListener('click', () => {
       terminalSound.playKeyClick(true);
@@ -504,55 +557,10 @@ const isHomePage = currentPath === '/' || currentPath === '/en' || currentPath =
       // Clicking backdrop does not close to prevent accidental dismissal
     });
 
-    // Keyboard shortcuts
-    window.addEventListener('keydown', (e) => {
-      if (!globalTour.isRunning) return;
-      if (e.key === 'ArrowRight' || e.key === 'Enter') {
-        if (document.activeElement?.tagName === 'INPUT' || document.activeElement?.tagName === 'TEXTAREA') return;
-        e.preventDefault();
-        terminalSound.playKeyClick(true);
-        globalTour.next();
-      } else if (e.key === 'ArrowLeft') {
-        if (document.activeElement?.tagName === 'INPUT' || document.activeElement?.tagName === 'TEXTAREA') return;
-        e.preventDefault();
-        terminalSound.playKeyClick(false);
-        globalTour.prev();
-      } else if (e.key === 'Escape') {
-        e.preventDefault();
-        terminalSound.playKeyClick(false);
-        globalTour.skip();
-      }
-    });
-
     // Expose tour launcher globally on window with auto-teleport
     (window as any).startGuidedTour = (step = 0) => {
       launchGuidedTour(step, lang);
     };
-
-    // Header tour launcher button listener (teleports to directory if on other page)
-    document.addEventListener('click', (e) => {
-      const target = (e.target as HTMLElement)?.closest('#header-start-tour-btn, [data-start-tour]');
-      if (target) {
-        e.preventDefault();
-        terminalSound.playKeyClick(true);
-        launchGuidedTour(0, lang);
-      }
-    });
-
-    // Intercept card clicks during global tour to follow into sandbox tour
-    document.addEventListener('click', (e) => {
-      if (!globalTour.isRunning || globalTour.mode !== 'global') return;
-      const card = (e.target as HTMLElement)?.closest('.dir-sandbox-card[data-slug]');
-      const link = (e.target as HTMLElement)?.closest('a');
-      if (card && link && link.getAttribute('href')?.includes('/sandboxes/')) {
-        if (typeof sessionStorage !== 'undefined') {
-          try {
-            sessionStorage.setItem(STORAGE_KEYS.PENDING_TOUR_STEP, 'sandbox:0');
-            sessionStorage.setItem(STORAGE_KEYS.RETURN_TOUR_STEP, String(globalTour.stepIndex + 1));
-          } catch {}
-        }
-      }
-    });
   }
 
   // Bind on load and across Astro transitions

@@ -396,11 +396,23 @@ const { lang = 'tr' } = Astro.props;
       toggle: toggleTerminal
     };
 
+    function getCappedOutputHtml(): string {
+      const children = Array.from(output.children);
+      const MAX_PERSISTED_LINES = 100;
+      if (children.length <= MAX_PERSISTED_LINES) {
+        return output.innerHTML;
+      }
+      const slice = children.slice(-MAX_PERSISTED_LINES);
+      const container = document.createElement('div');
+      slice.forEach(child => container.appendChild(child.cloneNode(true)));
+      return container.innerHTML;
+    }
+
     function persistSession() {
       if ((window as any).__terminalIsPurged || TerminalSessionStore.isPurged) return;
       TerminalSessionStore.save({
         version: 1,
-        outputHtml: output.innerHTML,
+        outputHtml: getCappedOutputHtml(),
         history: [...history],
         cwd: vfs.cwd,
         env: dispatcher ? dispatcher.getEnv() : {},
@@ -423,8 +435,8 @@ const { lang = 'tr' } = Astro.props;
       line.innerHTML = html;
       output.appendChild(line);
 
-      // Execute any dynamic script tags in appended DOM fragments
-      const scripts = line.querySelectorAll('script');
+      // Execute only explicitly trusted dynamic script tags in appended DOM fragments
+      const scripts = line.querySelectorAll('script[data-trusted-terminal-script="true"]');
       scripts.forEach(oldScript => {
         const newScript = document.createElement('script');
         Array.from(oldScript.attributes).forEach(attr => newScript.setAttribute(attr.name, attr.value));

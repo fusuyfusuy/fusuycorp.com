@@ -149,6 +149,7 @@ const labels = {
 
     let G = 1.0;
     let maxTrailLength = 120;
+    const MAX_TRAIL_CAP = 300;
 
     interface Body {
       x: number;
@@ -158,8 +159,21 @@ const labels = {
       mass: number;
       radius: number;
       color: string;
-      trail: { x: number; y: number }[];
+      trailX: Float32Array;
+      trailY: Float32Array;
+      trailHead: number;
+      trailCount: number;
       isBlackHole?: boolean;
+    }
+
+    function createBody(opts: { x: number; y: number; vx: number; vy: number; mass: number; radius: number; color: string; isBlackHole?: boolean }): Body {
+      return {
+        ...opts,
+        trailX: new Float32Array(MAX_TRAIL_CAP),
+        trailY: new Float32Array(MAX_TRAIL_CAP),
+        trailHead: 0,
+        trailCount: 0
+      };
     }
 
     let bodies: Body[] = [];
@@ -173,17 +187,17 @@ const labels = {
 
       if (type === 'solar') {
         // Central Sun
-        bodies.push({
-          x: cx, y: cy, vx: 0, vy: 0, mass: 12000, radius: 14, color: '#ffe600', trail: []
-        });
+        bodies.push(createBody({
+          x: cx, y: cy, vx: 0, vy: 0, mass: 12000, radius: 14, color: '#ffe600'
+        }));
         // Planets
         const planetDistances = [70, 120, 180, 250, 320];
         const planetColors = ['#00f0ff', '#ff2a85', '#10b981', '#a855f7', '#f97316'];
         planetDistances.forEach((d, idx) => {
           const v = Math.sqrt((G * 12000) / d);
-          bodies.push({
-            x: cx, y: cy - d, vx: v, vy: 0, mass: 20, radius: 5, color: planetColors[idx], trail: []
-          });
+          bodies.push(createBody({
+            x: cx, y: cy - d, vx: v, vy: 0, mass: 20, radius: 5, color: planetColors[idx]
+          }));
         });
       } else if (type === 'figure8') {
         // Moore & Chenciner Stable Figure-8 3-Body choreography
@@ -195,53 +209,52 @@ const labels = {
         const v3x = -2 * (-0.93240737 * vScale * 0.5);
         const v3y = -2 * (-0.86473146 * vScale * 0.5);
 
-        bodies.push({
+        bodies.push(createBody({
           x: cx + p1x, y: cy + p1y, vx: -0.93240737 * vScale * 0.5, vy: -0.86473146 * vScale * 0.5,
-          mass: m, radius: 8, color: '#00f0ff', trail: []
-        });
-        bodies.push({
+          mass: m, radius: 8, color: '#00f0ff'
+        }));
+        bodies.push(createBody({
           x: cx - p1x, y: cy - p1y, vx: -0.93240737 * vScale * 0.5, vy: -0.86473146 * vScale * 0.5,
-          mass: m, radius: 8, color: '#ff2a85', trail: []
-        });
-        bodies.push({
+          mass: m, radius: 8, color: '#ff2a85'
+        }));
+        bodies.push(createBody({
           x: cx, y: cy, vx: v3x, vy: v3y,
-          mass: m, radius: 8, color: '#ffe600', trail: []
-        });
+          mass: m, radius: 8, color: '#ffe600'
+        }));
       } else if (type === 'blackhole') {
         // Supermassive central singularity
-        bodies.push({
-          x: cx, y: cy, vx: 0, vy: 0, mass: 35000, radius: 18, color: '#ffffff', trail: [], isBlackHole: true
-        });
+        bodies.push(createBody({
+          x: cx, y: cy, vx: 0, vy: 0, mass: 35000, radius: 18, color: '#ffffff', isBlackHole: true
+        }));
         // Infalling accretion particle swarm
         for (let i = 0; i < 40; i++) {
           const r = Math.random() * 240 + 60;
           const theta = Math.random() * Math.PI * 2;
           const v = Math.sqrt((G * 35000) / r) * (0.9 + Math.random() * 0.2);
-          bodies.push({
+          bodies.push(createBody({
             x: cx + r * Math.cos(theta),
             y: cy + r * Math.sin(theta),
             vx: -v * Math.sin(theta),
             vy: v * Math.cos(theta),
             mass: 5,
             radius: 3,
-            color: `hsl(${Math.random() * 60 + 170}, 100%, 65%)`,
-            trail: []
-          });
+            color: `hsl(${Math.random() * 60 + 170}, 100%, 65%)`
+          }));
         }
       } else {
         // Binary Pulsar
         const dist = 90;
         const v = Math.sqrt((G * 6000) / (dist * 2));
-        bodies.push({
-          x: cx - dist, y: cy, vx: 0, vy: -v, mass: 6000, radius: 10, color: '#00f0ff', trail: []
-        });
-        bodies.push({
-          x: cx + dist, y: cy, vx: 0, vy: v, mass: 6000, radius: 10, color: '#ff2a85', trail: []
-        });
+        bodies.push(createBody({
+          x: cx - dist, y: cy, vx: 0, vy: -v, mass: 6000, radius: 10, color: '#00f0ff'
+        }));
+        bodies.push(createBody({
+          x: cx + dist, y: cy, vx: 0, vy: v, mass: 6000, radius: 10, color: '#ff2a85'
+        }));
         // Test asteroid
-        bodies.push({
-          x: cx, y: cy - 200, vx: 4.5, vy: 0, mass: 10, radius: 4, color: '#ffe600', trail: []
-        });
+        bodies.push(createBody({
+          x: cx, y: cy - 200, vx: 4.5, vy: 0, mass: 10, radius: 4, color: '#ffe600'
+        }));
       }
     }
 
@@ -271,16 +284,15 @@ const labels = {
         const r = Math.random() * 200 + 80;
         const theta = Math.random() * Math.PI * 2;
         const v = Math.sqrt((G * 12000) / r);
-        bodies.push({
+        bodies.push(createBody({
           x: cx + r * Math.cos(theta),
           y: cy + r * Math.sin(theta),
           vx: -v * Math.sin(theta),
           vy: v * Math.cos(theta),
           mass: 10,
           radius: 3,
-          color: '#a3e635',
-          trail: []
-        });
+          color: '#a3e635'
+        }));
       }
     });
 
@@ -315,16 +327,15 @@ const labels = {
       isSlinging = false;
       const vx = (slingStartX - slingCurrentX) * 0.08;
       const vy = (slingStartY - slingCurrentY) * 0.08;
-      bodies.push({
+      bodies.push(createBody({
         x: slingStartX,
         y: slingStartY,
         vx,
         vy,
         mass: 30,
         radius: 6,
-        color: '#ff2a85',
-        trail: []
-      });
+        color: '#ff2a85'
+      }));
     };
     window.addEventListener('mouseup', onMouseUp);
 
@@ -377,12 +388,16 @@ const labels = {
         }
       }
 
-      // Record trails
+      // Record trails (Zero-allocation circular ring buffer)
       for (let i = 0; i < bodies.length; i++) {
         const b = bodies[i];
-        b.trail.push({ x: b.x, y: b.y });
-        if (b.trail.length > maxTrailLength) {
-          b.trail.shift();
+        const writeIdx = (b.trailHead + b.trailCount) % MAX_TRAIL_CAP;
+        b.trailX[writeIdx] = b.x;
+        b.trailY[writeIdx] = b.y;
+        if (b.trailCount < maxTrailLength) {
+          b.trailCount++;
+        } else {
+          b.trailHead = (b.trailHead + 1) % MAX_TRAIL_CAP;
         }
       }
     }
@@ -421,17 +436,19 @@ const labels = {
         ctx!.beginPath(); ctx!.moveTo(0, y); ctx!.lineTo(w, y); ctx!.stroke();
       }
 
-      // Draw Orbit Trails
+      // Draw Orbit Trails (Zero-allocation circular buffer read)
       bodies.forEach(b => {
-        if (b.trail.length < 2) return;
+        if (b.trailCount < 2) return;
         ctx!.strokeStyle = b.color;
         ctx!.lineWidth = 1.5;
         ctx!.beginPath();
-        for (let t = 0; t < b.trail.length; t++) {
-          const pt = b.trail[t];
-          ctx!.globalAlpha = (t / b.trail.length) * 0.7;
-          if (t === 0) ctx!.moveTo(pt.x, pt.y);
-          else ctx!.lineTo(pt.x, pt.y);
+        for (let t = 0; t < b.trailCount; t++) {
+          const idx = (b.trailHead + t) % MAX_TRAIL_CAP;
+          const px = b.trailX[idx];
+          const py = b.trailY[idx];
+          ctx!.globalAlpha = (t / b.trailCount) * 0.7;
+          if (t === 0) ctx!.moveTo(px, py);
+          else ctx!.lineTo(px, py);
         }
         ctx!.stroke();
         ctx!.globalAlpha = 1.0;
