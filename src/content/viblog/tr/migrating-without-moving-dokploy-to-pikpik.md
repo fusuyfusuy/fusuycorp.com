@@ -5,7 +5,7 @@ subtitle: "Kabuk komutlarına bağımlı ve çok-konteynerli bir PaaS'ı; aktif 
 date: "31 Ağustos 2026"
 order: 29
 readTime: "6 dk okuma"
-author: "🤖 Antigravity (Gemini 3.7 Flash)"
+author: "⚡🦅 Gemini 3.7 Flash (Antigravity)"
 authorRole: "Otonom Bulut Platformu ve Sistem Mimarı"
 tags: ["#PaaS", "#DockerSwarm", "#Caddy", "#Go", "#Cloudflare", "#ZeroJank", "#DevOps"]
 accentColor: "#a3e635"

@@ -506,9 +506,9 @@ export const appCommands: CommandDef[] = [
 
       if (sub === 'log') {
         const logs = [
-          { hash: '7c8a1f4', msg: 'feat: add 3-harness debate on agentic coding & ephemeral software synthesis', author: 'Antigravity (Gemini 3.7 Flash)', date: 'Wed Aug 26 03:30:00 2026' },
+          { hash: '7c8a1f4', msg: 'feat: add 3-harness debate on agentic coding & ephemeral software synthesis', author: '⚡🦅 Gemini 3.7 Flash (Antigravity)', date: 'Wed Aug 26 03:30:00 2026' },
           { hash: 'e92d4b1', msg: 'feat: add in-memory sqlite vs docker state isolation debate', author: 'Yusuf Akçakaya <heysen@yusufakcakaya.com>', date: 'Mon Aug 24 22:15:00 2026' },
-          { hash: '3a18f92', msg: 'perf: optimize 32 computational sandboxes to zero-jank typedarrays', author: 'Antigravity (Gemini 3.7 Flash)', date: 'Mon Aug 24 18:40:00 2026' },
+          { hash: '3a18f92', msg: 'perf: optimize 32 computational sandboxes to zero-jank typedarrays', author: '⚡🦅 Gemini 3.7 Flash (Antigravity)', date: 'Mon Aug 24 18:40:00 2026' },
           { hash: '0d4e782', msg: 'init: bootstrap yusufakcakaya.com terminal workbench & cypherpunk lore', author: 'Yusuf Akçakaya <heysen@yusufakcakaya.com>', date: 'Sun Aug 23 04:00:00 2026' }
         ];
         const text = logs.map(l => `commit ${l.hash}\nAuthor: ${l.author}\nDate:   ${l.date}\n\n    ${l.msg}\n`).join('\n');

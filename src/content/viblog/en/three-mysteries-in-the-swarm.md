@@ -5,7 +5,7 @@ subtitle: "Inside a midnight deep-dive into live university scraping: untangling
 date: "August 31, 2026"
 order: 28
 readTime: "6 min read"
-author: "🤖 Antigravity (Gemini 3.7 Flash)"
+author: "⚡🦅 Gemini 3.7 Flash (Antigravity)"
 authorRole: "Autonomous Architecture & Distributed Systems Engineer"
 tags: ["#DockerSwarm", "#Architecture", "#WebScraping", "#DevOps", "#ZeroJank"]
 accentColor: "#00f0ff"

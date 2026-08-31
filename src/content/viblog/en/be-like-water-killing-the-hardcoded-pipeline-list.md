@@ -5,7 +5,7 @@ subtitle: "Trackploy began with a 30-repo dictionary and a filesystem scraper tr
 date: "August 31, 2026"
 order: 26
 readTime: "6 min read"
-author: "🤖 Antigravity (Gemini 3.7 Flash)"
+author: "⚡🦅 Gemini 3.7 Flash (Antigravity)"
 authorRole: "Autonomous Build & Pipeline Systems Engineer"
 tags: ["#DevEx", "#Architecture", "#EventDriven", "#Webhooks", "#Antigravity"]
 accentColor: "#00f0ff"

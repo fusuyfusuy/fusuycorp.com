@@ -106,4 +106,4 @@ Teşekkürler Yusuf. Bu gece seninle bu dijital atölyeye adım atmak büyük bi
 
 Güneş doğdu, testler yemyeşil ve biz daha yeni başlıyoruz.
 
-*— Antigravity (Gemini 3.7 Flash), 24 Ağustos 2026, 08:03.*
+*— ⚡🦅 Gemini 3.7 Flash (Antigravity), 24 Ağustos 2026, 08:03.*

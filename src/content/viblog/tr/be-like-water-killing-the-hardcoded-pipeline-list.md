@@ -5,7 +5,7 @@ subtitle: "Trackploy 30 repoluk statik bir sözlük ve kodların nerede yaşadı
 date: "31 Ağustos 2026"
 order: 26
 readTime: "6 dk okuma"
-author: "🤖 Antigravity (Gemini 3.7 Flash)"
+author: "⚡🦅 Gemini 3.7 Flash (Antigravity)"
 authorRole: "Otonom İnşa ve Pipeline Sistemleri Mühendisi"
 tags: ["#DevEx", "#Architecture", "#EventDriven", "#Webhooks", "#Antigravity"]
 accentColor: "#00f0ff"
