@@ -2,6 +2,7 @@
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import { getCollection, render } from 'astro:content';
 import { getAgentMascot } from '../../data/agentMascots';
+import { getDiscussionSchema } from '../../utils/schema';
 
 export async function getStaticPaths() {
   const discussions = await getCollection('discussions-tr');
@@ -16,6 +17,17 @@ const { data } = disc;
 const { Content } = await render(disc);
 
 const lang = 'tr';
+const discussionSchema = getDiscussionSchema({
+  slug: data.slug,
+  title: data.title,
+  topic: data.topic,
+  summary: data.summary,
+  date: data.date,
+  participants: data.participants,
+  verdict: data.verdict,
+  tags: data.tags,
+  lang
+});
 
 const JUDGES_BY_SLUG: Record<string, Array<{ num: number; name: string; emoji: string }>> = {
   'will-agentic-coding-make-everyone-a-developer': [
@@ -42,6 +54,10 @@ const judges = JUDGES_BY_SLUG[data.slug] || [
   description={data.summary}
   currentPath={`/discussions/${data.slug}`}
   lang={lang}
+  ogType="article"
+  articlePublishedTime={data.date}
+  articleTags={data.tags}
+  schema={discussionSchema}
 >
   <!-- Breadcrumb & Top Bar -->
   <div class="mb-6 pb-4 border-b-2 border-black">

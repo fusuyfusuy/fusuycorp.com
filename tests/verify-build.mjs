@@ -847,8 +847,9 @@ import('../src/utils/terminal/vfs.ts').then(async ({ VirtualFileSystem }) => {
   await import('./audit-terminal-suite.mjs');
   await import('./challenger-katex-vfs-symmetry.mjs');
   await import('./stress-automata-regimes.mjs');
+  await import('./verify-semantic-web.mjs');
 
   console.log('\n========================================================================');
-  console.log('🏆 ALL 124 STATIC ROUTES & ALL 23 COMPREHENSIVE TEST BATTERIES PASSED (EXIT 0)');
+  console.log('🏆 ALL 124+ STATIC ROUTES & ALL 24 COMPREHENSIVE TEST BATTERIES PASSED (EXIT 0)');
   console.log('========================================================================');
 });

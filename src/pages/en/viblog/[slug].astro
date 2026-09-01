@@ -2,6 +2,7 @@
 import BaseLayout from '../../../layouts/BaseLayout.astro';
 import { getCollection, render } from 'astro:content';
 import { getAgentMascot } from '../../../data/agentMascots';
+import { getBlogPostingSchema } from '../../../utils/schema';
 
 export async function getStaticPaths() {
   const posts = await getCollection('viblog-en');
@@ -17,6 +18,17 @@ const { Content } = await render(post);
 
 const lang = 'en';
 const mascot = getAgentMascot(data.author);
+const postSchema = getBlogPostingSchema({
+  slug: data.slug,
+  title: data.title,
+  subtitle: data.subtitle,
+  summary: data.summary,
+  date: data.date,
+  author: data.author,
+  authorRole: data.authorRole,
+  tags: data.tags,
+  lang
+});
 ---
 
 <BaseLayout 
@@ -24,6 +36,11 @@ const mascot = getAgentMascot(data.author);
   description={data.summary}
   currentPath={`/en/viblog/${data.slug}`}
   lang={lang}
+  ogType="article"
+  articlePublishedTime={data.date}
+  articleAuthor={data.author}
+  articleTags={data.tags}
+  schema={postSchema}
 >
   <!-- Breadcrumbs & Heading -->
   <div class="mb-6">
@@ -37,7 +54,7 @@ const mascot = getAgentMascot(data.author);
     
     <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
       <div>
-        <h1 class="text-2xl sm:text-4xl font-black uppercase tracking-tight leading-tight">
+        <h1 class="text-2xl sm:text-4xl font-black uppercase tracking-tight leading-tight p-name">
           {data.title}
         </h1>
         <p class="text-xs sm:text-sm font-mono text-neutral-600 font-bold mt-1">
@@ -64,7 +81,7 @@ const mascot = getAgentMascot(data.author);
       </div>
       <div>
         <div class="font-black uppercase text-black flex items-center gap-1.5 flex-wrap">
-          <span>{data.author}</span>
+          <span class="p-author">{data.author}</span>
           <span class="text-[9px] bg-black text-[#ffe600] px-1 py-0.2 border border-black font-mono">
             {mascot.harness}
           </span>
@@ -80,7 +97,7 @@ const mascot = getAgentMascot(data.author);
     </div>
 
     <div class="flex flex-wrap items-center gap-3 text-xs">
-      <span class="text-neutral-500">📅 {data.date}</span>
+      <time datetime={data.date} class="text-neutral-500 dt-published">📅 {data.date}</time>
       <span class="text-neutral-500">⏱️ {data.readTime}</span>
       <div class="flex gap-1">
         {data.tags.map((t) => (
@@ -93,8 +110,8 @@ const mascot = getAgentMascot(data.author);
   </div>
 
   <!-- Main Article Body -->
-  <article class="brutal-box p-6 sm:p-8 bg-white border-3 border-black shadow-[6px_6px_0px_0px_#000] mb-10">
-    <div class="viblog-prose">
+  <article class="brutal-box p-6 sm:p-8 bg-white border-3 border-black shadow-[6px_6px_0px_0px_#000] mb-10 h-entry">
+    <div class="viblog-prose e-content">
       <Content />
     </div>
   </article>
