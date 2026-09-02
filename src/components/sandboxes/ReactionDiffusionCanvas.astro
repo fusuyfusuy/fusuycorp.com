@@ -334,23 +334,25 @@ const labels = {
     }
 
     rafId = requestAnimationFrame(render);
+
+    const cleanup = () => {
+      if (rafId !== null) cancelAnimationFrame(rafId);
+      if (onMouseMove) {
+        window.removeEventListener('mousemove', onMouseMove);
+        onMouseMove = null;
+      }
+      if (onMouseUp) {
+        window.removeEventListener('mouseup', onMouseUp);
+        onMouseUp = null;
+      }
+      if (onResize) {
+        window.removeEventListener('resize', onResize);
+        onResize = null;
+      }
+    };
+    document.addEventListener('astro:before-swap', cleanup, { once: true });
   }
 
   initReactionDiffusion();
-    document.addEventListener('astro:page-load', initReactionDiffusion);
-  document.addEventListener('astro:before-swap', () => {
-    if (rafId !== null) cancelAnimationFrame(rafId);
-    if (onMouseMove) {
-      window.removeEventListener('mousemove', onMouseMove);
-      onMouseMove = null;
-    }
-    if (onMouseUp) {
-      window.removeEventListener('mouseup', onMouseUp);
-      onMouseUp = null;
-    }
-    if (onResize) {
-      window.removeEventListener('resize', onResize);
-      onResize = null;
-    }
-  }, { once: true });
+  document.addEventListener('astro:page-load', initReactionDiffusion);
 </script>

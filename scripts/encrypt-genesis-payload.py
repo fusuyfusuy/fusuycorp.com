@@ -1,9 +1,25 @@
 import os
 import json
 import base64
+from pathlib import Path
 
-transcript_path = '/home/devhax/.gemini/antigravity-cli/brain/61203474-7f0c-4b4c-84aa-17e0e180ef09/.system_generated/logs/transcript.jsonl'
-output_ts_path = '/home/devhax/projects/fusuyfusuy/yusufakcakaya.com/src/data/genesisPayload.ts'
+REPO_ROOT = Path(__file__).resolve().parent.parent
+
+# Portable transcript path resolution (prefer repo archive, fallback to brain log)
+repo_compact_transcript = REPO_ROOT / "genesis" / "transcript_compact.jsonl"
+repo_full_transcript = REPO_ROOT / "genesis" / "transcript_full.jsonl"
+brain_transcript = Path.home() / ".gemini" / "antigravity-cli" / "brain" / "61203474-7f0c-4b4c-84aa-17e0e180ef09" / ".system_generated" / "logs" / "transcript.jsonl"
+
+if repo_compact_transcript.exists():
+    transcript_path = repo_compact_transcript
+elif repo_full_transcript.exists():
+    transcript_path = repo_full_transcript
+elif brain_transcript.exists():
+    transcript_path = brain_transcript
+else:
+    transcript_path = repo_compact_transcript
+
+output_ts_path = REPO_ROOT / "src" / "data" / "genesisPayload.ts"
 
 def clean_text(text):
     if not text:

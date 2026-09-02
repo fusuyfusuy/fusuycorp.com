@@ -403,23 +403,25 @@ const labels = {
     }
 
     rafId = requestAnimationFrame(render);
+
+    const cleanup = () => {
+      if (rafId !== null) cancelAnimationFrame(rafId);
+      if (onMouseMove) {
+        window.removeEventListener('mousemove', onMouseMove);
+        onMouseMove = null;
+      }
+      if (onMouseUp) {
+        window.removeEventListener('mouseup', onMouseUp);
+        onMouseUp = null;
+      }
+      if (onResize) {
+        window.removeEventListener('resize', onResize);
+        onResize = null;
+      }
+    };
+    document.addEventListener('astro:before-swap', cleanup, { once: true });
   }
 
   initSdfRaymarcher();
   document.addEventListener('astro:page-load', initSdfRaymarcher);
-  document.addEventListener('astro:before-swap', () => {
-    if (rafId !== null) cancelAnimationFrame(rafId);
-    if (onMouseMove) {
-      window.removeEventListener('mousemove', onMouseMove);
-      onMouseMove = null;
-    }
-    if (onMouseUp) {
-      window.removeEventListener('mouseup', onMouseUp);
-      onMouseUp = null;
-    }
-    if (onResize) {
-      window.removeEventListener('resize', onResize);
-      onResize = null;
-    }
-  }, { once: true });
 </script>

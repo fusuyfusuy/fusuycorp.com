@@ -296,15 +296,17 @@ const labels = {
     }
 
     rafId = requestAnimationFrame(render);
+
+    const cleanup = () => {
+      if (rafId !== null) cancelAnimationFrame(rafId);
+      if (onResize) {
+        window.removeEventListener('resize', onResize);
+        onResize = null;
+      }
+    };
+    document.addEventListener('astro:before-swap', cleanup, { once: true });
   }
 
   initBarnsleyFern();
   document.addEventListener('astro:page-load', initBarnsleyFern);
-  document.addEventListener('astro:before-swap', () => {
-    if (rafId !== null) cancelAnimationFrame(rafId);
-    if (onResize) {
-      window.removeEventListener('resize', onResize);
-      onResize = null;
-    }
-  }, { once: true });
 </script>

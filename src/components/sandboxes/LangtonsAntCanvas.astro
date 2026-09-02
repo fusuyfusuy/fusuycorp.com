@@ -343,15 +343,17 @@ const labels = {
     }
 
     rafId = requestAnimationFrame(render);
+
+    const cleanup = () => {
+      if (rafId !== null) cancelAnimationFrame(rafId);
+      if (onResize) {
+        window.removeEventListener('resize', onResize);
+        onResize = null;
+      }
+    };
+    document.addEventListener('astro:before-swap', cleanup, { once: true });
   }
 
   initLangtonsAnt();
-    document.addEventListener('astro:page-load', initLangtonsAnt);
-  document.addEventListener('astro:before-swap', () => {
-    if (rafId !== null) cancelAnimationFrame(rafId);
-    if (onResize) {
-      window.removeEventListener('resize', onResize);
-      onResize = null;
-    }
-  }, { once: true });
+  document.addEventListener('astro:page-load', initLangtonsAnt);
 </script>

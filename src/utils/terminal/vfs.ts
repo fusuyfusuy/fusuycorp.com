@@ -551,9 +551,12 @@ export class VirtualFileSystem {
       }
       let next = curr.children[p];
       if (!next && i === parts.length - 1 && (norm.startsWith("/home/fusuy/secret") || norm.startsWith("/secret"))) {
-        if (p === "secret1.txt") next = curr.children["secret1-cypherpunk-manifesto.txt"];
-        else if (p === "secret2.txt") next = curr.children["secret2-how-to-become-a-hacker.txt"];
-        else if (p === "secret3.txt") next = curr.children["secret3-epistemic-truth-vibe-coding.txt"];
+        if (p === "secret1.txt" && curr.children["secret1-cypherpunk-manifesto.txt"]) next = curr.children["secret1-cypherpunk-manifesto.txt"];
+        else if (p === "secret1-cypherpunk-manifesto.txt" && curr.children["secret1.txt"]) next = curr.children["secret1.txt"];
+        else if (p === "secret2.txt" && curr.children["secret2-how-to-become-a-hacker.txt"]) next = curr.children["secret2-how-to-become-a-hacker.txt"];
+        else if (p === "secret2-how-to-become-a-hacker.txt" && curr.children["secret2.txt"]) next = curr.children["secret2.txt"];
+        else if (p === "secret3.txt" && curr.children["secret3-epistemic-truth-vibe-coding.txt"]) next = curr.children["secret3-epistemic-truth-vibe-coding.txt"];
+        else if (p === "secret3-epistemic-truth-vibe-coding.txt" && curr.children["secret3.txt"]) next = curr.children["secret3.txt"];
       }
       if (!next && curr.children) {
         if (p === "whoami.txt" && curr.children["hakkimda.txt"]) next = curr.children["hakkimda.txt"];
@@ -1101,7 +1104,19 @@ export class VirtualFileSystem {
     const startNode = this.getNode(normalizedStart);
     if (!startNode) return results;
 
-    const regex = pattern ? new RegExp(pattern.replace(/\*/g, ".*"), "i") : null;
+    let regex: RegExp | null = null;
+    if (pattern) {
+      try {
+        regex = new RegExp(pattern.replace(/\*/g, ".*"), "i");
+      } catch {
+        try {
+          const escaped = pattern.replace(/[.*+?^${}()|[\]\\]/g, '\\$&').replace(/\\\*/g, ".*");
+          regex = new RegExp(escaped, "i");
+        } catch {
+          regex = null;
+        }
+      }
+    }
 
     const traverse = (currentPath: string, node: VFSNode) => {
       const name = node.name || currentPath.split("/").pop() || "";

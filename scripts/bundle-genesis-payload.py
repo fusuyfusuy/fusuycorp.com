@@ -1,82 +1,25 @@
-import os
-import json
+#!/usr/bin/env python3
+"""
+DEPRECATED: bundle-genesis-payload.py
+------------------------------------
+This script is deprecated. It previously created unencrypted plaintext payloads
+in src/data/genesisPayload.ts, which bypassed the token-keyed RC4 stream cipher
+and cryptographic token validation required by the Rabbithole ARG and /proc gate.
 
-transcript_path = '/home/devhax/.gemini/antigravity-cli/brain/61203474-7f0c-4b4c-84aa-17e0e180ef09/.system_generated/logs/transcript.jsonl'
-output_ts_path = '/home/devhax/projects/fusuyfusuy/yusufakcakaya.com/src/data/genesisPayload.ts'
+Use scripts/encrypt-genesis-payload.py instead.
+Invoking this script will automatically forward execution to scripts/encrypt-genesis-payload.py.
+"""
 
-def clean_text(text):
-    if not text:
-        return ""
-    import re
-    text = re.sub(r'<USER_REQUEST>\s*', '', text)
-    text = re.sub(r'\s*</USER_REQUEST>', '', text)
-    text = re.sub(r'<ADDITIONAL_METADATA>.*?</ADDITIONAL_METADATA>', '', text, flags=re.DOTALL)
-    text = re.sub(r'<CONTEXT_SUMMARY>.*?</CONTEXT_SUMMARY>', '', text, flags=re.DOTALL)
-    return text.strip()
+import sys
+import subprocess
+from pathlib import Path
 
-steps = []
-with open(transcript_path, "r", encoding="utf-8") as f:
-    for line in f:
-        line = line.strip()
-        if not line:
-            continue
-        try:
-            steps.append(json.loads(line))
-        except Exception:
-            pass
+def main():
+    print("⚠️  [DEPRECATION WARNING]: bundle-genesis-payload.py is deprecated.")
+    print("   Redirecting execution to scripts/encrypt-genesis-payload.py to ensure encrypted payload generation...\n")
+    encrypt_script = Path(__file__).resolve().parent / "encrypt-genesis-payload.py"
+    result = subprocess.run([sys.executable, str(encrypt_script)] + sys.argv[1:])
+    sys.exit(result.returncode)
 
-output_lines = [
-    "# The Genesis Vibe-Coding Session: Building yusufakcakaya.com",
-    "",
-    "> **Unredacted Chronicle & Pair-Programming Trajectory**",
-    "> **Participants**: Yusuf Akçakaya (`@fusuyfusuy`) & Antigravity (Google DeepMind Agent)",
-    "> **Date**: August 23–24, 2026",
-    "> **Architecture**: Astro 5 SSG, Pure Canvas 2D & WebAudio DSP, Zero-Dependency Zero-Jank",
-    "",
-    "---",
-    "",
-    "## 📜 Chronological Session Stream",
-    ""
-]
-
-turn_num = 1
-for s in steps:
-    stype = s.get("type", "")
-    created_at = s.get("created_at", "")
-    content = s.get("content", "")
-
-    if isinstance(content, list):
-        text_parts = []
-        for part in content:
-            if isinstance(part, dict) and "text" in part:
-                text_parts.append(part["text"])
-        content = " ".join(text_parts)
-
-    cleaned = clean_text(content)
-    if not cleaned or len(cleaned) < 2:
-        continue
-
-    if stype == "USER_INPUT":
-        output_lines.append(f"### 👤 User Prompt #{turn_num}  `[{created_at}]`")
-        output_lines.append(f"```text\n{cleaned}\n```\n")
-        turn_num += 1
-    elif stype == "PLANNER_RESPONSE":
-        summary = s.get("toolSummary", "")
-        if summary:
-            output_lines.append(f"**🛠️ Agent Action**: *{summary}*\n")
-        elif len(cleaned) > 20 and not cleaned.startswith("{"):
-            output_lines.append(f"#### 🤖 Agent Response\n\n{cleaned}\n")
-
-output_lines.append("")
-output_lines.append("---")
-output_lines.append("")
-output_lines.append("## 🏆 Proof of Easter Egg Conquest")
-output_lines.append("You have decrypted this text by navigating the secret `/proc` Linux hierarchy and verifying your Proof-of-Victory Token at `/proc/sys/kernel/genesis_gate.sh`.")
-
-full_text = "\n".join(output_lines)
-json_str = json.dumps(full_text, ensure_ascii=False)
-
-with open(output_ts_path, "w", encoding="utf-8") as f:
-    f.write(f"export const GENESIS_SESSION_PAYLOAD: string = {json_str};\n")
-
-print(f"✓ Created {output_ts_path} ({os.path.getsize(output_ts_path)/1024:.1f} KB)")
+if __name__ == "__main__":
+    main()

@@ -87,7 +87,13 @@ const targetContainerId = containerId || `${sandboxId}-sandbox-container`;
 <script>
   import { bindSandboxControls } from '../../utils/sandboxFullscreen';
 
+  let cleanups: Array<() => void> = [];
+
   function setupActionBars() {
+    // Run previous cleanups before re-binding
+    cleanups.forEach((fn) => fn());
+    cleanups = [];
+
     const actionBars = document.querySelectorAll('.sandbox-action-bar');
     actionBars.forEach((bar) => {
       const sandboxId = bar.getAttribute('data-sandbox-id');
@@ -115,7 +121,7 @@ const targetContainerId = containerId || `${sandboxId}-sandbox-container`;
       const plusBtn = document.getElementById(plusBtnId);
       const indicator = plusBtn?.querySelector('.plus-status-indicator');
 
-      bindSandboxControls(container, {
+      const cleanup = bindSandboxControls(container, {
         sandboxId,
         fullscreenBtnId: fsBtnId,
         exitFullscreenBtnId: exitFsBtnId,
@@ -138,7 +144,14 @@ const targetContainerId = containerId || `${sandboxId}-sandbox-container`;
           }
         }
       });
+
+      if (cleanup) cleanups.push(cleanup);
     });
+
+    document.addEventListener('astro:before-swap', () => {
+      cleanups.forEach((fn) => fn());
+      cleanups = [];
+    }, { once: true });
   }
 
   setupActionBars();

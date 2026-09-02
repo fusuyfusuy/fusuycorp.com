@@ -636,15 +636,19 @@ export class VimEditor {
     // Ex substitution: :%s/find/replace/g or :s/find/replace/g
     const sMatch = raw.match(/^:%?s(.)(.*?)\1(.*?)\1([a-zA-Z]*)$/);
     if (sMatch && this.textareaEl) {
-      this.recordUndo();
       const pat = sMatch[2];
       const rep = sMatch[3];
       const flags = sMatch[4];
-      const regex = new RegExp(pat, flags.includes('g') ? 'g' : '');
-      const prev = this.textareaEl.value;
-      this.textareaEl.value = prev.replace(regex, rep);
-      this.content = this.textareaEl.value;
-      this.message = 'Substitution complete';
+      try {
+        const regex = new RegExp(pat, flags.includes('g') ? 'g' : '');
+        this.recordUndo();
+        const prev = this.textareaEl.value;
+        this.textareaEl.value = prev.replace(regex, rep);
+        this.content = this.textareaEl.value;
+        this.message = 'Substitution complete';
+      } catch (e: any) {
+        this.message = `E486: Pattern error: ${e?.message || 'invalid regex'}`;
+      }
       this.mode = 'NORMAL';
       this.commandBuffer = '';
       this.updateStatus();

@@ -3,11 +3,14 @@ import json
 import os
 import shutil
 
-src_brain = '/home/devhax/.gemini/antigravity-cli/brain/61203474-7f0c-4b4c-84aa-17e0e180ef09'
-dest_dir = '/home/devhax/projects/fusuyfusuy/yusufakcakaya.com/genesis'
-os.makedirs(dest_dir, exist_ok=True)
-artifacts_dest = os.path.join(dest_dir, 'artifacts')
-os.makedirs(artifacts_dest, exist_ok=True)
+from pathlib import Path
+
+REPO_ROOT = Path(__file__).resolve().parent.parent
+src_brain = Path.home() / ".gemini" / "antigravity-cli" / "brain" / "61203474-7f0c-4b4c-84aa-17e0e180ef09"
+dest_dir = REPO_ROOT / "genesis"
+dest_dir.mkdir(parents=True, exist_ok=True)
+artifacts_dest = dest_dir / 'artifacts'
+artifacts_dest.mkdir(parents=True, exist_ok=True)
 
 # 1. Copy JSONL transcripts
 src_full_jsonl = os.path.join(src_brain, '.system_generated', 'logs', 'transcript_full.jsonl')

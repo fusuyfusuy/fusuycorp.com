@@ -8,6 +8,7 @@ export class TmuxManager {
   private splitDirection: 'horizontal' | 'vertical' = 'horizontal';
   private secondaryContainer: HTMLElement | null = null;
   private statusLine: HTMLElement | null = null;
+  private observer: MutationObserver | null = null;
 
   constructor(overlay: HTMLElement, outputEl: HTMLElement) {
     this.overlay = overlay;
@@ -35,6 +36,17 @@ export class TmuxManager {
     pane1.id = 'tmux-pane-1';
     pane1.className = 'flex-1 overflow-y-auto bg-black/80 p-2 border border-neutral-800 rounded';
     pane1.innerHTML = this.outputEl.innerHTML;
+
+    // Setup real-time mirror from outputEl to pane1
+    if (typeof MutationObserver !== 'undefined') {
+      this.observer = new MutationObserver(() => {
+        if (pane1 && this.isSplitActive) {
+          pane1.innerHTML = this.outputEl.innerHTML;
+          pane1.scrollTop = pane1.scrollHeight;
+        }
+      });
+      this.observer.observe(this.outputEl, { childList: true, subtree: true, characterData: true });
+    }
 
     const paneDivider = document.createElement('div');
     paneDivider.className = direction === 'vertical' 
@@ -88,16 +100,24 @@ export class TmuxManager {
     if (!this.isSplitActive) return false;
     this.isSplitActive = false;
 
+    if (this.observer) {
+      this.observer.disconnect();
+      this.observer = null;
+    }
+
     const wrapper = document.getElementById('tmux-split-wrapper');
     const pane1 = document.getElementById('tmux-pane-1');
     if (pane1 && this.outputEl) {
-      this.outputEl.innerHTML = pane1.innerHTML;
+      if (pane1.innerHTML && pane1.innerHTML !== this.outputEl.innerHTML) {
+        this.outputEl.innerHTML = pane1.innerHTML;
+      }
     }
 
     if (wrapper) wrapper.remove();
     if (this.statusLine) this.statusLine.remove();
 
     this.outputEl.classList.remove('hidden');
+    this.outputEl.scrollTop = this.outputEl.scrollHeight;
     this.secondaryContainer = null;
     this.statusLine = null;
     return true;

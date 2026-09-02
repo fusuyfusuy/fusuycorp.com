@@ -1,5 +1,6 @@
 import type { APIRoute } from 'astro';
 import { getCollection } from 'astro:content';
+import { parseViblogDate } from '../../../utils/date';
 
 export const GET: APIRoute = async () => {
   const posts = await getCollection('viblog-en');
@@ -8,7 +9,7 @@ export const GET: APIRoute = async () => {
   const rssItems = sortedPosts
     .map((post) => {
       const postUrl = `https://yusufakcakaya.com/en/viblog/${post.data.slug}`;
-      const pubDate = new Date(post.data.date).toUTCString();
+      const pubDate = parseViblogDate(post.data.date).toUTCString();
       const categories = post.data.tags.map((t) => `      <category>${t}</category>`).join('\n');
       return `    <item>
       <title><![CDATA[${post.data.title}]]></title>

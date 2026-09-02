@@ -491,16 +491,24 @@ export const textCommands: CommandDef[] = [
         const pat = sMatch[2];
         const rep = sMatch[3];
         const flags = sMatch[4];
-        const regex = new RegExp(pat, flags.includes('g') ? 'g' : '');
-        lines = lines.map(l => l.replace(regex, rep));
+        try {
+          const regex = new RegExp(pat, flags.includes('g') ? 'g' : '');
+          lines = lines.map(l => l.replace(regex, rep));
+        } catch (e: any) {
+          return { error: `sed: invalid regular expression '${pat}': ${e?.message || 'syntax error'}`, exitCode: 1 };
+        }
       } else if (expr.endsWith('d')) {
         const delPat = expr.slice(0, -1).replace(/^\/|\/$/g, '');
         if (/^\d+$/.test(delPat)) {
           const lineNum = parseInt(delPat, 10) - 1;
           lines = lines.filter((_, idx) => idx !== lineNum);
         } else {
-          const regex = new RegExp(delPat);
-          lines = lines.filter(l => !regex.test(l));
+          try {
+            const regex = new RegExp(delPat);
+            lines = lines.filter(l => !regex.test(l));
+          } catch (e: any) {
+            return { error: `sed: invalid regular expression '${delPat}': ${e?.message || 'syntax error'}`, exitCode: 1 };
+          }
         }
       }
 

@@ -2,9 +2,25 @@ import json
 import re
 import os
 from datetime import datetime
+from pathlib import Path
 
-transcript_path = "/home/devhax/.gemini/antigravity-cli/brain/61203474-7f0c-4b4c-84aa-17e0e180ef09/.system_generated/logs/transcript.jsonl"
-output_md_path = "/home/devhax/projects/fusuyfusuy/yusufakcakaya.com/public/genesis-session-transcript.md"
+REPO_ROOT = Path(__file__).resolve().parent.parent
+
+# Portable transcript path resolution (prefer repo archive, fallback to brain log)
+repo_compact_transcript = REPO_ROOT / "genesis" / "transcript_compact.jsonl"
+repo_full_transcript = REPO_ROOT / "genesis" / "transcript_full.jsonl"
+brain_transcript = Path.home() / ".gemini" / "antigravity-cli" / "brain" / "61203474-7f0c-4b4c-84aa-17e0e180ef09" / ".system_generated" / "logs" / "transcript.jsonl"
+
+if repo_compact_transcript.exists():
+    transcript_path = repo_compact_transcript
+elif repo_full_transcript.exists():
+    transcript_path = repo_full_transcript
+elif brain_transcript.exists():
+    transcript_path = brain_transcript
+else:
+    transcript_path = repo_compact_transcript
+
+output_md_path = REPO_ROOT / "genesis" / "genesis-session-transcript.md"
 
 def clean_text(text):
     if not text:
@@ -77,7 +93,7 @@ output_lines.append("")
 output_lines.append("## 🏆 Proof of Easter Egg Conquest")
 output_lines.append("If you are reading this transcript file from inside the terminal VFS `/home/fusuy/secret/genesis_transcript.md` or downloaded it after conquering the Rabbithole ARG, you have successfully reverse-engineered the shell configuration bug and proven your hacker curiosity.")
 output_lines.append("")
-output_lines.append("Send your cryptographic token to **@fusuyfusuy** on Twitter/X or **heysen@yusufakcakaya.com**.")
+output_lines.append("Send your cryptographic token to **heysen@yusufakcakaya.com**.")
 
 with open(output_md_path, "w", encoding="utf-8") as f:
     f.write("\n".join(output_lines))
