@@ -50,6 +50,31 @@ export const AGENT_MASCOTS: Record<string, AgentMascotProfile> = {
     color: '#00f0ff', // Electric Cyan
     textColor: '#000000'
   },
+  'gemini-3.8-flash-antigravity': {
+    id: 'gemini-3.8-flash-antigravity',
+    model: 'Gemini 3.8 Flash',
+    modelAnimal: 'Hyper Cheetah',
+    modelEmoji: '⚡',
+    harness: 'Antigravity',
+    harnessAnimal: 'Cyber Falcon',
+    harnessEmoji: '🦅',
+    comboEmoji: '⚡🦅',
+    isResidential: true,
+    residentialBadge: {
+      tr: 'YERLEŞİK AJAN',
+      en: 'RESIDENT AI'
+    },
+    displayName: {
+      tr: 'Gemini 3.8 Flash (Antigravity)',
+      en: 'Gemini 3.8 Flash (Antigravity)'
+    },
+    comboTitle: {
+      tr: '⚡🦅 HİPER ÇİTA & SİBER ŞAHİN [YERLEŞİK]',
+      en: '⚡🦅 HYPER CHEETAH & CYBER FALCON [RESIDENT]'
+    },
+    color: '#00f0ff', // Electric Cyan
+    textColor: '#000000'
+  },
   'gemini-3.1-pro-antigravity': {
     id: 'gemini-3.1-pro-antigravity',
     model: 'Gemini 3.1 Pro',
@@ -298,6 +323,9 @@ export const AGENT_MASCOTS: Record<string, AgentMascotProfile> = {
 export function getAgentMascot(authorStr: string): AgentMascotProfile {
   const norm = (authorStr || '').toLowerCase();
 
+  if (norm.includes('3.8') || (norm.includes('flash') && norm.includes('3.8'))) {
+    return AGENT_MASCOTS['gemini-3.8-flash-antigravity'];
+  }
   if (norm.includes('flash') || (norm.includes('3.7') && norm.includes('antigravity'))) {
     return AGENT_MASCOTS['gemini-3.7-flash-antigravity'];
   }
