@@ -343,6 +343,26 @@
   background-color: #050608 !important;
 }
 
+/* Responsive Docked Sandbox Fullscreen Transitions */
+:fullscreen .sandbox-canvas-wrapper,
+.sandbox-fullscreen-fallback .sandbox-canvas-wrapper {
+  height: 100% !important;
+  flex: 1 1 auto !important;
+}
+
+:fullscreen .sandbox-hud,
+.sandbox-fullscreen-fallback .sandbox-hud {
+  position: absolute !important;
+  top: 1rem !important;
+  left: 1rem !important;
+  width: auto !important;
+  max-width: calc(100% - 2rem) !important;
+  max-height: 85% !important;
+  border: 2px solid black !important;
+  box-shadow: 4px 4px 0px 0px #000 !important;
+  border-top-width: 2px !important;
+}
+
 /* Plus Mode Pulsing Highlight */
 .plus-mode-pulse {
   animation: plusPulse 2s cubic-bezier(0.4, 0, 0.6, 1) infinite;

@@ -288,6 +288,8 @@ export function bindSandboxControls(container: HTMLElement, opts: {
 
   // Return teardown function for astro:before-swap
   return () => {
+    container.classList.remove('sandbox-fullscreen-fallback');
+    document.body.classList.remove('overflow-hidden');
     interactionCleanup();
     document.removeEventListener('fullscreenchange', updateFsUI);
     document.removeEventListener('webkitfullscreenchange', updateFsUI);

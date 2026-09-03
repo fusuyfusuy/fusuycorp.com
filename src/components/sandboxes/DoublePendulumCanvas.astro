@@ -98,9 +98,11 @@ const labels = {
 }[lang === 'en' ? 'en' : 'tr'];
 ---
 
-<div class="relative w-full h-[650px] sm:h-[720px] brutal-border-thick bg-[#060709] overflow-hidden select-none" id="double-pendulum-sandbox-container">
-  <!-- Interactive 2D Canvas -->
-  <canvas id="pendulum-canvas" class="w-full h-full block cursor-crosshair"></canvas>
+<div class="relative w-full brutal-border-thick bg-[#060709] select-none flex flex-col md:block" id="double-pendulum-sandbox-container" data-sandbox-container="double-pendulum">
+  <!-- Interactive 2D Canvas Wrapper -->
+  <div class="sandbox-canvas-wrapper relative w-full h-[450px] sm:h-[550px] md:h-[650px] overflow-hidden flex-1">
+    <canvas id="pendulum-canvas" class="w-full h-full block cursor-crosshair"></canvas>
+  </div>
 
   <!-- Live Phase Space Poincaré Portrait Inset (Bottom-Right) -->
   <div id="phase-portrait-box" class="hidden sm:block absolute bottom-4 right-4 z-20 brutal-box bg-black/90 p-2.5 text-white border-2 border-black shadow-[3px_3px_0px_#000] backdrop-blur font-mono text-[10px] space-y-1">
@@ -127,7 +129,7 @@ const labels = {
   </div>
 
   <!-- Brutalist Floating HUD Control Panel (Top-Left) -->
-  <div id="pendulum-hud" class="absolute top-4 left-4 z-20 brutal-box p-3 sm:p-4 max-w-[calc(100%-2rem)] sm:max-w-sm bg-white/95 text-black backdrop-blur text-xs font-mono shadow-[4px_4px_0px_0px_#000] transition-all max-h-[92%] overflow-y-auto">
+  <div id="pendulum-hud" class="sandbox-hud w-full border-t-2 border-black bg-white/95 text-black p-3 sm:p-4 font-mono text-xs z-20 md:absolute md:top-4 md:left-4 md:w-auto md:max-w-sm md:max-h-[92%] md:overflow-y-auto no-scrollbar md:border-2 md:shadow-[4px_4px_0px_0px_#000] md:backdrop-blur transition-all">
     <!-- Header (Always visible) -->
     <div id="pendulum-hud-header" class="flex items-center justify-between border-b-2 border-black pb-2 mb-2.5 cursor-pointer select-none">
       <div class="font-black text-sm uppercase flex items-center space-x-1.5 truncate">
@@ -150,7 +152,7 @@ const labels = {
           type="button" 
           id="btn-toggle-hud" 
           class="brutal-btn px-1.5 py-0.5 text-[10px] font-black bg-[#ffe600] text-black hover:bg-black hover:text-[#ffe600]"
-          title="Toggle HUD (Tab / H)"
+          title="Toggle HUD (Tab)"
           aria-label="Toggle HUD"
         >
           [ − ]
@@ -448,7 +450,30 @@ const labels = {
         this.color = color;
       }
 
-      // Derivatives of coupled Lagrangian double pendulum equations of motion
+      static k1 = new Float64Array(4);
+      static k2 = new Float64Array(4);
+      static k3 = new Float64Array(4);
+      static k4 = new Float64Array(4);
+
+      computeDeriv(t1: number, w1: number, t2: number, w2: number, grav: number, out: Float64Array) {
+        const delta = t1 - t2;
+        const mu = 1 + this.m1 / this.m2;
+        const cosD = Math.cos(delta);
+        const sinD = Math.sin(delta);
+        const denomBase = mu - cosD * cosD;
+        const denom1 = this.r1 * denomBase;
+        const denom2 = this.r2 * denomBase;
+
+        const num1 = grav * (Math.sin(t2) * cosD - mu * Math.sin(t1)) - (this.r2 * w2 * w2 + this.r1 * w1 * w1 * cosD) * sinD;
+        const num2 = grav * mu * (Math.sin(t1) * cosD - Math.sin(t2)) + (mu * this.r1 * w1 * w1 + this.r2 * w2 * w2 * cosD) * sinD;
+
+        out[0] = w1;
+        out[1] = denom1 !== 0 ? num1 / denom1 : 0;
+        out[2] = w2;
+        out[3] = denom2 !== 0 ? num2 / denom2 : 0;
+      }
+
+      // Derivatives of coupled Lagrangian double pendulum equations of motion (kept for backwards-compat)
       derivatives(state: [number, number, number, number], grav: number): [number, number, number, number] {
         const [t1, w1, t2, w2] = state;
         const delta = t1 - t2;
@@ -467,39 +492,22 @@ const labels = {
         return [w1, a1_acc, w2, a2_acc];
       }
 
-      // 4th-Order Runge-Kutta (RK4) Numerical Integration
+      // 4th-Order Runge-Kutta (RK4) Numerical Integration (Zero-GC)
       updateRK4(dt: number, grav: number, damp: number) {
-        const y0: [number, number, number, number] = [this.a1, this.w1, this.a2, this.w2];
+        const a1 = this.a1;
+        const w1 = this.w1;
+        const a2 = this.a2;
+        const w2 = this.w2;
 
-        // Step 1: k1
-        const k1 = this.derivatives(y0, grav);
+        const k1 = PendulumEntity.k1;
+        const k2 = PendulumEntity.k2;
+        const k3 = PendulumEntity.k3;
+        const k4 = PendulumEntity.k4;
 
-        // Step 2: k2
-        const y1: [number, number, number, number] = [
-          y0[0] + 0.5 * dt * k1[0],
-          y0[1] + 0.5 * dt * k1[1],
-          y0[2] + 0.5 * dt * k1[2],
-          y0[3] + 0.5 * dt * k1[3]
-        ];
-        const k2 = this.derivatives(y1, grav);
-
-        // Step 3: k3
-        const y2: [number, number, number, number] = [
-          y0[0] + 0.5 * dt * k2[0],
-          y0[1] + 0.5 * dt * k2[1],
-          y0[2] + 0.5 * dt * k2[2],
-          y0[3] + 0.5 * dt * k2[3]
-        ];
-        const k3 = this.derivatives(y2, grav);
-
-        // Step 4: k4
-        const y3: [number, number, number, number] = [
-          y0[0] + dt * k3[0],
-          y0[1] + dt * k3[1],
-          y0[2] + dt * k3[2],
-          y0[3] + dt * k3[3]
-        ];
-        const k4 = this.derivatives(y3, grav);
+        this.computeDeriv(a1, w1, a2, w2, grav, k1);
+        this.computeDeriv(a1 + 0.5 * dt * k1[0], w1 + 0.5 * dt * k1[1], a2 + 0.5 * dt * k1[2], w2 + 0.5 * dt * k1[3], grav, k2);
+        this.computeDeriv(a1 + 0.5 * dt * k2[0], w1 + 0.5 * dt * k2[1], a2 + 0.5 * dt * k2[2], w2 + 0.5 * dt * k2[3], grav, k3);
+        this.computeDeriv(a1 + dt * k3[0], w1 + dt * k3[1], a2 + dt * k3[2], w2 + dt * k3[3], grav, k4);
 
         // Advance state
         const dampFactor = 1 - damp;
@@ -958,10 +966,20 @@ const labels = {
     });
 
     // Toggle HUD
-    function toggleHud() {
-      const isHidden = hudBody?.classList.toggle('hidden');
-      if (btnToggleHud) btnToggleHud.textContent = isHidden ? '[ + ]' : '[ − ]';
+    const isMobile = window.matchMedia('(max-width: 767px)').matches;
+    let isHudCollapsed = isMobile;
+
+    function toggleHud(forceState?: boolean) {
+      isHudCollapsed = forceState !== undefined ? forceState : !isHudCollapsed;
+      if (hudBody) hudBody.classList.toggle('hidden', isHudCollapsed);
+      if (btnToggleHud) btnToggleHud.textContent = isHudCollapsed ? '[ ＋ ]' : '[ − ]';
+      if (hudHeader) {
+        hudHeader.classList.toggle('mb-2.5', !isHudCollapsed);
+        hudHeader.classList.toggle('pb-2', !isHudCollapsed);
+        hudHeader.classList.toggle('border-b-2', !isHudCollapsed);
+      }
     }
+    toggleHud(isHudCollapsed);
 
     hudHeader?.addEventListener('click', (e) => {
       if ((e.target as HTMLElement)?.closest('button, input, select, a') && !(e.target as HTMLElement).closest('#btn-toggle-hud')) return;
@@ -971,8 +989,8 @@ const labels = {
     const onKeyDown = (e: KeyboardEvent) => {
       const target = e.target as HTMLElement | null;
       if (target && (target.tagName === 'INPUT' || target.tagName === 'TEXTAREA' || target.tagName === 'SELECT')) return;
-      if (e.key === 'Tab' || e.key === 'h' || e.key === 'H' || e.key === '\\') {
-        if (e.key === 'Tab') e.preventDefault();
+      if (e.key === 'Tab') {
+        e.preventDefault();
         toggleHud();
       } else if (e.code === 'Space' || e.key === ' ') {
         e.preventDefault();

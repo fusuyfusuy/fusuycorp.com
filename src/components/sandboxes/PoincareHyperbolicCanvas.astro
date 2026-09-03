@@ -32,23 +32,42 @@ const labels = {
 }[lang === 'en' ? 'en' : 'tr'];
 ---
 
-<div class="relative w-full h-[650px] brutal-border-thick bg-[#030408] overflow-hidden select-none" id="poincare-container">
-  <canvas id="poincare-canvas" class="w-full h-full block cursor-grab active:cursor-grabbing"></canvas>
+<div class="relative w-full brutal-border-thick bg-[#030408] select-none flex flex-col md:block" id="poincare-container" data-sandbox-container="poincare-hyperbolic">
+    <!-- Interactive 2D Canvas Wrapper -->
+  <div class="sandbox-canvas-wrapper relative w-full h-[450px] sm:h-[550px] md:h-[650px] overflow-hidden flex-1">
+    <canvas id="poincare-canvas" class="w-full h-full block cursor-grab active:cursor-grabbing"></canvas>
+  </div>
 
   <!-- Brutalist Floating HUD Control Panel -->
-  <div class="absolute top-4 left-4 z-20 brutal-box p-4 max-w-xs sm:max-w-sm bg-white/95 text-black backdrop-blur text-xs font-mono shadow-[4px_4px_0px_0px_#000] space-y-3">
-    <div class="flex items-center justify-between border-b-2 border-black pb-2">
-      <div class="font-black text-sm uppercase flex items-center space-x-1.5">
+    <!-- Brutalist Floating HUD Control Panel -->
+  <div id="poincare-hud" class="sandbox-hud w-full border-t-2 border-black bg-white/95 text-black p-3 sm:p-4 font-mono text-xs z-20 md:absolute md:top-4 md:left-4 md:w-auto md:max-w-sm md:max-h-[85%] md:overflow-y-auto no-scrollbar md:border-2 md:shadow-[4px_4px_0px_0px_#000] md:backdrop-blur transition-all">
+        <!-- Header (Always visible) -->
+    <div id="poincare-hud-header" class="flex items-center justify-between border-b-2 border-black pb-2 mb-3 cursor-pointer select-none">
+      <div class="font-black text-sm uppercase flex items-center space-x-1.5 truncate">
         <span class="w-2.5 h-2.5 bg-[#a3e635] inline-block border border-black animate-pulse"></span>
         <span>POINCARÉ DISK H²</span>
       </div>
-      <button 
+      <div class="flex items-center space-x-1.5 flex-shrink-0 ml-2">
+        <button 
         id="poincare-audio-btn"
         class="px-2 py-0.5 bg-[#ffe600] text-black font-black uppercase border border-black text-[10px] hover:bg-[#ff2a85] hover:text-white cursor-pointer transition-colors"
       >
         {labels.audioOff}
       </button>
+        <button 
+          type="button" 
+          id="btn-toggle-hud" 
+          class="brutal-btn px-1.5 py-0.5 text-[10px] font-black bg-[#ffe600] text-black hover:bg-black hover:text-[#ffe600]"
+          title="Toggle HUD (Tab)"
+          aria-label="Toggle HUD"
+        >
+          [ − ]
+        </button>
+      </div>
     </div>
+
+    <!-- Collapsible Controls Body -->
+    <div id="poincare-hud-body" class="space-y-3">
 
     <!-- Regular {p, q} Schläfli Presets -->
     <div>
@@ -114,17 +133,18 @@ const labels = {
     <span class="text-[#a3e635]">MOUSE DRAG</span>: Hyperbolic Möbius Translation | 
     <span class="text-[#00f0ff]">1/p + 1/q &lt; 1/2</span>: Hyperbolic Invariant | 
     <span class="text-[#ffe600]">BOUNDARY</span>: Infinite Horizon
+      </div>
   </div>
-</div>
-
-<script>
+</div><script>
   let rafId: number | null = null;
   let audioCtx: AudioContext | null = null;
   let onMouseUp: (() => void) | null = null;
   let onMouseMove: ((e: MouseEvent) => void) | null = null;
+  let onResize: (() => void) | null = null;
 
   function initPoincareDisk() {
     if (rafId !== null) cancelAnimationFrame(rafId);
+      window.removeEventListener('keydown', onKeyDown);
     if (onMouseUp) {
       window.removeEventListener('mouseup', onMouseUp);
       onMouseUp = null;
@@ -132,6 +152,10 @@ const labels = {
     if (onMouseMove) {
       window.removeEventListener('mousemove', onMouseMove);
       onMouseMove = null;
+    }
+    if (onResize) {
+      window.removeEventListener('resize', onResize);
+      onResize = null;
     }
     const canvas = document.getElementById('poincare-canvas') as HTMLCanvasElement;
     if (!canvas) return;
@@ -207,16 +231,16 @@ const labels = {
     }
 
     // Compute Hyperbolic Incircle Radius
-    function computePolygonRadius(p: number, q: number): number {
-      const cosPiP = Math.cos(Math.PI / p);
-      const sinPiP = Math.sin(Math.PI / p);
-      const sinPiQ = Math.sin(Math.PI / q);
-      const cosPiQ = Math.cos(Math.PI / q);
+    function computePolygonRadius(pVal: number, qVal: number): number {
+      const sinPiP = Math.sin(Math.PI / pVal);
+      const cosPiQ = Math.cos(Math.PI / qVal);
 
-      const numer = cosPiP + cosPiQ;
-      const denom = Math.sqrt(Math.max(0.001, sinPiP * sinPiP - cosPiQ * cosPiQ));
-      const dist = Math.sqrt(Math.max(0.001, (cosPiP - sinPiQ) / (cosPiP + sinPiQ)));
-      return Math.min(0.85, Math.max(0.15, dist));
+      // Hyperbolic criterion: 1/p + 1/q < 1/2 <=> cos(pi/q) > sin(pi/p)
+      if (cosPiQ <= sinPiP) {
+        return 0.45; // Euclidean/Spherical limit fallback
+      }
+      const dist = Math.sqrt((cosPiQ - sinPiP) / (cosPiQ + sinPiP));
+      return Math.min(0.92, Math.max(0.08, dist));
     }
 
     // Generate Base Regular Hyperbolic Polygon Vertices
@@ -357,6 +381,16 @@ const labels = {
       centerOffsetY = 0;
     });
 
+    function resize() {
+      const rect = canvas.getBoundingClientRect();
+      if (!rect.width || !rect.height) return;
+      canvas.width = Math.floor(rect.width);
+      canvas.height = Math.floor(rect.height);
+    }
+    resize();
+    onResize = resize;
+    window.addEventListener('resize', onResize);
+
     document.getElementById('poincare-geodesic-btn')?.addEventListener('click', () => {
       showLaser = !showLaser;
     });
@@ -366,12 +400,6 @@ const labels = {
     function render() {
       rafId = requestAnimationFrame(render);
       if (!ctx) return;
-
-      const rect = canvas.getBoundingClientRect();
-      if (canvas.width !== Math.floor(rect.width) || canvas.height !== Math.floor(rect.height)) {
-        canvas.width = Math.floor(rect.width);
-        canvas.height = Math.floor(rect.height);
-      }
 
       const cx = canvas.width / 2;
       const cy = canvas.height / 2;
@@ -393,9 +421,13 @@ const labels = {
       const offsetW: Complex = { re: centerOffsetX, im: centerOffsetY };
       const baseVerts = generateBasePolygon(p, q);
 
+      let totalTiles = 0;
+      const MAX_TOTAL_TILES = 250;
+
       // Recursive Tiling Generator
       function drawTileRecursive(center: Complex, depth: number) {
-        if (!ctx || depth > maxDepth) return;
+        if (!ctx || depth > maxDepth || totalTiles >= MAX_TOTAL_TILES) return;
+        totalTiles++;
 
         const transformed: Complex[] = [];
         for (const v of baseVerts) {
@@ -415,8 +447,9 @@ const labels = {
           }
         }
 
-        if (depth < maxDepth) {
+        if (depth < maxDepth && totalTiles < MAX_TOTAL_TILES) {
           for (let i = 0; i < p; i++) {
+            if (totalTiles >= MAX_TOTAL_TILES) break;
             const edgeMid = {
               re: (baseVerts[i].re + baseVerts[(i+1)%p].re) * 0.5,
               im: (baseVerts[i].im + baseVerts[(i+1)%p].im) * 0.5
@@ -447,23 +480,69 @@ const labels = {
     }
 
     rafId = requestAnimationFrame(render);
+
+    
+    // Standardized Option A Responsive HUD Wiring
+    const isMobile = window.matchMedia('(max-width: 767px)').matches;
+    let isHudCollapsed = isMobile;
+    const hudHeader = document.getElementById('poincare-hud-header');
+    const hudBody = document.getElementById('poincare-hud-body');
+    const btnToggleHud = document.getElementById('btn-toggle-hud');
+
+    function toggleHud(forceState?: boolean) {
+      isHudCollapsed = forceState !== undefined ? forceState : !isHudCollapsed;
+      if (hudBody) hudBody.classList.toggle('hidden', isHudCollapsed);
+      if (btnToggleHud) btnToggleHud.textContent = isHudCollapsed ? '[ ＋ ]' : '[ − ]';
+      if (hudHeader) {
+        hudHeader.classList.toggle('mb-3', !isHudCollapsed);
+        hudHeader.classList.toggle('pb-2', !isHudCollapsed);
+        hudHeader.classList.toggle('border-b-2', !isHudCollapsed);
+      }
+    }
+    toggleHud(isHudCollapsed);
+
+    btnToggleHud?.addEventListener('click', (e) => {
+      e.stopPropagation();
+      toggleHud();
+    });
+
+    hudHeader?.addEventListener('click', (e) => {
+      if ((e.target as HTMLElement)?.closest('button, input, select, textarea, a')) return;
+      toggleHud();
+    });
+
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Tab') {
+        const target = e.target as HTMLElement | null;
+        if (target && (target.tagName === 'INPUT' || target.tagName === 'TEXTAREA' || target.tagName === 'SELECT')) return;
+        e.preventDefault();
+        toggleHud();
+      }
+    };
+    window.addEventListener('keydown', onKeyDown);
+
+    const cleanup = () => {
+      if (rafId !== null) cancelAnimationFrame(rafId);
+      if (audioCtx) {
+        audioCtx.close().catch(() => {});
+        audioCtx = null;
+      }
+      if (onMouseUp) {
+        window.removeEventListener('mouseup', onMouseUp);
+        onMouseUp = null;
+      }
+      if (onMouseMove) {
+        window.removeEventListener('mousemove', onMouseMove);
+        onMouseMove = null;
+      }
+      if (onResize) {
+        window.removeEventListener('resize', onResize);
+        onResize = null;
+      }
+    };
+    document.addEventListener('astro:before-swap', cleanup, { once: true });
   }
 
   initPoincareDisk();
   document.addEventListener('astro:page-load', initPoincareDisk);
-  document.addEventListener('astro:before-swap', () => {
-    if (rafId !== null) cancelAnimationFrame(rafId);
-    if (audioCtx) {
-      audioCtx.close().catch(() => {});
-      audioCtx = null;
-    }
-    if (onMouseUp) {
-      window.removeEventListener('mouseup', onMouseUp);
-      onMouseUp = null;
-    }
-    if (onMouseMove) {
-      window.removeEventListener('mousemove', onMouseMove);
-      onMouseMove = null;
-    }
-  });
 </script>

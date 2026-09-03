@@ -48,12 +48,14 @@ const labels = {
 }[lang === 'en' ? 'en' : 'tr'];
 ---
 
-<div class="relative w-full h-[680px] sm:h-[720px] brutal-border-thick bg-[#08090c] overflow-hidden select-none" id="bytebeat-container">
-  <!-- Interactive Oscilloscope, Spectrum & 2D Raster Canvas -->
-  <canvas id="bytebeat-canvas" class="w-full h-full block cursor-crosshair"></canvas>
+<div class="relative w-full brutal-border-thick bg-[#08090c] select-none flex flex-col md:block" id="bytebeat-container" data-sandbox-container="bytebeat">
+  <!-- Interactive Oscilloscope, Spectrum & 2D Raster Canvas Wrapper -->
+  <div class="sandbox-canvas-wrapper relative w-full h-[450px] sm:h-[550px] md:h-[650px] overflow-hidden flex-1">
+    <canvas id="bytebeat-canvas" class="w-full h-full block cursor-crosshair"></canvas>
+  </div>
 
   <!-- Brutalist Floating HUD Control Panel (Closable) -->
-  <div id="bytebeat-hud" class="absolute top-3 left-3 z-20 brutal-box p-3 sm:p-3.5 max-w-[calc(100%-1.5rem)] sm:max-w-md md:max-w-lg bg-white/95 text-black backdrop-blur text-xs font-mono shadow-[4px_4px_0px_0px_#000] space-y-2.5 max-h-[92%] overflow-y-auto transition-all">
+  <div id="bytebeat-hud" class="sandbox-hud w-full border-t-2 border-black bg-white/95 text-black p-3 sm:p-3.5 font-mono text-xs z-20 md:absolute md:top-3 md:left-3 md:w-auto md:max-w-md md:max-h-[92%] md:overflow-y-auto no-scrollbar md:border-2 md:shadow-[4px_4px_0px_0px_#000] md:backdrop-blur space-y-2.5 transition-all">
     <!-- Header with Status & Closable Toggle -->
     <div id="bytebeat-hud-header" class="flex items-center justify-between border-b-2 border-black pb-2 cursor-pointer select-none">
       <div class="font-black text-sm uppercase flex items-center space-x-1.5 truncate">
@@ -66,7 +68,7 @@ const labels = {
           type="button" 
           id="btn-toggle-hud" 
           class="brutal-btn px-1.5 py-0.5 text-[10px] font-black bg-[#ffe600] text-black hover:bg-black hover:text-[#ffe600] cursor-pointer"
-          title="Toggle HUD (H / Tab)"
+          title="Toggle HUD (Tab)"
           aria-label="Toggle HUD"
         >
           [ − ]
@@ -347,7 +349,8 @@ const labels = {
     const filterStereo = document.getElementById('filter-stereo');
 
     // Collapsible HUD Handler
-    let isHudCollapsed = false;
+    const isMobile = window.matchMedia('(max-width: 767px)').matches;
+    let isHudCollapsed = isMobile;
 
     function toggleHud(forceState?: boolean) {
       isHudCollapsed = forceState !== undefined ? forceState : !isHudCollapsed;
@@ -374,10 +377,10 @@ const labels = {
     });
 
     const onKeyDown = (e: KeyboardEvent) => {
-      if (e.key === 'Tab' || e.key === 'h' || e.key === 'H' || e.key === '\\') {
+      if (e.key === 'Tab') {
         const target = e.target as HTMLElement | null;
         if (target && (target.tagName === 'INPUT' || target.tagName === 'TEXTAREA' || target.tagName === 'SELECT')) return;
-        if (e.key === 'Tab') e.preventDefault();
+        e.preventDefault();
         toggleHud();
       }
     };
@@ -1179,9 +1182,10 @@ const labels = {
     }
 
     rafId = requestAnimationFrame(draw);
+
+    document.addEventListener('astro:before-swap', cleanupBytebeat, { once: true });
   }
 
   initBytebeat();
   document.addEventListener('astro:page-load', initBytebeat);
-  document.addEventListener('astro:before-swap', cleanupBytebeat);
 </script>

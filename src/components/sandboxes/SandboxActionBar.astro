@@ -105,6 +105,9 @@ const targetContainerId = containerId || `${sandboxId}-sandbox-container`;
       if (explicitContainerId) {
         container = document.getElementById(explicitContainerId);
       }
+      if (!container) {
+        container = document.querySelector(`[data-sandbox-container="${sandboxId}"]`);
+      }
       if (!container && bar.parentElement) {
         container = bar.parentElement.querySelector('.brutal-border-thick:not(.sandbox-action-bar)');
       }

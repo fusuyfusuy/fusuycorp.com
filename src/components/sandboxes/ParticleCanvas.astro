@@ -76,12 +76,14 @@ const labels = {
 }[lang === 'en' ? 'en' : 'tr'];
 ---
 
-<div class="relative w-full h-[650px] brutal-border-thick bg-[#0c0d10] overflow-hidden select-none" id="particle-physics-sandbox-container">
-  <!-- Interactive 2D Canvas -->
-  <canvas id="particle-canvas" class="w-full h-full block cursor-crosshair"></canvas>
+<div class="relative w-full brutal-border-thick bg-[#0c0d10] select-none flex flex-col md:block" id="particle-physics-sandbox-container" data-sandbox-container="particle-physics">
+  <!-- Interactive 2D Canvas Wrapper -->
+  <div class="sandbox-canvas-wrapper relative w-full h-[450px] sm:h-[550px] md:h-[650px] overflow-hidden flex-1">
+    <canvas id="particle-canvas" class="w-full h-full block cursor-crosshair"></canvas>
+  </div>
 
   <!-- Brutalist Floating HUD Control Panel -->
-  <div id="particle-hud" class="absolute top-4 left-4 z-20 brutal-box p-3 sm:p-4 max-w-[calc(100%-2rem)] sm:max-w-sm bg-white/95 backdrop-blur text-xs font-mono shadow-[4px_4px_0px_0px_#000] transition-all">
+  <div id="particle-hud" class="sandbox-hud w-full border-t-2 border-black bg-white/95 text-black p-3 sm:p-4 font-mono text-xs z-20 md:absolute md:top-4 md:left-4 md:w-auto md:max-w-sm md:max-h-[85%] md:overflow-y-auto no-scrollbar md:border-2 md:shadow-[4px_4px_0px_0px_#000] md:backdrop-blur transition-all">
     <!-- Header (Always visible) -->
     <div id="particle-hud-header" class="flex items-center justify-between border-b-2 border-black pb-2 mb-3 cursor-pointer select-none">
       <div class="font-black text-sm uppercase flex items-center space-x-1.5 truncate">
@@ -95,7 +97,7 @@ const labels = {
           type="button" 
           id="btn-toggle-hud" 
           class="brutal-btn px-1.5 py-0.5 text-[10px] font-black bg-[#ffe600] text-black hover:bg-black hover:text-[#ffe600]"
-          title="Toggle HUD (Tab / H)"
+          title="Toggle HUD (Tab)"
           aria-label="Toggle HUD"
         >
           [ − ]
@@ -758,15 +760,17 @@ const labels = {
             p.vx = Math.cos(jetDir + jetSpread) * jetSpeed;
             p.vy = Math.sin(jetDir + jetSpread) * jetSpeed;
           } else if (dist < ergosphereR) {
-            const nx = dx / dist;
-            const ny = dy / dist;
+            const safeDist = Math.max(dist, 0.001);
+            const nx = dx / safeDist;
+            const ny = dy / safeDist;
             const swirl = 3.5 * (1 - dist / ergosphereR);
             p.vx += (-ny * swirl) + (nx * 1.5);
             p.vy += (nx * swirl) + (ny * 1.5);
           } else if (dist < effectiveRadius) {
+            const safeDist = Math.max(dist, 0.001);
             const force = (1 - dist / effectiveRadius) * (gravityForce * 1.2);
-            p.vx += (dx / dist) * force;
-            p.vy += (dy / dist) * force;
+            p.vx += (dx / safeDist) * force;
+            p.vy += (dy / safeDist) * force;
           }
         } else {
           // Standard / Supernova normal interactivity
@@ -1463,7 +1467,8 @@ const labels = {
     });
 
     // Collapsible HUD Handler
-    let isHudCollapsed = false;
+    const isMobile = window.matchMedia('(max-width: 767px)').matches;
+    let isHudCollapsed = isMobile;
     const hudHeader = document.getElementById('particle-hud-header');
     const hudBody = document.getElementById('particle-hud-body');
     const btnToggleHud = document.getElementById('btn-toggle-hud');
@@ -1482,6 +1487,7 @@ const labels = {
         hudHeader.classList.toggle('border-b-2', !isHudCollapsed);
       }
     }
+    toggleHud(isHudCollapsed);
 
     btnToggleHud?.addEventListener('click', (e) => {
       e.stopPropagation();
@@ -1494,10 +1500,10 @@ const labels = {
     });
 
     const onKeyDown = (e: KeyboardEvent) => {
-      if (e.key === 'Tab' || e.key === 'h' || e.key === 'H' || e.key === '\\') {
+      if (e.key === 'Tab') {
         const target = e.target as HTMLElement | null;
-        if (target && (target.tagName === 'INPUT' || target.tagName === 'TEXTAREA')) return;
-        if (e.key === 'Tab') e.preventDefault();
+        if (target && (target.tagName === 'INPUT' || target.tagName === 'TEXTAREA' || target.tagName === 'SELECT')) return;
+        e.preventDefault();
         toggleHud();
       }
     };

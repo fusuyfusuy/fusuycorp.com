@@ -425,6 +425,14 @@ export const appCommands: CommandDef[] = [
       const res = ctx.vfs.readFile(target);
       if (!res.success) return { error: `sh: ${res.error}`, exitCode: 1 };
 
+      if (target.endsWith('.run') || /^(?:ROUTE|ROTA):/im.test(res.content || '')) {
+        const routeMatch = (res.content || '').match(/(?:ROUTE|ROTA):\s*([^\s\n]+)/i);
+        if (routeMatch && ctx.executeCommand) {
+          ctx.executeCommand(`goto ${routeMatch[1]}`);
+          return { rawText: `Launching sandbox ${routeMatch[1]}...`, exitCode: 0 };
+        }
+      }
+
       if (ctx.executeCommand) {
         const lines = (res.content || '').split('\n').filter(l => l.trim() && !l.startsWith('#'));
         for (const l of lines) ctx.executeCommand(l);

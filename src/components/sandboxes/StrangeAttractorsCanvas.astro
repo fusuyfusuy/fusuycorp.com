@@ -32,23 +32,42 @@ const labels = {
 }[lang === 'en' ? 'en' : 'tr'];
 ---
 
-<div class="relative w-full h-[650px] brutal-border-thick bg-[#030308] overflow-hidden select-none" id="attractor-container">
-  <canvas id="attractor-canvas" class="w-full h-full block cursor-grab active:cursor-grabbing"></canvas>
+<div class="relative w-full brutal-border-thick bg-[#030308] select-none flex flex-col md:block" id="attractor-container" data-sandbox-container="strange-attractors-3d">
+    <!-- Interactive 2D Canvas Wrapper -->
+  <div class="sandbox-canvas-wrapper relative w-full h-[450px] sm:h-[550px] md:h-[650px] overflow-hidden flex-1">
+    <canvas id="attractor-canvas" class="w-full h-full block cursor-grab active:cursor-grabbing"></canvas>
+  </div>
 
   <!-- Brutalist Floating HUD Control Panel -->
-  <div class="absolute top-4 left-4 z-20 brutal-box p-4 max-w-xs sm:max-w-sm bg-white/95 text-black backdrop-blur text-xs font-mono shadow-[4px_4px_0px_0px_#000] space-y-3">
-    <div class="flex items-center justify-between border-b-2 border-black pb-2">
-      <div class="font-black text-sm uppercase flex items-center space-x-1.5">
+    <!-- Brutalist Floating HUD Control Panel -->
+  <div id="attractor-hud" class="sandbox-hud w-full border-t-2 border-black bg-white/95 text-black p-3 sm:p-4 font-mono text-xs z-20 md:absolute md:top-4 md:left-4 md:w-auto md:max-w-sm md:max-h-[85%] md:overflow-y-auto no-scrollbar md:border-2 md:shadow-[4px_4px_0px_0px_#000] md:backdrop-blur transition-all">
+        <!-- Header (Always visible) -->
+    <div id="attractor-hud-header" class="flex items-center justify-between border-b-2 border-black pb-2 mb-3 cursor-pointer select-none">
+      <div class="font-black text-sm uppercase flex items-center space-x-1.5 truncate">
         <span class="w-2.5 h-2.5 bg-[#ff2a85] inline-block border border-black animate-pulse"></span>
         <span>{labels.title}</span>
       </div>
-      <button 
+      <div class="flex items-center space-x-1.5 flex-shrink-0 ml-2">
+        <button 
         id="attractor-audio-btn"
         class="px-2 py-0.5 bg-[#ffe600] text-black font-black uppercase border border-black text-[10px] hover:bg-[#ff2a85] hover:text-white cursor-pointer transition-colors"
       >
         {labels.audioOff}
       </button>
+        <button 
+          type="button" 
+          id="btn-toggle-hud" 
+          class="brutal-btn px-1.5 py-0.5 text-[10px] font-black bg-[#ffe600] text-black hover:bg-black hover:text-[#ffe600]"
+          title="Toggle HUD (Tab)"
+          aria-label="Toggle HUD"
+        >
+          [ − ]
+        </button>
+      </div>
     </div>
+
+    <!-- Collapsible Controls Body -->
+    <div id="attractor-hud-body" class="space-y-3">
 
     <!-- Attractor Presets -->
     <div>
@@ -67,6 +86,9 @@ const labels = {
         </button>
         <button class="attractor-preset brutal-btn py-1 px-1.5 text-left bg-white text-black" data-type="rossler">
           04. 🌪️ Rössler Ribbon
+        </button>
+        <button class="attractor-preset brutal-btn py-1 px-1.5 text-left bg-white text-black col-span-2" data-type="halvorsen">
+          05. 💫 Halvorsen Clover
         </button>
       </div>
     </div>
@@ -113,10 +135,9 @@ const labels = {
     <span class="text-[#00f0ff]">MOUSE DRAG</span>: 3D Orbit Rotate | 
     <span class="text-[#ffe600]">SCROLL</span>: Zoom | 
     <span class="text-[#ff2a85]">VELOCITY</span>: Modulates Audio Pitch
+      </div>
   </div>
-</div>
-
-<script>
+</div><script>
   let rafId: number | null = null;
   let audioCtx: AudioContext | null = null;
   let onResize: (() => void) | null = null;
@@ -125,6 +146,7 @@ const labels = {
 
   function initStrangeAttractor() {
     if (rafId !== null) cancelAnimationFrame(rafId);
+      window.removeEventListener('keydown', onKeyDown);
     if (onResize) {
       window.removeEventListener('resize', onResize);
       onResize = null;
@@ -206,7 +228,7 @@ const labels = {
     canvas.addEventListener('touchend', () => { isDragging = false; });
 
     // Simulation Parameters
-    let currentType: 'aizawa' | 'lorenz' | 'thomas' | 'rossler' = 'aizawa';
+    let currentType: 'aizawa' | 'lorenz' | 'thomas' | 'rossler' | 'halvorsen' = 'aizawa';
     let speedMult = 1.0;
     let particleCount = 1200;
     let trailAlpha = 0.08;
@@ -235,6 +257,10 @@ const labels = {
           x = (Math.random() - 0.5) * 5;
           y = (Math.random() - 0.5) * 5;
           z = Math.random() * 5;
+        } else if (currentType === 'halvorsen') {
+          x = (Math.random() - 0.5) * 4;
+          y = (Math.random() - 0.5) * 4;
+          z = (Math.random() - 0.5) * 4;
         }
         particles.push({
           x, y, z,
@@ -244,39 +270,54 @@ const labels = {
     }
     resetParticles();
 
-    // Attractor Differential Equations
-    function getDerivatives(type: string, x: number, y: number, z: number): [number, number, number] {
+    // Attractor Differential Equations (Zero-Allocation RK4 Scratch)
+    const k1 = new Float64Array(3);
+    const k2 = new Float64Array(3);
+    const k3 = new Float64Array(3);
+    const k4 = new Float64Array(3);
+
+    function computeDerivatives(type: string, x: number, y: number, z: number, out: Float64Array): void {
       switch (type) {
         case 'aizawa': {
           const a = 0.95, b = 0.7, c = 0.6, d = 3.5, e = 0.25, f = 0.1;
-          const dx = (z - b) * x - d * y;
-          const dy = d * x + (z - b) * y;
-          const dz = c + a * z - (z * z * z) / 3 - (x * x + y * y) * (1 + e * z) + f * z * (x * x * x);
-          return [dx, dy, dz];
+          out[0] = (z - b) * x - d * y;
+          out[1] = d * x + (z - b) * y;
+          out[2] = c + a * z - (z * z * z) / 3 - (x * x + y * y) * (1 + e * z) + f * z * (x * x * x);
+          return;
         }
         case 'lorenz': {
           const sigma = 10.0, rho = 28.0, beta = 8.0 / 3.0;
-          const dx = sigma * (y - x);
-          const dy = x * (rho - z) - y;
-          const dz = x * y - beta * z;
-          return [dx, dy, dz];
+          out[0] = sigma * (y - x);
+          out[1] = x * (rho - z) - y;
+          out[2] = x * y - beta * z;
+          return;
         }
         case 'thomas': {
           const b = 0.208186;
-          const dx = Math.sin(y) - b * x;
-          const dy = Math.sin(z) - b * y;
-          const dz = Math.sin(x) - b * z;
-          return [dx, dy, dz];
+          out[0] = Math.sin(y) - b * x;
+          out[1] = Math.sin(z) - b * y;
+          out[2] = Math.sin(x) - b * z;
+          return;
         }
         case 'rossler': {
           const a = 0.2, b = 0.2, c = 5.7;
-          const dx = -y - z;
-          const dy = x + a * y;
-          const dz = b + z * (x - c);
-          return [dx, dy, dz];
+          out[0] = -y - z;
+          out[1] = x + a * y;
+          out[2] = b + z * (x - c);
+          return;
+        }
+        case 'halvorsen': {
+          const a = 1.89;
+          out[0] = -a * x - 4 * y - 4 * z - y * y;
+          out[1] = -a * y - 4 * z - 4 * x - z * z;
+          out[2] = -a * z - 4 * x - 4 * y - x * x;
+          return;
         }
         default:
-          return [0, 0, 0];
+          out[0] = 0;
+          out[1] = 0;
+          out[2] = 0;
+          return;
       }
     }
 
@@ -286,6 +327,7 @@ const labels = {
         case 'lorenz': return 9.5;
         case 'thomas': return 65;
         case 'rossler': return 16;
+        case 'halvorsen': return 18;
         default: return 100;
       }
     }
@@ -296,6 +338,7 @@ const labels = {
         case 'lorenz': return [0, 0, -25];
         case 'thomas': return [0, 0, 0];
         case 'rossler': return [0, 0, -10];
+        case 'halvorsen': return [0, 0, 0];
         default: return [0, 0, 0];
       }
     }
@@ -306,6 +349,7 @@ const labels = {
         case 'lorenz': return 0.005;
         case 'thomas': return 0.04;
         case 'rossler': return 0.015;
+        case 'halvorsen': return 0.005;
         default: return 0.01;
       }
     }
@@ -450,23 +494,40 @@ const labels = {
         for (let i = 0; i < particles.length; i++) {
           const p = particles[i];
 
-          const [k1x, k1y, k1z] = getDerivatives(currentType, p.x, p.y, p.z);
-          const midX = p.x + 0.5 * subDt * k1x;
-          const midY = p.y + 0.5 * subDt * k1y;
-          const midZ = p.z + 0.5 * subDt * k1z;
-          const [k2x, k2y, k2z] = getDerivatives(currentType, midX, midY, midZ);
+          // 4th-order Runge-Kutta (RK4) integration with zero heap allocation
+          computeDerivatives(currentType, p.x, p.y, p.z, k1);
 
-          const prevX = p.x;
-          const prevY = p.y;
-          const prevZ = p.z;
+          computeDerivatives(
+            currentType,
+            p.x + 0.5 * subDt * k1[0],
+            p.y + 0.5 * subDt * k1[1],
+            p.z + 0.5 * subDt * k1[2],
+            k2
+          );
 
-          p.x += subDt * k2x;
-          p.y += subDt * k2y;
-          p.z += subDt * k2z;
+          computeDerivatives(
+            currentType,
+            p.x + 0.5 * subDt * k2[0],
+            p.y + 0.5 * subDt * k2[1],
+            p.z + 0.5 * subDt * k2[2],
+            k3
+          );
 
-          const dx = p.x - prevX;
-          const dy = p.y - prevY;
-          const dz = p.z - prevZ;
+          computeDerivatives(
+            currentType,
+            p.x + subDt * k3[0],
+            p.y + subDt * k3[1],
+            p.z + subDt * k3[2],
+            k4
+          );
+
+          const dx = (subDt / 6) * (k1[0] + 2 * k2[0] + 2 * k3[0] + k4[0]);
+          const dy = (subDt / 6) * (k1[1] + 2 * k2[1] + 2 * k3[1] + k4[1]);
+          const dz = (subDt / 6) * (k1[2] + 2 * k2[2] + 2 * k3[2] + k4[2]);
+
+          p.x += dx;
+          p.y += dy;
+          p.z += dz;
           p.speed = Math.sqrt(dx * dx + dy * dy + dz * dz) / subDt;
           totalVel += p.speed;
 
@@ -512,27 +573,69 @@ const labels = {
     }
 
     rafId = requestAnimationFrame(render);
+
+    
+    // Standardized Option A Responsive HUD Wiring
+    const isMobile = window.matchMedia('(max-width: 767px)').matches;
+    let isHudCollapsed = isMobile;
+    const hudHeader = document.getElementById('attractor-hud-header');
+    const hudBody = document.getElementById('attractor-hud-body');
+    const btnToggleHud = document.getElementById('btn-toggle-hud');
+
+    function toggleHud(forceState?: boolean) {
+      isHudCollapsed = forceState !== undefined ? forceState : !isHudCollapsed;
+      if (hudBody) hudBody.classList.toggle('hidden', isHudCollapsed);
+      if (btnToggleHud) btnToggleHud.textContent = isHudCollapsed ? '[ ＋ ]' : '[ − ]';
+      if (hudHeader) {
+        hudHeader.classList.toggle('mb-3', !isHudCollapsed);
+        hudHeader.classList.toggle('pb-2', !isHudCollapsed);
+        hudHeader.classList.toggle('border-b-2', !isHudCollapsed);
+      }
+    }
+    toggleHud(isHudCollapsed);
+
+    btnToggleHud?.addEventListener('click', (e) => {
+      e.stopPropagation();
+      toggleHud();
+    });
+
+    hudHeader?.addEventListener('click', (e) => {
+      if ((e.target as HTMLElement)?.closest('button, input, select, textarea, a')) return;
+      toggleHud();
+    });
+
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Tab') {
+        const target = e.target as HTMLElement | null;
+        if (target && (target.tagName === 'INPUT' || target.tagName === 'TEXTAREA' || target.tagName === 'SELECT')) return;
+        e.preventDefault();
+        toggleHud();
+      }
+    };
+    window.addEventListener('keydown', onKeyDown);
+
+    const cleanup = () => {
+      if (rafId !== null) cancelAnimationFrame(rafId);
+      if (audioCtx) {
+        audioCtx.close().catch(() => {});
+        audioCtx = null;
+      }
+      if (onResize) {
+        window.removeEventListener('resize', onResize);
+        onResize = null;
+      }
+      if (onMouseUp) {
+        window.removeEventListener('mouseup', onMouseUp);
+        onMouseUp = null;
+      }
+      if (onMouseMove) {
+        window.removeEventListener('mousemove', onMouseMove);
+        onMouseMove = null;
+      }
+    };
+    document.addEventListener('astro:before-swap', cleanup, { once: true });
   }
 
   initStrangeAttractor();
   document.addEventListener('astro:page-load', initStrangeAttractor);
-  document.addEventListener('astro:before-swap', () => {
-    if (rafId !== null) cancelAnimationFrame(rafId);
-    if (audioCtx) {
-      audioCtx.close().catch(() => {});
-      audioCtx = null;
-    }
-    if (onResize) {
-      window.removeEventListener('resize', onResize);
-      onResize = null;
-    }
-    if (onMouseUp) {
-      window.removeEventListener('mouseup', onMouseUp);
-      onMouseUp = null;
-    }
-    if (onMouseMove) {
-      window.removeEventListener('mousemove', onMouseMove);
-      onMouseMove = null;
-    }
-  });
 </script>

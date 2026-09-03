@@ -13,14 +13,24 @@ const files = allFiles.filter(f => !helperComponents.includes(f));
 assert.equal(files.length, 32, `Exactly 32 simulation canvas components must exist (found ${files.length})`);
 
 const audioSandboxes = [
-  'ChiptuneSynth.astro',
-  'BytebeatSynth.astro',
-  'ThereminCanvas.astro',
-  'GranularShredderCanvas.astro',
   'AudioVisualizer3DCanvas.astro',
-  'ModemTelecomCanvas.astro',
-  'Rule110AutomataCanvas.astro',
+  'AutomataCanvas.astro',
+  'BefungeVmCanvas.astro',
   'BifurcationChaosCanvas.astro',
+  'BoidsCanvas.astro',
+  'BytebeatSynth.astro',
+  'ChiptuneSynth.astro',
+  'ChladniPlatesCanvas.astro',
+  'DoublePendulumCanvas.astro',
+  'EuclideanRhythmWheel.astro',
+  'GranularShredderCanvas.astro',
+  'LSystemFloraCanvas.astro',
+  'ModemTelecomCanvas.astro',
+  'PoincareHyperbolicCanvas.astro',
+  'QuantumWalkCanvas.astro',
+  'Rule110AutomataCanvas.astro',
+  'StrangeAttractorsCanvas.astro',
+  'ThereminCanvas.astro',
   'VictoryProoferCanvas.astro'
 ];
 
@@ -55,6 +65,10 @@ for (const file of files) {
     assert.ok(
       code.includes("suspended") || code.includes("resume"),
       `[INVARIANT 4 FAIL] Audio sandbox ${file} must handle user gesture resume for suspended AudioContext`
+    );
+    assert.ok(
+      code.includes(".close()"),
+      `[INVARIANT 4 FAIL] Audio sandbox ${file} must close AudioContext in teardown`
     );
   }
 

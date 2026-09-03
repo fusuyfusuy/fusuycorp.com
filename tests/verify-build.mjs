@@ -660,6 +660,9 @@ import('../src/utils/terminal/vfs.ts').then(async ({ VirtualFileSystem }) => {
   }
   console.log('✓ All 32 sandbox components verified for astro:before-swap teardown and bilingual labels dictionary');
 
+  // Verify Option A Sandbox HUD and Fullscreen standardization across all 32 sandboxes
+  execSync('node tests/verify-sandbox-hud-standardization.mjs', { stdio: 'inherit' });
+
   // 15. Assert Sandbox Category Filters & Previous/Next Pagination Navigation
   console.log('\n8. Asserting Sandbox Category Filters & Previous/Next Navigation...');
   const trIndexHtml = fs.readFileSync('dist/sandboxes/index.html', 'utf-8');
@@ -828,6 +831,7 @@ import('../src/utils/terminal/vfs.ts').then(async ({ VirtualFileSystem }) => {
   await import('./cruel-cryptography-audit.mjs');
   await import('./cruel-vfs-invariant-checker.mjs');
   await import('./cruel-sandbox-ast-auditor.mjs');
+  await import('./verify-sandbox-lifecycle-teardown.mjs');
   await import('./cruel-content-collections-auditor.mjs');
   await import('./verify-mobile-header.mjs');
   await import('./verify-no-twitter.mjs');
@@ -850,6 +854,6 @@ import('../src/utils/terminal/vfs.ts').then(async ({ VirtualFileSystem }) => {
   await import('./verify-semantic-web.mjs');
 
   console.log('\n========================================================================');
-  console.log('🏆 ALL 124+ STATIC ROUTES & ALL 24 COMPREHENSIVE TEST BATTERIES PASSED (EXIT 0)');
+  console.log('🏆 ALL 124+ STATIC ROUTES & ALL 25 COMPREHENSIVE TEST BATTERIES PASSED (EXIT 0)');
   console.log('========================================================================');
 });

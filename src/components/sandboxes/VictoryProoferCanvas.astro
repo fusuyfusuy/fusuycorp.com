@@ -50,7 +50,7 @@ const labels = {
 }[lang];
 ---
 
-<div class="relative w-full min-h-[620px] brutal-border-thick bg-[#050608] overflow-hidden select-none p-4 sm:p-8 flex flex-col justify-center items-center" id="proofer-container">
+<div class="relative w-full min-h-[620px] brutal-border-thick bg-[#050608] overflow-hidden select-none p-4 sm:p-8 flex flex-col justify-center items-center" id="proofer-container" data-sandbox-container="victory-proofer">
   <!-- Interactive Canvas Background for Fireworks & Quantum Streamers -->
   <canvas id="proofer-canvas" class="absolute inset-0 w-full h-full pointer-events-none z-0"></canvas>
 
@@ -376,18 +376,20 @@ const labels = {
         }
       });
     }
+
+    const cleanup = () => {
+      if (confettiRafId !== null) {
+        cancelAnimationFrame(confettiRafId);
+        confettiRafId = null;
+      }
+      if (victoryAudioCtx) {
+        victoryAudioCtx.close().catch(() => {});
+        victoryAudioCtx = null;
+      }
+    };
+    document.addEventListener('astro:before-swap', cleanup, { once: true });
   }
 
   setupVictoryProofer();
   document.addEventListener('astro:page-load', setupVictoryProofer);
-  document.addEventListener('astro:before-swap', () => {
-    if (confettiRafId !== null) {
-      cancelAnimationFrame(confettiRafId);
-      confettiRafId = null;
-    }
-    if (victoryAudioCtx) {
-      victoryAudioCtx.close().catch(() => {});
-      victoryAudioCtx = null;
-    }
-  });
 </script>
