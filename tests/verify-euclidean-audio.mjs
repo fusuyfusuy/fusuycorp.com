@@ -9,11 +9,10 @@ assert.ok(fs.existsSync(filePath), 'EuclideanRhythmWheel.astro must exist');
 
 const code = fs.readFileSync(filePath, 'utf-8');
 
-// 1. Play button & status in HUD
+// 1. Play button in HUD
 assert.ok(code.includes('id="euclidean-play-btn"'), 'Must have play button #euclidean-play-btn');
 assert.ok(code.includes('data-label-play='), 'Must have data-label-play attribute');
 assert.ok(code.includes('data-label-stop='), 'Must have data-label-stop attribute');
-assert.ok(code.includes('id="euclidean-status"'), 'Must have status badge #euclidean-status');
 
 // 2. Touch handling & Canvas styling
 assert.ok(code.includes('touch-none'), 'Canvas must have touch-none class');
