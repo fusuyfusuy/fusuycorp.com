@@ -13,6 +13,9 @@ const labels = {
     verifyBtn: "KANITI DOĞRULA",
     autofillBtn: "⚡ Kayıtlı Jetonu Doldur",
     clipboardBtn: "📋 Panodan Yapıştır",
+    copyCertBtn: "📜 Sertifikayı Kopyala",
+    copyCertSuccess: "✔ Sertifika Kopyalandı!",
+    noStoredAlert: "Tarayıcıda kayıtlı zafer jetonu bulunamadı. Bir jeton basmak için terminaldeki paskalya yumurtasını tamamlayın!",
     noStoredToken: "Tarayıcıda kayıtlı zafer jetonu bulunamadı.",
     successTitle: "🎉 TEBRİKLER! ZAFER KANITINIZ DOĞRULANDI!",
     successBody: "HMAC-SHA256 imzası matematiksel olarak doğrulandı.",
@@ -33,6 +36,9 @@ const labels = {
     verifyBtn: "VERIFY PROOF",
     autofillBtn: "⚡ Auto-Fill Stored Token",
     clipboardBtn: "📋 Paste from Clipboard",
+    copyCertBtn: "📜 Copy Certificate",
+    copyCertSuccess: "✔ Certificate Copied!",
+    noStoredAlert: "No stored victory token found. Complete the easter egg in the terminal to mint one!",
     noStoredToken: "No stored victory token found in browser.",
     successTitle: "🎉 CONGRATULATIONS! YOUR PROOF OF VICTORY IS VERIFIED!",
     successBody: "HMAC-SHA256 signature mathematically verified.",
@@ -104,6 +110,12 @@ const labels = {
           <span>{labels.clipboardBtn}</span>
         </button>
       </div>
+
+      <!-- In-Card Brutalist Notice / Warning Banner (No blocking alert) -->
+      <div id="proofer-notice-banner" class="hidden p-3 bg-[#ff2a85] text-white border-2 border-black text-xs font-mono flex items-start justify-between gap-2 shadow-[3px_3px_0px_0px_#000]">
+        <div id="proofer-notice-msg" class="leading-snug"></div>
+        <button type="button" id="proofer-notice-close" class="font-black px-1.5 py-0.5 bg-black text-white hover:bg-white hover:text-black cursor-pointer text-[10px]">×</button>
+      </div>
     </div>
 
     <!-- Reactive Status Output Container -->
@@ -124,9 +136,20 @@ const labels = {
 
         <!-- Certificate Breakdown Table -->
         <div class="p-4 bg-neutral-900/90 border border-neutral-700 space-y-2 text-xs">
-          <div class="text-[11px] font-bold text-[#ffe600] uppercase border-b border-neutral-800 pb-1 flex items-center space-x-1.5">
-            <span>📜</span>
-            <span>{labels.certificateTitle}</span>
+          <div class="text-[11px] font-bold text-[#ffe600] uppercase border-b border-neutral-800 pb-1 flex items-center justify-between">
+            <span class="flex items-center space-x-1.5">
+              <span>📜</span>
+              <span>{labels.certificateTitle}</span>
+            </span>
+            <button 
+              id="btn-copy-cert"
+              type="button"
+              class="px-2 py-0.5 bg-[#ffe600] text-black font-black uppercase text-[10px] border border-black hover:bg-[#ff2a85] hover:text-white cursor-pointer transition-colors"
+              data-label-original={labels.copyCertBtn}
+              data-label-success={labels.copyCertSuccess}
+            >
+              {labels.copyCertBtn}
+            </button>
           </div>
 
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 pt-1">
@@ -310,9 +333,34 @@ const labels = {
       confettiRafId = requestAnimationFrame(render);
     }
 
+    // In-Card Notice Banner Elements (No blocking alert)
+    const noticeBanner = document.getElementById('proofer-notice-banner');
+    const noticeMsg = document.getElementById('proofer-notice-msg');
+    const noticeClose = document.getElementById('proofer-notice-close');
+    const btnCopyCert = document.getElementById('btn-copy-cert');
+
+    function showNotice(msg: string) {
+      if (noticeMsg) noticeMsg.textContent = msg;
+      if (noticeBanner) noticeBanner.classList.remove('hidden');
+    }
+
+    noticeClose?.addEventListener('click', (e) => {
+      e.stopPropagation();
+      if (noticeBanner) noticeBanner.classList.add('hidden');
+    });
+
+    let currentVerifiedToken = '';
+    let currentCertData: {
+      dateLocal: string;
+      dateIso: string;
+      nonce: string;
+      token: string;
+    } | null = null;
+
     function handleVerification() {
       const val = input ? input.value.trim() : '';
       if (!val) return;
+      if (noticeBanner) noticeBanner.classList.add('hidden');
 
       const res = verifyVictoryToken(val);
       if (statusContainer) statusContainer.classList.remove('hidden');
@@ -321,13 +369,27 @@ const labels = {
         if (statusError) statusError.classList.add('hidden');
         if (statusSuccess) statusSuccess.classList.remove('hidden');
 
-        if (resSolvedLocal) resSolvedLocal.textContent = res.solveDateLocal || 'Verified';
-        if (resSolvedIso) resSolvedIso.textContent = res.solveDateIso || 'Verified';
-        if (resNonce) resNonce.textContent = res.nonce || '0x475F1F80';
+        const dateLocal = res.solveDateLocal || 'Verified';
+        const dateIso = res.solveDateIso || 'Verified';
+        const nonce = res.nonce || '0x475F1F80';
+
+        if (resSolvedLocal) resSolvedLocal.textContent = dateLocal;
+        if (resSolvedIso) resSolvedIso.textContent = dateIso;
+        if (resNonce) resNonce.textContent = nonce;
+
+        currentVerifiedToken = val;
+        currentCertData = {
+          dateLocal,
+          dateIso,
+          nonce,
+          token: val
+        };
 
         triggerConfetti();
         playVictorySound();
       } else {
+        currentVerifiedToken = '';
+        currentCertData = null;
         if (statusSuccess) statusSuccess.classList.add('hidden');
         if (statusError) statusError.classList.remove('hidden');
         if (errorMessage) errorMessage.textContent = res.error || 'Invalid cryptographic signature.';
@@ -349,7 +411,7 @@ const labels = {
           input.value = stored;
           handleVerification();
         } else {
-          alert('No stored victory token found. Complete the easter egg in the terminal to mint one!');
+          showNotice('No stored victory token found. Complete the easter egg in the terminal (rabbithole) to mint one!');
         }
       });
 
@@ -372,7 +434,38 @@ const labels = {
             }
           }
         } catch {
-          // Clipboard read not permitted
+          showNotice('Clipboard read access was not granted by browser. Please paste your token directly into the input box.');
+        }
+      });
+    }
+
+    // Copy Certificate Cryptographic Badge
+    if (btnCopyCert) {
+      btnCopyCert.addEventListener('click', async () => {
+        if (!currentCertData) return;
+        const certText = [
+          '╔════════════════════════════════════════════════════════════╗',
+          '║          YUSUF.OS OFFICIAL VICTORY CERTIFICATE             ║',
+          '╠════════════════════════════════════════════════════════════╣',
+          `║ CLEARANCE:  KERNEL ROOT (LEVEL ROOT)                       ║`,
+          `║ DATE LOCAL: ${currentCertData.dateLocal.padEnd(46)} ║`,
+          `║ DATE ISO:   ${currentCertData.dateIso.padEnd(46)} ║`,
+          `║ NONCE:      ${currentCertData.nonce.padEnd(46)} ║`,
+          `║ TOKEN:      ${currentCertData.token.slice(0, 43)}... ║`,
+          `║ VALIDATION: HMAC-SHA256 CHECKSUM VERIFIED (EXIT 0)         ║`,
+          '╚════════════════════════════════════════════════════════════╝'
+        ].join('\n');
+
+        try {
+          await navigator.clipboard.writeText(certText);
+          const orig = btnCopyCert.getAttribute('data-label-original') || '📜 Copy Certificate';
+          const succ = btnCopyCert.getAttribute('data-label-success') || '✔ Certificate Copied!';
+          btnCopyCert.textContent = succ;
+          setTimeout(() => {
+            btnCopyCert.textContent = orig;
+          }, 1800);
+        } catch {
+          showNotice('Clipboard write permission denied. Text selection is enabled in the certificate box.');
         }
       });
     }

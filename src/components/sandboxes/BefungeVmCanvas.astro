@@ -41,9 +41,8 @@ const labels = {
   </div>
 
   <!-- Brutalist Floating HUD Control Panel -->
-    <!-- Brutalist Floating HUD Control Panel -->
   <div id="befunge-hud" class="sandbox-hud w-full border-t-2 border-black bg-white/95 text-black p-3 sm:p-4 font-mono text-xs z-20 md:absolute md:top-4 md:left-4 md:w-auto md:max-w-sm md:max-h-[85%] md:overflow-y-auto no-scrollbar md:border-2 md:shadow-[4px_4px_0px_0px_#000] md:backdrop-blur transition-all">
-        <!-- Header (Always visible) -->
+    <!-- Header (Always visible) -->
     <div id="befunge-hud-header" class="flex items-center justify-between border-b-2 border-black pb-2 mb-3 cursor-pointer select-none">
       <div class="font-black text-sm uppercase flex items-center space-x-1.5 truncate">
         <span class="w-2.5 h-2.5 bg-[#00f0ff] inline-block border border-black animate-pulse"></span>
@@ -51,11 +50,11 @@ const labels = {
       </div>
       <div class="flex items-center space-x-1.5 flex-shrink-0 ml-2">
         <button 
-        id="befunge-audio-btn"
-        class="px-2 py-0.5 bg-[#ffe600] text-black font-black uppercase border border-black text-[10px] hover:bg-[#ff2a85] hover:text-white cursor-pointer transition-colors"
-      >
-        {labels.audioOff}
-      </button>
+          id="befunge-audio-btn"
+          class="px-2 py-0.5 bg-[#ffe600] text-black font-black uppercase border border-black text-[10px] hover:bg-[#ff2a85] hover:text-white cursor-pointer transition-colors"
+        >
+          {labels.audioOff}
+        </button>
         <button 
           type="button" 
           id="btn-toggle-hud" 
@@ -70,9 +69,21 @@ const labels = {
 
     <!-- Collapsible Controls Body -->
     <div id="befunge-hud-body" class="space-y-3">
+      <!-- In-HUD Input Modal (Replaces window.prompt) -->
+      <div id="befunge-input-modal" class="hidden p-2.5 bg-[#ffe600] border-2 border-black text-black font-mono text-xs space-y-2 shadow-[2px_2px_0px_0px_#000]">
+        <div class="flex items-center justify-between border-b border-black pb-1">
+          <span id="befunge-input-title" class="font-black uppercase text-[10px]">BEFUNGE INPUT</span>
+          <button type="button" id="befunge-input-cancel" class="font-black text-xs px-1 bg-black text-white hover:bg-white hover:text-black cursor-pointer">×</button>
+        </div>
+        <p id="befunge-input-prompt" class="text-[10px] font-bold text-neutral-800"></p>
+        <div class="flex gap-1.5">
+          <input type="text" id="befunge-input-field" class="flex-1 px-2 py-1 bg-white border-2 border-black font-mono text-xs font-bold outline-none" autocomplete="off" spellcheck="false" />
+          <button type="button" id="befunge-input-submit" class="px-2.5 py-1 bg-black text-[#00f0ff] font-black uppercase text-[10px] border border-black hover:bg-[#ff2a85] hover:text-white cursor-pointer">OK</button>
+        </div>
+      </div>
 
-    <!-- Preset Esoteric Programs -->
-    <div>
+      <!-- Preset Esoteric Programs -->
+      <div>
       <label class="block font-bold uppercase text-[10px] text-neutral-600 mb-1">
         {labels.cartridges}
       </label>
@@ -213,10 +224,64 @@ const labels = {
     let stack: number[] = [];
     let stdout = '';
     let running = false;
+    let isAwaitingInput = false;
     let clockHz = 120;
     let lastClockTime = 0;
 
     loadProgram('primes');
+
+    // In-HUD Non-Blocking Modal Input Handler
+    const inputModal = document.getElementById('befunge-input-modal');
+    const inputTitle = document.getElementById('befunge-input-title');
+    const inputPrompt = document.getElementById('befunge-input-prompt');
+    const inputField = document.getElementById('befunge-input-field') as HTMLInputElement | null;
+    const inputSubmit = document.getElementById('befunge-input-submit');
+    const inputCancel = document.getElementById('befunge-input-cancel');
+
+    let pendingInputCallback: ((val: string | null) => void) | null = null;
+
+    function requestVmInput(title: string, promptText: string, defaultVal: string, cb: (val: string | null) => void) {
+      isAwaitingInput = true;
+      if (inputTitle) inputTitle.textContent = title;
+      if (inputPrompt) inputPrompt.textContent = promptText;
+      if (inputField) {
+        inputField.value = defaultVal;
+      }
+      if (inputModal) inputModal.classList.remove('hidden');
+      pendingInputCallback = cb;
+      setTimeout(() => inputField?.focus(), 50);
+    }
+
+    function closeVmInput(submit: boolean) {
+      isAwaitingInput = false;
+      if (inputModal) inputModal.classList.add('hidden');
+      if (pendingInputCallback) {
+        const val = submit && inputField ? inputField.value : null;
+        const cb = pendingInputCallback;
+        pendingInputCallback = null;
+        cb(val);
+      }
+    }
+
+    inputSubmit?.addEventListener('click', (e) => {
+      e.stopPropagation();
+      closeVmInput(true);
+    });
+
+    inputCancel?.addEventListener('click', (e) => {
+      e.stopPropagation();
+      closeVmInput(false);
+    });
+
+    inputField?.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') {
+        e.preventDefault();
+        closeVmInput(true);
+      } else if (e.key === 'Escape') {
+        e.preventDefault();
+        closeVmInput(false);
+      }
+    });
 
     // WebAudio Bleeps
     let isAudioOn = false;
@@ -393,19 +458,37 @@ const labels = {
               break;
             }
             case '&': {
-              // Befunge-93 Input Integer
-              const inp = prompt('Befunge-93 Input (&) - Enter integer:', '6');
-              const num = parseInt(inp || '6', 10);
-              stack.push(isNaN(num) ? 0 : num);
-              playTickSound(550);
+              // Befunge-93 Input Integer (Non-blocking in-HUD modal)
+              const wasRunning = running;
+              running = false;
+              updatePlayBtn();
+              requestVmInput('BEFUNGE INTEGER INPUT (&)', 'Enter integer value for stack:', '6', (inp) => {
+                const num = parseInt(inp || '6', 10);
+                stack.push(isNaN(num) ? 0 : num);
+                playTickSound(550);
+                updateGauges();
+                if (wasRunning) {
+                  running = true;
+                  updatePlayBtn();
+                }
+              });
               break;
             }
             case '~': {
-              // Befunge-93 Input Character
-              const inp = prompt('Befunge-93 Input (~) - Enter character:', 'A');
-              const code = (inp && inp.length > 0) ? inp.charCodeAt(0) : 0;
-              stack.push(code);
-              playTickSound(550);
+              // Befunge-93 Input Character (Non-blocking in-HUD modal)
+              const wasRunning = running;
+              running = false;
+              updatePlayBtn();
+              requestVmInput('BEFUNGE CHAR INPUT (~)', 'Enter 1 character for stack:', 'A', (inp) => {
+                const code = (inp && inp.length > 0) ? inp.charCodeAt(0) : 0;
+                stack.push(code);
+                playTickSound(550);
+                updateGauges();
+                if (wasRunning) {
+                  running = true;
+                  updatePlayBtn();
+                }
+              });
               break;
             }
             case '@': {
@@ -494,10 +577,16 @@ const labels = {
       const col = Math.floor(clickX / cellW);
       const row = Math.floor(clickY / cellH);
       if (row >= 0 && row < ROWS && col >= 0 && col < COLS) {
-        const char = prompt('Enter 1 character instruction (e.g. >, <, ^, v, +, :, p, @):', grid[row][col]);
-        if (char && char.length > 0) {
-          grid[row][col] = char[0];
-        }
+        requestVmInput(
+          `EDIT CELL [${col}, ${row}]`,
+          'Enter 1 character instruction (e.g. >, <, ^, v, +, :, p, @):',
+          grid[row][col] || ' ',
+          (char) => {
+            if (char && char.length > 0) {
+              grid[row][col] = char[0];
+            }
+          }
+        );
       }
     });
 
@@ -517,7 +606,7 @@ const labels = {
       if (!ctx) return;
 
       // Run clock cycles based on clockHz
-      if (running) {
+      if (running && !isAwaitingInput) {
         const interval = 1000 / clockHz;
         if (now - lastClockTime > 500) {
           lastClockTime = now - interval;
@@ -527,7 +616,7 @@ const labels = {
           step();
           lastClockTime += interval;
           cycles++;
-          if (!running) break;
+          if (!running || isAwaitingInput) break;
         }
       } else {
         lastClockTime = now;

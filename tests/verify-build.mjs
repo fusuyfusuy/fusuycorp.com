@@ -857,8 +857,11 @@ import('../src/utils/terminal/vfs.ts').then(async ({ VirtualFileSystem }) => {
   await import('./verify-semantic-web.mjs');
   await import('./verify-theremin-audio.mjs');
   await import('./verify-euclidean-audio.mjs');
+  await import('./verify-ascii-cam.mjs');
+  await import('./verify-victory-proofer.mjs');
+  await import('./verify-zero-blocking-dialogs.mjs');
 
   console.log('\n========================================================================');
-  console.log('🏆 ALL 124+ STATIC ROUTES & ALL 27 COMPREHENSIVE TEST BATTERIES PASSED (EXIT 0)');
+  console.log('🏆 ALL 124+ STATIC ROUTES & ALL 30 COMPREHENSIVE TEST BATTERIES PASSED (EXIT 0)');
   console.log('========================================================================');
 });
