@@ -30,9 +30,15 @@ assert.ok(code.includes('setAudioState'), 'Must have setAudioState function');
 assert.ok(code.includes('audioCtx.close()'), 'Must close AudioContext in cleanup');
 assert.ok(code.includes('astro:before-swap'), 'Must register astro:before-swap listener');
 
-// 5. Option A HUD compliance
+// 5. Portamento Glide & Continuous Sub-pixel Smoothing (Zero-stepping on slow movement)
+assert.ok(code.includes('id="glide-slider"'), 'Must have portamento glide slider');
+assert.ok(code.includes('smoothedX'), 'Must implement continuous smoothed coordinate tracking');
+assert.ok(code.includes('smoothedY'), 'Must implement continuous smoothed coordinate tracking');
+assert.ok(!code.slice(code.indexOf('function draw('), code.indexOf('function draw(') + 800).includes('getBoundingClientRect()'), 'Must not call getBoundingClientRect inside draw() render loop');
+
+// 6. Option A HUD compliance
 assert.ok(code.includes('data-sandbox-container="theremin"'), 'Must preserve container contract');
 assert.ok(code.includes('btn-toggle-hud'), 'Must preserve HUD toggle button');
 assert.ok(code.includes("e.key === 'Tab'"), 'Must preserve Tab key binding');
 
-console.log('✓ All Optical WebAudio Theremin invariants verified successfully (Exit 0)');
+console.log('✓ All Optical WebAudio Theremin invariants (including continuous anti-stepping smoothing) verified successfully (Exit 0)');
