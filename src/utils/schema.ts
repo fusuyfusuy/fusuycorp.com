@@ -7,7 +7,7 @@ export const SITE_URL = 'https://yusufakcakaya.com';
 export function getPersonSchema(lang: Locale = 'tr') {
   const p = profiles[lang] || profiles.tr;
   const sameAs = p.socials
-    .filter((s) => !s.url.startsWith('mailto:') && !s.url.includes('twitter.com') && !s.url.includes('x.com'))
+    .filter((s) => !s.url.startsWith('mailto:'))
     .map((s) => s.url);
 
   const skillsList = p.skills.flatMap((cat) => cat.skills.map((s) => s.name));

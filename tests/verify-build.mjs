@@ -837,7 +837,7 @@ import('../src/utils/terminal/vfs.ts').then(async ({ VirtualFileSystem }) => {
   await import('./verify-sandbox-lifecycle-teardown.mjs');
   await import('./cruel-content-collections-auditor.mjs');
   await import('./verify-mobile-header.mjs');
-  await import('./verify-no-twitter.mjs');
+  await import('./verify-social-links.mjs');
   await import('./verify-hidden-classes.mjs');
   await import('./verify-cellular-automata.mjs');
   await import('./verify-boids.mjs');
