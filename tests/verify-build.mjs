@@ -856,8 +856,9 @@ import('../src/utils/terminal/vfs.ts').then(async ({ VirtualFileSystem }) => {
   await import('./stress-automata-regimes.mjs');
   await import('./verify-semantic-web.mjs');
   await import('./verify-theremin-audio.mjs');
+  await import('./verify-euclidean-audio.mjs');
 
   console.log('\n========================================================================');
-  console.log('🏆 ALL 124+ STATIC ROUTES & ALL 26 COMPREHENSIVE TEST BATTERIES PASSED (EXIT 0)');
+  console.log('🏆 ALL 124+ STATIC ROUTES & ALL 27 COMPREHENSIVE TEST BATTERIES PASSED (EXIT 0)');
   console.log('========================================================================');
 });
