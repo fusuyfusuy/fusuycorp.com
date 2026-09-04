@@ -133,7 +133,6 @@ const labels = {
 
   function initPhysarum() {
     if (rafId !== null) cancelAnimationFrame(rafId);
-      window.removeEventListener('keydown', onKeyDown);
     if (onResize) {
       window.removeEventListener('resize', onResize);
       onResize = null;
@@ -400,6 +399,7 @@ const labels = {
 
     const cleanup = () => {
       if (rafId !== null) cancelAnimationFrame(rafId);
+      window.removeEventListener('keydown', onKeyDown);
       if (onResize) {
         window.removeEventListener('resize', onResize);
         onResize = null;

@@ -144,7 +144,6 @@ const labels = {
 
   function initSmoothLife() {
     if (rafId !== null) cancelAnimationFrame(rafId);
-      window.removeEventListener('keydown', onKeyDown);
     if (onMouseMove) {
       window.removeEventListener('mousemove', onMouseMove);
       onMouseMove = null;
@@ -434,6 +433,7 @@ const labels = {
 
     const cleanup = () => {
       if (rafId !== null) cancelAnimationFrame(rafId);
+      window.removeEventListener('keydown', onKeyDown);
       if (onMouseMove) {
         window.removeEventListener('mousemove', onMouseMove);
         onMouseMove = null;

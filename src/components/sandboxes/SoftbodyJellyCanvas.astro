@@ -131,7 +131,6 @@ const labels = {
 
   function initSoftbodyJelly() {
     if (rafId !== null) cancelAnimationFrame(rafId);
-      window.removeEventListener('keydown', onKeyDown);
     if (onPointerMove) {
       window.removeEventListener('pointermove', onPointerMove);
       onPointerMove = null;
@@ -532,6 +531,7 @@ const labels = {
 
     const cleanup = () => {
       if (rafId !== null) cancelAnimationFrame(rafId);
+      window.removeEventListener('keydown', onKeyDown);
       canvas.removeEventListener('pointerdown', onPointerDown);
       if (onPointerMove) {
         window.removeEventListener('pointermove', onPointerMove);

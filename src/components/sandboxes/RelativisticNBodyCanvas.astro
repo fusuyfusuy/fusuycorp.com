@@ -137,7 +137,6 @@ const labels = {
 
   function initNBody() {
     if (rafId !== null) cancelAnimationFrame(rafId);
-      window.removeEventListener('keydown', onKeyDown);
     if (onMouseMove) {
       window.removeEventListener('pointermove', onMouseMove);
       window.removeEventListener('mousemove', onMouseMove);
@@ -566,6 +565,7 @@ const labels = {
 
     const cleanup = () => {
       if (rafId !== null) cancelAnimationFrame(rafId);
+      window.removeEventListener('keydown', onKeyDown);
       if (onMouseMove) {
         window.removeEventListener('pointermove', onMouseMove);
         window.removeEventListener('mousemove', onMouseMove);
