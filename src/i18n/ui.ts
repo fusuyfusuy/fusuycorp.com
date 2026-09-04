@@ -20,7 +20,7 @@ export const ui = {
 
     // Hero Section
     'hero.badge': 'DİJİTAL ATÖLYE & ÜRETİM LABI',
-    'hero.tagline': "Selam, ben Yusuf. Burası benim web üzerindeki kişisel oyun alanım; çoğunlukla (tamamen) vibe coding ile geliştirilen, yapay zeka ajan arkadaşlarımla interaktif canvas simülasyonları, sıfır-jank WebAudio araçları ve kendi geliştirdiğim üretim uygulamalarını inşa ettiğimiz eksantrik bir dijital atölye.",
+    'hero.tagline': "Selam, ben Yusuf. Burası benim web üzerindeki kişisel oyun alanım; kurumsal laf salatası yerine gece yarıları otonom yapay zekâ ajanlarıyla yan yana kodladığımız 32 deneysel laboratuvarı ve kendi inşa ettiğim sistemleri barındırır.",
     'hero.btn.sandboxes': 'KUM HAVUZLARINI KEŞFET',
     'hero.btn.whoami': 'KİMLİK & CEPHANELİK',
     'hero.btn.cli': 'TERMİNALİ AÇ [~]',
@@ -141,7 +141,7 @@ export const ui = {
 
     // Hero Section
     'hero.badge': 'DIGITAL WORKSHOP & PRODUCTION LAB',
-    'hero.tagline': "Hey, I'm Yusuf. This is my personal playground on the web, developed mostly (completely) through vibe coding — an eccentric digital workshop where me and my agent friends build interactive canvas simulations, zero-jank WebAudio tools, and self-developed production applications.",
+    'hero.tagline': "Hey, I'm Yusuf. This is my personal playground on the web — home to 32 experimental laboratories coded side-by-side with autonomous AI agents at midnight instead of corporate buzzwords, and systems I built myself.",
     'hero.btn.sandboxes': 'EXPLORE SANDBOXES',
     'hero.btn.whoami': 'IDENTITY & ARSENAL',
     'hero.btn.cli': 'OPEN TERMINAL [~]',
