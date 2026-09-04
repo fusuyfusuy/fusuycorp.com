@@ -663,6 +663,9 @@ import('../src/utils/terminal/vfs.ts').then(async ({ VirtualFileSystem }) => {
   // Verify Option A Sandbox HUD and Fullscreen standardization across all 32 sandboxes
   execSync('node tests/verify-sandbox-hud-standardization.mjs', { stdio: 'inherit' });
 
+  // Verify Zero Temporal Dead Zone (TDZ) or variable hoisting hazards in scripts
+  execSync('node tests/audit-tdz-and-scope.mjs', { stdio: 'inherit' });
+
   // 15. Assert Sandbox Category Filters & Previous/Next Pagination Navigation
   console.log('\n8. Asserting Sandbox Category Filters & Previous/Next Navigation...');
   const trIndexHtml = fs.readFileSync('dist/sandboxes/index.html', 'utf-8');
