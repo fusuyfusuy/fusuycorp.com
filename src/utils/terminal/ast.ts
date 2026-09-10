@@ -562,8 +562,7 @@ export class ShellEvaluator {
         ctx.lastExitCode = 2;
         ctx.ctx.appendOutput(`<div class="text-red-400 font-mono text-xs">${escapeHtml(getTerminalI18n(lang).errors.redirNoTarget(stageNode.redirError))}</div>`);
         terminalSound.playTerminalBell(true);
-        currentStdin = '';
-        continue;
+        return 2;
       }
 
       if (stageNode.rawTokens.length === 0) continue;

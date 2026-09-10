@@ -611,7 +611,7 @@ const { lang = 'tr' } = Astro.props;
         persistTutorialChoice('n');
         tutorialPhase = null;
         appendOutput(tutorialDismissHtml());
-        return 'consumed';
+        return 'proceed';
       }
       const step = tutorialPhase as number;
       if (t === 'skip') {
