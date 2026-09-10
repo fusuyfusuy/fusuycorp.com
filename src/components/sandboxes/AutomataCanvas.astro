@@ -348,17 +348,17 @@ const labels = {
 
 <script>
   let rafId: number | null = null;
-  let animTimer: any = null;
   let audioCtx: AudioContext | null = null;
   let audioMuted = true;
 
   function initAutomata() {
     if (rafId !== null) cancelAnimationFrame(rafId);
-    if (animTimer !== null) clearTimeout(animTimer);
 
     const canvas = document.getElementById('automata-canvas') as HTMLCanvasElement | null;
     const container = document.getElementById('cellular-automata-sandbox-container') || document.getElementById('automata-sandbox-container');
     if (!canvas || !container) return;
+    if ((container as any).__sandboxBooted) return;
+    (container as any).__sandboxBooted = true;
 
     const ctx = canvas.getContext('2d', { alpha: false });
     if (!ctx) return;
@@ -403,6 +403,19 @@ const labels = {
     const LENIA_MU = 0.15;
     const LENIA_SIGMA = 0.035;
     const LENIA_DT = 0.15;
+    // Precomputed annular kernel taps: weight depends only on (dr,dc)
+    const LENIA_TAPS: { dr: number; dc: number; w: number }[] = [];
+    let LENIA_WEIGHT_SUM = 0;
+    for (let tdr = -LENIA_R; tdr <= LENIA_R; tdr += 2) {
+      for (let tdc = -LENIA_R; tdc <= LENIA_R; tdc += 2) {
+        const tdist = Math.sqrt(tdr * tdr + tdc * tdc);
+        if (tdist <= LENIA_R) {
+          const tw = Math.exp(-Math.pow((tdist / LENIA_R - 0.5) / 0.15, 2));
+          LENIA_TAPS.push({ dr: tdr, dc: tdc, w: tw });
+          LENIA_WEIGHT_SUM += tw;
+        }
+      }
+    }
 
     // WebAudio Harmonic Engine
     const PENTATONIC_FREQS = [261.63, 293.66, 329.63, 392.00, 440.00, 523.25, 587.33, 659.25, 783.99, 880.00, 1046.50];
@@ -467,13 +480,18 @@ const labels = {
       if (!canvas || !container) return;
       const oldCols = cols;
       const oldRows = rows;
-      const rect = container.getBoundingClientRect();
-      canvas.width = rect.width;
-      canvas.height = rect.height;
+      const host = canvas.parentElement || container;
+      const rect = host.getBoundingClientRect();
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      const cssW = Math.max(1, rect.width);
+      const cssH = Math.max(1, rect.height);
+      canvas.width = Math.floor(cssW * dpr);
+      canvas.height = Math.floor(cssH * dpr);
+      ctx?.setTransform(dpr, 0, 0, dpr, 0, 0);
 
       CELL_SIZE = currentRegime === 'lenia' ? 5 : 8;
-      cols = Math.max(16, Math.floor(canvas.width / CELL_SIZE));
-      rows = Math.max(16, Math.floor(canvas.height / CELL_SIZE));
+      cols = Math.max(16, Math.floor(cssW / CELL_SIZE));
+      rows = Math.max(16, Math.floor(cssH / CELL_SIZE));
 
       const size = cols * rows;
       const newGrid = new Uint8Array(size);
@@ -772,20 +790,13 @@ const labels = {
           let sum = 0;
           let weightSum = 0;
 
-          // Radial Gaussian annular convolution kernel
-          for (let dr = -LENIA_R; dr <= LENIA_R; dr += 2) {
-            for (let dc = -LENIA_R; dc <= LENIA_R; dc += 2) {
-              const dist = Math.sqrt(dr * dr + dc * dc);
-              if (dist <= LENIA_R) {
-                const normDist = dist / LENIA_R;
-                // Annular peak at normDist = 0.5
-                const weight = Math.exp(-Math.pow((normDist - 0.5) / 0.15, 2));
-                const nIdx = getIndex(c + dc, r + dr);
-                sum += leniaField[nIdx] * weight;
-                weightSum += weight;
-              }
-            }
+          // Radial Gaussian annular convolution via precomputed taps
+          for (let ti = 0; ti < LENIA_TAPS.length; ti++) {
+            const tap = LENIA_TAPS[ti];
+            const nIdx = getIndex(c + tap.dc, r + tap.dr);
+            sum += leniaField[nIdx] * tap.w;
           }
+          weightSum = LENIA_WEIGHT_SUM;
 
           const u = weightSum > 0 ? sum / weightSum : 0;
           // Growth mapping function G(u)
@@ -839,7 +850,7 @@ const labels = {
 
       // Dark background
       ctx.fillStyle = '#08090c';
-      ctx.fillRect(0, 0, canvas.width, canvas.height);
+      ctx.fillRect(0, 0, cols * CELL_SIZE, rows * CELL_SIZE);
 
       if (currentRegime === 'lenia') {
         // Continuous Lenia bioluminescent rendering
@@ -1452,6 +1463,7 @@ const labels = {
     window.addEventListener('mouseup', onMouseUp);
 
     // Touch support
+    canvas.style.touchAction = 'none';
     canvas.addEventListener('touchstart', (e) => {
       if (e.touches.length > 0) {
         isDrawing = true;
@@ -1459,16 +1471,19 @@ const labels = {
       }
     }, { passive: true });
 
-    canvas.addEventListener('touchmove', (e) => {
+    const onTouchMove = (e: TouchEvent) => {
       if (isDrawing && e.touches.length > 0) {
+        e.preventDefault();
         handleDraw(e.touches[0].clientX, e.touches[0].clientY);
       }
-    }, { passive: true });
+    };
+    canvas.addEventListener('touchmove', onTouchMove, { passive: false });
 
     const onTouchEnd = () => {
       isDrawing = false;
     };
     window.addEventListener('touchend', onTouchEnd);
+    window.addEventListener('touchcancel', onTouchEnd);
 
     // Control Buttons
     const isTr = container.getAttribute('data-lang') === 'tr' || document.documentElement.lang === 'tr' || !window.location.pathname.startsWith('/en');
@@ -1556,8 +1571,9 @@ const labels = {
     const speedDisplay = document.getElementById('speed-display');
     speedSlider?.addEventListener('input', (e) => {
       const val = parseInt((e.target as HTMLInputElement).value, 10);
-      fps = val;
-      if (speedDisplay) speedDisplay.textContent = `${val} FPS`;
+      if (!Number.isFinite(val)) return;
+      fps = Math.max(2, Math.min(60, val));
+      if (speedDisplay) speedDisplay.textContent = `${fps} FPS`;
     });
 
     // Trail toggle
@@ -1615,11 +1631,12 @@ const labels = {
     // Teardown listener on astro:before-swap
     const teardown = () => {
       if (rafId !== null) cancelAnimationFrame(rafId);
-      if (animTimer !== null) clearTimeout(animTimer);
       window.removeEventListener('resize', resize);
       window.removeEventListener('keydown', onKeyDown);
       window.removeEventListener('mouseup', onMouseUp);
       window.removeEventListener('touchend', onTouchEnd);
+      window.removeEventListener('touchcancel', onTouchEnd);
+      canvas.removeEventListener('touchmove', onTouchMove);
       container.removeEventListener('sandbox:plus-toggle', onPlusToggle);
       if (audioCtx) {
         try {

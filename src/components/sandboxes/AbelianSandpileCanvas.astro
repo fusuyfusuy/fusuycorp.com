@@ -9,21 +9,15 @@ const { lang = 'tr' } = Astro.props;
 const labels = {
   tr: {
     title: "ABELIAN KUM YIĞINI",
-    dropRate: "KUM DÖKME HIZI",
-    colorPalette: "RENK PALETİ",
-    clear: "🗑 TEMİZLE",
-    avalanche: "⚡ ÇIĞ BAŞLAT",
+    clear: "🧹 IZGARAYI TEMİZLE",
     centerDrop: "⏳ MERKEZE DÖK",
-    tip: "💡 İPUCU: Öz-örgütlü fraktal çığları başlatmak için tuvale tıklayıp kum tanesi bırakın."
+    tip: "💡 İPUCU: İmleçte kum yığını bırakmak için tuvale tıklayın, iz bırakmak için sürükleyin."
   },
   en: {
     title: "ABELIAN SANDPILE MODEL",
-    dropRate: "SAND DROP RATE",
-    colorPalette: "COLOR PALETTE",
-    clear: "🗑 CLEAR",
-    avalanche: "⚡ TRIGGER AVALANCHE",
+    clear: "🧹 CLEAR GRID",
     centerDrop: "⏳ DROP AT CENTER",
-    tip: "💡 TIP: Click to deposit grains and observe self-organized critical fractal avalanches."
+    tip: "💡 TIP: Click the canvas to drop sand at the cursor, drag to pour a trail."
   }
 }[lang === 'en' ? 'en' : 'tr'];
 ---
@@ -41,7 +35,7 @@ const labels = {
     <div id="sandpile-hud-header" class="flex items-center justify-between border-b-2 border-black pb-2 mb-3 cursor-pointer select-none">
       <div class="font-black text-sm uppercase flex items-center space-x-1.5 truncate">
         <span class="w-2.5 h-2.5 bg-[#ffe600] inline-block border border-black animate-pulse"></span>
-        <span>ABELIAN SANDPILE HUD</span>
+        <span>{labels.title}</span>
       </div>
       <div class="flex items-center space-x-1.5 flex-shrink-0 ml-2">
         <span class="px-1.5 py-0.5 bg-black text-[#00f0ff] font-bold text-[10px]" id="sandpile-status">RUNNING</span>
@@ -67,7 +61,7 @@ const labels = {
       </label>
       <div class="grid grid-cols-2 gap-1 text-[10px]">
         <button class="sp-mode brutal-btn py-1 px-1.5 text-left bg-[#ffe600] text-black" data-mode="center">
-          🏔️ CENTER DROP
+          {labels.centerDrop}
         </button>
         <button class="sp-mode brutal-btn py-1 px-1.5 text-left bg-white text-black" data-mode="rain">
           🌧️ FRACTAL RAIN
@@ -121,12 +115,12 @@ const labels = {
         id="clear-sand-btn"
         class="py-1 px-2 bg-neutral-200 text-black font-bold uppercase border-2 border-black shadow-[2px_2px_0px_0px_#000] hover:bg-[#ff2a85] hover:text-white cursor-pointer"
       >
-        🧹 CLEAR GRID
+        {labels.clear}
       </button>
     </div>
 
     <div class="text-[10px] text-neutral-500 pt-1">
-      [Click on canvas to drop sand grains at cursor]
+      {labels.tip}
     </div>
       </div>
   </div>
@@ -143,6 +137,8 @@ const labels = {
     const container = document.getElementById('sandpile-container');
     const canvas = document.getElementById('sandpile-canvas') as HTMLCanvasElement;
     if (!container || !canvas) return;
+    if ((container as any).__sandboxBooted) return;
+    (container as any).__sandboxBooted = true;
 
     const ctx = canvas.getContext('2d');
     if (!ctx) return;
@@ -196,7 +192,9 @@ const labels = {
     });
 
     speedSlider?.addEventListener('input', () => {
-      subSteps = parseInt(speedSlider.value, 10);
+      const sv = parseInt(speedSlider.value, 10);
+      if (!Number.isFinite(sv)) return;
+      subSteps = Math.max(1, Math.min(60, sv));
       if (speedVal) speedVal.textContent = `${subSteps}x`;
     });
 
@@ -210,18 +208,22 @@ const labels = {
       totalTopples = 0;
     });
 
-    // Step Simulation
+    // Step Simulation (ping-pong buffers: scatter into a zeroed grid, then
+    // swap references — one pass instead of copy+sweep+copy. Open/dissipative
+    // boundary is INTENTIONAL: off-edge grains fall off the pile, which is
+    // required for SOC stationarity. Do not "fix" into conservation.)
     function step() {
-      nextGrid.set(grid);
+      nextGrid.fill(0);
       let toppled = false;
 
       for (let y = 0; y < GRID_SIZE; y++) {
         for (let x = 0; x < GRID_SIZE; x++) {
-          const num = grid[IX(x, y)];
-          if (num >= 4) {
-            const count = Math.floor(num / 4);
-            nextGrid[IX(x, y)] -= count * 4;
+          const idx = IX(x, y);
+          const num = grid[idx];
+          const count = num >= 4 ? Math.floor(num / 4) : 0;
+          nextGrid[idx] += num - count * 4;
 
+          if (count > 0) {
             if (x > 0) nextGrid[IX(x - 1, y)] += count;
             if (x < GRID_SIZE - 1) nextGrid[IX(x + 1, y)] += count;
             if (y > 0) nextGrid[IX(x, y - 1)] += count;
@@ -233,7 +235,9 @@ const labels = {
         }
       }
 
-      grid.set(nextGrid);
+      const tmp = grid;
+      grid = nextGrid;
+      nextGrid = tmp;
 
       if (mode === 'rain' && Math.random() < 0.3) {
         const rx = Math.floor(Math.random() * (GRID_SIZE - 20) + 10);
@@ -244,22 +248,38 @@ const labels = {
       return toppled;
     }
 
-    // Pointer Interaction
-    canvas.addEventListener('click', (e) => {
+    // Pointer Interaction: click/tap pours, drag pours a trail
+    canvas.style.touchAction = 'none';
+    function pourAt(clientX: number, clientY: number, amount: number) {
       const rect = canvas.getBoundingClientRect();
-      const clickX = Math.floor(((e.clientX - rect.left) / rect.width) * GRID_SIZE);
-      const clickY = Math.floor(((e.clientY - rect.top) / rect.height) * GRID_SIZE);
+      const clickX = Math.floor(((clientX - rect.left) / rect.width) * GRID_SIZE);
+      const clickY = Math.floor(((clientY - rect.top) / rect.height) * GRID_SIZE);
       if (clickX >= 0 && clickX < GRID_SIZE && clickY >= 0 && clickY < GRID_SIZE) {
-        grid[IX(clickX, clickY)] += 4000;
+        grid[IX(clickX, clickY)] += amount;
       }
+    }
+    let pouring = false;
+    canvas.addEventListener('pointerdown', (e) => {
+      pouring = true;
+      canvas.setPointerCapture?.(e.pointerId);
+      pourAt(e.clientX, e.clientY, 4000);
     });
+    canvas.addEventListener('pointermove', (e) => {
+      if (pouring) pourAt(e.clientX, e.clientY, 1500);
+    });
+    const stopPour = () => { pouring = false; };
+    canvas.addEventListener('pointerup', stopPour);
+    canvas.addEventListener('pointercancel', stopPour);
 
-    // Resize
+    // Resize (wrapper rect + DPR; grid itself is fixed 180x180)
     function resize() {
-      const rect = container?.getBoundingClientRect();
+      const host = canvas.parentElement || container;
+      const rect = host?.getBoundingClientRect();
       if (!rect) return;
-      canvas.width = rect.width;
-      canvas.height = rect.height;
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      canvas.width = Math.max(1, Math.round(rect.width * dpr));
+      canvas.height = Math.max(1, Math.round(rect.height * dpr));
+      ctx?.setTransform(dpr, 0, 0, dpr, 0, 0);
     }
     resize();
     onResize = resize;
@@ -295,10 +315,25 @@ const labels = {
       ]
     };
 
-    function render() {
-      for (let s = 0; s < subSteps; s++) {
-        step();
+    // Fixed-step accumulator: identical relaxation speed on 60/120 Hz displays
+    const PILE_FRAME_MS = 1000 / 60;
+    let pileAcc = 0;
+    let lastPileStep = performance.now();
+    function render(now: number = performance.now()) {
+      let frameMs = now - lastPileStep;
+      lastPileStep = now;
+      if (!Number.isFinite(frameMs) || frameMs < 0) frameMs = PILE_FRAME_MS;
+      if (frameMs > 250) frameMs = 250;
+      pileAcc += frameMs;
+      let n = 0;
+      while (pileAcc >= PILE_FRAME_MS && n < 4) {
+        for (let s = 0; s < subSteps; s++) {
+          step();
+        }
+        pileAcc -= PILE_FRAME_MS;
+        n++;
       }
+      if (n === 4) pileAcc = 0;
 
       const activeColors = colorMaps[palette as keyof typeof colorMaps] || colorMaps.neon;
 
@@ -317,7 +352,7 @@ const labels = {
       offCtx!.putImageData(imgData, 0, 0);
 
       ctx!.imageSmoothingEnabled = false;
-      ctx!.drawImage(offscreen, 0, 0, canvas.width, canvas.height);
+      ctx!.drawImage(offscreen, 0, 0, canvas.clientWidth || canvas.width, canvas.clientHeight || canvas.height);
 
       if (toppleCounter) {
         toppleCounter.textContent = totalTopples.toLocaleString();

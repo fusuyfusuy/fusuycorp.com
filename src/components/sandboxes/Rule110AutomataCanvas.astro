@@ -145,6 +145,8 @@ const labels = {
     }
     const canvas = document.getElementById('rule110-canvas') as HTMLCanvasElement;
     if (!canvas) return;
+    if ((canvas as any).__sandboxBooted) return;
+    (canvas as any).__sandboxBooted = true;
     const ctx = canvas.getContext('2d', { alpha: false });
     if (!ctx) return;
 
@@ -165,8 +167,14 @@ const labels = {
 
     function resize() {
       const rect = canvas.getBoundingClientRect();
-      width = canvas.width = Math.floor(rect.width);
-      height = canvas.height = Math.floor(rect.height);
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      const cssW = Math.max(1, rect.width);
+      const cssH = Math.max(1, rect.height);
+      canvas.width = Math.floor(cssW * dpr);
+      canvas.height = Math.floor(cssH * dpr);
+      ctx?.setTransform(dpr, 0, 0, dpr, 0, 0);
+      width = cssW;
+      height = cssH;
       cols = Math.floor(width / CELL_SIZE);
       rows = Math.floor(height / CELL_SIZE);
       reset();
@@ -282,7 +290,8 @@ const labels = {
       btn.addEventListener('click', (e) => {
         const target = e.currentTarget as HTMLElement;
         const r = parseInt(target.getAttribute('data-rule') || '110', 10);
-        ruleNum = r;
+        if (!Number.isFinite(r)) return;
+        ruleNum = Math.max(0, Math.min(255, r));
         document.querySelectorAll('.rule-preset').forEach(b => {
           b.className = 'rule-preset brutal-btn py-1 px-1.5 text-left bg-white text-black';
         });
@@ -320,20 +329,28 @@ const labels = {
 
     const speedSlider = document.getElementById('rule-speed-slider') as HTMLInputElement;
     speedSlider?.addEventListener('input', (e) => {
-      speedRowsPerSec = parseInt((e.target as HTMLInputElement).value, 10);
+      const sv = parseInt((e.target as HTMLInputElement).value, 10);
+      if (!Number.isFinite(sv)) return;
+      speedRowsPerSec = Math.max(5, Math.min(120, sv));
       const val = document.getElementById('rule-speed-val');
       if (val) val.textContent = `${speedRowsPerSec} rows/s`;
     });
 
-    // Flip Seed Bits on Click
-    canvas.addEventListener('click', (e) => {
+    // Flip Seed Bits on Click / Tap
+    canvas.style.touchAction = 'none';
+    function flipSeedAt(clientX: number) {
       const rect = canvas.getBoundingClientRect();
-      const clickX = e.clientX - rect.left;
-      const col = Math.floor(clickX / CELL_SIZE);
+      const col = Math.floor((clientX - rect.left) / CELL_SIZE);
       if (col >= 0 && col < cols) {
         currentRow[col] = currentRow[col] ? 0 : 1;
       }
+    }
+    canvas.addEventListener('click', (e) => {
+      flipSeedAt(e.clientX);
     });
+    canvas.addEventListener('touchstart', (e) => {
+      if (e.touches.length > 0) flipSeedAt(e.touches[0].clientX);
+    }, { passive: true });
 
     // Main Render Loop
     function render(now: number) {

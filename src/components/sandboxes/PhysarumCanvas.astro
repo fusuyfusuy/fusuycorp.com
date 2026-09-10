@@ -123,7 +123,7 @@ const labels = {
     </div>
 
     <div class="text-[10px] text-neutral-500 pt-1">
-      [35,000 sensory agents navigating chemo-attractant trails]
+      [30,000 sensory agents navigating chemo-attractant trails]
     </div>
       </div>
   </div>
@@ -140,6 +140,8 @@ const labels = {
     const container = document.getElementById('physarum-container');
     const canvas = document.getElementById('physarum-canvas') as HTMLCanvasElement;
     if (!container || !canvas) return;
+    if ((container as any).__sandboxBooted) return;
+    (container as any).__sandboxBooted = true;
 
     const ctx = canvas.getContext('2d');
     if (!ctx) return;
@@ -158,7 +160,10 @@ const labels = {
     let sensorAngle = 45 * (Math.PI / 180);
     let sensorDist = 9;
     let decayFactor = 0.94;
+    // Jones 2010 defaults: fixed turn rate (rad/step) and agent speed
+    // (sim-px/step); tuned for the 320x220 lattice, intentionally not UI-exposed
     let turnSpeed = 0.4;
+    const AGENT_SPEED = 1.2;
     let clickAction: 'food' | 'repel' = 'food';
 
     actionBtns.forEach(btn => {
@@ -170,18 +175,25 @@ const labels = {
     });
 
     angleSlider?.addEventListener('input', () => {
-      sensorAngle = parseInt(angleSlider.value, 10) * (Math.PI / 180);
-      if (angleVal) angleVal.textContent = `${angleSlider.value}°`;
+      const av = parseInt(angleSlider.value, 10);
+      if (!Number.isFinite(av)) return;
+      const deg = Math.max(5, Math.min(120, av));
+      sensorAngle = deg * (Math.PI / 180);
+      if (angleVal) angleVal.textContent = `${deg}°`;
     });
 
     distSlider?.addEventListener('input', () => {
-      sensorDist = parseInt(distSlider.value, 10);
-      if (distVal) distVal.textContent = `${distSlider.value} px`;
+      const dv = parseInt(distSlider.value, 10);
+      if (!Number.isFinite(dv)) return;
+      sensorDist = Math.max(2, Math.min(40, dv));
+      if (distVal) distVal.textContent = `${sensorDist} px`;
     });
 
     decaySlider?.addEventListener('input', () => {
-      decayFactor = parseFloat(decaySlider.value);
-      if (decayVal) decayVal.textContent = decaySlider.value;
+      const fv = parseFloat(decaySlider.value);
+      if (!Number.isFinite(fv)) return;
+      decayFactor = Math.max(0.5, Math.min(0.99, fv));
+      if (decayVal) decayVal.textContent = decayFactor.toFixed(2);
     });
 
     // Sim Dimensions
@@ -242,8 +254,8 @@ const labels = {
           angle[i] += turnSpeed;
         }
 
-        posX[i] += Math.cos(angle[i]) * 1.2;
-        posY[i] += Math.sin(angle[i]) * 1.2;
+        posX[i] += Math.cos(angle[i]) * AGENT_SPEED;
+        posY[i] += Math.sin(angle[i]) * AGENT_SPEED;
 
         // Bounce boundaries
         if (posX[i] < 0) { posX[i] = 0; angle[i] = Math.PI - angle[i]; }
@@ -270,14 +282,24 @@ const labels = {
           diffusedMap[y * simW + x] = (sum / 9.0) * decayFactor;
         }
       }
+      // Refresh the 1px border ring (loop above writes interior only)
+      for (let bx = 0; bx < simW; bx++) {
+        diffusedMap[bx] = trailMap[bx] * decayFactor;
+        diffusedMap[(simH - 1) * simW + bx] = trailMap[(simH - 1) * simW + bx] * decayFactor;
+      }
+      for (let by = 0; by < simH; by++) {
+        diffusedMap[by * simW] = trailMap[by * simW] * decayFactor;
+        diffusedMap[by * simW + simW - 1] = trailMap[by * simW + simW - 1] * decayFactor;
+      }
       trailMap.set(diffusedMap);
     }
 
-    // Click handler for food injection
-    canvas.addEventListener('click', (e) => {
+    // Food/repel painting: click/tap stamps, drag paints a trail
+    canvas.style.touchAction = 'none';
+    function stampAt(clientX: number, clientY: number) {
       const rect = canvas.getBoundingClientRect();
-      const clickX = Math.floor(((e.clientX - rect.left) / rect.width) * simW);
-      const clickY = Math.floor(((e.clientY - rect.top) / rect.height) * simH);
+      const clickX = Math.floor(((clientX - rect.left) / rect.width) * simW);
+      const clickY = Math.floor(((clientY - rect.top) / rect.height) * simH);
       const radius = 12;
 
       for (let dy = -radius; dy <= radius; dy++) {
@@ -289,14 +311,29 @@ const labels = {
           }
         }
       }
+    }
+    let stamping = false;
+    canvas.addEventListener('pointerdown', (e) => {
+      stamping = true;
+      canvas.setPointerCapture?.(e.pointerId);
+      stampAt(e.clientX, e.clientY);
     });
+    canvas.addEventListener('pointermove', (e) => {
+      if (stamping) stampAt(e.clientX, e.clientY);
+    });
+    const stopStamp = () => { stamping = false; };
+    canvas.addEventListener('pointerup', stopStamp);
+    canvas.addEventListener('pointercancel', stopStamp);
 
-    // Resize
+    // Resize (wrapper rect + DPR; sim lattice is fixed 320x220)
     function resize() {
-      const rect = container?.getBoundingClientRect();
+      const host = canvas.parentElement || container;
+      const rect = host?.getBoundingClientRect();
       if (!rect) return;
-      canvas.width = rect.width;
-      canvas.height = rect.height;
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      canvas.width = Math.max(1, Math.round(rect.width * dpr));
+      canvas.height = Math.max(1, Math.round(rect.height * dpr));
+      ctx?.setTransform(dpr, 0, 0, dpr, 0, 0);
     }
     resize();
     onResize = resize;
@@ -313,6 +350,9 @@ const labels = {
     let lastTime = performance.now();
     let frameCount = 0;
     let fpsTimer = 0;
+    const PHYS_STEP_MS = 1000 / 60;
+    let physAcc = 0;
+    let lastPhysStep = performance.now();
 
     function render(now: number) {
       const dtMs = now - lastTime;
@@ -325,8 +365,20 @@ const labels = {
         fpsTimer = 0;
       }
 
-      updateAgents();
-      diffuseAndEvaporate();
+      // Fixed-step accumulator: identical growth speed on 60/120 Hz displays
+      let physFrameMs = now - lastPhysStep;
+      lastPhysStep = now;
+      if (!Number.isFinite(physFrameMs) || physFrameMs < 0) physFrameMs = PHYS_STEP_MS;
+      if (physFrameMs > 250) physFrameMs = 250;
+      physAcc += physFrameMs;
+      let physSteps = 0;
+      while (physAcc >= PHYS_STEP_MS && physSteps < 3) {
+        updateAgents();
+        diffuseAndEvaporate();
+        physAcc -= PHYS_STEP_MS;
+        physSteps++;
+      }
+      if (physSteps === 3) physAcc = 0;
 
       // Convert trail map to high-contrast neon green/gold pixels
       for (let i = 0; i < trailMap.length; i++) {
@@ -350,7 +402,7 @@ const labels = {
 
       // Blit to display canvas with smoothing disabled
       ctx!.imageSmoothingEnabled = false;
-      ctx!.drawImage(offscreen, 0, 0, canvas.width, canvas.height);
+      ctx!.drawImage(offscreen, 0, 0, canvas.clientWidth || canvas.width, canvas.clientHeight || canvas.height);
 
       rafId = requestAnimationFrame(render);
     }

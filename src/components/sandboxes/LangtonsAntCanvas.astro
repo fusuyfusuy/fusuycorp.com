@@ -11,21 +11,17 @@ const labels = {
     title: "LANGTON KARINCASI",
     ruleString: "KURAL DİZGİSİ (L/R)",
     speed: "SİMÜLASYON HIZI",
-    antCount: "KARINCA SAYISI",
     clear: "🗑 TEMİZLE",
     spawnAnt: "🐜 YENİ KARINCA",
-    highway: "🛣 OTOYOL DESENİ",
-    tip: "💡 İPUCU: Karıncaların kaotik hareketten 10.000 adım sonra düzenli bir otoyol inşa etmesini izleyin."
+    tip: "💡 İPUCU: Tuvale tıklayarak yeni karınca bırakın (en fazla 24)."
   },
   en: {
     title: "LANGTON'S ANT AUTOMATON",
     ruleString: "RULE SEQUENCE (L/R)",
     speed: "SIMULATION SPEED",
-    antCount: "ANT COLONY SIZE",
     clear: "🗑 CLEAR",
     spawnAnt: "🐜 SPAWN ANT",
-    highway: "🛣 HIGHWAY PATTERN",
-    tip: "💡 TIP: Watch chaotic trajectories spontaneously synchronize into an emergent 104-step highway."
+    tip: "💡 TIP: Click the canvas to drop a new ant (max 24)."
   }
 }[lang === 'en' ? 'en' : 'tr'];
 ---
@@ -43,7 +39,7 @@ const labels = {
     <div id="ant-hud-header" class="flex items-center justify-between border-b-2 border-black pb-2 mb-3 cursor-pointer select-none">
       <div class="font-black text-sm uppercase flex items-center space-x-1.5 truncate">
         <span class="w-2.5 h-2.5 bg-[#ff2a85] inline-block border border-black animate-pulse"></span>
-        <span>LANGTON'S ANT HUD</span>
+        <span>{labels.title}</span>
       </div>
       <div class="flex items-center space-x-1.5 flex-shrink-0 ml-2">
         <button 
@@ -70,7 +66,7 @@ const labels = {
     <!-- Rule String Input -->
     <div>
       <label class="block font-bold uppercase text-[10px] text-neutral-600 mb-1">
-        // TURING RULE STRING (L = Left, R = Right)
+        // {labels.ruleString} (L = Left, R = Right)
       </label>
       <input 
         type="text" 
@@ -111,7 +107,7 @@ const labels = {
     <div class="space-y-2 pt-1 border-t border-neutral-200">
       <div>
         <div class="flex justify-between text-[10px] font-bold mb-1">
-          <span>SPEED (STEPS/FRAME)</span>
+          <span>{labels.speed}</span>
           <span id="ant-speed-val" class="text-black font-bold">100x</span>
         </div>
         <input type="range" id="ant-speed" min="5" max="500" step="10" value="100" class="w-full accent-black cursor-pointer" />
@@ -129,18 +125,18 @@ const labels = {
         id="add-ant-btn"
         class="py-1 px-2 bg-[#00f0ff] text-black font-bold uppercase border-2 border-black shadow-[2px_2px_0px_0px_#000] hover:bg-[#ffe600] cursor-pointer"
       >
-        🐜 +1 ANT
+        {labels.spawnAnt}
       </button>
       <button 
         id="reset-ant-btn"
         class="py-1 px-2 bg-neutral-200 text-black font-bold uppercase border-2 border-black shadow-[2px_2px_0px_0px_#000] hover:bg-[#ff2a85] hover:text-white cursor-pointer"
       >
-        🧹 RESET
+        {labels.clear}
       </button>
     </div>
 
     <div class="text-[10px] text-neutral-500 pt-1">
-      [Click on canvas to drop a new Ant at pointer]
+      {labels.tip}
     </div>
       </div>
   </div>
@@ -157,6 +153,8 @@ const labels = {
     const container = document.getElementById('ant-container');
     const canvas = document.getElementById('ant-canvas') as HTMLCanvasElement;
     if (!container || !canvas) return;
+    if ((container as any).__sandboxBooted) return;
+    (container as any).__sandboxBooted = true;
 
     const ctx = canvas.getContext('2d');
     if (!ctx) return;
@@ -240,36 +238,49 @@ const labels = {
     });
 
     speedSlider?.addEventListener('input', () => {
-      stepsPerFrame = parseInt(speedSlider.value, 10);
+      const sv = parseInt(speedSlider.value, 10);
+      if (!Number.isFinite(sv)) return;
+      stepsPerFrame = Math.max(5, Math.min(500, sv));
       if (speedVal) speedVal.textContent = `${stepsPerFrame}x`;
     });
 
+    const MAX_ANTS = 24;
+    function addAnt(x: number, y: number, color: string) {
+      ants.push({
+        x: Math.max(0, Math.min(GRID_SIZE - 1, x)),
+        y: Math.max(0, Math.min(GRID_SIZE - 1, y)),
+        dir: Math.floor(Math.random() * 4),
+        color
+      });
+      while (ants.length > MAX_ANTS) ants.shift();
+    }
     addAntBtn?.addEventListener('click', () => {
       const colors = ['#ffe600', '#00f0ff', '#ff2a85', '#10b981', '#ffffff'];
-      ants.push({
-        x: Math.floor(Math.random() * (GRID_SIZE - 40) + 20),
-        y: Math.floor(Math.random() * (GRID_SIZE - 40) + 20),
-        dir: Math.floor(Math.random() * 4),
-        color: colors[ants.length % colors.length]
-      });
+      addAnt(
+        Math.floor(Math.random() * (GRID_SIZE - 40) + 20),
+        Math.floor(Math.random() * (GRID_SIZE - 40) + 20),
+        colors[ants.length % colors.length]
+      );
     });
 
     resetBtn?.addEventListener('click', resetGrid);
 
-    // Pointer
-    canvas.addEventListener('click', (e) => {
+    // Pointer: click/tap spawns an ant (capped at MAX_ANTS)
+    canvas.style.touchAction = 'none';
+    function spawnAntAt(clientX: number, clientY: number) {
       const rect = canvas.getBoundingClientRect();
-      const clickX = Math.floor(((e.clientX - rect.left) / rect.width) * GRID_SIZE);
-      const clickY = Math.floor(((e.clientY - rect.top) / rect.height) * GRID_SIZE);
+      const clickX = Math.floor(((clientX - rect.left) / rect.width) * GRID_SIZE);
+      const clickY = Math.floor(((clientY - rect.top) / rect.height) * GRID_SIZE);
       if (clickX >= 0 && clickX < GRID_SIZE && clickY >= 0 && clickY < GRID_SIZE) {
-        ants.push({
-          x: clickX,
-          y: clickY,
-          dir: Math.floor(Math.random() * 4),
-          color: '#ff2a85'
-        });
+        addAnt(clickX, clickY, '#ff2a85');
       }
+    }
+    canvas.addEventListener('click', (e) => {
+      spawnAntAt(e.clientX, e.clientY);
     });
+    canvas.addEventListener('touchstart', (e) => {
+      if (e.touches.length > 0) spawnAntAt(e.touches[0].clientX, e.touches[0].clientY);
+    }, { passive: true });
 
     // Step Ant Rule
     function step() {
@@ -291,7 +302,8 @@ const labels = {
         // Advance state
         grid[idx] = (state + 1) % ruleLen;
 
-        // Move ant
+        // Move ant (toroidal topology: the 104-step highway wraps and
+        // self-collides instead of extending to infinity — intended)
         if (ant.dir === 0) ant.y = (ant.y - 1 + GRID_SIZE) % GRID_SIZE;
         else if (ant.dir === 1) ant.x = (ant.x + 1) % GRID_SIZE;
         else if (ant.dir === 2) ant.y = (ant.y + 1) % GRID_SIZE;
@@ -301,12 +313,15 @@ const labels = {
       }
     }
 
-    // Resize
+    // Resize (wrapper rect + DPR; grid itself is fixed 240x240)
     function resize() {
-      const rect = container?.getBoundingClientRect();
+      const host = canvas.parentElement || container;
+      const rect = host?.getBoundingClientRect();
       if (!rect) return;
-      canvas.width = rect.width;
-      canvas.height = rect.height;
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      canvas.width = Math.max(1, Math.round(rect.width * dpr));
+      canvas.height = Math.max(1, Math.round(rect.height * dpr));
+      ctx?.setTransform(dpr, 0, 0, dpr, 0, 0);
     }
     resize();
     onResize = resize;
@@ -320,11 +335,28 @@ const labels = {
     const imgData = offCtx!.createImageData(GRID_SIZE, GRID_SIZE);
     const pixels = imgData.data;
 
-    function render() {
+    // Fixed-step accumulator: identical ant speed on 60/120 Hz displays
+    const ANT_FRAME_MS = 1000 / 60;
+    let antAcc = 0;
+    let lastAntStep = performance.now();
+    function render(now: number = performance.now()) {
       if (isRunning) {
-        for (let s = 0; s < stepsPerFrame; s++) {
-          step();
+        let frameMs = now - lastAntStep;
+        lastAntStep = now;
+        if (!Number.isFinite(frameMs) || frameMs < 0) frameMs = ANT_FRAME_MS;
+        if (frameMs > 250) frameMs = 250;
+        antAcc += frameMs;
+        let n = 0;
+        while (antAcc >= ANT_FRAME_MS && n < 4) {
+          for (let s = 0; s < stepsPerFrame; s++) {
+            step();
+          }
+          antAcc -= ANT_FRAME_MS;
+          n++;
         }
+        if (n === 4) antAcc = 0;
+      } else {
+        lastAntStep = now;
       }
 
       for (let i = 0; i < grid.length; i++) {
@@ -341,11 +373,13 @@ const labels = {
       offCtx!.putImageData(imgData, 0, 0);
 
       ctx!.imageSmoothingEnabled = false;
-      ctx!.drawImage(offscreen, 0, 0, canvas.width, canvas.height);
+      const viewW = canvas.clientWidth || canvas.width;
+      const viewH = canvas.clientHeight || canvas.height;
+      ctx!.drawImage(offscreen, 0, 0, viewW, viewH);
 
       // Draw Ant Pointers on Top
-      const scaleX = canvas.width / GRID_SIZE;
-      const scaleY = canvas.height / GRID_SIZE;
+      const scaleX = viewW / GRID_SIZE;
+      const scaleY = viewH / GRID_SIZE;
       ants.forEach(ant => {
         ctx!.fillStyle = ant.color;
         ctx!.beginPath();

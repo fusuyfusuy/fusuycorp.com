@@ -159,6 +159,8 @@ const labels = {
     const container = document.getElementById('smoothlife-container');
     const canvas = document.getElementById('smoothlife-canvas') as HTMLCanvasElement;
     if (!container || !canvas) return;
+    if ((container as any).__sandboxBooted) return;
+    (container as any).__sandboxBooted = true;
 
     const ctx = canvas.getContext('2d');
     if (!ctx) return;
@@ -202,11 +204,46 @@ const labels = {
       return sigma2(n, sigma1(m, 0.5, alpha_m) * (b1 - d1) + d1, sigma1(m, 0.5, alpha_m) * (b2 - d2) + d2, alpha_n);
     }
 
+    // Precomputed convolution taps grouped by dy (radii constant): kills the
+    // per-cell sqrt, comparisons, and row modulos from the hot loop
+    interface TapGroup { dy: number; dx: number[]; inner: number[] }
+    const TAP_GROUPS: TapGroup[] = [];
+    {
+      const rr = Math.floor(ra);
+      for (let gdy = -rr; gdy <= rr; gdy++) {
+        const dxs: number[] = [];
+        const ins: number[] = [];
+        for (let gdx = -rr; gdx <= rr; gdx++) {
+          const d2 = gdx * gdx + gdy * gdy;
+          if (d2 <= ra * ra) {
+            dxs.push(gdx);
+            ins.push(d2 <= ri * ri ? 1 : 0);
+          }
+        }
+        if (dxs.length > 0) TAP_GROUPS.push({ dy: gdy, dx: dxs, inner: ins });
+      }
+    }
+
     function seedSoup() {
       field.fill(0);
       for (let y = Math.floor(H * 0.3); y < Math.floor(H * 0.7); y++) {
         for (let x = Math.floor(W * 0.3); x < Math.floor(W * 0.7); x++) {
           field[y * W + x] = Math.random() > 0.4 ? 1.0 : 0.0;
+        }
+      }
+    }
+
+    function seedChaos() {
+      field.fill(0);
+      for (let b = 0; b < 3; b++) {
+        const cx = Math.floor(W * (0.25 + 0.25 * b) + (Math.random() - 0.5) * 10);
+        const cy = Math.floor(H * 0.5 + (Math.random() - 0.5) * 20);
+        for (let dy = -10; dy <= 10; dy++) {
+          for (let dx = -10; dx <= 10; dx++) {
+            if (dx * dx + dy * dy <= 100) {
+              field[(((cy + dy) % H) + H) % H * W + ((((cx + dx) % W) + W) % W)] = Math.random() > 0.5 ? 1.0 : 0.0;
+            }
+          }
         }
       }
     }
@@ -233,7 +270,8 @@ const labels = {
         btn.className = 'sl-preset brutal-btn py-1 px-1.5 text-left bg-[#ffe600] text-black font-bold';
         const p = btn.getAttribute('data-preset');
         if (p === 'glider') seedGlider();
-        else if (p === 'pulsar' || p === 'chaos') seedSoup();
+        else if (p === 'pulsar') seedSoup();
+        else if (p === 'chaos') seedChaos();
         else {
           field.fill(0);
           for (let i = 0; i < 5; i++) {
@@ -265,16 +303,19 @@ const labels = {
     });
 
     dtSlider?.addEventListener('input', () => {
-      dt = parseFloat(dtSlider.value);
-      if (dtVal) dtVal.textContent = dtSlider.value;
+      const dv = parseFloat(dtSlider.value);
+      if (!Number.isFinite(dv)) return;
+      dt = Math.max(0.05, Math.min(0.3, dv));
+      if (dtVal) dtVal.textContent = dt.toFixed(2);
     });
 
     seedBtn?.addEventListener('click', seedSoup);
     clearBtn?.addEventListener('click', () => field.fill(0));
 
-    // Pointer Interaction
+    // Pointer Interaction: paint mass, Alt/right-click erases (self-repair demos)
+    canvas.style.touchAction = 'none';
     let isMouseDown = false;
-    function paint(clientX: number, clientY: number) {
+    function paint(clientX: number, clientY: number, erase: boolean) {
       const rect = canvas.getBoundingClientRect();
       const px = Math.floor(((clientX - rect.left) / rect.width) * W);
       const py = Math.floor(((clientY - rect.top) / rect.height) * H);
@@ -284,40 +325,45 @@ const labels = {
           const gx = (px + dx + W) % W;
           const gy = (py + dy + H) % H;
           if (dx * dx + dy * dy <= rad * rad) {
-            field[gy * W + gx] = 1.0;
+            field[gy * W + gx] = erase ? 0.0 : 1.0;
           }
         }
       }
     }
 
-    canvas.addEventListener('mousedown', (e) => { isMouseDown = true; paint(e.clientX, e.clientY); });
-    onMouseMove = (e: MouseEvent) => { if (isMouseDown) paint(e.clientX, e.clientY); };
+    canvas.addEventListener('mousedown', (e) => { isMouseDown = true; paint(e.clientX, e.clientY, e.button === 2 || e.altKey); });
+    canvas.addEventListener('contextmenu', (e) => { e.preventDefault(); paint(e.clientX, e.clientY, true); });
+    onMouseMove = (e: MouseEvent) => { if (isMouseDown) paint(e.clientX, e.clientY, (e as PointerEvent).buttons === 2 || e.altKey); };
     window.addEventListener('mousemove', onMouseMove);
     onMouseUp = () => { isMouseDown = false; };
     window.addEventListener('mouseup', onMouseUp);
+    const onPointerDown = (e: PointerEvent) => { isMouseDown = true; paint(e.clientX, e.clientY, e.button === 2 || e.altKey); };
+    canvas.addEventListener('pointerdown', onPointerDown);
+    canvas.addEventListener('pointercancel', onMouseUp);
 
     // Step SmoothLife Continuous Convolution
     function step() {
-      const radOuter = Math.floor(ra);
       const areaInner = Math.PI * ri * ri;
       const areaOuter = Math.PI * (ra * ra - ri * ri);
+      const rowBase = new Int32Array(TAP_GROUPS.length);
 
       for (let y = 0; y < H; y++) {
+        for (let g = 0; g < TAP_GROUPS.length; g++) {
+          rowBase[g] = (((y + TAP_GROUPS[g].dy) % H) + H) % H * W;
+        }
         for (let x = 0; x < W; x++) {
           let sumInner = 0;
           let sumOuter = 0;
 
-          for (let dy = -radOuter; dy <= radOuter; dy++) {
-            for (let dx = -radOuter; dx <= radOuter; dx++) {
-              const d2 = dx * dx + dy * dy;
-              if (d2 <= ra * ra) {
-                const sample = field[((y + dy + H) % H) * W + ((x + dx + W) % W)];
-                if (d2 <= ri * ri) {
-                  sumInner += sample;
-                } else {
-                  sumOuter += sample;
-                }
-              }
+          for (let g = 0; g < TAP_GROUPS.length; g++) {
+            const grp = TAP_GROUPS[g];
+            const rb = rowBase[g];
+            const dxs = grp.dx;
+            const ins = grp.inner;
+            for (let k = 0; k < dxs.length; k++) {
+              const sample = field[rb + (((x + dxs[k]) % W) + W) % W];
+              if (ins[k] === 1) sumInner += sample;
+              else sumOuter += sample;
             }
           }
 
@@ -327,6 +373,7 @@ const labels = {
 
           const currentVal = field[y * W + x];
           let nextVal = currentVal + dt * delta;
+          if (!Number.isFinite(nextVal)) nextVal = 0;
           if (nextVal < 0.0) nextVal = 0.0;
           if (nextVal > 1.0) nextVal = 1.0;
 
@@ -337,12 +384,15 @@ const labels = {
       field.set(nextField);
     }
 
-    // Resize
+    // Resize (wrapper rect + DPR; field is fixed 160x120)
     function resize() {
-      const rect = container?.getBoundingClientRect();
+      const host = canvas.parentElement || container;
+      const rect = host?.getBoundingClientRect();
       if (!rect) return;
-      canvas.width = rect.width;
-      canvas.height = rect.height;
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      canvas.width = Math.max(1, Math.round(rect.width * dpr));
+      canvas.height = Math.max(1, Math.round(rect.height * dpr));
+      ctx?.setTransform(dpr, 0, 0, dpr, 0, 0);
     }
     resize();
     onResize = resize;
@@ -356,9 +406,27 @@ const labels = {
     const imgData = offCtx!.createImageData(W, H);
     const pixels = imgData.data;
 
-    function render() {
+    // Fixed-step accumulator, max 2 steps/frame: slow frames become
+    // slow-motion instead of a convolution death spiral
+    const SL_STEP_MS = 1000 / 60;
+    let slAcc = 0;
+    let lastSlStep = performance.now();
+    function render(now: number = performance.now()) {
       if (isRunning) {
-        step();
+        let frameMs = now - lastSlStep;
+        lastSlStep = now;
+        if (!Number.isFinite(frameMs) || frameMs < 0) frameMs = SL_STEP_MS;
+        if (frameMs > 250) frameMs = 250;
+        slAcc += frameMs;
+        let n = 0;
+        while (slAcc >= SL_STEP_MS && n < 2) {
+          step();
+          slAcc -= SL_STEP_MS;
+          n++;
+        }
+        if (n === 2) slAcc = 0;
+      } else {
+        lastSlStep = now;
       }
 
       for (let i = 0; i < field.length; i++) {
@@ -384,7 +452,7 @@ const labels = {
       offCtx!.putImageData(imgData, 0, 0);
 
       ctx!.imageSmoothingEnabled = true;
-      ctx!.drawImage(offscreen, 0, 0, canvas.width, canvas.height);
+      ctx!.drawImage(offscreen, 0, 0, canvas.clientWidth || canvas.width, canvas.clientHeight || canvas.height);
 
       rafId = requestAnimationFrame(render);
     }
