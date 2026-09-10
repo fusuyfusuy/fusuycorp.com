@@ -265,13 +265,13 @@ const labels = {
     waterfallBtn?.addEventListener('click', () => {
       visMode = 'waterfall';
       waterfallBtn.className = 'brutal-btn py-1 px-1.5 text-left bg-[#ffe600] text-black font-bold';
-      lissajousBtn?.className = 'brutal-btn py-1 px-1.5 text-left bg-white text-black font-bold';
+      if (lissajousBtn) lissajousBtn.className = 'brutal-btn py-1 px-1.5 text-left bg-white text-black font-bold';
     });
 
     lissajousBtn?.addEventListener('click', () => {
       visMode = 'lissajous';
       lissajousBtn.className = 'brutal-btn py-1 px-1.5 text-left bg-[#00f0ff] text-black font-bold';
-      waterfallBtn?.className = 'brutal-btn py-1 px-1.5 text-left bg-white text-black font-bold';
+      if (waterfallBtn) waterfallBtn.className = 'brutal-btn py-1 px-1.5 text-left bg-white text-black font-bold';
     });
 
     smoothSlider?.addEventListener('input', () => {
