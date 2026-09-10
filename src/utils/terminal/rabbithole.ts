@@ -372,15 +372,18 @@ export class RabbitholeGame {
       const isMatch = h === 0x99357622 || h === 0x82f3780b || h === 0xe1883798 || h === 0xe79a663d || normH === 0x99357622 || normH === 0xe1883798 || lower.includes('zero_jank') || lower.includes('zero jank') || lower.includes('zerojank');
       if (isMatch) {
         this.state = 'idle';
+        const token = generateVictoryToken();
 
         if (typeof localStorage !== 'undefined') {
           localStorage.setItem(STORAGE_KEYS.RABBITHOLE_CLEARED, 'true');
+          localStorage.setItem(STORAGE_KEYS.VICTORY_TOKEN, token);
         }
         this.triggerGlitch();
 
         return {
-          output: this.renderVictoryBanner(lang),
-          completed: true
+          output: this.renderVictoryBanner(lang, token),
+          completed: true,
+          token
         };
       } else {
         return {
@@ -400,19 +403,19 @@ export class RabbitholeGame {
     const trimmed = lower.trim();
     switch (step) {
       case 1: // Q1: Philosophy & Code Minimalism -> [B]
-        return trimmed === 'b' || trimmed.startsWith('b') || lower.includes('zero') || lower.includes('toybox') || lower.includes('oyuncak');
+        return trimmed === 'b' || lower.includes('zero') || lower.includes('toybox') || lower.includes('oyuncak');
       case 2: // Q2: Search Engine Stack (Bountools) -> [B]
-        return trimmed === 'b' || trimmed.startsWith('b') || lower.includes('fastapi') || lower.includes('meili') || lower.includes('redis');
+        return trimmed === 'b' || lower.includes('fastapi') || lower.includes('meili') || lower.includes('redis');
       case 3: // Q3: Cypherpunk Manifesto (Eric Hughes) -> [B]
-        return trimmed === 'b' || trimmed.startsWith('b') || lower.includes('code') || lower.includes('kod') || lower.includes('crypto') || lower.includes('kripto');
+        return trimmed === 'b' || lower.includes('code') || lower.includes('kod') || lower.includes('crypto') || lower.includes('kripto');
       case 4: // Q4: Unix Philosophy (McIlroy & Ritchie) -> [B]
-        return trimmed === 'b' || trimmed.startsWith('b') || lower.includes('one thing') || lower.includes('tek bir') || lower.includes('stream') || lower.includes('akis');
+        return trimmed === 'b' || lower.includes('one thing') || lower.includes('tek bir') || lower.includes('stream') || lower.includes('akis');
       case 5: // Q5: Canvas & WebAudio DSP Zero-Jank -> [B]
-        return trimmed === 'b' || trimmed.startsWith('b') || lower.includes('typedarray') || lower.includes('float32array') || lower.includes('gc') || lower.includes('canvas');
+        return trimmed === 'b' || lower.includes('typedarray') || lower.includes('float32array') || lower.includes('gc') || lower.includes('canvas');
       case 6: // Q6: Hacker Ethics (Eric S. Raymond) -> [B]
-        return trimmed === 'b' || trimmed.startsWith('b') || lower.includes('wheel') || lower.includes('tekerlek') || lower.includes('share') || lower.includes('paylas');
+        return trimmed === 'b' || lower.includes('wheel') || lower.includes('tekerlek') || lower.includes('share') || lower.includes('paylas');
       case 7: // Q7: The Builder's Mindset & Joy of Learning -> [A]
-        return trimmed === 'a' || trimmed.startsWith('a') || lower.includes('curiosity') || lower.includes('merak') || lower.includes('tinker') || lower.includes('kurcala') || lower.includes('learn') || lower.includes('ogren') || lower.includes('build') || lower.includes('insa');
+        return trimmed === 'a' || lower.includes('curiosity') || lower.includes('merak') || lower.includes('tinker') || lower.includes('kurcala') || lower.includes('learn') || lower.includes('ogren') || lower.includes('build') || lower.includes('insa');
       default:
         return false;
     }
@@ -420,6 +423,9 @@ export class RabbitholeGame {
 
   private getContextualHint(lang: 'tr' | 'en'): string {
     const isTr = lang === 'tr';
+    if (getTerminalDifficulty() === 'godmode') {
+      return `<div class="p-3 bg-neutral-900 border border-red-500 font-mono text-xs space-y-1 text-neutral-300 my-1"><div class="text-red-400 font-bold">⛔ [GODMODE]:</div><div>${isTr ? 'İpuçları bu zorlukta redakte edildi. Kendi gözlerinle çöz.' : 'Hints are redacted at this difficulty. Solve it with your own eyes.'}</div></div>`;
+    }
     if (this.state === 'stage1_cipher') {
       return isTr
         ? `<div class="p-3 bg-neutral-900 border border-[#ffe600] font-mono text-xs space-y-1 text-neutral-300 my-1"><div class="text-[#ffe600] font-bold">💡 [SEVİYE 1 İPUCU]:</div><div>Sezar ROT13 algoritması harfleri 13 basamak kaydırır. Terminalde <code class="text-[#00f0ff]">rot13 "IVOR PBQVAT"</code> yazarak doğrudan çözebilirsiniz.</div></div>`
@@ -760,7 +766,7 @@ const Engine = {
 </div>`;
   }
 
-  private renderVictoryBanner(lang: 'tr' | 'en'): string {
+  private renderVictoryBanner(lang: 'tr' | 'en', token: string): string {
     const isTr = lang === 'tr';
 
     if (isTr) {
@@ -790,6 +796,15 @@ const Engine = {
     </div>
   </div>
 
+  <!-- PROOF OF VICTORY TOKEN -->
+  <div class="p-3.5 bg-yellow-950/40 border-2 border-[#ffe600] text-xs font-mono space-y-2">
+    <div class="text-[#ffe600] font-bold uppercase flex items-center space-x-1.5">
+      <span>🔑</span>
+      <span>// ZAFER JETONU (HMAC-SHA256):</span>
+    </div>
+    <div data-victory-token="${token}" class="bg-black border border-neutral-700 p-2.5 text-[#ffe600] font-bold tracking-wider select-all text-center break-all">${token}</div>
+    <div class="text-[10px] text-neutral-400">Jetonu seçip kopyalayın (Ctrl+C) ve Victory Proofer sayfasında doğrulayın.</div>
+  </div>
   <div class="text-[11px] text-neutral-500 pt-1 flex items-center justify-between border-t border-neutral-900">
     <span>✔ Standart Unix kabuğuna dönüldü.</span>
     <span>[Yazın: <strong class="text-white">help</strong> veya <strong class="text-white">ls secret</strong>]</span>
@@ -823,6 +838,15 @@ const Engine = {
     </div>
   </div>
 
+  <!-- PROOF OF VICTORY TOKEN -->
+  <div class="p-3.5 bg-yellow-950/40 border-2 border-[#ffe600] text-xs font-mono space-y-2">
+    <div class="text-[#ffe600] font-bold uppercase flex items-center space-x-1.5">
+      <span>🔑</span>
+      <span>// PROOF-OF-VICTORY TOKEN (HMAC-SHA256):</span>
+    </div>
+    <div data-victory-token="${token}" class="bg-black border border-neutral-700 p-2.5 text-[#ffe600] font-bold tracking-wider select-all text-center break-all">${token}</div>
+    <div class="text-[10px] text-neutral-400">Select and copy the token (Ctrl+C), then verify it on the Victory Proofer page.</div>
+  </div>
   <div class="text-[11px] text-neutral-500 pt-1 flex items-center justify-between border-t border-neutral-900">
     <span>✔ Returned to standard Unix shell.</span>
     <span>[Type <strong class="text-white">help</strong> or <strong class="text-white">ls secret</strong>]</span>

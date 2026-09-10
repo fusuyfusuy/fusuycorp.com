@@ -499,12 +499,12 @@ export const coreCommands: CommandDef[] = [
   {
     name: 'difficulty',
     aliases: ['mode', 'level'],
-    description: 'View or switch terminal difficulty level (beginner, intermediate, expert)',
+    description: 'View or switch terminal difficulty level (beginner, intermediate, expert, godmode)',
     man: {
       name: "difficulty / mode / level - configure terminal difficulty tier",
-      synopsis: "difficulty [beginner | intermediate | expert | 1 | 2 | 3]",
-      desc: "Controls terminal experience level. Beginner provides smart typo correction and interactive chips; Intermediate provides balanced standard Unix workflow; Expert provides raw unassisted hacker challenges.",
-      examples: ["difficulty", "difficulty beginner", "difficulty mid", "difficulty expert"]
+      synopsis: "difficulty [beginner | intermediate | expert | godmode | 1 | 2 | 3 | 4]",
+      desc: "Controls terminal experience level. Beginner provides smart typo correction and interactive chips; Intermediate provides balanced standard Unix workflow; Expert provides raw unassisted hacker challenges; Godmode provides ruthless zero-assistance hardcore (no suggestions, redacted hints).",
+      examples: ["difficulty", "difficulty beginner", "difficulty mid", "difficulty expert", "difficulty godmode"]
     },
     execute: (args, ctx) => {
       const lang = ctx?.vfs?.lang || 'tr';
@@ -513,7 +513,7 @@ export const coreCommands: CommandDef[] = [
       const rawArg = (args[0] || '').toLowerCase().trim();
 
       if (!rawArg) {
-        const rows = (['beginner', 'intermediate', 'expert'] as TerminalDifficulty[]).map(key => {
+      const rows = (['beginner', 'intermediate', 'expert', 'godmode'] as TerminalDifficulty[]).map(key => {
           const conf = DIFFICULTY_CONFIGS[key];
           const isSelected = key === current;
           const label = isTr ? conf.badgeTr : conf.badgeEn;
@@ -540,10 +540,10 @@ export const coreCommands: CommandDef[] = [
     ${rows}
   </div>
   <div class="text-[11px] text-neutral-500 pt-1 border-t border-neutral-900">
-    ${isTr ? 'Değiştirmek için:' : 'To change:'} <code class="text-white">difficulty [beginner | mid | expert]</code>
+    ${isTr ? 'Değiştirmek için:' : 'To change:'} <code class="text-white">difficulty [beginner | mid | expert | godmode]</code>
   </div>
 </div>`,
-          rawText: `Current difficulty: ${current}\nAvailable: beginner, intermediate, expert`,
+          rawText: `Current difficulty: ${current}\nAvailable: beginner, intermediate, expert, godmode`,
           exitCode: 0
         };
       }
@@ -555,13 +555,14 @@ export const coreCommands: CommandDef[] = [
         newLevel = 'intermediate';
       } else if (rawArg === 'expert' || rawArg === 'hard' || rawArg === '3' || rawArg === 'uzman' || rawArg === 'hacker') {
         newLevel = 'expert';
+      } else if (rawArg === 'godmode' || rawArg === 'god' || rawArg === 'ironman' || rawArg === 'hardcore' || rawArg === '4' || rawArg === 'tanri' || rawArg === 'tanrı') {
+        newLevel = 'godmode';
       }
-
       if (!newLevel) {
         return {
           error: isTr
-            ? `Geçersiz zorluk seviyesi: "${rawArg}". Seçenekler: beginner, intermediate, expert`
-            : `Invalid difficulty level: "${rawArg}". Options: beginner, intermediate, expert`,
+            ? `Geçersiz zorluk seviyesi: "${rawArg}". Seçenekler: beginner, intermediate, expert, godmode`
+            : `Invalid difficulty level: "${rawArg}". Options: beginner, intermediate, expert, godmode`,
           exitCode: 1
         };
       }

@@ -1,4 +1,4 @@
-export type TerminalDifficulty = 'beginner' | 'intermediate' | 'expert';
+export type TerminalDifficulty = 'beginner' | 'intermediate' | 'expert' | 'godmode';
 
 export const STORAGE_KEYS = {
   DIFFICULTY: '_sys_term_difficulty'
@@ -45,9 +45,18 @@ export const DIFFICULTY_CONFIGS: Record<TerminalDifficulty, DifficultyConfig> = 
     promptHost: 'quantum-relay',
     descriptionTr: 'Tavizsiz hacker modu: Saf Unix gerçekçiliği, minimalist hata çıktıları ve gizemli ARG meydan okumaları.',
     descriptionEn: 'Hardcore hacker mode: Raw Unix fidelity, minimalist errors, and unassisted ARG puzzle challenges.'
+  },
+  godmode: {
+    id: 'godmode',
+    icon: '👹',
+    badgeTr: 'TANRI MODU',
+    badgeEn: 'GODMODE',
+    promptUser: 'root',
+    promptHost: 'godmode-relay',
+    descriptionTr: 'Acımasız mod: yazım önerisi yok, ipuçları redakte, her hata glitch ile cezalandırılır.',
+    descriptionEn: 'Ruthless mode: zero typo suggestions, redacted hints, every error punished with a glitch.'
   }
 };
-
 let memoryDifficulty: TerminalDifficulty = 'beginner';
 
 /**
@@ -57,7 +66,7 @@ export function getTerminalDifficulty(): TerminalDifficulty {
   if (typeof localStorage === 'undefined') return memoryDifficulty;
   try {
     const saved = localStorage.getItem(STORAGE_KEYS.DIFFICULTY);
-    if (saved === 'beginner' || saved === 'intermediate' || saved === 'expert') {
+    if (saved === 'beginner' || saved === 'intermediate' || saved === 'expert' || saved === 'godmode') {
       return saved;
     }
   } catch {
@@ -89,14 +98,15 @@ export function setTerminalDifficulty(difficulty: TerminalDifficulty): void {
 }
 
 /**
- * Cycle difficulty to next tier: beginner -> intermediate -> expert -> beginner
+ * Cycle difficulty to next tier: beginner -> intermediate -> expert -> godmode -> beginner
  */
 export function cycleTerminalDifficulty(): TerminalDifficulty {
   const current = getTerminalDifficulty();
   const nextMap: Record<TerminalDifficulty, TerminalDifficulty> = {
     beginner: 'intermediate',
     intermediate: 'expert',
-    expert: 'beginner'
+    expert: 'godmode',
+    godmode: 'beginner'
   };
   const next = nextMap[current] || 'beginner';
   setTerminalDifficulty(next);
@@ -174,6 +184,8 @@ export function getCommandSuggestions(
 ): string[] {
   const trimmed = query.trim().toLowerCase();
   if (!trimmed) return [];
+  // Godmode: strict unknown-command errors, no typo suggestions ever.
+  if (maxDistance <= 0 || getTerminalDifficulty() === 'godmode') return [];
 
   // Check known common typos dictionary first
   if (COMMON_TYPOS[trimmed]) {

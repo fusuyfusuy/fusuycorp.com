@@ -387,6 +387,33 @@ export const appCommands: CommandDef[] = [
       const clean = target.startsWith('./') ? target.slice(2) : target;
 
       if (clean === 'rabbithole2.sh' || clean.endsWith('/rabbithole2.sh')) {
+        const gateOpen = ctx.vfs.isShellConfigPatched() && Boolean(ctx.vfs.getNode('/home/fusuy/rabbithole2.sh'));
+        if (!gateOpen) {
+          const isTr = ctx.vfs.lang === 'tr';
+          const title = isTr
+            ? '[ERİŞİM ENGELLENDİ]: Yeraltı Protokolü Kilitli'
+            : '[ACCESS DENIED]: Subterranean Protocol Locked';
+          const body = isTr
+            ? 'Bu betik yeraltı protokolünün arkasında şifrelidir. Kabuk ortamınızı inceleyin (<code class="text-[#00f0ff]">cat ~/.zshrc</code>) ve geçidi açmak için ortamı yeniden yükleyin (<code class="text-[#00f0ff]">zsh</code>).'
+            : 'This script is encrypted behind the subterranean protocol. Inspect your shell environment (<code class="text-[#00f0ff]">cat ~/.zshrc</code>) and reload the environment (<code class="text-[#00f0ff]">zsh</code>) to unlock the gateway.';
+          const raw = isTr
+            ? 'sh: Erişim engellendi. Kilidi açmak için kabuk ortamını inceleyin: cat ~/.zshrc'
+            : 'sh: Access denied. Inspect your shell environment to unlock: cat ~/.zshrc';
+          return {
+            html: `
+<div class="p-3 bg-black border-2 border-red-500 font-mono text-xs text-neutral-200 space-y-2 my-1">
+  <div class="text-red-400 font-bold flex items-center space-x-2">
+    <span>🔒</span>
+    <span>${title}</span>
+  </div>
+  <div class="text-neutral-400 leading-relaxed text-[11px]">
+    ${body}
+  </div>
+</div>`,
+            rawText: raw,
+            exitCode: 1
+          };
+        }
         ctx.vfs.unlockProcSubsystem();
         const res = runRabbithole2();
         return { html: res.output, exitCode: 0 };
@@ -486,6 +513,7 @@ export const appCommands: CommandDef[] = [
       }
 
       const res = runRabbithole2();
+      ctx.vfs.unlockProcSubsystem();
       ctx.ctx.appendOutput(res.output);
       return { exitCode: 0 };
     }

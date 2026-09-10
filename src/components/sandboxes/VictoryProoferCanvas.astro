@@ -426,7 +426,7 @@ const labels = {
           input.value = stored;
           handleVerification();
         } else {
-          showNotice('No stored victory token found. Complete the easter egg in the terminal (rabbithole) to mint one!');
+          showNotice('No stored victory token found. Mint one via the rabbithole2 track (fix ~/.zshrc, reload with zsh, run sh rabbithole2.sh) or by clearing interactive Level 3 (rabbithole)!');
         }
       });
 
@@ -466,7 +466,7 @@ const labels = {
           `║ DATE LOCAL: ${currentCertData.dateLocal.padEnd(46)} ║`,
           `║ DATE ISO:   ${currentCertData.dateIso.padEnd(46)} ║`,
           `║ NONCE:      ${currentCertData.nonce.padEnd(46)} ║`,
-          `║ TOKEN:      ${currentCertData.token.slice(0, 43)}... ║`,
+          `║ TOKEN:      ${currentCertData.token.padEnd(46)} ║`,
           `║ VALIDATION: HMAC-SHA256 CHECKSUM VERIFIED (EXIT 0)         ║`,
           '╚════════════════════════════════════════════════════════════╝'
         ].join('\n');
