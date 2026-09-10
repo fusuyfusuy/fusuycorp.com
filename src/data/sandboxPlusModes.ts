@@ -177,18 +177,18 @@ export const SANDBOX_PLUS_MODES: Record<string, PlusModeConfig> = {
       en: "5 SOUND CHIPS & 32-STEP POLYPHONIC TRACKER // NES, SID 6581 & YM2612 FM"
     },
     description: {
-      tr: "Commodore 64 SID 6581 Rezonanslı Filtresi & Halka Modülasyonu, Sega Genesis YM2612 4-Operatörlü FM Sentezi, NES 2A03 Değişken Darbe Genişliği, Game Boy DMG Özel Dalga Tablosu ve Amiga Paula MOD Örnekleyici.",
-      en: "Commodore 64 SID 6581 Resonant Filter & Ring Modulation, Sega Genesis YM2612 4-Operator FM Synthesis, NES 2A03 Variable Pulse Duty Cycles, Game Boy DMG Custom Wavetable, and Amiga Paula MOD Sampler."
+      tr: "Commodore 64 SID 6581 Rezonanslı Alçak Geçiren Filtresi, Sega Genesis YM2612 2-Operatörlü FM Sentezi, NES 2A03 Değişken Darbe Genişliği, Game Boy DMG Darbe Doluluk Tınıları ve Amiga Paula MOD Örnekleyici.",
+      en: "Commodore 64 SID 6581 Resonant Lowpass Filter, Sega Genesis YM2612 2-Operator FM Synthesis, NES 2A03 Variable Pulse Duty Cycles, Game Boy DMG Pulse Duty Timbres, and Amiga Paula MOD Sampler.",
     },
     features: {
       tr: [
-        { title: "SID 6581 & Rezonanslı Filtre", desc: "Durum değişkenli alçak/bant/yüksek geçiren filtre, rezonans süpürmesi ve halka modülasyonu." },
-        { title: "YM2612 4-Operatör FM Sentezi", desc: "Taşıyıcı-modülatör faz modülasyonu ile metalik çan tınıları ve vurucu FM basları." },
+        { title: "SID 6581 & Rezonanslı Filtre", desc: "Rezonanslı alçak geçiren filtre süpürmesi ve ayarlanabilir Q rezonansı." },
+        { title: "YM2612 2-Operatör FM Sentezi", desc: "Taşıyıcı-modülatör faz modülasyonu ile metalik çan tınıları ve vurucu FM basları." },
         { title: "32-Adım Tracker & Bitcrusher", desc: "Genişletilmiş 32 adımlı melodi hafızası, kanal susturma/solo ve 1-8 bit kuantizasyon." }
       ],
       en: [
-        { title: "SID 6581 & Resonant Filter", desc: "State-variable LP/BP/HP filter sweep, adjustable Q resonance, and ring modulation." },
-        { title: "YM2612 4-Operator FM Synthesis", desc: "Carrier-modulator phase modulation yielding metallic bell timbres and punchy FM bass." },
+        { title: "SID 6581 & Resonant Filter", desc: "Resonant lowpass filter sweep with adjustable Q resonance." },
+        { title: "YM2612 2-Operator FM Synthesis", desc: "Carrier-modulator phase modulation yielding metallic bell timbres and punchy FM bass." },
         { title: "32-Step Tracker & Bitcrusher", desc: "Extended 32-step pattern memory, per-track mute/solo, and 1-8 bit quantization." }
       ]
     }

@@ -9,7 +9,7 @@ export const trSandboxResources: Record<string, SandboxLearningData> = {
     tagline: "Newton kinetiği, Euler entegrasyonu ve radyal ters kare yerçekimi kuyuları.",
     historicalContext: "Isaac Newton'un 1687 tarihli 'Philosophiae Naturalis Principia Mathematica' eserinde formüle edilen klasik parçacık mekaniği, net dış kuvvet vektörlerine maruz kalan ayrık kütle noktalarını modeller.",
     mathFormula: "F = m · a = G · (m₁ · m₂) / r² - γ · v",
-    algorithmSummary: "Açık Euler sayısal entegrasyonuyla 10.000'e kadar ayrık kütle noktasını simüle eder. Kuvvetler arasında ters kare kütleçekim kuyuları, dikey dönel girdap vektörleri, sürtünme sönümlemesi ve 5 ayrı rölativistik/kuantum/plazma rejimi yer alır.",
+    algorithmSummary: "Açık Euler sayısal entegrasyonuyla 10.000'e kadar ayrık kütle noktasını simüle eder. Kuvvetler arasında ters kare kütleçekim kuyuları, dikey dönel girdap vektörleri, doğrusal sürtünme sönümlemesi (γ, F = m·a = G·m₁·m₂/r² − γ·v formülündeki kare başına sönümleme katsayısıdır) ve 5 ayrı rölativistik/kuantum/plazma rejimi yer alır.",
     experiments: [
       {
         label: "Girdap Yörünge Dengesi",
@@ -114,11 +114,11 @@ export const trSandboxResources: Record<string, SandboxLearningData> = {
     ],
     resources: [
       {
-        title: "Mathematical Games: The fantastic combinations of Conway's 'Life'",
-        type: "paper",
-        authorOrSource: "Martin Gardner (Scientific American, 1970)",
-        url: "https://www.scientificamerican.com/",
-        description: "Conway'in Hayat Oyunu'nu dünyaya tanıtan dönüm noktası makale."
+        title: "Conway's Game of Life (makale)",
+        type: "article",
+        authorOrSource: "Vikipedi yazarları (Martin Gardner, Scientific American, 1970 esas alınarak)",
+        url: "https://en.wikipedia.org/wiki/Conway%27s_Game_of_Life",
+        description: "Gardner'ın 1970'te dünyaya tanıttığı kuralların, desenlerin ve tarihin ansiklopedik anlatımı."
       },
       {
         title: "Lenia: Biology of Artificial Life to Artificial Chemistry",
@@ -198,7 +198,7 @@ export const trSandboxResources: Record<string, SandboxLearningData> = {
         title: "Collective Memory and Self-Organization in Large Groups",
         type: "paper",
         authorOrSource: "Iain D. Couzin ve ark. (Journal of Theoretical Biology 2002)",
-        url: "https://www.princeton.edu/~icouzin/",
+        url: "https://doi.org/10.1006/jtbi.2002.3065",
         description: "Kolektif hayvan davranışları ve sürü zekâsı rejimlerinin öncü matematiksel modeli."
       }
     ]
@@ -206,43 +206,43 @@ export const trSandboxResources: Record<string, SandboxLearningData> = {
   "chiptune": {
     id: "chiptune",
     title: "WebAudio DSP, Ses Çipi Emülasyonu & 8-Bit Tracker",
-    tagline: "Bant sınırlı osilatör sentezi, darbe genişlik modülasyonu, SID durum değişkenli filtreler ve 4-operatörlü FM sentezi.",
+    tagline: "Bant sınırlı osilatör sentezi, darbe genişlik modülasyonu, SID rezonanslı alçak geçiren filtre ve 2-operatörlü FM sentezi.",
     historicalContext: "1980'lerin ve 90'ların efsanevi donanım ses çiplerini modeller: Bob Yannes'ın MOS Technology 6581 SID çipi (Commodore 64, 1981), Ricoh 2A03 APU (Nintendo Famicom/NES, 1983), Sharp LR35902 (Game Boy DMG-01, 1989), Yamaha YM2612 OPN2 (Sega Genesis, 1988) ve Karsten Obarski'nin Commodore Amiga üzerinde geliştirdiği devrimsel 4-kanallı Ultimate Soundtracker (1987).",
     mathFormula: "s(t) = \\text{sign}\\big(\\sin(2\\pi f t) - (2D - 1)\\big), \\quad y_{\\text{FM}}(t) = A \\sin\\big(2\\pi f_c t + I \\sin(2\\pi f_m t)\\big), \\quad P(x) = x^{15} + x^{14} + 1",
-    algorithmSummary: "Ayrık bant sınırlı osilatörlerle 16/32 adımlı polifonik dizgiler oluşturur. Değişken doluluk oranlı kare dalgalar ($D \\in \\{12.5\\%, 25\\%, 50\\%, 75\\%\\}$), gürültü için 15-bit Galois LFSR sözde-rastgele kaydırma yazmaçları, ayarlanabilir $Q$ değerine sahip 2. derece durum değişkenli filtre diferansiyel entegrasyonu, faz modülasyonlu FM operatör çiftleri ve 60Hz arpejatör akor çoğullaması uygular.",
+    algorithmSummary: "Ayrık bant sınırlı osilatörlerle 16/32 adımlı polifonik dizgiler oluşturur. Değişken doluluk oranlı kare dalgalar ($D \\in \\{12.5\\%, 25\\%, 50\\%, 75\\%\\}$), gürültü için 15-bit Galois LFSR sözde-rastgele kaydırma yazmaçları, ayarlanabilir $Q$ değerine sahip rezonanslı alçak geçiren filtre, faz modülasyonlu 2-operatörlü FM çiftleri ve 60Hz arpejatör akor çoğullaması uygular.",
     experiments: [
       {
-        label: "Cyberpunk 2084 Arpejleri",
-        instruction: "NES 2A03 çipini seçin, 'Cyberpunk 2084' ön ayarını yükleyin, 60Hz Arpejatörü etkinleştirin ve Tempoyu 140 BPM'e ayarlayın.",
-        expectedResult: "Sürükleyici bir bas hattı üzerinde oktav aralıklarında sıçrayan klasik hızlı NES kare dalga arpejlerini dinleyin."
+        label: "CYBERPUNK Arpejleri",
+        instruction: "'CYBERPUNK' ön ayarını yükleyin, Tempoyu 140 BPM'e ayarlayın ve çalmaya basın.",
+        expectedResult: "Sürükleyici bir bas hattı üzerinde oktav aralıklarında sıçrayan klasik hızlı kare dalga arpejlerini dinleyin."
       },
       {
-        label: "Arcade Boss Savaşı Ritmi",
-        instruction: "'Arcade Boss Battle' ön ayarını yükleyin, Tempoyu 160 BPM yapın ve Bitcrusher kaydırıcısını 4 bit seviyesine getirin.",
-        expectedResult: "Çıtır düşük çözünürlüklü 8-bit kuantizasyon gürültüsünü ve dinamik senkoplu savaş ritimlerini deneyimleyin."
+        label: "ARCADE BOSS Ritmi",
+        instruction: "'ARCADE BOSS' ön ayarını yükleyin, Tempoyu 160 BPM yapın ve çalmaya basın.",
+        expectedResult: "16 adımlı desen matrisinden gelen dinamik senkoplu savaş ritimlerini deneyimleyin."
       },
       {
         label: "SID 6581 Rezonans Filtresi Süpürmesi",
-        instruction: "C64 SID 6581 çip rejimine geçin, 'Dungeon Crawl' ön ayarını seçin ve Cutoff kaydırıcısını Rezonans Q=12 iken 300Hz ile 4000Hz arasında süpürün.",
-        expectedResult: "Harmonik üst ton dizisini şekillendiren ikonik analog 12dB/oktav durum değişkenli filtre rezonans tepe noktasını gözlemleyin.",
+        instruction: "C64 SID çipine geçin, 'DUNGEON' ön ayarını seçin ve Cutoff kaydırıcısını Rezonans Q=12 iken 300Hz ile 4000Hz arasında süpürün.",
+        expectedResult: "Harmonik üst ton dizisini şekillendiren ikonik analog 12dB/oktav alçak geçiren filtre rezonans tepe noktasını gözlemleyin.",
         isPlus: true
       },
       {
         label: "YM2612 FM Metalik Harmonikleri",
-        instruction: "Sega Genesis YM2612 FM rejimini etkinleştirin, 'Space Invaders FM' ön ayarını seçin ve FM Modülasyon Derinliğini 1.8'e yükseltin.",
+        instruction: "SEGA FM çipine geçin, 'SPACE FM' ön ayarını seçin ve 32 adımlı bir melodi besteleyin.",
         expectedResult: "Faz modülasyonlu taşıyıcı-modülatör operatörlerinin ürettiği zengin metalik çan spektrumlarını ve parlak FM harmoniklerini dinleyin.",
         isPlus: true
       },
       {
-        label: "Amiga Paula Doğrusal Enterpolasyon & Filtre",
-        instruction: "Amiga Paula rejimine geçin, 'Castlevania Baroque' ön ayarını yükleyin ve Amiga LED Donanım Filtresi düğmesine basın.",
-        expectedResult: "Yüksek frekanslı DAC yansıma bozulmalarını filtreleyen 4.4kHz dik Butterworth alçak geçiren filtrenin ses rengini yumuşatmasını dinleyin.",
+        label: "Amiga Paula Tracker & Bitcrusher",
+        instruction: "AMIGA çipine geçin, 'CASTLEVANIA' ön ayarını yükleyin ve Bitcrusher kaydırıcısını 4 bit seviyesine indirin.",
+        expectedResult: "Dört kanallı tracker deseni üzerinde çıtır düşük çözünürlüklü 8-bit kuantizasyon gürültüsünü dinleyin.",
         isPlus: true
       },
       {
-        label: "Game Boy Özel Dalga Tablosu Sentezi",
-        instruction: "Game Boy DMG-01 rejimine geçin, Kanal 3 üzerinde özel Organ/Robot dalga tablosunu seçin ve 32 adımlı bir melodi besteleyin.",
-        expectedResult: "Standart geometrik dalgaların ötesinde tınılar sunan 4-bit 32-örnekli periyodik özel dalga tablosu formlarını keşfedin.",
+        label: "Game Boy Darbe Doluluk Tınıları",
+        instruction: "GAME BOY çipine geçin, 'MEGA MAN' ön ayarını seçin ve %12 ile %75 Duty düğmelerini deneyin.",
+        expectedResult: "Standart kare dalgaların ötesinde değişken darbe doluluk oranı tınılarını keşfedin.",
         isPlus: true
       }
     ],
@@ -251,7 +251,7 @@ export const trSandboxResources: Record<string, SandboxLearningData> = {
         title: "MOS 6581 Sound Interface Device (SID) Datasheet",
         type: "paper",
         authorOrSource: "Bob Yannes (MOS Technology, 1981)",
-        url: "https://archive.org/details/6581_sid",
+        url: "https://archive.6502.org/datasheets/mos_6581_sid.pdf",
         description: "Commodore 64 analog-dijital hibrit sentezleyici çipine ait orijinal donanım şartnamesi."
       },
       {
@@ -265,7 +265,7 @@ export const trSandboxResources: Record<string, SandboxLearningData> = {
         title: "The Synthesis of Complex Audio Spectra by Means of Frequency Modulation",
         type: "paper",
         authorOrSource: "John M. Chowning (Stanford CCRMA / JAES 1973)",
-        url: "https://www.cs.cmu.edu/~music/mathews/papers/chowning.pdf",
+        url: "https://www.aes.org/e-lib/browse.cfm?elib=1954",
         description: "FM dijital ses sentezini dünyaya tanıtan klasik temel makale."
       },
       {
@@ -345,7 +345,7 @@ export const trSandboxResources: Record<string, SandboxLearningData> = {
     experiments: [
       {
         label: "Küba Tresillo vs Bossa Nova",
-        instruction: "Kanal 1'i E(3, 8) ve Kanal 2'yi E(5, 16) olarak ayarlayın.",
+        instruction: "KICK'i E(3, 8) (3 Vuruş / 8 Adım) ve SNARE'i E(5, 16) olarak ayarlayın.",
         expectedResult: "Afro-Küba ve Brezilya samba ritimlerinin poliritmik senkopunu dinleyin."
       }
     ],
@@ -395,6 +395,12 @@ export const trSandboxResources: Record<string, SandboxLearningData> = {
         label: "Karman Girdap Sokağı",
         instruction: "Viskoziteyi düşürün ve merkezde hızlı dairesel fırça darbeleri çekin.",
         expectedResult: "Zıt yönlü girdapların dönüp renkli boya dumanlarını karıştırdığını izleyin."
+      },
+      {
+        label: "Plus-Modu Boya Fıskiye Fırtınası",
+        instruction: "'⚡ PLUS' modunda 4 köşedeki döner boya fıskiyelerini çalıştırın ve merkezden yavaş spiraller çizin.",
+        expectedResult: "Dört otonom pigment nozülü tanka boya basarken sizin darbeleriniz uzun ömürlü girdap lifleri oluşturur.",
+        isPlus: true
       }
     ],
     resources: [
@@ -423,7 +429,7 @@ export const trSandboxResources: Record<string, SandboxLearningData> = {
     algorithmSummary: "30.000 duyusal ajan, kimyasal iz haritasında 3 ileri sensörü örnekler, çekici maddeler bırakır ve izleri 3x3 konvolüsyonla yayar.",
     experiments: [
       {
-        label: "Steiner Ağ Modeli",
+        label: "Steiner Raylı Ağ Modeli",
         instruction: "Koloninin etrafına kare şeklinde 4 besin peleti bırakın.",
         expectedResult: "Ajanların kaotik izleri silip 4 besin kaynağı arasında en kısa Steiner otoyol ağını kurduğunu görün."
       }
@@ -450,7 +456,7 @@ export const trSandboxResources: Record<string, SandboxLearningData> = {
     title: "Bak-Tang-Wiesenfeld Abelian Kum Yığını",
     tagline: "Öz-örgütlü kritiklik, 1/f güç yasası çığları ve Apollonian fraktal desenleri.",
     historicalContext: "Fizikçiler Per Bak, Chao Tang ve Kurt Wiesenfeld tarafından 1987'de Öz-Örgütlü Kritikliğin (SOC) temel modeli olarak ortaya atılmıştır.",
-    mathFormula: "z(x, y) \\ge 4 \\implies z(x,y) \\leftarrow z(x,y) - 4, \\quad z(\\text{komşular}) \\leftarrow z(\\text{komşular}) + 1",
+    mathFormula: "z(x, y) \\ge 4 \\implies z(x,y) \\leftarrow z(x,y) - 4, \\quad z(\\text{neighbors}) \\leftarrow z(\\text{neighbors}) + 1",
     algorithmSummary: "4 veya daha fazla kum tanesi olan hücreleri, ızgara alt kritik dengeye ulaşana kadar 4 dik komşuya dağıtarak rahatlatır.",
     experiments: [
       {
@@ -474,7 +480,7 @@ export const trSandboxResources: Record<string, SandboxLearningData> = {
     title: "Langton Karıncası & Genelleştirilmiş 2D Turing Makineleri",
     tagline: "Deterministik hücresel otomat, 10.000 adım otoyol geçişi ve Turing evrenselliği.",
     historicalContext: "1986 yılında yapay yaşam öncüsü Chris Langton tarafından icat edildi. 2000 yılında Gajardo ve ekibi Langton Karıncası'nın Turing tam olduğunu kanıtladı.",
-    mathFormula: "\\text{Durum}_{t+1} = (\\text{Durum}_t + 1) \\bmod N, \\quad \\theta_{t+1} = \\theta_t \\pm 90^\\circ",
+    mathFormula: "\\text{State}_{t+1} = (\\text{State}_t + 1) \\bmod N, \\quad \\theta_{t+1} = \\theta_t \\pm 90^\\circ",
     algorithmSummary: "Kullanıcı tarafından sağlanan kural dizilerine (örn: RL, LLRR) göre durum geçişlerini yürütür, yönü döndürür ve hücre durumlarını ilerletir.",
     experiments: [
       {
@@ -503,7 +509,7 @@ export const trSandboxResources: Record<string, SandboxLearningData> = {
     experiments: [
       {
         label: "Kendi Kendini Onaran Amip",
-        instruction: "'Smooth Glider'ı seçin ve merkezine fareyle küçük bir delik çizin.",
+        instruction: "'Smooth Glider'ı seçin ve merkezine sağ tıklayarak (veya Alt+sürükleme ile) küçük bir delik açın.",
         expectedResult: "Elastik dış zarın kendini dinamik olarak onarıp yüzmeye devam ettiğini görün."
       }
     ],
@@ -529,6 +535,11 @@ export const trSandboxResources: Record<string, SandboxLearningData> = {
         label: "FUSUY Jöle Trambolini",
         instruction: "'FUSUY Letters'ı yükleyin, 'U' harfinin üstünden tutup yukarı çekip bırakın.",
         expectedResult: "Yay ağından geçen elastik titreşimleri ve zeminden yansımaları izleyin."
+      },
+      {
+        label: "Sertlik ve Sönümleme Düellosu",
+        instruction: "'Soft Wheel' yükleyin, sertliği FIRM ve sönümlemeyi 0.999 yapıp FLING BURST'a basın. Ardından SOFT sertlik ve 0.950 sönümleme ile tekrarlayın.",
+        expectedResult: "Sert tekerlek uzun salınım kuyruklarıyla çan gibi titrerken yumuşak olan çöküp hemen durulur."
       }
     ],
     resources: [
@@ -632,6 +643,11 @@ export const trSandboxResources: Record<string, SandboxLearningData> = {
         label: "Sekiz Şekli Kaos Pertürbasyonu",
         instruction: "'Figure-8 3-Body' ön ayarını yükleyin ve küçük bir 4. asteroid eklemek için tıklayın.",
         expectedResult: "Hassas dengeli 3 cismin aniden kaotik rezonansa girip derin uzaya fırladığını görün."
+      },
+      {
+        label: "Kara Delik Sapan Mankası",
+        instruction: "Kara delik ön ayarını yükleyin, uzaktan olay ufkunu sıyıracak bir sapan vektörü çizip bırakın.",
+        expectedResult: "Sonda kara deliğin çevresinde hiperbolik bir bükülmeyle savrulup kütleçekim sapanıyla enerji kazanır."
       }
     ],
     resources: [
@@ -653,9 +669,9 @@ export const trSandboxResources: Record<string, SandboxLearningData> = {
     algorithmSummary: "Çift tonlu DTMF, 2100Hz V.8 yanıt tonu, V.32bis faz tersinmeleri ve ekolayzır gürültüsünü WebAudio ile sentezler.",
     experiments: [
       {
-        label: "Bell 202 Metin İletimi",
-        instruction: "FSK kutusuna 'MERHABA DUNYA' yazın ve GÖNDER'e basın.",
-        expectedResult: "Her 8-bitlik ASCII karakterinin gerçek zamanlı modüle ve demodüle edilirken çıkardığı sesleri dinleyin."
+        label: "Bell 202 Metin İletimi (yavaşlatılmış demo)",
+        instruction: "FSK kutusuna 'MERHABA DUNYA' yazın ve VERİYİ İLET'e basın.",
+        expectedResult: "Her 8-bitlik ASCII karakteri gerçek zamanlı modüle edilirken çıkan yüksek frekanslı cıvıltı tonlarını (1200Hz/2200Hz) yavaşlatılmış demo hızında dinleyin."
       }
     ],
     resources: [
@@ -920,13 +936,13 @@ export const trSandboxResources: Record<string, SandboxLearningData> = {
     title: "Rule 110 Turing Çarpıştırıcı & 1D Otomata",
     tagline: "Wolfram 1D evrensel hesaplama, planör (glider) çarpışmaları ve eter filtresi.",
     historicalContext: "2004 yılında Matthew Cook, Stephen Wolfram'ın 1985 yılındaki hipotezini kanıtlayarak Rule 110'un planör parçacık etkileşimleriyle Turing-tam (evrensel) olduğunu ispatladı.",
-    mathFormula: "x_i^{t+1} = f(x_{i-1}^t, x_i^t, x_{i+1}^t) = (\\text{Kural} \\gg (4 x_{i-1} + 2 x_i + x_{i+1})) \\land 1",
+    mathFormula: "x_i^{t+1} = f(x_{i-1}^t, x_i^t, x_{i+1}^t) = (\\text{Rule} \\gg (4 x_{i-1} + 2 x_i + x_{i+1})) \\land 1",
     algorithmSummary: "8-bitlik kural maskesini 3'lü komşuluklar üzerinde kaydırarak 1D hücresel otomatayı simüle eder. Geçmiş şelalesi akışı çizer ve periyodik arka planı filtreleyip planörleri aydınlatır.",
     experiments: [
       {
         label: "Eter Filtresiyle Planör İzolasyonu",
         instruction: "'01. Rule 110' seçin, '✨ ETHER FILTER: ON' yapın ve planör çarpışmalarını izleyin.",
-        expectedResult: "14 hücrelik periyodik arka plan dokusu görsel olarak sıfırlanır, sadece hareket eden mantık planörleri neon renklerle parlar."
+        expectedResult: "14 hücrelik periyodik arka plan dokusu görsel olarak sıfırlanır, sadece hareket eden planörler ve mantıksal çarpışmalar aydınlanır."
       }
     ],
     resources: [

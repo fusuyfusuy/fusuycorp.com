@@ -31,7 +31,7 @@ export const sandboxResources: Record<string, SandboxLearningData> = {
     tagline: "Newtonian kinematics, Euler integration, and radial inverse-square gravity wells.",
     historicalContext: "Formulated in Isaac Newton's 'Philosophiae Naturalis Principia Mathematica' (1687), classical particle mechanics models discrete point masses subjected to net external force vectors.",
     mathFormula: "F = m · a = G · (m₁ · m₂) / r² - γ · v",
-    algorithmSummary: "Simulates up to 10,000 discrete mass points with explicit Euler numerical integration. Forces include inverse-square gravity wells, rotational vortex cross-products, damping drag, and 5 distinct relativistic/quantum/plasma regimes.",
+    algorithmSummary: "Simulates up to 10,000 discrete mass points with explicit Euler numerical integration. Forces include inverse-square gravity wells, rotational vortex cross-products, linear damping drag (γ is the per-frame drag coefficient in F = m·a = G·m₁·m₂/r² − γ·v), and 5 distinct relativistic/quantum/plasma regimes.",
     experiments: [
       {
         label: "Orbit Vortex Balance",
@@ -52,7 +52,7 @@ export const sandboxResources: Record<string, SandboxLearningData> = {
       {
         label: "Quantum Corral Eigenstates",
         instruction: "In '⚡ PLUS' mode, switch to '🌊 PILOT WAVE', and select '⭕ CORRAL'.",
-        expectedResult: "Watch bouncing droplet walkers self-organize into concentric quantized orbital rings guided by the 2D surface wave field.",
+        expectedResult: "Watch bouncing droplet walkers surfing the 2D surface wave field self-organize into quantized Bessel-like rings inside the circular corral.",
         isPlus: true
       },
       {
@@ -91,7 +91,7 @@ export const sandboxResources: Record<string, SandboxLearningData> = {
     tagline: "Conway's Game of Life, HighLife, Seeds, and discrete 2D toroidal lattice state transitions.",
     historicalContext: "Devised by British mathematician John Horton Conway in 1970 and popularized by Martin Gardner in Scientific American, proving that universal computation (Turing completeness) can emerge from just 4 local rules.",
     mathFormula: "S_{t+1}(x, y) = f\\left(\\sum_{i,j \\in \\text{Moore}} S_t(x+i, y+j)\\right)",
-    algorithmSummary: "Evaluates the 8-neighbor Moore neighborhood over a toroidal 2D grid using double-buffered Uint8Array memory, with support for multiple discrete rule spaces and 5 exotic morphological regimes.",
+    algorithmSummary: "Evaluates the 8-neighbor Moore neighborhood over a toroidal 2D grid using double-buffered Uint8Array memory, with support for multiple discrete rule spaces and 5 exotic morphological and continuous regimes.",
     experiments: [
       {
         label: "Gosper Glider Gun Stamp",
@@ -136,11 +136,11 @@ export const sandboxResources: Record<string, SandboxLearningData> = {
     ],
     resources: [
       {
-        title: "Mathematical Games: The fantastic combinations of John Conway's new solitaire game 'life'",
-        type: "paper",
-        authorOrSource: "Martin Gardner (Scientific American, 1970)",
-        url: "https://www.scientificamerican.com/",
-        description: "The seminal article that introduced Conway's Game of Life to the world."
+        title: "Conway's Game of Life (article)",
+        type: "article",
+        authorOrSource: "Wikipedia contributors (after Martin Gardner, Scientific American, 1970)",
+        url: "https://en.wikipedia.org/wiki/Conway%27s_Game_of_Life",
+        description: "Encyclopedic account of the rules, patterns, and history Gardner introduced to the world in 1970."
       },
       {
         title: "Lenia: Biology of Artificial Life to Artificial Chemistry",
@@ -220,7 +220,7 @@ export const sandboxResources: Record<string, SandboxLearningData> = {
         title: "Collective Memory and Self-Organization in Large Groups",
         type: "paper",
         authorOrSource: "Iain D. Couzin et al. (Journal of Theoretical Biology 2002)",
-        url: "https://www.princeton.edu/~icouzin/",
+        url: "https://doi.org/10.1006/jtbi.2002.3065",
         description: "Pioneering mathematical model of collective animal behavior and swarm intelligence regimes."
       }
     ]
@@ -228,43 +228,43 @@ export const sandboxResources: Record<string, SandboxLearningData> = {
   "chiptune": {
     id: "chiptune",
     title: "WebAudio DSP, Sound Chip Emulation & 8-Bit Tracker",
-    tagline: "Band-limited oscillator synthesis, pulse width modulation, SID state-variable filters, and 4-operator FM synthesis.",
+    tagline: "Band-limited oscillator synthesis, pulse width modulation, SID resonant lowpass filter, and 2-operator FM synthesis.",
     historicalContext: "Emulates the iconic hardware sound chips of the 1980s and 90s: Bob Yannes' MOS Technology 6581 SID (Commodore 64, 1981), the Ricoh 2A03 APU (Nintendo Famicom/NES, 1983), the Sharp LR35902 (Game Boy DMG-01, 1989), the Yamaha YM2612 OPN2 (Sega Genesis, 1988), and Karsten Obarski's revolutionary 4-channel Ultimate Soundtracker on the Commodore Amiga (1987).",
     mathFormula: "s(t) = \\text{sign}\\big(\\sin(2\\pi f t) - (2D - 1)\\big), \\quad y_{\\text{FM}}(t) = A \\sin\\big(2\\pi f_c t + I \\sin(2\\pi f_m t)\\big), \\quad P(x) = x^{15} + x^{14} + 1",
-    algorithmSummary: "Constructs 16/32-step polyphonic sequences with discrete band-limited oscillators. Implements variable duty cycle square waves ($D \\in \\{12.5\\%, 25\\%, 50\\%, 75\\%\\}$), 15-bit Galois LFSR pseudo-random shift registers for noise, 2nd-order state-variable filter differential integration with adjustable $Q$, phase-modulated FM operator pairs, and 60Hz arpeggiator chord multiplexing.",
+    algorithmSummary: "Constructs 16/32-step polyphonic sequences with discrete band-limited oscillators. Implements variable duty cycle square waves ($D \\in \\{12.5\\%, 25\\%, 50\\%, 75\\%\\}$), 15-bit Galois LFSR pseudo-random shift registers for noise, resonant lowpass filter with adjustable $Q$, phase-modulated 2-operator FM pairs, and 60Hz arpeggiator chord multiplexing.",
     experiments: [
       {
-        label: "Cyberpunk 2084 Arpeggios",
-        instruction: "Select NES 2A03 chip, load the 'Cyberpunk 2084' preset, enable 60Hz Arpeggiator, and set Tempo to 140 BPM.",
-        expectedResult: "Hear classic rapid NES square wave arpeggios bouncing across octave intervals over a driving bassline."
+        label: "CYBERPUNK Arpeggios",
+        instruction: "Load the 'CYBERPUNK' preset, set Tempo to 140 BPM, and press play.",
+        expectedResult: "Hear classic rapid square-wave arpeggios bouncing across octave intervals over a driving bassline."
       },
       {
-        label: "Arcade Boss Battle Groove",
-        instruction: "Load 'Arcade Boss Battle', set Tempo to 160 BPM, and adjust the Bitcrusher slider to 4 bits.",
-        expectedResult: "Experience crunchy low-resolution 8-bit quantization noise and punchy syncopated combat grooves."
+        label: "ARCADE BOSS Groove",
+        instruction: "Load 'ARCADE BOSS', set Tempo to 160 BPM, and press play.",
+        expectedResult: "Experience punchy syncopated combat grooves from the 16-step pattern matrix."
       },
       {
         label: "SID 6581 Resonant Filter Sweep",
-        instruction: "Switch to C64 SID 6581 chip regime, select 'Dungeon Crawl' preset, and sweep the Cutoff slider from 300Hz to 4000Hz with Resonance Q=12.",
-        expectedResult: "Observe the iconic analog 12dB/octave state-variable filter resonance peak shaping the harmonic overtone series.",
+        instruction: "Switch to C64 SID chip, select the 'DUNGEON' preset, and sweep the Cutoff slider from 300Hz to 4000Hz with Resonance Q=12.",
+        expectedResult: "Observe the iconic analog 12dB/octave lowpass filter resonance peak shaping the harmonic overtone series.",
         isPlus: true
       },
       {
         label: "YM2612 FM Metallic Overtones",
-        instruction: "Activate Sega Genesis YM2612 FM regime, select 'Space Invaders FM' preset, and increase FM Modulation Depth to 1.8.",
+        instruction: "Switch to SEGA FM chip, select the 'SPACE FM' preset, and compose a 32-step melody.",
         expectedResult: "Hear rich metallic bell spectra and glassy FM harmonics produced by phase-modulated carrier-modulator operators.",
         isPlus: true
       },
       {
-        label: "Amiga Paula Linear Interpolation & Filter",
-        instruction: "Switch to Amiga Paula regime, load 'Castlevania Baroque', and toggle the Amiga LED Hardware Filter button.",
-        expectedResult: "Hear the vintage 4.4kHz steep Butterworth lowpass filter attenuate high-frequency DAC imaging artifacts.",
+        label: "Amiga Paula Tracker & Bitcrusher",
+        instruction: "Switch to AMIGA chip, select the 'CASTLEVANIA' preset, and lower the Bitcrusher slider to 4 bits.",
+        expectedResult: "Hear crunchy low-resolution 8-bit quantization noise over the four-channel tracker pattern.",
         isPlus: true
       },
       {
-        label: "Game Boy Custom Wavetable Synthesis",
-        instruction: "Switch to Game Boy DMG-01 regime, select custom Organ/Robot wavetable on Channel 3, and compose a 32-step melody.",
-        expectedResult: "Explore 4-bit 32-sample periodic custom wavetable shapes providing timbres beyond standard geometric primitives.",
+        label: "Game Boy Pulse Duty Timbres",
+        instruction: "Switch to GAME BOY chip, select the 'MEGA MAN' preset, and try the 12% and 75% Duty buttons.",
+        expectedResult: "Explore variable pulse duty-cycle timbres beyond standard square waves.",
         isPlus: true
       }
     ],
@@ -273,7 +273,7 @@ export const sandboxResources: Record<string, SandboxLearningData> = {
         title: "MOS 6581 Sound Interface Device (SID) Datasheet",
         type: "paper",
         authorOrSource: "Bob Yannes (MOS Technology, 1981)",
-        url: "https://archive.org/details/6581_sid",
+        url: "https://archive.6502.org/datasheets/mos_6581_sid.pdf",
         description: "Original engineering hardware specification for the Commodore 64 analog-digital hybrid synthesizer chip."
       },
       {
@@ -287,7 +287,7 @@ export const sandboxResources: Record<string, SandboxLearningData> = {
         title: "The Synthesis of Complex Audio Spectra by Means of Frequency Modulation",
         type: "paper",
         authorOrSource: "John M. Chowning (Stanford CCRMA / JAES 1973)",
-        url: "https://www.cs.cmu.edu/~music/mathews/papers/chowning.pdf",
+        url: "https://www.aes.org/e-lib/browse.cfm?elib=1954",
         description: "The seminal foundational paper introducing FM digital sound synthesis."
       },
       {
@@ -367,7 +367,7 @@ export const sandboxResources: Record<string, SandboxLearningData> = {
     experiments: [
       {
         label: "Cuban Tresillo vs Bossa Nova",
-        instruction: "Set Track 1 to E(3, 8) and Track 2 to E(5, 16).",
+        instruction: "Set KICK to E(3, 8) (3 Hits / 8 Steps) and SNARE to E(5, 16).",
         expectedResult: "Hear the polyrhythmic syncopation of Afro-Cuban and Brazilian samba grooves."
       }
     ],
@@ -417,6 +417,12 @@ export const sandboxResources: Record<string, SandboxLearningData> = {
         label: "Vortex Karman Street",
         instruction: "Set Viscosity low and drag continuous fast circular strokes in the center.",
         expectedResult: "Watch turbulent counter-rotating vortex eddies swirl and mix colored dye plumes."
+      },
+      {
+        label: "Plus-Mode Dye Fountain Storm",
+        instruction: "In '⚡ PLUS' mode, let the 4-corner rotating dye fountains run and drag slow spirals through the center.",
+        expectedResult: "Four autonomous pigment nozzles orbit dye into the tank while your strokes fold it into long-lived vortex filaments.",
+        isPlus: true
       }
     ],
     resources: [
@@ -525,7 +531,7 @@ export const sandboxResources: Record<string, SandboxLearningData> = {
     experiments: [
       {
         label: "Self-Repairing Glider Organism",
-        instruction: "Select 'Smooth Glider' and paint a small hole through its center.",
+        instruction: "Select 'Smooth Glider' and right-click (or Alt+drag) a small hole through its center.",
         expectedResult: "Watch the elastic outer membrane dynamically heal itself and resume swimming forward."
       }
     ],
@@ -551,6 +557,11 @@ export const sandboxResources: Record<string, SandboxLearningData> = {
         label: "FUSUY Jelly Trampoline",
         instruction: "Spawn 'FUSUY Letters', grab the top of the 'U', drag upward and release.",
         expectedResult: "Watch elastic oscillations propagate through the spring mesh with damping reflections off the floor."
+      },
+      {
+        label: "Stiffness vs Damping Shootout",
+        instruction: "Spawn 'Soft Wheel', set stiffness to FIRM with damping at 0.999, then hit FLING BURST. Repeat with SOFT stiffness and 0.950 damping.",
+        expectedResult: "The firm wheel rings with long oscillation tails while the soft one slumps and settles almost immediately."
       }
     ],
     resources: [
@@ -654,6 +665,11 @@ export const sandboxResources: Record<string, SandboxLearningData> = {
         label: "Figure-8 Chaos Perturbation",
         instruction: "Load 'Figure-8 3-Body' and click with mouse to inject a small 4th asteroid.",
         expectedResult: "Watch the delicately balanced 3-body loop suddenly undergo chaotic resonance and eject celestial bodies into deep space."
+      },
+      {
+        label: "Black-Hole Slingshot Assist",
+        instruction: "Load the black-hole preset, then drag a slingshot vector from far away so it grazes the event horizon and release.",
+        expectedResult: "The probe whips around the black hole on a hyperbolic bend, stealing orbital energy for a gravity assist."
       }
     ],
     resources: [
@@ -675,9 +691,9 @@ export const sandboxResources: Record<string, SandboxLearningData> = {
     algorithmSummary: "Synthesizes dual-tone DTMF, 2100Hz V.8 answer tone, V.32bis phase reversals, and scrambler equalizing noise via native WebAudio oscillators.",
     experiments: [
       {
-        label: "Bell 202 Text Transmission",
-        instruction: "Type 'HELLO WORLD' in the FSK input box and click SEND.",
-        expectedResult: "Hear the high-frequency chirp tones (1200Hz/2200Hz) as each 8-bit ASCII character is modulated and demodulated in real-time."
+        label: "Bell 202 Text Transmission (slowed demo)",
+        instruction: "Type 'HELLO WORLD' in the FSK input box and click TRANSMIT DATA.",
+        expectedResult: "Hear the high-frequency chirp tones (1200Hz/2200Hz) as each 8-bit ASCII character is modulated in real-time at a slowed demo rate."
       }
     ],
     resources: [
