@@ -173,9 +173,10 @@ const labels = {
     const rawScreen = document.getElementById('ascii-screen');
     const video = document.getElementById('ascii-video') as HTMLVideoElement;
     const hiddenCanvas = document.getElementById('ascii-hidden-canvas') as HTMLCanvasElement;
+    const asciiContainer = document.getElementById('ascii-container');
     if (!rawScreen || !video || !hiddenCanvas) return;
-
-    const screen: HTMLElement = rawScreen;
+    if (((asciiContainer ?? rawScreen) as any).__sandboxBooted) return;
+    ((asciiContainer ?? rawScreen) as any).__sandboxBooted = true;
 
     const hiddenCtx = hiddenCanvas.getContext('2d', { willReadFrequently: true });
     if (!hiddenCtx) return;
@@ -293,13 +294,17 @@ const labels = {
     screen.style.textShadow = `0 0 8px ${currentColor}66`;
 
     resSlider?.addEventListener('input', () => {
-      cols = parseInt(resSlider.value, 10);
+      const cv = parseInt(resSlider.value, 10);
+      if (!Number.isFinite(cv)) return;
+      cols = Math.max(20, Math.min(160, cv));
       if (resVal) resVal.textContent = `${cols} cols`;
       updateDimensions();
     });
 
     contrastSlider?.addEventListener('input', () => {
-      contrast = parseFloat(contrastSlider.value);
+      const kv = parseFloat(contrastSlider.value);
+      if (!Number.isFinite(kv)) return;
+      contrast = Math.max(0.2, Math.min(3.0, kv));
       if (contrastVal) contrastVal.textContent = `${contrast.toFixed(1)}x`;
     });
 
@@ -307,17 +312,16 @@ const labels = {
       isInverted = invertCheck.checked;
     });
 
-    copyBtn?.addEventListener('click', async () => {
+    copyBtn?.addEventListener('click', () => {
       if (!currentAsciiText) return;
-      try {
-        await navigator.clipboard.writeText(currentAsciiText);
+      navigator.clipboard.writeText(currentAsciiText).then(() => {
         copyBtn.textContent = '✔ COPIED TO CLIPBOARD!';
         setTimeout(() => {
           copyBtn.textContent = copyBtn.getAttribute('data-label-original') || '📋 COPY ASCII TEXT';
         }, 1500);
-      } catch (err) {
+      }).catch(() => {
         showError('Clipboard write permission denied. Text selection is enabled in the screen view.');
-      }
+      });
     });
 
     // Webcam Toggle with Hardware Track Leak Protection
@@ -388,13 +392,12 @@ const labels = {
 
     // Main Processing Loop (Zero-thrash)
     function processFrame() {
+      if (!cols || !rows) { rafId = requestAnimationFrame(processFrame); return; }
       if (isCamActive && video.readyState === video.HAVE_ENOUGH_DATA) {
         hiddenCtx!.drawImage(video, 0, 0, cols, rows);
       } else {
         renderSynthetic(cols, rows);
       }
-
-      const imgData = hiddenCtx!.getImageData(0, 0, cols, rows);
       const pixels = imgData.data;
       let asciiStr = '';
 

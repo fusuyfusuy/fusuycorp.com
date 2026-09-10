@@ -157,10 +157,14 @@ const labels = {
       window.removeEventListener('resize', onResize);
       onResize = null;
     }
+    const container = document.getElementById('befunge-container');
     const canvas = document.getElementById('befunge-canvas') as HTMLCanvasElement;
     if (!canvas) return;
+    if (((container ?? canvas) as any).__sandboxBooted) return;
+    ((container ?? canvas) as any).__sandboxBooted = true;
     const ctx = canvas.getContext('2d');
     if (!ctx) return;
+    canvas.style.touchAction = 'none';
 
     const COLS = 80;
     const ROWS = 25;
@@ -223,6 +227,10 @@ const labels = {
     let stringMode = false;
     let stack: number[] = [];
     let stdout = '';
+    function appendStdout(s: string) {
+      stdout += s;
+      if (stdout.length > 2000) stdout = stdout.slice(-2000);
+    }
     let running = false;
     let isAwaitingInput = false;
     let clockHz = 120;
@@ -283,11 +291,15 @@ const labels = {
       }
     });
 
-    // WebAudio Bleeps
+    // WebAudio Bleeps (throttled to max ~20/s)
     let isAudioOn = false;
+    let lastTick = 0;
 
     function playTickSound(freq: number) {
       if (!isAudioOn || !audioCtx) return;
+      const tickNow = performance.now();
+      if (tickNow - lastTick < 50) return;
+      lastTick = tickNow;
       try {
         const osc = audioCtx.createOscillator();
         const g = audioCtx.createGain();
@@ -421,13 +433,13 @@ const labels = {
             case '$': stack.pop(); break;
             case '.': {
               const v = stack.pop() || 0;
-              stdout += `${v} `;
+              appendStdout(`${v} `);
               playTickSound(880);
               break;
             }
             case ',': {
               const v = stack.pop() || 0;
-              stdout += String.fromCharCode(v);
+              appendStdout(String.fromCharCode(v));
               playTickSound(700);
               break;
             }
@@ -563,17 +575,21 @@ const labels = {
     const speedSlider = document.getElementById('befunge-speed-slider') as HTMLInputElement;
     const speedVal = document.getElementById('befunge-speed-val');
     speedSlider?.addEventListener('input', (e) => {
-      clockHz = parseInt((e.target as HTMLInputElement).value, 10);
+      const hz = parseInt((e.target as HTMLInputElement).value, 10);
+      if (!Number.isFinite(hz)) return;
+      clockHz = Math.max(1, Math.min(600, hz));
       if (speedVal) speedVal.textContent = `${clockHz} Hz`;
     });
 
-    // Interactive Paint / Edit on Grid
-    canvas.addEventListener('click', (e) => {
+    // Interactive Paint / Edit on Grid (pointer events: mouse + touch)
+    canvas.addEventListener('pointerdown', (e) => {
       const rect = canvas.getBoundingClientRect();
       const clickX = e.clientX - rect.left;
       const clickY = e.clientY - rect.top;
-      const cellW = canvas.width / COLS;
-      const cellH = canvas.height / ROWS;
+      const viewW = canvas.clientWidth || rect.width || 1;
+      const viewH = canvas.clientHeight || rect.height || 1;
+      const cellW = viewW / COLS;
+      const cellH = viewH / ROWS;
       const col = Math.floor(clickX / cellW);
       const row = Math.floor(clickY / cellH);
       if (row >= 0 && row < ROWS && col >= 0 && col < COLS) {
@@ -590,20 +606,27 @@ const labels = {
       }
     });
 
+    // Resize (wrapper rect + DPR)
     function resize() {
-      const rect = canvas.getBoundingClientRect();
-      if (!rect.width || !rect.height) return;
-      canvas.width = Math.floor(rect.width);
-      canvas.height = Math.floor(rect.height);
+      const host = canvas.parentElement || container;
+      const rect = host?.getBoundingClientRect();
+      if (!rect) return;
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      canvas.width = Math.max(1, Math.round(rect.width * dpr));
+      canvas.height = Math.max(1, Math.round(rect.height * dpr));
+      ctx?.setTransform(dpr, 0, 0, dpr, 0, 0);
     }
     resize();
     onResize = resize;
     window.addEventListener('resize', onResize);
 
-    // Render Grid
+    // Render Grid (CSS-px coords: ctx has DPR setTransform)
     function render(now: number) {
       rafId = requestAnimationFrame(render);
       if (!ctx) return;
+      const viewW = canvas.clientWidth || 0;
+      const viewH = canvas.clientHeight || 0;
+      if (!viewW || !viewH) return;
 
       // Run clock cycles based on clockHz
       if (running && !isAwaitingInput) {
@@ -622,12 +645,12 @@ const labels = {
         lastClockTime = now;
       }
 
-      const cellW = canvas.width / COLS;
-      const cellH = canvas.height / ROWS;
+      const cellW = viewW / COLS;
+      const cellH = viewH / ROWS;
 
       // Dark background
       ctx.fillStyle = '#06060c';
-      ctx.fillRect(0, 0, canvas.width, canvas.height);
+      ctx.fillRect(0, 0, viewW, viewH);
 
       // Grid lines
       ctx.strokeStyle = '#121220';
@@ -635,13 +658,13 @@ const labels = {
       for (let r = 0; r <= ROWS; r++) {
         ctx.beginPath();
         ctx.moveTo(0, r * cellH);
-        ctx.lineTo(canvas.width, r * cellH);
+        ctx.lineTo(viewW, r * cellH);
         ctx.stroke();
       }
       for (let c = 0; c <= COLS; c++) {
         ctx.beginPath();
         ctx.moveTo(c * cellW, 0);
-        ctx.lineTo(c * cellW, canvas.height);
+        ctx.lineTo(c * cellW, viewH);
         ctx.stroke();
       }
 

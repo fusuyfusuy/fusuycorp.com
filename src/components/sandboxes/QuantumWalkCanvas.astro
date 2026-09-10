@@ -147,43 +147,69 @@ const labels = {
       window.removeEventListener('resize', onResize);
       onResize = null;
     }
+    const container = document.getElementById('quantum-container');
     const canvas = document.getElementById('quantum-canvas') as HTMLCanvasElement;
     if (!canvas) return;
+    if (((container ?? canvas) as any).__sandboxBooted) return;
+    ((container ?? canvas) as any).__sandboxBooted = true;
     const ctx = canvas.getContext('2d');
     if (!ctx) return;
+    canvas.style.touchAction = 'none';
 
     const SITES = 201; // -100 to +100
     const CENTER = 100;
 
-    // Complex State Vectors: Left and Right spin amplitudes
-    interface QState {
-      L_re: number;
-      L_im: number;
-      R_re: number;
-      R_im: number;
-    }
-
-    let psi: QState[] = [];
-    let classicalProb: number[] = [];
+    // Module-scope ping-pong buffers: interleaved complex psi [L_re,L_im,R_re,R_im]
+    // per site + two classical distributions (no per-step Array.from allocs).
+    let psiBufA = new Float32Array(SITES * 4);
+    let psiBufB = new Float32Array(SITES * 4);
+    let psiCur = psiBufA;
+    let psiNext = psiBufB;
+    let classBufA = new Float32Array(SITES);
+    let classBufB = new Float32Array(SITES);
+    let classCur = classBufA;
+    let classNext = classBufB;
     let timeStep = 0;
     let running = true;
     let coinType: 'hadamard' | 'fourier' | 'identity' | 'classical' = 'hadamard';
     let simSpeed = 20; // steps/sec
     let lastStepTime = 0;
 
-    function reset() {
-      psi = Array.from({ length: SITES }, () => ({ L_re: 0, L_im: 0, R_re: 0, R_im: 0 }));
-      classicalProb = Array.from({ length: SITES }, () => 0);
-
-      // Initial state: localized at origin with symmetric chiral state (|L> + i|R>) / sqrt(2)
+    function psiGet(i: number): [number, number, number, number] {
+      const o = i * 4;
+      return [psiCur[o], psiCur[o + 1], psiCur[o + 2], psiCur[o + 3]];
+    }
+    function psiProb(i: number): number {
+      const o = i * 4;
+      return psiCur[o] * psiCur[o] + psiCur[o + 1] * psiCur[o + 1] + psiCur[o + 2] * psiCur[o + 2] + psiCur[o + 3] * psiCur[o + 3];
+    }
+    function coinApply(lRe: number, lIm: number, rRe: number, rIm: number, out: { lRe: number; lIm: number; rRe: number; rIm: number }) {
       const invSqrt2 = 1.0 / Math.sqrt(2);
-      psi[CENTER] = {
-        L_re: invSqrt2,
-        L_im: 0,
-        R_re: 0,
-        R_im: invSqrt2
-      };
-      classicalProb[CENTER] = 1.0;
+      if (coinType === 'hadamard') {
+        out.lRe = invSqrt2 * (lRe + rRe);
+        out.lIm = invSqrt2 * (lIm + rIm);
+        out.rRe = invSqrt2 * (lRe - rRe);
+        out.rIm = invSqrt2 * (lIm - rIm);
+      } else if (coinType === 'fourier') {
+        out.lRe = invSqrt2 * (lRe - rIm);
+        out.lIm = invSqrt2 * (lIm + rRe);
+        out.rRe = invSqrt2 * (lRe + rIm);
+        out.rIm = invSqrt2 * (lIm - rRe);
+      } else {
+        out.lRe = lRe; out.lIm = lIm; out.rRe = rRe; out.rIm = rIm;
+      }
+    }
+
+    function reset() {
+      psiCur.fill(0);
+      classCur.fill(0);
+      const invSqrt2 = 1.0 / Math.sqrt(2);
+      // (|L> + i|R>) / sqrt(2) at origin
+      psiCur[CENTER * 4] = invSqrt2;
+      psiCur[CENTER * 4 + 3] = invSqrt2;
+      classCur[CENTER] = 1.0;
+      psiNext.fill(0);
+      classNext.fill(0);
       timeStep = 0;
       updateStepDisplay();
     }
@@ -225,98 +251,66 @@ const labels = {
       }
     }
 
-    // Step Quantum Walk
+    // Step Quantum Walk (ping-pong Float32Arrays, zero per-step allocs)
+    const coinOut = { lRe: 0, lIm: 0, rRe: 0, rIm: 0 };
     function step() {
       if (timeStep >= 95) return;
       timeStep++;
 
-      const nextPsi: QState[] = Array.from({ length: SITES }, () => ({ L_re: 0, L_im: 0, R_re: 0, R_im: 0 }));
-      const invSqrt2 = 1.0 / Math.sqrt(2);
+      if (coinType !== 'classical') {
+        psiNext.fill(0);
+        for (let x = 0; x < SITES; x++) {
+          const o = x * 4;
+          const lRe = psiCur[o], lIm = psiCur[o + 1], rRe = psiCur[o + 2], rIm = psiCur[o + 3];
+          if (lRe === 0 && lIm === 0 && rRe === 0 && rIm === 0) continue;
+          coinApply(lRe, lIm, rRe, rIm, coinOut);
+          // Shift: Left amplitude -> x-1, Right amplitude -> x+1
+          if (x > 0) {
+            const t = (x - 1) * 4;
+            psiNext[t] += coinOut.lRe;
+            psiNext[t + 1] += coinOut.lIm;
+          }
+          if (x < SITES - 1) {
+            const t = (x + 1) * 4;
+            psiNext[t + 2] += coinOut.rRe;
+            psiNext[t + 3] += coinOut.rIm;
+          }
+        }
+        const tmp = psiCur; psiCur = psiNext; psiNext = tmp;
+      }
 
+      // Step Classical Random Walk (real diffusion path, always live)
+      classNext.fill(0);
       for (let x = 0; x < SITES; x++) {
-        const cur = psi[x];
-        if (cur.L_re === 0 && cur.L_im === 0 && cur.R_re === 0 && cur.R_im === 0) continue;
-
-        let coinL_re = 0, coinL_im = 0;
-        let coinR_re = 0, coinR_im = 0;
-
-        if (coinType === 'hadamard') {
-          // H = 1/sqrt(2) * [[1, 1], [1, -1]]
-          coinL_re = invSqrt2 * (cur.L_re + cur.R_re);
-          coinL_im = invSqrt2 * (cur.L_im + cur.R_im);
-          coinR_re = invSqrt2 * (cur.L_re - cur.R_re);
-          coinR_im = invSqrt2 * (cur.L_im - cur.R_im);
-        } else if (coinType === 'fourier') {
-          // DFT Coin with phase shift
-          coinL_re = invSqrt2 * (cur.L_re - cur.R_im);
-          coinL_im = invSqrt2 * (cur.L_im + cur.R_re);
-          coinR_re = invSqrt2 * (cur.L_re + cur.R_im);
-          coinR_im = invSqrt2 * (cur.L_im - cur.R_re);
-        } else {
-          // Identity
-          coinL_re = cur.L_re;
-          coinL_im = cur.L_im;
-          coinR_re = cur.R_re;
-          coinR_im = cur.R_im;
-        }
-
-        // Shift Operator: Left amplitude moves to x - 1, Right moves to x + 1
-        if (x > 0) {
-          nextPsi[x - 1].L_re += coinL_re;
-          nextPsi[x - 1].L_im += coinL_im;
-        }
-        if (x < SITES - 1) {
-          nextPsi[x + 1].R_re += coinR_re;
-          nextPsi[x + 1].R_im += coinR_im;
+        const pv = classCur[x];
+        if (pv > 0) {
+          if (x > 0) classNext[x - 1] += pv * 0.5;
+          if (x < SITES - 1) classNext[x + 1] += pv * 0.5;
         }
       }
-      psi = nextPsi;
-
-      // Step Classical Random Walk
-      const nextClassic = Array.from({ length: SITES }, () => 0);
-      for (let x = 0; x < SITES; x++) {
-        const p = classicalProb[x];
-        if (p > 0) {
-          if (x > 0) nextClassic[x - 1] += p * 0.5;
-          if (x < SITES - 1) nextClassic[x + 1] += p * 0.5;
-        }
-      }
-      classicalProb = nextClassic;
+      const ct = classCur; classCur = classNext; classNext = ct;
 
       updateStepDisplay();
     }
 
     // Collapse Wavefunction to single eigenstate (Observation)
     function collapse() {
-      // Compute cumulative distribution
-      const probs: number[] = [];
       let total = 0;
-      for (let x = 0; x < SITES; x++) {
-        const p = (psi[x].L_re ** 2 + psi[x].L_im ** 2) + (psi[x].R_re ** 2 + psi[x].R_im ** 2);
-        probs.push(p);
-        total += p;
-      }
-
+      for (let x = 0; x < SITES; x++) total += psiProb(x);
       if (total === 0) return;
-
       const rand = Math.random() * total;
       let acc = 0;
       let collapsedSite = CENTER;
       for (let x = 0; x < SITES; x++) {
-        acc += probs[x];
-        if (rand <= acc) {
-          collapsedSite = x;
-          break;
-        }
+        acc += psiProb(x);
+        if (rand <= acc) { collapsedSite = x; break; }
       }
-
-      // Collapse state to selected site
-      psi = Array.from({ length: SITES }, () => ({ L_re: 0, L_im: 0, R_re: 0, R_im: 0 }));
+      psiCur.fill(0);
       const invSqrt2 = 1.0 / Math.sqrt(2);
-      psi[collapsedSite] = { L_re: invSqrt2, L_im: 0, R_re: 0, R_im: invSqrt2 };
-      classicalProb = Array.from({ length: SITES }, () => 0);
-      classicalProb[collapsedSite] = 1.0;
-
+      psiCur[collapsedSite * 4] = invSqrt2;
+      psiCur[collapsedSite * 4 + 3] = invSqrt2;
+      classCur.fill(0);
+      classCur[collapsedSite] = 1.0;
       playGeigerClick();
       updateStepDisplay();
     }
@@ -324,6 +318,12 @@ const labels = {
     function updateStepDisplay() {
       const stepVal = document.getElementById('quantum-step-val');
       if (stepVal) stepVal.textContent = String(timeStep);
+      const normEl = document.getElementById('quantum-norm-val');
+      if (normEl) {
+        let total = 0;
+        for (let x = 0; x < SITES; x++) total += psiProb(x);
+        normEl.textContent = total.toFixed(4);
+      }
     }
 
     // UI Hookups
@@ -347,7 +347,7 @@ const labels = {
     document.getElementById('quantum-reset-btn')?.addEventListener('click', reset);
     document.getElementById('quantum-audio-btn')?.addEventListener('click', toggleAudio);
 
-    canvas.addEventListener('click', collapse);
+    canvas.addEventListener('pointerdown', collapse);
 
     document.querySelectorAll('.quantum-coin-btn').forEach(btn => {
       btn.addEventListener('click', (e) => {
@@ -366,23 +366,32 @@ const labels = {
 
     const speedSlider = document.getElementById('quantum-speed-slider') as HTMLInputElement;
     speedSlider?.addEventListener('input', (e) => {
-      simSpeed = parseInt((e.target as HTMLInputElement).value, 10);
+      const sv = parseInt((e.target as HTMLInputElement).value, 10);
+      if (!Number.isFinite(sv)) return;
+      simSpeed = Math.max(1, Math.min(60, sv));
     });
 
+    // Resize (wrapper rect + DPR)
     function resize() {
-      const rect = canvas.getBoundingClientRect();
-      if (!rect.width || !rect.height) return;
-      canvas.width = Math.floor(rect.width);
-      canvas.height = Math.floor(rect.height);
+      const host = canvas.parentElement || container;
+      const rect = host?.getBoundingClientRect();
+      if (!rect) return;
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      canvas.width = Math.max(1, Math.round(rect.width * dpr));
+      canvas.height = Math.max(1, Math.round(rect.height * dpr));
+      ctx?.setTransform(dpr, 0, 0, dpr, 0, 0);
     }
     resize();
     onResize = resize;
     window.addEventListener('resize', onResize);
 
-    // Render Probability Wavefront
+    // Render Probability Wavefront (CSS-px coords: ctx has DPR setTransform)
     function render(now: number) {
       rafId = requestAnimationFrame(render);
       if (!ctx) return;
+      const w = canvas.clientWidth || 0;
+      const h = canvas.clientHeight || 0;
+      if (!w || !h) return;
 
       if (running) {
         const interval = 1000 / simSpeed;
@@ -391,9 +400,6 @@ const labels = {
           lastStepTime = now;
         }
       }
-
-      const w = canvas.width;
-      const h = canvas.height;
 
       // Dark background
       ctx.fillStyle = '#04050d';
@@ -417,12 +423,13 @@ const labels = {
       ctx.beginPath();
       for (let x = 0; x < SITES; x++) {
         const px = x * siteSpacing;
-        const py = baseY - classicalProb[x] * h * 2.5;
+        const py = baseY - classCur[x] * h * 2.5;
         if (x === 0) ctx.moveTo(px, py);
         else ctx.lineTo(px, py);
       }
       ctx.stroke();
       ctx.setLineDash([]);
+
 
       // 2. Draw Quantum Wavefunction Probability |ψ|² (Solid Neon Cyan & Gradient Fill)
       const grad = ctx.createLinearGradient(0, 0, 0, baseY);
@@ -437,7 +444,7 @@ const labels = {
       ctx.moveTo(0, baseY);
 
       for (let x = 0; x < SITES; x++) {
-        const p = (psi[x].L_re ** 2 + psi[x].L_im ** 2) + (psi[x].R_re ** 2 + psi[x].R_im ** 2);
+        const p = psiProb(x);
         const px = x * siteSpacing;
         const py = baseY - p * h * 2.5;
         ctx.lineTo(px, py);
@@ -450,7 +457,7 @@ const labels = {
       // Top line stroke
       ctx.beginPath();
       for (let x = 0; x < SITES; x++) {
-        const p = (psi[x].L_re ** 2 + psi[x].L_im ** 2) + (psi[x].R_re ** 2 + psi[x].R_im ** 2);
+        const p = psiProb(x);
         const px = x * siteSpacing;
         const py = baseY - p * h * 2.5;
         if (x === 0) ctx.moveTo(px, py);
@@ -469,12 +476,12 @@ const labels = {
       // Draw Interference Phase Whirls on Top Bar
       const phaseBarY = h * 0.18;
       for (let x = 10; x < SITES - 10; x += 3) {
-        const p = (psi[x].L_re ** 2 + psi[x].L_im ** 2) + (psi[x].R_re ** 2 + psi[x].R_im ** 2);
+        const p = psiProb(x);
         if (p > 0.001) {
-          const phase = Math.atan2(psi[x].L_im + psi[x].R_im, psi[x].L_re + psi[x].R_re);
+          const o = x * 4;
+          const phase = Math.atan2(psiCur[o + 1] + psiCur[o + 3], psiCur[o] + psiCur[o + 2]);
           const px = x * siteSpacing;
           const r = Math.min(18, p * 120);
-
           ctx.strokeStyle = `hsl(${(phase * 180 / Math.PI + 360) % 360}, 100%, 65%)`;
           ctx.beginPath();
           ctx.arc(px, phaseBarY, r, 0, Math.PI * 2);

@@ -116,6 +116,8 @@ const labels = {
         </div>
         <input type="range" id="depth-slider" min="1" max="5" step="1" value="4" class="w-full accent-black cursor-pointer" />
       </div>
+      <div id="poincare-hyperbolic-notice" class="hidden p-2 bg-[#ff2a85] text-white font-mono text-[10px] font-bold border border-black">⚠ NON-HYPERBOLIC {p,q}: 1/p+1/q ≥ 1/2 — EUCLIDEAN/SPHERICAL LIMIT FALLBACK</div>
+
     </div>
 
     <div class="flex items-center space-x-2 pt-2 border-t-2 border-black text-[10px]">
@@ -140,8 +142,6 @@ const labels = {
   let audioCtx: AudioContext | null = null;
   let onMouseUp: (() => void) | null = null;
   let onMouseMove: ((e: MouseEvent) => void) | null = null;
-  let onResize: (() => void) | null = null;
-
   function initPoincareDisk() {
     if (rafId !== null) cancelAnimationFrame(rafId);
     if (onMouseUp) {
@@ -156,12 +156,14 @@ const labels = {
       window.removeEventListener('resize', onResize);
       onResize = null;
     }
+    const container = document.getElementById('poincare-container');
     const canvas = document.getElementById('poincare-canvas') as HTMLCanvasElement;
     if (!canvas) return;
+    if (((container ?? canvas) as any).__sandboxBooted) return;
+    ((container ?? canvas) as any).__sandboxBooted = true;
     const ctx = canvas.getContext('2d');
     if (!ctx) return;
-
-    let p = 7;
+    canvas.style.touchAction = 'none';
     let q = 3;
     let maxDepth = 4;
     let centerOffsetX = 0;
@@ -303,12 +305,12 @@ const labels = {
       ctx.arc(cx + arcCx * diskR, cy + arcCy * diskR, arcR * diskR, angle1, angle1 + diff, diff < 0);
       ctx.stroke();
     }
-
-    // Mouse Navigation (Möbius Drag)
-    canvas.addEventListener('mousedown', (e) => {
+    // Mouse Navigation (Möbius Drag: pointer events mouse + touch)
+    canvas.addEventListener('pointerdown', (e) => {
       isDragging = true;
       lastMouseX = e.clientX;
       lastMouseY = e.clientY;
+      canvas.setPointerCapture?.(e.pointerId);
     });
 
     onMouseUp = () => { isDragging = false; };
@@ -332,13 +334,19 @@ const labels = {
     window.addEventListener('mousemove', onMouseMove);
 
     // UI Hookups
+    function updateHyperbolicNotice() {
+      const notice = document.getElementById('poincare-hyperbolic-notice');
+      if (!notice) return;
+      const hyperbolic = (1 / p + 1 / q) < 0.5;
+      notice.classList.toggle('hidden', hyperbolic);
+    }
     document.querySelectorAll('.poincare-preset').forEach(btn => {
       btn.addEventListener('click', (e) => {
         const target = e.currentTarget as HTMLElement;
-        const pVal = parseInt(target.getAttribute('data-p') || '7', 10);
-        const qVal = parseInt(target.getAttribute('data-q') || '3', 10);
-        p = pVal;
-        q = qVal;
+        const pRaw = parseInt(target.getAttribute('data-p') || '7', 10);
+        const qRaw = parseInt(target.getAttribute('data-q') || '3', 10);
+        p = Number.isFinite(pRaw) ? Math.max(3, Math.min(12, pRaw)) : 7;
+        q = Number.isFinite(qRaw) ? Math.max(3, Math.min(12, qRaw)) : 3;
         document.querySelectorAll('.poincare-preset').forEach(b => {
           b.className = 'poincare-preset brutal-btn py-1 px-1.5 text-left bg-white text-black';
         });
@@ -351,40 +359,54 @@ const labels = {
         const qValEl = document.getElementById('q-val');
         if (pValEl) pValEl.textContent = String(p);
         if (qValEl) qValEl.textContent = String(q);
+        updateHyperbolicNotice();
       });
     });
 
     const pSlider = document.getElementById('p-slider') as HTMLInputElement;
     pSlider?.addEventListener('input', (e) => {
-      p = parseInt((e.target as HTMLInputElement).value, 10);
+      const pv = parseInt((e.target as HTMLInputElement).value, 10);
+      if (!Number.isFinite(pv)) return;
+      p = Math.max(3, Math.min(12, pv));
       const val = document.getElementById('p-val');
       if (val) val.textContent = String(p);
+      updateHyperbolicNotice();
     });
 
     const qSlider = document.getElementById('q-slider') as HTMLInputElement;
     qSlider?.addEventListener('input', (e) => {
-      q = parseInt((e.target as HTMLInputElement).value, 10);
+      const qv = parseInt((e.target as HTMLInputElement).value, 10);
+      if (!Number.isFinite(qv)) return;
+      q = Math.max(3, Math.min(12, qv));
       const val = document.getElementById('q-val');
       if (val) val.textContent = String(q);
+      updateHyperbolicNotice();
     });
 
     const depthSlider = document.getElementById('depth-slider') as HTMLInputElement;
     depthSlider?.addEventListener('input', (e) => {
-      maxDepth = parseInt((e.target as HTMLInputElement).value, 10);
+      const dv = parseInt((e.target as HTMLInputElement).value, 10);
+      if (!Number.isFinite(dv)) return;
+      maxDepth = Math.max(1, Math.min(4, dv));
       const val = document.getElementById('depth-val');
       if (val) val.textContent = String(maxDepth);
     });
+    updateHyperbolicNotice();
 
     document.getElementById('poincare-recenter-btn')?.addEventListener('click', () => {
       centerOffsetX = 0;
       centerOffsetY = 0;
     });
 
+    // Resize (wrapper rect + DPR)
     function resize() {
-      const rect = canvas.getBoundingClientRect();
-      if (!rect.width || !rect.height) return;
-      canvas.width = Math.floor(rect.width);
-      canvas.height = Math.floor(rect.height);
+      const host = canvas.parentElement || container;
+      const rect = host?.getBoundingClientRect();
+      if (!rect) return;
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      canvas.width = Math.max(1, Math.round(rect.width * dpr));
+      canvas.height = Math.max(1, Math.round(rect.height * dpr));
+      ctx?.setTransform(dpr, 0, 0, dpr, 0, 0);
     }
     resize();
     onResize = resize;
@@ -399,14 +421,17 @@ const labels = {
     function render() {
       rafId = requestAnimationFrame(render);
       if (!ctx) return;
+      const viewW = canvas.clientWidth || 0;
+      const viewH = canvas.clientHeight || 0;
+      if (!viewW || !viewH) return;
 
-      const cx = canvas.width / 2;
-      const cy = canvas.height / 2;
-      const diskR = Math.min(canvas.width, canvas.height) * 0.45;
+      const cx = viewW / 2;
+      const cy = viewH / 2;
+      const diskR = Math.min(viewW, viewH) * 0.45;
 
       // Dark background
       ctx.fillStyle = '#030408';
-      ctx.fillRect(0, 0, canvas.width, canvas.height);
+      ctx.fillRect(0, 0, viewW, viewH);
 
       // Outer Glow & Disk boundary
       ctx.beginPath();

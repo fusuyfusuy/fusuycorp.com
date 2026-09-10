@@ -239,11 +239,14 @@ const labels = {
       cancelAnimationFrame(confettiRafId);
       confettiRafId = null;
     }
+    const container = document.getElementById('proofer-container');
     const input = document.getElementById('token-input') as HTMLInputElement | null;
     const btnVerify = document.getElementById('btn-verify');
     const btnAutofill = document.getElementById('btn-autofill');
     const btnClipboard = document.getElementById('btn-clipboard');
-
+    if (!container) return;
+    if ((container as any).__sandboxBooted) return;
+    (container as any).__sandboxBooted = true;
     const statusContainer = document.getElementById('status-container');
     const statusSuccess = document.getElementById('status-success');
     const statusError = document.getElementById('status-error');
@@ -274,16 +277,25 @@ const labels = {
       const ctx = canvas.getContext('2d');
       if (!ctx) return;
 
-      canvas.width = canvas.parentElement?.clientWidth || window.innerWidth;
-      canvas.height = canvas.parentElement?.clientHeight || window.innerHeight;
+      // Wrapper-rect DPR resize (cap 2) + setTransform; heap of 180 objects
+      // per event (not per frame) is acceptable — kept as-is.
+      const host = canvas.parentElement || container;
+      const rect = host?.getBoundingClientRect();
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      canvas.width = Math.max(1, Math.round(((rect?.width || window.innerWidth)) * dpr));
+      canvas.height = Math.max(1, Math.round(((rect?.height || window.innerHeight)) * dpr));
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      const viewW = canvas.clientWidth || rect?.width || window.innerWidth;
+      const viewH = canvas.clientHeight || rect?.height || window.innerHeight;
+      if (!viewW || !viewH) return;
 
       const colors = ['#ffe600', '#00f0ff', '#ff2a85', '#10b981', '#ffffff', '#a855f7'];
       particles = [];
 
       for (let i = 0; i < 180; i++) {
         particles.push({
-          x: canvas.width * 0.5 + (Math.random() - 0.5) * 300,
-          y: canvas.height * 0.35,
+          x: viewW * 0.5 + (Math.random() - 0.5) * 300,
+          y: viewH * 0.35,
           vx: (Math.random() - 0.5) * 16,
           vy: Math.random() * -14 - 3,
           size: Math.random() * 8 + 4,
@@ -298,7 +310,10 @@ const labels = {
       function render(now: number) {
         const elapsed = now - start;
         if (!ctx || !canvas) return;
-        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        const vw = canvas.clientWidth || viewW;
+        const vh = canvas.clientHeight || viewH;
+        if (!vw || !vh) { confettiRafId = requestAnimationFrame(render); return; }
+        ctx.clearRect(0, 0, vw, vh);
 
         let alive = false;
         for (const p of particles) {
@@ -325,7 +340,7 @@ const labels = {
         } else {
           confettiRafId = null;
           if (ctx && canvas) {
-            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            ctx.clearRect(0, 0, vw, vh);
           }
         }
       }

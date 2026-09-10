@@ -150,9 +150,21 @@ const labels = {
     const container = document.getElementById('sdf-container');
     const canvas = document.getElementById('sdf-canvas') as HTMLCanvasElement;
     if (!container || !canvas) return;
+    if ((container as any).__sandboxBooted) return;
+    (container as any).__sandboxBooted = true;
 
     const gl = canvas.getContext('webgl');
-    if (!gl) return;
+    if (!gl) {
+      const host = document.getElementById('sdf-hud-body');
+      if (host) {
+        const msg = document.createElement('div');
+        msg.className = 'p-2 bg-[#ff2a85] text-white font-mono text-[10px] font-bold border border-black';
+        msg.textContent = '⚠ WEBGL UNAVAILABLE — SDF RAYMARCHER DISABLED ON THIS DEVICE';
+        host.prepend(msg);
+      }
+      return;
+    }
+    canvas.style.touchAction = 'none';
 
     const fpsDisplay = document.getElementById('sdf-fps');
     const stepsSlider = document.getElementById('sdf-steps') as HTMLInputElement;
@@ -297,7 +309,22 @@ const labels = {
       const shader = glCtx.createShader(type)!;
       glCtx.shaderSource(shader, src);
       glCtx.compileShader(shader);
+      if (!glCtx.getShaderParameter(shader, glCtx.COMPILE_STATUS)) {
+        showGlError('⚠ SHADER COMPILE FAILED: ' + (glCtx.getShaderInfoLog(shader) || 'unknown error'));
+        glCtx.deleteShader(shader);
+        throw new Error('SDF shader compile failed');
+      }
       return shader;
+    }
+
+    function showGlError(msg: string) {
+      const host = document.getElementById('sdf-hud-body');
+      if (!host || host.querySelector('[data-sdf-gl-error]')) return;
+      const el = document.createElement('div');
+      el.setAttribute('data-sdf-gl-error', '1');
+      el.className = 'p-2 bg-[#ff2a85] text-white font-mono text-[10px] font-bold border border-black';
+      el.textContent = msg;
+      host.prepend(el);
     }
 
     const vs = createShader(gl, gl.VERTEX_SHADER, vsSource);
@@ -306,6 +333,10 @@ const labels = {
     gl.attachShader(prog, vs);
     gl.attachShader(prog, fs);
     gl.linkProgram(prog);
+    if (!gl.getProgramParameter(prog, gl.LINK_STATUS)) {
+      showGlError('⚠ SHADER LINK FAILED: ' + (gl.getProgramInfoLog(prog) || 'unknown error'));
+      throw new Error('SDF program link failed');
+    }
     gl.useProgram(prog);
 
     // Fullscreen Quad
@@ -330,7 +361,9 @@ const labels = {
       btn.addEventListener('click', () => {
         shapeBtns.forEach(b => b.className = 'sdf-shape brutal-btn py-1 px-1.5 text-left bg-white text-black');
         btn.className = 'sdf-shape brutal-btn py-1 px-1.5 text-left bg-[#ffe600] text-black font-bold';
-        shapeType = parseInt(btn.getAttribute('data-shape') || '0', 10);
+        const sv = parseInt(btn.getAttribute('data-shape') || '0', 10);
+        if (!Number.isFinite(sv)) return;
+        shapeType = Math.max(0, Math.min(3, sv));
       });
     });
 
@@ -338,29 +371,36 @@ const labels = {
       btn.addEventListener('click', () => {
         colorBtns.forEach(b => b.className = 'sdf-color brutal-btn py-1 text-center bg-white text-black font-bold');
         btn.className = 'sdf-color brutal-btn py-1 text-center bg-[#00f0ff] text-black font-bold';
-        colorType = parseInt(btn.getAttribute('data-color') || '0', 10);
+        const cv = parseInt(btn.getAttribute('data-color') || '0', 10);
+        if (!Number.isFinite(cv)) return;
+        colorType = Math.max(0, Math.min(2, cv));
       });
     });
 
     stepsSlider?.addEventListener('input', () => {
-      maxSteps = parseInt(stepsSlider.value, 10);
+      const mv = parseInt(stepsSlider.value, 10);
+      if (!Number.isFinite(mv)) return;
+      maxSteps = Math.max(32, Math.min(128, mv));
       if (stepsVal) stepsVal.textContent = `${maxSteps} steps`;
     });
 
     zoomSlider?.addEventListener('input', () => {
-      camDistance = parseFloat(zoomSlider.value);
-      if (zoomVal) zoomVal.textContent = zoomSlider.value;
+      const zv = parseFloat(zoomSlider.value);
+      if (!Number.isFinite(zv)) return;
+      camDistance = Math.max(2.0, Math.min(6.0, zv));
+      if (zoomVal) zoomVal.textContent = String(camDistance);
     });
 
-    // Mouse Orbit
+    // Mouse Orbit (pointer events: mouse + touch)
     let isDragging = false;
     let prevX = 0;
     let prevY = 0;
 
-    canvas.addEventListener('mousedown', (e) => {
+    canvas.addEventListener('pointerdown', (e) => {
       isDragging = true;
       prevX = e.clientX;
       prevY = e.clientY;
+      canvas.setPointerCapture?.(e.pointerId);
     });
 
     onMouseMove = (e: MouseEvent) => {
@@ -379,12 +419,14 @@ const labels = {
     };
     window.addEventListener('mouseup', onMouseUp);
 
-    // Resize
+    // Resize (wrapper rect + DPR capped at 1.5 for GPU thermal; keep viewport sync)
     function resize() {
-      const rect = container?.getBoundingClientRect();
+      const host = canvas.parentElement || container;
+      const rect = host?.getBoundingClientRect();
       if (!rect) return;
-      canvas.width = rect.width * (window.devicePixelRatio || 1);
-      canvas.height = rect.height * (window.devicePixelRatio || 1);
+      const dpr = Math.min(window.devicePixelRatio || 1, 1.5);
+      canvas.width = Math.max(1, Math.round(rect.width * dpr));
+      canvas.height = Math.max(1, Math.round(rect.height * dpr));
       gl!.viewport(0, 0, canvas.width, canvas.height);
     }
     resize();
@@ -397,6 +439,7 @@ const labels = {
     let fpsTimer = 0;
 
     function render(now: number) {
+      if (!canvas.width || !canvas.height) { rafId = requestAnimationFrame(render); return; }
       const dtMs = now - lastTime;
       lastTime = now;
       frameCount++;
@@ -406,7 +449,6 @@ const labels = {
         frameCount = 0;
         fpsTimer = 0;
       }
-
       gl!.uniform2f(uRes, canvas.width, canvas.height);
       gl!.uniform1f(uTime, now * 0.001);
       gl!.uniform2f(uMouse, rotX, rotY);

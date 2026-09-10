@@ -152,9 +152,12 @@ const labels = {
     const container = document.getElementById('chladni-container');
     const canvas = document.getElementById('chladni-canvas') as HTMLCanvasElement;
     if (!container || !canvas) return;
+    if ((container as any).__sandboxBooted) return;
+    (container as any).__sandboxBooted = true;
 
     const ctx = canvas.getContext('2d');
     if (!ctx) return;
+    canvas.style.touchAction = 'none';
 
     const audioBtn = document.getElementById('chladni-audio-btn');
     const nSlider = document.getElementById('n-slider') as HTMLInputElement;
@@ -234,8 +237,10 @@ const labels = {
       btn.addEventListener('click', () => {
         presetBtns.forEach(b => b.className = 'chladni-preset brutal-btn py-1 px-1.5 text-left bg-white text-black');
         btn.className = 'chladni-preset brutal-btn py-1 px-1.5 text-left bg-[#ffe600] text-black font-bold';
-        N = parseInt(btn.getAttribute('data-n') || '3', 10);
-        M = parseInt(btn.getAttribute('data-m') || '5', 10);
+        const nv = parseInt(btn.getAttribute('data-n') || '3', 10);
+        const mv = parseInt(btn.getAttribute('data-m') || '5', 10);
+        N = Number.isFinite(nv) ? Math.max(1, Math.min(10, nv)) : 3;
+        M = Number.isFinite(mv) ? Math.max(1, Math.min(10, mv)) : 5;
         if (nSlider) nSlider.value = N.toString();
         if (mSlider) mSlider.value = M.toString();
         if (nVal) nVal.textContent = N.toString();
@@ -245,19 +250,25 @@ const labels = {
     });
 
     nSlider?.addEventListener('input', () => {
-      N = parseInt(nSlider.value, 10);
-      if (nVal) nVal.textContent = nSlider.value;
+      const nv = parseInt(nSlider.value, 10);
+      if (!Number.isFinite(nv)) return;
+      N = Math.max(1, Math.min(10, nv));
+      if (nVal) nVal.textContent = String(N);
       updateAudioFreq();
     });
 
     mSlider?.addEventListener('input', () => {
-      M = parseInt(mSlider.value, 10);
-      if (mVal) mVal.textContent = mSlider.value;
+      const mv = parseInt(mSlider.value, 10);
+      if (!Number.isFinite(mv)) return;
+      M = Math.max(1, Math.min(10, mv));
+      if (mVal) mVal.textContent = String(M);
       updateAudioFreq();
     });
 
     vibSlider?.addEventListener('input', () => {
-      vibPower = parseFloat(vibSlider.value);
+      const vv = parseFloat(vibSlider.value);
+      if (!Number.isFinite(vv)) return;
+      vibPower = Math.max(0.2, Math.min(3.0, vv));
       if (vibVal) vibVal.textContent = `${vibPower.toFixed(1)}x`;
     });
 
@@ -294,24 +305,27 @@ const labels = {
       }
     }
 
-    // Resize
+    // Resize (wrapper rect + DPR)
     function resize() {
-      const rect = container?.getBoundingClientRect();
+      const host = canvas.parentElement || container;
+      const rect = host?.getBoundingClientRect();
       if (!rect) return;
-      canvas.width = rect.width;
-      canvas.height = rect.height;
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      canvas.width = Math.max(1, Math.round(rect.width * dpr));
+      canvas.height = Math.max(1, Math.round(rect.height * dpr));
+      ctx?.setTransform(dpr, 0, 0, dpr, 0, 0);
     }
     resize();
     onResize = resize;
     window.addEventListener('resize', onResize);
 
-    // Render Loop
+    // Render Loop (CSS-px coords: ctx has DPR setTransform)
     function render() {
       stepGrains();
 
-      const w = canvas.width;
-      const h = canvas.height;
-      if (!w || !h) return;
+      const w = canvas.clientWidth || 0;
+      const h = canvas.clientHeight || 0;
+      if (!w || !h) { rafId = requestAnimationFrame(render); return; }
 
       const plateSize = Math.min(w, h) * 0.75;
       const cx = w / 2;
