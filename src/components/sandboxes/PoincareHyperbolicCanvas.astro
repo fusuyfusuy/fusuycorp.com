@@ -116,7 +116,7 @@ const labels = {
         </div>
         <input type="range" id="depth-slider" min="1" max="5" step="1" value="4" class="w-full accent-black cursor-pointer" />
       </div>
-      <div id="poincare-hyperbolic-notice" class="hidden p-2 bg-[#ff2a85] text-white font-mono text-[10px] font-bold border border-black">⚠ NON-HYPERBOLIC {p,q}: 1/p+1/q ≥ 1/2 — EUCLIDEAN/SPHERICAL LIMIT FALLBACK</div>
+      <div id="poincare-hyperbolic-notice" class="hidden p-2 bg-[#ff2a85] text-white font-mono text-[10px] font-bold border border-black">⚠ NON-HYPERBOLIC (p,q): 1/p+1/q ≥ 1/2 — EUCLIDEAN/SPHERICAL LIMIT FALLBACK</div>
 
     </div>
 
@@ -164,6 +164,7 @@ const labels = {
     const ctx = canvas.getContext('2d');
     if (!ctx) return;
     canvas.style.touchAction = 'none';
+    let p = 7;
     let q = 3;
     let maxDepth = 4;
     let centerOffsetX = 0;
