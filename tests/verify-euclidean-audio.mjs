@@ -27,9 +27,9 @@ assert.ok(code.includes('astro:before-swap'), 'Must register astro:before-swap l
 // 4. Safe timing & future scheduling
 assert.ok(code.includes('+ 0.008') || code.includes('Math.max(now, time)'), 'Must enforce safe future lookahead scheduling to prevent audio thread clipping');
 
-// 5. Direct canvas interaction & cleanup
-assert.ok(code.includes("canvas.addEventListener('click'"), 'Must allow direct canvas click/tap to unlock audio');
-assert.ok(code.includes("canvas.removeEventListener('click'"), 'Must detach canvas click listener in cleanup');
+// 5. Direct canvas interaction & cleanup (Pointer Events cover mouse + touch)
+assert.ok(code.includes("canvas.addEventListener('pointerdown'"), 'Must allow direct canvas tap to unlock audio');
+assert.ok(code.includes("canvas.removeEventListener('pointerdown'"), 'Must detach canvas tap listener in cleanup');
 
 // 6. Option A HUD compliance
 assert.ok(code.includes('data-sandbox-container="euclidean-rhythms"'), 'Must preserve container contract');

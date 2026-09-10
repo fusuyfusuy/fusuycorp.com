@@ -128,7 +128,7 @@ const labels = {
         <button id="btn-audio-toggle" type="button" class="px-1.5 py-0.5 bg-[#10b981] text-black font-bold text-[10px] border border-black hover:bg-[#ffe600] cursor-pointer" title={labels.audioToggle}>
           🔊
         </button>
-        <span class="px-1.5 py-0.5 bg-black text-[#00f0ff] font-bold text-[10px]" id="metric-counter">60 FPS</span>
+        <span class="px-1.5 py-0.5 bg-black text-[#00f0ff] font-bold text-[10px]" id="metric-counter">STEP TRACKER</span>
         <button 
           type="button" 
           id="btn-toggle-hud" 
@@ -480,6 +480,8 @@ const labels = {
 
     const container = document.getElementById('chiptune-sandbox-container');
     if (!container) return;
+    if ((container as any).__sandboxBooted) return;
+    (container as any).__sandboxBooted = true;
 
     // State Variables
     let isPlaying = false;
@@ -591,45 +593,62 @@ const labels = {
     }
 
     // Sound Chip Voice Synthesizers
-    function playPulseVoice(freq: number, duration: number, gainLevel: number) {
+    // Duty-cycle PeriodicWave cache (rebuilt when the duty slider moves)
+    let dutyWave: PeriodicWave | null = null;
+    function rebuildDutyWave() {
+      const ctx = ensureAudioContext();
+      if (!ctx) return;
+      const HARM = 24;
+      const real = new Float32Array(HARM + 1);
+      const imag = new Float32Array(HARM + 1);
+      for (let n = 1; n <= HARM; n++) {
+        imag[n] = (2 / (n * Math.PI)) * Math.sin(n * Math.PI * pulseDuty);
+      }
+      dutyWave = ctx.createPeriodicWave(real, imag);
+    }
+
+    function playPulseVoice(freq: number, duration: number, gainLevel: number, when?: number) {
       const ctx = ensureAudioContext();
       if (!masterFilter) return;
+      const t0 = when !== undefined ? when : ctx.currentTime;
 
       const osc = ctx.createOscillator();
       const gain = ctx.createGain();
 
       if (currentChip === 'nes' || currentChip === 'gameboy') {
-        // Square wave with simulated duty harmonic shifts
-        osc.type = 'square';
-        osc.frequency.setValueAtTime(freq, ctx.currentTime);
+        // Variable-duty pulse via PeriodicWave (Fourier series of a duty-d pulse)
+        if (!dutyWave) rebuildDutyWave();
+        if (dutyWave) osc.setPeriodicWave(dutyWave);
+        else osc.type = 'square';
+        osc.frequency.setValueAtTime(freq, t0);
 
         if (currentChip === 'gameboy') {
           // Hardware pitch sweep simulation
-          osc.frequency.exponentialRampToValueAtTime(freq * 0.98, ctx.currentTime + duration);
+          osc.frequency.exponentialRampToValueAtTime(freq * 0.98, t0 + duration);
         }
       } else if (currentChip === 'sid') {
         // SID Sawtooth / Pulse hybrid
         osc.type = 'sawtooth';
-        osc.frequency.setValueAtTime(freq, ctx.currentTime);
+        osc.frequency.setValueAtTime(freq, t0);
       } else if (currentChip === 'fm') {
         // YM2612 2-Operator FM Phase Modulation
         osc.type = 'sine';
-        osc.frequency.setValueAtTime(freq, ctx.currentTime);
+        osc.frequency.setValueAtTime(freq, t0);
 
         const mod = ctx.createOscillator();
         const modGain = ctx.createGain();
         mod.type = 'sine';
-        mod.frequency.setValueAtTime(freq * 2.0, ctx.currentTime);
-        modGain.gain.setValueAtTime(freq * 1.6, ctx.currentTime);
-        modGain.gain.exponentialRampToValueAtTime(1.0, ctx.currentTime + duration);
+        mod.frequency.setValueAtTime(freq * 2.0, t0);
+        modGain.gain.setValueAtTime(freq * 1.6, t0);
+        modGain.gain.exponentialRampToValueAtTime(1.0, t0 + duration);
 
         mod.connect(osc.frequency);
-        mod.start(ctx.currentTime);
-        mod.stop(ctx.currentTime + duration);
+        mod.start(t0);
+        mod.stop(t0 + duration);
       } else if (currentChip === 'amiga') {
         // Amiga 8-bit periodic stepped sawtooth wave
         osc.type = 'sawtooth';
-        osc.frequency.setValueAtTime(freq, ctx.currentTime);
+        osc.frequency.setValueAtTime(freq, t0);
       }
 
       // Arpeggiator 60Hz chord multiplexing
@@ -643,30 +662,35 @@ const labels = {
 
         for (let t = 0; t < duration; t += arpInterval) {
           const stepIdx = Math.floor(t / arpInterval) % arpSteps.length;
-          osc.frequency.setValueAtTime(baseFreq * arpSteps[stepIdx], ctx.currentTime + t);
+          osc.frequency.setValueAtTime(baseFreq * arpSteps[stepIdx], t0 + t);
         }
       }
 
-      gain.gain.setValueAtTime(gainLevel, ctx.currentTime);
-      gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + duration);
+      gain.gain.setValueAtTime(gainLevel, t0);
+      gain.gain.exponentialRampToValueAtTime(0.001, t0 + duration);
 
       osc.connect(gain);
       gain.connect(masterFilter);
+      osc.onended = () => {
+        try { osc.disconnect(); } catch {}
+        try { gain.disconnect(); } catch {}
+      };
 
       activeVoices++;
       updateVoiceDisplay();
 
-      osc.start(ctx.currentTime);
-      osc.stop(ctx.currentTime + duration);
+      osc.start(t0);
+      osc.stop(t0 + duration);
       setTimeout(() => {
         activeVoices = Math.max(0, activeVoices - 1);
         updateVoiceDisplay();
       }, duration * 1000);
     }
 
-    function playBassVoice(freq: number, duration: number, gainLevel: number) {
+    function playBassVoice(freq: number, duration: number, gainLevel: number, when?: number) {
       const ctx = ensureAudioContext();
       if (!masterFilter) return;
+      const t0 = when !== undefined ? when : ctx.currentTime;
 
       const osc = ctx.createOscillator();
       const gain = ctx.createGain();
@@ -681,85 +705,100 @@ const labels = {
         const mod = ctx.createOscillator();
         const modGain = ctx.createGain();
         mod.type = 'sine';
-        mod.frequency.setValueAtTime(freq * 0.5, ctx.currentTime);
-        modGain.gain.setValueAtTime(freq * 2.2, ctx.currentTime);
-        modGain.gain.exponentialRampToValueAtTime(0.1, ctx.currentTime + duration);
+        mod.frequency.setValueAtTime(freq * 0.5, t0);
+        modGain.gain.setValueAtTime(freq * 2.2, t0);
+        modGain.gain.exponentialRampToValueAtTime(0.1, t0 + duration);
         mod.connect(osc.frequency);
-        mod.start(ctx.currentTime);
-        mod.stop(ctx.currentTime + duration);
+        mod.start(t0);
+        mod.stop(t0 + duration);
       } else {
         osc.type = 'triangle';
       }
 
-      osc.frequency.setValueAtTime(freq, ctx.currentTime);
-      gain.gain.setValueAtTime(gainLevel, ctx.currentTime);
-      gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + duration);
+      osc.frequency.setValueAtTime(freq, t0);
+      gain.gain.setValueAtTime(gainLevel, t0);
+      gain.gain.exponentialRampToValueAtTime(0.001, t0 + duration);
 
       osc.connect(gain);
       gain.connect(masterFilter);
+      osc.onended = () => {
+        try { osc.disconnect(); } catch {}
+        try { gain.disconnect(); } catch {}
+      };
 
       activeVoices++;
       updateVoiceDisplay();
 
-      osc.start(ctx.currentTime);
-      osc.stop(ctx.currentTime + duration);
+      osc.start(t0);
+      osc.stop(t0 + duration);
       setTimeout(() => {
         activeVoices = Math.max(0, activeVoices - 1);
         updateVoiceDisplay();
       }, duration * 1000);
     }
 
-    function playKickDrum() {
+    function playKickDrum(when?: number) {
       const ctx = ensureAudioContext();
       if (!masterFilter) return;
+      const t0 = when !== undefined ? when : ctx.currentTime;
 
       const osc = ctx.createOscillator();
       const gain = ctx.createGain();
 
-      osc.frequency.setValueAtTime(150, ctx.currentTime);
-      osc.frequency.exponentialRampToValueAtTime(32, ctx.currentTime + 0.1);
+      osc.frequency.setValueAtTime(150, t0);
+      osc.frequency.exponentialRampToValueAtTime(32, t0 + 0.1);
 
-      gain.gain.setValueAtTime(0.35, ctx.currentTime);
-      gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.12);
+      gain.gain.setValueAtTime(0.35, t0);
+      gain.gain.exponentialRampToValueAtTime(0.001, t0 + 0.12);
 
       osc.connect(gain);
       gain.connect(masterFilter);
+      osc.onended = () => {
+        try { osc.disconnect(); } catch {}
+        try { gain.disconnect(); } catch {}
+      };
 
       activeVoices++;
       updateVoiceDisplay();
 
-      osc.start(ctx.currentTime);
-      osc.stop(ctx.currentTime + 0.12);
+      osc.start(t0);
+      osc.stop(t0 + 0.12);
       setTimeout(() => {
         activeVoices = Math.max(0, activeVoices - 1);
         updateVoiceDisplay();
       }, 120);
     }
 
-    function playNoiseSnare() {
+    function playNoiseSnare(when?: number) {
       const ctx = ensureAudioContext();
       if (!masterFilter || !lfsrNoiseBuffer) return;
+      const t0 = when !== undefined ? when : ctx.currentTime;
 
       const src = ctx.createBufferSource();
       src.buffer = lfsrNoiseBuffer;
 
       const filter = ctx.createBiquadFilter();
       filter.type = 'highpass';
-      filter.frequency.setValueAtTime(currentChip === 'gameboy' ? 2400 : 1200, ctx.currentTime);
+      filter.frequency.setValueAtTime(currentChip === 'gameboy' ? 2400 : 1200, t0);
 
       const gain = ctx.createGain();
-      gain.gain.setValueAtTime(0.25, ctx.currentTime);
-      gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.09);
+      gain.gain.setValueAtTime(0.25, t0);
+      gain.gain.exponentialRampToValueAtTime(0.001, t0 + 0.09);
 
       src.connect(filter);
       filter.connect(gain);
       gain.connect(masterFilter);
+      src.onended = () => {
+        try { src.disconnect(); } catch {}
+        try { filter.disconnect(); } catch {}
+        try { gain.disconnect(); } catch {}
+      };
 
       activeVoices++;
       updateVoiceDisplay();
 
-      src.start(ctx.currentTime);
-      src.stop(ctx.currentTime + 0.09);
+      src.start(t0);
+      src.stop(t0 + 0.09);
       setTimeout(() => {
         activeVoices = Math.max(0, activeVoices - 1);
         updateVoiceDisplay();
@@ -773,20 +812,18 @@ const labels = {
       }
     }
 
-    // Step Sequencer Engine
-    function sequencerTick() {
-      // Check channel solo conditions
-      const anySolo = trackSolo.some(s => s);
+    // Step Sequencer Engine (25 ms lookahead scheduler on the audio clock)
+    let nextStepTime = 0;
+    const LOOKAHEAD_MS = 25;
+    const HORIZON_S = 0.12;
+    function stepDurSec() {
+      return 60 / bpm / 4;
+    }
 
-      const shouldPlayTrack = (trackIdx: number) => {
-        if (anySolo) return trackSolo[trackIdx];
-        return !trackMuted[trackIdx];
-      };
-
-      // Step Marker UI Highlight
+    function highlightStep(idx: number) {
       const markers = document.querySelectorAll('.step-marker');
-      markers.forEach((m, idx) => {
-        if (idx === (currentStep % totalSteps)) {
+      markers.forEach((m, mi) => {
+        if (mi === idx) {
           m.classList.add('bg-[#ff2a85]', 'text-white');
         } else {
           m.classList.remove('bg-[#ff2a85]', 'text-white');
@@ -796,40 +833,60 @@ const labels = {
       // Cell Highlight
       document.querySelectorAll('.step-cell').forEach((cell) => {
         const step = parseInt((cell as HTMLElement).dataset.step || '0', 10);
-        if (step === (currentStep % totalSteps)) {
+        if (!Number.isFinite(step)) return;
+        if (step === idx) {
           cell.classList.add('border-white', 'ring-1', 'ring-white');
         } else {
           cell.classList.remove('border-white', 'ring-1', 'ring-white');
         }
       });
+    }
+
+    function triggerVoices(stepIdx: number, when: number) {
+      // Check channel solo conditions
+      const anySolo = trackSolo.some(s => s);
+
+      const shouldPlayTrack = (trackIdx: number) => {
+        if (anySolo) return trackSolo[trackIdx];
+        return !trackMuted[trackIdx];
+      };
 
       // Trigger Voices for current active step
-      const stepIdx = currentStep % totalSteps;
-
       if (grid[0][stepIdx] && shouldPlayTrack(0)) {
         const freq = LEAD_SCALE[stepIdx % LEAD_SCALE.length];
-        playPulseVoice(freq, 0.16, 0.16);
+        playPulseVoice(freq, 0.16, 0.16, when);
       }
       if (grid[1][stepIdx] && shouldPlayTrack(1)) {
         const bassFreq = (stepIdx % 4 === 0) ? 65.41 : 130.81; // C2 / C3
-        playBassVoice(bassFreq, 0.18, 0.22);
+        playBassVoice(bassFreq, 0.18, 0.22, when);
       }
       if (grid[2][stepIdx] && shouldPlayTrack(2)) {
-        playKickDrum();
+        playKickDrum(when);
       }
       if (grid[3][stepIdx] && shouldPlayTrack(3)) {
-        playNoiseSnare();
+        playNoiseSnare(when);
       }
+    }
 
-      currentStep = (currentStep + 1) % totalSteps;
+    function schedulerTick() {
+      if (!isPlaying || !audioCtx) return;
+      while (nextStepTime < audioCtx.currentTime + HORIZON_S) {
+        const idx = currentStep % totalSteps;
+        triggerVoices(idx, nextStepTime);
+        const delayMs = Math.max(0, (nextStepTime - audioCtx.currentTime) * 1000);
+        setTimeout(((s: number) => () => { if (isPlaying) highlightStep(s); })(idx), delayMs);
+        currentStep = (currentStep + 1) % totalSteps;
+        nextStepTime += stepDurSec();
+      }
     }
 
     function startSequencer() {
       if (isPlaying) return;
       ensureAudioContext();
+      if (!audioCtx) return;
       isPlaying = true;
-      const stepMs = (60 / bpm / 4) * 1000;
-      sequencerIntervalId = window.setInterval(sequencerTick, stepMs);
+      nextStepTime = audioCtx.currentTime + 0.06;
+      sequencerIntervalId = window.setInterval(schedulerTick, LOOKAHEAD_MS);
 
       const playBtn = document.getElementById('btn-synth-play');
       if (playBtn) {
@@ -1059,7 +1116,9 @@ const labels = {
     dutyBtns.forEach((btn) => {
       btn.addEventListener('click', () => {
         const duty = parseFloat((btn as HTMLElement).dataset.duty || '0.5');
-        pulseDuty = duty;
+        if (!Number.isFinite(duty)) return;
+        pulseDuty = Math.max(0.05, Math.min(0.95, duty));
+        dutyWave = null; // rebuilt lazily in playPulseVoice
 
         dutyBtns.forEach(b => {
           b.classList.remove('bg-[#ffe600]', 'text-black', 'font-bold');
@@ -1074,18 +1133,19 @@ const labels = {
     const sliderBpm = document.getElementById('slider-bpm') as HTMLInputElement | null;
     const bpmDisplay = document.getElementById('bpm-display');
     sliderBpm?.addEventListener('input', (e) => {
-      bpm = parseInt((e.target as HTMLInputElement).value, 10);
+      const bv = parseInt((e.target as HTMLInputElement).value, 10);
+      if (!Number.isFinite(bv)) return;
+      bpm = Math.max(40, Math.min(280, bv));
       if (bpmDisplay) bpmDisplay.textContent = bpm.toString();
-      if (isPlaying) {
-        stopSequencer();
-        startSequencer();
-      }
+      // Lookahead scheduler reads bpm live: tempo changes apply without restart
     });
 
     const sliderVol = document.getElementById('slider-vol') as HTMLInputElement | null;
     const volDisplay = document.getElementById('vol-display');
     sliderVol?.addEventListener('input', (e) => {
-      masterVol = parseInt((e.target as HTMLInputElement).value, 10) / 100;
+      const vv = parseInt((e.target as HTMLInputElement).value, 10);
+      if (!Number.isFinite(vv)) return;
+      masterVol = Math.max(0, Math.min(100, vv)) / 100;
       if (volDisplay) volDisplay.textContent = `${Math.round(masterVol * 100)}%`;
       if (!isMuted && masterGain && audioCtx) {
         masterGain.gain.setValueAtTime(masterVol, audioCtx.currentTime);
@@ -1095,7 +1155,9 @@ const labels = {
     const sliderBits = document.getElementById('slider-bits') as HTMLInputElement | null;
     const bitDisplay = document.getElementById('bit-display');
     sliderBits?.addEventListener('input', (e) => {
-      bitDepth = parseInt((e.target as HTMLInputElement).value, 10);
+      const bv = parseInt((e.target as HTMLInputElement).value, 10);
+      if (!Number.isFinite(bv)) return;
+      bitDepth = Math.max(1, Math.min(8, bv));
       if (bitDisplay) bitDisplay.textContent = `${bitDepth}-BIT`;
       updateBitcrusherCurve(bitDepth);
     });
@@ -1103,7 +1165,9 @@ const labels = {
     const sliderCutoff = document.getElementById('slider-cutoff') as HTMLInputElement | null;
     const cutoffDisplay = document.getElementById('cutoff-display');
     sliderCutoff?.addEventListener('input', (e) => {
-      filterCutoff = parseInt((e.target as HTMLInputElement).value, 10);
+      const cv = parseInt((e.target as HTMLInputElement).value, 10);
+      if (!Number.isFinite(cv)) return;
+      filterCutoff = Math.max(40, Math.min(18000, cv));
       if (cutoffDisplay) cutoffDisplay.textContent = filterCutoff >= 10000 ? 'MAX' : `${filterCutoff}Hz`;
       if (masterFilter && audioCtx) {
         masterFilter.frequency.setValueAtTime(filterCutoff, audioCtx.currentTime);
@@ -1113,7 +1177,9 @@ const labels = {
     const sliderQ = document.getElementById('slider-q') as HTMLInputElement | null;
     const qDisplay = document.getElementById('q-display');
     sliderQ?.addEventListener('input', (e) => {
-      filterQ = parseFloat((e.target as HTMLInputElement).value);
+      const qv = parseFloat((e.target as HTMLInputElement).value);
+      if (!Number.isFinite(qv)) return;
+      filterQ = Math.max(0.1, Math.min(18, qv));
       if (qDisplay) qDisplay.textContent = `Q: ${filterQ}`;
       if (masterFilter && audioCtx) {
         masterFilter.Q.setValueAtTime(filterQ, audioCtx.currentTime);
@@ -1280,12 +1346,14 @@ const labels = {
     // Load initial preset
     loadPreset('cyber');
 
-    // Live QWERTY Piano Keys
+    // Live QWERTY Piano Keys (mouse + touch)
     document.querySelectorAll('.piano-key').forEach((keyEl) => {
       const freq = parseFloat((keyEl as HTMLElement).dataset.freq || '440');
-      keyEl.addEventListener('mousedown', () => {
-        playPulseVoice(freq, 0.25, 0.22);
-      });
+      if (!Number.isFinite(freq)) return;
+      const play = () => playPulseVoice(freq, 0.25, 0.22);
+      (keyEl as HTMLElement).style.touchAction = 'none';
+      keyEl.addEventListener('mousedown', play);
+      keyEl.addEventListener('touchstart', (e) => { e.preventDefault(); play(); }, { passive: false });
     });
 
     // Teardown Listener on View Transitions

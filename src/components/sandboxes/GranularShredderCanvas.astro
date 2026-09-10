@@ -134,6 +134,8 @@ const labels = {
     const container = document.getElementById('granular-container');
     const canvas = document.getElementById('granular-canvas') as HTMLCanvasElement;
     if (!container || !canvas) return;
+    if ((container as any).__sandboxBooted) return;
+    (container as any).__sandboxBooted = true;
 
     const ctx = canvas.getContext('2d');
     if (!ctx) return;
@@ -189,17 +191,23 @@ const labels = {
     }
 
     durSlider?.addEventListener('input', () => {
-      grainDuration = parseInt(durSlider.value, 10) / 1000;
-      if (durVal) durVal.textContent = `${durSlider.value} ms`;
+      const dv = parseInt(durSlider.value, 10);
+      if (!Number.isFinite(dv)) return;
+      grainDuration = Math.max(20, Math.min(1000, dv)) / 1000;
+      if (durVal) durVal.textContent = `${Math.round(grainDuration * 1000)} ms`;
     });
 
     densitySlider?.addEventListener('input', () => {
-      grainRate = parseInt(densitySlider.value, 10);
+      const rv = parseInt(densitySlider.value, 10);
+      if (!Number.isFinite(rv)) return;
+      grainRate = Math.max(1, Math.min(80, rv));
       if (densityVal) densityVal.textContent = `${grainRate}/sec`;
     });
 
     spraySlider?.addEventListener('input', () => {
-      pitchSpray = parseFloat(spraySlider.value);
+      const pv = parseFloat(spraySlider.value);
+      if (!Number.isFinite(pv)) return;
+      pitchSpray = Math.max(0, Math.min(1, pv));
       if (sprayVal) sprayVal.textContent = `±${pitchSpray.toFixed(2)}`;
     });
 
@@ -256,9 +264,9 @@ const labels = {
 
       src.start(now, startOffset, grainDuration);
 
-      // Push grain visual particle
-      const w = canvas.width;
-      const h = canvas.height;
+      // Push grain visual particle (CSS px, matches transformed render)
+      const w = canvas.clientWidth || canvas.width;
+      const h = canvas.clientHeight || canvas.height;
       const colors = ['#00f0ff', '#ffe600', '#ff2a85', '#a3e635'];
       if (visualGrains.length > 150) {
         visualGrains.shift();
@@ -293,18 +301,28 @@ const labels = {
       }
     });
 
-    // Pointer Scrubbing
-    canvas.addEventListener('mousemove', (e) => {
+    // Pointer Scrubbing (mouse + touch)
+    canvas.style.touchAction = 'none';
+    function scrubTo(clientX: number) {
       const rect = canvas.getBoundingClientRect();
-      scanPosition = Math.max(0, Math.min(1, (e.clientX - rect.left) / rect.width));
+      scanPosition = Math.max(0, Math.min(1, (clientX - rect.left) / rect.width));
+    }
+    canvas.addEventListener('pointermove', (e) => {
+      scrubTo(e.clientX);
+    });
+    canvas.addEventListener('pointerdown', (e) => {
+      scrubTo(e.clientX);
     });
 
-    // Resize
+    // Resize (wrapper rect + DPR)
     function resize() {
-      const rect = container?.getBoundingClientRect();
+      const host = canvas.parentElement || container;
+      const rect = host?.getBoundingClientRect();
       if (!rect) return;
-      canvas.width = rect.width;
-      canvas.height = rect.height;
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      canvas.width = Math.max(1, Math.round(rect.width * dpr));
+      canvas.height = Math.max(1, Math.round(rect.height * dpr));
+      ctx?.setTransform(dpr, 0, 0, dpr, 0, 0);
     }
     resize();
     onResize = resize;
@@ -314,9 +332,12 @@ const labels = {
     let lastGrainTime = 0;
 
     function render(now: number) {
-      const w = canvas.width;
-      const h = canvas.height;
-      if (!w || !h) return;
+      const w = canvas.clientWidth || canvas.width;
+      const h = canvas.clientHeight || canvas.height;
+      if (!w || !h) {
+        rafId = requestAnimationFrame(render);
+        return;
+      }
 
       // Trigger Grains based on density rate
       const intervalMs = 1000 / grainRate;

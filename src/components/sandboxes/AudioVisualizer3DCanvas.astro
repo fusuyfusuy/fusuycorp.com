@@ -154,6 +154,8 @@ const labels = {
     const container = document.getElementById('vis3d-container');
     const canvas = document.getElementById('vis3d-canvas') as HTMLCanvasElement;
     if (!container || !canvas) return;
+    if ((container as any).__sandboxBooted) return;
+    (container as any).__sandboxBooted = true;
 
     const ctx = canvas.getContext('2d');
     if (!ctx) return;
@@ -222,12 +224,14 @@ const labels = {
       }, 160);
     }
 
+    // Pre-play slider values survive ctx creation (no silent reset to defaults)
+    let pendingSmoothing = 0.8;
     toggleBtn?.addEventListener('click', () => {
       if (!audioCtx) {
         audioCtx = new (window.AudioContext || (window as any).webkitAudioContext)();
         analyser = audioCtx.createAnalyser();
         analyser.fftSize = 256;
-        analyser.smoothingTimeConstant = 0.8;
+        analyser.smoothingTimeConstant = pendingSmoothing;
 
         masterGain = audioCtx.createGain();
         masterGain.gain.setValueAtTime(0.5, audioCtx.currentTime);
@@ -261,23 +265,27 @@ const labels = {
     waterfallBtn?.addEventListener('click', () => {
       visMode = 'waterfall';
       waterfallBtn.className = 'brutal-btn py-1 px-1.5 text-left bg-[#ffe600] text-black font-bold';
-      lissajousBtn!.className = 'brutal-btn py-1 px-1.5 text-left bg-white text-black font-bold';
+      lissajousBtn?.className = 'brutal-btn py-1 px-1.5 text-left bg-white text-black font-bold';
     });
 
     lissajousBtn?.addEventListener('click', () => {
       visMode = 'lissajous';
       lissajousBtn.className = 'brutal-btn py-1 px-1.5 text-left bg-[#00f0ff] text-black font-bold';
-      waterfallBtn!.className = 'brutal-btn py-1 px-1.5 text-left bg-white text-black font-bold';
+      waterfallBtn?.className = 'brutal-btn py-1 px-1.5 text-left bg-white text-black font-bold';
     });
 
     smoothSlider?.addEventListener('input', () => {
       const v = parseFloat(smoothSlider.value);
-      if (analyser) analyser.smoothingTimeConstant = v;
-      if (smoothVal) smoothVal.textContent = v.toFixed(2);
+      if (!Number.isFinite(v)) return;
+      pendingSmoothing = Math.max(0.3, Math.min(0.95, v));
+      if (analyser) analyser.smoothingTimeConstant = pendingSmoothing;
+      if (smoothVal) smoothVal.textContent = pendingSmoothing.toFixed(2);
     });
 
     gainSlider?.addEventListener('input', () => {
-      ampMultiplier = parseFloat(gainSlider.value);
+      const gv = parseFloat(gainSlider.value);
+      if (!Number.isFinite(gv)) return;
+      ampMultiplier = Math.max(0.1, Math.min(2.0, gv));
       if (gainVal) gainVal.textContent = `${ampMultiplier.toFixed(1)}x`;
     });
 
@@ -297,11 +305,14 @@ const labels = {
     let prevX = 0;
     let prevY = 0;
 
-    canvas.addEventListener('mousedown', (e) => {
+    canvas.style.touchAction = 'none';
+    const onPointerDown = (e: PointerEvent) => {
       isDragging = true;
       prevX = e.clientX;
       prevY = e.clientY;
-    });
+      canvas.setPointerCapture?.(e.pointerId);
+    };
+    canvas.addEventListener('pointerdown', onPointerDown);
 
     onMouseMove = (e: MouseEvent) => {
       if (!isDragging) return;
@@ -312,17 +323,21 @@ const labels = {
       prevX = e.clientX;
       prevY = e.clientY;
     };
-    window.addEventListener('mousemove', onMouseMove);
+    window.addEventListener('pointermove', onMouseMove);
 
     onMouseUp = () => { isDragging = false; };
-    window.addEventListener('mouseup', onMouseUp);
+    window.addEventListener('pointerup', onMouseUp);
+    window.addEventListener('pointercancel', onMouseUp);
 
-    // Resize
+    // Resize (wrapper rect + DPR)
     function resize() {
-      const rect = container?.getBoundingClientRect();
+      const host = canvas.parentElement || container;
+      const rect = host?.getBoundingClientRect();
       if (!rect) return;
-      canvas.width = rect.width;
-      canvas.height = rect.height;
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      canvas.width = Math.max(1, Math.round(rect.width * dpr));
+      canvas.height = Math.max(1, Math.round(rect.height * dpr));
+      ctx?.setTransform(dpr, 0, 0, dpr, 0, 0);
     }
     resize();
     onResize = resize;
@@ -332,7 +347,7 @@ const labels = {
     function render() {
       const w = canvas.width;
       const h = canvas.height;
-      if (!w || !h) return;
+      if (!w || !h) { rafId = requestAnimationFrame(render); return; }
 
       if (analyser) {
         analyser.getByteFrequencyData(freqData);

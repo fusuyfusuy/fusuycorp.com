@@ -10,7 +10,6 @@ const labels = {
   tr: {
     title: "ÖKLİD POLİRİTİM ÇARKI",
     tempo: "TEMPO (BPM)",
-    swing: "SWING / SALINIM",
     play: "▶ ÇAL",
     stop: "⏹ DURDUR",
     random: "🎲 RASTGELE POLİRİTİM",
@@ -21,7 +20,6 @@ const labels = {
   en: {
     title: "EUCLIDEAN POLYRHYTHM WHEEL",
     tempo: "TEMPO (BPM)",
-    swing: "SWING FEEL",
     play: "▶ PLAY",
     stop: "⏹ STOP",
     random: "🎲 RANDOM POLYRHYTHM",
@@ -48,7 +46,8 @@ const labels = {
         <span>{labels.title}</span>
       </div>
       <div class="flex items-center space-x-1.5 flex-shrink-0 ml-2">
-        <button 
+        <button
+          type="button"
           id="euclidean-play-btn"
           class="px-2.5 py-0.5 bg-[#ffe600] text-black font-black uppercase border-2 border-black shadow-[2px_2px_0px_0px_#000] hover:bg-[#ff2a85] hover:text-white cursor-pointer select-none transition-colors text-[10px]"
           data-label-play={labels.play}
@@ -56,6 +55,7 @@ const labels = {
           aria-label="Toggle Playback"
         >
           {labels.play}
+        </button>
         <button 
           type="button" 
           id="btn-toggle-hud" 
@@ -184,6 +184,8 @@ const labels = {
     const container = document.getElementById('euclidean-container');
     const canvas = document.getElementById('euclidean-canvas') as HTMLCanvasElement;
     if (!container || !canvas) return;
+    if ((container as any).__sandboxBooted) return;
+    (container as any).__sandboxBooted = true;
 
     const ctx = canvas.getContext('2d');
     if (!ctx) return;
@@ -228,6 +230,8 @@ const labels = {
     }
 
     interface Track {
+      nextTime: number;
+      schedStep: number;
       name: string;
       color: string;
       radius: number;
@@ -238,10 +242,10 @@ const labels = {
     }
 
     const tracks: Track[] = [
-      { name: 'KICK', color: '#ff2a85', radius: 190, hits: 4, steps: 16, pattern: [], lastStep: -1 },
-      { name: 'SNARE', color: '#00f0ff', radius: 145, hits: 3, steps: 8, pattern: [], lastStep: -1 },
-      { name: 'HIHAT', color: '#ffe600', radius: 105, hits: 7, steps: 16, pattern: [], lastStep: -1 },
-      { name: 'BASS', color: '#a3e635', radius: 65, hits: 5, steps: 12, pattern: [], lastStep: -1 }
+      { name: 'KICK', color: '#ff2a85', radius: 190, hits: 4, steps: 16, pattern: [], lastStep: -1, nextTime: 0, schedStep: 0 },
+      { name: 'SNARE', color: '#00f0ff', radius: 145, hits: 3, steps: 8, pattern: [], lastStep: -1, nextTime: 0, schedStep: 0 },
+      { name: 'HIHAT', color: '#ffe600', radius: 105, hits: 7, steps: 16, pattern: [], lastStep: -1, nextTime: 0, schedStep: 0 },
+      { name: 'BASS', color: '#a3e635', radius: 65, hits: 5, steps: 12, pattern: [], lastStep: -1, nextTime: 0, schedStep: 0 }
     ];
 
     function updatePatterns() {
@@ -266,19 +270,25 @@ const labels = {
       const svEl = document.getElementById(c.sv);
 
       hEl?.addEventListener('input', () => {
-        tracks[c.idx].hits = parseInt(hEl.value, 10);
-        if (hvEl) hvEl.textContent = hEl.value;
+        const hv = parseInt(hEl.value, 10);
+        if (!Number.isFinite(hv)) return;
+        tracks[c.idx].hits = Math.max(0, Math.min(16, hv));
+        if (hvEl) hvEl.textContent = String(tracks[c.idx].hits);
         updatePatterns();
       });
 
       sEl?.addEventListener('input', () => {
-        tracks[c.idx].steps = parseInt(sEl.value, 10);
-        if (svEl) svEl.textContent = sEl.value;
+        const sv = parseInt(sEl.value, 10);
+        if (!Number.isFinite(sv)) return;
+        tracks[c.idx].steps = Math.max(2, Math.min(16, sv));
+        if (svEl) svEl.textContent = String(tracks[c.idx].steps);
         if (tracks[c.idx].hits > tracks[c.idx].steps) {
           tracks[c.idx].hits = tracks[c.idx].steps;
           if (hEl) hEl.value = String(tracks[c.idx].hits);
           if (hvEl) hvEl.textContent = String(tracks[c.idx].hits);
         }
+        // Keep the scheduler phase-continuous across pattern edits
+        tracks[c.idx].schedStep = tracks[c.idx].schedStep % tracks[c.idx].steps;
         updatePatterns();
       });
     });
@@ -338,15 +348,19 @@ const labels = {
     let bpm = 128;
 
     bpmSlider?.addEventListener('input', () => {
-      bpm = parseInt(bpmSlider.value, 10);
-      if (bpmVal) bpmVal.textContent = bpmSlider.value;
+      const bv = parseInt(bpmSlider.value, 10);
+      if (!Number.isFinite(bv)) return;
+      bpm = Math.max(30, Math.min(300, bv));
+      if (bpmVal) bpmVal.textContent = String(bpm);
     });
 
     volSlider?.addEventListener('input', () => {
       const v = parseFloat(volSlider.value);
-      if (volVal) volVal.textContent = `${Math.round(v * 100)}%`;
+      if (!Number.isFinite(v)) return;
+      const safe = Math.max(0, Math.min(1, v));
+      if (volVal) volVal.textContent = `${Math.round(safe * 100)}%`;
       if (masterGain && audioCtx) {
-        masterGain.gain.setTargetAtTime(v, audioCtx.currentTime, 0.015);
+        masterGain.gain.setTargetAtTime(safe, audioCtx.currentTime, 0.015);
       }
     });
 
@@ -355,7 +369,8 @@ const labels = {
         const AudioContextClass = window.AudioContext || (window as any).webkitAudioContext;
         audioCtx = new AudioContextClass();
         masterGain = audioCtx.createGain();
-        const v = volSlider ? parseFloat(volSlider.value) : 0.5;
+        const rawV = volSlider ? parseFloat(volSlider.value) : 0.5;
+        const v = Number.isFinite(rawV) ? Math.max(0, Math.min(1, rawV)) : 0.5;
         masterGain.gain.setValueAtTime(v, audioCtx.currentTime);
         masterGain.connect(audioCtx.destination);
 
@@ -373,7 +388,11 @@ const labels = {
       return audioCtx;
     }
 
-    function playSound(type: string, time: number, trackIndex?: number) {
+    function disconnectAll(...nodes: AudioNode[]) {
+      for (const n of nodes) { try { n.disconnect(); } catch {} }
+    }
+
+    function playSound(type: string, time: number, stepIdx?: number) {
       if (!audioCtx || !masterGain) {
         ensureAudioContext();
       }
@@ -396,6 +415,7 @@ const labels = {
         gain.gain.exponentialRampToValueAtTime(0.001, t + 0.28);
         osc.connect(gain);
         gain.connect(masterGain);
+        osc.onended = () => disconnectAll(osc, gain);
         osc.start(t);
         osc.stop(t + 0.3);
       } else if (type === 'SNARE') {
@@ -409,6 +429,7 @@ const labels = {
         oscGain.gain.exponentialRampToValueAtTime(0.001, t + 0.12);
         osc.connect(oscGain);
         oscGain.connect(masterGain);
+        osc.onended = () => disconnectAll(osc, oscGain);
         osc.start(t);
         osc.stop(t + 0.13);
 
@@ -426,6 +447,7 @@ const labels = {
           noise.connect(filter);
           filter.connect(noiseGain);
           noiseGain.connect(masterGain);
+          noise.onended = () => disconnectAll(noise, filter, noiseGain);
           noise.start(t);
           noise.stop(t + 0.17);
         }
@@ -443,6 +465,7 @@ const labels = {
           noise.connect(filter);
           filter.connect(gain);
           gain.connect(masterGain);
+          noise.onended = () => disconnectAll(noise, filter, gain);
           noise.start(t);
           noise.stop(t + 0.06);
         } else {
@@ -454,6 +477,7 @@ const labels = {
           gain.gain.exponentialRampToValueAtTime(0.001, t + 0.05);
           osc.connect(gain);
           gain.connect(masterGain);
+          osc.onended = () => disconnectAll(osc, gain);
           osc.start(t);
           osc.stop(t + 0.06);
         }
@@ -463,8 +487,7 @@ const labels = {
         const gain = audioCtx.createGain();
         osc.type = 'sawtooth';
         const bassNotes = [65.41, 77.78, 87.31, 98.00];
-        const stepIdx = (trackIndex !== undefined ? trackIndex : (tracks[3].lastStep >= 0 ? tracks[3].lastStep : 0));
-        const noteFreq = bassNotes[stepIdx % bassNotes.length] || 65.41;
+        const noteFreq = bassNotes[(stepIdx !== undefined ? stepIdx : 0) % bassNotes.length] || 65.41;
         osc.frequency.setValueAtTime(noteFreq, t);
         filter.type = 'lowpass';
         filter.frequency.setValueAtTime(2200, t);
@@ -475,8 +498,39 @@ const labels = {
         osc.connect(filter);
         filter.connect(gain);
         gain.connect(masterGain);
+        osc.onended = () => disconnectAll(osc, filter, gain);
         osc.start(t);
         osc.stop(t + 0.24);
+      }
+    }
+
+    // Lookahead scheduler state (audio-clock driven, per-track polyrhythm)
+    let songStartAudio = 0;
+    let schedulerId: number | null = null;
+    const LOOKAHEAD_MS = 25;
+    const HORIZON_S = 0.12;
+    function cycleDurationSec() {
+      const b = Number.isFinite(bpm) && bpm > 0 ? bpm : 128;
+      return (60 / b) * 4;
+    }
+    function schedulerTick() {
+      if (!isPlaying || !audioCtx) return;
+      const now = audioCtx.currentTime;
+      for (const track of tracks) {
+        const stepDur = cycleDurationSec() / track.steps;
+        if (track.nextTime < now - 0.3) {
+          // Fell behind (background tab): skip late steps, resume cleanly
+          track.nextTime = now + 0.01;
+        }
+        let guard = 0;
+        while (track.nextTime < now + HORIZON_S && guard < 64) {
+          if (track.pattern[track.schedStep]) {
+            playSound(track.name, track.nextTime, track.schedStep);
+          }
+          track.schedStep = (track.schedStep + 1) % track.steps;
+          track.nextTime += stepDur;
+          guard++;
+        }
       }
     }
 
@@ -485,12 +539,20 @@ const labels = {
       if (isPlaying) {
         ensureAudioContext();
         startTime = performance.now();
-        tracks.forEach(t => t.lastStep = -1);
+        songStartAudio = audioCtx ? audioCtx.currentTime + 0.06 : 0;
+        tracks.forEach(t => { t.lastStep = -1; t.nextTime = songStartAudio; t.schedStep = 0; });
+        if (schedulerId === null) {
+          schedulerId = window.setInterval(schedulerTick, LOOKAHEAD_MS);
+        }
         if (playBtn) {
           playBtn.textContent = playBtn.getAttribute('data-label-stop') || 'STOP';
           playBtn.className = 'px-2.5 py-0.5 bg-[#ff2a85] text-white font-black uppercase border-2 border-black shadow-[2px_2px_0px_0px_#000] cursor-pointer select-none transition-colors text-[10px]';
         }
       } else {
+        if (schedulerId !== null) {
+          clearInterval(schedulerId);
+          schedulerId = null;
+        }
         if (playBtn) {
           playBtn.textContent = playBtn.getAttribute('data-label-play') || 'PLAY';
           playBtn.className = 'px-2.5 py-0.5 bg-[#ffe600] text-black font-black uppercase border-2 border-black shadow-[2px_2px_0px_0px_#000] hover:bg-[#ff2a85] hover:text-white cursor-pointer select-none transition-colors text-[10px]';
@@ -505,6 +567,9 @@ const labels = {
     });
 
     // Direct canvas tap/click unlocks and starts playback or previews sound
+    const onCanvasTap = (e: PointerEvent) => {
+      onCanvasClick(e as unknown as MouseEvent);
+    };
     const onCanvasClick = (e: MouseEvent) => {
       ensureAudioContext();
       if (!isPlaying) {
@@ -533,14 +598,17 @@ const labels = {
         }
       }
     };
-    canvas.addEventListener('click', onCanvasClick);
+    canvas.style.touchAction = 'none';
+    canvas.addEventListener('pointerdown', onCanvasTap);
 
-    // Resize
+    // Resize (wrapper rect; device-px drawing convention kept)
     function resize() {
-      const rect = container?.getBoundingClientRect();
+      const host = canvas.parentElement || container;
+      const rect = host?.getBoundingClientRect();
       if (!rect) return;
-      canvas.width = rect.width * (window.devicePixelRatio || 1);
-      canvas.height = rect.height * (window.devicePixelRatio || 1);
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      canvas.width = Math.max(1, Math.round(rect.width * dpr));
+      canvas.height = Math.max(1, Math.round(rect.height * dpr));
     }
     resize();
     onResize = resize;
@@ -552,7 +620,10 @@ const labels = {
     function draw(now: number) {
       const w = canvas.width;
       const h = canvas.height;
-      if (!w || !h) return;
+      if (!w || !h) {
+        rafId = requestAnimationFrame(draw);
+        return;
+      }
 
       const dpr = window.devicePixelRatio || 1;
       const centerX = w / 2;
@@ -561,14 +632,14 @@ const labels = {
       ctx!.fillStyle = '#08090c';
       ctx!.fillRect(0, 0, w, h);
 
-      const elapsed = (now - startTime) / 1000;
-      // 1 bar = 4 beats. Angle advances based on BPM
-      const cycleDuration = (60 / bpm) * 4;
-      const progress = isPlaying ? (elapsed % cycleDuration) / cycleDuration : 0;
+      // 1 bar = 4 beats, playhead on the audio clock (matches scheduler)
+      const cycleDuration = cycleDurationSec();
+      const audioElapsed = audioCtx ? audioCtx.currentTime - songStartAudio : 0;
+      const progress = isPlaying && audioElapsed >= 0 ? (audioElapsed % cycleDuration) / cycleDuration : 0;
       const currentAngle = progress * Math.PI * 2 - Math.PI / 2;
 
       // Draw concentric rings & nodes
-      tracks.forEach((track, trackIdx) => {
+      tracks.forEach((track) => {
         const r = track.radius * dpr;
 
         // Ring orbit circle
@@ -578,15 +649,16 @@ const labels = {
         ctx!.arc(centerX, centerY, r, 0, Math.PI * 2);
         ctx!.stroke();
 
-        // Calculate current step
-        const normalizedAngle = (currentAngle + Math.PI / 2 + Math.PI * 2) % (Math.PI * 2);
-        const currentStep = Math.floor((normalizedAngle / (Math.PI * 2)) * track.steps);
+        // Playhead step from the audio clock (scheduler owns triggering)
+        let currentStep = 0;
+        if (isPlaying && audioCtx) {
+          const stepDur = cycleDurationSec() / track.steps;
+          const elapsed = audioCtx.currentTime - songStartAudio;
+          currentStep = elapsed < 0 ? 0 : Math.floor(elapsed / stepDur) % track.steps;
+        }
 
         if (isPlaying && currentStep !== track.lastStep) {
           track.lastStep = currentStep;
-          if (track.pattern[currentStep]) {
-            playSound(track.name, audioCtx ? audioCtx.currentTime : 0, trackIdx);
-          }
         }
 
         // Draw step nodes
@@ -684,8 +756,12 @@ const labels = {
 
     const cleanup = () => {
       if (rafId !== null) cancelAnimationFrame(rafId);
+      if (schedulerId !== null) {
+        clearInterval(schedulerId);
+        schedulerId = null;
+      }
       window.removeEventListener('keydown', onKeyDown);
-      canvas.removeEventListener('click', onCanvasClick);
+      canvas.removeEventListener('pointerdown', onCanvasTap);
       if (audioCtx) {
         audioCtx.close().catch(() => {});
         audioCtx = null;

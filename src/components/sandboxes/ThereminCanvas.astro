@@ -149,6 +149,8 @@ const labels = {
     const container = document.getElementById('theremin-container');
     const canvas = document.getElementById('theremin-canvas') as HTMLCanvasElement;
     if (!container || !canvas) return;
+    if ((container as any).__sandboxBooted) return;
+    (container as any).__sandboxBooted = true;
 
     const ctx = canvas.getContext('2d');
     if (!ctx) return;
@@ -226,12 +228,16 @@ const labels = {
     });
 
     glideSlider?.addEventListener('input', () => {
-      glideMs = parseInt(glideSlider.value, 10);
+      const gv = parseInt(glideSlider.value, 10);
+      if (!Number.isFinite(gv)) return;
+      glideMs = Math.max(0, Math.min(2000, gv));
       if (glideVal) glideVal.textContent = `${glideMs}ms`;
     });
 
     delaySlider?.addEventListener('input', () => {
-      feedbackAmount = parseFloat(delaySlider.value);
+      const fv = parseFloat(delaySlider.value);
+      if (!Number.isFinite(fv)) return;
+      feedbackAmount = Math.max(0, Math.min(0.85, fv));
       if (delayVal) delayVal.textContent = `${Math.round(feedbackAmount * 100)}%`;
       if (delayFeedback && audioCtx) {
         delayFeedback.gain.setValueAtTime(feedbackAmount, audioCtx.currentTime);
@@ -246,9 +252,12 @@ const labels = {
         audioCtx.resume().catch(() => {});
       }
 
-      if (osc) {
-        try { osc.stop(); osc.disconnect(); } catch (_) {}
+      // Tear down the FULL prior chain (osc alone leaks gain/filter/delay/compressor)
+      for (const node of [osc, gain, filter, delayNode, delayFeedback]) {
+        if (node) { try { (node as OscillatorNode).stop?.(); } catch (_) {} }
+        if (node) { try { node.disconnect(); } catch (_) {} }
       }
+      osc = null; gain = null; filter = null; delayNode = null; delayFeedback = null;
 
       osc = audioCtx.createOscillator();
       gain = audioCtx.createGain();
@@ -416,12 +425,15 @@ const labels = {
     canvas.addEventListener('pointercancel', onPointerUp);
     canvas.addEventListener('pointerleave', onPointerLeave);
 
-    // Resize
+    // Resize (wrapper rect + DPR)
     function resize() {
-      const rect = container?.getBoundingClientRect();
+      const host = canvas.parentElement || container;
+      const rect = host?.getBoundingClientRect();
       if (!rect) return;
-      canvas.width = rect.width;
-      canvas.height = rect.height;
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      canvas.width = Math.max(1, Math.round(rect.width * dpr));
+      canvas.height = Math.max(1, Math.round(rect.height * dpr));
+      ctx?.setTransform(dpr, 0, 0, dpr, 0, 0);
       updateCanvasRect();
     }
     resize();
@@ -435,9 +447,12 @@ const labels = {
       const dt = Math.min(0.05, Math.max(0.001, (nowMs - lastFrameTime) / 1000));
       lastFrameTime = nowMs;
 
-      const w = canvas.width;
-      const h = canvas.height;
-      if (!w || !h) return;
+      const w = canvas.clientWidth || canvas.width;
+      const h = canvas.clientHeight || canvas.height;
+      if (!w || !h) {
+        rafId = requestAnimationFrame(draw);
+        return;
+      }
 
       // Dark trailing fade
       ctx!.fillStyle = 'rgba(5, 6, 8, 0.2)';

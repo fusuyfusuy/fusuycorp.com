@@ -311,6 +311,8 @@ const labels = {
     const container = document.getElementById('bytebeat-container');
     const canvas = document.getElementById('bytebeat-canvas') as HTMLCanvasElement;
     if (!container || !canvas) return;
+    if ((container as any).__sandboxBooted) return;
+    (container as any).__sandboxBooted = true;
 
     const ctx = canvas.getContext('2d', { alpha: false });
     if (!ctx) return;
@@ -413,9 +415,31 @@ const labels = {
     let isStereoActive = false;
     let formulaUsesSpatialL = false;
 
+    // Expression allowlist: params (t,x,y) + declared Math bindings only.
+    // Rejects property-escape (constructor/prototype), globals (window/fetch),
+    // code-execution (eval/Function) and loops (while/for) before compiling.
+    const FORMULA_IDENTS = new Set(['t', 'x', 'y', 'sin', 'cos', 'tan', 'exp', 'pow', 'abs', 'floor', 'min', 'max', 'PI', 'sqrt', 'random', 'Math']);
+    const FORMULA_BLOCKED = /\b(constructor|prototype|__proto__|window|document|fetch|eval|Function|import|globalThis|self|top|parent|frames|localStorage|sessionStorage|navigator|location|XMLHttpRequest|Worker|process|require|module|exports|alert|prompt|confirm|setTimeout|setInterval|requestAnimationFrame|while|for|do|with|class|new|this|delete|void|instanceof|in|of|try|catch|throw|switch|case|return|break|continue|debugger|yield|await|async|function|var|let|const)\b|\$/;
+    function isFormulaAllowed(expr: string): boolean {
+      if (expr.length === 0 || expr.length > 600) return false;
+      if (FORMULA_BLOCKED.test(expr)) return false;
+      const idents = expr.match(/[A-Za-z_$][A-Za-z0-9_$]*/g) || [];
+      for (const id of idents) {
+        if (!FORMULA_IDENTS.has(id)) return false;
+      }
+      return true;
+    }
+
     function createSafeEvaluator(expr: string): { fn: FormulaFn; isFloat: boolean; usesSpatial: boolean } {
       const isFloat = /sin|cos|tan|exp|pow|Math\./i.test(expr);
       const usesSpatial = /\b[xy]\b/.test(expr);
+      if (!isFormulaAllowed(expr)) {
+        return {
+          fn: (t, x, y) => ((t * (t >> 12 | t >> 8)) & 63 & (t >> 4)),
+          isFloat: false,
+          usesSpatial: false
+        };
+      }
       try {
         const body = `
           const sin = Math.sin, cos = Math.cos, tan = Math.tan, exp = Math.exp,
@@ -558,20 +582,26 @@ const labels = {
 
     // Rate & Speed
     rateSelect?.addEventListener('change', () => {
-      sampleRate = parseInt(rateSelect.value, 10);
+      const rv = parseInt(rateSelect.value, 10);
+      if (!Number.isFinite(rv)) return;
+      sampleRate = Math.max(1000, Math.min(48000, rv));
     });
 
     speedSelect?.addEventListener('change', () => {
-      speedMultiplier = parseFloat(speedSelect.value) || 1.0;
+      const sv = parseFloat(speedSelect.value);
+      if (!Number.isFinite(sv)) return;
+      speedMultiplier = Math.max(0.1, Math.min(8, sv));
       if (speedVal) speedVal.textContent = `${speedMultiplier}x`;
     });
 
     // Volume
     volumeSlider?.addEventListener('input', () => {
       const vol = parseFloat(volumeSlider.value);
-      if (volumeVal) volumeVal.textContent = `${Math.round(vol * 100)}%`;
+      if (!Number.isFinite(vol)) return;
+      const safe = Math.max(0, Math.min(1, vol));
+      if (volumeVal) volumeVal.textContent = `${Math.round(safe * 100)}%`;
       if (gainNode && audioCtx) {
-        gainNode.gain.setValueAtTime(vol * 0.4, audioCtx.currentTime);
+        gainNode.gain.setValueAtTime(safe * 0.4, audioCtx.currentTime);
       }
     });
 
@@ -584,6 +614,7 @@ const labels = {
 
     // Audio Engine
     function startAudio() {
+      if (isPlaying) return;
       if (!audioCtx) {
         const AudioCtxClass = window.AudioContext || (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext;
         audioCtx = new AudioCtxClass();
@@ -813,10 +844,13 @@ const labels = {
 
     // Resize Canvas
     function resize() {
-      const rect = container?.getBoundingClientRect();
+      const host = canvas.parentElement || container;
+      const rect = host?.getBoundingClientRect();
       if (!rect) return;
-      canvas.width = rect.width * (window.devicePixelRatio || 1);
-      canvas.height = rect.height * (window.devicePixelRatio || 1);
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      canvas.width = Math.max(1, Math.round(rect.width * dpr));
+      canvas.height = Math.max(1, Math.round(rect.height * dpr));
+      ctx?.setTransform(dpr, 0, 0, dpr, 0, 0);
     }
     resize();
     window.addEventListener('resize', resize);
@@ -838,9 +872,9 @@ const labels = {
     let frameCount = 0;
 
     function draw() {
-      const w = canvas.width;
-      const h = canvas.height;
-      if (!w || !h) return;
+      const w = canvas.clientWidth || canvas.width;
+      const h = canvas.clientHeight || canvas.height;
+      if (!w || !h) { rafId = requestAnimationFrame(draw); return; }
       frameCount++;
 
       // CRT Dark Trailing Background

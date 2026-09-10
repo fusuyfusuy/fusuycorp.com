@@ -10,21 +10,15 @@ const labels = {
   tr: {
     title: "AKUSTİK FSK // V.34 MODEM",
     dataStream: "// İLETİLECEK VERİ DİZGİSİ",
-    baudRate: "BAUD ORANI (SEMBOL/SN)",
-    carrierFreq: "TAŞIYICI FREKANS (HZ)",
     transmit: "📡 VERİYİ İLET (MODÜLE ET)",
     handshake: "⚡ V.90 EL SIKIŞMA",
-    stop: "⏹ DURDUR",
     tip: "💡 İPUCU: Metin girin ve WebAudio ile gerçek zamanlı Bell 202 FSK ses tonlarına dönüşmesini dinleyin."
   },
   en: {
     title: "ACOUSTIC FSK // V.34 MODEM",
     dataStream: "// TRANSMISSION DATA STREAM",
-    baudRate: "BAUD RATE (SYMBOLS/SEC)",
-    carrierFreq: "CARRIER FREQUENCY (HZ)",
     transmit: "📡 TRANSMIT DATA (MODULATE)",
     handshake: "⚡ V.90 HANDSHAKE",
-    stop: "⏹ STOP",
     tip: "💡 TIP: Type text and listen to authentic Bell 202 FSK audio tones modulated in real time."
   }
 }[lang === 'en' ? 'en' : 'tr'];
@@ -43,7 +37,7 @@ const labels = {
     <div id="modem-hud-header" class="flex items-center justify-between border-b-2 border-black pb-2 mb-3 cursor-pointer select-none">
       <div class="font-black text-sm uppercase flex items-center space-x-1.5 truncate">
         <span class="w-2.5 h-2.5 bg-[#00f0ff] inline-block border border-black animate-pulse"></span>
-        <span>V.90 56K MODEM DSP</span>
+        <span>{labels.title}</span>
       </div>
       <div class="flex items-center space-x-1.5 flex-shrink-0 ml-2">
         <span class="px-1.5 py-0.5 bg-black text-[#ffe600] font-bold text-[10px]" id="modem-baud">NO CARRIER</span>
@@ -65,7 +59,7 @@ const labels = {
     <!-- Handshake Action -->
     <div>
       <label class="block font-bold uppercase text-[10px] text-neutral-600 mb-1">
-        // TELECOM HANDSHAKE SEQUENCE
+        // {labels.handshake}
       </label>
       <div class="grid grid-cols-2 gap-1 text-[10px]">
         <button id="dialup-btn" class="brutal-btn py-1.5 px-2 text-center bg-[#ffe600] text-black font-black uppercase hover:bg-[#ff2a85] hover:text-white cursor-pointer">
@@ -80,7 +74,7 @@ const labels = {
     <!-- Text Transmission over FSK Carrier -->
     <div>
       <label class="block font-bold uppercase text-[10px] text-neutral-600 mb-1">
-        // FSK CARRIER TEXT TRANSMIT
+        // {labels.dataStream}
       </label>
       <div class="flex space-x-1">
         <input 
@@ -91,7 +85,7 @@ const labels = {
           class="flex-1 px-2 py-1 text-xs font-mono font-bold bg-neutral-900 text-[#00f0ff] border-2 border-black focus:outline-none"
         />
         <button id="transmit-btn" class="px-2 py-1 bg-[#00f0ff] text-black font-bold text-[10px] border-2 border-black hover:bg-[#ffe600] cursor-pointer">
-          SEND
+          {labels.transmit}
         </button>
       </div>
     </div>
@@ -123,7 +117,7 @@ const labels = {
     </div>
 
     <div class="text-[10px] text-neutral-500 pt-1">
-      [True analog audio synthesis of V.8 / V.34 modem handshakes]
+      {labels.tip}
     </div>
       </div>
   </div>
@@ -141,6 +135,10 @@ const labels = {
     const container = document.getElementById('modem-container');
     const canvas = document.getElementById('modem-canvas') as HTMLCanvasElement;
     if (!container || !canvas) return;
+    if ((container as any).__sandboxBooted) return;
+    (container as any).__sandboxBooted = true;
+    let dialTimer: ReturnType<typeof setTimeout> | null = null;
+    let txTimer: ReturnType<typeof setTimeout> | null = null;
 
     const ctx = canvas.getContext('2d');
     if (!ctx) return;
@@ -158,7 +156,10 @@ const labels = {
 
     function logFeed(msg: string) {
       if (demodFeed) {
-        demodFeed.innerHTML += `<div>${msg}</div>`;
+        // textContent-only feed: TX echoes raw user input, never HTML
+        const line = document.createElement('div');
+        line.textContent = msg;
+        demodFeed.appendChild(line);
         demodFeed.scrollTop = demodFeed.scrollHeight;
       }
     }
@@ -215,7 +216,10 @@ const labels = {
     }
 
     // Classic 56k Dial-up Sequence
+    let dialing = false;
     dialBtn?.addEventListener('click', () => {
+      if (dialing) return;
+      dialing = true;
       if (!audioCtx) audioCtx = new (window.AudioContext || (window as any).webkitAudioContext)();
       if (audioCtx.state === 'suspended') audioCtx.resume();
 
@@ -248,15 +252,21 @@ const labels = {
       t += 1.6;
 
       // 5. Final Carrier Lock
-      setTimeout(() => {
+      if (dialTimer) clearTimeout(dialTimer);
+      dialTimer = setTimeout(() => {
+        dialTimer = null;
+        dialing = false;
         isConnected = true;
         if (baudDisplay) baudDisplay.textContent = '56,000 BPS V.90';
         logFeed('✅ CONNECT 56000/ARQ/V90/LAPM');
-      }, (t - audioCtx.currentTime) * 1000);
+      }, Math.max(0, (t - audioCtx.currentTime)) * 1000);
     });
 
     hangupBtn?.addEventListener('click', () => {
       isConnected = false;
+      dialing = false;
+      if (dialTimer) { clearTimeout(dialTimer); dialTimer = null; }
+      if (txTimer) { clearTimeout(txTimer); txTimer = null; }
       if (baudDisplay) baudDisplay.textContent = 'NO CARRIER';
       logFeed('🛑 ATH0 (DISCONNECTED)');
     });
@@ -270,7 +280,8 @@ const labels = {
       let t = audioCtx.currentTime;
       for (let i = 0; i < text.length; i++) {
         const code = text.charCodeAt(i);
-        // Transmit 8 bits as Bell 202 FSK (1200Hz Mark, 2200Hz Space)
+        // Slowed demo framing: bare 8-bit cells at ~33 baud (real Bell 202
+        // runs 1200 bps with 1 start + 1-2 stop bits around each byte)
         for (let bit = 0; bit < 8; bit++) {
           const isMark = (code >> bit) & 1;
           const freq = isMark ? 1200 : 2200;
@@ -279,17 +290,22 @@ const labels = {
         }
       }
 
-      setTimeout(() => {
+      if (txTimer) clearTimeout(txTimer);
+      txTimer = setTimeout(() => {
+        txTimer = null;
         logFeed(`✅ RX CONFIRMED: "${text}"`);
-      }, (t - audioCtx.currentTime) * 1000);
+      }, Math.max(0, (t - audioCtx.currentTime)) * 1000);
     });
 
-    // Resize
+    // Resize (wrapper rect + DPR)
     function resize() {
-      const rect = container?.getBoundingClientRect();
+      const host = canvas.parentElement || container;
+      const rect = host?.getBoundingClientRect();
       if (!rect) return;
-      canvas.width = rect.width;
-      canvas.height = rect.height;
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      canvas.width = Math.max(1, Math.round(rect.width * dpr));
+      canvas.height = Math.max(1, Math.round(rect.height * dpr));
+      ctx?.setTransform(dpr, 0, 0, dpr, 0, 0);
     }
     resize();
     onResize = resize;
@@ -297,9 +313,12 @@ const labels = {
 
     // QAM Constellation Visualizer
     function render(_now: number) {
-      const w = canvas.width;
-      const h = canvas.height;
-      if (!w || !h) return;
+      const w = canvas.clientWidth || canvas.width;
+      const h = canvas.clientHeight || canvas.height;
+      if (!w || !h) {
+        rafId = requestAnimationFrame(render);
+        return;
+      }
 
       // Clear dark background
       ctx!.fillStyle = '#050608';
@@ -307,46 +326,67 @@ const labels = {
 
       const cx = w / 2;
       const cy = h / 2;
+      // Geometry scales to the smaller axis so phones never clip the scope
+      const R = Math.min(w, h);
 
-      // Scope Circles & In-Phase / Quadrature Axes
-      ctx!.strokeStyle = 'rgba(0, 240, 255, 0.15)';
-      ctx!.lineWidth = 1;
-      ctx!.beginPath(); ctx!.arc(cx, cy, 180, 0, Math.PI * 2); ctx!.stroke();
-      ctx!.beginPath(); ctx!.arc(cx, cy, 120, 0, Math.PI * 2); ctx!.stroke();
-      ctx!.beginPath(); ctx!.arc(cx, cy, 60, 0, Math.PI * 2); ctx!.stroke();
+      if (activeMod === 'fsk') {
+        // FSK has no constellation: two frequency rails + sweeping tone dot
+        ctx!.strokeStyle = 'rgba(0, 240, 255, 0.25)';
+        ctx!.lineWidth = 1;
+        ctx!.fillStyle = '#00f0ff';
+        ctx!.font = '10px monospace';
+        ctx!.beginPath(); ctx!.moveTo(cx - R * 0.44, cy - R * 0.18); ctx!.lineTo(cx + R * 0.44, cy - R * 0.18); ctx!.stroke();
+        ctx!.fillText('MARK 1200 Hz', cx - R * 0.44, cy - R * 0.18 - 6);
+        ctx!.beginPath(); ctx!.moveTo(cx - R * 0.44, cy + R * 0.18); ctx!.lineTo(cx + R * 0.44, cy + R * 0.18); ctx!.stroke();
+        ctx!.fillText('SPACE 2200 Hz', cx - R * 0.44, cy + R * 0.18 + 14);
+        const sweep = ((performance.now() / 900) % 1) * R * 0.88 - R * 0.44;
+        const railY = (Math.floor(performance.now() / 300) % 2 === 0) ? cy - R * 0.18 : cy + R * 0.18;
+        ctx!.fillStyle = isConnected ? '#a3e635' : '#ffe600';
+        ctx!.shadowColor = ctx!.fillStyle;
+        ctx!.shadowBlur = 8;
+        ctx!.beginPath(); ctx!.arc(cx + sweep, railY, 3, 0, Math.PI * 2); ctx!.fill();
+        ctx!.shadowBlur = 0;
+      } else {
+        // Scope Circles & In-Phase / Quadrature Axes
+        ctx!.strokeStyle = 'rgba(0, 240, 255, 0.15)';
+        ctx!.lineWidth = 1;
+        ctx!.beginPath(); ctx!.arc(cx, cy, R * 0.42, 0, Math.PI * 2); ctx!.stroke();
+        ctx!.beginPath(); ctx!.arc(cx, cy, R * 0.28, 0, Math.PI * 2); ctx!.stroke();
+        ctx!.beginPath(); ctx!.arc(cx, cy, R * 0.14, 0, Math.PI * 2); ctx!.stroke();
 
-      // Quadrature Axes
-      ctx!.strokeStyle = 'rgba(255, 255, 255, 0.2)';
-      ctx!.beginPath(); ctx!.moveTo(cx - 220, cy); ctx!.lineTo(cx + 220, cy); ctx!.stroke();
-      ctx!.beginPath(); ctx!.moveTo(cx, cy - 220); ctx!.lineTo(cx, cy + 220); ctx!.stroke();
+        // Quadrature Axes
+        ctx!.strokeStyle = 'rgba(255, 255, 255, 0.2)';
+        ctx!.beginPath(); ctx!.moveTo(cx - R * 0.5, cy); ctx!.lineTo(cx + R * 0.5, cy); ctx!.stroke();
+        ctx!.beginPath(); ctx!.moveTo(cx, cy - R * 0.5); ctx!.lineTo(cx, cy + R * 0.5); ctx!.stroke();
 
-      // Labels
-      ctx!.fillStyle = '#00f0ff';
-      ctx!.font = '10px monospace';
-      ctx!.fillText('+I (IN-PHASE)', cx + 150, cy - 8);
-      ctx!.fillText('+Q (QUADRATURE)', cx + 8, cy - 190);
+        // Labels
+        ctx!.fillStyle = '#00f0ff';
+        ctx!.font = '10px monospace';
+        ctx!.fillText('+I (IN-PHASE)', cx + R * 0.34, cy - 8);
+        ctx!.fillText('+Q (QUADRATURE)', cx + 8, cy - R * 0.44);
 
-      // Draw Constellation Cloud
-      const points = activeMod === 'qam16' ? 4 : (activeMod === 'qam64' ? 8 : 2);
-      const spacing = 35;
-      const noise = isConnected ? 2.5 : 8.0;
+        // Draw Constellation Cloud
+        const points = activeMod === 'qam16' ? 4 : 8;
+        const spacing = Math.max(14, R / 10);
+        const noise = isConnected ? 2.5 : 8.0;
 
-      for (let i = 0; i < points; i++) {
-        for (let q = 0; q < points; q++) {
-          const targetX = cx + (i - (points - 1) / 2) * spacing;
-          const targetY = cy + (q - (points - 1) / 2) * spacing;
+        for (let i = 0; i < points; i++) {
+          for (let q = 0; q < points; q++) {
+            const targetX = cx + (i - (points - 1) / 2) * spacing;
+            const targetY = cy + (q - (points - 1) / 2) * spacing;
 
-          // Scatter jitter
-          const scatterX = targetX + (Math.random() - 0.5) * noise;
-          const scatterY = targetY + (Math.random() - 0.5) * noise;
+            // Scatter jitter
+            const scatterX = targetX + (Math.random() - 0.5) * noise;
+            const scatterY = targetY + (Math.random() - 0.5) * noise;
 
-          ctx!.fillStyle = isConnected ? '#a3e635' : '#ffe600';
-          ctx!.shadowColor = ctx!.fillStyle;
-          ctx!.shadowBlur = 8;
-          ctx!.beginPath();
-          ctx!.arc(scatterX, scatterY, isConnected ? 3 : 2, 0, Math.PI * 2);
-          ctx!.fill();
-          ctx!.shadowBlur = 0;
+            ctx!.fillStyle = isConnected ? '#a3e635' : '#ffe600';
+            ctx!.shadowColor = ctx!.fillStyle;
+            ctx!.shadowBlur = 8;
+            ctx!.beginPath();
+            ctx!.arc(scatterX, scatterY, isConnected ? 3 : 2, 0, Math.PI * 2);
+            ctx!.fill();
+            ctx!.shadowBlur = 0;
+          }
         }
       }
 
@@ -398,6 +438,8 @@ const labels = {
     const cleanup = () => {
       if (rafId !== null) cancelAnimationFrame(rafId);
       window.removeEventListener('keydown', onKeyDown);
+      if (dialTimer) { clearTimeout(dialTimer); dialTimer = null; }
+      if (txTimer) { clearTimeout(txTimer); txTimer = null; }
       if (audioCtx) {
         audioCtx.close().catch(() => {});
         audioCtx = null;
