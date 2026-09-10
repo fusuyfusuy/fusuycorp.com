@@ -140,21 +140,27 @@ const labels = {
   let onResize: (() => void) | null = null;
 
   function initLSystem() {
+    const container = document.getElementById('lsystem-container');
+    const canvas = document.getElementById('lsystem-canvas') as HTMLCanvasElement;
+    if (!container || !canvas) return;
+    if (((container ?? canvas) as any).__sandboxBooted) return;
+    ((container ?? canvas) as any).__sandboxBooted = true;
     if (rafId !== null) cancelAnimationFrame(rafId);
     if (onMouseUp) {
       window.removeEventListener('mouseup', onMouseUp);
+      window.removeEventListener('pointerup', onMouseUp);
       onMouseUp = null;
     }
     if (onMouseMove) {
       window.removeEventListener('mousemove', onMouseMove);
+      window.removeEventListener('pointermove', onMouseMove);
       onMouseMove = null;
     }
     if (onResize) {
       window.removeEventListener('resize', onResize);
       onResize = null;
     }
-    const canvas = document.getElementById('lsystem-canvas') as HTMLCanvasElement;
-    if (!canvas) return;
+    canvas.style.touchAction = 'none';
     const ctx = canvas.getContext('2d');
     if (!ctx) return;
 
@@ -250,16 +256,20 @@ const labels = {
       }
     }
 
-    // Expand L-System String
+    // Expand L-System String (capped: bail past ~500k chars, keep old sentence)
+    const MAX_SENTENCE_CHARS = 500000;
     let cachedSentence = '';
     function generateSentence(): string {
+      const cappedIterations = Math.max(1, Math.min(7, iterations));
       let sentence = currentPreset.axiom;
-      for (let i = 0; i < iterations; i++) {
+      for (let i = 0; i < cappedIterations; i++) {
         let next = '';
         for (let j = 0; j < sentence.length; j++) {
           const char = sentence[j];
           next += currentPreset.rules[char] || char;
+          if (next.length + (sentence.length - j - 1) > MAX_SENTENCE_CHARS) return cachedSentence || sentence;
         }
+        if (next.length > MAX_SENTENCE_CHARS) return cachedSentence || sentence;
         sentence = next;
       }
       return sentence;
@@ -309,7 +319,9 @@ const labels = {
 
     const iterSlider = document.getElementById('iter-slider') as HTMLInputElement;
     iterSlider?.addEventListener('input', (e) => {
-      iterations = parseInt((e.target as HTMLInputElement).value, 10);
+      const parsed = parseInt((e.target as HTMLInputElement).value, 10);
+      if (!Number.isFinite(parsed)) return;
+      iterations = Math.max(1, Math.min(7, parsed));
       const val = document.getElementById('iter-val');
       if (val) val.textContent = String(iterations);
       cachedSentence = generateSentence();
@@ -317,28 +329,35 @@ const labels = {
 
     const angleSlider = document.getElementById('angle-slider') as HTMLInputElement;
     angleSlider?.addEventListener('input', (e) => {
-      baseAngleDeg = parseInt((e.target as HTMLInputElement).value, 10);
+      const parsed = parseInt((e.target as HTMLInputElement).value, 10);
+      if (!Number.isFinite(parsed)) return;
+      baseAngleDeg = Math.max(10, Math.min(90, parsed));
       const val = document.getElementById('angle-val');
       if (val) val.textContent = `${baseAngleDeg}°`;
     });
 
     const windSlider = document.getElementById('wind-slider') as HTMLInputElement;
     windSlider?.addEventListener('input', (e) => {
-      windStrength = parseFloat((e.target as HTMLInputElement).value);
+      const parsed = parseFloat((e.target as HTMLInputElement).value);
+      if (!Number.isFinite(parsed)) return;
+      windStrength = Math.max(0, Math.min(4, parsed));
       const val = document.getElementById('wind-val');
       if (val) val.textContent = windStrength.toFixed(1);
     });
 
     document.getElementById('lsystem-audio-btn')?.addEventListener('click', toggleAudio);
 
-    // Pan Navigation
-    canvas.addEventListener('mousedown', (e) => {
+    // Pan Navigation (pointer events cover mouse + touch)
+    canvas.addEventListener('pointerdown', (e) => {
       isDragging = true;
       lastMouseX = e.clientX;
       lastMouseY = e.clientY;
+      try { canvas.setPointerCapture(e.pointerId); } catch {}
     });
     onMouseUp = () => { isDragging = false; };
     window.addEventListener('mouseup', onMouseUp);
+    window.addEventListener('pointerup', onMouseUp);
+    window.addEventListener('pointercancel', onMouseUp);
     onMouseMove = (e: MouseEvent) => {
       if (!isDragging) return;
       panX += (e.clientX - lastMouseX);
@@ -346,23 +365,36 @@ const labels = {
       lastMouseX = e.clientX;
       lastMouseY = e.clientY;
     };
+    window.addEventListener('mousemove', onMouseMove);
+    window.addEventListener('pointermove', onMouseMove);
     function resize() {
-      const rect = canvas.getBoundingClientRect();
-      if (!rect.width || !rect.height) return;
-      canvas.width = Math.floor(rect.width);
-      canvas.height = Math.floor(rect.height);
+      const host = canvas.parentElement || container;
+      const rect = host?.getBoundingClientRect();
+      if (!rect || !rect.width || !rect.height) return;
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      canvas.width = Math.max(1, Math.round(rect.width * dpr));
+      canvas.height = Math.max(1, Math.round(rect.height * dpr));
+      ctx?.setTransform(dpr, 0, 0, dpr, 0, 0);
     }
     resize();
     onResize = resize;
     window.addEventListener('resize', onResize);
 
+    // Preallocated turtle stack (cap 1024; overflow pushes ignored) + edge-latch chime
+    const STACK_CAP = 1024;
+    const stackX = new Float32Array(STACK_CAP);
+    const stackY = new Float32Array(STACK_CAP);
+    const stackA = new Float32Array(STACK_CAP);
+    const stackD = new Float32Array(STACK_CAP);
+    let chimeArmed = true;
     // Render Turtle
     function render(now: number) {
       rafId = requestAnimationFrame(render);
       if (!ctx) return;
 
-      const w = canvas.width;
-      const h = canvas.height;
+      const w = canvas.clientWidth || canvas.width;
+      const h = canvas.clientHeight || canvas.height;
+      if (!w || !h) return;
 
       // Dark background
       ctx.fillStyle = '#030604';
@@ -373,15 +405,7 @@ const labels = {
       const windOffset = Math.sin(timeSec) * windStrength * 0.05 + Math.cos(timeSec * 2.3) * windStrength * 0.02;
       const angleRad = (baseAngleDeg * Math.PI / 180) + windOffset;
 
-      // Turtle state stack
-      interface Turtle {
-        x: number;
-        y: number;
-        angle: number;
-        depth: number;
-      }
-
-      const stack: Turtle[] = [];
+      let stackLen = 0;
       let startX = w / 2 + panX;
       let startY = h * 0.9 + panY;
       let currentAngle = currentPreset.initialAngleOffset;
@@ -411,23 +435,33 @@ const labels = {
         } else if (char === '-') {
           currentAngle -= angleRad;
         } else if (char === '[') {
-          stack.push({ x, y, angle: currentAngle, depth: currentDepth });
+          if (stackLen < STACK_CAP) {
+            stackX[stackLen] = x;
+            stackY[stackLen] = y;
+            stackA[stackLen] = currentAngle;
+            stackD[stackLen] = currentDepth;
+            stackLen++;
+          }
           currentDepth++;
         } else if (char === ']') {
-          const popped = stack.pop();
-          if (popped) {
-            x = popped.x;
-            y = popped.y;
-            currentAngle = popped.angle;
-            currentDepth = popped.depth;
+          if (stackLen > 0) {
+            stackLen--;
+            x = stackX[stackLen];
+            y = stackY[stackLen];
+            currentAngle = stackA[stackLen];
+            currentDepth = stackD[stackLen];
           }
         }
       }
       ctx.stroke();
 
-      // Audio Trigger based on wind peaks
-      if (Math.abs(Math.sin(timeSec * 2.3)) > 0.98) {
+      // Edge-latch wind-peak chime: fire once per |sin| peak, re-arm below 0.9
+      const windPeak = Math.abs(Math.sin(timeSec * 2.3));
+      if (windPeak > 0.98 && chimeArmed) {
+        chimeArmed = false;
         playChime(Math.floor(Math.random() * 8));
+      } else if (windPeak < 0.9) {
+        chimeArmed = true;
       }
     }
 
@@ -482,10 +516,13 @@ const labels = {
       }
       if (onMouseUp) {
         window.removeEventListener('mouseup', onMouseUp);
+        window.removeEventListener('pointerup', onMouseUp);
+        window.removeEventListener('pointercancel', onMouseUp);
         onMouseUp = null;
       }
       if (onMouseMove) {
         window.removeEventListener('mousemove', onMouseMove);
+        window.removeEventListener('pointermove', onMouseMove);
         onMouseMove = null;
       }
       if (onResize) {

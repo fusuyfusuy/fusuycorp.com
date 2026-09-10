@@ -145,6 +145,11 @@ const labels = {
   let onMouseMove: ((e: MouseEvent) => void) | null = null;
 
   function initStrangeAttractor() {
+    const container = document.getElementById('attractor-container');
+    const canvas = document.getElementById('attractor-canvas') as HTMLCanvasElement;
+    if (!container || !canvas) return;
+    if (((container ?? canvas) as any).__sandboxBooted) return;
+    ((container ?? canvas) as any).__sandboxBooted = true;
     if (rafId !== null) cancelAnimationFrame(rafId);
     if (onResize) {
       window.removeEventListener('resize', onResize);
@@ -152,23 +157,30 @@ const labels = {
     }
     if (onMouseUp) {
       window.removeEventListener('mouseup', onMouseUp);
+      window.removeEventListener('pointerup', onMouseUp);
       onMouseUp = null;
     }
     if (onMouseMove) {
       window.removeEventListener('mousemove', onMouseMove);
+      window.removeEventListener('pointermove', onMouseMove);
       onMouseMove = null;
     }
-    const canvas = document.getElementById('attractor-canvas') as HTMLCanvasElement;
-    if (!canvas) return;
+    canvas.style.touchAction = 'none';
     const ctx = canvas.getContext('2d', { alpha: false });
     if (!ctx) return;
 
     let width = 0;
     let height = 0;
     function resize() {
-      const rect = canvas.getBoundingClientRect();
-      width = canvas.width = Math.floor(rect.width);
-      height = canvas.height = Math.floor(rect.height);
+      const host = canvas.parentElement || container;
+      const rect = host?.getBoundingClientRect();
+      if (!rect || !rect.width || !rect.height) return;
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      canvas.width = Math.max(1, Math.round(rect.width * dpr));
+      canvas.height = Math.max(1, Math.round(rect.height * dpr));
+      ctx?.setTransform(dpr, 0, 0, dpr, 0, 0);
+      width = rect.width;
+      height = rect.height;
     }
     resize();
     onResize = resize;
@@ -182,14 +194,17 @@ const labels = {
     let lastMouseX = 0;
     let lastMouseY = 0;
 
-    canvas.addEventListener('mousedown', (e) => {
+    canvas.addEventListener('pointerdown', (e) => {
       isDragging = true;
       lastMouseX = e.clientX;
       lastMouseY = e.clientY;
+      try { canvas.setPointerCapture(e.pointerId); } catch {}
     });
 
     onMouseUp = () => { isDragging = false; };
     window.addEventListener('mouseup', onMouseUp);
+    window.addEventListener('pointerup', onMouseUp);
+    window.addEventListener('pointercancel', onMouseUp);
     onMouseMove = (e: MouseEvent) => {
       if (!isDragging) return;
       const dx = e.clientX - lastMouseX;
@@ -200,31 +215,13 @@ const labels = {
       lastMouseY = e.clientY;
     };
     window.addEventListener('mousemove', onMouseMove);
+    window.addEventListener('pointermove', onMouseMove);
 
     canvas.addEventListener('wheel', (e) => {
       e.preventDefault();
       zoom *= e.deltaY > 0 ? 0.92 : 1.08;
       zoom = Math.max(0.2, Math.min(zoom, 5.0));
     }, { passive: false });
-
-    // Touch events for mobile
-    canvas.addEventListener('touchstart', (e) => {
-      if (e.touches.length === 1) {
-        isDragging = true;
-        lastMouseX = e.touches[0].clientX;
-        lastMouseY = e.touches[0].clientY;
-      }
-    }, { passive: true });
-    canvas.addEventListener('touchmove', (e) => {
-      if (!isDragging || e.touches.length !== 1) return;
-      const dx = e.touches[0].clientX - lastMouseX;
-      const dy = e.touches[0].clientY - lastMouseY;
-      rotY += dx * 0.01;
-      rotX += dy * 0.01;
-      lastMouseX = e.touches[0].clientX;
-      lastMouseY = e.touches[0].clientY;
-    }, { passive: true });
-    canvas.addEventListener('touchend', () => { isDragging = false; });
 
     // Simulation Parameters
     let currentType: 'aizawa' | 'lorenz' | 'thomas' | 'rossler' | 'halvorsen' = 'aizawa';
@@ -233,18 +230,14 @@ const labels = {
     let trailAlpha = 0.08;
     let colorPalette = 0;
 
-    interface Particle {
-      x: number;
-      y: number;
-      z: number;
-      speed: number;
-    }
-
-    let particles: Particle[] = [];
+    // Flat SoA particle store: [x, y, z, speed] per particle — alloc-free hot loop.
+    const MAX_PARTICLES = 3000;
+    const pData = new Float32Array(MAX_PARTICLES * 4);
+    let activeCount = 0;
 
     function resetParticles() {
-      particles = [];
-      for (let i = 0; i < particleCount; i++) {
+      const target = Math.max(0, Math.min(MAX_PARTICLES, Math.floor(particleCount)));
+      for (let i = 0; i < target; i++) {
         let x = (Math.random() - 0.5) * 2;
         let y = (Math.random() - 0.5) * 2;
         let z = (Math.random() - 0.5) * 2;
@@ -261,11 +254,13 @@ const labels = {
           y = (Math.random() - 0.5) * 4;
           z = (Math.random() - 0.5) * 4;
         }
-        particles.push({
-          x, y, z,
-          speed: 0
-        });
+        const o = i * 4;
+        pData[o] = x;
+        pData[o + 1] = y;
+        pData[o + 2] = z;
+        pData[o + 3] = 0;
       }
+      activeCount = target;
     }
     resetParticles();
 
@@ -417,14 +412,18 @@ const labels = {
     const speedSlider = document.getElementById('speed-slider') as HTMLInputElement;
     const speedVal = document.getElementById('speed-val');
     speedSlider?.addEventListener('input', (e) => {
-      speedMult = parseFloat((e.target as HTMLInputElement).value);
+      const parsed = parseFloat((e.target as HTMLInputElement).value);
+      if (!Number.isFinite(parsed)) return;
+      speedMult = Math.max(0.2, Math.min(3.0, parsed));
       if (speedVal) speedVal.textContent = `${speedMult.toFixed(1)}x`;
     });
 
     const particlesSlider = document.getElementById('particles-slider') as HTMLInputElement;
     const particlesVal = document.getElementById('particles-val');
     particlesSlider?.addEventListener('input', (e) => {
-      particleCount = parseInt((e.target as HTMLInputElement).value, 10);
+      const parsed = parseInt((e.target as HTMLInputElement).value, 10);
+      if (!Number.isFinite(parsed)) return;
+      particleCount = Math.max(300, Math.min(MAX_PARTICLES, parsed));
       if (particlesVal) particlesVal.textContent = `${particleCount}`;
       resetParticles();
     });
@@ -433,8 +432,10 @@ const labels = {
     const trailVal = document.getElementById('trail-val');
     trailSlider?.addEventListener('input', (e) => {
       const v = parseFloat((e.target as HTMLInputElement).value);
-      trailAlpha = 1.0 - v;
-      if (trailVal) trailVal.textContent = v.toFixed(2);
+      if (!Number.isFinite(v)) return;
+      const clamped = Math.max(0.7, Math.min(0.98, v));
+      trailAlpha = 1.0 - clamped;
+      if (trailVal) trailVal.textContent = clamped.toFixed(2);
     });
 
     document.getElementById('reset-particles-btn')?.addEventListener('click', resetParticles);
@@ -490,33 +491,36 @@ const labels = {
       const subDt = dt / subSteps;
 
       for (let s = 0; s < subSteps; s++) {
-        for (let i = 0; i < particles.length; i++) {
-          const p = particles[i];
+        for (let i = 0; i < activeCount; i++) {
+          const o = i * 4;
+          let px0 = pData[o];
+          let py0 = pData[o + 1];
+          let pz0 = pData[o + 2];
 
           // 4th-order Runge-Kutta (RK4) integration with zero heap allocation
-          computeDerivatives(currentType, p.x, p.y, p.z, k1);
+          computeDerivatives(currentType, px0, py0, pz0, k1);
 
           computeDerivatives(
             currentType,
-            p.x + 0.5 * subDt * k1[0],
-            p.y + 0.5 * subDt * k1[1],
-            p.z + 0.5 * subDt * k1[2],
+            px0 + 0.5 * subDt * k1[0],
+            py0 + 0.5 * subDt * k1[1],
+            pz0 + 0.5 * subDt * k1[2],
             k2
           );
 
           computeDerivatives(
             currentType,
-            p.x + 0.5 * subDt * k2[0],
-            p.y + 0.5 * subDt * k2[1],
-            p.z + 0.5 * subDt * k2[2],
+            px0 + 0.5 * subDt * k2[0],
+            py0 + 0.5 * subDt * k2[1],
+            pz0 + 0.5 * subDt * k2[2],
             k3
           );
 
           computeDerivatives(
             currentType,
-            p.x + subDt * k3[0],
-            p.y + subDt * k3[1],
-            p.z + subDt * k3[2],
+            px0 + subDt * k3[0],
+            py0 + subDt * k3[1],
+            pz0 + subDt * k3[2],
             k4
           );
 
@@ -524,36 +528,43 @@ const labels = {
           const dy = (subDt / 6) * (k1[1] + 2 * k2[1] + 2 * k3[1] + k4[1]);
           const dz = (subDt / 6) * (k1[2] + 2 * k2[2] + 2 * k3[2] + k4[2]);
 
-          p.x += dx;
-          p.y += dy;
-          p.z += dz;
-          p.speed = Math.sqrt(dx * dx + dy * dy + dz * dz) / subDt;
-          totalVel += p.speed;
+          px0 += dx;
+          py0 += dy;
+          pz0 += dz;
+          const spd = Math.sqrt(dx * dx + dy * dy + dz * dz) / subDt;
+          pData[o] = px0;
+          pData[o + 1] = py0;
+          pData[o + 2] = pz0;
+          pData[o + 3] = spd;
+          totalVel += spd;
 
-          if (isNaN(p.x) || Math.abs(p.x) > 200 || Math.abs(p.y) > 200 || Math.abs(p.z) > 200) {
-            p.x = (Math.random() - 0.5) * 2;
-            p.y = (Math.random() - 0.5) * 2;
-            p.z = (Math.random() - 0.5) * 2;
+          if (!Number.isFinite(px0) || !Number.isFinite(py0) || !Number.isFinite(pz0) || Math.abs(px0) > 200 || Math.abs(py0) > 200 || Math.abs(pz0) > 200) {
+            pData[o] = (Math.random() - 0.5) * 2;
+            pData[o + 1] = (Math.random() - 0.5) * 2;
+            pData[o + 2] = (Math.random() - 0.5) * 2;
+            pData[o + 3] = 0;
+            continue;
           }
 
           if (s === subSteps - 1) {
-            const px = p.x + offX;
-            const py = p.y + offY;
-            const pz = p.z + offZ;
+            const qx = px0 + offX;
+            const qy = py0 + offY;
+            const qz = pz0 + offZ;
 
-            const x1 = px * cosY - pz * sinY;
-            const z1 = px * sinY + pz * cosY;
+            const x1 = qx * cosY - qz * sinY;
+            const z1 = qx * sinY + qz * cosY;
 
-            const y2 = py * cosX - z1 * sinX;
-            const z2 = py * sinX + z1 * cosX;
+            const y2 = qy * cosX - z1 * sinX;
+            const z2 = qy * sinX + z1 * cosX;
 
+            if (z2 <= -550) continue;
             const perspective = 600 / (600 + z2);
             const screenX = cx + x1 * baseScale * perspective;
             const screenY = cy - y2 * baseScale * perspective;
 
             const radius = Math.max(0.6, 1.4 * perspective);
 
-            ctx.fillStyle = getParticleColor(p.speed, colorPalette);
+            ctx.fillStyle = getParticleColor(spd, colorPalette);
             ctx.beginPath();
             ctx.arc(screenX, screenY, radius, 0, Math.PI * 2);
             ctx.fill();
@@ -561,7 +572,7 @@ const labels = {
         }
       }
 
-      avgSpeed = totalVel / (particles.length * subSteps);
+      avgSpeed = activeCount > 0 ? totalVel / (activeCount * subSteps) : 0;
 
       if (isAudioOn && audioCtx && osc1 && osc2) {
         const targetFreq1 = 110 + (avgSpeed * 8.5) % 660;
@@ -626,10 +637,13 @@ const labels = {
       }
       if (onMouseUp) {
         window.removeEventListener('mouseup', onMouseUp);
+        window.removeEventListener('pointerup', onMouseUp);
+        window.removeEventListener('pointercancel', onMouseUp);
         onMouseUp = null;
       }
       if (onMouseMove) {
         window.removeEventListener('mousemove', onMouseMove);
+        window.removeEventListener('pointermove', onMouseMove);
         onMouseMove = null;
       }
     };

@@ -140,22 +140,27 @@ const labels = {
   let onResize: (() => void) | null = null;
 
   function initReactionDiffusion() {
+    const container = document.getElementById('rd-container');
+    const canvas = document.getElementById('rd-canvas') as HTMLCanvasElement;
+    if (!container || !canvas) return;
+    if ((container as any).__sandboxBooted) return;
+    (container as any).__sandboxBooted = true;
     if (rafId !== null) cancelAnimationFrame(rafId);
     if (onMouseMove) {
       window.removeEventListener('mousemove', onMouseMove);
+      window.removeEventListener('pointermove', onMouseMove);
       onMouseMove = null;
     }
     if (onMouseUp) {
       window.removeEventListener('mouseup', onMouseUp);
+      window.removeEventListener('pointerup', onMouseUp);
       onMouseUp = null;
     }
     if (onResize) {
       window.removeEventListener('resize', onResize);
       onResize = null;
     }
-    const container = document.getElementById('rd-container');
-    const canvas = document.getElementById('rd-canvas') as HTMLCanvasElement;
-    if (!container || !canvas) return;
+    canvas.style.touchAction = 'none';
 
     const ctx = canvas.getContext('2d');
     if (!ctx) return;
@@ -198,13 +203,15 @@ const labels = {
       }
     }
     seed();
-
     presetBtns.forEach(btn => {
       btn.addEventListener('click', () => {
         presetBtns.forEach(b => b.className = 'rd-preset brutal-btn py-1 px-1.5 text-left bg-white text-black');
         btn.className = 'rd-preset brutal-btn py-1 px-1.5 text-left bg-[#ffe600] text-black font-bold';
-        F = parseFloat(btn.getAttribute('data-f') || '0.0545');
-        k = parseFloat(btn.getAttribute('data-k') || '0.062');
+        const pf = parseFloat(btn.getAttribute('data-f') || '0.0545');
+        const pk = parseFloat(btn.getAttribute('data-k') || '0.062');
+        if (!Number.isFinite(pf) || !Number.isFinite(pk)) return;
+        F = Math.max(0.01, Math.min(0.09, pf));
+        k = Math.max(0.04, Math.min(0.07, pk));
         if (fSlider) fSlider.value = F.toString();
         if (kSlider) kSlider.value = k.toString();
         if (fVal) fVal.textContent = F.toFixed(4);
@@ -221,12 +228,16 @@ const labels = {
     });
 
     fSlider?.addEventListener('input', () => {
-      F = parseFloat(fSlider.value);
+      const parsed = parseFloat(fSlider.value);
+      if (!Number.isFinite(parsed)) return;
+      F = Math.max(0.01, Math.min(0.09, parsed));
       if (fVal) fVal.textContent = F.toFixed(4);
     });
 
     kSlider?.addEventListener('input', () => {
-      k = parseFloat(kSlider.value);
+      const parsed = parseFloat(kSlider.value);
+      if (!Number.isFinite(parsed)) return;
+      k = Math.max(0.04, Math.min(0.07, parsed));
       if (kVal) kVal.textContent = k.toFixed(4);
     });
 
@@ -236,10 +247,11 @@ const labels = {
       v.fill(0.0);
     });
 
-    // Pointer Painting
+    // Pointer Painting (pointer events cover mouse + touch)
     let isMouseDown = false;
     function paint(clientX: number, clientY: number) {
       const rect = canvas.getBoundingClientRect();
+      if (!rect.width || !rect.height) return;
       const px = Math.floor(((clientX - rect.left) / rect.width) * W);
       const py = Math.floor(((clientY - rect.top) / rect.height) * H);
       const rad = 6;
@@ -254,11 +266,14 @@ const labels = {
       }
     }
 
-    canvas.addEventListener('mousedown', (e) => { isMouseDown = true; paint(e.clientX, e.clientY); });
+    canvas.addEventListener('pointerdown', (e) => { isMouseDown = true; paint(e.clientX, e.clientY); try { canvas.setPointerCapture(e.pointerId); } catch {} });
     onMouseMove = (e: MouseEvent) => { if (isMouseDown) paint(e.clientX, e.clientY); };
     window.addEventListener('mousemove', onMouseMove);
+    window.addEventListener('pointermove', onMouseMove);
     onMouseUp = () => { isMouseDown = false; };
     window.addEventListener('mouseup', onMouseUp);
+    window.addEventListener('pointerup', onMouseUp);
+    window.addEventListener('pointercancel', onMouseUp);
 
     // Step Simulation
     function step() {
@@ -283,8 +298,9 @@ const labels = {
         }
       }
 
-      u.set(nextU);
-      v.set(nextV);
+      // Pointer-swap buffers instead of bulk copy (avoids 2x19200-float copy per step)
+      const swapU = u; u = nextU; nextU = swapU;
+      const swapV = v; v = nextV; nextV = swapV;
     }
 
     let isPlusMode = container.getAttribute('data-plus-active') === 'true';
@@ -296,12 +312,15 @@ const labels = {
       if (plusBadge) plusBadge.classList.toggle('hidden', !isPlusMode);
     });
 
-    // Resize
+    // Resize (wrapper rect + DPR)
     function resize() {
-      const rect = container?.getBoundingClientRect();
-      if (!rect) return;
-      canvas.width = rect.width;
-      canvas.height = rect.height;
+      const host = canvas.parentElement || container;
+      const rect = host?.getBoundingClientRect();
+      if (!rect || !rect.width || !rect.height) return;
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      canvas.width = Math.max(1, Math.round(rect.width * dpr));
+      canvas.height = Math.max(1, Math.round(rect.height * dpr));
+      ctx?.setTransform(dpr, 0, 0, dpr, 0, 0);
     }
     resize();
     onResize = resize;
@@ -316,6 +335,10 @@ const labels = {
     const pixels = imgData.data;
 
     function render() {
+      rafId = requestAnimationFrame(render);
+      const w = canvas.clientWidth || canvas.width;
+      const h = canvas.clientHeight || canvas.height;
+      if (!w || !h) return;
       if (isRunning) {
         for (let s = 0; s < 8; s++) {
           step();
@@ -346,9 +369,7 @@ const labels = {
       offCtx!.putImageData(imgData, 0, 0);
 
       ctx!.imageSmoothingEnabled = true;
-      ctx!.drawImage(offscreen, 0, 0, canvas.width, canvas.height);
-
-      rafId = requestAnimationFrame(render);
+      ctx!.drawImage(offscreen, 0, 0, w, h);
     }
 
     rafId = requestAnimationFrame(render);
@@ -394,14 +415,15 @@ const labels = {
     window.addEventListener('keydown', onKeyDown);
 
     const cleanup = () => {
-      if (rafId !== null) cancelAnimationFrame(rafId);
-      window.removeEventListener('keydown', onKeyDown);
       if (onMouseMove) {
         window.removeEventListener('mousemove', onMouseMove);
+        window.removeEventListener('pointermove', onMouseMove);
         onMouseMove = null;
       }
       if (onMouseUp) {
         window.removeEventListener('mouseup', onMouseUp);
+        window.removeEventListener('pointerup', onMouseUp);
+        window.removeEventListener('pointercancel', onMouseUp);
         onMouseUp = null;
       }
       if (onResize) {

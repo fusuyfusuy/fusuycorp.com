@@ -140,6 +140,11 @@ const labels = {
   let onResize: (() => void) | null = null;
 
   function initBifurcation() {
+    const container = document.getElementById('bifurcation-container');
+    const canvas = document.getElementById('bifurcation-canvas') as HTMLCanvasElement;
+    if (!container || !canvas) return;
+    if (((container ?? canvas) as any).__sandboxBooted) return;
+    ((container ?? canvas) as any).__sandboxBooted = true;
     if (rafId !== null) cancelAnimationFrame(rafId);
     if (onMouseUp) {
       window.removeEventListener('mouseup', onMouseUp);
@@ -153,8 +158,7 @@ const labels = {
       window.removeEventListener('resize', onResize);
       onResize = null;
     }
-    const canvas = document.getElementById('bifurcation-canvas') as HTMLCanvasElement;
-    if (!canvas) return;
+    canvas.style.touchAction = 'none';
     const ctx = canvas.getContext('2d');
     if (!ctx) return;
 
@@ -243,16 +247,21 @@ const labels = {
       }
     }
 
+    let diagramDirty = true;
+    const markDirty = () => { diagramDirty = true; };
+
     // UI Hookups
     document.querySelectorAll('.bifurcation-preset').forEach(btn => {
       btn.addEventListener('click', (e) => {
         const target = e.currentTarget as HTMLElement;
         const r1 = parseFloat(target.getAttribute('data-rmin') || '2.8');
         const r2 = parseFloat(target.getAttribute('data-rmax') || '4.0');
-        rMin = r1;
-        rMax = r2;
+        if (!Number.isFinite(r1) || !Number.isFinite(r2)) return;
+        rMin = Math.max(1.0, Math.min(3.99999, r1));
+        rMax = Math.max(rMin + 0.000001, Math.min(4.0, r2));
         xMin = 0.0;
         xMax = 1.0;
+        markDirty();
         document.querySelectorAll('.bifurcation-preset').forEach(b => {
           b.className = 'bifurcation-preset brutal-btn py-1 px-1.5 text-left bg-white text-black';
         });
@@ -262,9 +271,12 @@ const labels = {
 
     const densitySlider = document.getElementById('density-slider') as HTMLInputElement;
     densitySlider?.addEventListener('input', (e) => {
-      sampleDensity = parseInt((e.target as HTMLInputElement).value, 10);
+      const parsed = parseInt((e.target as HTMLInputElement).value, 10);
+      if (!Number.isFinite(parsed)) return;
+      sampleDensity = Math.max(100, Math.min(1000, parsed));
       const val = document.getElementById('density-val');
       if (val) val.textContent = String(sampleDensity);
+      markDirty();
     });
 
     document.getElementById('bifurcation-zoom-out-btn')?.addEventListener('click', () => {
@@ -272,117 +284,115 @@ const labels = {
       rMax = 4.0;
       xMin = 0.0;
       xMax = 1.0;
+      markDirty();
     });
 
     document.getElementById('bifurcation-lyapunov-btn')?.addEventListener('click', () => {
       showLyapunov = !showLyapunov;
+      markDirty();
     });
 
     document.getElementById('bifurcation-audio-btn')?.addEventListener('click', toggleAudio);
 
-    // Box Selection Zoom
-    canvas.addEventListener('mousedown', (e) => {
+    // Box Selection Zoom (pointer events cover mouse + touch)
+    canvas.addEventListener('pointerdown', (e) => {
       isSelecting = true;
       const rect = canvas.getBoundingClientRect();
       selectStartX = selectCurrentX = e.clientX - rect.left;
       selectStartY = selectCurrentY = e.clientY - rect.top;
+      try { canvas.setPointerCapture(e.pointerId); } catch {}
     });
-
     onMouseUp = () => {
       if (!isSelecting) return;
       isSelecting = false;
+      markDirty();
 
       const x1 = Math.min(selectStartX, selectCurrentX);
       const x2 = Math.max(selectStartX, selectCurrentX);
       const y1 = Math.min(selectStartY, selectCurrentY);
       const y2 = Math.max(selectStartY, selectCurrentY);
+      const cssW = canvas.clientWidth || canvas.width;
+      const cssH = canvas.clientHeight || canvas.height;
+      if (!Number.isFinite(cssW) || !Number.isFinite(cssH) || cssW <= 0 || cssH <= 0) return;
 
       if (x2 - x1 > 10 && y2 - y1 > 10) {
-        const newRMin = rMin + (x1 / canvas.width) * (rMax - rMin);
-        const newRMax = rMin + (x2 / canvas.width) * (rMax - rMin);
-        const newXMax = xMax - (y1 / canvas.height) * (xMax - xMin);
-        const newXMin = xMax - (y2 / canvas.height) * (xMax - xMin);
+        const newRMin = rMin + (x1 / cssW) * (rMax - rMin);
+        const newRMax = rMin + (x2 / cssW) * (rMax - rMin);
+        const newXMax = xMax - (y1 / cssH) * (xMax - xMin);
+        const newXMin = xMax - (y2 / cssH) * (xMax - xMin);
 
         rMin = Math.max(1.0, Math.min(3.99999, newRMin));
         rMax = Math.max(rMin + 0.000001, Math.min(4.0, newRMax));
         xMin = Math.max(0, newXMin);
         xMax = Math.min(1, newXMax);
+        markDirty();
       }
     };
     window.addEventListener('mouseup', onMouseUp);
+    window.addEventListener('pointerup', onMouseUp);
 
     onMouseMove = (e: MouseEvent) => {
       const rect = canvas.getBoundingClientRect();
       const mouseX = e.clientX - rect.left;
       const mouseY = e.clientY - rect.top;
+      const cssW = canvas.clientWidth || canvas.width;
 
       if (isSelecting) {
         selectCurrentX = mouseX;
         selectCurrentY = mouseY;
       }
 
-      if (mouseX >= 0 && mouseX <= canvas.width) {
-        const currentR = rMin + (mouseX / canvas.width) * (rMax - rMin);
+      if (Number.isFinite(cssW) && cssW > 0 && mouseX >= 0 && mouseX <= cssW) {
+        const currentR = rMin + (mouseX / cssW) * (rMax - rMin);
         const rEl = document.getElementById('probe-r');
         if (rEl) rEl.textContent = currentR.toFixed(6);
         probeAudio(currentR);
       }
     };
     window.addEventListener('mousemove', onMouseMove);
+    window.addEventListener('pointermove', onMouseMove);
 
     function resize() {
-      const rect = canvas.getBoundingClientRect();
-      if (!rect.width || !rect.height) return;
-      canvas.width = Math.floor(rect.width);
-      canvas.height = Math.floor(rect.height);
+      const host = canvas.parentElement || container;
+      const rect = host?.getBoundingClientRect();
+      if (!rect || !rect.width || !rect.height) return;
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      canvas.width = Math.max(1, Math.round(rect.width * dpr));
+      canvas.height = Math.max(1, Math.round(rect.height * dpr));
+      ctx?.setTransform(dpr, 0, 0, dpr, 0, 0);
+      markDirty();
     }
     resize();
     onResize = resize;
     window.addEventListener('resize', onResize);
-
-    // Render Bifurcation Fractal
-    function render() {
-      rafId = requestAnimationFrame(render);
-      if (!ctx) return;
-
-      const w = canvas.width;
-      const h = canvas.height;
-
-      // Dark background
-      ctx.fillStyle = '#04040a';
-      ctx.fillRect(0, 0, w, h);
-
+    // Render Bifurcation Fractal (render-on-demand: static diagram cached, overlay per-frame)
+    const diagram = document.createElement('canvas');
+    function paintDiagram(w: number, h: number) {
+      diagram.width = Math.max(1, Math.floor(w));
+      diagram.height = Math.max(1, Math.floor(h));
+      const dctx = diagram.getContext('2d');
+      if (!dctx) return;
+      dctx.fillStyle = '#04040a';
+      dctx.fillRect(0, 0, w, h);
       const rSpan = rMax - rMin;
       const xSpan = xMax - xMin;
-
-      // Draw Bifurcation Attractor Points
-      ctx.fillStyle = 'rgba(0, 240, 255, 0.45)';
-
+      dctx.fillStyle = 'rgba(0, 240, 255, 0.45)';
       for (let px = 0; px < w; px += 2) {
         const r = rMin + (px / w) * rSpan;
-
-        // Warm up / Settle transient states
         let x = 0.5;
-        for (let i = 0; i < 150; i++) {
-          x = r * x * (1 - x);
-        }
-
-        // Draw attractor orbit points
+        for (let i = 0; i < 150; i++) x = r * x * (1 - x);
         for (let i = 0; i < sampleDensity; i++) {
           x = r * x * (1 - x);
           if (x >= xMin && x <= xMax) {
             const py = h - ((x - xMin) / xSpan) * h;
-            ctx.fillRect(px, py, 1, 1);
+            dctx.fillRect(px, py, 1, 1);
           }
         }
       }
-
-      // Draw Lyapunov Exponent Curve Overlay (Lime Green)
       if (showLyapunov) {
-        ctx.strokeStyle = '#a3e635';
-        ctx.lineWidth = 1.2;
-        ctx.beginPath();
-
+        dctx.strokeStyle = '#a3e635';
+        dctx.lineWidth = 1.2;
+        dctx.beginPath();
         for (let px = 0; px < w; px += 3) {
           const r = rMin + (px / w) * rSpan;
           let x = 0.5;
@@ -394,30 +404,38 @@ const labels = {
             if (deriv > 0) lyapunovSum += Math.log(deriv);
           }
           const lambda = lyapunovSum / 100;
-          // Plot lambda = 0 at h * 0.85
           const py = h * 0.85 - lambda * 60;
-          if (px === 0) ctx.moveTo(px, py);
-          else ctx.lineTo(px, py);
+          if (px === 0) dctx.moveTo(px, py);
+          else dctx.lineTo(px, py);
         }
-        ctx.stroke();
-
-        // Zero line for Lyapunov
-        ctx.strokeStyle = 'rgba(255, 255, 255, 0.2)';
-        ctx.setLineDash([3, 3]);
-        ctx.beginPath();
-        ctx.moveTo(0, h * 0.85);
-        ctx.lineTo(w, h * 0.85);
-        ctx.stroke();
-        ctx.setLineDash([]);
+        dctx.stroke();
+        dctx.strokeStyle = 'rgba(255, 255, 255, 0.2)';
+        dctx.setLineDash([3, 3]);
+        dctx.beginPath();
+        dctx.moveTo(0, h * 0.85);
+        dctx.lineTo(w, h * 0.85);
+        dctx.stroke();
+        dctx.setLineDash([]);
       }
-
-      // Draw Selection Box
+    }
+    function render() {
+      rafId = requestAnimationFrame(render);
+      if (!ctx) return;
+      const w = canvas.clientWidth || canvas.width;
+      const h = canvas.clientHeight || canvas.height;
+      if (!w || !h) return;
+      if (diagramDirty || diagram.width !== Math.floor(w) || diagram.height !== Math.floor(h)) {
+        paintDiagram(w, h);
+        diagramDirty = false;
+      }
+      ctx.fillStyle = '#04040a';
+      ctx.fillRect(0, 0, w, h);
+      ctx.drawImage(diagram, 0, 0, w, h);
       if (isSelecting) {
         const sx = Math.min(selectStartX, selectCurrentX);
         const sy = Math.min(selectStartY, selectCurrentY);
         const sw = Math.abs(selectCurrentX - selectStartX);
         const sh = Math.abs(selectCurrentY - selectStartY);
-
         ctx.fillStyle = 'rgba(255, 42, 133, 0.2)';
         ctx.fillRect(sx, sy, sw, sh);
         ctx.strokeStyle = '#ff2a85';
@@ -477,10 +495,12 @@ const labels = {
       }
       if (onMouseUp) {
         window.removeEventListener('mouseup', onMouseUp);
+        window.removeEventListener('pointerup', onMouseUp);
         onMouseUp = null;
       }
       if (onMouseMove) {
         window.removeEventListener('mousemove', onMouseMove);
+        window.removeEventListener('pointermove', onMouseMove);
         onMouseMove = null;
       }
       if (onResize) {

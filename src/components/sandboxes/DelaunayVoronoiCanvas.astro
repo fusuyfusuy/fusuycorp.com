@@ -119,6 +119,11 @@ const labels = {
   let onResize: (() => void) | null = null;
 
   function initDelaunayVoronoi() {
+    const container = document.getElementById('voronoi-container');
+    const canvas = document.getElementById('voronoi-canvas') as HTMLCanvasElement;
+    if (!container || !canvas) return;
+    if ((container as any).__sandboxBooted) return;
+    (container as any).__sandboxBooted = true;
     if (rafId !== null) {
       cancelAnimationFrame(rafId);
       rafId = null;
@@ -127,10 +132,7 @@ const labels = {
       window.removeEventListener('resize', onResize);
       onResize = null;
     }
-
-    const container = document.getElementById('voronoi-container');
-    const canvas = document.getElementById('voronoi-canvas') as HTMLCanvasElement;
-    if (!container || !canvas) return;
+    canvas.style.touchAction = 'none';
 
     const ctx = canvas.getContext('2d');
     if (!ctx) return;
@@ -163,20 +165,40 @@ const labels = {
       '#f97316', '#38bdf8', '#ec4899', '#84cc16', '#eab308'
     ];
 
+    const MIN_SITE_DIST = 2;
+    const MIN_SITE_DIST_SQ = MIN_SITE_DIST * MIN_SITE_DIST;
+    function tryAddSite(x: number, y: number): boolean {
+      if (!Number.isFinite(x) || !Number.isFinite(y)) return false;
+      for (let i = 0; i < sites.length; i++) {
+        const dx = sites[i].x - x;
+        const dy = sites[i].y - y;
+        if (dx * dx + dy * dy < MIN_SITE_DIST_SQ) {
+          sites[i].x += (Math.random() - 0.5) * MIN_SITE_DIST * 2;
+          sites[i].y += (Math.random() - 0.5) * MIN_SITE_DIST * 2;
+          return false;
+        }
+      }
+      sites.push({
+        x, y,
+        vx: (Math.random() - 0.5) * 1.5,
+        vy: (Math.random() - 0.5) * 1.5,
+        color: colors[sites.length % colors.length]
+      });
+      return true;
+    }
+    function refreshSiteCount() {
+      if (siteCountDisplay) siteCountDisplay.textContent = `${sites.length} SITES`;
+    }
     function initRandomSites(count = 45) {
       sites = [];
-      const w = canvas.width || 800;
-      const h = canvas.height || 600;
-      for (let i = 0; i < count; i++) {
-        sites.push({
-          x: Math.random() * (w - 40) + 20,
-          y: Math.random() * (h - 40) + 20,
-          vx: (Math.random() - 0.5) * 1.5,
-          vy: (Math.random() - 0.5) * 1.5,
-          color: colors[i % colors.length]
-        });
+      const w = canvas.clientWidth || canvas.width || 800;
+      const h = canvas.clientHeight || canvas.height || 600;
+      let guard = 0;
+      for (let i = 0; i < count && guard < count * 20; guard++) {
+        const added = tryAddSite(Math.random() * (w - 40) + 20, Math.random() * (h - 40) + 20);
+        if (added) i++;
       }
-      if (siteCountDisplay) siteCountDisplay.textContent = `${sites.length} SITES`;
+      refreshSiteCount();
     }
 
     initRandomSites();
@@ -196,38 +218,28 @@ const labels = {
     });
 
     driftSlider?.addEventListener('input', () => {
-      driftSpeed = parseFloat(driftSlider.value);
+      const parsed = parseFloat(driftSlider.value);
+      if (!Number.isFinite(parsed)) return;
+      driftSpeed = Math.max(0, Math.min(3, parsed));
       if (driftVal) driftVal.textContent = `${driftSpeed.toFixed(1)}x`;
     });
 
     addSitesBtn?.addEventListener('click', () => {
-      const w = canvas.width;
-      const h = canvas.height;
+      const w = canvas.clientWidth || canvas.width;
+      const h = canvas.clientHeight || canvas.height;
       for (let i = 0; i < 10; i++) {
-        sites.push({
-          x: Math.random() * (w - 40) + 20,
-          y: Math.random() * (h - 40) + 20,
-          vx: (Math.random() - 0.5) * 1.5,
-          vy: (Math.random() - 0.5) * 1.5,
-          color: colors[sites.length % colors.length]
-        });
+        tryAddSite(Math.random() * (w - 40) + 20, Math.random() * (h - 40) + 20);
       }
-      if (siteCountDisplay) siteCountDisplay.textContent = `${sites.length} SITES`;
+      refreshSiteCount();
     });
 
     clearSitesBtn?.addEventListener('click', () => initRandomSites(45));
 
-    // Pointer
-    canvas.addEventListener('click', (e) => {
+    // Pointer (click/tap inserts a site; pointer events cover touch)
+    canvas.addEventListener('pointerdown', (e) => {
       const rect = canvas.getBoundingClientRect();
-      sites.push({
-        x: e.clientX - rect.left,
-        y: e.clientY - rect.top,
-        vx: (Math.random() - 0.5) * 1.5,
-        vy: (Math.random() - 0.5) * 1.5,
-        color: colors[sites.length % colors.length]
-      });
-      if (siteCountDisplay) siteCountDisplay.textContent = `${sites.length} SITES`;
+      tryAddSite(e.clientX - rect.left, e.clientY - rect.top);
+      refreshSiteCount();
     });
 
     // Bowyer-Watson Delaunay Triangulation Algorithm
@@ -307,12 +319,15 @@ const labels = {
       ));
     }
 
-    // Resize
+    // Resize (wrapper rect + DPR)
     function resize() {
-      const rect = container?.getBoundingClientRect();
-      if (!rect) return;
-      canvas.width = rect.width;
-      canvas.height = rect.height;
+      const host = canvas.parentElement || container;
+      const rect = host?.getBoundingClientRect();
+      if (!rect || !rect.width || !rect.height) return;
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      canvas.width = Math.max(1, Math.round(rect.width * dpr));
+      canvas.height = Math.max(1, Math.round(rect.height * dpr));
+      ctx?.setTransform(dpr, 0, 0, dpr, 0, 0);
       if (sites.length === 0) initRandomSites(45);
     }
     resize();
@@ -321,8 +336,8 @@ const labels = {
 
     // Authentic Lloyd Centroid Relaxation
     function applyLloydStep() {
-      const w = canvas.width;
-      const h = canvas.height;
+      const w = canvas.clientWidth || canvas.width;
+      const h = canvas.clientHeight || canvas.height;
       if (!w || !h || sites.length === 0) return;
 
       const triangles = triangulate(sites, w, h);
@@ -393,12 +408,11 @@ const labels = {
       });
     }
 
-    lloydBtn?.addEventListener('click', applyLloydStep);
-
-    // Render Loop
+    // Render Loop (batched strokes: one path per layer; zero-size keeps rescheduling)
     function render() {
-      const w = canvas.width;
-      const h = canvas.height;
+      rafId = requestAnimationFrame(render);
+      const w = canvas.clientWidth || canvas.width;
+      const h = canvas.clientHeight || canvas.height;
       if (!w || !h) return;
 
       // Update positions
@@ -417,41 +431,43 @@ const labels = {
 
       const triangles = triangulate(sites, w, h);
 
-      // Draw Voronoi Dual (Circumcenter connections)
+      // Draw Voronoi Dual (dedup shared edges into a single path via edge-key Set)
       if (showVoronoi) {
         ctx!.strokeStyle = 'rgba(255, 230, 0, 0.4)';
         ctx!.lineWidth = 1.5;
-
+        const seen = new Set<string>();
+        ctx!.beginPath();
         for (let i = 0; i < triangles.length; i++) {
           for (let j = i + 1; j < triangles.length; j++) {
             const t1 = triangles[i];
             const t2 = triangles[j];
             // Share 2 vertices?
-            const shared = [t1.p1, t1.p2, t1.p3].filter(p => [t2.p1, t2.p2, t2.p3].includes(p));
+            const shared = [t1.p1, t1.p2, t1.p3].filter(p => p === t2.p1 || p === t2.p2 || p === t2.p3);
             if (shared.length === 2) {
-              ctx!.beginPath();
+              const key = i < j ? `${i}:${j}` : `${j}:${i}`;
+              if (seen.has(key)) continue;
+              seen.add(key);
               ctx!.moveTo(t1.cx, t1.cy);
               ctx!.lineTo(t2.cx, t2.cy);
-              ctx!.stroke();
             }
           }
         }
+        ctx!.stroke();
       }
 
-      // Draw Delaunay Triangles
+      // Draw Delaunay Triangles (single batched path)
       if (showDelaunay) {
         ctx!.strokeStyle = 'rgba(0, 240, 255, 0.5)';
         ctx!.lineWidth = 1;
+        ctx!.beginPath();
         triangles.forEach(t => {
-          ctx!.beginPath();
           ctx!.moveTo(t.p1.x, t.p1.y);
           ctx!.lineTo(t.p2.x, t.p2.y);
           ctx!.lineTo(t.p3.x, t.p3.y);
           ctx!.closePath();
-          ctx!.stroke();
         });
+        ctx!.stroke();
       }
-
       // Draw Site Nodes
       sites.forEach(s => {
         ctx!.fillStyle = s.color;

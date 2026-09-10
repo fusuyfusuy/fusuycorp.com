@@ -148,19 +148,21 @@ const labels = {
   let onResize: (() => void) | null = null;
 
   function initBarnsleyFern() {
+    const container = document.getElementById('fern-container');
+    const canvas = document.getElementById('fern-canvas') as HTMLCanvasElement;
+    if (!container || !canvas) return;
+    if ((container as any).__sandboxBooted) return;
+    (container as any).__sandboxBooted = true;
     if (rafId !== null) cancelAnimationFrame(rafId);
     if (onResize) {
       window.removeEventListener('resize', onResize);
       onResize = null;
     }
-    const container = document.getElementById('fern-container');
-    const canvas = document.getElementById('fern-canvas') as HTMLCanvasElement;
-    if (!container || !canvas) return;
+    canvas.style.touchAction = 'none';
 
     const ctx = canvas.getContext('2d');
     if (!ctx) return;
 
-    const pointsDisplay = document.getElementById('fern-points');
     const rateSlider = document.getElementById('rate-slider') as HTMLInputElement;
     const rateVal = document.getElementById('rate-val');
     const bendSlider = document.getElementById('bend-slider') as HTMLInputElement;
@@ -208,15 +210,8 @@ const labels = {
       ]
     };
 
-    function reset() {
-      const w = canvas.width;
-      const h = canvas.height;
-      ctx!.fillStyle = isInverted ? '#ffffff' : '#050608';
-      ctx!.fillRect(0, 0, w, h);
-      currX = 0;
-      currY = 0;
-      totalPoints = 0;
-    }
+    const SATURATION_LIMIT = 250000;
+    let saturated = false;
 
     presetBtns.forEach(btn => {
       btn.addEventListener('click', () => {
@@ -234,14 +229,17 @@ const labels = {
         palette = btn.getAttribute('data-pal') || 'emerald';
       });
     });
-
     rateSlider?.addEventListener('input', () => {
-      pointsPerFrame = parseInt(rateSlider.value, 10);
+      const parsed = parseInt(rateSlider.value, 10);
+      if (!Number.isFinite(parsed)) return;
+      pointsPerFrame = Math.max(1000, Math.min(15000, parsed));
       if (rateVal) rateVal.textContent = pointsPerFrame.toLocaleString();
     });
 
     bendSlider?.addEventListener('input', () => {
-      stemBend = parseFloat(bendSlider.value);
+      const parsed = parseFloat(bendSlider.value);
+      if (!Number.isFinite(parsed)) return;
+      stemBend = Math.max(-0.2, Math.min(0.2, parsed));
       if (bendVal) bendVal.textContent = stemBend.toFixed(2);
       reset();
     });
@@ -252,34 +250,81 @@ const labels = {
       reset();
     });
 
-    // Resize
+    // Resize (wrapper rect + DPR; backing store in device px, ImageData buffer path)
+    let cssW = 0;
+    let cssH = 0;
+    let fernImg: ImageData | null = null;
+    let fernPix: Uint32Array | null = null;
+    let lastCounterUpdate = 0;
+    function bgABGR(): number {
+      if (isInverted) return 0xffffffff;
+      return 0xff080605;
+    }
+    function reset() {
+      const w = canvas.width;
+      const h = canvas.height;
+      saturated = false;
+      if (w > 0 && h > 0) {
+        try {
+          fernImg = ctx!.createImageData(w, h);
+          fernPix = new Uint32Array(fernImg.data.buffer);
+        } catch { fernImg = null; fernPix = null; }
+      }
+      if (fernPix) fernPix.fill(bgABGR());
+      if (fernImg) ctx!.putImageData(fernImg, 0, 0);
+      currX = 0;
+      currY = 0;
+      totalPoints = 0;
+    }
     function resize() {
-      const rect = container?.getBoundingClientRect();
-      if (!rect) return;
-      canvas.width = rect.width;
-      canvas.height = rect.height;
+      const host = canvas.parentElement || container;
+      const rect = host?.getBoundingClientRect();
+      if (!rect || !rect.width || !rect.height) return;
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      canvas.width = Math.max(1, Math.round(rect.width * dpr));
+      canvas.height = Math.max(1, Math.round(rect.height * dpr));
+      ctx?.setTransform(1, 0, 0, 1, 0, 0);
+      cssW = rect.width;
+      cssH = rect.height;
       reset();
     }
     resize();
     onResize = resize;
     window.addEventListener('resize', onResize);
 
-    // Render IFS Iterations
+    const PALETTE_RGB: Record<string, [number, number, number, number]> = {
+      emerald: [163, 230, 53, 102],
+      gold: [255, 230, 0, 102],
+      cyber: [0, 240, 255, 102],
+    };
+
+    // Render IFS Iterations (ImageData buffer + single putImageData per frame)
     function render() {
+      rafId = requestAnimationFrame(render);
       const w = canvas.width;
       const h = canvas.height;
       if (!w || !h) return;
+      if (!fernImg || !fernPix || fernImg.width !== w || fernImg.height !== h) reset();
+      if (!fernImg || !fernPix) return;
+      if (saturated) return;
 
       const matrix = presets[currentPreset as keyof typeof presets] || presets.barnsley;
+      const bytes = fernImg.data;
+      let inkR = 163, inkG = 230, inkB = 53, inkA = 102;
+      if (isInverted) { inkR = 0; inkG = 0; inkB = 0; inkA = 128; }
+      else {
+        const pal = PALETTE_RGB[palette] ?? PALETTE_RGB.emerald;
+        inkR = pal[0]; inkG = pal[1]; inkB = pal[2]; inkA = pal[3];
+      }
+      const invA = 255 - inkA;
+      // Device-px projection matching the original CSS-px formula (scale = h * 0.09)
+      const scale = h * 0.09;
+      const offX = w / 2;
+      const dprEff = cssW > 0 ? w / cssW : 1;
+      const offY = h - 20 * dprEff;
 
-      let color = 'rgba(163, 230, 53, 0.4)';
-      if (palette === 'gold') color = 'rgba(255, 230, 0, 0.4)';
-      else if (palette === 'cyber') color = 'rgba(0, 240, 255, 0.4)';
-      if (isInverted) color = 'rgba(0, 0, 0, 0.5)';
-
-      ctx!.fillStyle = color;
-
-      for (let i = 0; i < pointsPerFrame; i++) {
+      const budget = totalPoints >= SATURATION_LIMIT ? 0 : Math.min(pointsPerFrame, SATURATION_LIMIT - totalPoints);
+      for (let i = 0; i < budget; i++) {
         const r = Math.random();
         let t = matrix[0];
 
@@ -297,20 +342,26 @@ const labels = {
         const nextY = t[2] * currX + t[3] * currY + t[5];
         currX = nextX;
         currY = nextY;
-
-        // Coordinate projection to canvas
-        const px = w / 2 + currX * (h * 0.09);
-        const py = h - 20 - currY * (h * 0.09);
-
-        ctx!.fillRect(px, py, 1.2, 1.2);
+        const px = (offX + currX * scale) | 0;
+        const py = (offY - currY * scale) | 0;
+        if (px >= 0 && py >= 0 && px < w && py < h) {
+          const o = (py * w + px) * 4;
+          bytes[o] = (bytes[o] * invA + inkR * inkA) / 255;
+          bytes[o + 1] = (bytes[o + 1] * invA + inkG * inkA) / 255;
+          bytes[o + 2] = (bytes[o + 2] * invA + inkB * inkA) / 255;
+          bytes[o + 3] = 255;
+        }
         totalPoints++;
       }
 
-      if (pointsDisplay) {
+      ctx!.putImageData(fernImg, 0, 0);
+      if (totalPoints >= SATURATION_LIMIT) saturated = true;
+
+      const nowMs = performance.now();
+      if (pointsDisplay && nowMs - lastCounterUpdate > 250) {
+        lastCounterUpdate = nowMs;
         pointsDisplay.textContent = `${totalPoints.toLocaleString()} PTS`;
       }
-
-      rafId = requestAnimationFrame(render);
     }
 
     rafId = requestAnimationFrame(render);
