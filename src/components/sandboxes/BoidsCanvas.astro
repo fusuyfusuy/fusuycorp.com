@@ -367,6 +367,8 @@ const labels = {
     const canvas = document.getElementById('boids-canvas') as HTMLCanvasElement | null;
     const container = document.getElementById('boids-sandbox-container');
     if (!canvas || !container) return;
+    if ((container as any).__sandboxBooted) return;
+    (container as any).__sandboxBooted = true;
 
     const ctx = canvas.getContext('2d');
     if (!ctx) return;
@@ -549,9 +551,16 @@ const labels = {
 
     function resize() {
       if (!canvas || !container) return;
-      const rect = container.getBoundingClientRect();
-      width = canvas.width = rect.width;
-      height = canvas.height = rect.height;
+      const host = canvas.parentElement || container;
+      const rect = host.getBoundingClientRect();
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      const cssW = Math.max(1, rect.width);
+      const cssH = Math.max(1, rect.height);
+      canvas.width = Math.round(cssW * dpr);
+      canvas.height = Math.round(cssH * dpr);
+      width = cssW;
+      height = cssH;
+      ctx?.setTransform(dpr, 0, 0, dpr, 0, 0);
       updateGridDimensions();
     }
 
@@ -835,14 +844,16 @@ const labels = {
       let netAccX = sepX * separationWeight + aliX * alignmentWeight + cohX * cohesionWeight;
       let netAccY = sepY * separationWeight + aliY * alignmentWeight + cohY * cohesionWeight;
 
-      // Obstacle Repulsion
+      // Obstacle Repulsion (distSq pre-check, single sqrt on hit)
       for (let o = 0; o < obstacles.length; o++) {
         const obs = obstacles[o];
         const dxObs = px - obs.x;
         const dyObs = py - obs.y;
-        const distObs = Math.hypot(dxObs, dyObs);
-        if (distObs < obs.r + 40 && distObs > 0) {
-          const repel = (1 - distObs / (obs.r + 40)) * maxForce * 3.0;
+        const rr = obs.r + 40;
+        const dSq = dxObs * dxObs + dyObs * dyObs;
+        if (dSq < rr * rr && dSq > 0) {
+          const distObs = Math.sqrt(dSq);
+          const repel = (1 - distObs / rr) * maxForce * 3.0;
           netAccX += (dxObs / distObs) * repel;
           netAccY += (dyObs / distObs) * repel;
         }
@@ -850,7 +861,7 @@ const labels = {
 
       // Thermal Updrafts / Atmospheric Wind Field (Thermal Regime)
       if (currentRegime === 'thermal') {
-        const windAngle = Math.sin(px * 0.004 + Date.now() * 0.0008) * Math.PI * 0.6;
+        const windAngle = Math.sin(px * 0.004 + frameNow * 0.0008) * Math.PI * 0.6;
         netAccX += Math.cos(windAngle) * 0.04;
         netAccY += (Math.sin(windAngle) - 0.12) * 0.04; // Convective rising lift
 
@@ -1160,10 +1171,29 @@ const labels = {
     // Animation Loop & Performance Metrics
     let lastTime = performance.now();
     let frameCount = 0;
+    let frameNow = 0;
+    // Fixed-step accumulator: identical flock speed on 60/120 Hz displays
+    const BOID_STEP_MS = 1000 / 60;
+    let boidAcc = 0;
+    let lastStep = performance.now();
 
     function animate(now: number) {
       if (!isPaused) {
-        stepSimulation();
+        frameNow = now;
+        let frameMs = now - lastStep;
+        lastStep = now;
+        if (!Number.isFinite(frameMs) || frameMs < 0) frameMs = BOID_STEP_MS;
+        if (frameMs > 250) frameMs = 250;
+        boidAcc += frameMs;
+        let n = 0;
+        while (boidAcc >= BOID_STEP_MS && n < 4) {
+          stepSimulation();
+          boidAcc -= BOID_STEP_MS;
+          n++;
+        }
+        if (n === 4) boidAcc = 0;
+      } else {
+        lastStep = now;
       }
       render();
 
@@ -1335,6 +1365,7 @@ const labels = {
     }
 
     // Mouse Listeners
+    canvas.style.touchAction = 'none';
     canvas.addEventListener('mousemove', (e) => {
       const rect = canvas.getBoundingClientRect();
       mouse.x = e.clientX - rect.left;
@@ -1440,36 +1471,43 @@ const labels = {
       });
     });
 
-    // Sliders
+    // Sliders (finite-guarded + clamped; count respawn debounced)
+    function finiteClamp(raw: number, lo: number, hi: number, fallback: number): number {
+      if (!Number.isFinite(raw)) return fallback;
+      return Math.max(lo, Math.min(hi, raw));
+    }
+    let countDebounce: ReturnType<typeof setTimeout> | null = null;
     countSlider?.addEventListener('input', (e) => {
       const val = parseInt((e.target as HTMLInputElement).value, 10);
-      boidCount = val;
-      const displayStr = val.toString();
+      if (!Number.isFinite(val)) return;
+      const safe = Math.max(1, Math.min(800, val));
+      const displayStr = safe.toString();
       if (countVal) countVal.textContent = displayStr;
       if (tickerBoidsCount) tickerBoidsCount.textContent = displayStr;
-      initFlock(val);
+      if (countDebounce) clearTimeout(countDebounce);
+      countDebounce = setTimeout(() => { boidCount = safe; initFlock(safe); }, 120);
     });
 
     sepSlider?.addEventListener('input', (e) => {
-      const val = parseFloat((e.target as HTMLInputElement).value);
+      const val = finiteClamp(parseFloat((e.target as HTMLInputElement).value), 0, 5, separationWeight);
       separationWeight = val;
       if (sepVal) sepVal.textContent = `${val.toFixed(1)}x`;
     });
 
     aliSlider?.addEventListener('input', (e) => {
-      const val = parseFloat((e.target as HTMLInputElement).value);
+      const val = finiteClamp(parseFloat((e.target as HTMLInputElement).value), 0, 5, alignmentWeight);
       alignmentWeight = val;
       if (aliVal) aliVal.textContent = `${val.toFixed(1)}x`;
     });
 
     cohSlider?.addEventListener('input', (e) => {
-      const val = parseFloat((e.target as HTMLInputElement).value);
+      const val = finiteClamp(parseFloat((e.target as HTMLInputElement).value), 0, 5, cohesionWeight);
       cohesionWeight = val;
       if (cohVal) cohVal.textContent = `${val.toFixed(1)}x`;
     });
 
     speedSlider?.addEventListener('input', (e) => {
-      const val = parseFloat((e.target as HTMLInputElement).value);
+      const val = finiteClamp(parseFloat((e.target as HTMLInputElement).value), 0.5, 12, maxSpeed);
       maxSpeed = val;
       if (speedVal) speedVal.textContent = val.toFixed(1);
     });

@@ -147,6 +147,8 @@ const labels = {
     const container = document.getElementById('fluid-container');
     const canvas = document.getElementById('fluid-canvas') as HTMLCanvasElement;
     if (!container || !canvas) return;
+    if ((container as any).__sandboxBooted) return;
+    (container as any).__sandboxBooted = true;
 
     canvas.style.touchAction = 'none';
 
@@ -176,6 +178,38 @@ const labels = {
     let visc = 0.0001;
     let diss = 0.985;
     let activePalette = 'neon';
+
+    // Precomputed 64-step palette LUTs + reusable N×N frame (zero per-frame strings)
+    function hslToRgb(h: number, s: number, l: number): [number, number, number] {
+      h = ((h % 360) + 360) % 360;
+      const c = (1 - Math.abs(2 * l - 1)) * s;
+      const x = c * (1 - Math.abs(((h / 60) % 2) - 1));
+      const m = l - c / 2;
+      let r = 0, g = 0, b = 0;
+      if (h < 60) { r = c; g = x; }
+      else if (h < 120) { r = x; g = c; }
+      else if (h < 180) { g = c; b = x; }
+      else if (h < 240) { g = x; b = c; }
+      else if (h < 300) { r = x; b = c; }
+      else { r = c; b = x; }
+      return [Math.round((r + m) * 255), Math.round((g + m) * 255), Math.round((b + m) * 255)];
+    }
+    function buildLut(fn: (t: number) => [number, number, number]): [number, number, number][] {
+      const lut: [number, number, number][] = [];
+      for (let k = 0; k < 64; k++) lut.push(fn(k / 63));
+      return lut;
+    }
+    const PALETTE_LUTS: Record<string, [number, number, number][]> = {
+      neon: buildLut(t => hslToRgb(t * 200 + 170, 1, 0.55)),
+      inferno: buildLut(t => hslToRgb(t * 55, 1, t * 0.6 + 0.2)),
+      superfluid: buildLut(t => hslToRgb(t * 80 + 260, 1, 0.6)),
+      matrix: buildLut(t => hslToRgb(140, 1, t * 0.5 + 0.2))
+    };
+    const fluidCanvas = document.createElement('canvas');
+    fluidCanvas.width = N;
+    fluidCanvas.height = N;
+    const fluidCtx = fluidCanvas.getContext('2d');
+    const fluidFrame = fluidCtx ? fluidCtx.createImageData(N, N) : null;
 
     function IX(i: number, j: number) {
       return i + (N + 2) * j;
@@ -287,22 +321,33 @@ const labels = {
     });
 
     viscSlider?.addEventListener('input', () => {
-      visc = parseFloat(viscSlider.value);
+      const vv = parseFloat(viscSlider.value);
+      if (!Number.isFinite(vv)) return;
+      visc = Math.max(0, Math.min(0.01, vv));
       if (viscVal) viscVal.textContent = visc < 0.0005 ? 'WATER' : (visc < 0.002 ? 'HONEY' : 'GEL');
     });
 
     dissSlider?.addEventListener('input', () => {
-      diss = parseFloat(dissSlider.value);
+      const dv = parseFloat(dissSlider.value);
+      if (!Number.isFinite(dv)) return;
+      diss = Math.max(0.9, Math.min(0.999, dv));
       if (dissVal) dissVal.textContent = diss < 0.97 ? 'FAST' : (diss < 0.99 ? 'MEDIUM' : 'INFINITE');
     });
+
+    // CFL-stable injection cap: |u|,|v| <= N/dt0 keeps advection near 1 cell/step
+    const V_CAP = 10;
+    function addVelocity(idx: number, du: number, dv: number) {
+      if (!Number.isFinite(du + dv)) return;
+      u[idx] = Math.max(-V_CAP, Math.min(V_CAP, u[idx] + du));
+      v[idx] = Math.max(-V_CAP, Math.min(V_CAP, v[idx] + dv));
+    }
 
     burstBtn?.addEventListener('click', () => {
       for (let k = 0; k < 6; k++) {
         const cx = Math.floor(Math.random() * (N - 10) + 5);
         const cy = Math.floor(Math.random() * (N - 10) + 5);
         dens[IX(cx, cy)] = 150;
-        u[IX(cx, cy)] = (Math.random() - 0.5) * 80;
-        v[IX(cx, cy)] = (Math.random() - 0.5) * 80;
+        addVelocity(IX(cx, cy), (Math.random() - 0.5) * 12, (Math.random() - 0.5) * 12);
       }
     });
 
@@ -334,8 +379,7 @@ const labels = {
         if (isMove) {
           const dx = x - prevMouseX;
           const dy = y - prevMouseY;
-          u[IX(gridX, gridY)] += dx * 1.5;
-          v[IX(gridX, gridY)] += dy * 1.5;
+          addVelocity(IX(gridX, gridY), dx * 0.12, dy * 0.12);
         }
       }
       prevMouseX = x;
@@ -357,6 +401,7 @@ const labels = {
       isMouseDown = false;
     };
     window.addEventListener('pointerup', onMouseUp);
+    window.addEventListener('pointercancel', onMouseUp);
 
     let isPlusMode = container.getAttribute('data-plus-active') === 'true';
 
@@ -369,10 +414,13 @@ const labels = {
 
     // Resize
     function resize() {
-      const rect = container?.getBoundingClientRect();
+      const host = canvas.parentElement || container;
+      const rect = host?.getBoundingClientRect();
       if (!rect) return;
-      canvas.width = rect.width;
-      canvas.height = rect.height;
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      canvas.width = Math.max(1, Math.round(rect.width * dpr));
+      canvas.height = Math.max(1, Math.round(rect.height * dpr));
+      ctx?.setTransform(dpr, 0, 0, dpr, 0, 0);
     }
     resize();
     onResize = resize;
@@ -383,14 +431,16 @@ const labels = {
       const cx = Math.floor(N / 2 + (Math.random() - 0.5) * 20);
       const cy = Math.floor(N / 2 + (Math.random() - 0.5) * 20);
       dens[IX(cx, cy)] = 150;
-      u[IX(cx, cy)] = (Math.random() - 0.5) * 50;
-      v[IX(cx, cy)] = (Math.random() - 0.5) * 50;
+      addVelocity(IX(cx, cy), (Math.random() - 0.5) * 12, (Math.random() - 0.5) * 12);
     }
 
     // Animation Loop
     let lastTime = performance.now();
     let frameCount = 0;
     let fpsTimer = 0;
+    const FLUID_STEP_MS = 1000 / 60;
+    let fluidAcc = 0;
+    let lastFluidStep = performance.now();
 
     function render(now: number) {
       const dtMs = now - lastTime;
@@ -414,48 +464,50 @@ const labels = {
         ];
         pts.forEach(pt => {
           dens[IX(pt.x, pt.y)] = Math.min(255, dens[IX(pt.x, pt.y)] + 120);
-          u[IX(pt.x, pt.y)] += Math.cos(pt.a) * 40;
-          v[IX(pt.x, pt.y)] += Math.sin(pt.a) * 40;
+          addVelocity(IX(pt.x, pt.y), Math.cos(pt.a) * 3, Math.sin(pt.a) * 3);
         });
       }
 
-      stepFluid(0.1);
+      // Fixed-step accumulator: identical flow speed on 60/120 Hz displays
+      let fluidFrameMs = now - lastFluidStep;
+      lastFluidStep = now;
+      if (!Number.isFinite(fluidFrameMs) || fluidFrameMs < 0) fluidFrameMs = FLUID_STEP_MS;
+      if (fluidFrameMs > 250) fluidFrameMs = 250;
+      fluidAcc += fluidFrameMs;
+      let fluidSteps = 0;
+      while (fluidAcc >= FLUID_STEP_MS && fluidSteps < 4) {
+        stepFluid(0.1);
+        fluidAcc -= FLUID_STEP_MS;
+        fluidSteps++;
+      }
+      if (fluidSteps === 4) fluidAcc = 0;
 
-      const w = canvas.width;
-      const h = canvas.height;
+      const w = canvas.clientWidth || canvas.width;
+      const h = canvas.clientHeight || canvas.height;
       if (!w || !h) return;
-
-      const cellW = w / N;
-      const cellH = h / N;
 
       ctx!.fillStyle = '#050608';
       ctx!.fillRect(0, 0, w, h);
 
-      for (let j = 1; j <= N; j++) {
-        for (let i = 1; i <= N; i++) {
-          const d = dens[IX(i, j)];
-          if (d > 1) {
-            const intensity = Math.min(d / 100.0, 1.0);
-            const x = (i - 1) * cellW;
-            const y = (j - 1) * cellH;
-
-            if (activePalette === 'neon') {
-              // Acid cyan / pink / yellow blend
-              ctx!.fillStyle = `hsla(${intensity * 200 + 170}, 100%, 55%, ${intensity})`;
-            } else if (activePalette === 'inferno') {
-              // Thermal fire (red -> yellow -> white)
-              ctx!.fillStyle = `hsla(${intensity * 55}, 100%, ${intensity * 60 + 20}%, ${intensity})`;
-            } else if (activePalette === 'superfluid') {
-              // Deep purple & cyan
-              ctx!.fillStyle = `hsla(${intensity * 80 + 260}, 100%, 60%, ${intensity})`;
+      if (fluidCtx && fluidFrame) {
+        const lut = PALETTE_LUTS[activePalette] || PALETTE_LUTS.neon;
+        const px = fluidFrame.data;
+        for (let j = 1; j <= N; j++) {
+          for (let i = 1; i <= N; i++) {
+            const d = dens[IX(i, j)];
+            const o = ((j - 1) * N + (i - 1)) * 4;
+            if (d > 1) {
+              const t = d / 100 > 1 ? 1 : d / 100;
+              const c = lut[(t * 63) | 0];
+              px[o] = c[0]; px[o + 1] = c[1]; px[o + 2] = c[2];
+              px[o + 3] = (t * 255) | 0;
             } else {
-              // Matrix poison green
-              ctx!.fillStyle = `hsla(140, 100%, ${intensity * 50 + 20}%, ${intensity})`;
+              px[o + 3] = 0;
             }
-
-            ctx!.fillRect(x, y, cellW + 1, cellH + 1);
           }
         }
+        fluidCtx.putImageData(fluidFrame, 0, 0);
+        ctx!.drawImage(fluidCanvas, 0, 0, w, h);
       }
 
       rafId = requestAnimationFrame(render);
@@ -513,6 +565,7 @@ const labels = {
       }
       if (onMouseUp) {
         window.removeEventListener('pointerup', onMouseUp);
+        window.removeEventListener('pointercancel', onMouseUp);
         window.removeEventListener('mouseup', onMouseUp);
         onMouseUp = null;
       }

@@ -205,6 +205,7 @@ function renderWithMath(text: string): string {
 
 <script>
   let cleanups: Array<() => void> = [];
+  let beforeSwapBound = false;
 
   function setupLearningDrawers() {
     // Run previous cleanups before re-binding
@@ -216,7 +217,8 @@ function renderWithMath(text: string): string {
       const sandboxId = drawer.getAttribute('data-sandbox-id');
       if (!sandboxId) return;
 
-      const sandboxContainer = document.querySelector(`.brutal-border-thick[id*="${sandboxId}"]`) ||
+      const sandboxContainer = document.querySelector(`.brutal-border-thick[data-sandbox-container="${sandboxId}"]`) ||
+                               document.querySelector(`.brutal-border-thick[id*="${sandboxId}"]`) ||
                                document.querySelector('.brutal-border-thick[id$="-container"]');
 
       const teaser = document.getElementById(`exp-teaser-${sandboxId}`);
@@ -260,10 +262,13 @@ function renderWithMath(text: string): string {
       });
     });
 
-    document.addEventListener('astro:before-swap', () => {
-      cleanups.forEach((fn) => fn());
-      cleanups = [];
-    }, { once: true });
+    if (!beforeSwapBound) {
+      beforeSwapBound = true;
+      document.addEventListener('astro:before-swap', () => {
+        cleanups.forEach((fn) => fn());
+        cleanups = [];
+      }, { once: true });
+    }
   }
 
   setupLearningDrawers();

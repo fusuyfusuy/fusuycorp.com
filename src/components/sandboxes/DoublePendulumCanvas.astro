@@ -372,6 +372,8 @@ const labels = {
     const btnCloseBasin = document.getElementById('btn-close-basin');
 
     if (!container || !canvas) return;
+    if ((container as any).__sandboxBooted) return;
+    (container as any).__sandboxBooted = true;
 
     const ctx = canvas.getContext('2d');
     const phaseCtx = phaseCanvas?.getContext('2d');
@@ -533,6 +535,7 @@ const labels = {
     }
 
     let pendulums: PendulumEntity[] = [];
+    let divergenceBaseline = 0.0001;
 
     function resetPendulums() {
       pendulums = [];
@@ -563,6 +566,15 @@ const labels = {
 
       if (pendulums.length > 0) {
         pendulums[0].initialEnergy = pendulums[0].computeEnergy(g).E;
+      }
+      // Measured seed spread for the live λ readout (lyapunov: 99×0.00002,
+      // swarm20: 19×0.0003, single: fallback epsilon)
+      if (pendulums.length > 1) {
+        const pFirst = pendulums[0];
+        const pLast = pendulums[pendulums.length - 1];
+        divergenceBaseline = Math.max(1e-9, Math.hypot(pFirst.a1 - pLast.a1, pFirst.a2 - pLast.a2));
+      } else {
+        divergenceBaseline = 0.0001;
       }
     }
 
@@ -625,6 +637,11 @@ const labels = {
 
       const maxSteps = 120;
       const dt = 0.05;
+      // Shared live-system config: probe entity carries the same r1/r2/m1/m2
+      // as the simulated pendulums (r1=145, r2=135, m1=m2), so the flip-time
+      // map and click-to-init target the system actually on screen.
+      const basinProbe = new PendulumEntity(0, 0);
+      const basinK = new Float64Array(4);
 
       for (let y = 0; y < res; y++) {
         const theta2 = (y / res) * 2 * Math.PI - Math.PI;
@@ -635,22 +652,11 @@ const labels = {
           let flippedAt = maxSteps;
 
           for (let step = 0; step < maxSteps; step++) {
-            // Fast derivative step
-            const delta = s[0] - s[2];
-            const cosD = Math.cos(delta);
-            const sinD = Math.sin(delta);
-            const mu = 2; // m1 = m2
-            const d1 = 140 * (mu - cosD * cosD);
-            const d2 = 130 * (mu - cosD * cosD);
+            // Derivative step via the shipped live-system integrator
+            basinProbe.computeDeriv(s[0], s[1], s[2], s[3], 9.8, basinK);
 
-            const n1 = 9.8 * (Math.sin(s[2]) * cosD - mu * Math.sin(s[0])) - (130 * s[3] * s[3] + 140 * s[1] * s[1] * cosD) * sinD;
-            const n2 = 9.8 * mu * (Math.sin(s[0]) * cosD - Math.sin(s[2])) + (mu * 140 * s[1] * s[1] + 130 * s[3] * s[3] * cosD) * sinD;
-
-            const a1_a = d1 !== 0 ? n1 / d1 : 0;
-            const a2_a = d2 !== 0 ? n2 / d2 : 0;
-
-            s[1] += a1_a * dt;
-            s[3] += a2_a * dt;
+            s[1] += basinK[1] * dt;
+            s[3] += basinK[3] * dt;
             s[0] += s[1] * dt;
             s[2] += s[3] * dt;
 
@@ -702,6 +708,7 @@ const labels = {
       return { x1, y1, x2, y2 };
     }
 
+    canvas.style.touchAction = 'none';
     function onPointerDown(e: PointerEvent) {
       const rect = canvas.getBoundingClientRect();
       const dpr = window.devicePixelRatio || 1;
@@ -888,19 +895,32 @@ const labels = {
       });
     });
 
+    function rebaselineEnergy() {
+      if (pendulums.length > 0) {
+        pendulums[0].initialEnergy = pendulums[0].computeEnergy(g).E;
+      }
+    }
     gravSlider?.addEventListener('input', () => {
-      g = parseFloat(gravSlider.value);
+      const gv = parseFloat(gravSlider.value);
+      if (!Number.isFinite(gv)) return;
+      g = Math.max(0, Math.min(30, gv));
       if (gravVal) gravVal.textContent = `${g.toFixed(1)} m/s²`;
+      rebaselineEnergy();
     });
 
     speedSlider?.addEventListener('input', () => {
-      simSpeed = parseFloat(speedSlider.value);
+      const sv = parseFloat(speedSlider.value);
+      if (!Number.isFinite(sv)) return;
+      simSpeed = Math.max(0.1, Math.min(4, sv));
       if (speedVal) speedVal.textContent = `${simSpeed.toFixed(2)}x`;
     });
 
     dampSlider?.addEventListener('input', () => {
-      damping = parseFloat(dampSlider.value);
+      const dv = parseFloat(dampSlider.value);
+      if (!Number.isFinite(dv)) return;
+      damping = Math.max(0, Math.min(0.01, dv));
       if (dampVal) dampVal.textContent = damping.toFixed(4);
+      rebaselineEnergy();
     });
 
     trailSlider?.addEventListener('input', () => {
@@ -1017,10 +1037,12 @@ const labels = {
 
     // Resize Handler
     function resize() {
-      const rect = container?.getBoundingClientRect();
+      const host = canvas.parentElement || container;
+      const rect = host?.getBoundingClientRect();
       if (!rect) return;
-      canvas.width = rect.width * (window.devicePixelRatio || 1);
-      canvas.height = rect.height * (window.devicePixelRatio || 1);
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      canvas.width = Math.max(1, Math.round(rect.width * dpr));
+      canvas.height = Math.max(1, Math.round(rect.height * dpr));
       ctx!.fillStyle = '#060709';
       ctx!.fillRect(0, 0, canvas.width, canvas.height);
     }
@@ -1035,6 +1057,9 @@ const labels = {
     let frameCount = 0;
     let fpsTimer = 0;
     let soundTriggerCounter = 0;
+    const PEND_FRAME_MS = 1000 / 60;
+    let pendAcc = 0;
+    let lastPendStep = performance.now();
 
     function render(now: number) {
       const dtMs = now - lastTime;
@@ -1059,15 +1084,26 @@ const labels = {
         ctx!.fillRect(0, 0, w, h);
       }
 
-      // RK4 Numerical Integration Sub-stepping
+      // RK4 Numerical Integration Sub-stepping (fixed-step accumulator:
+      // identical swing speed on 60/120 Hz displays)
       const subSteps = 10;
       const dt = (0.04 / subSteps) * simSpeed;
-
-      if (!isDragging && !isPaused) {
-        for (let s = 0; s < subSteps; s++) {
-          pendulums.forEach(p => p.updateRK4(dt, g, damping));
+      let pendFrameMs = now - lastPendStep;
+      lastPendStep = now;
+      if (!Number.isFinite(pendFrameMs) || pendFrameMs < 0) pendFrameMs = PEND_FRAME_MS;
+      if (pendFrameMs > 250) pendFrameMs = 250;
+      pendAcc += pendFrameMs;
+      let pendFrames = 0;
+      while (pendAcc >= PEND_FRAME_MS && pendFrames < 3) {
+        if (!isDragging && !isPaused) {
+          for (let s = 0; s < subSteps; s++) {
+            pendulums.forEach(p => p.updateRK4(dt, g, damping));
+          }
         }
+        pendAcc -= PEND_FRAME_MS;
+        pendFrames++;
       }
+      if (pendFrames === 3) pendAcc = 0;
 
       // Draw Pendulums & Ethereal Glowing Ribbons
       const isLyapunov = currentRegime === 'lyapunov';
@@ -1137,7 +1173,7 @@ const labels = {
       if (pendulums.length > 0) {
         const leader = pendulums[0];
         const { T, V, E } = leader.computeEnergy(g);
-        if (totalEnergyVal) totalEnergyVal.textContent = `${E.toFixed(2)} J`;
+        if (totalEnergyVal) totalEnergyVal.textContent = `${E.toFixed(2)} E`;
 
         const totalAbs = Math.abs(T) + Math.abs(V) || 1;
         if (kineticBar) kineticBar.style.width = `${Math.min(100, (Math.abs(T) / totalAbs) * 100)}%`;
@@ -1153,7 +1189,7 @@ const labels = {
           const pFirst = pendulums[0];
           const pLast = pendulums[pendulums.length - 1];
           const deltaTheta = Math.hypot(pFirst.a1 - pLast.a1, pFirst.a2 - pLast.a2);
-          const lambda = Math.max(0, Math.log((deltaTheta + 1e-6) / 0.0001));
+          const lambda = Math.max(0, Math.log((deltaTheta + 1e-6) / divergenceBaseline));
           lyapunovVal.textContent = `λ: ${lambda.toFixed(2)}`;
         }
       }

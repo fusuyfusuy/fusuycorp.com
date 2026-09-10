@@ -144,6 +144,54 @@ console.log(`Initial Energy: ${initialE.toFixed(4)} J, Final Energy: ${finalE.to
 assert.ok(drift < 0.0005, 'RK4 energy drift over 500 steps is less than 0.05% in conservative regime');
 console.log('✓ High-precision RK4 energy conservation verified.');
 
+// 3b. Shipped-Code Contract: extract computeDeriv from the component and integrate IT
+console.log('3b. Verifying SHIPPED computeDeriv (extracted from DoublePendulumCanvas.astro)...');
+const r1m = componentCode.match(/^\s*r1 = ([\d.]+);/m);
+const r2m = componentCode.match(/^\s*r2 = ([\d.]+);/m);
+const m1m = componentCode.match(/^\s*m1 = ([\d.]+);/m);
+const m2m = componentCode.match(/^\s*m2 = ([\d.]+);/m);
+assert.ok(r1m && r2m && m1m && m2m, 'Shipped pendulum constants r1/r2/m1/m2 parse from component');
+const P = { r1: +r1m[1], r2: +r2m[1], m1: +m1m[1], m2: +m2m[1] };
+assert.ok(P.r1 === 145 && P.r2 === 135 && P.m1 === 18 && P.m2 === 18, `Shipped constants are r1=145/r2=135/m1=m2=18 (got ${JSON.stringify(P)})`);
+
+const derivBody = componentCode.match(/computeDeriv\(t1: number, w1: number, t2: number, w2: number, grav: number, out: Float64Array\) \{([\s\S]*?)\n      \}/);
+assert.ok(derivBody, 'Shipped computeDeriv method body extracts from component');
+const shippedSrc = derivBody[1].replace(/this\./g, 'P.');
+const shippedDeriv = new Function('t1', 'w1', 't2', 'w2', 'grav', 'out', 'P', shippedSrc);
+
+// Agreement: shipped derivative matches reference equations at shipped constants
+{
+  const out = [0, 0, 0, 0];
+  shippedDeriv(Math.PI * 0.7, 0.5, Math.PI * 0.4, -0.3, 9.8, out, P);
+  const ref = derivatives([Math.PI * 0.7, 0.5, Math.PI * 0.4, -0.3], P.r1, P.r2, P.m1, P.m2, 9.8);
+  for (let k = 0; k < 4; k++) {
+    assert.ok(Math.abs(out[k] - ref[k]) < 1e-9, `Shipped computeDeriv[${k}] agrees with reference (${out[k]} vs ${ref[k]})`);
+  }
+}
+// Energy conservation using ONLY the shipped derivative
+function shippedRk4(s, dt, grav) {
+  const k = [[0,0,0,0],[0,0,0,0],[0,0,0,0],[0,0,0,0]];
+  const o = [0,0,0,0];
+  shippedDeriv(s[0], s[1], s[2], s[3], grav, o, P); k[0] = [...o];
+  shippedDeriv(s[0]+0.5*dt*k[0][0], s[1]+0.5*dt*k[0][1], s[2]+0.5*dt*k[0][2], s[3]+0.5*dt*k[0][3], grav, o, P); k[1] = [...o];
+  shippedDeriv(s[0]+0.5*dt*k[1][0], s[1]+0.5*dt*k[1][1], s[2]+0.5*dt*k[1][2], s[3]+0.5*dt*k[1][3], grav, o, P); k[2] = [...o];
+  shippedDeriv(s[0]+dt*k[2][0], s[1]+dt*k[2][1], s[2]+dt*k[2][2], s[3]+dt*k[2][3], grav, o, P); k[3] = [...o];
+  return [0,1,2,3].map(i => s[i] + (dt/6)*(k[0][i] + 2*k[1][i] + 2*k[2][i] + k[3][i]));
+}
+{
+  let ss = [Math.PI * 0.75, 0, Math.PI * 0.5, 0];
+  const e0 = computeEnergy(ss, P.r1, P.r2, P.m1, P.m2, 9.8);
+  for (let i = 0; i < 500; i++) ss = shippedRk4(ss, 0.005, 9.8);
+  const e1 = computeEnergy(ss, P.r1, P.r2, P.m1, P.m2, 9.8);
+  const d = Math.abs((e1 - e0) / e0);
+  console.log(`Shipped-integrator drift over 500 steps: ${(d * 100).toFixed(4)}%`);
+  assert.ok(d < 0.0005, 'Shipped computeDeriv conserves energy (<0.05% drift)');
+}
+// Basin-map regression guard: flip-time map must reuse the live-system integrator
+assert.ok(componentCode.includes('basinProbe.computeDeriv'), 'Basin map reuses shipped computeDeriv (shared live-system config)');
+assert.ok(!componentCode.includes('140 * (mu - cosD'), 'Stale basin constants r=140/130 removed');
+console.log('✓ Shipped computeDeriv contract + basin shared-config verified.');
+
 // 4. Butterfly Effect / Positive Lyapunov Separation Test
 console.log('4. Verifying positive Lyapunov divergence between coupled micro-perturbed states...');
 let s1 = [Math.PI * 0.85, 0, Math.PI * 0.85, 0];
