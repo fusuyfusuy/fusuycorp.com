@@ -289,7 +289,10 @@ const next2 = cycleTerminalDifficulty();
 assert.equal(next2, 'expert');
 
 const next3 = cycleTerminalDifficulty();
-assert.equal(next3, 'beginner');
+assert.equal(next3, 'godmode');
+
+const next4 = cycleTerminalDifficulty();
+assert.equal(next4, 'beginner');
 
 // 7.2 Fuzzy Typo Suggestion Engine
 const available = ['help', 'ls', 'clear', 'whoami', 'projects', 'rabbithole', 'snake', 'cat'];
