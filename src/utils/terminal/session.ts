@@ -27,7 +27,13 @@ export class TerminalSessionStore {
   static isPurged = false;
 
   static save(state: TerminalSessionState): void {
-    if (TerminalSessionStore.isPurged) return;
+    if (TerminalSessionStore.isPurged) {
+      // One-shot write block: the save racing the synchronous reset/purge sequence
+      // is dropped, then persistence re-arms so the next explicit user command
+      // saves again without requiring a page reload for recovery.
+      TerminalSessionStore.isPurged = false;
+      return;
+    }
     TerminalSessionStore.memoryFallback = { ...state };
     if (typeof window !== 'undefined') {
       (window as unknown as { __terminalSession__?: TerminalSessionState }).__terminalSession__ = state;
@@ -60,8 +66,11 @@ export class TerminalSessionStore {
         const raw = sessionStorage.getItem(SESSION_STORAGE_KEY);
         if (raw) {
           const parsed = JSON.parse(raw) as TerminalSessionState;
-          if (parsed && typeof parsed === 'object' && parsed.version === 1) {
-            return parsed;
+          if (parsed && typeof parsed === 'object') {
+            if (parsed.version === 1) return parsed;
+            // Version 1 is the only schema and there is no migration path:
+            // a version mismatch is ignored (never loaded) with a warning.
+            console.warn(`[TerminalSessionStore] Unsupported session version (${(parsed as { version?: unknown }).version}); ignoring stored session, no migration applied.`);
           }
         }
       } catch {
@@ -87,6 +96,9 @@ export class TerminalSessionStore {
   }
 
   static purge(): void {
+    // Blocks the save(s) racing the synchronous reset/purge sequence so cleared
+    // storage is not immediately resurrected before reload. The block is one-shot
+    // (see save): the next explicit user command persists again without a reload.
     TerminalSessionStore.isPurged = true;
     TerminalSessionStore.clear();
   }

@@ -20,7 +20,7 @@ export const fsCommands: CommandDef[] = [
         const res = ctx.vfs.mkdir(dir);
         if (!res.success) return { error: `mkdir: ${res.error}`, exitCode: 1 };
       }
-      return { rawText: `Created directory ${clean.join(' ')}`, exitCode: 0 };
+      return { rawText: getTerminalI18n(ctx?.vfs?.lang || 'tr').success.dirCreated(clean.join(' ')), exitCode: 0 };
     }
   },
   {
@@ -39,7 +39,7 @@ export const fsCommands: CommandDef[] = [
         const res = ctx.vfs.touch(f);
         if (!res.success) return { error: `touch: ${res.error}`, exitCode: 1 };
       }
-      return { rawText: `Touched ${clean.join(' ')}`, exitCode: 0 };
+      return { rawText: getTerminalI18n(ctx?.vfs?.lang || 'tr').success.touched(clean.join(' ')), exitCode: 0 };
     }
   },
   {
@@ -56,7 +56,7 @@ export const fsCommands: CommandDef[] = [
       if (clean.length < 2) return { error: "cp: missing source or destination", exitCode: 1 };
       const res = ctx.vfs.copyNode(clean[0], clean[1]);
       if (!res.success) return { error: `cp: ${res.error}`, exitCode: 1 };
-      return { rawText: `Copied ${clean[0]} to ${clean[1]}`, exitCode: 0 };
+      return { rawText: getTerminalI18n(ctx?.vfs?.lang || 'tr').success.copied(clean[0], clean[1]), exitCode: 0 };
     }
   },
   {
@@ -73,7 +73,7 @@ export const fsCommands: CommandDef[] = [
       if (clean.length < 2) return { error: "mv: missing source or destination", exitCode: 1 };
       const res = ctx.vfs.moveNode(clean[0], clean[1]);
       if (!res.success) return { error: `mv: ${res.error}`, exitCode: 1 };
-      return { rawText: `Moved ${clean[0]} to ${clean[1]}`, exitCode: 0 };
+      return { rawText: getTerminalI18n(ctx?.vfs?.lang || 'tr').success.moved(clean[0], clean[1]), exitCode: 0 };
     }
   },
   {
@@ -99,7 +99,7 @@ export const fsCommands: CommandDef[] = [
         const res = ctx.vfs.removeNode(target);
         if (!res.success) return { error: `rm: ${res.error}`, exitCode: 1 };
       }
-      return { rawText: `Removed ${clean.join(' ')}`, exitCode: 0 };
+      return { rawText: getTerminalI18n(ctx?.vfs?.lang || 'tr').success.removed(clean.join(' ')), exitCode: 0 };
     }
   },
   {
@@ -116,7 +116,7 @@ export const fsCommands: CommandDef[] = [
       if (clean.length < 2) return { error: "chmod: missing mode or file", exitCode: 1 };
       const res = ctx.vfs.chmod(clean[1], clean[0]);
       if (!res.success) return { error: `chmod: ${res.error}`, exitCode: 1 };
-      return { html: `<div class="text-[#00f0ff] font-mono text-xs">Mode of '${escapeHtml(clean[1])}' changed to ${escapeHtml(clean[0])}</div>`, exitCode: 0 };
+      return { html: `<div class="text-[#00f0ff] font-mono text-xs">${escapeHtml(getTerminalI18n(ctx?.vfs?.lang || 'tr').success.modeChanged(clean[1], clean[0]))}</div>`, exitCode: 0 };
     }
   },
   {
@@ -147,7 +147,7 @@ export const fsCommands: CommandDef[] = [
           if (l2[i] !== undefined) diffLines.push(`<span class="text-green-400">+ ${escapeHtml(l2[i])}</span>`);
         }
       }
-      if (diffLines.length === 0) return { rawText: "Files are identical.", exitCode: 0 };
+      if (diffLines.length === 0) return { rawText: getTerminalI18n(ctx?.vfs?.lang || 'tr').success.filesIdentical(), exitCode: 0 };
       return { html: `<div class="font-mono text-xs space-y-0.5 bg-black p-2 border border-neutral-800">${diffLines.join('')}</div>`, exitCode: 1 };
     }
   },

@@ -14,6 +14,8 @@ import { escapeHtml } from './ansi.ts';
 import { TerminalSessionStore } from './session.ts';
 
 import { getOrAssignUserIdentity, type SciFiIdentity } from './identities.ts';
+import { setTerminalDifficulty } from './difficulty.ts';
+import { globalTour } from '../tour.ts';
 
 export type { CommandContext, ExecutionContext, CommandResult, ManPage, SciFiIdentity };
 export { FORTUNES, getOrAssignUserIdentity };
@@ -39,6 +41,38 @@ export function createDefaultRegistry(): CommandRegistry {
 
 export const defaultRegistry = createDefaultRegistry();
 export const MAN_PAGES: Record<string, ManPage> = defaultRegistry.getManPages();
+
+// Env keys derived from the persisted sci-fi identity (see constructor). These are
+// carried across ground-zero resets while every other custom var/alias is purged.
+export const IDENTITY_ENV_KEYS = [
+  'USER', 'LOGNAME', 'HOSTNAME', 'TOKEN', 'ALIAS', 'UID', 'GID', 'GROUP', 'GROUPS',
+  'NEURAL_LINK', 'SPECIALTY', 'CLEARANCE', 'UNIVERSE', 'UNIVERSE_ICON', 'QUOTE',
+  'INVENTORY', 'THREAT_RATING', 'HOMEWORLD'
+] as const;
+
+export function carryIdentityEnv(prev: Record<string, string>): Record<string, string> {
+  const carried: Record<string, string> = {};
+  for (const key of IDENTITY_ENV_KEYS) {
+    const val = prev[key];
+    if (val !== undefined) carried[key] = val;
+  }
+  return carried;
+}
+
+// Clears terminal-owned browser keys back to ground zero: difficulty (reset to
+// beginner), guided-tour progress/banner flags, and the CRT scanline toggle.
+// (Theme rides in the terminal session, which reset flows clear separately.)
+export function clearTerminalOwnedStorage(): void {
+  setTerminalDifficulty('beginner');
+  globalTour.reset();
+  if (typeof localStorage !== 'undefined') {
+    try {
+      localStorage.removeItem('yusuf_terminal_crt');
+    } catch {
+      // Ignore storage permission errors
+    }
+  }
+}
 
 export class CommandDispatcher {
   ctx: CommandContext;
@@ -120,8 +154,10 @@ export class CommandDispatcher {
   }
 
   hydrateState(state: { env?: Record<string, string>; aliases?: Record<string, string>; lastExitCode?: number; isGenesisGateActive?: boolean }): void {
-    if (state.env) this.env = { ...this.env, ...state.env };
-    if (state.aliases) this.aliases = { ...this.aliases, ...state.aliases };
+    // Stored env/aliases REPLACE fresh defaults wholesale so an unset var/alias
+    // stays unset after reload instead of resurrecting from defaults.
+    if (state.env) this.env = { ...state.env };
+    if (state.aliases) this.aliases = { ...state.aliases };
     if (state.lastExitCode !== undefined) this.lastExitCode = state.lastExitCode;
     if (state.isGenesisGateActive !== undefined) this.isGenesisGateActive = state.isGenesisGateActive;
   }
@@ -129,6 +165,7 @@ export class CommandDispatcher {
   reset(): void {
     this.isGenesisGateActive = false;
     this.lastExitCode = 0;
+    const carriedIdentity = carryIdentityEnv(this.env);
     this.env = {
       USER: 'fusuy',
       HOME: '/home/fusuy',
@@ -138,13 +175,15 @@ export class CommandDispatcher {
       PATH: '/bin:/usr/bin:/usr/local/bin',
       EDITOR: 'vim',
       PAGER: 'less',
-      HOSTNAME: 'workbench'
+      HOSTNAME: 'workbench',
+      ...carriedIdentity
     };
     this.aliases = {
       ll: 'ls -la',
       la: 'ls -a',
       cls: 'clear'
     };
+    clearTerminalOwnedStorage();
     this.processManager.abortForeground();
     this.ctx.vfs.reset();
     this.ctx.history.length = 0;

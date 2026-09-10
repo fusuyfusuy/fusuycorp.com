@@ -4,6 +4,8 @@ import { TerminalSessionStore } from '../session.ts';
 import { SCI_FI_IDENTITIES } from '../identities.ts';
 import { parseCliArgs } from '../parser.ts';
 import { getTerminalI18n } from '../i18n.ts';
+import { setTerminalDifficulty } from '../difficulty.ts';
+import { globalTour } from '../../tour.ts';
 
 export const sysCommands: CommandDef[] = [
   {
@@ -80,7 +82,7 @@ export const sysCommands: CommandDef[] = [
     execute: (args, ctx) => {
       if (!args[0]) return { error: "unset: missing variable name", exitCode: 1 };
       delete ctx.env[args[0]];
-      return { rawText: `unset ${args[0]}`, exitCode: 0 };
+      return { rawText: getTerminalI18n(ctx?.vfs?.lang || 'tr').success.unsetVar(args[0]), exitCode: 0 };
     }
   },
   {
@@ -122,7 +124,7 @@ export const sysCommands: CommandDef[] = [
     execute: (args, ctx) => {
       if (!args[0]) return { error: "unalias: missing alias name", exitCode: 1 };
       delete ctx.aliases[args[0]];
-      return { rawText: `unaliased ${args[0]}`, exitCode: 0 };
+      return { rawText: getTerminalI18n(ctx?.vfs?.lang || 'tr').success.unaliased(args[0]), exitCode: 0 };
     }
   },
   {
@@ -140,14 +142,14 @@ export const sysCommands: CommandDef[] = [
       if (!query) return { error: "which: missing operand", exitCode: 1 };
 
       if (ctx.aliases[query]) {
-        const out = `${query} is an alias for ${ctx.aliases[query]}`;
+        const out = getTerminalI18n(ctx?.vfs?.lang || 'tr').success.whichAlias(query, ctx.aliases[query]);
         return { html: `<div class="text-neutral-300 font-mono text-xs">${escapeHtml(out)}</div>`, rawText: out, exitCode: 0 };
       }
 
       // Check if command is registered or in /bin
       const binNode = ctx.vfs.getNode(`/bin/${query}`);
       if (binNode) {
-        const out = `${query} is a shell built-in command (/bin/${query})`;
+        const out = getTerminalI18n(ctx?.vfs?.lang || 'tr').success.whichBuiltin(query);
         return { html: `<div class="text-[#00f0ff] font-mono text-xs">${escapeHtml(out)}</div>`, rawText: `/bin/${query}`, exitCode: 0 };
       }
 
@@ -394,8 +396,8 @@ MiB Mem :  16384.0 total,  12140.0 free,   3240.0 used,   1004.0 buff/cache
       desc: "List active background and stopped jobs running in the virtual terminal session.",
       examples: ["jobs"]
     },
-    execute: () => ({
-      rawText: "No active background jobs.",
+    execute: (_, ctx) => ({
+      rawText: getTerminalI18n(ctx?.vfs?.lang || 'tr').success.noJobs(),
       exitCode: 0
     })
   },
@@ -417,6 +419,13 @@ MiB Mem :  16384.0 total,  12140.0 free,   3240.0 used,   1004.0 buff/cache
         ctx.dispatcher.reset();
       } else {
         ctx.vfs.reset();
+        // No dispatcher: replicate ground zero locally. Identity env keys survive
+        // (see IDENTITY_ENV_KEYS in commands.ts); everything else is purged.
+        const carried: Record<string, string> = {};
+        for (const key of ['USER', 'LOGNAME', 'HOSTNAME', 'TOKEN', 'ALIAS', 'UID', 'GID', 'GROUP', 'GROUPS', 'NEURAL_LINK', 'SPECIALTY', 'CLEARANCE', 'UNIVERSE', 'UNIVERSE_ICON', 'QUOTE', 'INVENTORY', 'THREAT_RATING', 'HOMEWORLD']) {
+          const val = ctx.env[key];
+          if (val !== undefined) carried[key] = val;
+        }
         ctx.env = {
           USER: 'fusuy',
           HOME: '/home/fusuy',
@@ -426,13 +435,24 @@ MiB Mem :  16384.0 total,  12140.0 free,   3240.0 used,   1004.0 buff/cache
           PATH: '/bin:/usr/bin:/usr/local/bin',
           EDITOR: 'vim',
           PAGER: 'less',
-          HOSTNAME: 'workbench'
+          HOSTNAME: 'workbench',
+          ...carried
         };
         ctx.aliases = {
           ll: 'ls -la',
           la: 'ls -a',
           cls: 'clear'
         };
+        // Mirror CommandDispatcher.reset(): difficulty to beginner, tour + CRT cleared.
+        setTerminalDifficulty('beginner');
+        globalTour.reset();
+        if (typeof localStorage !== 'undefined') {
+          try {
+            localStorage.removeItem('yusuf_terminal_crt');
+          } catch {
+            // Ignore storage permission errors
+          }
+        }
       }
 
       // 2. Clear terminal session store

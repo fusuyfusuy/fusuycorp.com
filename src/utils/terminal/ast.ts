@@ -3,6 +3,7 @@ import type { CommandRegistry } from './registry.ts';
 import { escapeHtml } from './ansi.ts';
 import { terminalSound } from './sound.ts';
 import { getTerminalDifficulty, getCommandSuggestions } from './difficulty.ts';
+import { getTerminalI18n } from './i18n.ts';
 
 export interface RedirectionNode {
   type: '>' | '>>' | '<';
@@ -13,6 +14,7 @@ export interface CommandNode {
   type: 'command';
   rawTokens: string[];
   redirections: RedirectionNode[];
+  redirError?: string;
 }
 
 export interface PipelineNode {
@@ -30,19 +32,23 @@ export interface LogicalNode {
 export type ASTNode = CommandNode | PipelineNode | LogicalNode;
 
 export class ShellLexer {
+  // Masks $(...) and `...` spans (see maskSubshells) so tokenizing never splits
+  // inside command substitutions; spans are restored before returning.
   static splitTokens(input: string): string[] {
+    const masked = ShellLexer.maskSubshells(input);
+    const src = masked.text;
     const tokens: string[] = [];
     let current = '';
     let inQuote: string | null = null;
 
-    for (let i = 0; i < input.length; i++) {
-      const char = input[i];
+    for (let i = 0; i < src.length; i++) {
+      const char = src[i];
 
       let isEscaped = false;
       if (i > 0) {
         let backslashCount = 0;
         let k = i - 1;
-        while (k >= 0 && input[k] === '\\') {
+        while (k >= 0 && src[k] === '\\') {
           backslashCount++;
           k--;
         }
@@ -63,7 +69,7 @@ export class ShellLexer {
           tokens.push(current);
           current = '';
         }
-        if (char === '>' && input[i + 1] === '>') {
+        if (char === '>' && src[i + 1] === '>') {
           tokens.push('>>');
           i++;
         } else {
@@ -74,7 +80,8 @@ export class ShellLexer {
       }
     }
     if (current) tokens.push(current);
-    return tokens;
+    if (masked.spans.length === 0) return tokens;
+    return tokens.map(t => ShellLexer.unmaskSubshells(t, masked.spans));
   }
 
   static parseChains(input: string): { type: 'seq' | 'and' | 'or'; pipeline: string }[] {
@@ -121,14 +128,68 @@ export class ShellLexer {
     return result;
   }
 
+  // Shared $(...) and `...` masking used by splitTokens/splitPipes so neither
+  // scanner splits inside command substitutions. Placeholders use NUL delimiters
+  // to avoid collisions with literal input text; restore via unmaskSubshells.
+  static maskSubshells(input: string): { text: string; spans: string[] } {
+    const spans: string[] = [];
+    const placeholder = (n: number) => `\u0000SUB${n}\u0000`;
+    let masked = '';
+    let i = 0;
+    let quote: string | null = null;
+    while (i < input.length) {
+      const char = input[i];
+      const inSingle = quote === "'";
+      if (!inSingle && char === '$' && input[i + 1] === '(') {
+        const end = ShellLexer.findSubshellEnd(input, i + 1);
+        if (end !== -1) {
+          spans.push(input.slice(i, end + 1));
+          masked += placeholder(spans.length - 1);
+          i = end + 1;
+          continue;
+        }
+      }
+      if (!inSingle && char === '`') {
+        let j = i + 1;
+        while (j < input.length && !(input[j] === '`' && input[j - 1] !== '\\')) j++;
+        if (j < input.length) {
+          spans.push(input.slice(i, j + 1));
+          masked += placeholder(spans.length - 1);
+          i = j + 1;
+          continue;
+        }
+      }
+      if ((char === '"' || char === "'") && (i === 0 || input[i - 1] !== '\\')) {
+        if (!quote) quote = char;
+        else if (quote === char) quote = null;
+      }
+      masked += char;
+      i++;
+    }
+    return { text: masked, spans };
+  }
+
+  static unmaskSubshells(text: string, spans: string[]): string {
+    let out = text;
+    for (let n = 0; n < spans.length; n++) {
+      const token = `\u0000SUB${n}\u0000`;
+      if (out.includes(token)) out = out.split(token).join(spans[n]);
+    }
+    return out;
+  }
+
   static splitPipes(input: string): string[] {
+    // Mask $(...) and `...` spans before splitting so pipes inside command
+    // substitutions never split the outer pipeline. Spans are restored after.
+    const { text: masked, spans } = ShellLexer.maskSubshells(input);
+
     const parts: string[] = [];
     let current = '';
     let inQuote: string | null = null;
 
-    for (let i = 0; i < input.length; i++) {
-      const char = input[i];
-      const prev = i > 0 ? input[i - 1] : '';
+    for (let i = 0; i < masked.length; i++) {
+      const char = masked[i];
+      const prev = i > 0 ? masked[i - 1] : '';
 
       if ((char === '"' || char === "'") && prev !== '\\') {
         if (!inQuote) inQuote = char;
@@ -142,7 +203,36 @@ export class ShellLexer {
       }
     }
     if (current.trim()) parts.push(current.trim());
-    return parts;
+
+    if (spans.length === 0) return parts;
+    return parts.map(p => ShellLexer.unmaskSubshells(p, spans));
+  }
+
+  private static findSubshellEnd(s: string, openIdx: number): number {
+    // s[openIdx] must be '('. Returns the matching ')' index, nesting- and quote-aware, or -1.
+    let depth = 0;
+    let quote: string | null = null;
+    for (let j = openIdx; j < s.length; j++) {
+      const c = s[j];
+      if (quote) {
+        if (c === quote && s[j - 1] !== '\\') quote = null;
+        continue;
+      }
+      if (c === '"' || c === "'") {
+        quote = c;
+        continue;
+      }
+      if (c === '\\') {
+        j++;
+        continue;
+      }
+      if (c === '(') depth++;
+      else if (c === ')') {
+        depth--;
+        if (depth === 0) return j;
+      }
+    }
+    return -1;
   }
 }
 
@@ -151,18 +241,22 @@ export class ShellParser {
     const rawTokens = ShellLexer.splitTokens(stageStr);
     const redirections: RedirectionNode[] = [];
     const commandTokens: string[] = [];
+    let redirError: string | undefined;
 
     for (let i = 0; i < rawTokens.length; i++) {
       const t = rawTokens[i];
       if (t === '>') {
         const next = rawTokens[++i];
         if (next) redirections.push({ type: '>', target: expander(next).value });
+        else redirError = '>';
       } else if (t === '>>') {
         const next = rawTokens[++i];
         if (next) redirections.push({ type: '>>', target: expander(next).value });
+        else redirError = '>>';
       } else if (t === '<') {
         const next = rawTokens[++i];
         if (next) redirections.push({ type: '<', target: expander(next).value });
+        else redirError = '<';
       } else if (t.startsWith('>>') && t.length > 2) {
         redirections.push({ type: '>>', target: expander(t.slice(2)).value });
       } else if (t.startsWith('>') && t.length > 1) {
@@ -177,7 +271,8 @@ export class ShellParser {
     return {
       type: 'command',
       rawTokens: commandTokens,
-      redirections
+      redirections,
+      ...(redirError ? { redirError } : {})
     };
   }
 }
@@ -273,6 +368,7 @@ export class ShellEvaluator {
 
     for (let i = 0; i < stages.length; i++) {
       const stageNode = ShellParser.parseStage(stages[i], t => this.expandToken(t, ctx));
+      if (stageNode.redirError) return { rawText: '', exitCode: 2 };
       const inRedir = stageNode.redirections.find(r => r.type === '<');
       if (inRedir) {
         const f = ctx.vfs.readFile(inRedir.target);
@@ -291,12 +387,18 @@ export class ShellEvaluator {
   resolveTokens(rawTokens: string[], ctx: ExecutionContext): string[] {
     const stageTokens: string[] = [...rawTokens];
 
+    // Alias expansion, bounded: at most 10 passes, stops when stable or on cycles.
     if (stageTokens.length > 0) {
-      const firstRaw = stageTokens[0];
-      if (ctx.aliases[firstRaw]) {
+      const seen = new Set<string>();
+      for (let pass = 0; pass < 10; pass++) {
+        const firstRaw = stageTokens[0];
         const aliasExpanded = ctx.aliases[firstRaw];
+        if (!aliasExpanded || seen.has(firstRaw)) break;
+        seen.add(firstRaw);
         const aliasTokens = ShellLexer.splitTokens(aliasExpanded);
+        if (aliasTokens.length === 1 && aliasTokens[0] === firstRaw) break;
         stageTokens.splice(0, 1, ...aliasTokens);
+        if (stageTokens.length === 0) break;
       }
     }
 
@@ -455,6 +557,15 @@ export class ShellEvaluator {
       const isLast = i === stages.length - 1;
       const stageNode = ShellParser.parseStage(stage, t => this.expandToken(t, ctx));
 
+      if (stageNode.redirError) {
+        const lang = ctx.vfs?.lang || 'tr';
+        ctx.lastExitCode = 2;
+        ctx.ctx.appendOutput(`<div class="text-red-400 font-mono text-xs">${escapeHtml(getTerminalI18n(lang).errors.redirNoTarget(stageNode.redirError))}</div>`);
+        terminalSound.playTerminalBell(true);
+        currentStdin = '';
+        continue;
+      }
+
       if (stageNode.rawTokens.length === 0) continue;
 
       const inRedir = stageNode.redirections.find(r => r.type === '<');
@@ -464,7 +575,9 @@ export class ShellEvaluator {
           ctx.lastExitCode = 1;
           ctx.ctx.appendOutput(`<div class="text-red-400 font-mono text-xs">${escapeHtml(fileRes.error || `cannot open ${inRedir.target}`)}</div>`);
           terminalSound.playTerminalBell(true);
-          return 1;
+          // Mid-pipe failure must not abort downstream stages; exit code is the last stage's.
+          currentStdin = '';
+          continue;
         }
         currentStdin = fileRes.content || '';
       }
@@ -489,12 +602,14 @@ export class ShellEvaluator {
         ctx.lastExitCode = result.exitCode ?? 1;
         ctx.ctx.appendOutput(result.html);
         terminalSound.playTerminalBell(true);
-        return ctx.lastExitCode;
+        currentStdin = result.rawText ?? '';
+        continue;
       } else if (result.error) {
         ctx.lastExitCode = result.exitCode ?? 1;
         ctx.ctx.appendOutput(`<div class="text-red-400 font-mono text-xs">${escapeHtml(result.error)}</div>`);
         terminalSound.playTerminalBell(true);
-        return ctx.lastExitCode;
+        currentStdin = result.rawText ?? '';
+        continue;
       }
 
       ctx.lastExitCode = result.exitCode ?? 0;
@@ -521,8 +636,9 @@ export class ShellEvaluator {
             ctx.ctx.appendOutput(`<div class="text-[#00f0ff] font-mono text-xs">// File written: ${escapeHtml(outRedir.target)} (${outputText.length}B)</div>`);
           }
         }
+        // A mid-pipe redirection applies without aborting downstream stages.
         currentStdin = outputText;
-        return ctx.lastExitCode;
+        continue;
       }
 
       if (isLast) {

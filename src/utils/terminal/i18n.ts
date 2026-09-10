@@ -26,7 +26,23 @@ export const TERMINAL_I18N = {
       missingOperand: (cmd: string) => `${cmd}: eksik parametre`,
       readError: (cmd: string, path: string) => `${cmd}: ${path} okuma hatası`,
       invalidOption: (cmd: string, opt: string) => `${cmd}: geçersiz seçenek: '${opt}'`,
-      accessDenied: (subsys: string) => `[ERİŞİM ENGELLENDİ]: ${subsys}`
+      accessDenied: (subsys: string) => `[ERİŞİM ENGELLENDİ]: ${subsys}`,
+      redirNoTarget: (op: string) => `yusufsh: sözdizimi hatası: '${op}' işleminden sonra hedef bekleniyor`
+    },
+    // Success & Notice Messages (user-facing confirmations; machine-syntax echoes stay literal)
+    success: {
+      dirCreated: (dirs: string) => `Dizin oluşturuldu: ${dirs}`,
+      touched: (files: string) => `Dosya oluşturuldu/güncellendi: ${files}`,
+      copied: (src: string, dest: string) => `Kopyalandı: ${src} -> ${dest}`,
+      moved: (src: string, dest: string) => `Taşındı: ${src} -> ${dest}`,
+      removed: (targets: string) => `Silindi: ${targets}`,
+      modeChanged: (path: string, mode: string) => `'${path}' modu ${mode} olarak değiştirildi`,
+      filesIdentical: () => `Dosyalar aynı.`,
+      unsetVar: (name: string) => `Değişken kaldırıldı: ${name}`,
+      unaliased: (name: string) => `Takma ad kaldırıldı: ${name}`,
+      whichAlias: (name: string, target: string) => `${name}, '${target}' için bir takma addır`,
+      whichBuiltin: (name: string) => `${name} bir kabuk yerleşkesidir (/bin/${name})`,
+      noJobs: () => `Aktif arka plan işi yok.`
     },
     // Usages & Notifications
     usages: {
@@ -98,7 +114,23 @@ export const TERMINAL_I18N = {
       missingOperand: (cmd: string) => `${cmd}: missing operand`,
       readError: (cmd: string, path: string) => `${cmd}: error reading ${path}`,
       invalidOption: (cmd: string, opt: string) => `${cmd}: invalid option -- '${opt}'`,
-      accessDenied: (subsys: string) => `[ACCESS DENIED]: ${subsys}`
+      accessDenied: (subsys: string) => `[ACCESS DENIED]: ${subsys}`,
+      redirNoTarget: (op: string) => `yusufsh: syntax error: missing target for '${op}'`
+    },
+    // Success & Notice Messages (English strings are byte-identical to the legacy literals)
+    success: {
+      dirCreated: (dirs: string) => `Created directory ${dirs}`,
+      touched: (files: string) => `Touched ${files}`,
+      copied: (src: string, dest: string) => `Copied ${src} to ${dest}`,
+      moved: (src: string, dest: string) => `Moved ${src} to ${dest}`,
+      removed: (targets: string) => `Removed ${targets}`,
+      modeChanged: (path: string, mode: string) => `Mode of '${path}' changed to ${mode}`,
+      filesIdentical: () => `Files are identical.`,
+      unsetVar: (name: string) => `unset ${name}`,
+      unaliased: (name: string) => `unaliased ${name}`,
+      whichAlias: (name: string, target: string) => `${name} is an alias for ${target}`,
+      whichBuiltin: (name: string) => `${name} is a shell built-in command (/bin/${name})`,
+      noJobs: () => `No active background jobs.`
     },
     // Usages & Notifications
     usages: {
