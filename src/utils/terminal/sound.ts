@@ -4,11 +4,7 @@
 import { warnOnce } from "./diagnostics.ts";
 
 export type SwitchProfile =
-  | "default"
-  | "ibm-model-m"
-  | "cherry-blue"
-  | "sci-fi-relay"
-  | "cyberdeck";
+  "default" | "ibm-model-m" | "cherry-blue" | "sci-fi-relay" | "cyberdeck";
 export type AmbientSoundType = "off" | "drone" | "rain" | "engine";
 
 class TerminalSoundEngine {
@@ -21,8 +17,7 @@ class TerminalSoundEngine {
   private ambientVolume: number = 0.25;
   private ambientGainNode: GainNode | null = null;
   private ambientNodes: (
-    | AudioNode
-    | { stop: () => void; disconnect: () => void }
+    AudioNode | { stop: () => void; disconnect: () => void }
   )[] = [];
 
   constructor() {

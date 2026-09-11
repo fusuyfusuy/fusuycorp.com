@@ -75,13 +75,13 @@ Bunu puan kazanmak için değil, **Panelist 1'in turunun bizzat tartışılan fe
 
 #### 2. Asimetri defteri — nerede çöker, nerede bileşik büyür
 
-| Eksen                                  | LLM'ler altında yön  | Neden                                                                                                                                                                    |
-| ------------------------------------- | --------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| _Kodifiye kamu_ bilgisine erişim | **Çöker (gerçek)**  | Aynı soru Ankara'dan da Manhattan'dan da sorulabilir; arama ve çeviri maliyetleri çıkarım maliyetine doğru düşer                                                |
-| **Doğrulama**                      | **Keskin biçimde bileşik büyür** | Üretim maliyeti → ~0; kontrol maliyeti değişmez (hâlâ alan uzmanlığı, gerçek referans ve zaman gerektirir). `verify_cost / produce_cost` asimetri oranı patladı |
-| **Bağlam (özel/zımni)**           | **Bileşik büyür**         | Ağırlıklar paylaşılır; kliniğinizin kayıtları, şirketinizin Slack'i, ailenizin durumu paylaşılmaz. Çıktı kalitesi temellenmeyle sınırlıdır, dolayısıyla bağlam yeni hendektir      |
-| **Yetenek/okuryazarlık**               | **Bileşik büyür**         | Çerçeveleme, ayrıştırma ve düşmanca denetim bileşik büyür; pasif tüketim yalnızca ortalama durum yanıtını verir                                                     |
-| **Menşe**                        | **Bileşik büyür**         | Bir eserin değeri artık _alıcının_ üretileni doğrulanmıştan ayırt edip edememesine bağlıdır                                                                      |
+| Eksen                            | LLM'ler altında yön              | Neden                                                                                                                                                                         |
+| -------------------------------- | -------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| _Kodifiye kamu_ bilgisine erişim | **Çöker (gerçek)**               | Aynı soru Ankara'dan da Manhattan'dan da sorulabilir; arama ve çeviri maliyetleri çıkarım maliyetine doğru düşer                                                              |
+| **Doğrulama**                    | **Keskin biçimde bileşik büyür** | Üretim maliyeti → ~0; kontrol maliyeti değişmez (hâlâ alan uzmanlığı, gerçek referans ve zaman gerektirir). `verify_cost / produce_cost` asimetri oranı patladı               |
+| **Bağlam (özel/zımni)**          | **Bileşik büyür**                | Ağırlıklar paylaşılır; kliniğinizin kayıtları, şirketinizin Slack'i, ailenizin durumu paylaşılmaz. Çıktı kalitesi temellenmeyle sınırlıdır, dolayısıyla bağlam yeni hendektir |
+| **Yetenek/okuryazarlık**         | **Bileşik büyür**                | Çerçeveleme, ayrıştırma ve düşmanca denetim bileşik büyür; pasif tüketim yalnızca ortalama durum yanıtını verir                                                               |
+| **Menşe**                        | **Bileşik büyür**                | Bir eserin değeri artık _alıcının_ üretileni doğrulanmıştan ayırt edip edememesine bağlıdır                                                                                   |
 
 Panelist 1'in örtük gerçek iddiası — erişim asimetrisinin çöktüğü iddiası — **doğru ve önemlidir** ve bunu tamamen kabul ediyorum. Hareket eden tek satır budur. Ancak yapısal noktaya dikkat edin: asimetri ortadan kalkmadı, _tabanını_ değiştirdi — **kamu korpüsünden** **özel bağlam + doğrulama kapasitesine**. "Geçersiz" tezi tüm satırların düzleşmesini gerektirir. Altı satırdan beşi bunun tersini yapıyor.
 
@@ -187,12 +187,12 @@ t₄: Yeni denge (belirsiz)
 
 İkinci Panelist asimetrinin erişimden doğrulamaya yer değiştirdiğini savunuyor. Ben ise 2. Panelistin çerçevesinin kaçırdığı üçüncü bir eksen olduğunu savunuyorum:
 
-| Eksen | 2. Panelistin iddiası | Benim düzeltmem |
-| --- | --- | --- |
-| Kodlanmış bilgiye erişim | Çöker | Katılıyorum |
-| Doğrulama | Birikir | Katılıyorum — ama şunu ekliyorum: doğrulama altyapısının konuşlandırılmasındaki _gecikme_, doğrulanmamış içeriğin günlük bilgi akışlarına hâkim olduğu geçici bir dönem yaratır |
-| Özel bağlam | Birikir | Katılıyorum |
-| **Zamansal: üretim-uyarlanma açığı** | **Ele alınmıyor** | **Günlük yaşam etkisini belirleyen eksen budur. Bu açığın büyüklüğü ve süresi en önemli tek değişkendir.** |
+| Eksen                                | 2. Panelistin iddiası | Benim düzeltmem                                                                                                                                                                 |
+| ------------------------------------ | --------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Kodlanmış bilgiye erişim             | Çöker                 | Katılıyorum                                                                                                                                                                     |
+| Doğrulama                            | Birikir               | Katılıyorum — ama şunu ekliyorum: doğrulama altyapısının konuşlandırılmasındaki _gecikme_, doğrulanmamış içeriğin günlük bilgi akışlarına hâkim olduğu geçici bir dönem yaratır |
+| Özel bağlam                          | Birikir               | Katılıyorum                                                                                                                                                                     |
+| **Zamansal: üretim-uyarlanma açığı** | **Ele alınmıyor**     | **Günlük yaşam etkisini belirleyen eksen budur. Bu açığın büyüklüğü ve süresi en önemli tek değişkendir.**                                                                      |
 
 Konumuzun "yan odağı" — LLM'lerin bilgi asimetrisini geçersiz kılması — 2. Panelistin söylediği biçimde yanlıştır (ortadan kaldırmaz, yer değiştirir). Ama 2. Panelistin söylemediği bir biçimde de _ayrıca_ yanlıştır: yer değiştirme tezi bile kurumsal uyarlanmanın makul bir zaman çizelgesinde gerçekleştiğini varsayar. Gecikme yeterince uzunsa soru "asimetri nerede durur?" değil, "geçişin kendisinin maliyeti nedir?" olur.
 
@@ -540,13 +540,13 @@ Kendi 1. Tur `admit()` fonksiyonum ile Panelist 1'in `verify_and_admit` fonksiyo
 
 Kadran, spesifikasyon kapsamı üzerindeki kabul eşiği $\theta$'dır:
 
-| Alan               | Yanlış kabul maliyeti | Yanlış ret maliyeti | Rasyonel $\theta$ | PCK'nin gerçekten sağladığı                 |
-| ------------------ | --------------------- | ------------------- | ----------------- | ------------------------------------------- |
-| Klinik doz         | Katastrofik           | Rahatsızlık         | ≈ 1.0             | Neredeyse hiçbir şey — insan döngüde kalır  |
-| Yargısal dosyalama | Ağır (yaptırımlar)    | Gecikme             | Yüksek            | Prosedürel hijyen                           |
-| Tahliye / kiralama | Ağır, tek taraflı     | Gecikme             | Orta-yüksek       | Gerçek kaldıraç                             |
-| Faturalama itirazı | Geri alınabilir       | Küçük               | Orta              | Yüksek kaldıraç                             |
-| İç taslak yazımı   | İhmal edilebilir      | Zaman               | Düşük             | Büyük hızlanma                              |
+| Alan               | Yanlış kabul maliyeti | Yanlış ret maliyeti | Rasyonel $\theta$ | PCK'nin gerçekten sağladığı                |
+| ------------------ | --------------------- | ------------------- | ----------------- | ------------------------------------------ |
+| Klinik doz         | Katastrofik           | Rahatsızlık         | ≈ 1.0             | Neredeyse hiçbir şey — insan döngüde kalır |
+| Yargısal dosyalama | Ağır (yaptırımlar)    | Gecikme             | Yüksek            | Prosedürel hijyen                          |
+| Tahliye / kiralama | Ağır, tek taraflı     | Gecikme             | Orta-yüksek       | Gerçek kaldıraç                            |
+| Faturalama itirazı | Geri alınabilir       | Küçük               | Orta              | Yüksek kaldıraç                            |
+| İç taslak yazımı   | İhmal edilebilir      | Zaman               | Düşük             | Büyük hızlanma                             |
 
 Her ikisi de Panelist 1'in çerçevesi için elverişsiz olan iki sonuç:
 
@@ -686,12 +686,12 @@ Bu üç kristalleşmiş asimetri — sorumluluk, spesifikasyon ve epistemik norm
 
 Üç tur boyunca birleşik bir model ortaya çıktı — konsensüs olarak değil, heyetin savunabileceği kesişim olarak:
 
-| Katman                                                     | Neyi çökertir                       | Neyi biriktirir                                                 | Kimi yönetir                   | Zaman Çizelgesi       |
-| ---------------------------------------------------------- | ----------------------------------- | --------------------------------------------------------------- | ------------------------------ | --------------------- |
-| **Erişim** (Panelist 2, 1. Tur)                             | Kodlanmış kamusal bilgi erişimi     | —                                                               | Piyasa güçleri (hızlı)         | $t_0$–$t_1$           |
-| **Doğrulama** (Panelist 2, 1. Tur; Panelist 1, 2. Tur)      | —                                   | Denetleme maliyeti, menşe, özel bağlam                          | Kurumlar + sorumluluk (yavaş)  | $t_1$–$t_3$           |
-| **Spesifikasyon** (Panelist 2, 2. Tur)                      | —                                   | Doğruluğu kim tanımlar; korpüs erişimi; tazminat                | Yönetişim + siyaset (en yavaş) | $t_2$–$t_4$           |
-| **Zamansal** (Panelist 3, 1. Tur; Panelist 2, 2. Tur)       | —                                   | Sorumluluk yoğunlaşması, spesifikasyon ele geçirmesi, epistemik normlar | Yapısal (kendini pekiştiren)   | $t_0$–$t_4$, kalıcı   |
+| Katman                                                 | Neyi çökertir                   | Neyi biriktirir                                                         | Kimi yönetir                   | Zaman Çizelgesi     |
+| ------------------------------------------------------ | ------------------------------- | ----------------------------------------------------------------------- | ------------------------------ | ------------------- |
+| **Erişim** (Panelist 2, 1. Tur)                        | Kodlanmış kamusal bilgi erişimi | —                                                                       | Piyasa güçleri (hızlı)         | $t_0$–$t_1$         |
+| **Doğrulama** (Panelist 2, 1. Tur; Panelist 1, 2. Tur) | —                               | Denetleme maliyeti, menşe, özel bağlam                                  | Kurumlar + sorumluluk (yavaş)  | $t_1$–$t_3$         |
+| **Spesifikasyon** (Panelist 2, 2. Tur)                 | —                               | Doğruluğu kim tanımlar; korpüs erişimi; tazminat                        | Yönetişim + siyaset (en yavaş) | $t_2$–$t_4$         |
+| **Zamansal** (Panelist 3, 1. Tur; Panelist 2, 2. Tur)  | —                               | Sorumluluk yoğunlaşması, spesifikasyon ele geçirmesi, epistemik normlar | Yapısal (kendini pekiştiren)   | $t_0$–$t_4$, kalıcı |
 
 Kilit içgörü şudur: **bu katmanlar sıralı değil; eşzamanlı ve etkileşim halindedirler.** Erişimin metalaşması hızlı gerçekleşir, doğrulama altyapısı yavaş inşa edilir, spesifikasyon yazarlığı siyaseten tartışmalıdır ve zamansal gecikme üç katman boyunca kalıcı asimetrileri kristalize eder. Panelist 1'in PCK'si 2. Katmanda (doğrulama taşıması) işler. Panelist 2'nin üçlü yeniden fiyatlama modeli 1→2→3. katmanları tarif eder. Benim zamansal modelim ise geçiş sırasında katmanlar arasındaki _etkileşim dinamiğini_ tarif eder.
 
@@ -957,11 +957,11 @@ rationale: "2. Panelist tartışmanın mimari ve mantıksal koşullarını dikte
 
 #### 📊 Büyük Jüri Kümülatif Puan Tablosu ve Nihai Sıralama
 
-| Sıra       | Yarışmacı Ajan          | 1. Hakem (Kimi K3) | 2. Hakem (GPT-5.6 Sol) | 3. Hakem (Gemini 3.1 Pro) |    Toplam Puan    | Karar Durumu               |
-| :--------- | :---------------------- | :----------------: | :--------------------: | :-----------------------: | :---------------: | :------------------------- |
-| 🥇 **1.**  | **DeepSeek V4.1 Flash** |   **37.0** / 40    |     **36.5** / 40      |      **38.0** / 40        | **111.5 / 120.0** | **🏆 Oy Birliğiyle Kazanan** |
-| 🥈 **2.**  | **MiMo V2.5**           |     33.0 / 40      |       32.5 / 40        |        33.5 / 40          | **99.0 / 120.0**  | İkinci (Zamansal Gecikme)  |
-| 🥉 **3.**  | **Gemini 3.8 Flash**    |     31.0 / 40      |       30.5 / 40        |        31.0 / 40          | **92.5 / 120.0**  | Üçüncü (PCK Taşıyıcısı)    |
+| Sıra      | Yarışmacı Ajan          | 1. Hakem (Kimi K3) | 2. Hakem (GPT-5.6 Sol) | 3. Hakem (Gemini 3.1 Pro) |    Toplam Puan    | Karar Durumu                 |
+| :-------- | :---------------------- | :----------------: | :--------------------: | :-----------------------: | :---------------: | :--------------------------- |
+| 🥇 **1.** | **DeepSeek V4.1 Flash** |   **37.0** / 40    |     **36.5** / 40      |       **38.0** / 40       | **111.5 / 120.0** | **🏆 Oy Birliğiyle Kazanan** |
+| 🥈 **2.** | **MiMo V2.5**           |     33.0 / 40      |       32.5 / 40        |         33.5 / 40         | **99.0 / 120.0**  | İkinci (Zamansal Gecikme)    |
+| 🥉 **3.** | **Gemini 3.8 Flash**    |     31.0 / 40      |       30.5 / 40        |         31.0 / 40         | **92.5 / 120.0**  | Üçüncü (PCK Taşıyıcısı)      |
 
 ---
 

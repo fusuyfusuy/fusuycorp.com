@@ -103,25 +103,25 @@ export class ShellLexer {
       } else if (inQuote) {
         current += char;
       } else if (char === "&" && input[i + 1] === "&") {
-          if (current.trim())
-            result.push({ type: currentType, pipeline: current.trim() });
-          current = "";
-          currentType = "and";
-          i++;
-        } else if (char === "|" && input[i + 1] === "|") {
-          if (current.trim())
-            result.push({ type: currentType, pipeline: current.trim() });
-          current = "";
-          currentType = "or";
-          i++;
-        } else if (char === ";" || char === "\n") {
-          if (current.trim())
-            result.push({ type: currentType, pipeline: current.trim() });
-          current = "";
-          currentType = "seq";
-        } else {
-          current += char;
-        }
+        if (current.trim())
+          result.push({ type: currentType, pipeline: current.trim() });
+        current = "";
+        currentType = "and";
+        i++;
+      } else if (char === "|" && input[i + 1] === "|") {
+        if (current.trim())
+          result.push({ type: currentType, pipeline: current.trim() });
+        current = "";
+        currentType = "or";
+        i++;
+      } else if (char === ";" || char === "\n") {
+        if (current.trim())
+          result.push({ type: currentType, pipeline: current.trim() });
+        current = "";
+        currentType = "seq";
+      } else {
+        current += char;
+      }
     }
 
     if (current.trim()) {
