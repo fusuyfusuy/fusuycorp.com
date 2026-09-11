@@ -17,15 +17,16 @@ const labels = {
     copyCertSuccess: "✔ Sertifika Kopyalandı!",
     noStoredAlert: "Tarayıcıda kayıtlı zafer jetonu bulunamadı. Bir jeton basmak için terminaldeki paskalya yumurtasını tamamlayın!",
     noStoredToken: "Tarayıcıda kayıtlı zafer jetonu bulunamadı.",
-    successTitle: "🎉 TEBRİKLER! ZAFER KANITINIZ DOĞRULANDI!",
-    successBody: "HMAC-SHA256 imzası matematiksel olarak doğrulandı.",
-    certificateTitle: "RESMİ ZAFER SERTİFİKASI",
+    successTitle: "🎉 TEBRİKLER! JETON DOĞRULANDI!",
+    successBody: "HMAC-SHA256 özeti geçerli. Ancak imzalama anahtarı bu sayfayla birlikte tarayıcıya gönderilir; bu yüzden jeton, bulmacayı çözdüğünüzü değil yalnızca biçimin geçerli olduğunu gösterir.",
+    certificateTitle: "ZAFER SERTİFİKASI (ÖZ-BEYAN)",
     fieldSolvedLocal: "Çözüm Zamanı (Yerel):",
     fieldTimestampUtc: "Zaman Damgası (UTC):",
     fieldNonce: "Kuantum Entropi Nonce:",
     fieldSignature: "Kriptografik İmza:",
-    fieldClearance: "Erişim Yetkisi:",
-    clearanceRoot: "KÖK KERNEL (LEVEL ROOT)",
+    fieldClearance: "Doğrulama Kapsamı:",
+    clearanceRoot: "YALNIZCA BİÇİM + ÖZET (YETKİ YOK)",
+    disclaimer: "Bu doğrulayıcı yalnızca jetonun biçimini ve HMAC-SHA256 özetini denetler. Anahtar sayfa paketinin içinde geldiği için herkes jeton üretebilir: jeton bir hatıradır, kimlik kanıtı değildir.",
     errorTitle: "❌ KRİPTOGRAFİK İMZA UYUŞMAZLIĞI",
     errorReason: "Girdiğiniz jetonun HMAC-SHA256 imzası veya biçimi geçersiz.",
     hint: "İpucu: Jeton biçimi RABBITHOLE-<ZAMAN>-<NONCE>-<İMZA> şeklinde olmalıdır."
@@ -40,15 +41,16 @@ const labels = {
     copyCertSuccess: "✔ Certificate Copied!",
     noStoredAlert: "No stored victory token found. Complete the easter egg in the terminal to mint one!",
     noStoredToken: "No stored victory token found in browser.",
-    successTitle: "🎉 CONGRATULATIONS! YOUR PROOF OF VICTORY IS VERIFIED!",
-    successBody: "HMAC-SHA256 signature mathematically verified.",
-    certificateTitle: "OFFICIAL PROOF-OF-VICTORY CERTIFICATE",
+    successTitle: "🎉 CONGRATULATIONS! TOKEN VERIFIED!",
+    successBody: "HMAC-SHA256 checksum is valid. Caveat: the signing key ships to the browser with this page, so the token shows the format is well-formed — not that the puzzle was solved.",
+    certificateTitle: "VICTORY CERTIFICATE (SELF-REPORTED)",
     fieldSolvedLocal: "Solved At (Local Time):",
     fieldTimestampUtc: "Timestamp (UTC ISO):",
     fieldNonce: "Quantum Entropy Nonce:",
     fieldSignature: "Cryptographic Signature:",
-    fieldClearance: "Clearance Level:",
-    clearanceRoot: "KERNEL ROOT (LEVEL ROOT)",
+    fieldClearance: "Verification Scope:",
+    clearanceRoot: "FORMAT + CHECKSUM ONLY (NO PRIVILEGE)",
+    disclaimer: "This verifier checks the token's format and HMAC-SHA256 checksum only. The signing key is delivered to your browser inside the page bundle, so anyone can mint a token: it is a keepsake, not a proof of identity.",
     errorTitle: "❌ CRYPTOGRAPHIC SIGNATURE MISMATCH",
     errorReason: "The HMAC-SHA256 signature or structure of the entered token is invalid.",
     hint: "Hint: Token format must be RABBITHOLE-<TIMESTAMP>-<NONCE>-<SIGNATURE>."
@@ -116,11 +118,16 @@ const labels = {
         <div id="proofer-notice-msg" class="leading-snug"></div>
         <button type="button" id="proofer-notice-close" class="font-black px-1.5 py-0.5 bg-black text-white hover:bg-white hover:text-black cursor-pointer text-[10px]">×</button>
       </div>
+
+      <!-- Honest scope disclosure: format + checksum only, key ships with the page -->
+      <p class="text-[11px] leading-snug text-neutral-400 border-l-2 border-neutral-700 pl-2">
+        {labels.disclaimer}
+      </p>
     </div>
 
     <!-- Reactive Status Output Container -->
     <div id="status-container" class="hidden">
-      <!-- Success State: Certificate of Authenticity -->
+      <!-- Success State: Token Format + Checksum Accepted -->
       <div id="status-success" class="hidden p-5 bg-gradient-to-b from-green-950/40 via-black to-green-950/40 border-2 border-[#10b981] space-y-4 shadow-[0_0_30px_rgba(16,185,129,0.25)]">
         <div class="border-b border-green-800 pb-2 flex items-center justify-between">
           <span class="text-sm sm:text-base font-black text-green-400 uppercase tracking-tight flex items-center space-x-2">
@@ -196,8 +203,8 @@ const labels = {
 </div>
 
 <script>
-  import { verifyVictoryToken, STORAGE_KEYS } from '../../utils/terminal/rabbithole.ts';
-  const _SYS_VT_KEY = STORAGE_KEYS.VICTORY_TOKEN;
+  import { verifyVictoryToken, RABBITHOLE_STORAGE_KEYS } from '../../utils/terminal/rabbithole.ts';
+  const _SYS_VT_KEY = RABBITHOLE_STORAGE_KEYS.VICTORY_TOKEN;
 
   let confettiRafId: number | null = null;
   let victoryAudioCtx: AudioContext | null = null;
@@ -460,14 +467,15 @@ const labels = {
         if (!currentCertData) return;
         const certText = [
           '╔════════════════════════════════════════════════════════════╗',
-          '║          YUSUF.OS OFFICIAL VICTORY CERTIFICATE             ║',
+          '║          YUSUF.OS VICTORY CERTIFICATE (SELF-REPORTED)      ║',
           '╠════════════════════════════════════════════════════════════╣',
-          `║ CLEARANCE:  KERNEL ROOT (LEVEL ROOT)                       ║`,
+          `║ SCOPE:      FORMAT + CHECKSUM ONLY (NO PRIVILEGE)          ║`,
           `║ DATE LOCAL: ${currentCertData.dateLocal.padEnd(46)} ║`,
           `║ DATE ISO:   ${currentCertData.dateIso.padEnd(46)} ║`,
           `║ NONCE:      ${currentCertData.nonce.padEnd(46)} ║`,
           `║ TOKEN:      ${currentCertData.token.padEnd(46)} ║`,
           `║ VALIDATION: HMAC-SHA256 CHECKSUM VERIFIED (EXIT 0)         ║`,
+          '║ NOTE: key ships in the page bundle - anyone can mint one.  ║',
           '╚════════════════════════════════════════════════════════════╝'
         ].join('\n');
 

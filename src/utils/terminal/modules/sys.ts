@@ -1,49 +1,59 @@
-import type { CommandDef } from '../types.ts';
-import { escapeHtml } from '../ansi.ts';
-import { TerminalSessionStore } from '../session.ts';
-import { SCI_FI_IDENTITIES } from '../identities.ts';
-import { parseCliArgs } from '../parser.ts';
-import { getTerminalI18n } from '../i18n.ts';
-import { setTerminalDifficulty } from '../difficulty.ts';
-import { globalTour } from '../../tour.ts';
+import type { CommandDef } from "../types.ts";
+import { escapeHtml } from "../ansi.ts";
+import { TerminalSessionStore } from "../session.ts";
+import { SCI_FI_IDENTITIES, DEFAULT_HOSTNAME } from "../identities.ts";
+import { parseCliArgs } from "../parser.ts";
+import { getTerminalI18n } from "../i18n.ts";
+import { setTerminalDifficulty } from "../difficulty.ts";
+import { globalTour } from "../../tour.ts";
+import { warnOnce } from "../diagnostics.ts";
 
 export const sysCommands: CommandDef[] = [
   {
-    name: 'export',
-    description: 'Set environment variables',
+    name: "export",
+    description: "Set environment variables",
     man: {
       name: "export - set environment variables",
       synopsis: "export [KEY=VAL...]",
       desc: "Set shell environment variables accessible via $KEY expansion.",
-      examples: ["export NAME=Yusuf", "export THEME=matrix", "export"]
+      examples: ["export NAME=Yusuf", "export THEME=matrix", "export"],
     },
     execute: (args, ctx) => {
       if (args.length === 0) {
-        const list = Object.entries(ctx.env).map(([k, v]) => `export ${k}="${v}"`).join('\n');
-        return { html: `<div class="text-neutral-300 font-mono text-xs whitespace-pre">${escapeHtml(list)}</div>`, rawText: list, exitCode: 0 };
+        const list = Object.entries(ctx.env)
+          .map(([k, v]) => `export ${k}="${v}"`)
+          .join("\n");
+        return {
+          html: `<div class="text-neutral-300 font-mono text-xs whitespace-pre">${escapeHtml(list)}</div>`,
+          rawText: list,
+          exitCode: 0,
+        };
       }
-      const expr = args.join(' ');
-      const [k, ...rest] = expr.split('=');
+      const expr = args.join(" ");
+      const [k, ...rest] = expr.split("=");
       if (k && rest.length > 0) {
-        let val = rest.join('=');
-        if ((val.startsWith('"') && val.endsWith('"')) || (val.startsWith("'") && val.endsWith("'"))) {
+        let val = rest.join("=");
+        if (
+          (val.startsWith('"') && val.endsWith('"')) ||
+          (val.startsWith("'") && val.endsWith("'"))
+        ) {
           val = val.slice(1, -1);
         }
         ctx.env[k.trim()] = val;
         return { rawText: `export ${k.trim()}="${val}"`, exitCode: 0 };
       }
       return { error: "export: invalid format, use KEY=VALUE", exitCode: 1 };
-    }
+    },
   },
   {
-    name: 'env',
-    aliases: ['printenv'],
-    description: 'Print environment variables',
+    name: "env",
+    aliases: ["printenv"],
+    description: "Print environment variables",
     man: {
       name: "env / printenv - print environment variables",
       synopsis: "env",
       desc: "Display all defined shell environment variables.",
-      examples: ["env", "printenv", "printenv USER"]
+      examples: ["env", "printenv", "printenv USER"],
     },
     execute: (args, ctx) => {
       const targetVar = args[0];
@@ -52,131 +62,186 @@ export const sysCommands: CommandDef[] = [
         if (val !== undefined) return { rawText: val, exitCode: 0 };
         return { exitCode: 1 };
       }
-      const list = Object.entries(ctx.env).map(([k, v]) => `${k}=${v}`).join('\n');
-      return { html: `<div class="text-neutral-300 font-mono text-xs whitespace-pre">${escapeHtml(list)}</div>`, rawText: list, exitCode: 0 };
-    }
+      const list = Object.entries(ctx.env)
+        .map(([k, v]) => `${k}=${v}`)
+        .join("\n");
+      return {
+        html: `<div class="text-neutral-300 font-mono text-xs whitespace-pre">${escapeHtml(list)}</div>`,
+        rawText: list,
+        exitCode: 0,
+      };
+    },
   },
   {
-    name: 'set',
-    description: 'Display shell environment variables',
+    name: "set",
+    description: "Display shell environment variables",
     man: {
       name: "set - display shell environment variables and parameters",
       synopsis: "set",
       desc: "Display the names and values of all defined shell variables in KEY=VAL format.",
-      examples: ["set", "set | grep USER"]
+      examples: ["set", "set | grep USER"],
     },
     execute: (_, ctx) => {
-      const list = Object.entries(ctx.env).map(([k, v]) => `${k}=${v}`).join('\n');
-      return { html: `<div class="text-neutral-300 font-mono text-xs whitespace-pre">${escapeHtml(list)}</div>`, rawText: list, exitCode: 0 };
-    }
+      const list = Object.entries(ctx.env)
+        .map(([k, v]) => `${k}=${v}`)
+        .join("\n");
+      return {
+        html: `<div class="text-neutral-300 font-mono text-xs whitespace-pre">${escapeHtml(list)}</div>`,
+        rawText: list,
+        exitCode: 0,
+      };
+    },
   },
   {
-    name: 'unset',
-    description: 'Unset shell environment variables',
+    name: "unset",
+    description: "Unset shell environment variables",
     man: {
       name: "unset - remove shell environment variables",
       synopsis: "unset <var_name...>",
       desc: "Remove variable definitions from the active shell execution environment.",
-      examples: ["unset CUSTOM_KEY", "unset DEBUG"]
+      examples: ["unset CUSTOM_KEY", "unset DEBUG"],
     },
     execute: (args, ctx) => {
-      if (!args[0]) return { error: "unset: missing variable name", exitCode: 1 };
+      if (!args[0])
+        return { error: "unset: missing variable name", exitCode: 1 };
       delete ctx.env[args[0]];
-      return { rawText: getTerminalI18n(ctx?.vfs?.lang || 'tr').success.unsetVar(args[0]), exitCode: 0 };
-    }
+      return {
+        rawText: getTerminalI18n(ctx?.vfs?.lang || "tr").success.unsetVar(
+          args[0],
+        ),
+        exitCode: 0,
+      };
+    },
   },
   {
-    name: 'alias',
-    description: 'Create or display aliases',
+    name: "alias",
+    description: "Create or display aliases",
     man: {
       name: "alias - define or display aliases",
       synopsis: "alias [name='command']",
       desc: "Create custom command abbreviations.",
-      examples: ["alias ll='ls -la'", "alias cls='clear'", "alias"]
+      examples: ["alias ll='ls -la'", "alias cls='clear'", "alias"],
     },
     execute: (args, ctx) => {
       if (args.length === 0) {
-        const list = Object.entries(ctx.aliases).map(([k, v]) => `alias ${k}='${v}'`).join('\n');
-        return { html: `<div class="text-neutral-300 font-mono text-xs whitespace-pre">${escapeHtml(list)}</div>`, rawText: list, exitCode: 0 };
+        const list = Object.entries(ctx.aliases)
+          .map(([k, v]) => `alias ${k}='${v}'`)
+          .join("\n");
+        return {
+          html: `<div class="text-neutral-300 font-mono text-xs whitespace-pre">${escapeHtml(list)}</div>`,
+          rawText: list,
+          exitCode: 0,
+        };
       }
-      const expr = args.join(' ');
-      const [name, ...cmdParts] = expr.split('=');
+      const expr = args.join(" ");
+      const [name, ...cmdParts] = expr.split("=");
       if (name && cmdParts.length > 0) {
-        let aliasCmd = cmdParts.join('=');
-        if ((aliasCmd.startsWith('"') && aliasCmd.endsWith('"')) || (aliasCmd.startsWith("'") && aliasCmd.endsWith("'"))) {
+        let aliasCmd = cmdParts.join("=");
+        if (
+          (aliasCmd.startsWith('"') && aliasCmd.endsWith('"')) ||
+          (aliasCmd.startsWith("'") && aliasCmd.endsWith("'"))
+        ) {
           aliasCmd = aliasCmd.slice(1, -1);
         }
         ctx.aliases[name.trim()] = aliasCmd;
         return { rawText: `alias ${name.trim()}='${aliasCmd}'`, exitCode: 0 };
       }
-      return { error: "alias: invalid format, use alias name='command'", exitCode: 1 };
-    }
+      return {
+        error: "alias: invalid format, use alias name='command'",
+        exitCode: 1,
+      };
+    },
   },
   {
-    name: 'unalias',
-    description: 'Remove command alias definitions',
+    name: "unalias",
+    description: "Remove command alias definitions",
     man: {
       name: "unalias - remove alias definitions",
       synopsis: "unalias <name...>",
       desc: "Remove each NAME from the list of defined aliases.",
-      examples: ["unalias ll"]
+      examples: ["unalias ll"],
     },
     execute: (args, ctx) => {
-      if (!args[0]) return { error: "unalias: missing alias name", exitCode: 1 };
+      if (!args[0])
+        return { error: "unalias: missing alias name", exitCode: 1 };
       delete ctx.aliases[args[0]];
-      return { rawText: getTerminalI18n(ctx?.vfs?.lang || 'tr').success.unaliased(args[0]), exitCode: 0 };
-    }
+      return {
+        rawText: getTerminalI18n(ctx?.vfs?.lang || "tr").success.unaliased(
+          args[0],
+        ),
+        exitCode: 0,
+      };
+    },
   },
   {
-    name: 'which',
-    aliases: ['whereis', 'type'],
-    description: 'Locate a command and describe its resolution',
+    name: "which",
+    aliases: ["whereis", "type"],
+    description: "Locate a command and describe its resolution",
     man: {
       name: "which - locate a command",
       synopsis: "which <command...>",
       desc: "Locate a command and print its resolution type (shell builtin, alias, or executable binary).",
-      examples: ["which ls", "which vim", "which ll"]
+      examples: ["which ls", "which vim", "which ll"],
     },
     execute: (args, ctx) => {
       const query = args[0];
       if (!query) return { error: "which: missing operand", exitCode: 1 };
 
       if (ctx.aliases[query]) {
-        const out = getTerminalI18n(ctx?.vfs?.lang || 'tr').success.whichAlias(query, ctx.aliases[query]);
-        return { html: `<div class="text-neutral-300 font-mono text-xs">${escapeHtml(out)}</div>`, rawText: out, exitCode: 0 };
+        const out = getTerminalI18n(ctx?.vfs?.lang || "tr").success.whichAlias(
+          query,
+          ctx.aliases[query],
+        );
+        return {
+          html: `<div class="text-neutral-300 font-mono text-xs">${escapeHtml(out)}</div>`,
+          rawText: out,
+          exitCode: 0,
+        };
       }
 
       // Check if command is registered or in /bin
       const binNode = ctx.vfs.getNode(`/bin/${query}`);
       if (binNode) {
-        const out = getTerminalI18n(ctx?.vfs?.lang || 'tr').success.whichBuiltin(query);
-        return { html: `<div class="text-[#00f0ff] font-mono text-xs">${escapeHtml(out)}</div>`, rawText: `/bin/${query}`, exitCode: 0 };
+        const out = getTerminalI18n(
+          ctx?.vfs?.lang || "tr",
+        ).success.whichBuiltin(query);
+        return {
+          html: `<div class="text-[#00f0ff] font-mono text-xs">${escapeHtml(out)}</div>`,
+          rawText: `/bin/${query}`,
+          exitCode: 0,
+        };
       }
 
-      return { error: `which: no ${query} in (${ctx.env.PATH || '/bin'})`, exitCode: 1 };
-    }
+      return {
+        error: `which: no ${query} in (${ctx.env.PATH || "/bin"})`,
+        exitCode: 1,
+      };
+    },
   },
   {
-    name: 'id',
-    description: 'Print real and effective user and group IDs',
+    name: "id",
+    description: "Print real and effective user and group IDs",
     man: {
       name: "id - print real and effective user and group IDs",
       synopsis: "id [-u] [-g] [-un] [-gn]",
       desc: "Print user and group information for the current user.",
-      examples: ["id", "id -u", "id -un"]
+      examples: ["id", "id -u", "id -un"],
     },
     execute: (args, ctx) => {
-      const flagStr = args.filter(a => a.startsWith('-')).join('');
-      const isUser = flagStr.includes('u');
-      const isGroup = flagStr.includes('g');
-      const isName = flagStr.includes('n');
-      const user = ctx?.env?.USER || 'anonymous';
-      const uid = ctx?.env?.UID || '1337';
-      const gid = ctx?.env?.GID || '1337';
-      const group = ctx?.env?.GROUP || 'netrunners';
+      const flagStr = args.filter((a) => a.startsWith("-")).join("");
+      const isUser = flagStr.includes("u");
+      const isGroup = flagStr.includes("g");
+      const isName = flagStr.includes("n");
+      const user = ctx?.env?.USER || "anonymous";
+      const uid = ctx?.env?.UID || "1337";
+      const gid = ctx?.env?.GID || "1337";
+      const group = ctx?.env?.GROUP || "netrunners";
       const rawGroups = ctx?.env?.GROUPS;
-      const groups = rawGroups 
-        ? rawGroups.split(',').map((g, i) => `${i === 0 ? gid : 1000 + i * 100}(${g})`).join(',') 
+      const groups = rawGroups
+        ? rawGroups
+            .split(",")
+            .map((g, i) => `${i === 0 ? gid : 1000 + i * 100}(${g})`)
+            .join(",")
         : `1337(netrunners),777(cypherpunks),2049(replicants),101(matrix-operatives)`;
 
       if (isUser && isName) return { rawText: user, exitCode: 0 };
@@ -185,116 +250,164 @@ export const sysCommands: CommandDef[] = [
       if (isGroup) return { rawText: gid, exitCode: 0 };
 
       const idStr = `uid=${uid}(${user}) gid=${gid}(${group}) groups=${groups}`;
-      return { html: `<div class="text-neutral-200 font-mono text-xs">${escapeHtml(idStr)}</div>`, rawText: idStr, exitCode: 0 };
-    }
+      return {
+        html: `<div class="text-neutral-200 font-mono text-xs">${escapeHtml(idStr)}</div>`,
+        rawText: idStr,
+        exitCode: 0,
+      };
+    },
   },
   {
-    name: 'uname',
-    description: 'Print system and kernel architecture information',
+    name: "uname",
+    description: "Print system and kernel architecture information",
     man: {
       name: "uname - print system information",
       synopsis: "uname [-a] [-s] [-r] [-m] [-n]",
       desc: "Print system information such as kernel name, release, machine architecture, and hostname.",
-      examples: ["uname -a", "uname -s", "uname -r"]
+      examples: ["uname -a", "uname -s", "uname -r"],
     },
     execute: (args, ctx) => {
-      const isAll = args.includes('-a');
-      const isRelease = args.includes('-r');
-      const isArch = args.includes('-m');
-      const host = ctx?.env?.HOSTNAME || 'quantum-relay';
+      const isAll = args.includes("-a");
+      const isRelease = args.includes("-r");
+      const isArch = args.includes("-m");
+      const host = ctx?.env?.HOSTNAME || DEFAULT_HOSTNAME;
 
       let out = "Linux";
-      if (isAll) out = `Linux ${host} 6.12.0-synthetic-neural #1 SMP PREEMPT_DYNAMIC x86_64 GNU/Linux`;
+      if (isAll)
+        out = `Linux ${host} 6.12.0-synthetic-neural #1 SMP PREEMPT_DYNAMIC x86_64 GNU/Linux`;
       else if (isRelease) out = "6.12.0-synthetic-neural";
       else if (isArch) out = "x86_64";
 
-      return { html: `<div class="text-neutral-200 font-mono text-xs">${escapeHtml(out)}</div>`, rawText: out, exitCode: 0 };
-    }
+      return {
+        html: `<div class="text-neutral-200 font-mono text-xs">${escapeHtml(out)}</div>`,
+        rawText: out,
+        exitCode: 0,
+      };
+    },
   },
   {
-    name: 'date',
-    description: 'Print current date and time with format options',
+    name: "date",
+    description: "Print current date and time with format options",
     man: {
       name: "date - print or set the system date and time",
       synopsis: "date [format]",
       desc: "Display the current time in the given format (+%Y-%m-%d, +%H:%M:%S, etc.).",
-      examples: ["date", "date +%Y-%m-%d", "date +%s"]
+      examples: ["date", "date +%Y-%m-%d", "date +%s"],
     },
     execute: (args) => {
       const now = new Date();
-      const fmt = args[0] || '';
+      const fmt = args[0] || "";
       let out = now.toString();
 
-      if (fmt.startsWith('+')) {
+      if (fmt.startsWith("+")) {
         const spec = fmt.slice(1);
         out = spec
           .replace(/%Y/g, String(now.getFullYear()))
-          .replace(/%m/g, String(now.getMonth() + 1).padStart(2, '0'))
-          .replace(/%d/g, String(now.getDate()).padStart(2, '0'))
-          .replace(/%H/g, String(now.getHours()).padStart(2, '0'))
-          .replace(/%M/g, String(now.getMinutes()).padStart(2, '0'))
-          .replace(/%S/g, String(now.getSeconds()).padStart(2, '0'))
+          .replace(/%m/g, String(now.getMonth() + 1).padStart(2, "0"))
+          .replace(/%d/g, String(now.getDate()).padStart(2, "0"))
+          .replace(/%H/g, String(now.getHours()).padStart(2, "0"))
+          .replace(/%M/g, String(now.getMinutes()).padStart(2, "0"))
+          .replace(/%S/g, String(now.getSeconds()).padStart(2, "0"))
           .replace(/%s/g, String(Math.floor(now.getTime() / 1000)));
       }
 
-      return { html: `<div class="text-neutral-200 font-mono text-xs">${escapeHtml(out)}</div>`, rawText: out, exitCode: 0 };
-    }
+      return {
+        html: `<div class="text-neutral-200 font-mono text-xs">${escapeHtml(out)}</div>`,
+        rawText: out,
+        exitCode: 0,
+      };
+    },
   },
   {
-    name: 'uptime',
-    description: 'Tell how long the system has been running',
+    name: "uptime",
+    description: "Tell how long the system has been running",
     man: {
       name: "uptime - tell how long the system has been running",
       synopsis: "uptime",
       desc: "Tell how long the system has been running, current active users, and load average.",
-      examples: ["uptime"]
+      examples: ["uptime"],
     },
     execute: () => {
-      const out = " 08:55:00 up 7 hours, 4 users, load average: 0.08, 0.03, 0.01";
-      return { html: `<div class="text-neutral-200 font-mono text-xs">${escapeHtml(out)}</div>`, rawText: out, exitCode: 0 };
-    }
+      const out =
+        " 08:55:00 up 7 hours, 4 users, load average: 0.08, 0.03, 0.01";
+      return {
+        html: `<div class="text-neutral-200 font-mono text-xs">${escapeHtml(out)}</div>`,
+        rawText: out,
+        exitCode: 0,
+      };
+    },
   },
   {
-    name: 'who',
-    description: 'Show who is logged on',
+    name: "who",
+    description: "Show who is logged on",
     man: {
       name: "who - show who is logged on",
       synopsis: "who",
       desc: "Print information about users who are currently logged into system virtual terminals.",
-      examples: ["who"]
+      examples: ["who"],
     },
     execute: (_, ctx) => {
-      const currentUser = ctx?.env?.USER || 'anonymous';
-      const host = ctx?.env?.HOSTNAME || 'quantum-relay';
-      const others = SCI_FI_IDENTITIES.filter(i => i.username !== currentUser).slice(0, 3);
+      const currentUser = ctx?.env?.USER || "anonymous";
+      const host = ctx?.env?.HOSTNAME || DEFAULT_HOSTNAME;
+      const others = SCI_FI_IDENTITIES.filter(
+        (i) => i.username !== currentUser,
+      ).slice(0, 3);
       const rows = [
-        { user: currentUser, tty: 'pts/0', time: 'Aug 25 23:45', host: `(${host}.mesh)` },
-        ...others.map((o, idx) => ({ user: o.username, tty: `pts/${idx + 1}`, time: 'Aug 25 22:10', host: `(${o.hostname}.mesh)` }))
+        {
+          user: currentUser,
+          tty: "pts/0",
+          time: "Aug 25 23:45",
+          host: `(${host}.mesh)`,
+        },
+        ...others.map((o, idx) => ({
+          user: o.username,
+          tty: `pts/${idx + 1}`,
+          time: "Aug 25 22:10",
+          host: `(${o.hostname}.mesh)`,
+        })),
       ];
-      const html = `<div class="text-neutral-200 font-mono text-xs space-y-0.5 select-text">${rows.map(r => `<div><span class="text-[#00f0ff] font-bold w-36 inline-block">${escapeHtml(r.user)}</span> <span class="text-neutral-400 w-12 inline-block">${r.tty}</span> <span class="text-neutral-500 w-24 inline-block">${r.time}</span> <span class="text-neutral-400">${escapeHtml(r.host)}</span></div>`).join('')}</div>`;
-      const rawText = rows.map(r => `${r.user.padEnd(16)} ${r.tty.padEnd(8)} ${r.time.padEnd(16)} ${r.host}`).join('\n');
+      const html = `<div class="text-neutral-200 font-mono text-xs space-y-0.5 select-text">${rows.map((r) => `<div><span class="text-[#00f0ff] font-bold w-36 inline-block">${escapeHtml(r.user)}</span> <span class="text-neutral-400 w-12 inline-block">${r.tty}</span> <span class="text-neutral-500 w-24 inline-block">${r.time}</span> <span class="text-neutral-400">${escapeHtml(r.host)}</span></div>`).join("")}</div>`;
+      const rawText = rows
+        .map(
+          (r) =>
+            `${r.user.padEnd(16)} ${r.tty.padEnd(8)} ${r.time.padEnd(16)} ${r.host}`,
+        )
+        .join("\n");
       return { html, rawText, exitCode: 0 };
-    }
+    },
   },
   {
-    name: 'cal',
-    description: 'Display a calendar',
+    name: "cal",
+    description: "Display a calendar",
     man: {
       name: "cal - display a calendar",
       synopsis: "cal",
       desc: "Display a calendar of the current month with current date highlighted.",
-      examples: ["cal"]
+      examples: ["cal"],
     },
     execute: () => {
       const now = new Date();
-      const monthNames = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
+      const monthNames = [
+        "January",
+        "February",
+        "March",
+        "April",
+        "May",
+        "June",
+        "July",
+        "August",
+        "September",
+        "October",
+        "November",
+        "December",
+      ];
       const year = now.getFullYear();
       const month = now.getMonth();
       const firstDay = new Date(year, month, 1).getDay();
       const daysInMonth = new Date(year, month + 1, 0).getDate();
       const today = now.getDate();
 
-      let header = `   ${monthNames[month]} ${year}\nSu Mo Tu We Th Fr Sa\n`;
+      const header = `   ${monthNames[month]} ${year}\nSu Mo Tu We Th Fr Sa\n`;
       let body = "   ".repeat(firstDay);
 
       for (let d = 1; d <= daysInMonth; d++) {
@@ -310,19 +423,19 @@ export const sysCommands: CommandDef[] = [
       return {
         html: `<div class="text-neutral-200 font-mono text-xs whitespace-pre select-text leading-snug p-2 bg-black border border-neutral-800">${header}${body}</div>`,
         rawText: `${monthNames[month]} ${year}`,
-        exitCode: 0
+        exitCode: 0,
       };
-    }
+    },
   },
   {
-    name: 'top',
-    aliases: ['htop'],
-    description: 'Display Linux processes and system resource usage',
+    name: "top",
+    aliases: ["htop"],
+    description: "Display Linux processes and system resource usage",
     man: {
       name: "top / htop - display Linux processes",
       synopsis: "top",
       desc: "Display dynamic real-time view of running tasks and CPU core utilization.",
-      examples: ["top", "htop"]
+      examples: ["top", "htop"],
     },
     execute: () => {
       const topOutput = `Tasks: 16 total, 2 running, 14 sleeping, 0 stopped, 0 zombie
@@ -338,18 +451,18 @@ MiB Mem :  16384.0 total,  12140.0 free,   3240.0 used,   1004.0 buff/cache
       return {
         html: `<div class="text-[#00f0ff] font-mono text-xs whitespace-pre leading-snug p-2 bg-black border border-neutral-800">${escapeHtml(topOutput)}</div>`,
         rawText: topOutput,
-        exitCode: 0
+        exitCode: 0,
       };
-    }
+    },
   },
   {
-    name: 'ps',
-    description: 'Report process status snapshot',
+    name: "ps",
+    description: "Report process status snapshot",
     man: {
       name: "ps - report process status snapshot",
       synopsis: "ps [aux]",
       desc: "Display information about a selection of the active processes.",
-      examples: ["ps", "ps aux"]
+      examples: ["ps", "ps aux"],
     },
     execute: () => {
       const psOutput = `  PID TTY          TIME CMD
@@ -359,98 +472,118 @@ MiB Mem :  16384.0 total,  12140.0 free,   3240.0 used,   1004.0 buff/cache
       return {
         html: `<div class="text-neutral-200 font-mono text-xs whitespace-pre">${escapeHtml(psOutput)}</div>`,
         rawText: psOutput,
-        exitCode: 0
+        exitCode: 0,
       };
-    }
+    },
   },
   {
-    name: 'sleep',
-    description: 'Delay execution for specified number of seconds',
+    name: "sleep",
+    description: "Delay execution for specified number of seconds",
     man: {
       name: "sleep - delay for a specified amount of time",
       synopsis: "sleep <seconds>",
       desc: "Pause execution for NUMBER seconds. Can be interrupted with Ctrl+C (SIGINT).",
-      examples: ["sleep 2", "sleep 0.5", "echo 1 && sleep 1 && echo 2"]
+      examples: ["sleep 2", "sleep 0.5", "echo 1 && sleep 1 && echo 2"],
     },
     execute: async (args, ctx) => {
-      const sec = parseFloat(args[0] || '1') || 1;
+      const sec = parseFloat(args[0] || "1") || 1;
       const ms = sec * 1000;
       await new Promise<void>((resolve, reject) => {
         const timer = setTimeout(resolve, ms);
         if (ctx.signal) {
-          ctx.signal.addEventListener('abort', () => {
+          ctx.signal.addEventListener("abort", () => {
             clearTimeout(timer);
-            reject(new Error('Interrupted (SIGINT)'));
+            reject(new Error("Interrupted (SIGINT)"));
           });
         }
       });
       return { rawText: "", exitCode: 0 };
-    }
+    },
   },
   {
-    name: 'jobs',
-    description: 'List active background jobs',
+    name: "jobs",
+    description: "List active background jobs",
     man: {
       name: "jobs - display status of jobs in the current session",
       synopsis: "jobs",
       desc: "List active background and stopped jobs running in the virtual terminal session.",
-      examples: ["jobs"]
+      examples: ["jobs"],
     },
     execute: (_, ctx) => ({
-      rawText: getTerminalI18n(ctx?.vfs?.lang || 'tr').success.noJobs(),
-      exitCode: 0
-    })
+      rawText: getTerminalI18n(ctx?.vfs?.lang || "tr").success.noJobs(),
+      exitCode: 0,
+    }),
   },
   {
-    name: 'full-reset',
-    aliases: ['factory-reset', 'reset-all'],
-    description: 'Reset terminal state or complete webpage state to ground zero',
+    name: "full-reset",
+    aliases: ["factory-reset", "reset-all"],
+    description:
+      "Reset terminal state or complete webpage state to ground zero",
     man: {
       name: "full-reset - reset terminal or webpage state to ground zero",
       synopsis: "full-reset [--full]",
       desc: "Reset the terminal operating system to factory ground zero. With the --full flag, completely purges all browser storage (localStorage, sessionStorage, stickers, sandboxes, themes) and re-hydrates the webpage.",
-      examples: ["full-reset", "full-reset --full"]
+      examples: ["full-reset", "full-reset --full"],
     },
     execute: (args, ctx) => {
-      const isFull = args.includes('--full') || args.includes('-f');
-      
+      const isFull = args.includes("--full") || args.includes("-f");
+
       // 1. Reset Dispatcher & Terminal OS state
-      if (ctx.dispatcher && typeof ctx.dispatcher.reset === 'function') {
+      if (ctx.dispatcher && typeof ctx.dispatcher.reset === "function") {
         ctx.dispatcher.reset();
       } else {
         ctx.vfs.reset();
         // No dispatcher: replicate ground zero locally. Identity env keys survive
         // (see IDENTITY_ENV_KEYS in commands.ts); everything else is purged.
         const carried: Record<string, string> = {};
-        for (const key of ['USER', 'LOGNAME', 'HOSTNAME', 'TOKEN', 'ALIAS', 'UID', 'GID', 'GROUP', 'GROUPS', 'NEURAL_LINK', 'SPECIALTY', 'CLEARANCE', 'UNIVERSE', 'UNIVERSE_ICON', 'QUOTE', 'INVENTORY', 'THREAT_RATING', 'HOMEWORLD']) {
+        for (const key of [
+          "USER",
+          "LOGNAME",
+          "HOSTNAME",
+          "TOKEN",
+          "ALIAS",
+          "UID",
+          "GID",
+          "GROUP",
+          "GROUPS",
+          "NEURAL_LINK",
+          "SPECIALTY",
+          "CLEARANCE",
+          "UNIVERSE",
+          "UNIVERSE_ICON",
+          "QUOTE",
+          "INVENTORY",
+          "THREAT_RATING",
+          "HOMEWORLD",
+        ]) {
           const val = ctx.env[key];
           if (val !== undefined) carried[key] = val;
         }
         ctx.env = {
-          USER: 'fusuy',
-          HOME: '/home/fusuy',
-          SHELL: '/bin/zsh',
-          TERM: 'xterm-256color',
-          LANG: 'en_US.UTF-8',
-          PATH: '/bin:/usr/bin:/usr/local/bin',
-          EDITOR: 'vim',
-          PAGER: 'less',
-          HOSTNAME: 'workbench',
-          ...carried
+          USER: "fusuy",
+          HOME: "/home/fusuy",
+          SHELL: "/bin/zsh",
+          TERM: "xterm-256color",
+          LANG: "en_US.UTF-8",
+          PATH: "/bin:/usr/bin:/usr/local/bin",
+          EDITOR: "vim",
+          PAGER: "less",
+          HOSTNAME: "workbench",
+          ...carried,
         };
         ctx.aliases = {
-          ll: 'ls -la',
-          la: 'ls -a',
-          cls: 'clear'
+          ll: "ls -la",
+          la: "ls -a",
+          cls: "clear",
         };
         // Mirror CommandDispatcher.reset(): difficulty to beginner, tour + CRT cleared.
-        setTerminalDifficulty('beginner');
+        setTerminalDifficulty("beginner");
         globalTour.reset();
-        if (typeof localStorage !== 'undefined') {
+        if (typeof localStorage !== "undefined") {
           try {
-            localStorage.removeItem('yusuf_terminal_crt');
-          } catch {
-            // Ignore storage permission errors
+            localStorage.removeItem("yusuf_terminal_crt");
+          } catch (err) {
+            warnOnce("sys:crt-remove", err, "yusuf_terminal_crt");
           }
         }
       }
@@ -464,22 +597,30 @@ MiB Mem :  16384.0 total,  12140.0 free,   3240.0 used,   1004.0 buff/cache
       if (isFull) {
         TerminalSessionStore.purge();
         // 4. Purge ALL localStorage and sessionStorage across the entire domain
-        if (typeof localStorage !== 'undefined') {
+        if (typeof localStorage !== "undefined") {
           localStorage.clear();
         }
-        if (typeof sessionStorage !== 'undefined') {
+        if (typeof sessionStorage !== "undefined") {
           sessionStorage.clear();
         }
 
         // Clean storage if in browser
-        if (typeof window !== 'undefined') {
+        if (typeof window !== "undefined") {
           (window as any).__terminalIsPurged = true;
-          window.dispatchEvent(new CustomEvent('terminal-set-theme', { detail: { theme: 'cyberpunk' } }));
+          window.dispatchEvent(
+            new CustomEvent("terminal-set-theme", {
+              detail: { theme: "cyberpunk" },
+            }),
+          );
           setTimeout(() => {
-            if (typeof localStorage !== 'undefined') localStorage.clear();
-            if (typeof sessionStorage !== 'undefined') sessionStorage.clear();
+            if (typeof localStorage !== "undefined") localStorage.clear();
+            if (typeof sessionStorage !== "undefined") sessionStorage.clear();
             TerminalSessionStore.clear();
-            if (typeof window !== 'undefined' && window.location && typeof window.location.reload === 'function') {
+            if (
+              typeof window !== "undefined" &&
+              window.location &&
+              typeof window.location.reload === "function"
+            ) {
               window.location.reload();
             }
           }, 700);
@@ -513,67 +654,163 @@ MiB Mem :  16384.0 total,  12140.0 free,   3240.0 used,   1004.0 buff/cache
   </div>
 </div>`);
       return { exitCode: 0 };
-    }
+    },
   },
   {
-    name: 'nmap',
-    aliases: ['netscan', 'portscan'],
-    description: 'Network exploration tool and security / port scanner',
+    name: "nmap",
+    aliases: ["netscan", "portscan"],
+    description: "Network exploration tool and security / port scanner",
     man: {
       name: "nmap / netscan - network port and neural node scanner",
       synopsis: "nmap [-sV] [-p <port>] [host]",
       desc: "Scans virtual subnet nodes, cyberdeck gateways, and local neural ports to discover open services and service versions.",
-      examples: ["nmap", "nmap localhost", "nmap 10.0.42.1", "nmap arasaka.net", "nmap -p 1337 tyrell.ai"]
+      examples: [
+        "nmap",
+        "nmap localhost",
+        "nmap 10.0.42.1",
+        "nmap arasaka.net",
+        "nmap -p 1337 tyrell.ai",
+      ],
     },
     execute: (args) => {
-      const target = args.find(a => !a.startsWith('-')) || '127.0.0.1';
-      const isVerbose = args.includes('-v') || args.includes('-sV');
+      const target = args.find((a) => !a.startsWith("-")) || "127.0.0.1";
+      const isVerbose = args.includes("-v") || args.includes("-sV");
 
-      const simulatedHosts: Record<string, { ip: string; name: string; latency: string; ports: Array<{ port: string; proto: string; state: string; service: string; ver: string }> }> = {
-        '127.0.0.1': {
-          ip: '127.0.0.1',
-          name: 'localhost (YusufOS Neural Node)',
-          latency: '0.04ms',
-          ports: [
-            { port: '80', proto: 'tcp', state: 'open', service: 'http', ver: 'Astro 5.0 SSR (Bun 1.3)' },
-            { port: '443', proto: 'tcp', state: 'open', service: 'https', ver: 'TLSv1.3 Quantum-Resistant' },
-            { port: '1337', proto: 'tcp', state: 'open', service: 'ice-socket', ver: 'Sprawl Cyberdeck Cortex v2.4' },
-            { port: '4321', proto: 'tcp', state: 'open', service: 'astro-dev', ver: 'Vite HMR Dev Bridge' },
-            { port: '9000', proto: 'tcp', state: 'open', service: 'webaudio-dsp', ver: 'Zero-Jank WebAudio Synth v4' }
-          ]
-        },
-        '10.0.42.1': {
-          ip: '10.0.42.1',
-          name: 'arasaka-orbital-subnet.net',
-          latency: '24.2ms',
-          ports: [
-            { port: '22', proto: 'tcp', state: 'open', service: 'ssh', ver: 'OpenSSH 9.8p1 (Mikoshi Secure)' },
-            { port: '443', proto: 'tcp', state: 'open', service: 'https', ver: 'Arasaka Corporate Mainframe' },
-            { port: '1337', proto: 'tcp', state: 'filtered', service: 'black-ice', ver: 'Soulkiller Daemon v7.1' },
-            { port: '8080', proto: 'tcp', state: 'open', service: 'matrix-proxy', ver: 'Night City Netwatch Gateway' }
-          ]
-        },
-        'tyrell.ai': {
-          ip: '172.16.88.4',
-          name: 'tyrell-nexus-core.corp',
-          latency: '48.1ms',
-          ports: [
-            { port: '23', proto: 'tcp', state: 'open', service: 'telnet', ver: 'Voight-Kampff Analyzer v4' },
-            { port: '5000', proto: 'tcp', state: 'open', service: 'replicant-vfs', ver: 'Nexus-6 Biomechanical Protocol' },
-            { port: '8888', proto: 'tcp', state: 'open', service: 'mem-archive', ver: 'Off-World Synthetic Memory Bank' }
-          ]
+      const simulatedHosts: Record<
+        string,
+        {
+          ip: string;
+          name: string;
+          latency: string;
+          ports: Array<{
+            port: string;
+            proto: string;
+            state: string;
+            service: string;
+            ver: string;
+          }>;
         }
+      > = {
+        "127.0.0.1": {
+          ip: "127.0.0.1",
+          name: "localhost (YusufOS Neural Node)",
+          latency: "0.04ms",
+          ports: [
+            {
+              port: "80",
+              proto: "tcp",
+              state: "open",
+              service: "http",
+              ver: "Astro 5.0 SSR (Bun 1.3)",
+            },
+            {
+              port: "443",
+              proto: "tcp",
+              state: "open",
+              service: "https",
+              ver: "TLSv1.3 Quantum-Resistant",
+            },
+            {
+              port: "1337",
+              proto: "tcp",
+              state: "open",
+              service: "ice-socket",
+              ver: "Sprawl Cyberdeck Cortex v2.4",
+            },
+            {
+              port: "4321",
+              proto: "tcp",
+              state: "open",
+              service: "astro-dev",
+              ver: "Vite HMR Dev Bridge",
+            },
+            {
+              port: "9000",
+              proto: "tcp",
+              state: "open",
+              service: "webaudio-dsp",
+              ver: "Zero-Jank WebAudio Synth v4",
+            },
+          ],
+        },
+        "10.0.42.1": {
+          ip: "10.0.42.1",
+          name: "arasaka-orbital-subnet.net",
+          latency: "24.2ms",
+          ports: [
+            {
+              port: "22",
+              proto: "tcp",
+              state: "open",
+              service: "ssh",
+              ver: "OpenSSH 9.8p1 (Mikoshi Secure)",
+            },
+            {
+              port: "443",
+              proto: "tcp",
+              state: "open",
+              service: "https",
+              ver: "Arasaka Corporate Mainframe",
+            },
+            {
+              port: "1337",
+              proto: "tcp",
+              state: "filtered",
+              service: "black-ice",
+              ver: "Soulkiller Daemon v7.1",
+            },
+            {
+              port: "8080",
+              proto: "tcp",
+              state: "open",
+              service: "matrix-proxy",
+              ver: "Night City Netwatch Gateway",
+            },
+          ],
+        },
+        "tyrell.ai": {
+          ip: "172.16.88.4",
+          name: "tyrell-nexus-core.corp",
+          latency: "48.1ms",
+          ports: [
+            {
+              port: "23",
+              proto: "tcp",
+              state: "open",
+              service: "telnet",
+              ver: "Voight-Kampff Analyzer v4",
+            },
+            {
+              port: "5000",
+              proto: "tcp",
+              state: "open",
+              service: "replicant-vfs",
+              ver: "Nexus-6 Biomechanical Protocol",
+            },
+            {
+              port: "8888",
+              proto: "tcp",
+              state: "open",
+              service: "mem-archive",
+              ver: "Off-World Synthetic Memory Bank",
+            },
+          ],
+        },
       };
 
-      const matched = simulatedHosts[target] || simulatedHosts['127.0.0.1'];
-      const portRows = matched.ports.map(p => `
+      const matched = simulatedHosts[target] || simulatedHosts["127.0.0.1"];
+      const portRows = matched.ports
+        .map(
+          (p) => `
         <div class="flex items-center text-xs font-mono py-0.5">
           <span class="w-20 text-[#00f0ff] font-bold">${p.port}/${p.proto}</span>
           <span class="w-24 text-green-400 font-bold">${p.state}</span>
           <span class="w-32 text-[#ffe600]">${p.service}</span>
           <span class="text-neutral-400 truncate">${isVerbose ? p.ver : p.service}</span>
         </div>
-      `).join('');
+      `,
+        )
+        .join("");
 
       const html = `
 <div class="p-3 bg-neutral-900 border border-neutral-700 text-neutral-200 font-mono text-xs space-y-2">
@@ -601,79 +838,125 @@ MiB Mem :  16384.0 total,  12140.0 free,   3240.0 used,   1004.0 buff/cache
 </div>`;
 
       return { html, exitCode: 0 };
-    }
+    },
   },
   {
-    name: 'radio',
-    aliases: ['shortwave', 'tuner'],
-    description: 'Tuneable shortwave numbers station and Morse code synthesizer',
+    name: "radio",
+    aliases: ["shortwave", "tuner"],
+    description:
+      "Tuneable shortwave numbers station and Morse code synthesizer",
     man: {
       name: "radio / shortwave - encrypted numbers station receiver",
       synopsis: "radio [frequency|morse <text>|off]",
       desc: "Simulate listening to mysterious high-frequency numbers stations and synthesize Morse transmissions.",
-      examples: ["radio 4625", "radio 8992", "radio morse SOS", "radio off"]
+      examples: ["radio 4625", "radio 8992", "radio morse SOS", "radio off"],
     },
     execute: (args, ctx) => {
-      const lang = ctx?.vfs?.lang || 'tr';
+      const lang = ctx?.vfs?.lang || "tr";
       const i18n = getTerminalI18n(lang);
       const parsed = parseCliArgs(args, {
-        subcommands: ['off', 'stop', 'morse', 'tune']
+        subcommands: ["off", "stop", "morse", "tune"],
       });
 
-      const mode = parsed.subcommand || (parsed.positional[0] || '4625').toLowerCase();
-      if (mode === 'off' || mode === 'stop') {
-        return { html: '<div class="text-[#00f0ff] font-mono text-xs">📻 Shortwave Radio Receiver: <strong class="text-red-400">DISENGAGED</strong></div>', exitCode: 0 };
+      const mode =
+        parsed.subcommand || (parsed.positional[0] || "4625").toLowerCase();
+      if (mode === "off" || mode === "stop") {
+        return {
+          html: '<div class="text-[#00f0ff] font-mono text-xs">📻 Shortwave Radio Receiver: <strong class="text-red-400">DISENGAGED</strong></div>',
+          exitCode: 0,
+        };
       }
 
-      if (mode === 'morse') {
-        const msg = parsed.positional.join(' ') || 'FUSUY';
+      if (mode === "morse") {
+        const msg = parsed.positional.join(" ") || "FUSUY";
         const morseMap: Record<string, string> = {
-          A: '.-', B: '-...', C: '-.-.', D: '-..', E: '.', F: '..-.',
-          G: '--.', H: '....', I: '..', J: '.---', K: '-.-', L: '.-..',
-          M: '--', N: '-.', O: '---', P: '.--.', Q: '--.-', R: '.-.',
-          S: '...', T: '-', U: '..-', V: '...-', W: '.--', X: '-..-',
-          Y: '-.--', Z: '--..', '0': '-----', '1': '.----', '2': '..---',
-          '3': '...--', '4': '....-', '5': '.....', '6': '-....', '7': '--...',
-          '8': '---..', '9': '----.'
+          A: ".-",
+          B: "-...",
+          C: "-.-.",
+          D: "-..",
+          E: ".",
+          F: "..-.",
+          G: "--.",
+          H: "....",
+          I: "..",
+          J: ".---",
+          K: "-.-",
+          L: ".-..",
+          M: "--",
+          N: "-.",
+          O: "---",
+          P: ".--.",
+          Q: "--.-",
+          R: ".-.",
+          S: "...",
+          T: "-",
+          U: "..-",
+          V: "...-",
+          W: ".--",
+          X: "-..-",
+          Y: "-.--",
+          Z: "--..",
+          "0": "-----",
+          "1": ".----",
+          "2": "..---",
+          "3": "...--",
+          "4": "....-",
+          "5": ".....",
+          "6": "-....",
+          "7": "--...",
+          "8": "---..",
+          "9": "----.",
         };
-        const encoded = msg.toUpperCase().split('').map(c => morseMap[c] || (c === ' ' ? '/' : '')).join(' ');
+        const encoded = msg
+          .toUpperCase()
+          .split("")
+          .map((c) => morseMap[c] || (c === " " ? "/" : ""))
+          .join(" ");
         return {
           html: `<div class="p-3 bg-black border border-[#ffe600] text-neutral-200 font-mono text-xs space-y-1.5">
   <div class="text-[#ffe600] font-black">📻 MORSE CODE TRANSMISSION BUFFER</div>
   <div class="text-neutral-400">PLAIN TEXT: <strong class="text-white">${escapeHtml(msg)}</strong></div>
   <div class="text-[#00f0ff] font-bold text-sm tracking-widest bg-neutral-900 p-2 border border-neutral-800">${escapeHtml(encoded)}</div>
 </div>`,
-          exitCode: 0
+          exitCode: 0,
         };
       }
 
-      const freq = parsed.subcommand === 'tune' ? (parsed.positional[0] || '4625') : (parsed.positional[0] || '4625');
-      const stations: Record<string, { name: string; location: string; mode: string; message: string }> = {
-        '4625': {
-          name: 'UVB-76 (The Buzzer)',
-          location: 'Povarovo (56°5′0″N 37°6′37″E)',
-          mode: 'AM / USB Shortwave',
-          message: 'ANVF 28 321 VOZGLAS 41 85 99 22 // 25 BUZZ REPEATS PER MINUTE'
+      const freq =
+        parsed.subcommand === "tune"
+          ? parsed.positional[0] || "4625"
+          : parsed.positional[0] || "4625";
+      const stations: Record<
+        string,
+        { name: string; location: string; mode: string; message: string }
+      > = {
+        "4625": {
+          name: "UVB-76 (The Buzzer)",
+          location: "Povarovo (56°5′0″N 37°6′37″E)",
+          mode: "AM / USB Shortwave",
+          message:
+            "ANVF 28 321 VOZGLAS 41 85 99 22 // 25 BUZZ REPEATS PER MINUTE",
         },
-        '8992': {
-          name: 'USAF High Frequency Global Communications System (HF-GCS)',
-          location: 'Andrews AFB Subterranean Array',
-          mode: 'USB Voice EAM',
-          message: 'SKYKING SKYKING DO NOT ANSWER // 7Q4 ALPHA BRAVO ECHO CHARLIE'
+        "8992": {
+          name: "USAF High Frequency Global Communications System (HF-GCS)",
+          location: "Andrews AFB Subterranean Array",
+          mode: "USB Voice EAM",
+          message:
+            "SKYKING SKYKING DO NOT ANSWER // 7Q4 ALPHA BRAVO ECHO CHARLIE",
         },
-        '1337': {
-          name: 'Sprawl Netrunner Autonomous Beacon',
-          location: 'Chiba City Quantum Satellite Node',
-          mode: 'Encrypted Matrix Telemetry',
-          message: 'TOKEN 0xDEADBEEF // ALL CIPHERS VERIFIED // VIBE NOMINAL'
-        }
+        "1337": {
+          name: "Sprawl Netrunner Autonomous Beacon",
+          location: "Chiba City Quantum Satellite Node",
+          mode: "Encrypted Matrix Telemetry",
+          message: "TOKEN 0xDEADBEEF // ALL CIPHERS VERIFIED // VIBE NOMINAL",
+        },
       };
 
       const st = stations[freq] || {
         name: `Unknown Frequency Channel (${freq} kHz)`,
-        location: 'Deep Space Ionosphere',
-        mode: 'Wideband Noise Receiver',
-        message: 'STATIC STATIC // INTERMITTENT CARRIER TONE DETECTED'
+        location: "Deep Space Ionosphere",
+        mode: "Wideband Noise Receiver",
+        message: "STATIC STATIC // INTERMITTENT CARRIER TONE DETECTED",
       };
 
       return {
@@ -694,9 +977,8 @@ MiB Mem :  16384.0 total,  12140.0 free,   3240.0 used,   1004.0 buff/cache
     Tune frequencies: <code class="text-white">radio 4625</code>, <code class="text-white">radio 8992</code>, <code class="text-white">radio 1337</code>, or transmit <code class="text-white">radio morse &lt;text&gt;</code>
   </div>
 </div>`,
-        exitCode: 0
+        exitCode: 0,
       };
-    }
-  }
+    },
+  },
 ];
-

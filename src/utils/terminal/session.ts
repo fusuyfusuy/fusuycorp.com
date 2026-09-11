@@ -1,5 +1,6 @@
 // Page-Independent Terminal Session Persistence Store
-import type { GameState } from './rabbithole.ts';
+import type { GameState } from "./rabbithole.ts";
+import { warnOnce } from "./diagnostics.ts";
 
 export interface TerminalSessionState {
   version: number;
@@ -20,7 +21,7 @@ export interface TerminalSessionState {
   isCrtEnabled?: boolean;
 }
 
-export const SESSION_STORAGE_KEY = 'fusuy_terminal_session_v1';
+export const SESSION_STORAGE_KEY = "fusuy_terminal_session_v1";
 
 export class TerminalSessionStore {
   private static memoryFallback: TerminalSessionState | null = null;
@@ -35,46 +36,55 @@ export class TerminalSessionStore {
       return;
     }
     TerminalSessionStore.memoryFallback = { ...state };
-    if (typeof window !== 'undefined') {
-      (window as unknown as { __terminalSession__?: TerminalSessionState }).__terminalSession__ = state;
+    if (typeof window !== "undefined") {
+      (
+        window as unknown as { __terminalSession__?: TerminalSessionState }
+      ).__terminalSession__ = state;
     }
 
-    if (typeof sessionStorage === 'undefined') return;
+    if (typeof sessionStorage === "undefined") return;
     try {
       // Limit outputHtml storage to reasonable size (e.g. last 150KB) to prevent storage quota exhaustion
       const safeState: TerminalSessionState = {
         ...state,
-        outputHtml: state.outputHtml.length > 200000 
-          ? state.outputHtml.slice(-200000) 
-          : state.outputHtml,
-        history: state.history.slice(-100) // Keep last 100 history items
+        outputHtml:
+          state.outputHtml.length > 200000
+            ? state.outputHtml.slice(-200000)
+            : state.outputHtml,
+        history: state.history.slice(-100), // Keep last 100 history items
       };
       sessionStorage.setItem(SESSION_STORAGE_KEY, JSON.stringify(safeState));
-    } catch {
+    } catch (err) {
       // Storage quota or permission error fallback
+      warnOnce("session:save", err, SESSION_STORAGE_KEY);
     }
   }
 
   static load(): TerminalSessionState | null {
-    if (typeof window !== 'undefined') {
-      const live = (window as unknown as { __terminalSession__?: TerminalSessionState }).__terminalSession__;
+    if (typeof window !== "undefined") {
+      const live = (
+        window as unknown as { __terminalSession__?: TerminalSessionState }
+      ).__terminalSession__;
       if (live) return live;
     }
 
-    if (typeof sessionStorage !== 'undefined') {
+    if (typeof sessionStorage !== "undefined") {
       try {
         const raw = sessionStorage.getItem(SESSION_STORAGE_KEY);
         if (raw) {
           const parsed = JSON.parse(raw) as TerminalSessionState;
-          if (parsed && typeof parsed === 'object') {
+          if (parsed && typeof parsed === "object") {
             if (parsed.version === 1) return parsed;
             // Version 1 is the only schema and there is no migration path:
             // a version mismatch is ignored (never loaded) with a warning.
-            console.warn(`[TerminalSessionStore] Unsupported session version (${(parsed as { version?: unknown }).version}); ignoring stored session, no migration applied.`);
+            console.warn(
+              `[TerminalSessionStore] Unsupported session version (${(parsed as { version?: unknown }).version}); ignoring stored session, no migration applied.`,
+            );
           }
         }
-      } catch {
+      } catch (err) {
         // Fall through to memory
+        warnOnce("session:load", err, SESSION_STORAGE_KEY);
       }
     }
 
@@ -83,14 +93,16 @@ export class TerminalSessionStore {
 
   static clear(): void {
     TerminalSessionStore.memoryFallback = null;
-    if (typeof window !== 'undefined') {
-      delete (window as unknown as { __terminalSession__?: TerminalSessionState }).__terminalSession__;
+    if (typeof window !== "undefined") {
+      delete (
+        window as unknown as { __terminalSession__?: TerminalSessionState }
+      ).__terminalSession__;
     }
-    if (typeof sessionStorage !== 'undefined') {
+    if (typeof sessionStorage !== "undefined") {
       try {
         sessionStorage.removeItem(SESSION_STORAGE_KEY);
-      } catch {
-        // Ignore
+      } catch (err) {
+        warnOnce("session:clear", err, SESSION_STORAGE_KEY);
       }
     }
   }

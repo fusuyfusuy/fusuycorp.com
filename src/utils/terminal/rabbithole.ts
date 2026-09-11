@@ -1,27 +1,29 @@
-export type GameState = 'idle' | 'stage1_cipher' | 'stage2_interrogation' | 'stage3_ast_breach';
-import { getTerminalDifficulty } from './difficulty.ts';
+export type GameState =
+  "idle" | "stage1_cipher" | "stage2_interrogation" | "stage3_ast_breach";
+import { getTerminalDifficulty } from "./difficulty.ts";
 
 // Obfuscated Internal System Keys & Entropy Derivation
 const _0x_s_mask = [
-  28, 15, 9, 15, 3, 5, 8, 27, 24, 24, 19, 14, 18, 21, 22, 31, 5, 29, 31, 20, 31, 9, 19, 9, 5,
-  104, 106, 104, 108, 5, 9, 27, 22, 14, 5, 99, 98, 110, 105, 99, 104
+  28, 15, 9, 15, 3, 5, 8, 27, 24, 24, 19, 14, 18, 21, 22, 31, 5, 29, 31, 20, 31,
+  9, 19, 9, 5, 104, 106, 104, 108, 5, 9, 27, 22, 14, 5, 99, 98, 110, 105, 99,
+  104,
 ];
 
 export function getSecretSalt(): string {
-  let s = '';
+  let s = "";
   for (let i = 0; i < _0x_s_mask.length; i++) {
-    s += String.fromCharCode(_0x_s_mask[i] ^ 0x5A);
+    s += String.fromCharCode(_0x_s_mask[i] ^ 0x5a);
   }
   return s;
 }
 
 export const SECRET_SALT = getSecretSalt();
 
-export const STORAGE_KEYS = {
-  RABBITHOLE_CLEARED: '_sys_k_c9',
-  PROC_UNLOCKED: '_sys_p_8f',
-  VICTORY_TOKEN: '_sys_vt_7a',
-  VFS_DELTA: '_sys_vf_d2'
+export const RABBITHOLE_STORAGE_KEYS = {
+  RABBITHOLE_CLEARED: "_sys_k_c9",
+  PROC_UNLOCKED: "_sys_p_8f",
+  VICTORY_TOKEN: "_sys_vt_7a",
+  VFS_DELTA: "_sys_vf_d2",
 };
 
 function _fnv32(s: string): number {
@@ -36,25 +38,28 @@ function _fnv32(s: string): number {
 // Pure RFC-compliant SHA-256 implementation (Zero dependencies, browser + node compatible)
 function sha256Bytes(msgBytes: Uint8Array): Uint8Array {
   const K = [
-    0x428a2f98, 0x71374491, 0xb5c0fbcf, 0xe9b5dba5, 0x3956c25b, 0x59f111f1, 0x923f82a4, 0xab1c5ed5,
-    0xd807aa98, 0x12835b01, 0x243185be, 0x550c7dc3, 0x72be5d74, 0x80deb1fe, 0x9bdc06a7, 0xc19bf174,
-    0xe49b69c1, 0xefbe4786, 0x0fc19dc6, 0x240ca1cc, 0x2de92c6f, 0x4a7484aa, 0x5cb0a9dc, 0x76f988da,
-    0x983e5152, 0xa831c66d, 0xb00327c8, 0xbf597fc7, 0xc6e00bf3, 0xd5a79147, 0x06ca6351, 0x14292967,
-    0x27b70a85, 0x2e1b2138, 0x4d2c6dfc, 0x53380d13, 0x650a7354, 0x766a0abb, 0x81c2c92e, 0x92722c85,
-    0xa2bfe8a1, 0xa81a664b, 0xc24b8b70, 0xc76c51a3, 0xd192e819, 0xd6990624, 0xf40e3585, 0x106aa070,
-    0x19a4c116, 0x1e376c08, 0x2748774c, 0x34b0bcb5, 0x391c0cb3, 0x4ed8aa4a, 0x5b9cca4f, 0x682e6ff3,
-    0x748f82ee, 0x78a5636f, 0x84c87814, 0x8cc70208, 0x90befffa, 0xa4506ceb, 0xbef9a3f7, 0xc67178f2
+    0x428a2f98, 0x71374491, 0xb5c0fbcf, 0xe9b5dba5, 0x3956c25b, 0x59f111f1,
+    0x923f82a4, 0xab1c5ed5, 0xd807aa98, 0x12835b01, 0x243185be, 0x550c7dc3,
+    0x72be5d74, 0x80deb1fe, 0x9bdc06a7, 0xc19bf174, 0xe49b69c1, 0xefbe4786,
+    0x0fc19dc6, 0x240ca1cc, 0x2de92c6f, 0x4a7484aa, 0x5cb0a9dc, 0x76f988da,
+    0x983e5152, 0xa831c66d, 0xb00327c8, 0xbf597fc7, 0xc6e00bf3, 0xd5a79147,
+    0x06ca6351, 0x14292967, 0x27b70a85, 0x2e1b2138, 0x4d2c6dfc, 0x53380d13,
+    0x650a7354, 0x766a0abb, 0x81c2c92e, 0x92722c85, 0xa2bfe8a1, 0xa81a664b,
+    0xc24b8b70, 0xc76c51a3, 0xd192e819, 0xd6990624, 0xf40e3585, 0x106aa070,
+    0x19a4c116, 0x1e376c08, 0x2748774c, 0x34b0bcb5, 0x391c0cb3, 0x4ed8aa4a,
+    0x5b9cca4f, 0x682e6ff3, 0x748f82ee, 0x78a5636f, 0x84c87814, 0x8cc70208,
+    0x90befffa, 0xa4506ceb, 0xbef9a3f7, 0xc67178f2,
   ];
 
-  let H = [
-    0x6a09e667, 0xbb67ae85, 0x3c6ef372, 0xa54ff53a,
-    0x510e527f, 0x9b05688c, 0x1f83d9ab, 0x5be0cd19
+  const H = [
+    0x6a09e667, 0xbb67ae85, 0x3c6ef372, 0xa54ff53a, 0x510e527f, 0x9b05688c,
+    0x1f83d9ab, 0x5be0cd19,
   ];
 
   const l = msgBytes.length;
   const bitLen = l * 8;
 
-  const padLen = (l % 64 < 56) ? (56 - (l % 64)) : (120 - (l % 64));
+  const padLen = l % 64 < 56 ? 56 - (l % 64) : 120 - (l % 64);
   const totalLen = l + padLen + 8;
   const padded = new Uint8Array(totalLen);
   padded.set(msgBytes, 0);
@@ -70,19 +75,37 @@ function sha256Bytes(msgBytes: Uint8Array): Uint8Array {
       W[t] = view.getUint32(i + t * 4, false);
     }
     for (let t = 16; t < 64; t++) {
-      const s0 = ((W[t-15] >>> 7) | (W[t-15] << 25)) ^ ((W[t-15] >>> 18) | (W[t-15] << 14)) ^ (W[t-15] >>> 3);
-      const s1 = ((W[t-2] >>> 17) | (W[t-2] << 15)) ^ ((W[t-2] >>> 19) | (W[t-2] << 13)) ^ (W[t-2] >>> 10);
-      W[t] = (W[t-16] + s0 + W[t-7] + s1) | 0;
+      const s0 =
+        ((W[t - 15] >>> 7) | (W[t - 15] << 25)) ^
+        ((W[t - 15] >>> 18) | (W[t - 15] << 14)) ^
+        (W[t - 15] >>> 3);
+      const s1 =
+        ((W[t - 2] >>> 17) | (W[t - 2] << 15)) ^
+        ((W[t - 2] >>> 19) | (W[t - 2] << 13)) ^
+        (W[t - 2] >>> 10);
+      W[t] = (W[t - 16] + s0 + W[t - 7] + s1) | 0;
     }
 
-    let a = H[0], b = H[1], c = H[2], d = H[3];
-    let e = H[4], f = H[5], g = H[6], h = H[7];
+    let a = H[0],
+      b = H[1],
+      c = H[2],
+      d = H[3];
+    let e = H[4],
+      f = H[5],
+      g = H[6],
+      h = H[7];
 
     for (let t = 0; t < 64; t++) {
-      const S1 = ((e >>> 6) | (e << 26)) ^ ((e >>> 11) | (e << 21)) ^ ((e >>> 25) | (e << 7));
-      const ch = (e & f) ^ ((~e) & g);
+      const S1 =
+        ((e >>> 6) | (e << 26)) ^
+        ((e >>> 11) | (e << 21)) ^
+        ((e >>> 25) | (e << 7));
+      const ch = (e & f) ^ (~e & g);
       const temp1 = (h + S1 + ch + K[t] + W[t]) | 0;
-      const S0 = ((a >>> 2) | (a << 30)) ^ ((a >>> 13) | (a << 19)) ^ ((a >>> 22) | (a << 10));
+      const S0 =
+        ((a >>> 2) | (a << 30)) ^
+        ((a >>> 13) | (a << 19)) ^
+        ((a >>> 22) | (a << 10));
       const maj = (a & b) ^ (a & c) ^ (b & c);
       const temp2 = (S0 + maj) | 0;
 
@@ -143,22 +166,36 @@ export function hmacSha256(keyStr: string, msgStr: string): string {
   outer.set(innerHash, blockSize);
   const outerHash = sha256Bytes(outer);
 
-  return Array.from(outerHash).map(b => b.toString(16).padStart(2, '0')).join('').toUpperCase();
+  return Array.from(outerHash)
+    .map((b) => b.toString(16).padStart(2, "0"))
+    .join("")
+    .toUpperCase();
 }
 
 /**
- * Generate cryptographic Proof-of-Victory Token
+ * Generate a victory token. The checksum is a tamper-EVIDENT integrity check, not an
+ * authenticity proof: the signing key ships inside the client bundle, so anyone can mint
+ * a valid token without solving the ARG. See ADR-005 REVISION (2026-09-11).
  */
-export function generateVictoryToken(timestampSec: number = Math.floor(Date.now() / 1000), nonceHex: string | null = null): string {
-  const tsHex = timestampSec.toString(16).toUpperCase().padStart(8, '0');
+export function generateVictoryToken(
+  timestampSec: number = Math.floor(Date.now() / 1000),
+  nonceHex: string | null = null,
+): string {
+  const tsHex = timestampSec.toString(16).toUpperCase().padStart(8, "0");
   let nonce = nonceHex;
   if (!nonce) {
-    if (typeof crypto !== 'undefined' && crypto.getRandomValues) {
+    if (typeof crypto !== "undefined" && crypto.getRandomValues) {
       const randBytes = new Uint8Array(4);
       crypto.getRandomValues(randBytes);
-      nonce = Array.from(randBytes).map(b => b.toString(16).padStart(2, '0')).join('').toUpperCase();
+      nonce = Array.from(randBytes)
+        .map((b) => b.toString(16).padStart(2, "0"))
+        .join("")
+        .toUpperCase();
     } else {
-      nonce = Math.floor(Math.random() * 0xFFFFFFFF).toString(16).toUpperCase().padStart(8, '0');
+      nonce = Math.floor(Math.random() * 0xffffffff)
+        .toString(16)
+        .toUpperCase()
+        .padStart(8, "0");
     }
   }
   const payload = `${tsHex}:${nonce}`;
@@ -167,19 +204,34 @@ export function generateVictoryToken(timestampSec: number = Math.floor(Date.now(
   return `RABBITHOLE-${tsHex}-${nonce}-${sig}`;
 }
 
-export function verifyVictoryToken(token: string): { valid: boolean; error?: string; timestampSec?: number; solveDateLocal?: string; solveDateIso?: string; nonce?: string } {
-  if (!token || typeof token !== 'string') {
-    return { valid: false, error: 'Token must be a non-empty string' };
+export function verifyVictoryToken(token: string): {
+  valid: boolean;
+  error?: string;
+  timestampSec?: number;
+  solveDateLocal?: string;
+  solveDateIso?: string;
+  nonce?: string;
+} {
+  if (!token || typeof token !== "string") {
+    return { valid: false, error: "Token must be a non-empty string" };
   }
 
-  const parts = token.trim().split('-');
-  if (parts.length !== 4 || parts[0] !== 'RABBITHOLE') {
-    return { valid: false, error: 'Malformed token structure. Expected: RABBITHOLE-<TS>-<NONCE>-<SIG>' };
+  const parts = token.trim().split("-");
+  if (parts.length !== 4 || parts[0] !== "RABBITHOLE") {
+    return {
+      valid: false,
+      error:
+        "Malformed token structure. Expected: RABBITHOLE-<TS>-<NONCE>-<SIG>",
+    };
   }
 
   const [_, tsHex, nonceHex, sigHex] = parts;
-  if (!/^[0-9A-Fa-f]{8}$/.test(tsHex) || !/^[0-9A-Fa-f]{8}$/.test(nonceHex) || !/^[0-9A-Fa-f]{8}$/.test(sigHex)) {
-    return { valid: false, error: 'Invalid hexadecimal segment formatting' };
+  if (
+    !/^[0-9A-Fa-f]{8}$/.test(tsHex) ||
+    !/^[0-9A-Fa-f]{8}$/.test(nonceHex) ||
+    !/^[0-9A-Fa-f]{8}$/.test(sigHex)
+  ) {
+    return { valid: false, error: "Invalid hexadecimal segment formatting" };
   }
 
   const payload = `${tsHex.toUpperCase()}:${nonceHex.toUpperCase()}`;
@@ -187,7 +239,10 @@ export function verifyVictoryToken(token: string): { valid: boolean; error?: str
   const expectedSig = expectedHmac.slice(0, 8);
 
   if (sigHex.toUpperCase() !== expectedSig) {
-    return { valid: false, error: 'Cryptographic signature mismatch. Token is forged or invalid.' };
+    return {
+      valid: false,
+      error: "Cryptographic signature mismatch. Token is forged or invalid.",
+    };
   }
 
   const timestampSec = parseInt(tsHex, 16);
@@ -196,42 +251,50 @@ export function verifyVictoryToken(token: string): { valid: boolean; error?: str
   return {
     valid: true,
     timestampSec,
-    nonce: '0x' + nonceHex.toUpperCase(),
+    nonce: "0x" + nonceHex.toUpperCase(),
     solveDateIso: solveDate.toISOString(),
-    solveDateLocal: solveDate.toLocaleString('tr-TR', { timeZone: 'Europe/Istanbul' })
+    solveDateLocal: solveDate.toLocaleString("tr-TR", {
+      timeZone: "Europe/Istanbul",
+    }),
   };
 }
 
 export class RabbitholeGame {
-  state: GameState = 'idle';
+  state: GameState = "idle";
   stage2Step = 0;
 
-  getPromptText(lang: 'tr' | 'en' = 'tr'): string {
-    const isTr = lang === 'tr';
+  getPromptText(lang: "tr" | "en" = "tr"): string {
+    const isTr = lang === "tr";
     switch (this.state) {
-      case 'stage1_cipher':
-        return isTr ? '🐇 [TAVŞAN DELİĞİ: SEVİYE 1/3] ❯ ' : '🐇 [RABBITHOLE: LVL 1/3] ❯ ';
-      case 'stage2_interrogation':
-        return isTr 
-          ? `⚡ [TAVŞAN DELİĞİ: SEVİYE 2/3 (${this.stage2Step}/7)] ❯ ` 
+      case "stage1_cipher":
+        return isTr
+          ? "🐇 [TAVŞAN DELİĞİ: SEVİYE 1/3] ❯ "
+          : "🐇 [RABBITHOLE: LVL 1/3] ❯ ";
+      case "stage2_interrogation":
+        return isTr
+          ? `⚡ [TAVŞAN DELİĞİ: SEVİYE 2/3 (${this.stage2Step}/7)] ❯ `
           : `⚡ [RABBITHOLE: LVL 2/3 (${this.stage2Step}/7)] ❯ `;
-      case 'stage3_ast_breach':
-        return isTr ? '🧬 [TAVŞAN DELİĞİ: SEVİYE 3/3] ❯ ' : '🧬 [RABBITHOLE: LVL 3/3] ❯ ';
+      case "stage3_ast_breach":
+        return isTr
+          ? "🧬 [TAVŞAN DELİĞİ: SEVİYE 3/3] ❯ "
+          : "🧬 [RABBITHOLE: LVL 3/3] ❯ ";
       default:
-        return 'fusuy@workbench:~$ ';
+        return "fusuy@workbench:~$ ";
     }
   }
 
   private triggerGlitch(): void {
-    if (typeof window !== 'undefined') {
-      window.dispatchEvent(new CustomEvent('terminal-glitch', { detail: { duration: 600 } }));
+    if (typeof window !== "undefined") {
+      window.dispatchEvent(
+        new CustomEvent("terminal-glitch", { detail: { duration: 600 } }),
+      );
     }
   }
 
-  start(lang: 'tr' | 'en' = 'tr'): string {
-    this.state = 'stage1_cipher';
+  start(lang: "tr" | "en" = "tr"): string {
+    this.state = "stage1_cipher";
     this.stage2Step = 0;
-    const isTr = lang === 'tr';
+    const isTr = lang === "tr";
 
     if (isTr) {
       return `
@@ -290,44 +353,58 @@ export class RabbitholeGame {
 </div>`;
   }
 
-  handleInput(input: string, lang: 'tr' | 'en' = 'tr'): { output: string; completed?: boolean; exit?: boolean; token?: string } {
+  handleInput(
+    input: string,
+    lang: "tr" | "en" = "tr",
+  ): { output: string; completed?: boolean; exit?: boolean; token?: string } {
     const raw = input.trim();
     const lower = raw.toLowerCase();
-    const isTr = lang === 'tr';
+    const isTr = lang === "tr";
 
     // Global escape keywords to return back to standard shell
     if (
-      lower === 'exit' ||
-      lower === 'quit' ||
-      lower === 'back' ||
-      lower === 'q' ||
-      lower === 'abort' ||
-      lower === 'cancel' ||
-      lower === 'cikis' ||
-      lower === 'çıkış'
+      lower === "exit" ||
+      lower === "quit" ||
+      lower === "back" ||
+      lower === "q" ||
+      lower === "abort" ||
+      lower === "cancel" ||
+      lower === "cikis" ||
+      lower === "çıkış"
     ) {
-      this.state = 'idle';
+      this.state = "idle";
       return {
-        output: isTr 
+        output: isTr
           ? '<div class="text-neutral-400 font-mono py-1">// Tavşan deliği bağlantısı kesildi. Unix kabuğuna dönüldü. Komutlar için <strong class="text-white">help</strong> yazın.</div>'
           : '<div class="text-neutral-400 font-mono py-1">// Rabbithole disconnected. Returned to Unix shell. Type <strong class="text-white">help</strong> for commands.</div>',
-        exit: true
+        exit: true,
       };
     }
 
     // Contextual Hint System
-    const isHintReq = lower === 'hint' || lower === 'ipucu' || lower === 'ipucu ver' || lower === 'yardim' || lower === 'yardım' || lower === 'help';
+    const isHintReq =
+      lower === "hint" ||
+      lower === "ipucu" ||
+      lower === "ipucu ver" ||
+      lower === "yardim" ||
+      lower === "yardım" ||
+      lower === "help";
     if (isHintReq) {
       return { output: this.getContextualHint(lang) };
     }
 
     // LEVEL 1: Cipher Challenge
-    if (this.state === 'stage1_cipher') {
-      const normalized = lower.replace(/[^a-z]/g, '');
+    if (this.state === "stage1_cipher") {
+      const normalized = lower.replace(/[^a-z]/g, "");
       const h = _fnv32(lower.trim());
-      const isMatch = h === 0xec9bf6e5 || h === 0x7c4d72b || normalized === 'vibecoding' || lower.includes('vibe coding') || lower.includes('vibe-coding');
+      const isMatch =
+        h === 0xec9bf6e5 ||
+        h === 0x7c4d72b ||
+        normalized === "vibecoding" ||
+        lower.includes("vibe coding") ||
+        lower.includes("vibe-coding");
       if (isMatch) {
-        this.state = 'stage2_interrogation';
+        this.state = "stage2_interrogation";
         this.stage2Step = 1;
         this.triggerGlitch();
         return { output: this.renderStage2Question(1, lang, true) };
@@ -335,13 +412,13 @@ export class RabbitholeGame {
         return {
           output: isTr
             ? `<div class="text-red-400 font-mono text-xs">❌ Şifre uyuşmazlığı. İpucu: "IVOR PBQVAT" ifadesini ROT13 ile çözün (çalıştırın: 'rot13 "IVOR PBQVAT"'). İpuçları için <strong class="text-white">ipucu</strong>, çıkmak için <strong class="text-white">exit</strong> yazın.</div>`
-            : `<div class="text-red-400 font-mono text-xs">❌ Cipher mismatch. Hint: Decode "IVOR PBQVAT" using ROT13 (run: 'rot13 "IVOR PBQVAT"'). Type <strong class="text-white">hint</strong> for clues or <strong class="text-white">exit</strong> to quit.</div>`
+            : `<div class="text-red-400 font-mono text-xs">❌ Cipher mismatch. Hint: Decode "IVOR PBQVAT" using ROT13 (run: 'rot13 "IVOR PBQVAT"'). Type <strong class="text-white">hint</strong> for clues or <strong class="text-white">exit</strong> to quit.</div>`,
         };
       }
     }
 
     // LEVEL 2: 7-Question Interrogation Sequence
-    if (this.state === 'stage2_interrogation') {
+    if (this.state === "stage2_interrogation") {
       const step = this.stage2Step;
       const isCorrect = this.checkStage2Answer(step, lower);
 
@@ -352,7 +429,7 @@ export class RabbitholeGame {
           return { output: this.renderStage2Question(step + 1, lang, false) };
         } else {
           // All 7 questions cleared -> advance to Level 3 AST Breach
-          this.state = 'stage3_ast_breach';
+          this.state = "stage3_ast_breach";
           this.triggerGlitch();
           return { output: this.renderStage3Intro(lang) };
         }
@@ -360,79 +437,139 @@ export class RabbitholeGame {
         return {
           output: isTr
             ? `<div class="text-red-400 font-mono text-xs">❌ Agent-7 cevabınızı reddetti. İpuçları için <strong class="text-white">ipucu</strong>, çıkmak için <strong class="text-white">exit</strong> yazın.</div>`
-            : `<div class="text-red-400 font-mono text-xs">❌ Agent-7 rejects that answer. Type <strong class="text-white">hint</strong> for clues or <strong class="text-white">exit</strong> to quit.</div>`
+            : `<div class="text-red-400 font-mono text-xs">❌ Agent-7 rejects that answer. Type <strong class="text-white">hint</strong> for clues or <strong class="text-white">exit</strong> to quit.</div>`,
         };
       }
     }
 
     // LEVEL 3: AST Patch
-    if (this.state === 'stage3_ast_breach') {
+    if (this.state === "stage3_ast_breach") {
       const h = _fnv32(lower.trim());
-      const normH = _fnv32(lower.replace(/[\s_-]/g, ''));
-      const isMatch = h === 0x99357622 || h === 0x82f3780b || h === 0xe1883798 || h === 0xe79a663d || normH === 0x99357622 || normH === 0xe1883798 || lower.includes('zero_jank') || lower.includes('zero jank') || lower.includes('zerojank');
+      const normH = _fnv32(lower.replace(/[\s_-]/g, ""));
+      const isMatch =
+        h === 0x99357622 ||
+        h === 0x82f3780b ||
+        h === 0xe1883798 ||
+        h === 0xe79a663d ||
+        normH === 0x99357622 ||
+        normH === 0xe1883798 ||
+        lower.includes("zero_jank") ||
+        lower.includes("zero jank") ||
+        lower.includes("zerojank");
       if (isMatch) {
-        this.state = 'idle';
+        this.state = "idle";
         const token = generateVictoryToken();
 
-        if (typeof localStorage !== 'undefined') {
-          localStorage.setItem(STORAGE_KEYS.RABBITHOLE_CLEARED, 'true');
-          localStorage.setItem(STORAGE_KEYS.VICTORY_TOKEN, token);
+        if (typeof localStorage !== "undefined") {
+          localStorage.setItem(
+            RABBITHOLE_STORAGE_KEYS.RABBITHOLE_CLEARED,
+            "true",
+          );
+          localStorage.setItem(RABBITHOLE_STORAGE_KEYS.VICTORY_TOKEN, token);
         }
         this.triggerGlitch();
 
         return {
           output: this.renderVictoryBanner(lang, token),
           completed: true,
-          token
+          token,
         };
       } else {
         return {
           output: isTr
             ? `<div class="text-red-400 font-mono text-xs">❌ Yama sözdizimi reddedildi. Deneyin: <strong>patch ZERO_JANK</strong> veya ipucu için <strong class="text-white">ipucu</strong> yazın.</div>`
-            : `<div class="text-red-400 font-mono text-xs">❌ Patch syntax rejected. Try: <strong>patch ZERO_JANK</strong> or type <strong class="text-white">hint</strong> for clues.</div>`
+            : `<div class="text-red-400 font-mono text-xs">❌ Patch syntax rejected. Try: <strong>patch ZERO_JANK</strong> or type <strong class="text-white">hint</strong> for clues.</div>`,
         };
       }
     }
 
     // Default fallback
-    this.state = 'idle';
-    return { output: '<div class="text-neutral-400 font-mono">// Returned to Unix shell.</div>', exit: true };
+    this.state = "idle";
+    return {
+      output:
+        '<div class="text-neutral-400 font-mono">// Returned to Unix shell.</div>',
+      exit: true,
+    };
   }
 
   private checkStage2Answer(step: number, lower: string): boolean {
     const trimmed = lower.trim();
     switch (step) {
       case 1: // Q1: Philosophy & Code Minimalism -> [B]
-        return trimmed === 'b' || lower.includes('zero') || lower.includes('toybox') || lower.includes('oyuncak');
+        return (
+          trimmed === "b" ||
+          lower.includes("zero") ||
+          lower.includes("toybox") ||
+          lower.includes("oyuncak")
+        );
       case 2: // Q2: Search Engine Stack (Bountools) -> [B]
-        return trimmed === 'b' || lower.includes('fastapi') || lower.includes('meili') || lower.includes('redis');
+        return (
+          trimmed === "b" ||
+          lower.includes("fastapi") ||
+          lower.includes("meili") ||
+          lower.includes("redis")
+        );
       case 3: // Q3: Cypherpunk Manifesto (Eric Hughes) -> [B]
-        return trimmed === 'b' || lower.includes('code') || lower.includes('kod') || lower.includes('crypto') || lower.includes('kripto');
+        return (
+          trimmed === "b" ||
+          lower.includes("code") ||
+          lower.includes("kod") ||
+          lower.includes("crypto") ||
+          lower.includes("kripto")
+        );
       case 4: // Q4: Unix Philosophy (McIlroy & Ritchie) -> [B]
-        return trimmed === 'b' || lower.includes('one thing') || lower.includes('tek bir') || lower.includes('stream') || lower.includes('akis');
+        return (
+          trimmed === "b" ||
+          lower.includes("one thing") ||
+          lower.includes("tek bir") ||
+          lower.includes("stream") ||
+          lower.includes("akis")
+        );
       case 5: // Q5: Canvas & WebAudio DSP Zero-Jank -> [B]
-        return trimmed === 'b' || lower.includes('typedarray') || lower.includes('float32array') || lower.includes('gc') || lower.includes('canvas');
+        return (
+          trimmed === "b" ||
+          lower.includes("typedarray") ||
+          lower.includes("float32array") ||
+          lower.includes("gc") ||
+          lower.includes("canvas")
+        );
       case 6: // Q6: Hacker Ethics (Eric S. Raymond) -> [B]
-        return trimmed === 'b' || lower.includes('wheel') || lower.includes('tekerlek') || lower.includes('share') || lower.includes('paylas');
+        return (
+          trimmed === "b" ||
+          lower.includes("wheel") ||
+          lower.includes("tekerlek") ||
+          lower.includes("share") ||
+          lower.includes("paylas")
+        );
       case 7: // Q7: The Builder's Mindset & Joy of Learning -> [A]
-        return trimmed === 'a' || lower.includes('curiosity') || lower.includes('merak') || lower.includes('tinker') || lower.includes('kurcala') || lower.includes('learn') || lower.includes('ogren') || lower.includes('build') || lower.includes('insa');
+        return (
+          trimmed === "a" ||
+          lower.includes("curiosity") ||
+          lower.includes("merak") ||
+          lower.includes("tinker") ||
+          lower.includes("kurcala") ||
+          lower.includes("learn") ||
+          lower.includes("ogren") ||
+          lower.includes("build") ||
+          lower.includes("insa")
+        );
       default:
         return false;
     }
   }
 
-  private getContextualHint(lang: 'tr' | 'en'): string {
-    const isTr = lang === 'tr';
-    if (getTerminalDifficulty() === 'godmode') {
-      return `<div class="p-3 bg-neutral-900 border border-red-500 font-mono text-xs space-y-1 text-neutral-300 my-1"><div class="text-red-400 font-bold">⛔ [GODMODE]:</div><div>${isTr ? 'İpuçları bu zorlukta redakte edildi. Kendi gözlerinle çöz.' : 'Hints are redacted at this difficulty. Solve it with your own eyes.'}</div></div>`;
+  private getContextualHint(lang: "tr" | "en"): string {
+    const isTr = lang === "tr";
+    if (getTerminalDifficulty() === "godmode") {
+      return `<div class="p-3 bg-neutral-900 border border-red-500 font-mono text-xs space-y-1 text-neutral-300 my-1"><div class="text-red-400 font-bold">⛔ [GODMODE]:</div><div>${isTr ? "İpuçları bu zorlukta redakte edildi. Kendi gözlerinle çöz." : "Hints are redacted at this difficulty. Solve it with your own eyes."}</div></div>`;
     }
-    if (this.state === 'stage1_cipher') {
+    if (this.state === "stage1_cipher") {
       return isTr
         ? `<div class="p-3 bg-neutral-900 border border-[#ffe600] font-mono text-xs space-y-1 text-neutral-300 my-1"><div class="text-[#ffe600] font-bold">💡 [SEVİYE 1 İPUCU]:</div><div>Sezar ROT13 algoritması harfleri 13 basamak kaydırır. Terminalde <code class="text-[#00f0ff]">rot13 "IVOR PBQVAT"</code> yazarak doğrudan çözebilirsiniz.</div></div>`
         : `<div class="p-3 bg-neutral-900 border border-[#ffe600] font-mono text-xs space-y-1 text-neutral-300 my-1"><div class="text-[#ffe600] font-bold">💡 [LEVEL 1 HINT]:</div><div>ROT13 shifts alphabetic characters by 13 positions. Use terminal command: <code class="text-[#00f0ff]">rot13 "IVOR PBQVAT"</code> to decode immediately.</div></div>`;
     }
 
-    if (this.state === 'stage2_interrogation') {
+    if (this.state === "stage2_interrogation") {
       const step = this.stage2Step;
       const hintsTr: Record<number, string> = {
         1: `İpucu: /home/fusuy/manifesto.md dosyasını inceleyin. Aşırı framework kalabalığına karşı sıfır-takılma (zero-jank) felsefesi savunulur. (Doğru seçenek: B)`,
@@ -441,7 +578,7 @@ export class RabbitholeGame {
         4: `İpucu: Unix Felsefesi'nin temeli "Tek bir işi yapan ve onu harika yapan küçük programlar" kuralıdır. (Doğru seçenek: B)`,
         5: `İpucu: /home/fusuy/projects/fusuy.txt dosyasını inceleyin. 60 FPS akıcılık saf TypedArray (Float32Array) ve Canvas2D/WebGL ile sağlanır. (Doğru seçenek: B)`,
         6: `İpucu: Eric S. Raymond'ın "Nasıl Hacker Olunur" rehberi tekerleği tekrar icat etmeyi beyin israfı sayar. (Doğru seçenek: B)`,
-        7: `İpucu: En kalıcı öğrenme; merakla kurcalamak, korkusuzca denemek ve önemsediğin şeyleri inşa etmekle başlar. (Doğru seçenek: A)`
+        7: `İpucu: En kalıcı öğrenme; merakla kurcalamak, korkusuzca denemek ve önemsediğin şeyleri inşa etmekle başlar. (Doğru seçenek: A)`,
       };
       const hintsEn: Record<number, string> = {
         1: `Hint: Inspect /home/fusuy/manifesto.md. The core rule prioritizes zero-jank and treating browser as a responsive toybox. (Correct: B)`,
@@ -450,14 +587,16 @@ export class RabbitholeGame {
         4: `Hint: Doug McIlroy established: "Write programs that do one thing and do it well. Write programs to work together." (Correct: B)`,
         5: `Hint: Inspect /home/fusuy/projects/fusuy.txt. 60 FPS performance is achieved via raw Float32Array TypedArrays and zero garbage collection. (Correct: B)`,
         6: `Hint: In ESR's hacker manifesto, re-inventing the wheel and solving already-solved problems is the ultimate waste. (Correct: B)`,
-        7: `Hint: The most authentic growth comes from playful curiosity, tinkering, and building what matters to you. (Correct: A)`
+        7: `Hint: The most authentic growth comes from playful curiosity, tinkering, and building what matters to you. (Correct: A)`,
       };
 
-      const msg = isTr ? (hintsTr[step] || 'Seçeneklerden birini girin: A, B veya C') : (hintsEn[step] || 'Type A, B, or C');
+      const msg = isTr
+        ? hintsTr[step] || "Seçeneklerden birini girin: A, B veya C"
+        : hintsEn[step] || "Type A, B, or C";
       return `<div class="p-3 bg-neutral-900 border border-[#ffe600] font-mono text-xs space-y-1 text-neutral-300 my-1"><div class="text-[#ffe600] font-bold">💡 [SEVİYE 2 (${step}/7) İPUCU]:</div><div>${msg}</div></div>`;
     }
 
-    if (this.state === 'stage3_ast_breach') {
+    if (this.state === "stage3_ast_breach") {
       return isTr
         ? `<div class="p-3 bg-neutral-900 border border-[#ffe600] font-mono text-xs space-y-1 text-neutral-300 my-1"><div class="text-[#ffe600] font-bold">💡 [SEVİYE 3 İPUCU]:</div><div>Bozuk güvenlik jetonunu düzeltmek için doğrudan <code class="text-[#ffe600]">patch ZERO_JANK</code> veya <code class="text-[#ffe600]">ZERO_JANK</code> yazın.</div></div>`
         : `<div class="p-3 bg-neutral-900 border border-[#ffe600] font-mono text-xs space-y-1 text-neutral-300 my-1"><div class="text-[#ffe600] font-bold">💡 [LEVEL 3 HINT]:</div><div>To patch the corrupted AST security token, type <code class="text-[#ffe600]">patch ZERO_JANK</code> or simply <code class="text-[#ffe600]">ZERO_JANK</code>.</div></div>`;
@@ -466,8 +605,12 @@ export class RabbitholeGame {
     return '<div class="text-neutral-400 font-mono text-xs">// No active hint available.</div>';
   }
 
-  private renderStage2Question(step: number, lang: 'tr' | 'en', isInitial: boolean): string {
-    const isTr = lang === 'tr';
+  private renderStage2Question(
+    step: number,
+    lang: "tr" | "en",
+    isInitial: boolean,
+  ): string {
+    const isTr = lang === "tr";
 
     const questionsTr: Array<{ title: string; q: string; opts: string[] }> = [
       {
@@ -476,8 +619,8 @@ export class RabbitholeGame {
         opts: [
           "[A] Tek bir buton için 50 NPM paketi yüklemek",
           "[B] Sıfır takılma (zero-jank), yazmadan önce kod silmek ve tarayıcıyı interaktif bir oyuncak kutusu olarak görmek",
-          "[C] Mor gradyanlı sıkıcı SaaS panelleri yapmak"
-        ]
+          "[C] Mor gradyanlı sıkıcı SaaS panelleri yapmak",
+        ],
       },
       {
         title: "SORU 2 (Arama Motoru Mimarisi)",
@@ -485,8 +628,8 @@ export class RabbitholeGame {
         opts: [
           "[A] Apache üzerinde 80 eklentili WordPress",
           "[B] FastAPI, Meilisearch tam metin indeksleme, Redis önbelleği ve Postgres",
-          "[C] FrontPage 98 ile üretilmiş statik HTML"
-        ]
+          "[C] FrontPage 98 ile üretilmiş statik HTML",
+        ],
       },
       {
         title: "SORU 3 (Cypherpunk Kökenleri)",
@@ -494,8 +637,8 @@ export class RabbitholeGame {
         opts: [
           "[A] Hükümetlerden ve kurumlardan izin isteyerek",
           "[B] Cypherpunk'lar kod yazar ve açık kriptografi inşa eder",
-          "[C] Kapalı kaynaklı kurumsal antivirüsler kurarak"
-        ]
+          "[C] Kapalı kaynaklı kurumsal antivirüsler kurarak",
+        ],
       },
       {
         title: "SORU 4 (Unix Felsefesi)",
@@ -503,8 +646,8 @@ export class RabbitholeGame {
         opts: [
           "[A] Akla gelebilecek her özelliği barındıran monolitik programlar yapmak",
           "[B] Tek bir işi yapan ve onu harika yapan, metin akışlarıyla birleşen programlar yazmak",
-          "[C] İkili (binary) tescilli protokollere ve gizli arka plan servislerine bağımlı olmak"
-        ]
+          "[C] İkili (binary) tescilli protokollere ve gizli arka plan servislerine bağımlı olmak",
+        ],
       },
       {
         title: "SORU 5 (Canvas & WebAudio DSP Zero-Jank)",
@@ -512,8 +655,8 @@ export class RabbitholeGame {
         opts: [
           "[A] Her 16 milisaniyede bir çalışan ağır React DOM güncellemeleriyle",
           "[B] Ham TypedArray'ler (Float32Array), saf Canvas2D/WebGL döngüleri ve sıcak karelerde sıfır çöp toplama (GC)",
-          "[C] Flash eklentilerini WebAssembly ile taklit ederek"
-        ]
+          "[C] Flash eklentilerini WebAssembly ile taklit ederek",
+        ],
       },
       {
         title: "SORU 6 (Hacker Etiği)",
@@ -521,8 +664,8 @@ export class RabbitholeGame {
         opts: [
           "[A] Markdown formatında dokümantasyon yazmak",
           "[B] Tekerleği yeniden icat etmek ve çözülmüş bir problemi paylaşmak yerine sıfırdan tekrar çözmek",
-          "[C] Kod editörlerinde monospace yazı tipi kullanmak"
-        ]
+          "[C] Kod editörlerinde monospace yazı tipi kullanmak",
+        ],
       },
       {
         title: "SORU 7 (Öğrenme Yolculuğu ve Merak Zihniyeti)",
@@ -530,9 +673,9 @@ export class RabbitholeGame {
         opts: [
           "[A] Hata yapmaktan korkmadan kurcalamak, oyunsu bir merakla denemek ve önemsediğin projeleri inşa ederek öğrenmek",
           "[B] Her şeyi kusursuz ezberlemeden tek satır bile kod yazmaya cesaret edememek",
-          "[C] Kendi hayallerini üretmek yerine sadece katı ve sıkıcı kalıplara hapsolmak"
-        ]
-      }
+          "[C] Kendi hayallerini üretmek yerine sadece katı ve sıkıcı kalıplara hapsolmak",
+        ],
+      },
     ];
 
     const questionsEn: Array<{ title: string; q: string; opts: string[] }> = [
@@ -542,8 +685,8 @@ export class RabbitholeGame {
         opts: [
           "[A] Import 50 NPM packages to render a single button",
           "[B] Zero jank, delete code before writing, and treat the browser as an interactive toybox",
-          "[C] Build gray SaaS dashboards with purple linear gradients"
-        ]
+          "[C] Build gray SaaS dashboards with purple linear gradients",
+        ],
       },
       {
         title: "QUESTION 2 (Search Engine Architecture)",
@@ -551,8 +694,8 @@ export class RabbitholeGame {
         opts: [
           "[A] WordPress with 80 plugins on Apache",
           "[B] FastAPI, Meilisearch full-text indexing, Redis cache, and Postgres",
-          "[C] Static HTML generated via FrontPage 98"
-        ]
+          "[C] Static HTML generated via FrontPage 98",
+        ],
       },
       {
         title: "QUESTION 3 (Cypherpunk Origins)",
@@ -560,8 +703,8 @@ export class RabbitholeGame {
         opts: [
           "[A] Asking governments and institutions for permission",
           "[B] Cypherpunks write code and deploy open cryptography",
-          "[C] Installing closed-source proprietary antivirus suites"
-        ]
+          "[C] Installing closed-source proprietary antivirus suites",
+        ],
       },
       {
         title: "QUESTION 4 (The Unix Philosophy)",
@@ -569,8 +712,8 @@ export class RabbitholeGame {
         opts: [
           "[A] Build monolithic programs containing every conceivable feature",
           "[B] Write programs that do one thing and do it well, composing through text streams",
-          "[C] Rely on binary protocols and hidden background daemons"
-        ]
+          "[C] Rely on binary protocols and hidden background daemons",
+        ],
       },
       {
         title: "QUESTION 5 (Canvas & WebAudio DSP Zero-Jank)",
@@ -578,8 +721,8 @@ export class RabbitholeGame {
         opts: [
           "[A] Heavy React DOM reconciliation cycles every 16ms",
           "[B] Raw TypedArrays (Float32Array), pure Canvas2D/WebGL loops, and zero GC allocations in hot frames",
-          "[C] Emulating Flash applets in WebAssembly"
-        ]
+          "[C] Emulating Flash applets in WebAssembly",
+        ],
       },
       {
         title: "QUESTION 6 (Hacker Ethics)",
@@ -587,8 +730,8 @@ export class RabbitholeGame {
         opts: [
           "[A] Writing documentation in Markdown",
           "[B] Re-inventing the wheel and solving a solved problem from scratch instead of sharing",
-          "[C] Using monospace fonts in text editors"
-        ]
+          "[C] Using monospace fonts in text editors",
+        ],
       },
       {
         title: "QUESTION 7 (The Builder's Mindset & Joy of Learning)",
@@ -596,14 +739,14 @@ export class RabbitholeGame {
         opts: [
           "[A] Embracing playful curiosity, tinkering without fear of mistakes, and learning by building things you genuinely care about",
           "[B] Refusing to write a single line of code until you have memorized every theoretical rule perfectly",
-          "[C] Staying locked in rigid fear instead of experimenting with hands-on creative projects"
-        ]
-      }
+          "[C] Staying locked in rigid fear instead of experimenting with hands-on creative projects",
+        ],
+      },
     ];
 
     const currentQ = isTr ? questionsTr[step - 1] : questionsEn[step - 1];
 
-    let headerHtml = '';
+    let headerHtml = "";
     const diff = getTerminalDifficulty();
     const explanationsTr: Record<number, string> = {
       1: "Modern webde onlarca ağır UI kütüphanesi yüklemek yerine yerel Canvas2D, TypedArray ve minimal JS kullanmak sayfa açılışını hızlandırır ve takılmasız (zero-jank) bir deneyim sunar.",
@@ -612,7 +755,7 @@ export class RabbitholeGame {
       4: "McIlroy & Ritchie'nin Unix Felsefesi: 'Tek bir işi yap ve onu harika yap; programları metin akışları (borular |) üzerinden birbiriyle konuştur.'",
       5: "60 FPS animasyon döngüsü içinde yeni dizi (array) veya nesne oluşturmamak (zero GC allocation), çöp toplayıcısının (Garbage Collector) tarayıcıyı dondurmasını engeller.",
       6: "Eric S. Raymond'ın 'Nasıl Hacker Olunur' rehberi, açık kaynak kültürünün temelini 'çözülmüş problemleri paylaşmak ve tekrar icat etmekle vakit kaybetmemek' olarak tanımlar.",
-      7: "Yazılım öğrenmenin en samimi yolu; hata yapmaktan çekinmeden kurcalamak, küçük deneysel projeler inşa etmek ve merakın peşinden gitmektir."
+      7: "Yazılım öğrenmenin en samimi yolu; hata yapmaktan çekinmeden kurcalamak, küçük deneysel projeler inşa etmek ve merakın peşinden gitmektir.",
     };
 
     const explanationsEn: Record<number, string> = {
@@ -622,7 +765,7 @@ export class RabbitholeGame {
       4: "The Unix Philosophy: 'Do one thing and do it well, and connect programs via clean text streams (|).' This makes tools modular and eternal.",
       5: "Allocating memory inside 60 FPS animation loops causes browser Garbage Collector pauses. Reusing static TypedArrays (Float32Array) eliminates all stutter.",
       6: "ESR's Hacker Ethics emphasizes that re-solving already-solved problems is a waste of human intellect. Open source software thrives on building upon shared foundations.",
-      7: "The most authentic growth happens when you tinker fearlessly, build things you care about, and treat the browser as your personal workshop."
+      7: "The most authentic growth happens when you tinker fearlessly, build things you care about, and treat the browser as your personal workshop.",
     };
 
     if (isInitial) {
@@ -651,9 +794,12 @@ export class RabbitholeGame {
   </div>`;
     } else {
       const prevStep = step - 1;
-      const explainText = isTr ? explanationsTr[prevStep] : explanationsEn[prevStep];
-      const beginnerCard = (diff === 'beginner' && explainText)
-        ? `
+      const explainText = isTr
+        ? explanationsTr[prevStep]
+        : explanationsEn[prevStep];
+      const beginnerCard =
+        diff === "beginner" && explainText
+          ? `
   <div class="p-2.5 bg-neutral-900 border border-[#10b981] text-xs font-mono space-y-1 text-neutral-300">
     <div class="text-[#10b981] font-bold flex items-center space-x-1.5">
       <span>💡</span>
@@ -661,7 +807,7 @@ export class RabbitholeGame {
     </div>
     <div class="text-[11px] leading-relaxed">${explainText}</div>
   </div>`
-        : '';
+          : "";
 
       headerHtml = isTr
         ? `
@@ -689,19 +835,19 @@ export class RabbitholeGame {
       ${currentQ.title}: ${currentQ.q}
     </div>
     <div class="text-[11px] text-neutral-300 space-y-1">
-      ${currentQ.opts.map(o => `<div>${o}</div>`).join('')}
+      ${currentQ.opts.map((o) => `<div>${o}</div>`).join("")}
     </div>
   </div>
 
   <div class="flex items-center justify-between text-xs text-neutral-400 pt-1 border-t border-neutral-800">
-    <span>${isTr ? 'A, B veya C yazın:' : 'Type A, B, or C:'}</span>
+    <span>${isTr ? "A, B veya C yazın:" : "Type A, B, or C:"}</span>
     <span class="text-neutral-500">[${isTr ? 'İpucu için <strong class="text-white">ipucu</strong>, çıkmak için <strong class="text-white">exit</strong>' : 'Type <strong class="text-white">hint</strong> for clues or <strong class="text-white">exit</strong>'}]</span>
   </div>
 </div>`;
   }
 
-  private renderStage3Intro(lang: 'tr' | 'en'): string {
-    const isTr = lang === 'tr';
+  private renderStage3Intro(lang: "tr" | "en"): string {
+    const isTr = lang === "tr";
 
     if (isTr) {
       return `
@@ -766,8 +912,8 @@ const Engine = {
 </div>`;
   }
 
-  private renderVictoryBanner(lang: 'tr' | 'en', token: string): string {
-    const isTr = lang === 'tr';
+  private renderVictoryBanner(lang: "tr" | "en", token: string): string {
+    const isTr = lang === "tr";
 
     if (isTr) {
       return `
@@ -842,7 +988,7 @@ const Engine = {
   <div class="p-3.5 bg-yellow-950/40 border-2 border-[#ffe600] text-xs font-mono space-y-2">
     <div class="text-[#ffe600] font-bold uppercase flex items-center space-x-1.5">
       <span>🔑</span>
-      <span>// PROOF-OF-VICTORY TOKEN (HMAC-SHA256):</span>
+      <span>// VICTORY TOKEN (HMAC-SHA256 CHECKSUM — SELF-REPORTED):</span>
     </div>
     <div data-victory-token="${token}" class="bg-black border border-neutral-700 p-2.5 text-[#ffe600] font-bold tracking-wider select-all text-center break-all">${token}</div>
     <div class="text-[10px] text-neutral-400">Select and copy the token (Ctrl+C), then verify it on the Victory Proofer page.</div>
@@ -858,12 +1004,19 @@ const Engine = {
 /**
  * Easter Egg 2 (True Easter Egg): rabbithole2.sh runner
  */
-export function runRabbithole2(): { output: string; completed: boolean; token: string } {
+export function runRabbithole2(): {
+  output: string;
+  completed: boolean;
+  token: string;
+} {
   const victoryToken = generateVictoryToken();
 
-  if (typeof localStorage !== 'undefined' && typeof localStorage.setItem === 'function') {
-    localStorage.setItem(STORAGE_KEYS.PROC_UNLOCKED, 'true');
-    localStorage.setItem(STORAGE_KEYS.VICTORY_TOKEN, victoryToken);
+  if (
+    typeof localStorage !== "undefined" &&
+    typeof localStorage.setItem === "function"
+  ) {
+    localStorage.setItem(RABBITHOLE_STORAGE_KEYS.PROC_UNLOCKED, "true");
+    localStorage.setItem(RABBITHOLE_STORAGE_KEYS.VICTORY_TOKEN, victoryToken);
   }
 
   const output = `
@@ -1070,7 +1223,7 @@ export function runRabbithole2(): { output: string; completed: boolean; token: s
       <div class="flex items-center justify-between">
         <span class="text-xs text-[#ffe600] font-black uppercase flex items-center space-x-1.5">
           <span>🔑</span>
-          <span>PROOF-OF-VICTORY TOKEN</span>
+          <span>VICTORY TOKEN (SELF-REPORTED)</span>
         </span>
         <span class="text-[10px] text-neutral-400 font-mono">HMAC-SHA256</span>
       </div>

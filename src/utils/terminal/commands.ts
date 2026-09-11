@@ -1,23 +1,39 @@
-import type { CommandContext, ExecutionContext, CommandResult, ManPage } from './types.ts';
-import { CommandRegistry } from './registry.ts';
-import { ProcessManager } from './process.ts';
-import { ShellLexer, ShellEvaluator } from './ast.ts';
-import { coreCommands } from './modules/core.ts';
-import { fsCommands } from './modules/fs.ts';
-import { textCommands } from './modules/text.ts';
-import { sysCommands } from './modules/sys.ts';
-import { uiCommands } from './modules/ui.ts';
-import { appCommands, FORTUNES } from './modules/apps.ts';
-import { verifyVictoryToken } from './rabbithole.ts';
-import { decryptGenesisChronicle } from '../../data/genesisPayload.ts';
-import { escapeHtml } from './ansi.ts';
-import { TerminalSessionStore } from './session.ts';
+import type {
+  CommandContext,
+  ExecutionContext,
+  CommandResult,
+  ManPage,
+} from "./types.ts";
+import { CommandRegistry } from "./registry.ts";
+import { ProcessManager } from "./process.ts";
+import { ShellLexer, ShellEvaluator } from "./ast.ts";
+import { coreCommands } from "./modules/core.ts";
+import { fsCommands } from "./modules/fs.ts";
+import { textCommands } from "./modules/text.ts";
+import { sysCommands } from "./modules/sys.ts";
+import { uiCommands } from "./modules/ui.ts";
+import { appCommands, FORTUNES } from "./modules/apps.ts";
+import { verifyVictoryToken } from "./rabbithole.ts";
+import { decryptGenesisChronicle } from "../../data/genesisPayload.ts";
+import { escapeHtml } from "./ansi.ts";
+import { TerminalSessionStore } from "./session.ts";
+import { warnOnce } from "./diagnostics.ts";
 
-import { getOrAssignUserIdentity, type SciFiIdentity } from './identities.ts';
-import { setTerminalDifficulty } from './difficulty.ts';
-import { globalTour } from '../tour.ts';
+import {
+  getOrAssignUserIdentity,
+  DEFAULT_HOSTNAME,
+  type SciFiIdentity,
+} from "./identities.ts";
+import { setTerminalDifficulty } from "./difficulty.ts";
+import { globalTour } from "../tour.ts";
 
-export type { CommandContext, ExecutionContext, CommandResult, ManPage, SciFiIdentity };
+export type {
+  CommandContext,
+  ExecutionContext,
+  CommandResult,
+  ManPage,
+  SciFiIdentity,
+};
 export { FORTUNES, getOrAssignUserIdentity };
 
 // Global registry instance initialized with all modular domain commands
@@ -29,7 +45,7 @@ export function createDefaultRegistry(): CommandRegistry {
     ...textCommands,
     ...sysCommands,
     ...uiCommands,
-    ...appCommands
+    ...appCommands,
   ];
 
   for (const cmd of allModules) {
@@ -45,12 +61,29 @@ export const MAN_PAGES: Record<string, ManPage> = defaultRegistry.getManPages();
 // Env keys derived from the persisted sci-fi identity (see constructor). These are
 // carried across ground-zero resets while every other custom var/alias is purged.
 export const IDENTITY_ENV_KEYS = [
-  'USER', 'LOGNAME', 'HOSTNAME', 'TOKEN', 'ALIAS', 'UID', 'GID', 'GROUP', 'GROUPS',
-  'NEURAL_LINK', 'SPECIALTY', 'CLEARANCE', 'UNIVERSE', 'UNIVERSE_ICON', 'QUOTE',
-  'INVENTORY', 'THREAT_RATING', 'HOMEWORLD'
+  "USER",
+  "LOGNAME",
+  "HOSTNAME",
+  "TOKEN",
+  "ALIAS",
+  "UID",
+  "GID",
+  "GROUP",
+  "GROUPS",
+  "NEURAL_LINK",
+  "SPECIALTY",
+  "CLEARANCE",
+  "UNIVERSE",
+  "UNIVERSE_ICON",
+  "QUOTE",
+  "INVENTORY",
+  "THREAT_RATING",
+  "HOMEWORLD",
 ] as const;
 
-export function carryIdentityEnv(prev: Record<string, string>): Record<string, string> {
+export function carryIdentityEnv(
+  prev: Record<string, string>,
+): Record<string, string> {
   const carried: Record<string, string> = {};
   for (const key of IDENTITY_ENV_KEYS) {
     const val = prev[key];
@@ -63,13 +96,13 @@ export function carryIdentityEnv(prev: Record<string, string>): Record<string, s
 // beginner), guided-tour progress/banner flags, and the CRT scanline toggle.
 // (Theme rides in the terminal session, which reset flows clear separately.)
 export function clearTerminalOwnedStorage(): void {
-  setTerminalDifficulty('beginner');
+  setTerminalDifficulty("beginner");
   globalTour.reset();
-  if (typeof localStorage !== 'undefined') {
+  if (typeof localStorage !== "undefined") {
     try {
-      localStorage.removeItem('yusuf_terminal_crt');
-    } catch {
-      // Ignore storage permission errors
+      localStorage.removeItem("yusuf_terminal_crt");
+    } catch (err) {
+      warnOnce("commands:crt-remove", err, "yusuf_terminal_crt");
     }
   }
 }
@@ -86,9 +119,9 @@ export class CommandDispatcher {
   private env: Record<string, string>;
 
   private aliases: Record<string, string> = {
-    ll: 'ls -la',
-    la: 'ls -a',
-    cls: 'clear'
+    ll: "ls -la",
+    la: "ls -a",
+    cls: "clear",
   };
 
   constructor(ctx: CommandContext, registry?: CommandRegistry) {
@@ -99,31 +132,35 @@ export class CommandDispatcher {
 
     const ident = getOrAssignUserIdentity();
     this.env = {
-      USER: ident?.username || 'anonymous',
-      LOGNAME: ident?.username || 'anonymous',
-      HOSTNAME: ident?.hostname || 'quantum-relay',
-      HOME: '/home/fusuy',
-      SHELL: '/bin/zsh',
-      TERM: 'xterm-256color',
-      LANG: 'en_US.UTF-8',
-      PATH: '/bin:/usr/bin:/usr/local/bin',
-      EDITOR: 'vim',
-      PAGER: 'less',
-      TOKEN: ident?.token || 'VOID-0xDE-AD77',
-      ALIAS: ident?.alias || 'Cyber-Drifter',
+      USER: ident?.username || "anonymous",
+      LOGNAME: ident?.username || "anonymous",
+      HOSTNAME: ident?.hostname || DEFAULT_HOSTNAME,
+      HOME: "/home/fusuy",
+      SHELL: "/bin/zsh",
+      TERM: "xterm-256color",
+      LANG: "en_US.UTF-8",
+      PATH: "/bin:/usr/bin:/usr/local/bin",
+      EDITOR: "vim",
+      PAGER: "less",
+      TOKEN: ident?.token || "VOID-0xDE-AD77",
+      ALIAS: ident?.alias || "Cyber-Drifter",
       UID: String(ident?.uid || 1337),
       GID: String(ident?.gid || 1337),
-      GROUP: ident?.group || 'netrunners',
-      GROUPS: Array.isArray(ident?.groups) ? ident.groups.join(',') : (ident?.group || 'netrunners'),
-      NEURAL_LINK: ident?.neuralLink || 'tty/neural-link-0 (Cortex Sub-Mesh)',
-      SPECIALTY: ident?.specialty || 'Military-Grade ICE Penetration',
-      CLEARANCE: ident?.clearanceLevel || '⚡ [NETRUNNER CLASS-3]',
-      UNIVERSE: ident?.universe || 'Sci-Fi',
-      UNIVERSE_ICON: ident?.universeIcon || '⚡',
-      QUOTE: ident?.quote || 'In the neon rain, all code returns to silence.',
-      INVENTORY: Array.isArray(ident?.inventory) ? ident.inventory.join(', ') : '',
-      THREAT_RATING: ident?.threatRating || 'Class-3 Active Netrunner',
-      HOMEWORLD: ident?.homeworld || 'Subterranean Sector'
+      GROUP: ident?.group || "netrunners",
+      GROUPS: Array.isArray(ident?.groups)
+        ? ident.groups.join(",")
+        : ident?.group || "netrunners",
+      NEURAL_LINK: ident?.neuralLink || "tty/neural-link-0 (Cortex Sub-Mesh)",
+      SPECIALTY: ident?.specialty || "Military-Grade ICE Penetration",
+      CLEARANCE: ident?.clearanceLevel || "⚡ [NETRUNNER CLASS-3]",
+      UNIVERSE: ident?.universe || "Sci-Fi",
+      UNIVERSE_ICON: ident?.universeIcon || "⚡",
+      QUOTE: ident?.quote || "In the neon rain, all code returns to silence.",
+      INVENTORY: Array.isArray(ident?.inventory)
+        ? ident.inventory.join(", ")
+        : "",
+      THREAT_RATING: ident?.threatRating || "Class-3 Active Netrunner",
+      HOMEWORLD: ident?.homeworld || "Subterranean Sector",
     };
   }
 
@@ -144,22 +181,34 @@ export class CommandDispatcher {
     return { ...this.aliases };
   }
 
-  exportState(): { env: Record<string, string>; aliases: Record<string, string>; lastExitCode: number; isGenesisGateActive: boolean } {
+  exportState(): {
+    env: Record<string, string>;
+    aliases: Record<string, string>;
+    lastExitCode: number;
+    isGenesisGateActive: boolean;
+  } {
     return {
       env: { ...this.env },
       aliases: { ...this.aliases },
       lastExitCode: this.lastExitCode,
-      isGenesisGateActive: this.isGenesisGateActive
+      isGenesisGateActive: this.isGenesisGateActive,
     };
   }
 
-  hydrateState(state: { env?: Record<string, string>; aliases?: Record<string, string>; lastExitCode?: number; isGenesisGateActive?: boolean }): void {
+  hydrateState(state: {
+    env?: Record<string, string>;
+    aliases?: Record<string, string>;
+    lastExitCode?: number;
+    isGenesisGateActive?: boolean;
+  }): void {
     // Stored env/aliases REPLACE fresh defaults wholesale so an unset var/alias
     // stays unset after reload instead of resurrecting from defaults.
     if (state.env) this.env = { ...state.env };
     if (state.aliases) this.aliases = { ...state.aliases };
-    if (state.lastExitCode !== undefined) this.lastExitCode = state.lastExitCode;
-    if (state.isGenesisGateActive !== undefined) this.isGenesisGateActive = state.isGenesisGateActive;
+    if (state.lastExitCode !== undefined)
+      this.lastExitCode = state.lastExitCode;
+    if (state.isGenesisGateActive !== undefined)
+      this.isGenesisGateActive = state.isGenesisGateActive;
   }
 
   reset(): void {
@@ -167,35 +216,38 @@ export class CommandDispatcher {
     this.lastExitCode = 0;
     const carriedIdentity = carryIdentityEnv(this.env);
     this.env = {
-      USER: 'fusuy',
-      HOME: '/home/fusuy',
-      SHELL: '/bin/zsh',
-      TERM: 'xterm-256color',
-      LANG: 'en_US.UTF-8',
-      PATH: '/bin:/usr/bin:/usr/local/bin',
-      EDITOR: 'vim',
-      PAGER: 'less',
-      HOSTNAME: 'workbench',
-      ...carriedIdentity
+      USER: "fusuy",
+      HOME: "/home/fusuy",
+      SHELL: "/bin/zsh",
+      TERM: "xterm-256color",
+      LANG: "en_US.UTF-8",
+      PATH: "/bin:/usr/bin:/usr/local/bin",
+      EDITOR: "vim",
+      PAGER: "less",
+      HOSTNAME: "workbench",
+      ...carriedIdentity,
     };
     this.aliases = {
-      ll: 'ls -la',
-      la: 'ls -a',
-      cls: 'clear'
+      ll: "ls -la",
+      la: "ls -a",
+      cls: "clear",
     };
     clearTerminalOwnedStorage();
     this.processManager.abortForeground();
     this.ctx.vfs.reset();
     this.ctx.history.length = 0;
     if (this.ctx.rabbithole) {
-      this.ctx.rabbithole.state = 'idle';
+      this.ctx.rabbithole.state = "idle";
       this.ctx.rabbithole.stage2Step = 0;
     }
-    if (this.ctx.setPromptBadge) this.ctx.setPromptBadge('');
+    if (this.ctx.setPromptBadge) this.ctx.setPromptBadge("");
     if (this.ctx.setPromptText) this.ctx.setPromptText(null);
   }
 
-  private getExecutionContext(stdinText: string | null = null, signal?: AbortSignal): ExecutionContext {
+  private getExecutionContext(
+    stdinText: string | null = null,
+    signal?: AbortSignal,
+  ): ExecutionContext {
     return {
       vfs: this.ctx.vfs,
       env: this.env,
@@ -206,7 +258,7 @@ export class CommandDispatcher {
       ctx: this.ctx,
       dispatcher: this,
       spawnProcess: (cmd, runner) => this.processManager.spawn(cmd, runner),
-      executeCommand: (raw) => this.execute(raw)
+      executeCommand: (raw) => this.execute(raw),
     };
   }
 
@@ -215,26 +267,34 @@ export class CommandDispatcher {
     if (!trimmed) return;
 
     // 0. Unconditional Full Reset Interception
-    if (trimmed === 'full-reset' || trimmed.startsWith('full-reset ')) {
-      const parts = trimmed.split(' ');
+    if (trimmed === "full-reset" || trimmed.startsWith("full-reset ")) {
+      const parts = trimmed.split(" ");
       const args = parts.slice(1);
-      const isFull = args.includes('--full') || args.includes('-f');
+      const isFull = args.includes("--full") || args.includes("-f");
       this.reset();
       TerminalSessionStore.clear();
       this.ctx.clearOutput();
 
       if (isFull) {
         TerminalSessionStore.purge();
-        if (typeof localStorage !== 'undefined') localStorage.clear();
-        if (typeof sessionStorage !== 'undefined') sessionStorage.clear();
-        if (typeof window !== 'undefined') {
+        if (typeof localStorage !== "undefined") localStorage.clear();
+        if (typeof sessionStorage !== "undefined") sessionStorage.clear();
+        if (typeof window !== "undefined") {
           (window as any).__terminalIsPurged = true;
-          window.dispatchEvent(new CustomEvent('terminal-set-theme', { detail: { theme: 'cyberpunk' } }));
+          window.dispatchEvent(
+            new CustomEvent("terminal-set-theme", {
+              detail: { theme: "cyberpunk" },
+            }),
+          );
           setTimeout(() => {
-            if (typeof localStorage !== 'undefined') localStorage.clear();
-            if (typeof sessionStorage !== 'undefined') sessionStorage.clear();
+            if (typeof localStorage !== "undefined") localStorage.clear();
+            if (typeof sessionStorage !== "undefined") sessionStorage.clear();
             TerminalSessionStore.clear();
-            if (typeof window !== 'undefined' && window.location && typeof window.location.reload === 'function') {
+            if (
+              typeof window !== "undefined" &&
+              window.location &&
+              typeof window.location.reload === "function"
+            ) {
               window.location.reload();
             }
           }, 700);
@@ -275,7 +335,7 @@ export class CommandDispatcher {
     }
 
     // 2. Rabbithole Interception
-    if (this.ctx.rabbithole.state !== 'idle') {
+    if (this.ctx.rabbithole.state !== "idle") {
       this.handleRabbithole(trimmed);
       return;
     }
@@ -287,10 +347,10 @@ export class CommandDispatcher {
       if (signal.aborted) break;
       const chain = chains[i];
 
-      if (chain.type === 'and' && this.lastExitCode !== 0) {
+      if (chain.type === "and" && this.lastExitCode !== 0) {
         continue;
       }
-      if (chain.type === 'or' && this.lastExitCode === 0) {
+      if (chain.type === "or" && this.lastExitCode === 0) {
         continue;
       }
 
@@ -309,10 +369,18 @@ export class CommandDispatcher {
 
   private handleGenesisGate(trimmed: string): void {
     const lower = trimmed.toLowerCase();
-    if (lower === 'exit' || lower === 'quit' || lower === 'back' || lower === 'q' || lower === 'abort') {
+    if (
+      lower === "exit" ||
+      lower === "quit" ||
+      lower === "back" ||
+      lower === "q" ||
+      lower === "abort"
+    ) {
       this.isGenesisGateActive = false;
       if (this.ctx.setPromptText) this.ctx.setPromptText(null);
-      this.ctx.appendOutput('<div class="text-neutral-400 font-mono py-1">// Genesis Token Gate closed. Returned to Unix shell.</div>');
+      this.ctx.appendOutput(
+        '<div class="text-neutral-400 font-mono py-1">// Genesis Token Gate closed. Returned to Unix shell.</div>',
+      );
       return;
     }
 
@@ -321,15 +389,17 @@ export class CommandDispatcher {
       this.isGenesisGateActive = false;
       if (this.ctx.setPromptText) this.ctx.setPromptText(null);
 
-      let decryptedPayload = '';
+      let decryptedPayload = "";
       try {
         decryptedPayload = decryptGenesisChronicle(trimmed);
       } catch {
-        decryptedPayload = '# Error decrypting genesis session payload.';
+        decryptedPayload = "# Error decrypting genesis session payload.";
       }
 
-      if (typeof window !== 'undefined') {
-        (window as unknown as { __GENESIS_PAYLOAD__: string }).__GENESIS_PAYLOAD__ = decryptedPayload;
+      if (typeof window !== "undefined") {
+        (
+          window as unknown as { __GENESIS_PAYLOAD__: string }
+        ).__GENESIS_PAYLOAD__ = decryptedPayload;
       }
 
       this.ctx.appendOutput(`
@@ -339,7 +409,7 @@ export class CommandDispatcher {
     <span class="text-xs bg-green-400 text-black px-2 py-0.5 font-bold">LEVEL ROOT</span>
   </div>
   <div class="p-3 bg-neutral-900 border border-neutral-700 text-xs font-mono space-y-1">
-    <div><strong class="text-[#ffe600]">Solved At:</strong> <span class="text-white">${res.solveDateLocal || 'Verified'}</span></div>
+    <div><strong class="text-[#ffe600]">Solved At:</strong> <span class="text-white">${res.solveDateLocal || "Verified"}</span></div>
     <div><strong class="text-[#ff2a85]">Cryptographic Status:</strong> <span class="text-green-400">HMAC-SHA256 Signature Verified</span></div>
   </div>
 
@@ -362,23 +432,22 @@ ${escapeHtml(decryptedPayload)}
       this.ctx.appendOutput(`
 <div class="p-3 bg-red-950/40 border border-red-500 text-red-400 font-mono text-xs space-y-1 my-1">
   <div class="font-bold">❌ [HANDSHAKE ERROR]: Token Signature Mismatch</div>
-  <div class="text-neutral-300 text-[11px]">Reason: ${res.error || 'Invalid token.'}</div>
+  <div class="text-neutral-300 text-[11px]">Reason: ${res.error || "Invalid token."}</div>
 </div>`);
     }
   }
 
   private handleRabbithole(trimmed: string): void {
-    const lang = this.ctx.vfs.lang || 'tr';
+    const lang = this.ctx.vfs.lang || "tr";
     const res = this.ctx.rabbithole.handleInput(trimmed, lang);
     this.ctx.appendOutput(res.output);
     if (res.completed) {
-      this.ctx.setPromptBadge('👑');
+      this.ctx.setPromptBadge("👑");
       this.ctx.vfs.unlockSecretFiles();
       if (this.ctx.setPromptText) this.ctx.setPromptText(null);
     } else if (res.exit) {
       if (this.ctx.setPromptText) this.ctx.setPromptText(null);
-    } else {
-      if (this.ctx.setPromptText) this.ctx.setPromptText(this.ctx.rabbithole.getPromptText(lang));
-    }
+    } else if (this.ctx.setPromptText)
+      this.ctx.setPromptText(this.ctx.rabbithole.getPromptText(lang));
   }
 }

@@ -1,7 +1,8 @@
 // Real-Time WebAudio ASCII Audio Spectrum Visualizer (CAVA-style)
 // Zero dependencies, renders 60 FPS ASCII block frequency spectrum
 
-import { terminalSound } from './sound.ts';
+import { terminalSound } from "./sound.ts";
+import { warnOnce } from "./diagnostics.ts";
 
 export class CavaVisualizer {
   private mount: HTMLElement;
@@ -10,7 +11,7 @@ export class CavaVisualizer {
   private analyser: AnalyserNode | null = null;
   private dataArray: Uint8Array | null = null;
   private peaks: number[] = [];
-  private colorTheme: 'cyan' | 'amber' | 'matrix' | 'synthwave' = 'cyan';
+  private colorTheme: "cyan" | "amber" | "matrix" | "synthwave" = "cyan";
   private onExitCallback: (() => void) | null = null;
 
   constructor(mount: HTMLElement) {
@@ -20,11 +21,12 @@ export class CavaVisualizer {
   public start(onExit?: () => void) {
     this.onExitCallback = onExit || null;
     this.isActive = true;
-    this.mount.innerHTML = '';
-    this.mount.classList.remove('hidden');
+    this.mount.innerHTML = "";
+    this.mount.classList.remove("hidden");
 
-    const wrapper = document.createElement('div');
-    wrapper.className = 'w-full h-full relative bg-black font-mono select-none overflow-hidden flex flex-col p-4 justify-between';
+    const wrapper = document.createElement("div");
+    wrapper.className =
+      "w-full h-full relative bg-black font-mono select-none overflow-hidden flex flex-col p-4 justify-between";
 
     wrapper.innerHTML = `
       <div class="flex items-center justify-between border-b border-neutral-800 pb-2 text-xs">
@@ -51,12 +53,13 @@ export class CavaVisualizer {
     this.bindEvents();
 
     const numBars = 32;
-    const container = document.getElementById('cava-bars-container');
+    const container = document.getElementById("cava-bars-container");
     if (container) {
-      container.innerHTML = '';
+      container.innerHTML = "";
       for (let i = 0; i < numBars; i++) {
-        const col = document.createElement('div');
-        col.className = 'flex-1 max-w-[24px] h-full flex flex-col justify-end items-center';
+        const col = document.createElement("div");
+        col.className =
+          "flex-1 max-w-[24px] h-full flex flex-col justify-end items-center";
         col.id = `cava-bar-${i}`;
         col.innerHTML = `
           <div class="cava-peak w-full h-0.5 bg-white mb-0.5 opacity-80"></div>
@@ -84,30 +87,33 @@ export class CavaVisualizer {
         this.analyser.smoothingTimeConstant = 0.8;
         this.dataArray = new Uint8Array(this.analyser.frequencyBinCount);
       }
-    } catch {}
+    } catch (err) {
+      warnOnce("visualizer:audio-init", err);
+    }
   }
 
   private bindEvents() {
     const handleKey = (e: KeyboardEvent) => {
       if (!this.isActive) return;
-      if (e.key === 'Escape' || e.key === 'q' || e.key === 'Q') {
+      if (e.key === "Escape" || e.key === "q" || e.key === "Q") {
         e.preventDefault();
         this.stop();
         return;
       }
-      if (e.key === '1') this.setTheme('cyan');
-      else if (e.key === '2') this.setTheme('amber');
-      else if (e.key === '3') this.setTheme('matrix');
-      else if (e.key === '4') this.setTheme('synthwave');
+      if (e.key === "1") this.setTheme("cyan");
+      else if (e.key === "2") this.setTheme("amber");
+      else if (e.key === "3") this.setTheme("matrix");
+      else if (e.key === "4") this.setTheme("synthwave");
     };
 
-    window.addEventListener('keydown', handleKey);
-    (this as any)._cleanupKeys = () => window.removeEventListener('keydown', handleKey);
+    window.addEventListener("keydown", handleKey);
+    (this as any)._cleanupKeys = () =>
+      window.removeEventListener("keydown", handleKey);
   }
 
-  private setTheme(theme: 'cyan' | 'amber' | 'matrix' | 'synthwave') {
+  private setTheme(theme: "cyan" | "amber" | "matrix" | "synthwave") {
     this.colorTheme = theme;
-    const label = document.getElementById('cava-theme-label');
+    const label = document.getElementById("cava-theme-label");
     if (label) label.textContent = `[THEME: ${theme.toUpperCase()}]`;
   }
 
@@ -134,17 +140,20 @@ export class CavaVisualizer {
         const wave1 = Math.sin(now + i * 0.25) * 0.5 + 0.5;
         const wave2 = Math.cos(now * 1.5 - i * 0.15) * 0.3;
         const noise = (Math.random() - 0.5) * 0.08;
-        const val = Math.max(0.04, Math.min(1.0, (wave1 + wave2 + noise) * 0.75));
+        const val = Math.max(
+          0.04,
+          Math.min(1.0, (wave1 + wave2 + noise) * 0.75),
+        );
         values.push(val);
       }
     }
 
     // Color maps
     const themeColors: Record<string, { body: string; peak: string }> = {
-      cyan: { body: '#00f0ff', peak: '#ffe600' },
-      amber: { body: '#ffb000', peak: '#ffffff' },
-      matrix: { body: '#00ff66', peak: '#a3ffc7' },
-      synthwave: { body: '#ff71ce', peak: '#01cdfe' }
+      cyan: { body: "#00f0ff", peak: "#ffe600" },
+      amber: { body: "#ffb000", peak: "#ffffff" },
+      matrix: { body: "#00ff66", peak: "#a3ffc7" },
+      synthwave: { body: "#ff71ce", peak: "#01cdfe" },
     };
     const currentPalette = themeColors[this.colorTheme] || themeColors.cyan;
 
@@ -161,8 +170,8 @@ export class CavaVisualizer {
 
       const barEl = document.getElementById(`cava-bar-${i}`);
       if (barEl) {
-        const body = barEl.querySelector('.cava-body') as HTMLElement;
-        const peak = barEl.querySelector('.cava-peak') as HTMLElement;
+        const body = barEl.querySelector(".cava-body") as HTMLElement;
+        const peak = barEl.querySelector(".cava-peak") as HTMLElement;
         if (body) {
           body.style.height = `${heightPercent}%`;
           body.style.backgroundColor = currentPalette.body;
@@ -184,8 +193,8 @@ export class CavaVisualizer {
     if ((this as any)._cleanupKeys) {
       (this as any)._cleanupKeys();
     }
-    this.mount.innerHTML = '';
-    this.mount.classList.add('hidden');
+    this.mount.innerHTML = "";
+    this.mount.classList.add("hidden");
     if (this.onExitCallback) {
       this.onExitCallback();
     }

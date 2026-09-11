@@ -127,8 +127,28 @@ const { lang = 'tr' } = Astro.props;
     cycleTerminalDifficulty,
     DIFFICULTY_CONFIGS,
     getWelcomeBannerHtml,
+    getTierPromptConfig,
     type TerminalDifficulty
   } from '../utils/terminal/difficulty';
+  import {
+    TUTORIAL_IDLE,
+    tutorialReduce,
+    type TutorialEffect,
+    type TutorialState,
+    type TutorialTransition
+  } from '../utils/terminal/tutorial';
+
+  /**
+   * Every tier owns its difficulty-button colour. A Record<TerminalDifficulty, string> table
+   * means a newly added tier fails to compile until it gets one, instead of silently
+   * inheriting the last `else` branch.
+   */
+  const DIFFICULTY_BUTTON_CLASS: Record<TerminalDifficulty, string> = {
+    beginner: 'px-2 py-0.5 border border-[#10b981] bg-neutral-900 hover:border-[#ffe600] hover:text-[#ffe600] text-[#10b981] font-mono cursor-pointer transition-colors font-bold',
+    intermediate: 'px-2 py-0.5 border border-[#00f0ff] bg-neutral-900 hover:border-[#ffe600] hover:text-[#ffe600] text-[#00f0ff] font-mono cursor-pointer transition-colors font-bold',
+    expert: 'px-2 py-0.5 border border-[#ff2a85] bg-neutral-900 hover:border-[#ffe600] hover:text-[#ffe600] text-[#ff2a85] font-mono cursor-pointer transition-colors font-bold',
+    godmode: 'px-2 py-0.5 border border-[#ff2a85] bg-neutral-900 hover:border-[#ffe600] hover:text-[#ffe600] text-[#ff2a85] font-mono cursor-pointer transition-colors font-bold'
+  };
 
   function setupQuakeTerminal() {
     const rawOverlay = document.getElementById('quake-terminal-overlay');
@@ -227,13 +247,7 @@ const { lang = 'tr' } = Astro.props;
       const activeLang = vfs.lang;
       const label = activeLang === 'tr' ? conf.badgeTr : conf.badgeEn;
       diffBtn.textContent = `${conf.icon} ${label}`;
-      if (diff === 'beginner') {
-        diffBtn.className = 'px-2 py-0.5 border border-[#10b981] bg-neutral-900 hover:border-[#ffe600] hover:text-[#ffe600] text-[#10b981] font-mono cursor-pointer transition-colors font-bold';
-      } else if (diff === 'intermediate') {
-        diffBtn.className = 'px-2 py-0.5 border border-[#00f0ff] bg-neutral-900 hover:border-[#ffe600] hover:text-[#ffe600] text-[#00f0ff] font-mono cursor-pointer transition-colors font-bold';
-      } else {
-        diffBtn.className = 'px-2 py-0.5 border border-[#ff2a85] bg-neutral-900 hover:border-[#ffe600] hover:text-[#ffe600] text-[#ff2a85] font-mono cursor-pointer transition-colors font-bold';
-      }
+      diffBtn.className = DIFFICULTY_BUTTON_CLASS[diff];
     }
     updateDifficultyButtonState();
 
@@ -261,30 +275,19 @@ const { lang = 'tr' } = Astro.props;
         input.placeholder = activeLang === 'tr' 
           ? "cevabınızı girin... (çıkmak için 'exit' yazın)" 
           : "enter your answer... (type 'exit' to abort)";
-      } else if (diff === 'beginner') {
-        const displayPath = vfs.getDisplayPath();
-        promptLabel.textContent = `🌱 beginner${promptBadge}@workbench:${displayPath}$`;
-        promptLabel.className = 'text-[#10b981] font-black text-xs sm:text-sm whitespace-nowrap';
-        input.placeholder = activeLang === 'tr' 
-          ? "komut yazın veya butonlara tıklayın... (örn: whoami, projects, ls)" 
-          : "type command or click chips... (e.g. whoami, projects, ls)";
-      } else if (diff === 'intermediate') {
-        const displayPath = vfs.getDisplayPath();
-        promptLabel.textContent = `⚡ dev${promptBadge}@workbench:${displayPath}$`;
-        promptLabel.className = 'text-[#00f0ff] font-black text-xs sm:text-sm whitespace-nowrap';
-        input.placeholder = activeLang === 'tr' 
-          ? "unix komutu yazın... (örn: help, ls, cat manifesto.md, snake)" 
-          : "type unix command... (e.g. help, ls, cat manifesto.md, snake)";
       } else {
-        const displayPath = vfs.getDisplayPath();
-        const user = dispatcher?.getEnv('USER') || currentIdent.username;
-        const host = dispatcher?.getEnv('HOSTNAME') || currentIdent.hostname;
-        const uIcon = dispatcher?.getEnv('UNIVERSE_ICON') || currentIdent.universeIcon || '💀';
-        promptLabel.textContent = `${uIcon} ${user}${promptBadge}@${host}:${displayPath}$`;
-        promptLabel.className = 'text-[#ff2a85] font-black text-xs sm:text-sm whitespace-nowrap';
-        input.placeholder = activeLang === 'tr' 
-          ? "komut yazın... (örn: help, ls, rabbithole, vim)" 
-          : "type command... (e.g. help, ls, rabbithole, vim)";
+        // Tier-dependent rows live in difficulty.ts: every tier owns an explicit entry,
+        // so a new tier cannot silently fall through into another tier's prompt.
+        const tierPrompt = getTierPromptConfig(diff);
+        promptLabel.textContent = tierPrompt.label({
+          badge: promptBadge,
+          path: vfs.getDisplayPath(),
+          user: dispatcher?.getEnv('USER') || currentIdent.username,
+          host: dispatcher?.getEnv('HOSTNAME') || currentIdent.hostname,
+          icon: dispatcher?.getEnv('UNIVERSE_ICON') || currentIdent.universeIcon || '💀'
+        });
+        promptLabel.className = tierPrompt.className;
+        input.placeholder = activeLang === 'tr' ? tierPrompt.placeholderTr : tierPrompt.placeholderEn;
       }
       updateWelcomeBanner();
     }
@@ -527,124 +530,31 @@ const { lang = 'tr' } = Astro.props;
       updatePrompt();
     }
 
-    // First-boot [y/N] interactive tutorial (first-ever mount only; never persisted to session)
+    // First-boot [y/N] interactive tutorial (first-ever mount only; never persisted to session).
+    // Every decision lives in the pure machine (src/utils/terminal/tutorial.ts); this shell only
+    // remembers where the tour is, stores the done-marker and writes the returned HTML.
     const TUTORIAL_DONE_KEY = '_sys_terminal_tutorial_done';
-    let tutorialPhase: 'ask' | number | null = null;
+    let tutorial: TutorialState = TUTORIAL_IDLE;
     function persistTutorialChoice(value: string): void {
       try {
         if (typeof localStorage !== 'undefined') localStorage.setItem(TUTORIAL_DONE_KEY, value);
       } catch { /* ignore storage errors */ }
     }
-    function tutorialAskHtml(): string {
-      const tr = vfs.lang === 'tr';
-      return `
-<div class="p-3 bg-neutral-900 border border-[#ffe600] font-mono text-xs space-y-1.5 my-1">
-  <div class="text-[#ffe600] font-bold">👋 Welcome to FUSUY OS v2.6. Would you like a quick interactive tutorial? [y/N]</div>
-  ${tr ? '<div class="text-neutral-400 text-[11px]">Hızlı bir interaktif tur ister misiniz? [y/N]</div>' : ''}
-</div>`;
-    }
-    function tutorialStepHtml(step: number): string {
-      const tr = vfs.lang === 'tr';
-      const en = [
-        'Step 1/5 — type <code class="text-white">help</code> to see every command.',
-        'Step 2/5 — type <code class="text-white">ls</code> to list the files here.',
-        'Step 3/5 — type <code class="text-white">cat manifesto.md</code> to read a file.',
-        'Step 4/5 — type <code class="text-white">theme</code> to switch the phosphor palette.',
-        'Step 5/5 — type <code class="text-white">snake</code> to play. Afterwards try <code class="text-white">rabbithole</code>… a deeper puzzle waits.'
-      ];
-      const trSteps = [
-        'Adım 1/5 — tüm komutları görmek için <code class="text-white">help</code> yazın.',
-        'Adım 2/5 — buradaki dosyaları listelemek için <code class="text-white">ls</code> yazın.',
-        'Adım 3/5 — bir dosyayı okumak için <code class="text-white">cat manifesto.md</code> yazın.',
-        'Adım 4/5 — fosfor paletini değiştirmek için <code class="text-white">theme</code> yazın.',
-        'Adım 5/5 — oynamak için <code class="text-white">snake</code> yazın. Sonra <code class="text-white">rabbithole</code> yazmayı deneyin… daha derin bir bulmaca bekliyor.'
-      ];
-      return `
-<div class="p-3 bg-neutral-900 border border-[#00f0ff] font-mono text-xs space-y-1 my-1">
-  <div class="text-[#00f0ff] font-bold">🎓 ${(tr ? trSteps[step] : en[step]) || ''}</div>
-  <div class="text-neutral-500 text-[10px]">(${tr ? 'bitirmek için <code class="text-white">skip</code> yazın' : 'type <code class="text-white">skip</code> to end the tutorial'})</div>
-</div>`;
-    }
-    function tutorialReminderHtml(step: number): string {
-      const tr = vfs.lang === 'tr';
-      const expected = ['help', 'ls', 'cat manifesto.md', 'theme', 'snake'][step] || 'help';
-      return `
-<div class="p-2.5 bg-neutral-900 border border-neutral-700 font-mono text-xs my-1">
-  <div class="text-neutral-300">${tr ? 'Turda kalalım' : "Let's stay on track"} — <code class="text-[#ffe600]">${expected}</code> ${tr ? 'yazın.' : 'is the next step.'} <span class="text-neutral-500">(${tr ? 'çıkmak için' : 'to quit'}: <code class="text-white">skip</code>)</span></div>
-</div>`;
-    }
-    function tutorialDismissHtml(): string {
-      const tr = vfs.lang === 'tr';
-      return `<div class="p-2.5 bg-neutral-900 border border-neutral-700 font-mono text-xs my-1"><div class="text-neutral-400">${tr ? 'Tur kapatıldı. İstediğiniz zaman <code class="text-white">help</code> yazın.' : 'Tutorial dismissed. Type <code class="text-white">help</code> anytime.'}</div></div>`;
-    }
-    function tutorialCompleteHtml(): string {
-      const tr = vfs.lang === 'tr';
-      return `
-<div class="p-3 bg-neutral-900 border border-[#10b981] font-mono text-xs space-y-1 my-1">
-  <div class="text-[#10b981] font-bold">✔ ${tr ? 'Tur tamamlandı!' : 'Tutorial complete!'}</div>
-  <div class="text-neutral-300 text-[11px]">${tr ? 'Gerçek oyun <code class="text-white">rabbithole</code> komutunun arkasında gizli — söylentiler <code class="text-white">~/.zshrc</code> dosyasından bahsediyor. İyi eğlenceler.' : 'The real game hides behind <code class="text-white">rabbithole</code> — and rumors mention <code class="text-white">~/.zshrc</code>. Have fun.'}</div>
-</div>`;
-    }
-    function tutorialEcho(raw: string): void {
-      appendOutput(`<div class="text-neutral-400 font-mono"><span class="text-[#10b981]">${promptLabel.textContent}</span> ${raw}</div>`);
-    }
-    function tutorialMatchesStep(step: number, raw: string): boolean {
-      const t = raw.trim().toLowerCase();
-      if (step === 0) return t === 'help' || t.startsWith('help ');
-      if (step === 1) return t === 'ls' || t.startsWith('ls ');
-      if (step === 2) return /^cat\s+\S+/.test(t);
-      if (step === 3) return t === 'theme' || t.startsWith('theme ');
-      if (step === 4) return t === 'snake' || t.startsWith('snake ') || t === 'rabbithole' || t.startsWith('rabbithole ');
-      return false;
-    }
-    function tutorialGate(raw: string): 'consumed' | 'proceed' | 'abort' {
-      const t = raw.trim().toLowerCase();
-      if (tutorialPhase === 'ask') {
-        if (t === 'y' || t === 'yes' || t === 'evet' || t === 'e') {
-          tutorialEcho(raw);
-          persistTutorialChoice('y');
-          tutorialPhase = 0;
-          appendOutput(tutorialStepHtml(0));
-          return 'consumed';
-        }
-        tutorialEcho(raw);
-        persistTutorialChoice('n');
-        tutorialPhase = null;
-        appendOutput(tutorialDismissHtml());
-        return 'proceed';
+    function applyTutorialEffect(effect: TutorialEffect): void {
+      if (effect.echo !== undefined) {
+        appendOutput(`<div class="text-neutral-400 font-mono"><span class="text-[#10b981]">${promptLabel.textContent}</span> ${effect.echo}</div>`);
       }
-      const step = tutorialPhase as number;
-      if (t === 'skip') {
-        tutorialEcho(raw);
-        persistTutorialChoice('skipped');
-        tutorialPhase = null;
-        appendOutput(tutorialDismissHtml());
-        return 'consumed';
-      }
-      if (tutorialMatchesStep(step, raw)) return 'proceed';
-      tutorialEcho(raw);
-      appendOutput(tutorialReminderHtml(step));
-      return 'consumed';
-    }
-    function advanceTutorial(): void {
-      if (typeof tutorialPhase !== 'number') return;
-      const next = tutorialPhase + 1;
-      if (next > 4) {
-        tutorialPhase = null;
-        persistTutorialChoice('done');
-        appendOutput(tutorialCompleteHtml());
-      } else {
-        tutorialPhase = next;
-        appendOutput(tutorialStepHtml(next));
-      }
+      if (effect.persist !== undefined) persistTutorialChoice(effect.persist);
+      if (effect.html !== undefined) appendOutput(effect.html);
     }
     let tutorialSeen: string | null = null;
     try {
       tutorialSeen = typeof localStorage !== 'undefined' ? localStorage.getItem(TUTORIAL_DONE_KEY) : 'unavailable';
     } catch { tutorialSeen = 'unavailable'; }
     if (!savedSession && tutorialSeen === null) {
-      tutorialPhase = 'ask';
-      appendOutput(tutorialAskHtml());
+      const intro = tutorialReduce(TUTORIAL_IDLE, { kind: 'boot', lang: vfs.lang });
+      tutorial = intro.state;
+      applyTutorialEffect(intro.effect);
     }
 
     window.addEventListener('beforeunload', persistSession);
@@ -795,8 +705,12 @@ const { lang = 'tr' } = Astro.props;
         if (getTerminalDifficulty() === 'godmode' && dispatcher.lastExitCode !== 0) {
           window.dispatchEvent(new CustomEvent('terminal-glitch', { detail: { duration: 600 } }));
         }
-        if (tutorialPhase !== null && typeof tutorialPhase === 'number' && tutorialMatchesStep(tutorialPhase, cmdToRun)) {
-          advanceTutorial();
+        if (tutorial.status === 'active') {
+          const transition = tutorialReduce(tutorial, { kind: 'submit', raw: cmdToRun, lang: vfs.lang });
+          if (transition.gate === 'proceed') {
+            tutorial = transition.state;
+            applyTutorialEffect(transition.effect);
+          }
         }
         updatePrompt();
         persistSession();
@@ -984,12 +898,17 @@ const { lang = 'tr' } = Astro.props;
         }
 
         // First-boot tutorial gate (consumes off-track input; matched steps fall through)
-        let tutorialAdvance = false;
-        if (tutorialPhase !== null) {
-          const gate = tutorialGate(raw);
-          if (gate === 'consumed') return;
-          if (gate === 'proceed') tutorialAdvance = true;
-          else tutorialPhase = null;
+        let tutorialAfter: TutorialTransition | null = null;
+        if (tutorial.status !== 'idle') {
+          const transition = tutorialReduce(tutorial, { kind: 'submit', raw, lang: vfs.lang });
+          if (transition.gate === 'proceed') {
+            // Step satisfied — the next banner lands after the command's own output.
+            tutorialAfter = transition;
+          } else {
+            tutorial = transition.state;
+            applyTutorialEffect(transition.effect);
+            if (transition.gate === 'consumed') return;
+          }
         }
         if (raw.trim()) {
           history.push(raw);
@@ -1002,7 +921,10 @@ const { lang = 'tr' } = Astro.props;
         if (getTerminalDifficulty() === 'godmode' && dispatcher.lastExitCode !== 0) {
           window.dispatchEvent(new CustomEvent('terminal-glitch', { detail: { duration: 600 } }));
         }
-        if (tutorialAdvance) advanceTutorial();
+        if (tutorialAfter) {
+          tutorial = tutorialAfter.state;
+          applyTutorialEffect(tutorialAfter.effect);
+        }
         updatePrompt();
         persistSession();
       }

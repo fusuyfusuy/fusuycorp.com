@@ -1,145 +1,239 @@
-import type { CommandDef } from '../types.ts';
-import { escapeHtml } from '../ansi.ts';
-import { terminalSound } from '../sound.ts';
-import { parseCliArgs } from '../parser.ts';
-import { getTerminalI18n } from '../i18n.ts';
-import { SCI_FI_IDENTITIES, rerollUserIdentity, getOrAssignUserIdentity, setUserIdentityByName, type SciFiIdentity } from '../identities.ts';
+import type { CommandDef } from "../types.ts";
+import { escapeHtml } from "../ansi.ts";
+import { terminalSound } from "../sound.ts";
+import { parseCliArgs } from "../parser.ts";
+import { getTerminalI18n } from "../i18n.ts";
+import {
+  SCI_FI_IDENTITIES,
+  rerollUserIdentity,
+  getOrAssignUserIdentity,
+  setUserIdentityByName,
+  DEFAULT_HOSTNAME,
+  type SciFiIdentity,
+} from "../identities.ts";
+import { RABBITHOLE_STORAGE_KEYS } from "../rabbithole.ts";
 
 export const uiCommands: CommandDef[] = [
   {
-    name: 'theme',
-    description: 'Switch terminal color palette and phosphor monitor theme',
+    name: "theme",
+    description: "Switch terminal color palette and phosphor monitor theme",
     man: {
       name: "theme - customize terminal color palette and phosphor emulation",
-      synopsis: "theme <amber|matrix|apple-ii|cyberpunk|synthwave|dracula|monokai|solarized-dark|nord|monochrome>",
+      synopsis:
+        "theme <amber|matrix|apple-ii|cyberpunk|synthwave|dracula|monokai|solarized-dark|nord|monochrome>",
       desc: "Switch the terminal color scheme dynamically. Supports authentic monochrome phosphor CRT palettes.",
-      examples: ["theme amber", "theme matrix", "theme apple-ii", "theme cyberpunk", "theme synthwave"]
+      examples: [
+        "theme amber",
+        "theme matrix",
+        "theme apple-ii",
+        "theme cyberpunk",
+        "theme synthwave",
+      ],
     },
     execute: (args, ctx) => {
-      const lang = ctx?.vfs?.lang || 'tr';
+      const lang = ctx?.vfs?.lang || "tr";
       const i18n = getTerminalI18n(lang);
-      const chosen = (args[0] || '').toLowerCase();
-      const valid = ['cyberpunk', 'amber', 'matrix', 'apple-ii', 'synthwave', 'dracula', 'monokai', 'solarized-dark', 'nord', 'monochrome'];
+      const chosen = (args[0] || "").toLowerCase();
+      const valid = [
+        "cyberpunk",
+        "amber",
+        "matrix",
+        "apple-ii",
+        "synthwave",
+        "dracula",
+        "monokai",
+        "solarized-dark",
+        "nord",
+        "monochrome",
+      ];
       if (!valid.includes(chosen)) {
         return { error: i18n.usages.theme, exitCode: 1 };
       }
-      if (typeof window !== 'undefined') {
-        window.dispatchEvent(new CustomEvent('terminal-set-theme', { detail: { theme: chosen } }));
+      if (typeof window !== "undefined") {
+        window.dispatchEvent(
+          new CustomEvent("terminal-set-theme", { detail: { theme: chosen } }),
+        );
       }
-      return { html: `<div class="text-[#00f0ff] font-mono text-xs">🎨 Color theme switched to <strong class="uppercase text-[#ffe600]">${chosen}</strong>. (Persisted)</div>`, exitCode: 0 };
-    }
+      return {
+        html: `<div class="text-[#00f0ff] font-mono text-xs">🎨 Color theme switched to <strong class="uppercase text-[#ffe600]">${chosen}</strong>. (Persisted)</div>`,
+        exitCode: 0,
+      };
+    },
   },
   {
-    name: 'glitch',
-    description: 'Trigger analog CRT EMP interference and scanline tear glitch',
+    name: "glitch",
+    description: "Trigger analog CRT EMP interference and scanline tear glitch",
     man: {
       name: "glitch - simulate analog CRT EMP distortion and scanline jitter",
       synopsis: "glitch [durationMs]",
       desc: "Simulate electronic signal interference, chromatic aberration displacement, and horizontal sync drift.",
-      examples: ["glitch", "glitch 1000"]
+      examples: ["glitch", "glitch 1000"],
     },
     execute: (args) => {
       const parsed = parseCliArgs(args);
-      const duration = parseInt(parsed.positional[0] || '600', 10);
-      if (typeof window !== 'undefined') {
-        window.dispatchEvent(new CustomEvent('terminal-glitch', { detail: { duration } }));
+      const duration = parseInt(parsed.positional[0] || "600", 10);
+      if (typeof window !== "undefined") {
+        window.dispatchEvent(
+          new CustomEvent("terminal-glitch", { detail: { duration } }),
+        );
       }
       terminalSound.playGlitch();
-      return { html: `<div class="text-[#ff2a85] font-mono text-xs font-bold animate-pulse">⚡ EMP SIGNAL INTERFERENCE DETECTED (${duration}ms)</div>`, exitCode: 0 };
-    }
+      return {
+        html: `<div class="text-[#ff2a85] font-mono text-xs font-bold animate-pulse">⚡ EMP SIGNAL INTERFERENCE DETECTED (${duration}ms)</div>`,
+        exitCode: 0,
+      };
+    },
   },
   {
-    name: 'crt',
-    description: 'Toggle retro CRT monitor scanlines & bloom shader',
+    name: "crt",
+    description: "Toggle retro CRT monitor scanlines & bloom shader",
     man: {
       name: "crt - toggle retro CRT monitor scanlines & bloom",
       synopsis: "crt [on|off|toggle]",
       desc: "Enable or disable retro cathode-ray tube raster scanlines and phosphor bloom.",
-      examples: ["crt on", "crt off", "crt toggle"]
+      examples: ["crt on", "crt off", "crt toggle"],
     },
     execute: (args) => {
-      const mode = (args[0] || 'toggle').toLowerCase();
-      if (typeof window !== 'undefined') {
-        window.dispatchEvent(new CustomEvent('terminal-toggle-crt', { detail: { mode } }));
+      const mode = (args[0] || "toggle").toLowerCase();
+      if (typeof window !== "undefined") {
+        window.dispatchEvent(
+          new CustomEvent("terminal-toggle-crt", { detail: { mode } }),
+        );
       }
-      return { html: `<div class="text-[#00f0ff] font-mono text-xs">📺 CRT Raster Scanline Mode Toggled.</div>`, exitCode: 0 };
-    }
+      return {
+        html: `<div class="text-[#00f0ff] font-mono text-xs">📺 CRT Raster Scanline Mode Toggled.</div>`,
+        exitCode: 0,
+      };
+    },
   },
   {
-    name: 'sound',
-    description: 'Toggle and configure procedural mechanical switch audio clicks and chimes',
+    name: "sound",
+    description:
+      "Toggle and configure procedural mechanical switch audio clicks and chimes",
     man: {
       name: "sound - configure WebAudio mechanical switch sound effects",
       synopsis: "sound [on|off|toggle|switch <preset>|test]",
       desc: "Configure keyboard mechanical switch acoustics, terminal bell, and audio feedback. Available presets: default, ibm-model-m, cherry-blue, sci-fi-relay, cyberdeck.",
-      examples: ["sound on", "sound switch ibm-model-m", "sound switch sci-fi-relay", "sound switch cyberdeck", "sound test"]
+      examples: [
+        "sound on",
+        "sound switch ibm-model-m",
+        "sound switch sci-fi-relay",
+        "sound switch cyberdeck",
+        "sound test",
+      ],
     },
     execute: (args, ctx) => {
-      const lang = ctx?.vfs?.lang || 'tr';
+      const lang = ctx?.vfs?.lang || "tr";
       const i18n = getTerminalI18n(lang);
       const parsed = parseCliArgs(args, {
-        subcommands: ['switch', 'profile', 'preset', 'test', 'on', 'off', 'toggle']
+        subcommands: [
+          "switch",
+          "profile",
+          "preset",
+          "test",
+          "on",
+          "off",
+          "toggle",
+        ],
       });
 
-      const sub = parsed.subcommand || (args[0] || 'toggle').toLowerCase();
-      if (sub === 'switch' || sub === 'profile' || sub === 'preset') {
-        const preset = (parsed.positional[0] || args[1] || '').toLowerCase() as any;
-        const valid = ['default', 'ibm-model-m', 'cherry-blue', 'sci-fi-relay', 'cyberdeck'];
+      const sub = parsed.subcommand || (args[0] || "toggle").toLowerCase();
+      if (sub === "switch" || sub === "profile" || sub === "preset") {
+        const preset = (
+          parsed.positional[0] ||
+          args[1] ||
+          ""
+        ).toLowerCase() as any;
+        const valid = [
+          "default",
+          "ibm-model-m",
+          "cherry-blue",
+          "sci-fi-relay",
+          "cyberdeck",
+        ];
         if (valid.includes(preset)) {
           terminalSound.setSwitchProfile(preset);
           terminalSound.playKeyClick(true);
           return {
             html: `<div class="text-[#00f0ff] font-mono text-xs">⌨️ Mechanical Switch Acoustic Profile set to: <strong class="text-[#ffe600]">${preset}</strong> (Persisted)</div>`,
-            exitCode: 0
+            exitCode: 0,
           };
         }
         return {
           error: i18n.usages.sound,
-          exitCode: 1
+          exitCode: 1,
         };
       }
 
-      if (sub === 'test') {
+      if (sub === "test") {
         terminalSound.playKeyClick(false);
         setTimeout(() => terminalSound.playKeyClick(true), 120);
         setTimeout(() => terminalSound.playTerminalBell(false), 240);
         return {
           html: `<div class="text-[#00f0ff] font-mono text-xs">🔔 Sound test executed (Click + Enter + Bell) with profile: <strong class="text-[#ffe600]">${terminalSound.switchProfile}</strong></div>`,
-          exitCode: 0
+          exitCode: 0,
         };
       }
 
       let newState = false;
-      if (sub === 'on' || sub === '1') newState = terminalSound.setEnabled(true);
-      else if (sub === 'off' || sub === '0') newState = terminalSound.setEnabled(false);
+      if (sub === "on" || sub === "1")
+        newState = terminalSound.setEnabled(true);
+      else if (sub === "off" || sub === "0")
+        newState = terminalSound.setEnabled(false);
       else newState = terminalSound.toggle();
 
       return {
-        html: `<div class="text-[#00f0ff] font-mono text-xs">🔊 Terminal WebAudio Sound: <strong class="${newState ? 'text-green-400' : 'text-red-400'}">${newState ? 'ENABLED' : 'MUTED'}</strong> | Profile: <span class="text-[#ffe600]">${terminalSound.switchProfile}</span></div>`,
-        exitCode: 0
+        html: `<div class="text-[#00f0ff] font-mono text-xs">🔊 Terminal WebAudio Sound: <strong class="${newState ? "text-green-400" : "text-red-400"}">${newState ? "ENABLED" : "MUTED"}</strong> | Profile: <span class="text-[#ffe600]">${terminalSound.switchProfile}</span></div>`,
+        exitCode: 0,
       };
-    }
+    },
   },
   {
-    name: 'ambient',
-    description: 'Generative WebAudio cybernetic soundscapes and ambient synthesizer',
+    name: "ambient",
+    description:
+      "Generative WebAudio cybernetic soundscapes and ambient synthesizer",
     man: {
       name: "ambient - generative cybernetic ambient soundscape engine",
       synopsis: "ambient <drone|rain|engine|off|volume <0-100>|status>",
       desc: "Controls procedural zero-asset real-time WebAudio background soundscapes. Features sub-bass Sprawl drone, cyberpunk rain tape-hiss, and warp engine hum.",
-      examples: ["ambient drone", "ambient rain", "ambient engine", "ambient volume 40", "ambient off", "ambient status"]
+      examples: [
+        "ambient drone",
+        "ambient rain",
+        "ambient engine",
+        "ambient volume 40",
+        "ambient off",
+        "ambient status",
+      ],
     },
     execute: (args, ctx) => {
-      const lang = ctx?.vfs?.lang || 'tr';
+      const lang = ctx?.vfs?.lang || "tr";
       const i18n = getTerminalI18n(lang);
       const parsed = parseCliArgs(args, {
-        subcommands: ['volume', 'vol', 'drone', 'rain', 'engine', 'off', 'status'],
-        valueFlags: ['-v', '--volume']
+        subcommands: [
+          "volume",
+          "vol",
+          "drone",
+          "rain",
+          "engine",
+          "off",
+          "status",
+        ],
+        valueFlags: ["-v", "--volume"],
       });
 
-      const mode = parsed.subcommand || (args[0] || 'status').toLowerCase();
-      if (mode === 'volume' || mode === 'vol' || parsed.values['--volume'] || parsed.values['-v']) {
-        const valStr = parsed.values['--volume'] || parsed.values['-v'] || parsed.positional[0] || args[1] || '25';
+      const mode = parsed.subcommand || (args[0] || "status").toLowerCase();
+      if (
+        mode === "volume" ||
+        mode === "vol" ||
+        parsed.values["--volume"] ||
+        parsed.values["-v"]
+      ) {
+        const valStr =
+          parsed.values["--volume"] ||
+          parsed.values["-v"] ||
+          parsed.positional[0] ||
+          args[1] ||
+          "25";
         const val = parseInt(valStr, 10);
         if (isNaN(val) || val < 0 || val > 100) {
           return { error: i18n.usages.ambient, exitCode: 1 };
@@ -147,23 +241,29 @@ export const uiCommands: CommandDef[] = [
         const updated = terminalSound.setAmbientVolume(val);
         return {
           html: `<div class="text-[#00f0ff] font-mono text-xs">🎚️ Ambient Soundscape Volume: <strong class="text-[#ffe600]">${updated}%</strong></div>`,
-          exitCode: 0
+          exitCode: 0,
         };
       }
 
-      if (mode === 'drone' || mode === 'rain' || mode === 'engine' || mode === 'off') {
+      if (
+        mode === "drone" ||
+        mode === "rain" ||
+        mode === "engine" ||
+        mode === "off"
+      ) {
         const active = terminalSound.setAmbient(mode);
-        const desc = mode === 'drone'
-          ? 'Deep Sprawl Sub-Bass Generative Drone (55Hz dual detuned saw/sine with resonant LFO lowpass)'
-          : mode === 'rain'
-          ? 'Cyberpunk Rain & Brownian Analog Tape Hiss (Bandpass filtered noise)'
-          : mode === 'engine'
-          ? 'Starship Warp Reactor Hum (Harmonic triangle with tremolo lowpass)'
-          : 'Ambient Soundscape Disabled';
+        const desc =
+          mode === "drone"
+            ? "Deep Sprawl Sub-Bass Generative Drone (55Hz dual detuned saw/sine with resonant LFO lowpass)"
+            : mode === "rain"
+              ? "Cyberpunk Rain & Brownian Analog Tape Hiss (Bandpass filtered noise)"
+              : mode === "engine"
+                ? "Starship Warp Reactor Hum (Harmonic triangle with tremolo lowpass)"
+                : "Ambient Soundscape Disabled";
 
         return {
           html: `<div class="text-[#00f0ff] font-mono text-xs">🌌 Ambient Soundscape: <strong class="text-[#ffe600]">${active.toUpperCase()}</strong> at <span class="text-[#10b981]">${terminalSound.volume}%</span> volume.<br/><span class="text-neutral-400 text-[11px]">${desc}</span></div>`,
-          exitCode: 0
+          exitCode: 0,
         };
       }
 
@@ -176,119 +276,178 @@ export const uiCommands: CommandDef[] = [
     Adjust volume: <code class="text-white">ambient volume &lt;0-100&gt;</code>
   </div>
 </div>`,
-        exitCode: 0
+        exitCode: 0,
       };
-    }
+    },
   },
   {
-    name: 'fullscreen',
-    description: 'Toggle full-window terminal view',
+    name: "fullscreen",
+    description: "Toggle full-window terminal view",
     man: {
       name: "fullscreen - toggle full-window terminal view",
       synopsis: "fullscreen",
       desc: "Expand the Quake terminal to occupy the entire browser viewport.",
-      examples: ["fullscreen"]
+      examples: ["fullscreen"],
     },
     execute: () => {
-      if (typeof window !== 'undefined') {
-        window.dispatchEvent(new CustomEvent('toggle-terminal-fullscreen'));
+      if (typeof window !== "undefined") {
+        window.dispatchEvent(new CustomEvent("toggle-terminal-fullscreen"));
       }
-      return { html: `<div class="text-[#ffe600] font-mono text-xs">⛶ Terminal Viewport Mode Toggled.</div>`, exitCode: 0 };
-    }
+      return {
+        html: `<div class="text-[#ffe600] font-mono text-xs">⛶ Terminal Viewport Mode Toggled.</div>`,
+        exitCode: 0,
+      };
+    },
   },
   {
-    name: 'lang',
-    aliases: ['dil'],
-    description: 'Switch terminal and VFS locale (tr/en)',
+    name: "lang",
+    aliases: ["dil"],
+    description: "Switch terminal and VFS locale (tr/en)",
     man: {
       name: "lang - switch terminal and VFS locale",
       synopsis: "lang <tr|en>",
       desc: "Switch active terminal UI, virtual file system, and browser page between Turkish and English.",
-      examples: ["lang tr", "lang en"]
+      examples: ["lang tr", "lang en"],
     },
     execute: (args, ctx) => {
-      const lang = ctx?.vfs?.lang || 'tr';
+      const lang = ctx?.vfs?.lang || "tr";
       const i18n = getTerminalI18n(lang);
       const parsed = parseCliArgs(args);
-      const targetLang = (parsed.positional[0] || '').toLowerCase();
-      if (targetLang === 'tr') {
-        ctx.vfs.setLanguage('tr');
-        if (ctx?.env) ctx.env.LANG = 'tr_TR.UTF-8';
-        if (typeof document !== 'undefined') document.documentElement.lang = 'tr';
-        if (typeof window !== 'undefined') {
-          window.dispatchEvent(new CustomEvent('terminal-lang-updated', { detail: { lang: 'tr' } }));
+      const targetLang = (parsed.positional[0] || "").toLowerCase();
+      if (targetLang === "tr") {
+        ctx.vfs.setLanguage("tr");
+        if (ctx?.env) ctx.env.LANG = "tr_TR.UTF-8";
+        if (typeof document !== "undefined")
+          document.documentElement.lang = "tr";
+        if (typeof window !== "undefined") {
+          window.dispatchEvent(
+            new CustomEvent("terminal-lang-updated", {
+              detail: { lang: "tr" },
+            }),
+          );
         }
-        return { html: '<div class="text-[#ffe600] font-bold">⚡ Terminal dili TÜRKÇE (TR) olarak güncellendi. Sanal dosya sistemi senkronize edildi.</div>', exitCode: 0 };
-      } else if (targetLang === 'en') {
-        ctx.vfs.setLanguage('en');
-        if (ctx?.env) ctx.env.LANG = 'en_US.UTF-8';
-        if (typeof document !== 'undefined') document.documentElement.lang = 'en';
-        if (typeof window !== 'undefined') {
-          window.dispatchEvent(new CustomEvent('terminal-lang-updated', { detail: { lang: 'en' } }));
+        return {
+          html: '<div class="text-[#ffe600] font-bold">⚡ Terminal dili TÜRKÇE (TR) olarak güncellendi. Sanal dosya sistemi senkronize edildi.</div>',
+          exitCode: 0,
+        };
+      } else if (targetLang === "en") {
+        ctx.vfs.setLanguage("en");
+        if (ctx?.env) ctx.env.LANG = "en_US.UTF-8";
+        if (typeof document !== "undefined")
+          document.documentElement.lang = "en";
+        if (typeof window !== "undefined") {
+          window.dispatchEvent(
+            new CustomEvent("terminal-lang-updated", {
+              detail: { lang: "en" },
+            }),
+          );
         }
-        return { html: '<div class="text-[#00f0ff] font-bold">⚡ Terminal language set to ENGLISH (EN). Virtual file system synchronized.</div>', exitCode: 0 };
+        return {
+          html: '<div class="text-[#00f0ff] font-bold">⚡ Terminal language set to ENGLISH (EN). Virtual file system synchronized.</div>',
+          exitCode: 0,
+        };
       }
-      return { html: `<div class="text-xs font-mono text-neutral-300">${i18n.usages.lang}</div>`, exitCode: 0 };
-    }
+      return {
+        html: `<div class="text-xs font-mono text-neutral-300">${i18n.usages.lang}</div>`,
+        exitCode: 0,
+      };
+    },
   },
   {
-    name: 'goto',
-    description: 'Navigate browser immediately to internal URL route',
+    name: "goto",
+    description: "Navigate browser immediately to internal URL route",
     man: {
       name: "goto - navigate browser to specific URL route",
       synopsis: "goto <route>",
       desc: "Instruct browser to navigate immediately to any route on yusufakcakaya.com.",
-      examples: ["goto /whoami", "goto /sandboxes/boids", "goto /discussions", "goto /viblog"]
+      examples: [
+        "goto /whoami",
+        "goto /sandboxes/boids",
+        "goto /discussions",
+        "goto /viblog",
+      ],
     },
     execute: (args, ctx) => {
-      const lang = ctx?.vfs?.lang || 'tr';
+      const lang = ctx?.vfs?.lang || "tr";
       const i18n = getTerminalI18n(lang);
       const parsed = parseCliArgs(args);
-      let dest = (parsed.positional[0] || '').trim();
+      let dest = (parsed.positional[0] || "").trim();
       if (!dest) return { error: i18n.usages.goto, exitCode: 1 };
-      if (dest.includes('://') || dest.startsWith('//')) {
-        return { error: lang === 'tr' ? "goto: harici protokollere izin verilmez. Dahili rotaları kullanın (örn: goto /whoami)" : "goto: external protocols not allowed. Use internal routes (e.g. goto /whoami)", exitCode: 1 };
+      // Reject external navigation. "//host" is protocol-relative, and a backslash
+      // ("//host", "\\host") is normalized to "/" by browsers, so both must be refused:
+      // a backslash would otherwise smuggle an external host past the "//" check.
+      if (
+        dest.includes("://") ||
+        dest.includes("\\") ||
+        dest.startsWith("//")
+      ) {
+        return {
+          error:
+            lang === "tr"
+              ? "goto: harici protokollere izin verilmez. Dahili rotaları kullanın (örn: goto /whoami)"
+              : "goto: external protocols not allowed. Use internal routes (e.g. goto /whoami)",
+          exitCode: 1,
+        };
       }
-      if (!dest.startsWith('/')) dest = '/' + dest;
+      if (!dest.startsWith("/")) dest = "/" + dest;
       dest = dest.toLowerCase();
 
-      if (typeof window !== 'undefined') {
-        setTimeout(() => { window.location.href = dest; }, 300);
+      if (typeof window !== "undefined") {
+        setTimeout(() => {
+          // `dest` is validated above to be a same-origin absolute path: it must begin
+          // with "/", and "://", "\\" and a leading "//" are all rejected, so no
+          // external host or scheme can survive. Same-origin navigation only.
+          // pi-lens-ignore: no-open-redirect, no-open-redirect-js, ts-open-redirect
+          window.location.href = dest;
+        }, 300);
       }
-      return { html: `<div class="text-[#10b981] font-mono text-xs">🚀 Navigating to <strong class="underline">${escapeHtml(dest)}</strong>...</div>`, exitCode: 0 };
-    }
+      return {
+        html: `<div class="text-[#10b981] font-mono text-xs">🚀 Navigating to <strong class="underline">${escapeHtml(dest)}</strong>...</div>`,
+        exitCode: 0,
+      };
+    },
   },
   {
-    name: 'whoami',
-    description: 'Display effective user identity, lore credentials, and signature quote',
+    name: "whoami",
+    description:
+      "Display effective user identity, lore credentials, and signature quote",
     man: {
       name: "whoami - print effective user identity and lore credentials",
       synopsis: "whoami",
       desc: "Print the active operative identity, universe affiliation, quote, equipped gear, cyberdeck clearance, and neural-link parameters.",
-      examples: ["whoami", "identity", "inventory", "id", "who"]
+      examples: ["whoami", "identity", "inventory", "id", "who"],
     },
     execute: (_, ctx) => {
-      const user = ctx?.env?.USER || 'anonymous';
-      const alias = ctx?.env?.ALIAS || 'Cyber-Drifter';
-      const token = ctx?.env?.TOKEN || 'VOID-0xDE-AD77';
-      const host = ctx?.env?.HOSTNAME || 'quantum-relay';
-      const home = ctx?.env?.HOME || '/home/fusuy';
-      const shell = ctx?.env?.SHELL || '/bin/zsh';
-      const uid = ctx?.env?.UID || '1337';
-      const gid = ctx?.env?.GID || '1337';
-      const group = ctx?.env?.GROUP || 'netrunners';
-      const groups = ctx?.env?.GROUPS || 'netrunners,cypherpunks';
-      const neuralLink = ctx?.env?.NEURAL_LINK || 'tty/neural-link-0 (Cortex Sub-Mesh)';
-      const specialty = ctx?.env?.SPECIALTY || 'Military-Grade ICE Penetration';
-      const isRoot = typeof localStorage !== 'undefined' && localStorage.getItem('_sys_k_c9') === 'true';
-      const clearance = isRoot ? '👑 [MATRIX ROOT CLEARANCE]' : (ctx?.env?.CLEARANCE || '⚡ [NETRUNNER CLASS-3]');
-      const universe = ctx?.env?.UNIVERSE || 'Sci-Fi';
-      const universeIcon = ctx?.env?.UNIVERSE_ICON || '⚡';
-      const homeworld = ctx?.env?.HOMEWORLD || 'Subterranean Sector';
-      const threatRating = ctx?.env?.THREAT_RATING || 'Class-3 Active Netrunner';
-      const quote = ctx?.env?.QUOTE || 'In the neon rain, all code returns to silence.';
-      const rawInv = ctx?.env?.INVENTORY || 'Cyberdeck, Optic Trodes';
-      const invItems = rawInv.split(',').map(s => s.trim()).filter(Boolean);
+      const user = ctx?.env?.USER || "anonymous";
+      const alias = ctx?.env?.ALIAS || "Cyber-Drifter";
+      const token = ctx?.env?.TOKEN || "VOID-0xDE-AD77";
+      const host = ctx?.env?.HOSTNAME || DEFAULT_HOSTNAME;
+      const uid = ctx?.env?.UID || "1337";
+      const gid = ctx?.env?.GID || "1337";
+      const group = ctx?.env?.GROUP || "netrunners";
+      const groups = ctx?.env?.GROUPS || "netrunners,cypherpunks";
+      const neuralLink =
+        ctx?.env?.NEURAL_LINK || "tty/neural-link-0 (Cortex Sub-Mesh)";
+      const specialty = ctx?.env?.SPECIALTY || "Military-Grade ICE Penetration";
+      const isRoot =
+        typeof localStorage !== "undefined" &&
+        localStorage.getItem(RABBITHOLE_STORAGE_KEYS.RABBITHOLE_CLEARED) ===
+          "true";
+      const clearance = isRoot
+        ? "👑 [MATRIX ROOT CLEARANCE]"
+        : ctx?.env?.CLEARANCE || "⚡ [NETRUNNER CLASS-3]";
+      const universe = ctx?.env?.UNIVERSE || "Sci-Fi";
+      const universeIcon = ctx?.env?.UNIVERSE_ICON || "⚡";
+      const homeworld = ctx?.env?.HOMEWORLD || "Subterranean Sector";
+      const threatRating =
+        ctx?.env?.THREAT_RATING || "Class-3 Active Netrunner";
+      const quote =
+        ctx?.env?.QUOTE || "In the neon rain, all code returns to silence.";
+      const rawInv = ctx?.env?.INVENTORY || "Cyberdeck, Optic Trodes";
+      const invItems = rawInv
+        .split(",")
+        .map((s) => s.trim())
+        .filter(Boolean);
 
       const html = `
 <div class="p-3.5 bg-black border-2 border-[#00f0ff] text-neutral-200 font-mono text-xs space-y-2.5 my-1 shadow-[0_0_20px_rgba(0,240,255,0.18)] select-text">
@@ -300,7 +459,7 @@ export const uiCommands: CommandDef[] = [
     </div>
     <div class="flex items-center space-x-1.5">
       <span class="text-[10px] bg-neutral-900 text-[#10b981] border border-neutral-700 px-1.5 py-0.5 font-bold uppercase">${escapeHtml(universe)}</span>
-      <span class="text-[10px] ${isRoot ? 'bg-[#ffe600] text-black' : 'bg-neutral-900 text-[#ffe600] border border-[#ffe600]/40'} px-2 py-0.5 font-bold uppercase">${escapeHtml(clearance)}</span>
+      <span class="text-[10px] ${isRoot ? "bg-[#ffe600] text-black" : "bg-neutral-900 text-[#ffe600] border border-[#ffe600]/40"} px-2 py-0.5 font-bold uppercase">${escapeHtml(clearance)}</span>
     </div>
   </div>
 
@@ -322,20 +481,26 @@ export const uiCommands: CommandDef[] = [
   <div class="border-t border-neutral-900 pt-2 space-y-1">
     <div class="text-[10px] text-neutral-500 font-bold uppercase">Equipped Inventory:</div>
     <div class="flex flex-wrap gap-1.5">
-      ${invItems.map(item => `<span class="px-2 py-0.5 bg-neutral-900 border border-neutral-700 text-neutral-200 text-[10px] rounded flex items-center space-x-1 font-mono"><span>📦</span><span>${escapeHtml(item)}</span></span>`).join('')}
+      ${invItems.map((item) => `<span class="px-2 py-0.5 bg-neutral-900 border border-neutral-700 text-neutral-200 text-[10px] rounded flex items-center space-x-1 font-mono"><span>📦</span><span>${escapeHtml(item)}</span></span>`).join("")}
     </div>
   </div>
 </div>`;
-      return { html, rawText: `[${universe}] ${user} [${token}] - ${alias}`, exitCode: 0 };
-    }
+      return {
+        html,
+        rawText: `[${universe}] ${user} [${token}] - ${alias}`,
+        exitCode: 0,
+      };
+    },
   },
   {
-    name: 'identity',
-    aliases: ['token', 'reroll-identity'],
-    description: 'Manage, switch, or reroll multiverse lore persona and credentials',
+    name: "identity",
+    aliases: ["token", "reroll-identity"],
+    description:
+      "Manage, switch, or reroll multiverse lore persona and credentials",
     man: {
       name: "identity - manage user lore credentials, tokens, and multiverse personas",
-      synopsis: "identity [set <name>] [--reroll [universe]] [--list [universe]] [--export]",
+      synopsis:
+        "identity [set <name>] [--reroll [universe]] [--list [universe]] [--export]",
       desc: "Inspect active lore credentials, switch directly to any persona (e.g. 'identity set darth-vader'), list all operatives, or reroll across Star Wars, Dune, Warhammer 40k, Lord of the Rings, Neuromancer, Philip K. Dick, The Matrix, Cyberpunk 2077, Hitchhiker's Guide, Foundation, Ghost in the Shell, 2001 Space Odyssey, The Culture, Elden Ring, Dark Souls, Solaris, Snow Crash, and Hyperion.",
       examples: [
         "identity",
@@ -343,21 +508,34 @@ export const uiCommands: CommandDef[] = [
         "identity luke-skywalker",
         "identity --reroll Star Wars",
         "identity --list Star Wars",
-        "identity --export"
-      ]
+        "identity --export",
+      ],
     },
     execute: (args, ctx) => {
-      const lang = ctx?.vfs?.lang || 'tr';
+      const lang = ctx?.vfs?.lang || "tr";
       const i18n = getTerminalI18n(lang);
       const parsed = parseCliArgs(args, {
-        subcommands: ['list', 'ls', 'set', 'reroll', 'roll', 'export'],
-        booleanFlags: ['--list', '-l', '--reroll', '-r', '--export', '-e']
+        subcommands: ["list", "ls", "set", "reroll", "roll", "export"],
+        booleanFlags: ["--list", "-l", "--reroll", "-r", "--export", "-e"],
       });
 
-      const isExport = parsed.subcommand === 'export' || parsed.flags['--export'] || parsed.flags['-e'];
-      const isList = parsed.subcommand === 'list' || parsed.subcommand === 'ls' || parsed.flags['--list'] || parsed.flags['-l'];
-      const isReroll = parsed.subcommand === 'reroll' || parsed.subcommand === 'roll' || parsed.flags['--reroll'] || parsed.flags['-r'];
-      const isSet = parsed.subcommand === 'set' || (parsed.positional.length > 0 && !isList && !isReroll && !isExport);
+      const isExport =
+        parsed.subcommand === "export" ||
+        parsed.flags["--export"] ||
+        parsed.flags["-e"];
+      const isList =
+        parsed.subcommand === "list" ||
+        parsed.subcommand === "ls" ||
+        parsed.flags["--list"] ||
+        parsed.flags["-l"];
+      const isReroll =
+        parsed.subcommand === "reroll" ||
+        parsed.subcommand === "roll" ||
+        parsed.flags["--reroll"] ||
+        parsed.flags["-r"];
+      const isSet =
+        parsed.subcommand === "set" ||
+        (parsed.positional.length > 0 && !isList && !isReroll && !isExport);
 
       function syncEnv(ident: SciFiIdentity) {
         if (ctx?.env) {
@@ -369,60 +547,67 @@ export const uiCommands: CommandDef[] = [
           ctx.env.UID = String(ident.uid);
           ctx.env.GID = String(ident.gid);
           ctx.env.GROUP = ident.group;
-          ctx.env.GROUPS = ident.groups.join(',');
+          ctx.env.GROUPS = ident.groups.join(",");
           ctx.env.NEURAL_LINK = ident.neuralLink;
           ctx.env.SPECIALTY = ident.specialty;
           ctx.env.CLEARANCE = ident.clearanceLevel;
           ctx.env.UNIVERSE = ident.universe;
           ctx.env.UNIVERSE_ICON = ident.universeIcon;
           ctx.env.QUOTE = ident.quote;
-          ctx.env.INVENTORY = ident.inventory.join(', ');
+          ctx.env.INVENTORY = ident.inventory.join(", ");
           ctx.env.THREAT_RATING = ident.threatRating;
           ctx.env.HOMEWORLD = ident.homeworld;
         }
-        if (typeof window !== 'undefined' && typeof window.dispatchEvent === 'function') {
-          window.dispatchEvent(new CustomEvent('terminal-identity-updated', { detail: ident }));
+        if (
+          typeof window !== "undefined" &&
+          typeof window.dispatchEvent === "function"
+        ) {
+          window.dispatchEvent(
+            new CustomEvent("terminal-identity-updated", { detail: ident }),
+          );
         }
       }
 
       if (isExport) {
         const payload = {
-          USER: ctx?.env?.USER || 'anonymous',
-          TOKEN: ctx?.env?.TOKEN || '',
-          ALIAS: ctx?.env?.ALIAS || '',
-          UNIVERSE: ctx?.env?.UNIVERSE || '',
-          HOSTNAME: ctx?.env?.HOSTNAME || '',
-          UID: ctx?.env?.UID || '',
-          GID: ctx?.env?.GID || '',
-          GROUP: ctx?.env?.GROUP || '',
-          NEURAL_LINK: ctx?.env?.NEURAL_LINK || '',
-          HOMEWORLD: ctx?.env?.HOMEWORLD || '',
-          THREAT_RATING: ctx?.env?.THREAT_RATING || '',
-          INVENTORY: ctx?.env?.INVENTORY || '',
-          QUOTE: ctx?.env?.QUOTE || ''
+          USER: ctx?.env?.USER || "anonymous",
+          TOKEN: ctx?.env?.TOKEN || "",
+          ALIAS: ctx?.env?.ALIAS || "",
+          UNIVERSE: ctx?.env?.UNIVERSE || "",
+          HOSTNAME: ctx?.env?.HOSTNAME || "",
+          UID: ctx?.env?.UID || "",
+          GID: ctx?.env?.GID || "",
+          GROUP: ctx?.env?.GROUP || "",
+          NEURAL_LINK: ctx?.env?.NEURAL_LINK || "",
+          HOMEWORLD: ctx?.env?.HOMEWORLD || "",
+          THREAT_RATING: ctx?.env?.THREAT_RATING || "",
+          INVENTORY: ctx?.env?.INVENTORY || "",
+          QUOTE: ctx?.env?.QUOTE || "",
         };
         const jsonStr = JSON.stringify(payload, null, 2);
         return {
           html: `<div class="p-3 bg-black border border-neutral-800 font-mono text-xs select-text whitespace-pre text-[#00f0ff]">${escapeHtml(jsonStr)}</div>`,
           rawText: jsonStr,
-          exitCode: 0
+          exitCode: 0,
         };
       }
 
       if (isList) {
-        const filterArg = parsed.positional.join(' ').trim();
+        const filterArg = parsed.positional.join(" ").trim();
         let pool = SCI_FI_IDENTITIES;
         if (filterArg) {
           const q = filterArg.toLowerCase();
-          pool = SCI_FI_IDENTITIES.filter(i => 
-            i.universe.toLowerCase().includes(q) ||
-            i.username.toLowerCase().includes(q) ||
-            i.alias.toLowerCase().includes(q)
+          pool = SCI_FI_IDENTITIES.filter(
+            (i) =>
+              i.universe.toLowerCase().includes(q) ||
+              i.username.toLowerCase().includes(q) ||
+              i.alias.toLowerCase().includes(q),
           );
         }
 
-        const rows = pool.map((id, idx) => {
-          return `<div class="p-2 border-b border-neutral-900 flex flex-col sm:flex-row sm:items-center justify-between text-xs gap-1 hover:bg-neutral-950">
+        const rows = pool
+          .map((id, idx) => {
+            return `<div class="p-2 border-b border-neutral-900 flex flex-col sm:flex-row sm:items-center justify-between text-xs gap-1 hover:bg-neutral-950">
             <div>
               <span class="mr-1.5 select-none">${id.universeIcon}</span>
               <span class="text-[#00f0ff] font-bold">#${idx + 1} ${escapeHtml(id.username)}</span>
@@ -435,31 +620,39 @@ export const uiCommands: CommandDef[] = [
               <span class="text-[#ff2a85]">${escapeHtml(id.group)}</span>
             </div>
           </div>`;
-        }).join('');
+          })
+          .join("");
 
         return {
           html: `<div class="p-3 bg-black border border-neutral-800 font-mono text-xs space-y-2 select-text">
             <div class="text-[#ffe600] font-bold border-b border-neutral-800 pb-1.5 flex items-center justify-between">
-              <span>MULTIVERSE OPERATIVES REGISTRY (${pool.length} ENTRIES${filterArg ? ` FILTERED: "${escapeHtml(filterArg)}"` : ''})</span>
+              <span>MULTIVERSE OPERATIVES REGISTRY (${pool.length} ENTRIES${filterArg ? ` FILTERED: "${escapeHtml(filterArg)}"` : ""})</span>
               <span class="text-neutral-500 text-[10px]">Type 'identity set &lt;name&gt;' to switch</span>
             </div>
             <div class="max-h-80 overflow-y-auto space-y-0.5">${rows || '<div class="text-neutral-500 p-2">No matching operatives found.</div>'}</div>
           </div>`,
-          rawText: pool.map(i => `[${i.universe}] ${i.username} (${i.token}) - ${i.alias}`).join('\n'),
-          exitCode: 0
+          rawText: pool
+            .map(
+              (i) => `[${i.universe}] ${i.username} (${i.token}) - ${i.alias}`,
+            )
+            .join("\n"),
+          exitCode: 0,
         };
       }
 
       if (isSet) {
-        const targetName = parsed.positional.join(' ').trim();
+        const targetName = parsed.positional.join(" ").trim();
         if (!targetName) {
           return { error: i18n.usages.identity, exitCode: 1 };
         }
         const target = setUserIdentityByName(targetName);
         if (!target) {
-          return { 
-            error: lang === 'tr' ? `'${targetName}' isimli ajan bulunamadı. Tüm personayı görmek için 'identity --list' yazın.` : `Operative '${targetName}' not found. Run 'identity --list' to browse all personas.`, 
-            exitCode: 1 
+          return {
+            error:
+              lang === "tr"
+                ? `'${targetName}' isimli ajan bulunamadı. Tüm personayı görmek için 'identity --list' yazın.`
+                : `Operative '${targetName}' not found. Run 'identity --list' to browse all personas.`,
+            exitCode: 1,
           };
         }
         syncEnv(target);
@@ -477,12 +670,12 @@ export const uiCommands: CommandDef[] = [
             <div class="text-[10px] text-neutral-500 font-mono">Token: <span class="text-[#ff2a85] font-bold">${escapeHtml(target.token)}</span></div>
           </div>`,
           rawText: `Identity switched to [${target.universe}] ${target.username} (${target.token})`,
-          exitCode: 0
+          exitCode: 0,
         };
       }
 
       if (isReroll) {
-        const universeFilter = parsed.positional.join(' ').trim();
+        const universeFilter = parsed.positional.join(" ").trim();
         const newIdent = rerollUserIdentity(universeFilter);
         syncEnv(newIdent);
 
@@ -499,29 +692,35 @@ export const uiCommands: CommandDef[] = [
             <div>Grid Node: <strong class="text-neutral-300">${escapeHtml(newIdent.hostname)}</strong></div>
           </div>`,
           rawText: `Identity rerolled: [${newIdent.universe}] ${newIdent.username} (${newIdent.token})`,
-          exitCode: 0
+          exitCode: 0,
         };
       }
 
       // Default inspect view
-      const user = ctx?.env?.USER || 'anonymous';
-      const alias = ctx?.env?.ALIAS || 'Cyber-Drifter';
-      const token = ctx?.env?.TOKEN || 'VOID-0xDE-AD77';
-      const host = ctx?.env?.HOSTNAME || 'quantum-relay';
-      const uid = ctx?.env?.UID || '1337';
-      const gid = ctx?.env?.GID || '1337';
-      const group = ctx?.env?.GROUP || 'netrunners';
-      const groups = ctx?.env?.GROUPS || 'netrunners,cypherpunks';
-      const neuralLink = ctx?.env?.NEURAL_LINK || 'tty/neural-link-0 (Cortex Sub-Mesh)';
-      const specialty = ctx?.env?.SPECIALTY || 'Military-Grade ICE Penetration';
-      const clearance = ctx?.env?.CLEARANCE || '⚡ [NETRUNNER CLASS-3]';
-      const universe = ctx?.env?.UNIVERSE || 'Sci-Fi';
-      const universeIcon = ctx?.env?.UNIVERSE_ICON || '⚡';
-      const homeworld = ctx?.env?.HOMEWORLD || 'Subterranean Sector';
-      const threatRating = ctx?.env?.THREAT_RATING || 'Class-3 Active Netrunner';
-      const quote = ctx?.env?.QUOTE || 'In the neon rain, all code returns to silence.';
-      const rawInv = ctx?.env?.INVENTORY || 'Cyberdeck, Optic Trodes';
-      const invItems = rawInv.split(',').map(s => s.trim()).filter(Boolean);
+      const user = ctx?.env?.USER || "anonymous";
+      const alias = ctx?.env?.ALIAS || "Cyber-Drifter";
+      const token = ctx?.env?.TOKEN || "VOID-0xDE-AD77";
+      const host = ctx?.env?.HOSTNAME || DEFAULT_HOSTNAME;
+      const uid = ctx?.env?.UID || "1337";
+      const gid = ctx?.env?.GID || "1337";
+      const group = ctx?.env?.GROUP || "netrunners";
+      const groups = ctx?.env?.GROUPS || "netrunners,cypherpunks";
+      const neuralLink =
+        ctx?.env?.NEURAL_LINK || "tty/neural-link-0 (Cortex Sub-Mesh)";
+      const specialty = ctx?.env?.SPECIALTY || "Military-Grade ICE Penetration";
+      const clearance = ctx?.env?.CLEARANCE || "⚡ [NETRUNNER CLASS-3]";
+      const universe = ctx?.env?.UNIVERSE || "Sci-Fi";
+      const universeIcon = ctx?.env?.UNIVERSE_ICON || "⚡";
+      const homeworld = ctx?.env?.HOMEWORLD || "Subterranean Sector";
+      const threatRating =
+        ctx?.env?.THREAT_RATING || "Class-3 Active Netrunner";
+      const quote =
+        ctx?.env?.QUOTE || "In the neon rain, all code returns to silence.";
+      const rawInv = ctx?.env?.INVENTORY || "Cyberdeck, Optic Trodes";
+      const invItems = rawInv
+        .split(",")
+        .map((s) => s.trim())
+        .filter(Boolean);
 
       const html = `
 <div class="p-3.5 bg-black border-2 border-[#00f0ff] text-neutral-200 font-mono text-xs space-y-2.5 my-1 shadow-[0_0_20px_rgba(0,240,255,0.2)] select-text">
@@ -555,7 +754,7 @@ export const uiCommands: CommandDef[] = [
   <div class="border-t border-neutral-900 pt-2 space-y-1">
     <div class="text-[10px] text-neutral-500 font-bold uppercase">Carried Inventory:</div>
     <div class="flex flex-wrap gap-1.5">
-      ${invItems.map(item => `<span class="px-2 py-0.5 bg-neutral-900 border border-neutral-700 text-neutral-200 text-[10px] rounded flex items-center space-x-1 font-mono"><span>📦</span><span>${escapeHtml(item)}</span></span>`).join('')}
+      ${invItems.map((item) => `<span class="px-2 py-0.5 bg-neutral-900 border border-neutral-700 text-neutral-200 text-[10px] rounded flex items-center space-x-1 font-mono"><span>📦</span><span>${escapeHtml(item)}</span></span>`).join("")}
     </div>
   </div>
 
@@ -566,31 +765,40 @@ export const uiCommands: CommandDef[] = [
   </div>
 </div>`;
 
-      return { html, rawText: `[${universe}] ${user} [${token}] - ${alias}`, exitCode: 0 };
-    }
+      return {
+        html,
+        rawText: `[${universe}] ${user} [${token}] - ${alias}`,
+        exitCode: 0,
+      };
+    },
   },
   {
-    name: 'inventory',
-    aliases: ['gear', 'equipment', 'items'],
-    description: 'Inspect equipped cyberdeck gear, weapons, artifacts, and token',
+    name: "inventory",
+    aliases: ["gear", "equipment", "items"],
+    description:
+      "Inspect equipped cyberdeck gear, weapons, artifacts, and token",
     man: {
       name: "inventory - inspect character equipment, gear slots, and carried relics",
       synopsis: "inventory",
       desc: "Display an ASCII brutalist view of all items, tools, weapons, and cryptographic tokens carried by the active lore persona.",
-      examples: ["inventory", "gear", "items"]
+      examples: ["inventory", "gear", "items"],
     },
     execute: (_, ctx) => {
-      const user = ctx?.env?.USER || 'anonymous';
-      const alias = ctx?.env?.ALIAS || 'Cyber-Drifter';
-      const token = ctx?.env?.TOKEN || 'VOID-0xDE-AD77';
-      const universe = ctx?.env?.UNIVERSE || 'Sci-Fi';
-      const universeIcon = ctx?.env?.UNIVERSE_ICON || '⚡';
-      const rawInv = ctx?.env?.INVENTORY || 'Cyberdeck, Optic Trodes';
-      const invItems = rawInv.split(',').map(s => s.trim()).filter(Boolean);
+      const user = ctx?.env?.USER || "anonymous";
+      const alias = ctx?.env?.ALIAS || "Cyber-Drifter";
+      const token = ctx?.env?.TOKEN || "VOID-0xDE-AD77";
+      const universe = ctx?.env?.UNIVERSE || "Sci-Fi";
+      const universeIcon = ctx?.env?.UNIVERSE_ICON || "⚡";
+      const rawInv = ctx?.env?.INVENTORY || "Cyberdeck, Optic Trodes";
+      const invItems = rawInv
+        .split(",")
+        .map((s) => s.trim())
+        .filter(Boolean);
 
-      const rows = invItems.map((item, idx) => {
-        const slot = String(idx + 1).padStart(2, '0');
-        return `
+      const rows = invItems
+        .map((item, idx) => {
+          const slot = String(idx + 1).padStart(2, "0");
+          return `
 <div class="p-2 bg-neutral-950 border border-neutral-800 rounded flex items-center justify-between font-mono text-xs hover:border-[#00f0ff] transition-colors">
   <div class="flex items-center space-x-2.5">
     <span class="text-neutral-600 font-bold">[SLOT ${slot}]</span>
@@ -598,7 +806,8 @@ export const uiCommands: CommandDef[] = [
   </div>
   <span class="text-[10px] text-[#10b981] font-mono uppercase bg-neutral-900 px-1.5 py-0.5 rounded border border-neutral-700">EQUIPPED</span>
 </div>`;
-      }).join('');
+        })
+        .join("");
 
       const html = `
 <div class="p-4 bg-black border-2 border-[#ffe600] text-neutral-200 font-mono text-xs space-y-3 select-text shadow-[0_0_20px_rgba(255,230,0,0.15)] my-1">
@@ -623,20 +832,22 @@ export const uiCommands: CommandDef[] = [
 
       return {
         html,
-        rawText: `Inventory for ${user} [${universe}]:\n` + invItems.map((it, i) => `[${i + 1}] ${it}`).join('\n'),
-        exitCode: 0
+        rawText:
+          `Inventory for ${user} [${universe}]:\n` +
+          invItems.map((it, i) => `[${i + 1}] ${it}`).join("\n"),
+        exitCode: 0,
       };
-    }
+    },
   },
   {
-    name: 'neofetch',
-    aliases: ['fastfetch'],
-    description: 'CLI system specification information',
+    name: "neofetch",
+    aliases: ["fastfetch"],
+    description: "CLI system specification information",
     man: {
       name: "neofetch - CLI system information tool",
       synopsis: "neofetch",
       desc: "Display system specifications alongside ASCII brutalist logo.",
-      examples: ["neofetch", "fastfetch"]
+      examples: ["neofetch", "fastfetch"],
     },
     execute: () => {
       const html = `
@@ -660,55 +871,65 @@ export const uiCommands: CommandDef[] = [
     <div><span class="text-[#ff2a85] font-bold">Memory:</span> 0 MB Daemon (Zero-Daemon Pure AST)</div>
   </div>
 </div>`;
-      return { html, rawText: "YusufOS 2026.08 (Zero-Jank Edition)", exitCode: 0 };
-    }
+      return {
+        html,
+        rawText: "YusufOS 2026.08 (Zero-Jank Edition)",
+        exitCode: 0,
+      };
+    },
   },
   {
-    name: 'ping',
-    description: 'Send simulated ICMP network requests to hosts',
+    name: "ping",
+    description: "Send simulated ICMP network requests to hosts",
     man: {
       name: "ping - send ICMP ECHO_REQUEST to network hosts",
       synopsis: "ping [-c count] <host>",
       desc: "Send simulated ICMP packets to test network reachability and measure round-trip latency.",
-      examples: ["ping yusufakcakaya.com", "ping -c 4 daginikmasa.com"]
+      examples: ["ping yusufakcakaya.com", "ping -c 4 daginikmasa.com"],
     },
     execute: (args) => {
       const parsed = parseCliArgs(args, {
-        valueFlags: ['-c', '-W', '-i']
+        valueFlags: ["-c", "-W", "-i"],
       });
-      const host = parsed.positional[0] || 'yusufakcakaya.com';
-      const count = parsed.values['-c'] ? parseInt(parsed.values['-c'], 10) : 4;
+      const host = parsed.positional[0] || "yusufakcakaya.com";
+      const count = parsed.values["-c"] ? parseInt(parsed.values["-c"], 10) : 4;
 
-      const lines: string[] = [
-        `PING ${host} (1.1.1.1): 56 data bytes`
-      ];
+      const lines: string[] = [`PING ${host} (1.1.1.1): 56 data bytes`];
       for (let i = 1; i <= Math.min(count, 8); i++) {
         const rtt = (10 + Math.random() * 8).toFixed(2);
-        lines.push(`64 bytes from 1.1.1.1: icmp_seq=${i} ttl=57 time=${rtt} ms`);
+        lines.push(
+          `64 bytes from 1.1.1.1: icmp_seq=${i} ttl=57 time=${rtt} ms`,
+        );
       }
       lines.push(`--- ${host} ping statistics ---`);
-      lines.push(`${count} packets transmitted, ${count} packets received, 0.0% packet loss`);
+      lines.push(
+        `${count} packets transmitted, ${count} packets received, 0.0% packet loss`,
+      );
 
       return {
-        html: `<div class="text-[#10b981] font-mono text-xs whitespace-pre bg-black p-2 border border-neutral-800">${escapeHtml(lines.join('\n'))}</div>`,
-        rawText: lines.join('\n'),
-        exitCode: 0
+        html: `<div class="text-[#10b981] font-mono text-xs whitespace-pre bg-black p-2 border border-neutral-800">${escapeHtml(lines.join("\n"))}</div>`,
+        rawText: lines.join("\n"),
+        exitCode: 0,
       };
-    }
+    },
   },
   {
-    name: 'curl',
-    description: 'Inspect HTTP endpoint requests',
+    name: "curl",
+    description: "Inspect HTTP endpoint requests",
     man: {
       name: "curl - transfer a URL",
       synopsis: "curl <url>",
       desc: "Fetch contents from internal routes or simulate external web endpoints.",
-      examples: ["curl /whoami", "curl https://daginikmasa.com"]
+      examples: ["curl /whoami", "curl https://daginikmasa.com"],
     },
     execute: (args) => {
-      const url = args[0] || '';
-      if (!url) return { error: "curl: try 'curl --help' for more information", exitCode: 1 };
-      const isLocal = url.startsWith('/') || url.includes('yusufakcakaya.com');
+      const url = args[0] || "";
+      if (!url)
+        return {
+          error: "curl: try 'curl --help' for more information",
+          exitCode: 1,
+        };
+      const isLocal = url.startsWith("/") || url.includes("yusufakcakaya.com");
       if (isLocal) {
         return {
           html: `
@@ -718,7 +939,7 @@ export const uiCommands: CommandDef[] = [
   <div class="text-neutral-500">content-type: text/html; charset=utf-8</div>
   <div class="text-[#ffe600] pt-2 whitespace-pre-wrap">&lt;!DOCTYPE html&gt; &lt;!-- YusufOS Static SSG Engine v2026.08 --&gt;</div>
 </div>`,
-          exitCode: 0
+          exitCode: 0,
         };
       }
       return {
@@ -728,8 +949,8 @@ export const uiCommands: CommandDef[] = [
   <div class="text-neutral-500">host: ${escapeHtml(url)}</div>
   <div class="text-neutral-200">Response payload: Connection verified. Status 200 OK.</div>
 </div>`,
-        exitCode: 0
+        exitCode: 0,
       };
-    }
-  }
+    },
+  },
 ];
