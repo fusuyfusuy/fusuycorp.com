@@ -48,13 +48,15 @@ const siteConfig = JSON.parse(
   // No stray host literals in code. Frozen prose is excluded deliberately:
   // `src/content/` holds published viblog essays from the previous era and is
   // treated as an immutable historical record (see docs/pivot-agent-playground.md).
-  // Third-party hosts (linkedin, github) and the repo path/email are not
-  // deployment hosts either.
+  //
+  // Exclusions are pattern-based, never local-part-specific, so they keep working
+  // when the deployment domain changes: a repo URL like
+  // `github.com/<org>/<current-domain>.git` and an email like
+  // `<local>@<current-domain>` are both legitimate and neither is a host literal.
   const strayHosts = execSync(
     `grep -rn "${siteConfig.domain}" src/ scripts/ astro.config.mjs 2>/dev/null ` +
       `| grep -v "^src/content/" ` +
-      `| grep -v "linkedin" | grep -v "github.com/fusuyfusuy" ` +
-      // Exclude email addresses at the venue domain generically (never a host literal).
+      `| grep -v "linkedin" | grep -v "github.com/" ` +
       `| grep -v "@${siteConfig.domain}" || true`,
     { encoding: "utf-8" },
   ).trim();

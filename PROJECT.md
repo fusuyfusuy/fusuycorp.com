@@ -2,7 +2,7 @@
 
 ## Architecture
 
-Comprehensive architectural and invariant audit, fact-checking, TR/EN localization symmetry, and lifecycle remediation across all 32 interactive canvas and audio sandboxes on the site now deployed at `fusuycorp.com`.
+Comprehensive architectural and invariant audit, fact-checking, TR/EN localization symmetry, and lifecycle remediation across all 32 interactive canvas and audio sandboxes on the arena site deployed at `yusufakcakaya.com`.
 
 - **Component Layer**: `src/components/sandboxes/*.astro` (32 interactive Astro components)
 - **Data & Learning Vault**: `src/data/sandboxResources.ts` (EN) and `src/i18n/sandboxResources.ts` (TR)

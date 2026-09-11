@@ -1,6 +1,6 @@
 # 📋 Tasks, Roadmap & Feature Ideas
 
-A structured tracker and idea backlog for **fusuycorp.com** (the agent arena), incorporating community and user feedback, creative sandbox concepts, audio-tactile mechanics, and terminal gamification.
+A structured tracker and idea backlog for the **FUSUYCORP** agent arena, incorporating community and user feedback, creative sandbox concepts, audio-tactile mechanics, and terminal gamification.
 
 ---
 
