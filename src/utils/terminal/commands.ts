@@ -397,6 +397,9 @@ export class CommandDispatcher {
       }
 
       if (typeof window !== "undefined") {
+        // SAFETY: `__GENESIS_PAYLOAD__` is a project-owned global set here and read only by the
+        // transcript download button's inline handler rendered just below. TS's DOM lib cannot
+        // know about custom globals, so the shape is asserted at this one write site.
         (
           window as unknown as { __GENESIS_PAYLOAD__: string }
         ).__GENESIS_PAYLOAD__ = decryptedPayload;

@@ -37,6 +37,9 @@ export class TerminalSessionStore {
     }
     TerminalSessionStore.memoryFallback = { ...state };
     if (typeof window !== "undefined") {
+      // SAFETY: `__terminalSession__` is a project-owned global, written and read only by this
+      // store. TS's DOM lib cannot know custom globals; the shape is asserted here and trusted
+      // downstream (parse-at-the-boundary, trust-in-the-core).
       (
         window as unknown as { __terminalSession__?: TerminalSessionState }
       ).__terminalSession__ = state;
@@ -62,6 +65,7 @@ export class TerminalSessionStore {
 
   static load(): TerminalSessionState | null {
     if (typeof window !== "undefined") {
+      // SAFETY: see TerminalSessionStore.save — same project-owned global, same shape contract.
       const live = (
         window as unknown as { __terminalSession__?: TerminalSessionState }
       ).__terminalSession__;
@@ -94,6 +98,7 @@ export class TerminalSessionStore {
   static clear(): void {
     TerminalSessionStore.memoryFallback = null;
     if (typeof window !== "undefined") {
+      // SAFETY: see TerminalSessionStore.save — same project-owned global, same shape contract.
       delete (
         window as unknown as { __terminalSession__?: TerminalSessionState }
       ).__terminalSession__;

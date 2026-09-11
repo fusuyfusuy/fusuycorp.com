@@ -851,9 +851,7 @@ MiB Mem :  16384.0 total,  12140.0 free,   3240.0 used,   1004.0 buff/cache
       desc: "Simulate listening to mysterious high-frequency numbers stations and synthesize Morse transmissions.",
       examples: ["radio 4625", "radio 8992", "radio morse SOS", "radio off"],
     },
-    execute: (args, ctx) => {
-      const lang = ctx?.vfs?.lang || "tr";
-      const i18n = getTerminalI18n(lang);
+    execute: (args) => {
       const parsed = parseCliArgs(args, {
         subcommands: ["off", "stop", "morse", "tune"],
       });

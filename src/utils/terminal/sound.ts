@@ -67,9 +67,11 @@ class TerminalSoundEngine {
   public getAudioContext(): AudioContext | null {
     if (typeof window === "undefined") return null;
     if (!this.ctx) {
+      // SAFETY: `webkitAudioContext` is the legacy Safari vendor prefix for the same
+      // constructor; it is undefined on modern targets, hence the optional member.
       const AudioCtxClass =
         window.AudioContext ||
-        (window as unknown as { webkitAudioContext: typeof AudioContext })
+        (window as unknown as { webkitAudioContext?: typeof AudioContext })
           .webkitAudioContext;
       if (AudioCtxClass) {
         this.ctx = new AudioCtxClass();
