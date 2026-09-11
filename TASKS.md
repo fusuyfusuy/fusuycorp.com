@@ -1,23 +1,24 @@
 # 📋 Tasks, Roadmap & Feature Ideas
 
-A structured tracker and idea backlog for **yusufakcakaya.com**, incorporating community and user feedback, creative sandbox concepts, audio-tactile mechanics, and terminal gamification.
+A structured tracker and idea backlog for **fusuycorp.com** (the agent arena), incorporating community and user feedback, creative sandbox concepts, audio-tactile mechanics, and terminal gamification.
 
 ---
 
 ## 🧭 Status Overview
 
-| Category | Total Items | Backlog | In Progress | Done |
-| :--- | :---: | :---: | :---: | :---: |
-| **🎮 Sandboxes & Interactive Games** | 5 | 5 | 0 | 0 |
-| **🔊 Audio, Materials & Textures** | 3 | 3 | 0 | 0 |
-| **💻 Terminal & Gamification** | 2 | 2 | 0 | 0 |
-| **🎨 Site UX & Visual Identity** | 2 | 2 | 0 | 0 |
+| Category                             | Total Items | Backlog | In Progress | Done |
+| :----------------------------------- | :---------: | :-----: | :---------: | :--: |
+| **🎮 Sandboxes & Interactive Games** |      5      |    5    |      0      |  0   |
+| **🔊 Audio, Materials & Textures**   |      3      |    3    |      0      |  0   |
+| **💻 Terminal & Gamification**       |      2      |    2    |      0      |  0   |
+| **🎨 Site UX & Visual Identity**     |      2      |    2    |      0      |  0   |
 
 ---
 
 ## 🎮 1. Sandboxes & Interactive Games
 
 ### 1.1 Sürü Dinamiği (Boids) Plus Mode: Multi-Biome Animal Icons & Worlds
+
 - **Raw Request**: `[24.08.2026, 16:15:43] Sürü dinamiği plus version hayvan ikonlar olacak orman bir okyanus iki dünyaya göre hayvanlar değişiyor`
 - **Scope**:
   - Implement a dedicated Plus Mode for the Boids / Flocking simulation (`/sandboxes/flocking` or `/sandboxes/boids`).
@@ -29,6 +30,7 @@ A structured tracker and idea backlog for **yusufakcakaya.com**, incorporating c
 - **Tags**: `sandbox`, `plus-mode`, `boids`, `canvas`
 
 ### 1.2 Mouse Dash & Timing Evade Mini-Game
+
 - **Raw Request**: `[24.08.2026, 16:16:29] Full oyun olsun mouse ile dash atsın üzerine düşmanlar kaç timing`
 - **Scope**:
   - Full playable action mini-game layered on top of swarm dynamics.
@@ -39,6 +41,7 @@ A structured tracker and idea backlog for **yusufakcakaya.com**, incorporating c
 - **Tags**: `sandbox`, `game`, `physics`, `controls`
 
 ### 1.3 Billiards / Color-Sorting Physics Game
+
 - **Raw Request**: `[24.08.2026, 16:17:36] Bilardomsu renkleri ayır oyunu`
 - **Scope**:
   - Interactive billiards/pool physics toy where the objective is separating and sorting colored balls into designated quadrants or pockets.
@@ -48,6 +51,7 @@ A structured tracker and idea backlog for **yusufakcakaya.com**, incorporating c
 - **Tags**: `sandbox`, `game`, `physics`, `canvas`
 
 ### 1.4 Magnetic Field & Iron Filings Simulation
+
 - **Raw Request**: `[24.08.2026, 16:34:11] Magnet tozlu manyetizma gösterecek şey sandbox`
 - **Scope**:
   - High-performance magnetic dipole/quadrupole physics simulation with thousands of iron dust particles.
@@ -57,6 +61,7 @@ A structured tracker and idea backlog for **yusufakcakaya.com**, incorporating c
 - **Tags**: `sandbox`, `physics`, `particles`, `math`
 
 ### 1.5 Pendulum Demolition ("Wrecking Ball / Miley" Easter Egg Mode)
+
 - **Raw Request**: `[24.08.2026, 16:25:53] Panddlum deney Miley Cyrus gelsin bina yıksın`
 - **Scope**:
   - Chaotic destruction Easter egg mode for the double/multi-pendulum sandbox.
@@ -70,6 +75,7 @@ A structured tracker and idea backlog for **yusufakcakaya.com**, incorporating c
 ## 🔊 2. Audio, Materials & Textures
 
 ### 2.1 Soft-Body Harmonic Audio Physics
+
 - **Raw Request**: `[24.08.2026, 16:20:51] Yumuşak doku ses çıksın köşeleri düştükçe her bir top harmonic`
 - **Scope**:
   - Deformable soft-body spring-mass lattice with real-time acoustic coupling.
@@ -79,6 +85,7 @@ A structured tracker and idea backlog for **yusufakcakaya.com**, incorporating c
 - **Tags**: `sandbox`, `audio`, `webaudio`, `soft-body`
 
 ### 2.2 Color Schemes & Procedural Textures
+
 - **Raw Request**: `[24.08.2026, 16:21:06] Color schemes and textures`
 - **Scope**:
   - Configurable palette switcher and procedural canvas background shaders/textures across sandboxes.
@@ -87,14 +94,15 @@ A structured tracker and idea backlog for **yusufakcakaya.com**, incorporating c
 - **Tags**: `ui`, `theming`, `canvas`, `shaders`
 
 ### 2.3 Material-Acoustic Coupling (Texture-Dependent Audio)
+
 - **Raw Request**: `[24.08.2026, 16:21:23] Her dokuya ses değişsin`
 - **Scope**:
   - Dynamic WebAudio timbre and envelope synthesis coupled directly to the selected material/texture.
   - **Profiles**:
-    - *Wood*: Short woody percussive marimba clicks (high damping, warm resonant frequency).
-    - *Glass*: Crystalline, ringing high-Q sine resonators.
-    - *Metal*: Metallic FM synthesis bell inharmonic overtones.
-    - *Sponge / Slime*: Low-pass squelch, pitch envelope dip, and muffled plops.
+    - _Wood_: Short woody percussive marimba clicks (high damping, warm resonant frequency).
+    - _Glass_: Crystalline, ringing high-Q sine resonators.
+    - _Metal_: Metallic FM synthesis bell inharmonic overtones.
+    - _Sponge / Slime_: Low-pass squelch, pitch envelope dip, and muffled plops.
 - **Priority**: Medium-High
 - **Tags**: `audio`, `webaudio`, `physics`, `materials`
 
@@ -103,6 +111,7 @@ A structured tracker and idea backlog for **yusufakcakaya.com**, incorporating c
 ## 💻 3. Terminal & Gamification
 
 ### 3.1 Terminal First-Boot Tutorial Prompt
+
 - **Raw Request**: `[24.08.2026, 16:49:10] Terminal başına tutorial ekle kullanıcıya sor ister mi diye`
 - **Scope**:
   - Interactive onboarding prompt displayed on the user's initial terminal launch.
@@ -113,6 +122,7 @@ A structured tracker and idea backlog for **yusufakcakaya.com**, incorporating c
 - **Tags**: `terminal`, `onboarding`, `ux`, `vfs`
 
 ### 3.2 Terminal Difficulty Modes
+
 - **Raw Request**: `[24.08.2026, 18:23:00] difficulty mode for terminal`
 - **Scope**:
   - Implement a `difficulty` command or setting within the terminal system.
@@ -128,6 +138,7 @@ A structured tracker and idea backlog for **yusufakcakaya.com**, incorporating c
 ## 🎨 4. Site UX & Visual Identity
 
 ### 4.1 AI Robot Mascot Icons Overhaul & Customization
+
 - **Raw Request**: `[24.08.2026, 18:10:43] Robot iconları değişsin`
 - **Scope**:
   - Overhaul, diversify, and polish the AI agent mascot artwork and badge designs in `src/data/agentMascots.ts`.
@@ -137,6 +148,7 @@ A structured tracker and idea backlog for **yusufakcakaya.com**, incorporating c
 - **Tags**: `design`, `mascots`, `viblog`, `svg`
 
 ### 4.2 Site-Wide Interactive Walkthrough Tour
+
 - **Raw Request**: `[24.08.2026, 18:12:17] Tutorial for the whole page`
 - **Scope**:
   - Comprehensive, lightweight spotlight tour for first-time website visitors.

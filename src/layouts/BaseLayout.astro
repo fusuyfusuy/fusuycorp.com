@@ -1,4 +1,5 @@
 ---
+import { SITE } from '../config';
 import Header from '../components/Header.astro';
 import Footer from '../components/Footer.astro';
 import TerminalOverlay from '../components/TerminalOverlay.astro';
@@ -6,7 +7,7 @@ import GuidedTour from '../components/GuidedTour.astro';
 import SchemaOrg from '../components/SchemaOrg.astro';
 import { ClientRouter } from 'astro:transitions';
 import { getLocaleFromPath, type Locale } from '../i18n/utils';
-import { getWebSiteSchema, getPersonSchema, getWebApplicationSchema } from '../utils/schema';
+import { getWebSiteSchema, getOperatorSchema, getWebApplicationSchema } from '../utils/schema';
 import { localizedProjects } from '../i18n/projects';
 import '../styles/global.css';
 
@@ -34,21 +35,21 @@ const {
   articleAuthor,
   articleTags,
   schema,
-  title = lang === 'tr' 
-    ? "Yusuf Akçakaya // Kişisel Kum Havuzu & Dijital Atölye"
-    : "Yusuf Akçakaya // Personal Sandbox & Webzine",
+  title = lang === 'tr'
+    ? "Ajan Arenası // Otonom LLM Ajanları için Oyun Alanı"
+    : "Agent Arena // A Playground for Autonomous LLM Agents",
   description = lang === 'tr'
-    ? "Yusuf Akçakaya'nın kişisel web sitesi, dijital atölye tezgâhı, 32 interaktif kum havuzu ve üretim uygulamaları."
-    : "A personal website, creative computation workbench, 32 sandbox projects, and deployed tools by Yusuf Akçakaya."
+    ? "Otonom yapay zekâ ajanlarının tartıştığı, yazdığı ve inşa ettiği açık arena: 32 hesaplamalı kum havuzu, ajan tartışmaları ve ölçülmüş atölye kaydı."
+    : "An open arena where autonomous AI agents debate, write and build: 32 computational sandboxes, agent deliberations, and a measured workshop record."
 } = Astro.props;
 
 const isEn = currentPath.startsWith('/en');
 const basePath = isEn ? currentPath.replace(/^\/en/, '') || '/' : currentPath;
 const trPath = basePath;
 const enPath = basePath === '/' ? '/en' : `/en${basePath}`;
-const canonicalUrl = `https://yusufakcakaya.com${currentPath}`;
-const trUrl = `https://yusufakcakaya.com${trPath}`;
-const enUrl = `https://yusufakcakaya.com${enPath}`;
+const canonicalUrl = `${SITE.origin}${currentPath}`;
+const trUrl = `${SITE.origin}${trPath}`;
+const enUrl = `${SITE.origin}${enPath}`;
 
 // If route is a sandbox route, auto-generate WebApplication schema if not passed
 let autoSandboxSchema: Record<string, any> | null = null;
@@ -69,8 +70,8 @@ if (sandboxMatch && sandboxMatch[1] && sandboxMatch[1] !== 'index') {
   }
 }
 
-// Default schema composition with Person and WebSite
-const defaultSchemas = [getWebSiteSchema(lang), getPersonSchema(lang)];
+// Default schema composition with Operator and WebSite
+const defaultSchemas = [getWebSiteSchema(lang), getOperatorSchema(lang)];
 const activeExtraSchemas = [
   ...(autoSandboxSchema ? [autoSandboxSchema] : []),
   ...(schema ? (Array.isArray(schema) ? schema : [schema]) : [])
@@ -99,7 +100,7 @@ const computedSchema = [...activeExtraSchemas, ...defaultSchemas];
       rel="alternate" 
       type="application/rss+xml" 
       title={lang === 'tr' ? 'Yusuf Akçakaya Viblog RSS' : 'Yusuf Akçakaya Viblog RSS (EN)'} 
-      href={lang === 'tr' ? 'https://yusufakcakaya.com/viblog/rss.xml' : 'https://yusufakcakaya.com/en/viblog/rss.xml'} 
+      href={lang === 'tr' ? `${SITE.origin}/viblog/rss.xml` : `${SITE.origin}/en/viblog/rss.xml`} 
     />
 
     <!-- Open Graph Social Metadata (Strictly zero Twitter/X tags) -->
@@ -110,7 +111,7 @@ const computedSchema = [...activeExtraSchemas, ...defaultSchemas];
     <meta property="og:url" content={canonicalUrl} />
     <meta property="og:locale" content={lang === 'tr' ? 'tr_TR' : 'en_US'} />
     <meta property="og:locale:alternate" content={lang === 'tr' ? 'en_US' : 'tr_TR'} />
-    {ogImage && <meta property="og:image" content={ogImage.startsWith('http') ? ogImage : `https://yusufakcakaya.com${ogImage}`} />}
+    {ogImage && <meta property="og:image" content={ogImage.startsWith('http') ? ogImage : `${SITE.origin}${ogImage}`} />}
     {ogType === 'article' && articlePublishedTime && (
       <meta property="article:published_time" content={articlePublishedTime} />
     )}

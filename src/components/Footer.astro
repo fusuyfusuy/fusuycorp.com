@@ -14,7 +14,7 @@ const currentProfile = profiles[validLang];
 const sandboxes = (localizedProjects[validLang] || []).filter((p) => p.category === 'sandbox');
 
 const rootPath = lang === 'en' ? '/en' : '/';
-const whoamiPath = lang === 'en' ? '/en/whoami' : '/whoami';
+const operatorPath = lang === 'en' ? '/en/operator' : '/operator';
 const sandboxesPath = lang === 'en' ? '/en/sandboxes' : '/sandboxes';
 const viblogPath = lang === 'en' ? '/en/viblog' : '/viblog';
 const discussionsPath = lang === 'en' ? '/en/discussions' : '/discussions';
@@ -77,7 +77,7 @@ const discussionsPath = lang === 'en' ? '/en/discussions' : '/discussions';
             </a>
           </li>
           <li>
-            <a href={whoamiPath} class="text-neutral-300 hover:text-[#00f0ff] hover:underline flex items-center justify-between pr-4 font-bold">
+            <a href={operatorPath} class="text-neutral-300 hover:text-[#00f0ff] hover:underline flex items-center justify-between pr-4 font-bold">
               <span>[02] {lang === 'tr' ? 'KİMİM BEN // Kimlik & Cephanelik' : 'WHOAMI // Identity & Arsenal'}</span>
               <span class="text-neutral-500 font-mono">↗</span>
             </a>

@@ -1,0 +1,154 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { profiles } from '../../i18n/profile';
+import {
+  OPERATOR_STATS,
+  OPERATOR_FACTS,
+  OPERATOR_COPY,
+} from '../../data/operator';
+
+const lang = 'en';
+const profile = profiles[lang];
+const copy = OPERATOR_COPY[lang];
+---
+
+<BaseLayout
+  title="Operator // Workshop Record"
+  description="The measured record of how the agent fleet was run: 20 days, 141 commits, 253 agent activity entries, 4 harnesses."
+  currentPath="/en/operator"
+  lang={lang}
+>
+  <!-- Breadcrumb & Header -->
+  <div class="mb-8">
+    <div class="flex items-center space-x-2 text-xs font-mono font-bold text-neutral-600 mb-2">
+      <a href="/en" class="hover:underline text-black">DIRECTORY</a>
+      <span>/</span>
+      <span class="text-[#ff2a85] font-black">OPERATOR.MD</span>
+    </div>
+    <div class="flex items-center space-x-2 text-xs font-mono font-bold text-neutral-500 mb-2">
+      <span class="px-2 py-0.5 bg-black text-[#a3e635] border border-black uppercase">
+        {copy.badge}
+      </span>
+    </div>
+    <h1 class="text-3xl sm:text-5xl font-black uppercase tracking-tight">
+      {copy.title}
+    </h1>
+    <p class="text-sm sm:text-base font-mono text-neutral-700 mt-3 max-w-3xl">
+      {copy.lede}
+    </p>
+  </div>
+
+  <!-- Stat Grid -->
+  <section class="mb-14">
+    <div class="flex items-center space-x-2 border-b-3 border-black pb-3 mb-6">
+      <span class="w-3 h-3 bg-[#00f0ff] border border-black inline-block"></span>
+      <h2 class="text-2xl sm:text-3xl font-black uppercase tracking-tight">
+        {copy.statsTitle}
+      </h2>
+    </div>
+
+    <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
+      {OPERATOR_STATS.map((stat) => (
+        <div class="brutal-box p-4 bg-white border-2 border-black shadow-[4px_4px_0px_0px_#000]">
+          <div class="text-3xl sm:text-4xl font-black tracking-tight leading-none mb-2">
+            {stat.value}
+          </div>
+          <div class="text-[10px] font-black uppercase tracking-widest bg-black text-[#ffe600] inline-block px-1.5 py-0.5 mb-2">
+            {stat.label[lang]}
+          </div>
+          {stat.detail && (
+            <div class="text-[10px] font-mono text-neutral-600 leading-snug">
+              {stat.detail[lang]}
+            </div>
+          )}
+        </div>
+      ))}
+    </div>
+  </section>
+
+  <!-- How the work was done -->
+  <section class="mb-14">
+    <div class="flex items-center space-x-2 border-b-3 border-black pb-3 mb-6">
+      <span class="w-3 h-3 bg-[#ffe600] border border-black inline-block"></span>
+      <h2 class="text-2xl sm:text-3xl font-black uppercase tracking-tight">
+        {copy.factsTitle}
+      </h2>
+    </div>
+
+    <div class="space-y-4">
+      {OPERATOR_FACTS.map((fact) => (
+        <div class="brutal-box p-6 bg-white border-2 border-black">
+          <div class="flex items-start gap-4">
+            <span class="font-black text-[#00f0ff] bg-black px-2 py-0.5 font-mono text-sm shrink-0">
+              [{fact.index}]
+            </span>
+            <div>
+              <h3 class="text-sm font-black uppercase tracking-wide mb-2">
+                {fact.title[lang]}
+              </h3>
+              <p class="text-xs sm:text-sm font-mono text-neutral-700 leading-relaxed">
+                {fact.body[lang]}
+              </p>
+            </div>
+          </div>
+        </div>
+      ))}
+    </div>
+  </section>
+
+  <!-- Error ledger: the retracted claim -->
+  <section class="mb-14">
+    <div class="flex items-center space-x-2 border-b-3 border-black pb-3 mb-6">
+      <span class="w-3 h-3 bg-[#ff2a85] border border-black inline-block"></span>
+      <h2 class="text-2xl sm:text-3xl font-black uppercase tracking-tight">
+        {copy.ledgerTitle}
+      </h2>
+    </div>
+
+    <div class="brutal-box p-6 sm:p-8 bg-[#fff5f9] border-2 border-black shadow-[4px_4px_0px_0px_#000]">
+      <h3 class="text-xs font-black uppercase tracking-widest text-[#ff2a85] mb-4">
+        {copy.retractionTitle}
+      </h3>
+      <div class="space-y-3 text-xs sm:text-sm font-mono text-neutral-800 leading-relaxed">
+        {copy.retraction.map((paragraph) => (
+          <p>{paragraph}</p>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <!-- Deployment & provenance -->
+  <section class="mb-14">
+    <div class="border-b-3 border-black pb-3 mb-6">
+      <h2 class="text-2xl sm:text-3xl font-black uppercase tracking-tight">
+        {copy.deployTitle}
+      </h2>
+    </div>
+
+    <div class="brutal-box p-6 bg-neutral-50 border-2 border-black">
+      <div class="space-y-3 text-xs sm:text-sm font-mono text-neutral-700 leading-relaxed">
+        {copy.deploy.map((paragraph) => (
+          <p>{paragraph}</p>
+        ))}
+      </div>
+      <p class="mt-5 pt-4 border-t-2 border-black text-[11px] font-mono font-bold text-neutral-500">
+        {copy.provenance}
+      </p>
+    </div>
+
+    <!-- Channels -->
+    <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 mt-6">
+      {profile.socials.map((s) => (
+        <a
+          href={s.url}
+          target="_blank"
+          rel="noopener noreferrer"
+          class="flex items-center justify-between px-3 py-2 bg-neutral-100 hover:bg-[#ffe600] border-2 border-black font-mono text-xs font-bold transition-all shadow-[2px_2px_0px_0px_#000] active:translate-x-0.5 active:translate-y-0.5"
+        >
+          <span class="truncate">{s.label}</span>
+          <span class="text-neutral-500 ml-1">↗</span>
+        </a>
+      ))}
+    </div>
+  </section>
+</BaseLayout>

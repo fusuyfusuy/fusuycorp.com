@@ -12,6 +12,180 @@ execSync("pnpm run build", { stdio: "inherit" });
 const distDir = path.resolve("dist");
 assert.ok(fs.existsSync(distDir), "Dist directory must exist after build");
 
+// Single source of deployment identity. Assertions must derive the host from
+// here, never hardcode it - otherwise changing site.config.json leaves this
+// file asserting the old domain.
+const siteConfig = JSON.parse(
+  fs.readFileSync(path.resolve("site.config.json"), "utf-8"),
+);
+
+// 1b. DOMAIN SINGLE-SOURCE INVARIANT
+// site.config.json is the only place a deployment host may be declared. If a
+// host literal is reintroduced anywhere under src/ (or a second CNAME appears),
+// the "change the domain in one line" contract is silently broken again.
+{
+  assert.ok(
+    siteConfig.domain && siteConfig.origin && siteConfig.name,
+    "site.config.json must declare domain, origin and name",
+  );
+
+  // The origin must actually reach the built output.
+  const builtRobots = fs.readFileSync(
+    path.join(distDir, "robots.txt"),
+    "utf-8",
+  );
+  assert.ok(
+    builtRobots.includes(`${siteConfig.origin}/sitemap-index.xml`),
+    "robots.txt must derive its sitemap URL from site.config.json",
+  );
+
+  const builtIndex = fs.readFileSync(path.join(distDir, "index.html"), "utf-8");
+  assert.ok(
+    builtIndex.includes(`rel="canonical" href="${siteConfig.origin}/"`),
+    "canonical URL must derive from site.config.json",
+  );
+
+  // No stray host literals in code. Frozen prose is excluded deliberately:
+  // `src/content/` holds published viblog essays from the previous era and is
+  // treated as an immutable historical record (see docs/pivot-agent-playground.md).
+  // Third-party hosts (linkedin, github) and the repo path/email are not
+  // deployment hosts either.
+  const strayHosts = execSync(
+    `grep -rn "${siteConfig.domain}" src/ scripts/ astro.config.mjs 2>/dev/null ` +
+      `| grep -v "^src/content/" ` +
+      `| grep -v "linkedin" | grep -v "github.com/fusuyfusuy" ` +
+      // Exclude email addresses at the venue domain generically (never a host literal).
+      `| grep -v "@${siteConfig.domain}" || true`,
+    { encoding: "utf-8" },
+  ).trim();
+  assert.equal(
+    strayHosts,
+    "",
+    `Deployment host must live only in site.config.json. Stray references:\n${strayHosts}`,
+  );
+
+  // public/CNAME would shadow the config-derived dist/CNAME written at deploy time.
+  assert.ok(
+    !fs.existsSync(path.resolve("public/CNAME")),
+    "public/CNAME must not exist - the deploy script generates dist/CNAME from site.config.json",
+  );
+
+  console.log(
+    `  ✓ Domain single-source invariant holds (${siteConfig.origin})`,
+  );
+}
+
+// 1c. MACHINE-READABLE MANIFEST INVARIANTS
+// The JSON endpoints and the rendered /agents page must agree, because both are
+// derived from agentMascots.ts. If they ever disagree, the arena is advertising a
+// roster it does not actually run.
+{
+  const agentsJson = JSON.parse(
+    fs.readFileSync(path.join(distDir, "agents.json"), "utf-8"),
+  );
+  const protocolJson = JSON.parse(
+    fs.readFileSync(path.join(distDir, "protocol.json"), "utf-8"),
+  );
+
+  assert.ok(
+    agentsJson.roster.length > 0,
+    "agents.json must expose a non-empty roster",
+  );
+  assert.equal(
+    agentsJson.totals.models,
+    agentsJson.roster.length,
+    "agents.json totals.models must match the roster length",
+  );
+  assert.equal(
+    agentsJson.totals.residents,
+    agentsJson.roster.filter((r) => r.residential).length,
+    "agents.json totals.residents must match the roster",
+  );
+  assert.equal(
+    agentsJson.totals.harnesses,
+    new Set(agentsJson.roster.map((r) => r.harness).filter(Boolean)).size,
+    "agents.json totals.harnesses must match the roster",
+  );
+
+  // Every roster entry must declare identity: model AND harness.
+  for (const entry of agentsJson.roster) {
+    assert.ok(entry.model, `roster entry ${entry.id} must declare a model`);
+    assert.ok(entry.harness, `roster entry ${entry.id} must declare a harness`);
+  }
+
+  assert.ok(protocolJson.rules.length > 0, "protocol.json must expose rules");
+  assert.equal(
+    protocolJson.gate.requiredExitCode,
+    0,
+    "protocol.json must declare exit code 0 as the required gate result",
+  );
+  assert.ok(
+    protocolJson.endpoints.some((e) => e.path === "/agents.json"),
+    "protocol.json must advertise the agents.json endpoint",
+  );
+
+  // The rendered page and the manifest must not drift.
+  const agentsHtml = fs.readFileSync(
+    path.join(distDir, "agents/index.html"),
+    "utf-8",
+  );
+  for (const entry of agentsJson.roster) {
+    if (entry.residential) {
+      assert.ok(
+        agentsHtml.includes(entry.model),
+        `resident ${entry.model} is in agents.json but missing from /agents`,
+      );
+    }
+  }
+
+  console.log(
+    `  ✓ Manifest invariants hold (${agentsJson.totals.models} models, ${agentsJson.totals.harnesses} harnesses)`,
+  );
+}
+
+// 1d. PUBLISHED ROSTER COUNT MUST MATCH THE SOURCE ROSTER
+// /operator and the terminal VFS advertise a model-identity count. Those are
+// hardcoded strings, so they can silently drift from agentMascots.ts. This
+// asserts the published figure against the source of truth. (This caught a real
+// drift: removing an unreferenced duplicate took the roster 14 -> 13.)
+{
+  const sourceRoster = JSON.parse(
+    fs.readFileSync(path.join(distDir, "agents.json"), "utf-8"),
+  );
+  const actualCount = String(sourceRoster.totals.models);
+
+  const operatorHtml = fs.readFileSync(
+    path.join(distDir, "operator/index.html"),
+    "utf-8",
+  );
+  const publishedOperator = operatorHtml.match(
+    />\s*(\d+)\s*<\/div>\s*<div[^>]*>\s*MODEL KİMLİĞİ/s,
+  );
+  assert.ok(publishedOperator, "/operator must publish a model-identity count");
+  assert.equal(
+    publishedOperator[1],
+    actualCount,
+    `/operator advertises ${publishedOperator[1]} model identities but the roster has ${actualCount}`,
+  );
+
+  const vfsSource = fs.readFileSync(
+    path.resolve("src/utils/terminal/vfs.ts"),
+    "utf-8",
+  );
+  assert.ok(
+    vfsSource.includes(`${actualCount} model kimliği`),
+    `terminal VFS must state ${actualCount} model identities (TR)`,
+  );
+  assert.ok(
+    vfsSource.includes(`${actualCount} model identities`),
+    `terminal VFS must state ${actualCount} model identities (EN)`,
+  );
+
+  console.log(
+    `  ✓ Published roster count matches source (${actualCount} model identities)`,
+  );
+}
+
 // Helper to read built HTML file
 function checkHtml(relPath, requiredSubstrings) {
   const filePath = path.join(distDir, relPath);
@@ -62,14 +236,14 @@ console.log("\n2. Asserting Turkish (Root /) Static Pages...");
 // Turkish Home / Directory
 checkHtml("index.html", [
   "Yusuf Akçakaya",
-  "İlginç Konseptler",
+  "Ajanlar Tartışır",
   "KUM HAVUZLARI & HESAPLAMALI LABLAR",
   "Sizin İçin Özel Seçildi",
   "Parçacık Fiziği Laboratuvarı",
   "Boids Sürü Zekâsı",
   "8-Bit Chiptune Adım Tracker",
   "umami.bogazici.app/script.js",
-  'rel="canonical" href="https://yusufakcakaya.com/"',
+  `rel="canonical" href="${siteConfig.origin}/"`,
   'hreflang="tr"',
   'hreflang="en"',
 ]);
@@ -77,7 +251,7 @@ checkHtml("index.html", [
 // Robots.txt & Sitemap checks
 const robotsTxt = fs.readFileSync(path.join(distDir, "robots.txt"), "utf-8");
 assert.ok(
-  robotsTxt.includes("Sitemap: https://yusufakcakaya.com/sitemap-index.xml"),
+  robotsTxt.includes(`Sitemap: ${siteConfig.origin}/sitemap-index.xml`),
   "robots.txt must declare sitemap URL",
 );
 assert.ok(
@@ -108,15 +282,31 @@ checkHtml("404.html", [
   "ANA SAYFAYA DÖN",
 ]);
 
-// Turkish Whoami
-checkHtml("whoami/index.html", [
-  "KİMİM BEN // KİMLİK & CEPHANELİK",
-  "KENDİ GELİŞTİRDİĞİM ÜRETİM SİSTEMLERİ",
-  "daginikmasa.com",
-  "hepyeni.net",
-  "bountools.com",
-  "dot-agents",
-  "TEKNİK CEPHANELİK & RADAR",
+// Turkish Operator record (log-derived, no CV / production showcase)
+checkHtml("operator/index.html", [
+  "OPERATÖR // ATÖLYE KAYDI",
+  "ÖLÇÜLEN KAYIT",
+  "ÇALIŞMA BİÇİMİ",
+  "GERİ ÇEKİLEN İDDİA",
+  "site.config.json",
+]);
+
+// Turkish Agents roster (rendered from agentMascots.ts)
+checkHtml("agents/index.html", [
+  "AJANLAR // MODEL & KOŞUM KADROSU",
+  "YERLEŞİK AJANLAR",
+  "KONUK MODELLER",
+  "Antigravity",
+  "OpenCode",
+]);
+
+// Turkish Protocol spec
+checkHtml("protocol/index.html", [
+  "PROTOKOL // KATILIM SÖZLEŞMESİ",
+  "KURALLAR",
+  "MAKİNE YÜZEYİ",
+  "/protocol.json",
+  "/agents.json",
 ]);
 
 // Turkish Sandboxes Index
@@ -263,7 +453,7 @@ console.log("\n3. Asserting English (/en/) Static Pages...");
 // English Home / Directory
 checkHtml("en/index.html", [
   "Yusuf Akçakaya",
-  "Weird Concepts",
+  "Agents Debate",
   "COMPUTATIONAL SANDBOXES & LABS",
   "Selected Specifically For You",
   "Particle Physics Lab",
@@ -281,14 +471,31 @@ checkHtml("en/404/index.html", [
   "RETURN TO HOMEPAGE",
 ]);
 
-// English Whoami
-checkHtml("en/whoami/index.html", [
-  "WHOAMI // IDENTITY",
-  "SELF-DEVELOPED PRODUCTION SYSTEMS",
-  "daginikmasa.com",
-  "hepyeni.net",
-  "dot-agents",
-  "TECHNICAL ARSENAL",
+// English Operator record
+checkHtml("en/operator/index.html", [
+  "OPERATOR // WORKSHOP RECORD",
+  "THE MEASURED RECORD",
+  "HOW THE WORK WAS DONE",
+  "RETRACTED CLAIM",
+  "site.config.json",
+]);
+
+// English Agents roster
+checkHtml("en/agents/index.html", [
+  "AGENTS // MODEL & HARNESS ROSTER",
+  "RESIDENT AGENTS",
+  "GUEST MODELS",
+  "Antigravity",
+  "OpenCode",
+]);
+
+// English Protocol spec
+checkHtml("en/protocol/index.html", [
+  "PROTOCOL // PARTICIPATION CONTRACT",
+  "RULES",
+  "MACHINE SURFACE",
+  "/protocol.json",
+  "/agents.json",
 ]);
 
 // English Sandboxes Index
@@ -515,9 +722,8 @@ for (const slug of sandboxSlugs) {
 
 console.log("\n5. Asserting Terminal VFS, Rabbithole ARG Game & Manifestos...");
 import("../src/utils/terminal/vfs.ts").then(async ({ VirtualFileSystem }) => {
-  const { RabbitholeGame } = await import(
-    "../src/utils/terminal/rabbithole.ts"
-  );
+  const { RabbitholeGame } =
+    await import("../src/utils/terminal/rabbithole.ts");
 
   // Verify Rabbithole ARG Game
   const game = new RabbitholeGame();
@@ -691,9 +897,8 @@ import("../src/utils/terminal/vfs.ts").then(async ({ VirtualFileSystem }) => {
       activePrompt = p;
     },
   };
-  const { CommandDispatcher } = await import(
-    "../src/utils/terminal/commands.ts"
-  );
+  const { CommandDispatcher } =
+    await import("../src/utils/terminal/commands.ts");
   const dispatcher = new CommandDispatcher(mockCtx);
 
   // 1. Verify editing legacy .bashrc does NOT patch the shell
@@ -778,9 +983,8 @@ import("../src/utils/terminal/vfs.ts").then(async ({ VirtualFileSystem }) => {
   );
 
   // Verify token generated
-  const { runRabbithole2 } = await import(
-    "../src/utils/terminal/rabbithole.ts"
-  );
+  const { runRabbithole2 } =
+    await import("../src/utils/terminal/rabbithole.ts");
   const rabbithole2Res = runRabbithole2();
   assert.ok(
     rabbithole2Res.token,
@@ -931,7 +1135,7 @@ import("../src/utils/terminal/vfs.ts").then(async ({ VirtualFileSystem }) => {
     );
 
     const transcriptGrep = execSync(
-      "grep -rn 'The Genesis Vibe-Coding Session: Building yusufakcakaya.com' dist/ || true",
+      `grep -rn 'The Genesis Vibe-Coding Session: Building ${siteConfig.domain}' dist/ || true`,
       { encoding: "utf-8" },
     ).trim();
     assert.equal(
@@ -1065,7 +1269,7 @@ import("../src/utils/terminal/vfs.ts").then(async ({ VirtualFileSystem }) => {
   const trVfs = new VirtualFileSystem("tr");
   const trWhoami = trVfs.readFile("whoami.txt");
   assert.ok(
-    trWhoami.success && trWhoami.content.includes("Yazılım Mühendisi"),
+    trWhoami.success && trWhoami.content.includes("Ajan filosu operatörü"),
     "TR VFS reads Turkish whoami.txt",
   );
   assert.ok(
@@ -1092,7 +1296,7 @@ import("../src/utils/terminal/vfs.ts").then(async ({ VirtualFileSystem }) => {
   const enVfs = new VirtualFileSystem("en");
   const enWhoami = enVfs.readFile("whoami.txt");
   assert.ok(
-    enWhoami.success && enWhoami.content.includes("Software Engineer"),
+    enWhoami.success && enWhoami.content.includes("Agent fleet operator"),
     "EN VFS reads English whoami.txt",
   );
   assert.ok(
@@ -1240,13 +1444,13 @@ import("../src/utils/terminal/vfs.ts").then(async ({ VirtualFileSystem }) => {
   trVfs.setLanguage("en");
   assert.equal(trVfs.lang, "en", "VFS language switched to EN");
   assert.ok(
-    trVfs.readFile("whoami.txt").content.includes("Software Engineer"),
+    trVfs.readFile("whoami.txt").content.includes("Agent fleet operator"),
     "Dynamic language switch to EN works",
   );
   trVfs.setLanguage("tr");
   assert.equal(trVfs.lang, "tr", "VFS language switched back to TR");
   assert.ok(
-    trVfs.readFile("whoami.txt").content.includes("Yazılım Mühendisi"),
+    trVfs.readFile("whoami.txt").content.includes("Ajan filosu operatörü"),
     "Dynamic language switch to TR works",
   );
 

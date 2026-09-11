@@ -1,115 +1,171 @@
-import os
-import json
 import base64
+import json
 from pathlib import Path
+from typing import NoReturn
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
+
+
+def _fail(message: str) -> NoReturn:
+  """Abort with a clear message instead of a raw traceback.
+
+  Annotated NoReturn so the type checker knows execution never continues past
+  a guard - otherwise SITE_CONFIG and _read_jsonl are inferred as optional.
+  """
+  raise SystemExit(f"\u274c {message}")
+
+
+def _load_site_config():
+  """Read the single-source deployment config, failing loudly if unreadable."""
+  path = REPO_ROOT / "site.config.json"
+  try:
+    return json.loads(path.read_text(encoding="utf-8"))
+  except (OSError, json.JSONDecodeError) as err:
+    _fail(f"Cannot read {path}: {err}")
+
+
+def _read_jsonl(path):
+  """Parse JSONL rows, skipping malformed lines; abort if the file is unreadable."""
+  try:
+    with open(path, encoding="utf-8") as f:
+      rows = []
+      for line in f:
+        line = line.strip()
+        if not line:
+          continue
+        try:
+          rows.append(json.loads(line))
+        except json.JSONDecodeError:
+          continue
+      return rows
+  except OSError as err:
+    _fail(f"Cannot read transcript at {path}: {err}")
+
+
+def _write_text(path, text):
+  try:
+    with open(path, "w", encoding="utf-8") as f:
+      f.write(text)
+  except OSError as err:
+    _fail(f"Cannot write {path}: {err}")
+
+
+SITE_CONFIG = _load_site_config()
 
 # Portable transcript path resolution (prefer repo archive, fallback to brain log)
 repo_compact_transcript = REPO_ROOT / "genesis" / "transcript_compact.jsonl"
 repo_full_transcript = REPO_ROOT / "genesis" / "transcript_full.jsonl"
-brain_transcript = Path.home() / ".gemini" / "antigravity-cli" / "brain" / "61203474-7f0c-4b4c-84aa-17e0e180ef09" / ".system_generated" / "logs" / "transcript.jsonl"
+brain_transcript = (
+  Path.home()
+  / ".gemini"
+  / "antigravity-cli"
+  / "brain"
+  / "61203474-7f0c-4b4c-84aa-17e0e180ef09"
+  / ".system_generated"
+  / "logs"
+  / "transcript.jsonl"
+)
 
 if repo_compact_transcript.exists():
-    transcript_path = repo_compact_transcript
+  transcript_path = repo_compact_transcript
 elif repo_full_transcript.exists():
-    transcript_path = repo_full_transcript
+  transcript_path = repo_full_transcript
 elif brain_transcript.exists():
-    transcript_path = brain_transcript
+  transcript_path = brain_transcript
 else:
-    transcript_path = repo_compact_transcript
+  transcript_path = repo_compact_transcript
 
 output_ts_path = REPO_ROOT / "src" / "data" / "genesisPayload.ts"
 
-def clean_text(text):
-    if not text:
-        return ""
-    import re
-    text = re.sub(r'<USER_REQUEST>\s*', '', text)
-    text = re.sub(r'\s*</USER_REQUEST>', '', text)
-    text = re.sub(r'<ADDITIONAL_METADATA>.*?</ADDITIONAL_METADATA>', '', text, flags=re.DOTALL)
-    text = re.sub(r'<CONTEXT_SUMMARY>.*?</CONTEXT_SUMMARY>', '', text, flags=re.DOTALL)
-    return text.strip()
 
-steps = []
-with open(transcript_path, "r", encoding="utf-8") as f:
-    for line in f:
-        line = line.strip()
-        if not line:
-            continue
-        try:
-            steps.append(json.loads(line))
-        except Exception:
-            pass
+def clean_text(text):
+  if not text:
+    return ""
+  import re
+
+  text = re.sub(r"<USER_REQUEST>\s*", "", text)
+  text = re.sub(r"\s*</USER_REQUEST>", "", text)
+  text = re.sub(
+    r"<ADDITIONAL_METADATA>.*?</ADDITIONAL_METADATA>", "", text, flags=re.DOTALL
+  )
+  text = re.sub(r"<CONTEXT_SUMMARY>.*?</CONTEXT_SUMMARY>", "", text, flags=re.DOTALL)
+  return text.strip()
+
+
+steps = _read_jsonl(transcript_path)
 
 output_lines = [
-    "# The Genesis Vibe-Coding Session: Building yusufakcakaya.com",
-    "",
-    "> **Unredacted Chronicle & Pair-Programming Trajectory**",
-    "> **Participants**: Yusuf Akçakaya (`@fusuyfusuy`) & Antigravity (Google DeepMind Agent)",
-    "> **Date**: August 23–24, 2026",
-    "> **Architecture**: Astro 5 SSG, Pure Canvas 2D & WebAudio DSP, Zero-Dependency Zero-Jank",
-    "",
-    "---",
-    "",
-    "## 📜 Chronological Session Stream",
-    ""
+  f"# The Genesis Vibe-Coding Session: Building {SITE_CONFIG['domain']}",
+  "",
+  "> **Unredacted Chronicle & Pair-Programming Trajectory**",
+  "> **Participants**: Yusuf Akçakaya (`@fusuyfusuy`) & Antigravity (Google DeepMind Agent)",
+  "> **Date**: August 23–24, 2026",
+  "> **Architecture**: Astro 5 SSG, Pure Canvas 2D & WebAudio DSP, Zero-Dependency Zero-Jank",
+  "",
+  "---",
+  "",
+  "## 📜 Chronological Session Stream",
+  "",
 ]
 
 turn_num = 1
 for s in steps:
-    stype = s.get("type", "")
-    created_at = s.get("created_at", "")
-    content = s.get("content", "")
+  stype = s.get("type", "")
+  created_at = s.get("created_at", "")
+  content = s.get("content", "")
 
-    if isinstance(content, list):
-        text_parts = []
-        for part in content:
-            if isinstance(part, dict) and "text" in part:
-                text_parts.append(part["text"])
-        content = " ".join(text_parts)
+  if isinstance(content, list):
+    text_parts = []
+    for part in content:
+      if isinstance(part, dict) and "text" in part:
+        text_parts.append(part["text"])
+    content = " ".join(text_parts)
 
-    cleaned = clean_text(content)
-    if not cleaned or len(cleaned) < 2:
-        continue
+  cleaned = clean_text(content)
+  if not cleaned or len(cleaned) < 2:
+    continue
 
-    if stype == "USER_INPUT":
-        output_lines.append(f"### 👤 User Prompt #{turn_num}  `[{created_at}]`")
-        output_lines.append(cleaned)
-        output_lines.append("")
-        turn_num += 1
-    elif stype == "PLANNER_RESPONSE":
-        output_lines.append(f"### 🤖 Agent Antigravity Execution `[{created_at}]`")
-        output_lines.append(cleaned)
-        output_lines.append("")
+  if stype == "USER_INPUT":
+    output_lines.append(f"### 👤 User Prompt #{turn_num}  `[{created_at}]`")
+    output_lines.append(cleaned)
+    output_lines.append("")
+    turn_num += 1
+  elif stype == "PLANNER_RESPONSE":
+    output_lines.append(f"### 🤖 Agent Antigravity Execution `[{created_at}]`")
+    output_lines.append(cleaned)
+    output_lines.append("")
 
 full_markdown = "\n".join(output_lines)
-raw_bytes = full_markdown.encode('utf-8')
+raw_bytes = full_markdown.encode("utf-8")
 
 # RC4 Stream Encryption with Master Genesis Key
-key = b'FUSUY_RABBITHOLE_GENESIS_2026_SALT_984392'
+key = b"FUSUY_RABBITHOLE_GENESIS_2026_SALT_984392"
+
 
 def rc4_crypt(key_bytes, data_bytes):
-    S = list(range(256))
-    j = 0
-    out = bytearray(len(data_bytes))
-    for i in range(256):
-        j = (j + S[i] + key_bytes[i % len(key_bytes)]) % 256
-        S[i], S[j] = S[j], S[i]
-    i = j = 0
-    for idx, b in enumerate(data_bytes):
-        i = (i + 1) % 256
-        j = (j + S[i]) % 256
-        S[i], S[j] = S[j], S[i]
-        out[idx] = b ^ S[(S[i] + S[j]) % 256]
-    return bytes(out)
+  S = list(range(256))
+  j = 0
+  out = bytearray(len(data_bytes))
+  for i in range(256):
+    j = (j + S[i] + key_bytes[i % len(key_bytes)]) % 256
+    S[i], S[j] = S[j], S[i]
+  i = j = 0
+  for idx, b in enumerate(data_bytes):
+    i = (i + 1) % 256
+    j = (j + S[i]) % 256
+    S[i], S[j] = S[j], S[i]
+    out[idx] = b ^ S[(S[i] + S[j]) % 256]
+  return bytes(out)
+
 
 encrypted_bytes = rc4_crypt(key, raw_bytes)
-encoded_b64 = base64.b64encode(encrypted_bytes).decode('ascii')
+encoded_b64 = base64.b64encode(encrypted_bytes).decode("ascii")
 
 # Split into 80-char chunks for clean TS representation
 chunk_size = 80
-chunks = [encoded_b64[i:i+chunk_size] for i in range(0, len(encoded_b64), chunk_size)]
+chunks = [
+  encoded_b64[i : i + chunk_size] for i in range(0, len(encoded_b64), chunk_size)
+]
 
 # XOR key bytes array for client-side obfuscation
 key_xor_array = [b ^ 0x5A for b in key]
@@ -188,7 +244,8 @@ export function decryptGenesisChronicle(validToken: string): string {{
 }}
 """
 
-with open(output_ts_path, "w", encoding="utf-8") as f:
-    f.write(ts_content)
+_write_text(output_ts_path, ts_content)
 
-print(f"✓ Generated zero-dependency encrypted genesisPayload.ts ({len(encoded_b64)} b64 chars, {len(raw_bytes)} raw bytes)")
+print(
+  f"✓ Generated zero-dependency encrypted genesisPayload.ts ({len(encoded_b64)} b64 chars, {len(raw_bytes)} raw bytes)"
+)

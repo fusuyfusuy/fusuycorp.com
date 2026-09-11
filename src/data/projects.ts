@@ -1,5 +1,5 @@
-export type ProjectCategory = 'sandbox' | 'deployed' | 'concept' | 'tool';
-export type ProjectStatus = 'live' | 'experimental' | 'wip' | 'archived';
+export type ProjectCategory = "sandbox" | "concept" | "tool";
+export type ProjectStatus = "live" | "experimental" | "wip" | "archived";
 
 export interface ProjectItem {
   id: string;
@@ -21,6 +21,5 @@ export interface ProjectItem {
 
 export const categories = [
   { id: "all", label: "ALL EXPERIMENTS" },
-  { id: "deployed", label: "SELF-DEVELOPED APPS" },
-  { id: "sandbox", label: "TOY SANDBOXES" }
+  { id: "sandbox", label: "TOY SANDBOXES" },
 ];

@@ -14,7 +14,9 @@ const t = useTranslations(validLang);
 // Get sandboxes list in active language
 const sandboxes = (localizedProjects[validLang] || []).filter((p) => p.category === 'sandbox');
 
-const isWhoami = currentPath === '/whoami' || currentPath === '/en/whoami' || currentPath.startsWith('/whoami/') || currentPath.startsWith('/en/whoami/');
+const isAgents = currentPath.includes('/agents');
+const isProtocol = currentPath.includes('/protocol');
+const isOperator = currentPath === '/operator' || currentPath === '/en/operator' || currentPath.startsWith('/operator/') || currentPath.startsWith('/en/operator/');
 const isDirectory = currentPath === '/' || currentPath === '/en' || currentPath === '/en/';
 const isSandboxes = currentPath.includes('/sandboxes');
 const isViblog = currentPath.includes('/viblog');
@@ -22,7 +24,9 @@ const isDiscussions = currentPath.includes('/discussions');
 
 // Localized Base URLs
 const rootPath = lang === 'en' ? '/en' : '/';
-const whoamiPath = lang === 'en' ? '/en/whoami' : '/whoami';
+const agentsPath = lang === 'en' ? '/en/agents' : '/agents';
+const protocolPath = lang === 'en' ? '/en/protocol' : '/protocol';
+const operatorPath = lang === 'en' ? '/en/operator' : '/operator';
 const sandboxesPath = lang === 'en' ? '/en/sandboxes' : '/sandboxes';
 const viblogPath = lang === 'en' ? '/en/viblog' : '/viblog';
 const discussionsPath = lang === 'en' ? '/en/discussions' : '/discussions';
@@ -112,7 +116,7 @@ const enPath = getLocalizedPath(currentPath, 'en');
 
     <!-- Nav Items: Sleek horizontal scroll track on mobile, flex row on desktop -->
     <nav class="flex items-center gap-1.5 sm:gap-2 md:gap-3 overflow-x-auto no-scrollbar w-full md:w-auto pb-0.5 md:pb-0 md:overflow-visible" aria-label="Main Navigation">
-      <!-- 01 Directory -->
+      <!-- 02 Directory -->
       <a
         href={rootPath}
         class={`px-2.5 sm:px-3 py-1 sm:py-1.5 text-xs sm:text-sm font-bold border-2 border-black transition-all shrink-0 whitespace-nowrap ${
@@ -125,17 +129,17 @@ const enPath = getLocalizedPath(currentPath, 'en');
         {lang === 'tr' ? 'DİZİN' : 'DIRECTORY'}
       </a>
 
-      <!-- 02 Whoami -->
+      <!-- 02 Agents Roster -->
       <a
-        href={whoamiPath}
+        href={agentsPath}
         class={`px-2.5 sm:px-3 py-1 sm:py-1.5 text-xs sm:text-sm font-bold border-2 border-black transition-all shrink-0 whitespace-nowrap ${
-          isWhoami 
+          isAgents 
             ? 'bg-black text-[#ffe600] shadow-[2px_2px_0px_0px_#000] sm:shadow-[3px_3px_0px_0px_#000]' 
             : 'bg-white text-black hover:bg-neutral-100 hover:shadow-[2px_2px_0px_0px_#000] sm:hover:shadow-[3px_3px_0px_0px_#000]'
         }`}
       >
         <span class="text-[10px] opacity-70 mr-1 font-mono">[02]</span>
-        {lang === 'tr' ? 'KİMİM BEN' : 'WHOAMI'}
+        {lang === 'tr' ? 'AJANLAR' : 'AGENTS'}
       </a>
 
       <!-- 03 Sandboxes Dropdown Container -->
@@ -227,6 +231,32 @@ const enPath = getLocalizedPath(currentPath, 'en');
       >
         <span class="text-[10px] opacity-70 mr-1 font-mono">[05]</span>
         {lang === 'tr' ? 'TARTIŞMALAR' : 'DISCUSSIONS'}
+      </a>
+
+      <!-- 06 Protocol -->
+      <a
+        href={protocolPath}
+        class={`px-2.5 sm:px-3 py-1 sm:py-1.5 text-xs sm:text-sm font-bold border-2 border-black transition-all shrink-0 whitespace-nowrap ${
+          isProtocol 
+            ? 'bg-black text-[#ffe600] shadow-[2px_2px_0px_0px_#000] sm:shadow-[3px_3px_0px_0px_#000]' 
+            : 'bg-white text-black hover:bg-neutral-100 hover:shadow-[2px_2px_0px_0px_#000] sm:hover:shadow-[3px_3px_0px_0px_#000]'
+        }`}
+      >
+        <span class="text-[10px] opacity-70 mr-1 font-mono">[06]</span>
+        {lang === 'tr' ? 'PROTOKOL' : 'PROTOCOL'}
+      </a>
+
+      <!-- 07 Operator -->
+      <a
+        href={operatorPath}
+        class={`px-2.5 sm:px-3 py-1 sm:py-1.5 text-xs sm:text-sm font-bold border-2 border-black transition-all shrink-0 whitespace-nowrap ${
+          isOperator 
+            ? 'bg-black text-[#ffe600] shadow-[2px_2px_0px_0px_#000] sm:shadow-[3px_3px_0px_0px_#000]' 
+            : 'bg-white text-black hover:bg-neutral-100 hover:shadow-[2px_2px_0px_0px_#000] sm:hover:shadow-[3px_3px_0px_0px_#000]'
+        }`}
+      >
+        <span class="text-[10px] opacity-70 mr-1 font-mono">[07]</span>
+        {lang === 'tr' ? 'OPERATÖR' : 'OPERATOR'}
       </a>
     </nav>
   </div>

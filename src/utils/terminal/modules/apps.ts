@@ -4,6 +4,7 @@ import { renderFiglet } from "../figlet.ts";
 import { runRabbithole2, RABBITHOLE_STORAGE_KEYS } from "../rabbithole.ts";
 import { parseCliArgs } from "../parser.ts";
 import { getTerminalI18n } from "../i18n.ts";
+import { SITE } from "../../../config.ts";
 
 export const FORTUNES = [
   '"In mathematics you don\'t understand things. You just get used to them." — John von Neumann',
@@ -608,7 +609,7 @@ export const appCommands: CommandDef[] = [
       desc: "Distributed version control system for YusufOS workbench and repository tracking.",
       examples: ["git status", "git log -n 5", "git branch", "git remote -v"],
     },
-    execute: (args, ctx) => {
+    execute: (args, _ctx) => {
       const sub = (args[0] || "status").toLowerCase();
 
       if (sub === "status") {
@@ -632,7 +633,7 @@ export const appCommands: CommandDef[] = [
           {
             hash: "e92d4b1",
             msg: "feat: add in-memory sqlite vs docker state isolation debate",
-            author: "Yusuf Akçakaya <heysen@yusufakcakaya.com>",
+            author: "Yusuf Akçakaya <hey@fusuycorp.com>",
             date: "Mon Aug 24 22:15:00 2026",
           },
           {
@@ -643,8 +644,8 @@ export const appCommands: CommandDef[] = [
           },
           {
             hash: "0d4e782",
-            msg: "init: bootstrap yusufakcakaya.com terminal workbench & cypherpunk lore",
-            author: "Yusuf Akçakaya <heysen@yusufakcakaya.com>",
+            msg: `init: bootstrap ${SITE.domain} terminal workbench & cypherpunk lore`,
+            author: "Yusuf Akçakaya <hey@fusuycorp.com>",
             date: "Sun Aug 23 04:00:00 2026",
           },
         ];

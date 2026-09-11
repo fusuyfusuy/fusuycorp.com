@@ -3,10 +3,10 @@ import { escapeHtml } from "../ansi.ts";
 import { terminalSound } from "../sound.ts";
 import { parseCliArgs } from "../parser.ts";
 import { getTerminalI18n } from "../i18n.ts";
+import { SITE } from "../../../config.ts";
 import {
   SCI_FI_IDENTITIES,
   rerollUserIdentity,
-  getOrAssignUserIdentity,
   setUserIdentityByName,
   DEFAULT_HOSTNAME,
   type SciFiIdentity,
@@ -359,7 +359,7 @@ export const uiCommands: CommandDef[] = [
     man: {
       name: "goto - navigate browser to specific URL route",
       synopsis: "goto <route>",
-      desc: "Instruct browser to navigate immediately to any route on yusufakcakaya.com.",
+      desc: `Instruct browser to navigate immediately to any route on ${SITE.domain}.`,
       examples: [
         "goto /whoami",
         "goto /sandboxes/boids",
@@ -863,7 +863,7 @@ export const uiCommands: CommandDef[] = [
   </div>
   <div class="space-y-0.5 text-xs">
     <div><span class="text-[#ff2a85] font-bold">OS:</span> YusufOS 2026.08 (Zero-Jank Edition)</div>
-    <div><span class="text-[#ff2a85] font-bold">Host:</span> yusufakcakaya.com Browser Engine</div>
+    <div><span class="text-[#ff2a85] font-bold">Host:</span> ${SITE.domain} Browser Engine</div>
     <div><span class="text-[#ff2a85] font-bold">Kernel:</span> Astro 5 SSG / WebAudio DSP</div>
     <div><span class="text-[#ff2a85] font-bold">Uptime:</span> 7 hours, 2 users</div>
     <div><span class="text-[#ff2a85] font-bold">Shell:</span> Zsh 5.9 (in-memory VFS)</div>
@@ -885,13 +885,13 @@ export const uiCommands: CommandDef[] = [
       name: "ping - send ICMP ECHO_REQUEST to network hosts",
       synopsis: "ping [-c count] <host>",
       desc: "Send simulated ICMP packets to test network reachability and measure round-trip latency.",
-      examples: ["ping yusufakcakaya.com", "ping -c 4 daginikmasa.com"],
+      examples: [`ping ${SITE.domain}`, "ping -c 4 daginikmasa.com"],
     },
     execute: (args) => {
       const parsed = parseCliArgs(args, {
         valueFlags: ["-c", "-W", "-i"],
       });
-      const host = parsed.positional[0] || "yusufakcakaya.com";
+      const host = parsed.positional[0] || SITE.domain;
       const count = parsed.values["-c"] ? parseInt(parsed.values["-c"], 10) : 4;
 
       const lines: string[] = [`PING ${host} (1.1.1.1): 56 data bytes`];
@@ -929,7 +929,7 @@ export const uiCommands: CommandDef[] = [
           error: "curl: try 'curl --help' for more information",
           exitCode: 1,
         };
-      const isLocal = url.startsWith("/") || url.includes("yusufakcakaya.com");
+      const isLocal = url.startsWith("/") || url.includes(SITE.domain);
       if (isLocal) {
         return {
           html: `

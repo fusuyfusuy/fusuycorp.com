@@ -1,3 +1,4 @@
+import { SITE } from "../../config.ts";
 export type GameState =
   "idle" | "stage1_cipher" | "stage2_interrogation" | "stage3_ast_breach";
 import { getTerminalDifficulty } from "./difficulty.ts";
@@ -305,7 +306,7 @@ export class RabbitholeGame {
   </div>
 
   <p class="text-xs text-neutral-300">
-    Standart kabuk ayrıcalıklarını aştınız ve <strong class="text-white">yusufakcakaya.com</strong> interaktif bilmece kabuğuna bağlandınız.
+    Standart kabuk ayrıcalıklarını aştınız ve <strong class="text-white">${SITE.domain}</strong> interaktif bilmece kabuğuna bağlandınız.
   </p>
 
   <div class="p-3 bg-neutral-900 border border-neutral-700 text-xs font-mono space-y-1.5">
@@ -333,7 +334,7 @@ export class RabbitholeGame {
   </div>
 
   <p class="text-xs text-neutral-300">
-    You have bypassed standard shell privileges and entered the interactive puzzle shell of <strong class="text-white">yusufakcakaya.com</strong>.
+    You have bypassed standard shell privileges and entered the interactive puzzle shell of <strong class="text-white">${SITE.domain}</strong>.
   </p>
 
   <div class="p-3 bg-neutral-900 border border-neutral-700 text-xs font-mono space-y-1.5">

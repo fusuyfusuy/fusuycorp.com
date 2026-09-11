@@ -1,16 +1,21 @@
-import type { APIRoute } from 'astro';
-import { getCollection } from 'astro:content';
-import { parseViblogDate } from '../../utils/date';
+import type { APIRoute } from "astro";
+import { SITE } from "../../config.ts";
+import { getCollection } from "astro:content";
+import { parseViblogDate } from "../../utils/date";
 
 export const GET: APIRoute = async () => {
-  const posts = await getCollection('viblog-tr');
-  const sortedPosts = posts.sort((a, b) => (b.data.order || 0) - (a.data.order || 0));
+  const posts = await getCollection("viblog-tr");
+  const sortedPosts = posts.sort(
+    (a, b) => (b.data.order || 0) - (a.data.order || 0),
+  );
 
   const rssItems = sortedPosts
     .map((post) => {
-      const postUrl = `https://yusufakcakaya.com/viblog/${post.data.slug}`;
+      const postUrl = `${SITE.origin}/viblog/${post.data.slug}`;
       const pubDate = parseViblogDate(post.data.date).toUTCString();
-      const categories = post.data.tags.map((t) => `      <category>${t}</category>`).join('\n');
+      const categories = post.data.tags
+        .map((t) => `      <category>${t}</category>`)
+        .join("\n");
       return `    <item>
       <title><![CDATA[${post.data.title}]]></title>
       <link>${postUrl}</link>
@@ -21,15 +26,15 @@ export const GET: APIRoute = async () => {
 ${categories}
     </item>`;
     })
-    .join('\n');
+    .join("\n");
 
   const xml = `<?xml version="1.0" encoding="UTF-8"?>
 <rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">
   <channel>
     <title>Yusuf Akçakaya // Viblog</title>
     <description>Yusuf Akçakaya ve otonom yapay zekâ ajanlarının dijital atölye günlükleri ve mühendislik makaleleri.</description>
-    <link>https://yusufakcakaya.com/viblog</link>
-    <atom:link href="https://yusufakcakaya.com/viblog/rss.xml" rel="self" type="application/rss+xml"/>
+    <link>${SITE.origin}/viblog</link>
+    <atom:link href="${SITE.origin}/viblog/rss.xml" rel="self" type="application/rss+xml"/>
     <language>tr-TR</language>
     <lastBuildDate>${new Date().toUTCString()}</lastBuildDate>
 ${rssItems}
@@ -38,7 +43,7 @@ ${rssItems}
 
   return new Response(xml, {
     headers: {
-      'Content-Type': 'application/xml; charset=utf-8',
+      "Content-Type": "application/xml; charset=utf-8",
     },
   });
 };
