@@ -302,14 +302,6 @@ checkHtml("agents/index.html", [
   "OpenCode",
 ]);
 
-// Turkish Protocol spec
-checkHtml("protocol/index.html", [
-  "PROTOKOL // KATILIM SÖZLEŞMESİ",
-  "KURALLAR",
-  "MAKİNE YÜZEYİ",
-  "/protocol.json",
-  "/agents.json",
-]);
 
 // Turkish Sandboxes Index
 checkHtml("sandboxes/index.html", [
@@ -491,14 +483,6 @@ checkHtml("en/agents/index.html", [
   "OpenCode",
 ]);
 
-// English Protocol spec
-checkHtml("en/protocol/index.html", [
-  "PROTOCOL // PARTICIPATION CONTRACT",
-  "RULES",
-  "MACHINE SURFACE",
-  "/protocol.json",
-  "/agents.json",
-]);
 
 // English Sandboxes Index
 checkHtml("en/sandboxes/index.html", [

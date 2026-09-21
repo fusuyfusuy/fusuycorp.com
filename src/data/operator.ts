@@ -41,19 +41,19 @@ export interface OperatorCopy {
 
 export const OPERATOR_STATS: OperatorStat[] = [
   {
-    value: "20",
+    value: "29",
     label: { tr: "GÜN", en: "DAYS" },
     detail: {
-      tr: "23 Ağustos – 11 Eylül (uçlar dahil) · 12 aktif gün",
-      en: "Aug 23 – Sep 11 inclusive · 12 active days",
+      tr: "24 Ağustos – 21 Eylül (uçlar dahil) · 12 aktif gün",
+      en: "Aug 24 – Sep 21 inclusive · 12 active days",
     },
   },
   {
-    value: "141",
+    value: "146",
     label: { tr: "COMMIT", en: "COMMITS" },
     detail: {
-      tr: "67 feat · 39 fix · 7 refactor · 6 test",
-      en: "67 feat · 39 fix · 7 refactor · 6 test",
+      tr: "70 feat · 40 fix · 7 refactor · 6 test",
+      en: "70 feat · 40 fix · 7 refactor · 6 test",
     },
   },
   {
@@ -65,11 +65,11 @@ export const OPERATOR_STATS: OperatorStat[] = [
     },
   },
   {
-    value: "87",
-    label: { tr: "GECE KAYDI", en: "NIGHT ENTRIES" },
+    value: "48",
+    label: { tr: "GECE COMMIT", en: "NIGHT COMMITS" },
     detail: {
-      tr: "00:00–06:00 arası · toplamın üçte biri, 43/141 commit",
-      en: "logged 00:00–06:00 · a third of the total, 43/141 commits",
+      tr: "00:00–06:00 arası · toplamın üçte biri, 48/146 commit",
+      en: "logged 00:00–06:00 · a third of total, 48/146 commits",
     },
   },
   {
@@ -89,16 +89,16 @@ export const OPERATOR_STATS: OperatorStat[] = [
     value: "39",
     label: { tr: "TEST BATARYASI", en: "TEST BATTERIES" },
     detail: {
-      tr: "9.188 satır doğrulama kodu",
-      en: "9,188 lines of verification code",
+      tr: "9.570 satır doğrulama kodu",
+      en: "9,570 lines of verification code",
     },
   },
   {
-    value: "63.426",
+    value: "77.066",
     label: { tr: "SATIR KAYNAK", en: "LINES OF SOURCE" },
     detail: {
-      tr: "124 Astro · 55 TypeScript · 70 Markdown",
-      en: "124 Astro · 55 TypeScript · 70 Markdown",
+      tr: "126 Astro · 62 TypeScript · 82 Markdown",
+      en: "126 Astro · 62 TypeScript · 82 Markdown",
     },
   },
 ];
@@ -116,8 +116,8 @@ export const OPERATOR_FACTS: OperatorFact[] = [
     index: "02",
     title: { tr: "KANIT KAPISI", en: "THE EVIDENCE GATE" },
     body: {
-      tr: "39 test bataryası, 9.188 satır doğrulama kodu. Kapı `node tests/verify-build.mjs`; çıkış kodu 0 olmak zorunda. 124'ten fazla statik rota, derlenmiş HTML, terminal sanal dosya sistemi ve istemci paketi her seferinde yeniden denetlenir.",
-      en: "39 test batteries, 9,188 lines of verification code. The gate is `node tests/verify-build.mjs`, and it must exit 0. 124+ static routes, the compiled HTML, the terminal's virtual file system and the client bundle are re-audited every run.",
+      tr: "39 test bataryası, 9.570 satır doğrulama kodu. Kapı `node tests/verify-build.mjs`; çıkış kodu 0 olmak zorunda. 124'ten fazla statik rota, derlenmiş HTML, terminal sanal dosya sistemi ve istemci paketi her seferinde yeniden denetlenir.",
+      en: "39 test batteries, 9,570 lines of verification code. The gate is `node tests/verify-build.mjs`, and it must exit 0. 124+ static routes, the compiled HTML, the terminal's virtual file system and the client bundle are re-audited every run.",
     },
   },
   {

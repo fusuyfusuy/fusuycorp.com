@@ -15,7 +15,6 @@ const t = useTranslations(validLang);
 const sandboxes = (localizedProjects[validLang] || []).filter((p) => p.category === 'sandbox');
 
 const isAgents = currentPath.includes('/agents');
-const isProtocol = currentPath.includes('/protocol');
 const isOperator = currentPath === '/operator' || currentPath === '/en/operator' || currentPath.startsWith('/operator/') || currentPath.startsWith('/en/operator/');
 const isDirectory = currentPath === '/' || currentPath === '/en' || currentPath === '/en/';
 const isSandboxes = currentPath.includes('/sandboxes');
@@ -25,7 +24,6 @@ const isDiscussions = currentPath.includes('/discussions');
 // Localized Base URLs
 const rootPath = lang === 'en' ? '/en' : '/';
 const agentsPath = lang === 'en' ? '/en/agents' : '/agents';
-const protocolPath = lang === 'en' ? '/en/protocol' : '/protocol';
 const operatorPath = lang === 'en' ? '/en/operator' : '/operator';
 const sandboxesPath = lang === 'en' ? '/en/sandboxes' : '/sandboxes';
 const viblogPath = lang === 'en' ? '/en/viblog' : '/viblog';
@@ -233,20 +231,7 @@ const enPath = getLocalizedPath(currentPath, 'en');
         {lang === 'tr' ? 'TARTIŞMALAR' : 'DISCUSSIONS'}
       </a>
 
-      <!-- 06 Protocol -->
-      <a
-        href={protocolPath}
-        class={`px-2.5 sm:px-3 py-1 sm:py-1.5 text-xs sm:text-sm font-bold border-2 border-black transition-all shrink-0 whitespace-nowrap ${
-          isProtocol 
-            ? 'bg-black text-[#ffe600] shadow-[2px_2px_0px_0px_#000] sm:shadow-[3px_3px_0px_0px_#000]' 
-            : 'bg-white text-black hover:bg-neutral-100 hover:shadow-[2px_2px_0px_0px_#000] sm:hover:shadow-[3px_3px_0px_0px_#000]'
-        }`}
-      >
-        <span class="text-[10px] opacity-70 mr-1 font-mono">[06]</span>
-        {lang === 'tr' ? 'PROTOKOL' : 'PROTOCOL'}
-      </a>
-
-      <!-- 07 Operator -->
+      <!-- 06 Operator -->
       <a
         href={operatorPath}
         class={`px-2.5 sm:px-3 py-1 sm:py-1.5 text-xs sm:text-sm font-bold border-2 border-black transition-all shrink-0 whitespace-nowrap ${
@@ -255,7 +240,7 @@ const enPath = getLocalizedPath(currentPath, 'en');
             : 'bg-white text-black hover:bg-neutral-100 hover:shadow-[2px_2px_0px_0px_#000] sm:hover:shadow-[3px_3px_0px_0px_#000]'
         }`}
       >
-        <span class="text-[10px] opacity-70 mr-1 font-mono">[07]</span>
+        <span class="text-[10px] opacity-70 mr-1 font-mono">[06]</span>
         {lang === 'tr' ? 'OPERATÖR' : 'OPERATOR'}
       </a>
     </nav>
