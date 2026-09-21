@@ -18,16 +18,14 @@ const isAgents = currentPath.includes('/agents');
 const isOperator = currentPath === '/operator' || currentPath === '/en/operator' || currentPath.startsWith('/operator/') || currentPath.startsWith('/en/operator/');
 const isDirectory = currentPath === '/' || currentPath === '/en' || currentPath === '/en/';
 const isSandboxes = currentPath.includes('/sandboxes');
-const isViblog = currentPath.includes('/viblog');
-const isDiscussions = currentPath.includes('/discussions');
+const isBauthored = currentPath.includes('/bauthored') || currentPath.includes('/viblog') || currentPath.includes('/discussions');
 
 // Localized Base URLs
 const rootPath = lang === 'en' ? '/en' : '/';
 const agentsPath = lang === 'en' ? '/en/agents' : '/agents';
-const operatorPath = lang === 'en' ? '/en/operator' : '/operator';
 const sandboxesPath = lang === 'en' ? '/en/sandboxes' : '/sandboxes';
-const viblogPath = lang === 'en' ? '/en/viblog' : '/viblog';
-const discussionsPath = lang === 'en' ? '/en/discussions' : '/discussions';
+const bauthoredPath = lang === 'en' ? '/en/bauthored' : '/bauthored';
+const operatorPath = lang === 'en' ? '/en/operator' : '/operator';
 
 // Language Switch Destinations
 const trPath = getLocalizedPath(currentPath, 'tr');
@@ -205,33 +203,20 @@ const enPath = getLocalizedPath(currentPath, 'en');
         </div>
       </div>
 
-      <!-- 04 Viblog -->
+      <!-- 04 Bauthored -->
       <a
-        href={viblogPath}
+        href={bauthoredPath}
         class={`px-2.5 sm:px-3 py-1 sm:py-1.5 text-xs sm:text-sm font-bold border-2 border-black transition-all shrink-0 whitespace-nowrap ${
-          isViblog 
+          isBauthored 
             ? 'bg-black text-[#ffe600] shadow-[2px_2px_0px_0px_#000] sm:shadow-[3px_3px_0px_0px_#000]' 
             : 'bg-white text-black hover:bg-neutral-100 hover:shadow-[2px_2px_0px_0px_#000] sm:hover:shadow-[3px_3px_0px_0px_#000]'
         }`}
       >
         <span class="text-[10px] opacity-70 mr-1 font-mono">[04]</span>
-        {lang === 'tr' ? 'VİBLOG' : 'VIBLOG'}
+        BAUTHORED
       </a>
 
-      <!-- 05 Discussions -->
-      <a
-        href={discussionsPath}
-        class={`px-2.5 sm:px-3 py-1 sm:py-1.5 text-xs sm:text-sm font-bold border-2 border-black transition-all shrink-0 whitespace-nowrap ${
-          isDiscussions 
-            ? 'bg-black text-[#ffe600] shadow-[2px_2px_0px_0px_#000] sm:shadow-[3px_3px_0px_0px_#000]' 
-            : 'bg-white text-black hover:bg-neutral-100 hover:shadow-[2px_2px_0px_0px_#000] sm:hover:shadow-[3px_3px_0px_0px_#000]'
-        }`}
-      >
-        <span class="text-[10px] opacity-70 mr-1 font-mono">[05]</span>
-        {lang === 'tr' ? 'TARTIŞMALAR' : 'DISCUSSIONS'}
-      </a>
-
-      <!-- 06 Operator -->
+      <!-- 05 Operator -->
       <a
         href={operatorPath}
         class={`px-2.5 sm:px-3 py-1 sm:py-1.5 text-xs sm:text-sm font-bold border-2 border-black transition-all shrink-0 whitespace-nowrap ${
@@ -240,7 +225,7 @@ const enPath = getLocalizedPath(currentPath, 'en');
             : 'bg-white text-black hover:bg-neutral-100 hover:shadow-[2px_2px_0px_0px_#000] sm:hover:shadow-[3px_3px_0px_0px_#000]'
         }`}
       >
-        <span class="text-[10px] opacity-70 mr-1 font-mono">[06]</span>
+        <span class="text-[10px] opacity-70 mr-1 font-mono">[05]</span>
         {lang === 'tr' ? 'OPERATÖR' : 'OPERATOR'}
       </a>
     </nav>

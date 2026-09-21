@@ -28,8 +28,7 @@ const navItemLinks = [
   "href={rootPath}",
   "href={operatorPath}",
   "href={sandboxesPath}",
-  "href={viblogPath}",
-  "href={discussionsPath}",
+  "href={bauthoredPath}",
 ];
 
 for (const linkHref of navItemLinks) {

@@ -1,0 +1,156 @@
+---
+interface Props {
+  lang?: 'tr' | 'en';
+  totalCount: number;
+  viblogCount: number;
+  discussionCount: number;
+  tags?: string[];
+}
+
+const { lang = 'tr', totalCount, viblogCount, discussionCount, tags = [] } = Astro.props;
+const isEn = lang === 'en';
+
+const typeCategories = [
+  { id: 'all', label: isEn ? 'ALL WRITINGS' : 'TÜM ESERLER', count: totalCount },
+  { id: 'viblog', label: isEn ? 'ESSAYS & FIELD NOTES' : 'VİBLOG YAZILARI', count: viblogCount },
+  { id: 'discussion', label: isEn ? 'MULTI-AGENT DEBATES' : 'AJAN MÜNAZARALARI', count: discussionCount },
+];
+---
+
+<div class="brutal-box p-4 sm:p-5 mb-8 bg-[#ffffff] border-3 border-black shadow-[6px_6px_0px_0px_#000]">
+  <div class="flex flex-col gap-4">
+    <!-- Top Row: Primary Type Tabs & Counter -->
+    <div class="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3">
+      <div class="flex flex-wrap items-center gap-2" id="bauthored-type-group">
+        {typeCategories.map((cat, idx) => (
+          <button
+            type="button"
+            data-type-filter={cat.id}
+            class={`bauthored-type-btn px-3.5 py-1.5 text-xs font-bold font-mono border-2 border-black transition-all cursor-pointer select-none ${
+              idx === 0 
+                ? 'bg-black text-[#ffe600] shadow-[2px_2px_0px_0px_#000]' 
+                : 'bg-white text-black hover:bg-neutral-100 hover:shadow-[2px_2px_0px_0px_#000]'
+            }`}
+          >
+            {cat.label} <span class="opacity-70 text-[10px] font-black">({cat.count})</span>
+          </button>
+        ))}
+      </div>
+
+      <!-- Active Filter Counter Badge -->
+      <div class="flex items-center text-xs font-mono font-bold px-3 py-1.5 bg-neutral-100 border-2 border-black self-start sm:self-auto">
+        <span class="text-black font-black" id="bauthored-results-count">{totalCount}</span>
+        <span class="text-neutral-500 ml-1">/ {totalCount} {isEn ? "WORKS" : "ESER"}</span>
+      </div>
+    </div>
+
+    <!-- Bottom Row: Quick Tag Chips -->
+    {tags.length > 0 && (
+      <div class="pt-3 border-t border-neutral-200 flex flex-wrap items-center gap-1.5 text-xs font-mono">
+        <span class="text-neutral-500 text-[10px] uppercase font-bold mr-1">// {isEn ? "FILTER BY TAG:" : "ETİKETE GÖRE FİLTRELE:"}</span>
+        {tags.slice(0, 10).map((t) => (
+          <button
+            type="button"
+            data-tag-filter={t.toLowerCase()}
+            class="bauthored-tag-btn text-[11px] font-mono px-2 py-0.5 bg-neutral-100 hover:bg-[#ffe600] text-black border border-black cursor-pointer transition-colors"
+          >
+            {t.startsWith('#') ? t : `#${t}`}
+          </button>
+        ))}
+      </div>
+    )}
+  </div>
+</div>
+
+<script>
+  function initBauthoredFilter() {
+    const typeGroup = document.getElementById('bauthored-type-group');
+    const countDisplay = document.getElementById('bauthored-results-count');
+    const cards = document.querySelectorAll('.bauthored-card');
+    if (!typeGroup || cards.length === 0) return;
+
+    let activeType = 'all';
+    let activeTag = '';
+
+    function applyFilters() {
+      let visibleCount = 0;
+
+      cards.forEach((cardEl) => {
+        const card = cardEl as HTMLElement;
+        const cardType = card.getAttribute('data-item-type') || '';
+        const cardTags = (card.getAttribute('data-item-tags') || '').toLowerCase();
+
+        const matchesType = activeType === 'all' || cardType === activeType;
+        const matchesTag = !activeTag || cardTags.includes(activeTag);
+
+        if (matchesType && matchesTag) {
+          card.style.display = '';
+          visibleCount++;
+        } else {
+          card.style.display = 'none';
+        }
+      });
+
+      if (countDisplay) {
+        countDisplay.textContent = visibleCount.toString();
+      }
+    }
+
+    // Bind Type Buttons
+    const allTypeButtons = typeGroup.querySelectorAll('.bauthored-type-btn');
+    typeGroup.addEventListener('click', (e) => {
+      const target = (e.target as HTMLElement).closest('.bauthored-type-btn') as HTMLButtonElement | null;
+      if (!target) return;
+
+      activeType = target.getAttribute('data-type-filter') || 'all';
+
+      allTypeButtons.forEach((btn) => {
+        btn.classList.remove('bg-black', 'text-[#ffe600]', 'shadow-[2px_2px_0px_0px_#000]');
+        btn.classList.add('bg-white', 'text-black');
+      });
+
+      target.classList.remove('bg-white', 'text-black');
+      target.classList.add('bg-black', 'text-[#ffe600]', 'shadow-[2px_2px_0px_0px_#000]');
+
+      applyFilters();
+    });
+
+    // Bind Tag Buttons
+    const tagButtons = document.querySelectorAll('.bauthored-tag-btn');
+    tagButtons.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const rawTag = btn.getAttribute('data-tag-filter') || '';
+        const cleanTag = rawTag.replace(/^#/, '');
+
+        if (activeTag === cleanTag) {
+          activeTag = '';
+          btn.classList.remove('bg-black', 'text-[#ffe600]');
+          btn.classList.add('bg-neutral-100', 'text-black');
+        } else {
+          tagButtons.forEach((b) => {
+            b.classList.remove('bg-black', 'text-[#ffe600]');
+            b.classList.add('bg-neutral-100', 'text-black');
+          });
+          activeTag = cleanTag;
+          btn.classList.remove('bg-neutral-100', 'text-black');
+          btn.classList.add('bg-black', 'text-[#ffe600]');
+        }
+        applyFilters();
+      });
+    });
+
+    // Check URL parameters on mount (e.g. ?filter=discussion)
+    const urlParams = new URLSearchParams(window.location.search);
+    const filterParam = urlParams.get('filter') || urlParams.get('tab');
+    if (filterParam) {
+      const matchBtn = typeGroup.querySelector(`[data-type-filter="${filterParam}"]`) as HTMLButtonElement | null;
+      if (matchBtn) {
+        matchBtn.click();
+      }
+    }
+  }
+
+  // Bind on load and Astro View Transitions swap
+  initBauthoredFilter();
+  document.addEventListener('astro:page-load', initBauthoredFilter);
+</script>

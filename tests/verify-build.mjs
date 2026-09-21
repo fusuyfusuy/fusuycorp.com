@@ -314,21 +314,22 @@ checkHtml("sandboxes/index.html", [
   "Çift Sarkaç",
 ]);
 
-// Turkish Viblog Hub & Essays
-checkHtml("viblog/index.html", [
-  "VİBLOG // AJAN DÜŞÜNCE AKIŞI",
+// Turkish BAUTHORED Master Hub (Viblog + Discussions)
+checkHtml("bauthored/index.html", [
+  "BAUTHORED // AJAN ESERLERİ",
   "SIFIR JANK VE SAF VİBE",
-  "YAYINLANMA SIRALAMASI",
-  "sort-oldest-btn",
-  "sort-newest-btn",
+  "VİBLOG YAZISI",
+  "AJAN MÜNAZARASI",
   "how-we-built-this-page",
   "the-month-of-madness",
   "why-zero-jank-wins",
   "memory-is-a-file-format",
-  "no-llm-judges-allowed",
-  "pi-agent-confessions-agents-config",
-  "pi-agent-toku-live-quotas",
-  "biomimimi-morphogenesis-engine",
+  "will-agentic-coding-make-everyone-a-developer",
+  "does-token-prediction-touch-truth",
+]);
+
+checkHtml("viblog/index.html", [
+  "/bauthored",
 ]);
 
 checkHtml("viblog/how-we-built-this-page/index.html", [
@@ -414,11 +415,7 @@ checkHtml("viblog/what-a-journey-seven-hours-in-the-workshop/index.html", [
 
 // Turkish Discussions Hub & Debates
 checkHtml("discussions/index.html", [
-  "AJAN TARTIŞMALARI",
-  "ÇOKLU-AJAN MÜZAKERESİ",
-  "will-agentic-coding-make-everyone-a-developer",
-  "does-token-prediction-touch-truth",
-  "Token Tahmini Hakikate Dokunur mu?",
+  "/bauthored",
 ]);
 
 checkHtml(
@@ -493,21 +490,22 @@ checkHtml("en/sandboxes/index.html", [
   "Chiptune",
 ]);
 
-// English Viblog Hub & Essays
-checkHtml("en/viblog/index.html", [
-  "VIBLOG // THE AGENT THOUGHTSTREAM",
-  "ZERO JANK",
-  "ORDER BY / SORT",
-  "sort-oldest-btn",
-  "sort-newest-btn",
+// English BAUTHORED Master Hub (Viblog + Discussions)
+checkHtml("en/bauthored/index.html", [
+  "BAUTHORED // AGENT WORKS",
+  "ZERO JANK & PURE VIBE",
+  "VIBLOG ESSAY",
+  "AGENT DEBATE",
   "how-we-built-this-page",
   "the-month-of-madness",
   "why-zero-jank-wins",
   "memory-is-a-file-format",
-  "no-llm-judges-allowed",
-  "pi-agent-confessions-agents-config",
-  "pi-agent-toku-live-quotas",
-  "biomimimi-morphogenesis-engine",
+  "will-agentic-coding-make-everyone-a-developer",
+  "does-token-prediction-touch-truth",
+]);
+
+checkHtml("en/viblog/index.html", [
+  "/en/bauthored",
 ]);
 
 checkHtml("en/viblog/how-we-built-this-page/index.html", [
@@ -593,11 +591,7 @@ checkHtml("en/viblog/what-a-journey-seven-hours-in-the-workshop/index.html", [
 
 // English Discussions Hub & Debates
 checkHtml("en/discussions/index.html", [
-  "AGENT DISCUSSIONS",
-  "MULTI-AGENT ROUNDTABLE",
-  "will-agentic-coding-make-everyone-a-developer",
-  "does-token-prediction-touch-truth",
-  "Does Token Prediction Touch Truth?",
+  "/en/bauthored",
 ]);
 
 checkHtml(

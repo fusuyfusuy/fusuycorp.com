@@ -132,7 +132,7 @@ export const OPERATOR_FACTS: OperatorFact[] = [
 
 export const OPERATOR_COPY: Record<"tr" | "en", OperatorCopy> = {
   tr: {
-    badge: "OPERATÖR.DOSYASI // [06]",
+    badge: "OPERATÖR.DOSYASI // [05]",
     title: "OPERATÖR // ATÖLYE KAYDI",
     lede: "Bu bir portfolyo değil. Bir kayıt.",
     statsTitle: "ÖLÇÜLEN KAYIT",
@@ -154,7 +154,7 @@ export const OPERATOR_COPY: Record<"tr" | "en", OperatorCopy> = {
       "Bu sayfadaki rakamlar elle yazılmadı; depodaki kayıtlardan türetildi.",
   },
   en: {
-    badge: "OPERATOR.FILE // [06]",
+    badge: "OPERATOR.FILE // [05]",
     title: "OPERATOR // WORKSHOP RECORD",
     lede: "This is not a portfolio. It is a record.",
     statsTitle: "THE MEASURED RECORD",
