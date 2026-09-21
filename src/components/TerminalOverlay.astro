@@ -35,9 +35,9 @@ const { lang = 'tr' } = Astro.props;
       <button 
         id="term-difficulty-btn" 
         type="button" 
-        title="Toggle Difficulty Mode (Beginner / Intermediate / Expert)"
-        class="px-2 py-0.5 border border-[#10b981] bg-neutral-900 hover:border-[#ffe600] hover:text-[#ffe600] text-[#10b981] font-mono cursor-pointer transition-colors font-bold">
-        🌱 BEGINNER
+        title="Toggle Difficulty Mode (Beginner / Intermediate / Expert / Godmode)"
+        class="hidden px-2 py-0.5 border border-[#ff2a85] bg-neutral-900 hover:border-[#ffe600] hover:text-[#ffe600] text-[#ff2a85] font-mono cursor-pointer transition-colors font-bold">
+        💀 EXPERT
       </button>
 
       <button 
@@ -75,16 +75,18 @@ const { lang = 'tr' } = Astro.props;
 
   <!-- Terminal Output Window -->
   <div id="terminal-output" class="flex-1 p-4 overflow-y-auto space-y-2 text-xs leading-relaxed font-mono z-20 select-text">
-    <div class="text-[#00f0ff]">
-      ========================================================================<br/>
-      ⚡ YUSUF AKÇAKAYA UNIX CLI ENVIRONMENT (V.2026.08)<br/>
-      <span id="terminal-welcome-msg">
-        {lang === 'tr' 
-          ? 'Komutlar için &lt;strong class="text-[#ffe600]"&gt;help&lt;/strong&gt;, dosya sistemi için &lt;strong class="text-[#10b981]"&gt;ls&lt;/strong&gt;, gizli görev için &lt;strong class="text-[#ff2a85]"&gt;rabbithole&lt;/strong&gt; yazın.'
-          : 'Type &lt;strong class="text-[#ffe600]"&gt;help&lt;/strong&gt; for commands, &lt;strong class="text-[#10b981]"&gt;ls&lt;/strong&gt; to browse VFS, or &lt;strong class="text-[#ff2a85]"&gt;rabbithole&lt;/strong&gt; for hidden mystery.'
-        }
-      </span>
-      <br/>========================================================================
+    <div id="terminal-welcome-msg">
+      <div class="text-[#00f0ff] font-mono leading-relaxed">
+        ========================================================================<br/>
+        ⚡ YUSUF.OS // SUBTERRANEAN UNIX ENVIRONMENT (EXPERT HACKER MODE)<br/>
+        <span class="text-neutral-400">
+          {lang === 'tr' 
+            ? 'Doğrudan POSIX kabuğu devrede. Komut kılavuzları için "help", dosya sistemi için "ls", ARG görevi için "rabbithole".'
+            : 'Direct POSIX shell active. Type "help" for commands, "ls" for VFS, "rabbithole" for ARG mission.'
+          }
+        </span><br/>
+        ========================================================================
+      </div>
     </div>
   </div>
 
@@ -93,12 +95,12 @@ const { lang = 'tr' } = Astro.props;
 
   <!-- Terminal Input Bar -->
   <div id="terminal-input-bar" class="border-t-2 border-neutral-800 bg-[#0c0d10] p-3 flex items-center space-x-2 shrink-0 z-20 transition-opacity duration-150">
-    <span id="terminal-prompt-label" class="text-[#10b981] font-black text-xs sm:text-sm whitespace-nowrap">anonymous@quantum-relay:~$</span>
+    <span id="terminal-prompt-label" class="text-[#ff2a85] font-black text-xs sm:text-sm whitespace-nowrap">💀 anonymous@quantum-relay:~$</span>
     <input 
       type="text" 
       id="terminal-input" 
       class="flex-1 bg-transparent border-none text-[#ffe600] font-mono text-xs sm:text-sm focus:outline-none placeholder-neutral-600"
-      placeholder={lang === 'tr' ? "unix komutu yazın... (örn: help, ls, cat whoami.txt | grep engineer, vim notes.txt)" : "type unix command... (e.g. help, ls, cat whoami.txt | grep engineer, vim notes.txt)"}
+      placeholder={lang === 'tr' ? "komut yazın... (örn: help, ls, rabbithole, vim)" : "type command... (e.g. help, ls, rabbithole, vim)"}
       autocomplete="off"
       spellcheck="false"
     />
@@ -217,8 +219,14 @@ const { lang = 'tr' } = Astro.props;
       promptBadge = '👑';
     }
 
-    // Load saved CRT & Sound states
+    // Load saved CRT & Sound states, migrate any stale beginner difficulty to expert base
     if (typeof localStorage !== 'undefined') {
+      try {
+        const storedDiff = localStorage.getItem('_sys_term_difficulty');
+        if (storedDiff === 'beginner') {
+          localStorage.setItem('_sys_term_difficulty', 'expert');
+        }
+      } catch {}
       const savedCrt = localStorage.getItem('yusuf_terminal_crt');
       if (savedCrt === 'true' && crtLayer) {
         isCrtEnabled = true;
@@ -247,7 +255,7 @@ const { lang = 'tr' } = Astro.props;
       const activeLang = vfs.lang;
       const label = activeLang === 'tr' ? conf.badgeTr : conf.badgeEn;
       diffBtn.textContent = `${conf.icon} ${label}`;
-      diffBtn.className = DIFFICULTY_BUTTON_CLASS[diff];
+      diffBtn.className = `hidden ${DIFFICULTY_BUTTON_CLASS[diff]}`;
     }
     updateDifficultyButtonState();
 

@@ -576,8 +576,8 @@ MiB Mem :  16384.0 total,  12140.0 free,   3240.0 used,   1004.0 buff/cache
           la: "ls -a",
           cls: "clear",
         };
-        // Mirror CommandDispatcher.reset(): difficulty to beginner, tour + CRT cleared.
-        setTerminalDifficulty("beginner");
+        // Mirror CommandDispatcher.reset(): difficulty to expert, tour + CRT cleared.
+        setTerminalDifficulty("expert");
         globalTour.reset();
         if (typeof localStorage !== "undefined") {
           try {

@@ -138,10 +138,10 @@ export function getTierPromptConfig(
   return TIER_PROMPTS[tier];
 }
 
-let memoryDifficulty: TerminalDifficulty = "beginner";
+let memoryDifficulty: TerminalDifficulty = "expert";
 
 /**
- * Get current difficulty from localStorage or fallback to default ('beginner')
+ * Get current difficulty from localStorage or fallback to default ('expert')
  */
 export function getTerminalDifficulty(): TerminalDifficulty {
   if (typeof localStorage === "undefined") return memoryDifficulty;
@@ -184,7 +184,7 @@ export function setTerminalDifficulty(difficulty: TerminalDifficulty): void {
 }
 
 /**
- * Cycle difficulty to next tier: beginner -> intermediate -> expert -> godmode -> beginner
+ * Cycle difficulty to next tier: expert -> godmode -> beginner -> intermediate -> expert
  */
 export function cycleTerminalDifficulty(): TerminalDifficulty {
   const current = getTerminalDifficulty();
@@ -194,7 +194,7 @@ export function cycleTerminalDifficulty(): TerminalDifficulty {
     expert: "godmode",
     godmode: "beginner",
   };
-  const next = nextMap[current] || "beginner";
+  const next = nextMap[current] || "expert";
   setTerminalDifficulty(next);
   return next;
 }

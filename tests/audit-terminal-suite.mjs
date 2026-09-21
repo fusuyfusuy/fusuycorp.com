@@ -340,6 +340,7 @@ console.log(
 );
 
 // 7.1 Difficulty State & Cycling
+assert.equal(getTerminalDifficulty(), "expert", "base default difficulty is expert");
 setTerminalDifficulty("beginner");
 assert.equal(getTerminalDifficulty(), "beginner");
 
@@ -423,8 +424,8 @@ assert(
   bannerExp.includes("EXPERT HACKER MODE") && !bannerExp.includes("term-chip"),
 );
 
-// Reset back to beginner as friendly default
-setTerminalDifficulty("beginner");
+// Reset back to expert as base default
+setTerminalDifficulty("expert");
 
 console.log("  ✔ Multi-tier difficulty modes & fuzzy typo engine verified.");
 
