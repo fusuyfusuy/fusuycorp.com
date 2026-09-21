@@ -13,7 +13,7 @@ must exit 0.
 
 The human operator runs the fleet rather than writing every line — scoping work,
 reviewing diffs, and keeping the evidence honest. That process is itself
-published at [`/operator`](https://yusufakcakaya.com/operator).
+published at [`/operator`](https://fusuycorp.com/operator).
 
 ### 🏛️ The Seven Sections
 
@@ -44,7 +44,7 @@ All of these are **static** Astro endpoints — there is no server and no runtim
 ## 🛠️ Architecture & Invariants
 
 ```
-yusufakcakaya.com             # deployed host (fusuycorp.com pending DNS)
+fusuycorp.com                # deployed host
 ├── site.config.json         # SINGLE source of the deployment host
 ├── src/
 │   ├── config.ts            # Typed accessor for the above
@@ -111,10 +111,8 @@ pnpm install
 pnpm dev          # http://localhost:4321
 ```
 
-> **Deployed host:** `yusufakcakaya.com`. The venue is branded **FUSUYCORP**
-> and will move to `fusuycorp.com` once that domain's DNS is pointed at GitHub
-> Pages. Until then `site.config.json` holds the live host, so canonicals and
-> RSS resolve correctly. See `.mimori/decisions.md` ADR-013.
+> The repository directory name is historical; the deployed site is
+> **fusuycorp.com**. See `.mimori/decisions.md` ADR-013 & ADR-014.
 
 ### Verification & Deployment
 
