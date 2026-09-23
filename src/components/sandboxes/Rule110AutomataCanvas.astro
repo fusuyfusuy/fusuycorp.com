@@ -164,6 +164,7 @@ const labels = {
 
     let gridHistory: Uint8Array[] = [];
     let currentRow: Uint8Array = new Uint8Array(0);
+    let rowPool: Uint8Array[] = [];
 
     function resize() {
       const rect = canvas.getBoundingClientRect();
@@ -181,15 +182,23 @@ const labels = {
     }
 
     function reset() {
+      rowPool = [];
+      const poolSize = Math.max(1, rows + 4);
+      for (let i = 0; i < poolSize; i++) {
+        rowPool.push(new Uint8Array(cols));
+      }
       gridHistory = [];
-      currentRow = new Uint8Array(cols);
+      currentRow = rowPool.pop() || new Uint8Array(cols);
+      currentRow.fill(0);
       // Single 1 bit on right side for Rule 110, or center for Rule 30/90
       if (ruleNum === 110) {
         currentRow[cols - 10] = 1;
       } else {
         currentRow[Math.floor(cols / 2)] = 1;
       }
-      gridHistory.push(new Uint8Array(currentRow));
+      const initialRow = rowPool.pop() || new Uint8Array(cols);
+      initialRow.set(currentRow);
+      gridHistory.push(initialRow);
     }
 
     resize();
@@ -230,7 +239,12 @@ const labels = {
 
     // Next Row Generation
     function generateNextRow() {
-      const next = new Uint8Array(cols);
+      let next: Uint8Array;
+      if (gridHistory.length >= rows) {
+        next = gridHistory.shift()!;
+      } else {
+        next = rowPool.pop() || new Uint8Array(cols);
+      }
       let activeCount = 0;
 
       for (let i = 0; i < cols; i++) {
@@ -245,10 +259,7 @@ const labels = {
       }
 
       currentRow = next;
-      gridHistory.push(new Uint8Array(currentRow));
-      if (gridHistory.length > rows) {
-        gridHistory.shift();
-      }
+      gridHistory.push(next);
 
       if (isAudioOn && audioCtx && osc) {
         const entropyFreq = 120 + (activeCount / cols) * 600;

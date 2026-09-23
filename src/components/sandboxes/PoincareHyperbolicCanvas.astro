@@ -321,15 +321,24 @@ const labels = {
       const dx = (e.clientX - lastMouseX) * 0.003;
       const dy = (e.clientY - lastMouseY) * 0.003;
 
-      centerOffsetX = Math.max(-0.85, Math.min(0.85, centerOffsetX + dx));
-      centerOffsetY = Math.max(-0.85, Math.min(0.85, centerOffsetY + dy));
+      const nextX = centerOffsetX + dx;
+      const nextY = centerOffsetY + dy;
+      const dist = Math.hypot(nextX, nextY);
+      const maxR = 0.85;
+      if (dist > maxR) {
+        centerOffsetX = (nextX / dist) * maxR;
+        centerOffsetY = (nextY / dist) * maxR;
+      } else {
+        centerOffsetX = nextX;
+        centerOffsetY = nextY;
+      }
 
       lastMouseX = e.clientX;
       lastMouseY = e.clientY;
 
       if (isAudioOn && audioCtx && osc) {
-        const dist = Math.sqrt(centerOffsetX * centerOffsetX + centerOffsetY * centerOffsetY);
-        osc.frequency.setTargetAtTime(180 + dist * 300, audioCtx.currentTime, 0.05);
+        const audioDist = Math.min(dist, maxR);
+        osc.frequency.setTargetAtTime(180 + audioDist * 300, audioCtx.currentTime, 0.05);
       }
     };
     window.addEventListener('mousemove', onMouseMove);

@@ -468,6 +468,14 @@ const labels = {
       if (rafId !== null) cancelAnimationFrame(rafId);
       window.removeEventListener('keydown', onKeyDown);
       if (synthTimer !== null) clearInterval(synthTimer);
+      if (analyser) {
+        try { analyser.disconnect(); } catch (_) {}
+        analyser = null;
+      }
+      if (masterGain) {
+        try { masterGain.disconnect(); } catch (_) {}
+        masterGain = null;
+      }
       if (audioCtx) {
         audioCtx.close().catch(() => {});
         audioCtx = null;

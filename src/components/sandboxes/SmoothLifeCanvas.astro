@@ -223,6 +223,7 @@ const labels = {
         if (dxs.length > 0) TAP_GROUPS.push({ dy: gdy, dx: dxs, inner: ins });
       }
     }
+    const rowBase = new Int32Array(TAP_GROUPS.length);
 
     function seedSoup() {
       field.fill(0);
@@ -345,7 +346,6 @@ const labels = {
     function step() {
       const areaInner = Math.PI * ri * ri;
       const areaOuter = Math.PI * (ra * ra - ri * ri);
-      const rowBase = new Int32Array(TAP_GROUPS.length);
 
       for (let y = 0; y < H; y++) {
         for (let g = 0; g < TAP_GROUPS.length; g++) {
