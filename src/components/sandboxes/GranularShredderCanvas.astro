@@ -220,14 +220,11 @@ const labels = {
       });
     });
 
-    interface GrainVisual {
-      x: number;
-      y: number;
-      radius: number;
-      color: string;
-      alpha: number;
-    }
-    const visualGrains: GrainVisual[] = [];
+    // Preallocated Float32Array ring buffer for grain particles (stride 5: x, y, radius, alpha, colorIdx)
+    const MAX_GRAINS = 160;
+    const grainBuf = new Float32Array(MAX_GRAINS * 5);
+    const grainColors = ['#00f0ff', '#ffe600', '#ff2a85', '#a3e635'];
+    let grainWriteIdx = 0;
 
     function triggerGrain() {
       if (!audioCtx || !masterGain || !sampleBuffer || !isPlaying) return;
@@ -261,23 +258,24 @@ const labels = {
         src.connect(gain);
         gain.connect(masterGain);
       }
+      src.onended = () => {
+        try { src.disconnect(); } catch {}
+        try { gain.disconnect(); } catch {}
+        if (panner) { try { panner.disconnect(); } catch {} }
+      };
 
       src.start(now, startOffset, grainDuration);
 
       // Push grain visual particle (CSS px, matches transformed render)
       const w = canvas.clientWidth || canvas.width;
       const h = canvas.clientHeight || canvas.height;
-      const colors = ['#00f0ff', '#ffe600', '#ff2a85', '#a3e635'];
-      if (visualGrains.length > 150) {
-        visualGrains.shift();
-      }
-      visualGrains.push({
-        x: scanPosition * w + (Math.random() - 0.5) * 80,
-        y: h * 0.5 + (pitchOffset / 1.5) * (h * 0.3) + (Math.random() - 0.5) * 40,
-        radius: (grainDuration * 200),
-        color: colors[Math.floor(Math.random() * colors.length)],
-        alpha: 1.0
-      });
+      const base = grainWriteIdx * 5;
+      grainWriteIdx = (grainWriteIdx + 1) % MAX_GRAINS;
+      grainBuf[base] = scanPosition * w + (Math.random() - 0.5) * 80;
+      grainBuf[base + 1] = h * 0.5 + (pitchOffset / 1.5) * (h * 0.3) + (Math.random() - 0.5) * 40;
+      grainBuf[base + 2] = grainDuration * 200;
+      grainBuf[base + 3] = 1.0;
+      grainBuf[base + 4] = Math.floor(Math.random() * grainColors.length);
     }
 
     toggleBtn?.addEventListener('click', () => {
@@ -382,26 +380,28 @@ const labels = {
       ctx!.shadowBlur = 0;
 
       // Draw Granular Cloud Particles
-      for (let i = visualGrains.length - 1; i >= 0; i--) {
-        const g = visualGrains[i];
-        g.alpha -= 0.025;
-        g.radius += 0.5;
-
-        if (g.alpha <= 0) {
-          visualGrains.splice(i, 1);
+      for (let i = 0; i < MAX_GRAINS; i++) {
+        const base = i * 5;
+        const alpha = grainBuf[base + 3] - 0.025;
+        if (alpha <= 0) {
+          grainBuf[base + 3] = 0;
           continue;
         }
+        grainBuf[base + 3] = alpha;
+        const radius = grainBuf[base + 2] + 0.5;
+        grainBuf[base + 2] = radius;
+        const color = grainColors[grainBuf[base + 4] | 0] || '#00f0ff';
 
-        ctx!.fillStyle = g.color;
-        ctx!.shadowColor = g.color;
+        ctx!.fillStyle = color;
+        ctx!.shadowColor = color;
         ctx!.shadowBlur = 8;
-        ctx!.globalAlpha = g.alpha;
+        ctx!.globalAlpha = alpha;
         ctx!.beginPath();
-        ctx!.arc(g.x, g.y, g.radius, 0, Math.PI * 2);
+        ctx!.arc(grainBuf[base], grainBuf[base + 1], radius, 0, Math.PI * 2);
         ctx!.fill();
-        ctx!.globalAlpha = 1.0;
-        ctx!.shadowBlur = 0;
       }
+      ctx!.globalAlpha = 1.0;
+      ctx!.shadowBlur = 0;
 
       rafId = requestAnimationFrame(render);
     }

@@ -132,12 +132,11 @@ const labels = {
     if (rafId !== null) cancelAnimationFrame(rafId);
     if (onMouseMove) {
       window.removeEventListener('pointermove', onMouseMove);
-      window.removeEventListener('mousemove', onMouseMove);
       onMouseMove = null;
     }
     if (onMouseUp) {
       window.removeEventListener('pointerup', onMouseUp);
-      window.removeEventListener('mouseup', onMouseUp);
+      window.removeEventListener('pointercancel', onMouseUp);
       onMouseUp = null;
     }
     if (onResize) {
@@ -560,13 +559,11 @@ const labels = {
       window.removeEventListener('keydown', onKeyDown);
       if (onMouseMove) {
         window.removeEventListener('pointermove', onMouseMove);
-        window.removeEventListener('mousemove', onMouseMove);
         onMouseMove = null;
       }
       if (onMouseUp) {
         window.removeEventListener('pointerup', onMouseUp);
         window.removeEventListener('pointercancel', onMouseUp);
-        window.removeEventListener('mouseup', onMouseUp);
         onMouseUp = null;
       }
       if (onResize) {

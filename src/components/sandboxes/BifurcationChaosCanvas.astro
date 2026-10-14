@@ -148,10 +148,13 @@ const labels = {
     if (rafId !== null) cancelAnimationFrame(rafId);
     if (onMouseUp) {
       window.removeEventListener('mouseup', onMouseUp);
+      window.removeEventListener('pointerup', onMouseUp);
+      window.removeEventListener('pointercancel', onMouseUp);
       onMouseUp = null;
     }
     if (onMouseMove) {
       window.removeEventListener('mousemove', onMouseMove);
+      window.removeEventListener('pointermove', onMouseMove);
       onMouseMove = null;
     }
     if (onResize) {
@@ -174,6 +177,10 @@ const labels = {
     let selectStartY = 0;
     let selectCurrentX = 0;
     let selectCurrentY = 0;
+
+    // Preallocated Float32Array buffers for attractor probing & Lyapunov trace
+    const attractorBuf = new Float32Array(16);
+    const lyapunovBuf = new Float32Array(2048);
 
     // WebAudio
     let synthOscs: OscillatorNode[] = [];
@@ -228,19 +235,26 @@ const labels = {
       let x = 0.5;
       for (let i = 0; i < 200; i++) x = r * x * (1 - x);
 
-      const attractors: number[] = [];
+      let attractorCount = 0;
       for (let i = 0; i < 16; i++) {
         x = r * x * (1 - x);
-        if (!attractors.some(a => Math.abs(a - x) < 0.005)) {
-          attractors.push(x);
+        let duplicate = false;
+        for (let j = 0; j < attractorCount; j++) {
+          if (Math.abs(attractorBuf[j] - x) < 0.005) {
+            duplicate = true;
+            break;
+          }
+        }
+        if (!duplicate) {
+          attractorBuf[attractorCount++] = x;
         }
       }
 
       for (let i = 0; i < synthOscs.length; i++) {
-        if (i < attractors.length) {
-          const freq = 130 + attractors[i] * 660;
+        if (i < attractorCount) {
+          const freq = 130 + attractorBuf[i] * 660;
           synthOscs[i].frequency.setTargetAtTime(freq, audioCtx.currentTime, 0.03);
-          synthGains[i].gain.setTargetAtTime(1.0 / Math.max(1, attractors.length), audioCtx.currentTime, 0.03);
+          synthGains[i].gain.setTargetAtTime(1.0 / Math.max(1, attractorCount), audioCtx.currentTime, 0.03);
         } else {
           synthGains[i].gain.setTargetAtTime(0, audioCtx.currentTime, 0.03);
         }
@@ -330,6 +344,7 @@ const labels = {
     };
     window.addEventListener('mouseup', onMouseUp);
     window.addEventListener('pointerup', onMouseUp);
+    window.addEventListener('pointercancel', onMouseUp);
 
     onMouseMove = (e: MouseEvent) => {
       const rect = canvas.getBoundingClientRect();
@@ -393,7 +408,8 @@ const labels = {
         dctx.strokeStyle = '#a3e635';
         dctx.lineWidth = 1.2;
         dctx.beginPath();
-        for (let px = 0; px < w; px += 3) {
+        let idx = 0;
+        for (let px = 0; px < w && idx < lyapunovBuf.length; px += 3) {
           const r = rMin + (px / w) * rSpan;
           let x = 0.5;
           let lyapunovSum = 0;
@@ -405,6 +421,7 @@ const labels = {
           }
           const lambda = lyapunovSum / 100;
           const py = h * 0.85 - lambda * 60;
+          lyapunovBuf[idx++] = py;
           if (px === 0) dctx.moveTo(px, py);
           else dctx.lineTo(px, py);
         }
@@ -496,6 +513,7 @@ const labels = {
       if (onMouseUp) {
         window.removeEventListener('mouseup', onMouseUp);
         window.removeEventListener('pointerup', onMouseUp);
+        window.removeEventListener('pointercancel', onMouseUp);
         onMouseUp = null;
       }
       if (onMouseMove) {

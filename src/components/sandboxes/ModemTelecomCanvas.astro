@@ -187,6 +187,11 @@ const labels = {
       osc1.connect(gain);
       osc2.connect(gain);
       gain.connect(audioCtx.destination);
+      osc1.onended = () => {
+        try { osc1.disconnect(); } catch {}
+        try { osc2.disconnect(); } catch {}
+        try { gain.disconnect(); } catch {}
+      };
 
       osc1.start(startTime);
       osc2.start(startTime);
@@ -211,6 +216,10 @@ const labels = {
 
       src.connect(filter);
       filter.connect(audioCtx.destination);
+      src.onended = () => {
+        try { src.disconnect(); } catch {}
+        try { filter.disconnect(); } catch {}
+      };
       src.start(startTime);
       src.stop(startTime + duration);
     }
@@ -311,6 +320,9 @@ const labels = {
     onResize = resize;
     window.addEventListener('resize', onResize);
 
+    // Preallocated Float32Array buffer for QAM-64 constellation scatter coordinates
+    const constellationCoords = new Float32Array(64 * 2);
+
     // QAM Constellation Visualizer
     function render(_now: number) {
       const w = canvas.clientWidth || canvas.width;
@@ -370,24 +382,31 @@ const labels = {
         const spacing = Math.max(14, R / 10);
         const noise = isConnected ? 2.5 : 8.0;
 
+        let idx = 0;
         for (let i = 0; i < points; i++) {
           for (let q = 0; q < points; q++) {
             const targetX = cx + (i - (points - 1) / 2) * spacing;
             const targetY = cy + (q - (points - 1) / 2) * spacing;
 
-            // Scatter jitter
             const scatterX = targetX + (Math.random() - 0.5) * noise;
             const scatterY = targetY + (Math.random() - 0.5) * noise;
-
-            ctx!.fillStyle = isConnected ? '#a3e635' : '#ffe600';
-            ctx!.shadowColor = ctx!.fillStyle;
-            ctx!.shadowBlur = 8;
-            ctx!.beginPath();
-            ctx!.arc(scatterX, scatterY, isConnected ? 3 : 2, 0, Math.PI * 2);
-            ctx!.fill();
-            ctx!.shadowBlur = 0;
+            constellationCoords[idx * 2] = scatterX;
+            constellationCoords[idx * 2 + 1] = scatterY;
+            idx++;
           }
         }
+
+        const dotColor = isConnected ? '#a3e635' : '#ffe600';
+        const dotR = isConnected ? 3 : 2;
+        ctx!.fillStyle = dotColor;
+        ctx!.shadowColor = dotColor;
+        ctx!.shadowBlur = 8;
+        for (let k = 0; k < idx; k++) {
+          ctx!.beginPath();
+          ctx!.arc(constellationCoords[k * 2], constellationCoords[k * 2 + 1], dotR, 0, Math.PI * 2);
+          ctx!.fill();
+        }
+        ctx!.shadowBlur = 0;
       }
 
       rafId = requestAnimationFrame(render);

@@ -195,6 +195,13 @@ const labels = {
         out.lIm = invSqrt2 * (lIm + rRe);
         out.rRe = invSqrt2 * (lRe + rIm);
         out.rIm = invSqrt2 * (lIm - rRe);
+      } else if (coinType === 'classical') {
+        const pSite = lRe * lRe + lIm * lIm + rRe * rRe + rIm * rIm;
+        const amp = Math.sqrt(pSite * 0.5);
+        out.lRe = amp;
+        out.lIm = 0;
+        out.rRe = 0;
+        out.rIm = amp;
       } else {
         out.lRe = lRe; out.lIm = lIm; out.rRe = rRe; out.rIm = rIm;
       }
@@ -257,27 +264,25 @@ const labels = {
       if (timeStep >= 95) return;
       timeStep++;
 
-      if (coinType !== 'classical') {
-        psiNext.fill(0);
-        for (let x = 0; x < SITES; x++) {
-          const o = x * 4;
-          const lRe = psiCur[o], lIm = psiCur[o + 1], rRe = psiCur[o + 2], rIm = psiCur[o + 3];
-          if (lRe === 0 && lIm === 0 && rRe === 0 && rIm === 0) continue;
-          coinApply(lRe, lIm, rRe, rIm, coinOut);
-          // Shift: Left amplitude -> x-1, Right amplitude -> x+1
-          if (x > 0) {
-            const t = (x - 1) * 4;
-            psiNext[t] += coinOut.lRe;
-            psiNext[t + 1] += coinOut.lIm;
-          }
-          if (x < SITES - 1) {
-            const t = (x + 1) * 4;
-            psiNext[t + 2] += coinOut.rRe;
-            psiNext[t + 3] += coinOut.rIm;
-          }
+      psiNext.fill(0);
+      for (let x = 0; x < SITES; x++) {
+        const o = x * 4;
+        const lRe = psiCur[o], lIm = psiCur[o + 1], rRe = psiCur[o + 2], rIm = psiCur[o + 3];
+        if (lRe === 0 && lIm === 0 && rRe === 0 && rIm === 0) continue;
+        coinApply(lRe, lIm, rRe, rIm, coinOut);
+        // Shift: Left amplitude -> x-1, Right amplitude -> x+1
+        if (x > 0) {
+          const t = (x - 1) * 4;
+          psiNext[t] += coinOut.lRe;
+          psiNext[t + 1] += coinOut.lIm;
         }
-        const tmp = psiCur; psiCur = psiNext; psiNext = tmp;
+        if (x < SITES - 1) {
+          const t = (x + 1) * 4;
+          psiNext[t + 2] += coinOut.rRe;
+          psiNext[t + 3] += coinOut.rIm;
+        }
       }
+      const tmp = psiCur; psiCur = psiNext; psiNext = tmp;
 
       // Step Classical Random Walk (real diffusion path, always live)
       classNext.fill(0);
@@ -371,7 +376,8 @@ const labels = {
       simSpeed = Math.max(1, Math.min(60, sv));
     });
 
-    // Resize (wrapper rect + DPR)
+    // Resize (wrapper rect + DPR + cached LinearGradient)
+    let cachedGrad: CanvasGradient | null = null;
     function resize() {
       const host = canvas.parentElement || container;
       const rect = host?.getBoundingClientRect();
@@ -380,6 +386,12 @@ const labels = {
       canvas.width = Math.max(1, Math.round(rect.width * dpr));
       canvas.height = Math.max(1, Math.round(rect.height * dpr));
       ctx?.setTransform(dpr, 0, 0, dpr, 0, 0);
+      if (ctx && rect.height > 0) {
+        const g = ctx.createLinearGradient(0, 0, 0, rect.height * 0.75);
+        g.addColorStop(0, 'rgba(0, 240, 255, 0.45)');
+        g.addColorStop(1, 'rgba(0, 240, 255, 0.0)');
+        cachedGrad = g;
+      }
     }
     resize();
     onResize = resize;
@@ -431,12 +443,8 @@ const labels = {
       ctx.setLineDash([]);
 
 
-      // 2. Draw Quantum Wavefunction Probability |ψ|² (Solid Neon Cyan & Gradient Fill)
-      const grad = ctx.createLinearGradient(0, 0, 0, baseY);
-      grad.addColorStop(0, 'rgba(0, 240, 255, 0.45)');
-      grad.addColorStop(1, 'rgba(0, 240, 255, 0.0)');
-
-      ctx.fillStyle = grad;
+      // 2. Draw Quantum Wavefunction Probability |ψ|² (Solid Neon Cyan & Cached Gradient Fill)
+      ctx.fillStyle = cachedGrad || 'rgba(0, 240, 255, 0.25)';
       ctx.strokeStyle = '#00f0ff';
       ctx.lineWidth = 2.5;
 

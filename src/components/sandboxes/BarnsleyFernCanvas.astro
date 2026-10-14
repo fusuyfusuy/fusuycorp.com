@@ -167,6 +167,7 @@ const labels = {
     const rateVal = document.getElementById('rate-val');
     const bendSlider = document.getElementById('bend-slider') as HTMLInputElement;
     const bendVal = document.getElementById('bend-val');
+    const pointsDisplay = document.getElementById('fern-points');
     const clearBtn = document.getElementById('fern-clear-btn');
     const invertBtn = document.getElementById('fern-invert-btn');
     const presetBtns = document.querySelectorAll('.fern-preset');
@@ -227,6 +228,7 @@ const labels = {
         palBtns.forEach(b => b.className = 'fern-pal brutal-btn py-1 text-center bg-white text-black font-bold');
         btn.className = 'fern-pal brutal-btn py-1 text-center bg-[#a3e635] text-black font-bold';
         palette = btn.getAttribute('data-pal') || 'emerald';
+        reset();
       });
     });
     rateSlider?.addEventListener('input', () => {

@@ -139,6 +139,7 @@ const labels = {
     }
     if (onPointerUp) {
       window.removeEventListener('pointerup', onPointerUp);
+      window.removeEventListener('pointercancel', onPointerUp);
       onPointerUp = null;
     }
     if (onResize) {
@@ -244,6 +245,7 @@ const labels = {
       points: Point[];
       springs: Spring[];
       color: string;
+      coords: Float32Array;
     }
 
     let bodies: SoftBody[] = [];
@@ -251,9 +253,12 @@ const labels = {
     function createBlob(cx: number, cy: number, radius = 70, numPoints = 16, color = '#ffe600'): SoftBody {
       const pts: Point[] = [];
       const sps: Spring[] = [];
+      const coords = new Float32Array((numPoints + 1) * 2);
 
       const center = new Point(cx, cy);
       pts.push(center);
+      coords[0] = cx;
+      coords[1] = cy;
 
       for (let i = 0; i < numPoints; i++) {
         const theta = (i / numPoints) * Math.PI * 2;
@@ -261,6 +266,8 @@ const labels = {
         const py = cy + radius * Math.sin(theta);
         const p = new Point(px, py);
         pts.push(p);
+        coords[(i + 1) * 2] = px;
+        coords[(i + 1) * 2 + 1] = py;
         sps.push(new Spring(center, p, radius, 0.5));
       }
 
@@ -276,13 +283,13 @@ const labels = {
         sps.push(new Spring(pts[i], pts[opp], radius * 2, 0.3));
       }
 
-      return { points: pts, springs: sps, color };
+      return { points: pts, springs: sps, color, coords };
     }
 
     function createFusuy() {
       bodies = [];
-      const w = canvas.width || 800;
-      const h = canvas.height || 600;
+      const w = canvas.clientWidth || canvas.width || 800;
+      const h = canvas.clientHeight || canvas.height || 600;
       const startX = w * 0.2;
       const startY = h * 0.35;
       const colors = ['#ff2a85', '#ffe600', '#00f0ff', '#a3e635', '#a855f7'];
@@ -295,8 +302,8 @@ const labels = {
 
     function spawnShape(type: string) {
       bodies = [];
-      const w = canvas.width || 800;
-      const h = canvas.height || 600;
+      const w = canvas.clientWidth || canvas.width || 800;
+      const h = canvas.clientHeight || canvas.height || 600;
 
       if (type === 'fusuy') {
         createFusuy();

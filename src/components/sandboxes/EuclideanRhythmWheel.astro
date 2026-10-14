@@ -576,7 +576,7 @@ const labels = {
         setPlaying(true);
       } else {
         const rect = canvas.getBoundingClientRect();
-        const dpr = window.devicePixelRatio || 1;
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
         const clickX = (e.clientX - rect.left) * dpr;
         const clickY = (e.clientY - rect.top) * dpr;
         const centerX = canvas.width / 2;
@@ -614,6 +614,9 @@ const labels = {
     onResize = resize;
     window.addEventListener('resize', onResize);
 
+    // Preallocated Float32Array unit-circle coordinates for step nodes
+    const nodeCoords = new Float32Array(64 * 2);
+
     // Render Animation Loop
     let startTime = performance.now();
 
@@ -625,7 +628,7 @@ const labels = {
         return;
       }
 
-      const dpr = window.devicePixelRatio || 1;
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
       const centerX = w / 2;
       const centerY = h / 2;
 
@@ -666,6 +669,8 @@ const labels = {
           const nodeAngle = (i / track.steps) * Math.PI * 2 - Math.PI / 2;
           const nx = centerX + r * Math.cos(nodeAngle);
           const ny = centerY + r * Math.sin(nodeAngle);
+          nodeCoords[i * 2] = nx;
+          nodeCoords[i * 2 + 1] = ny;
           const isHit = track.pattern[i];
           const isCurrent = isPlaying && i === currentStep;
 

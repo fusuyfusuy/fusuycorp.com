@@ -159,6 +159,7 @@ const labels = {
     }
 
     let sites: Site[] = [];
+    const siteCoords = new Float32Array(512 * 4);
 
     const colors = [
       '#ffe600', '#00f0ff', '#ff2a85', '#a3e635', '#a855f7',
@@ -168,7 +169,7 @@ const labels = {
     const MIN_SITE_DIST = 2;
     const MIN_SITE_DIST_SQ = MIN_SITE_DIST * MIN_SITE_DIST;
     function tryAddSite(x: number, y: number): boolean {
-      if (!Number.isFinite(x) || !Number.isFinite(y)) return false;
+      if (!Number.isFinite(x) || !Number.isFinite(y) || sites.length >= 512) return false;
       for (let i = 0; i < sites.length; i++) {
         const dx = sites[i].x - x;
         const dy = sites[i].y - y;
@@ -178,10 +179,17 @@ const labels = {
           return false;
         }
       }
+      const idx = sites.length * 4;
+      const vx = (Math.random() - 0.5) * 1.5;
+      const vy = (Math.random() - 0.5) * 1.5;
+      siteCoords[idx] = x;
+      siteCoords[idx + 1] = y;
+      siteCoords[idx + 2] = vx;
+      siteCoords[idx + 3] = vy;
       sites.push({
         x, y,
-        vx: (Math.random() - 0.5) * 1.5,
-        vy: (Math.random() - 0.5) * 1.5,
+        vx,
+        vy,
         color: colors[sites.length % colors.length]
       });
       return true;
@@ -222,6 +230,10 @@ const labels = {
       if (!Number.isFinite(parsed)) return;
       driftSpeed = Math.max(0, Math.min(3, parsed));
       if (driftVal) driftVal.textContent = `${driftSpeed.toFixed(1)}x`;
+    });
+
+    lloydBtn?.addEventListener('click', () => {
+      applyLloydStep();
     });
 
     addSitesBtn?.addEventListener('click', () => {
@@ -409,6 +421,7 @@ const labels = {
     }
 
     // Render Loop (batched strokes: one path per layer; zero-size keeps rescheduling)
+    const seen = new Set<number>();
     function render() {
       rafId = requestAnimationFrame(render);
       const w = canvas.clientWidth || canvas.width;
@@ -416,7 +429,8 @@ const labels = {
       if (!w || !h) return;
 
       // Update positions
-      sites.forEach(s => {
+      for (let i = 0; i < sites.length; i++) {
+        const s = sites[i];
         s.x += s.vx * driftSpeed;
         s.y += s.vy * driftSpeed;
 
@@ -424,27 +438,34 @@ const labels = {
         if (s.x > w - 15) { s.x = w - 15; s.vx *= -1; }
         if (s.y < 15) { s.y = 15; s.vy *= -1; }
         if (s.y > h - 15) { s.y = h - 15; s.vy *= -1; }
-      });
+        const base = i * 4;
+        siteCoords[base] = s.x;
+        siteCoords[base + 1] = s.y;
+        siteCoords[base + 2] = s.vx;
+        siteCoords[base + 3] = s.vy;
+      }
 
       ctx!.fillStyle = '#050608';
       ctx!.fillRect(0, 0, w, h);
 
       const triangles = triangulate(sites, w, h);
 
-      // Draw Voronoi Dual (dedup shared edges into a single path via edge-key Set)
+      // Draw Voronoi Dual (dedup shared edges into a single path via preallocated integer Set)
       if (showVoronoi) {
         ctx!.strokeStyle = 'rgba(255, 230, 0, 0.4)';
         ctx!.lineWidth = 1.5;
-        const seen = new Set<string>();
+        seen.clear();
         ctx!.beginPath();
         for (let i = 0; i < triangles.length; i++) {
+          const t1 = triangles[i];
           for (let j = i + 1; j < triangles.length; j++) {
-            const t1 = triangles[i];
             const t2 = triangles[j];
-            // Share 2 vertices?
-            const shared = [t1.p1, t1.p2, t1.p3].filter(p => p === t2.p1 || p === t2.p2 || p === t2.p3);
-            if (shared.length === 2) {
-              const key = i < j ? `${i}:${j}` : `${j}:${i}`;
+            let sharedCount = 0;
+            if (t1.p1 === t2.p1 || t1.p1 === t2.p2 || t1.p1 === t2.p3) sharedCount++;
+            if (t1.p2 === t2.p1 || t1.p2 === t2.p2 || t1.p2 === t2.p3) sharedCount++;
+            if (t1.p3 === t2.p1 || t1.p3 === t2.p2 || t1.p3 === t2.p3) sharedCount++;
+            if (sharedCount === 2) {
+              const key = (i << 16) | j;
               if (seen.has(key)) continue;
               seen.add(key);
               ctx!.moveTo(t1.cx, t1.cy);
@@ -460,16 +481,18 @@ const labels = {
         ctx!.strokeStyle = 'rgba(0, 240, 255, 0.5)';
         ctx!.lineWidth = 1;
         ctx!.beginPath();
-        triangles.forEach(t => {
+        for (let i = 0; i < triangles.length; i++) {
+          const t = triangles[i];
           ctx!.moveTo(t.p1.x, t.p1.y);
           ctx!.lineTo(t.p2.x, t.p2.y);
           ctx!.lineTo(t.p3.x, t.p3.y);
           ctx!.closePath();
-        });
+        }
         ctx!.stroke();
       }
       // Draw Site Nodes
-      sites.forEach(s => {
+      for (let i = 0; i < sites.length; i++) {
+        const s = sites[i];
         ctx!.fillStyle = s.color;
         ctx!.shadowColor = s.color;
         ctx!.shadowBlur = 8;
@@ -477,9 +500,7 @@ const labels = {
         ctx!.arc(s.x, s.y, 4, 0, Math.PI * 2);
         ctx!.fill();
         ctx!.shadowBlur = 0;
-      });
-
-      rafId = requestAnimationFrame(render);
+      }
     }
 
     rafId = requestAnimationFrame(render);

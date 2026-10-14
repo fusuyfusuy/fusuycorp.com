@@ -141,15 +141,17 @@ const labels = {
   let rafId: number | null = null;
   let audioCtx: AudioContext | null = null;
   let onMouseUp: (() => void) | null = null;
-  let onMouseMove: ((e: MouseEvent) => void) | null = null;
+  let onMouseMove: ((e: PointerEvent) => void) | null = null;
+  let onResize: (() => void) | null = null;
   function initPoincareDisk() {
     if (rafId !== null) cancelAnimationFrame(rafId);
     if (onMouseUp) {
-      window.removeEventListener('mouseup', onMouseUp);
+      window.removeEventListener('pointerup', onMouseUp);
+      window.removeEventListener('pointercancel', onMouseUp);
       onMouseUp = null;
     }
     if (onMouseMove) {
-      window.removeEventListener('mousemove', onMouseMove);
+      window.removeEventListener('pointermove', onMouseMove);
       onMouseMove = null;
     }
     if (onResize) {
@@ -212,7 +214,6 @@ const labels = {
       re: number;
       im: number;
     }
-    const cAdd = (a: Complex, b: Complex): Complex => ({ re: a.re + b.re, im: a.im + b.im });
     const cSub = (a: Complex, b: Complex): Complex => ({ re: a.re - b.re, im: a.im - b.im });
     const cMul = (a: Complex, b: Complex): Complex => ({ re: a.re * b.re - a.im * b.im, im: a.re * b.im + a.im * b.re });
     const cConj = (a: Complex): Complex => ({ re: a.re, im: -a.im });
@@ -230,6 +231,18 @@ const labels = {
       const num = cSub(z, w);
       const denom = cSub({ re: 1, im: 0 }, cMul(cConj(w), z));
       return cDiv(num, denom);
+    }
+
+    // Zero-allocation scalar Möbius transform into Float32Array out[offset, offset+1]
+    function mobiusScalar(zRe: number, zIm: number, wRe: number, wIm: number, out: Float32Array, offset: number) {
+      const numRe = zRe - wRe;
+      const numIm = zIm - wIm;
+      // 1 - conj(w) * z = 1 - (wRe - i*wIm)*(zRe + i*zIm) = (1 - (wRe*zRe + wIm*zIm)) - i*(wRe*zIm - wIm*zRe)
+      const denRe = 1 - (wRe * zRe + wIm * zIm);
+      const denIm = -(wRe * zIm - wIm * zRe);
+      const denSq = denRe * denRe + denIm * denIm || 1e-12;
+      out[offset] = (numRe * denRe + numIm * denIm) / denSq;
+      out[offset + 1] = (numIm * denRe - numRe * denIm) / denSq;
     }
 
     // Compute Hyperbolic Incircle Radius
@@ -256,39 +269,81 @@ const labels = {
       return vertices;
     }
 
-    // Draw Geodesic Arc Between Two Points
-    function drawGeodesic(ctx: CanvasRenderingContext2D, p1: Complex, p2: Complex, diskR: number, cx: number, cy: number) {
+    // Preallocated Float32Array Tile Cache (zero per-frame allocations)
+    const MAX_TOTAL_TILES = 250;
+    const MAX_P = 12;
+    const tileVertices = new Float32Array(MAX_TOTAL_TILES * MAX_P * 2);
+    const tileDepths = new Uint8Array(MAX_TOTAL_TILES);
+    const warpedVerts = new Float32Array(MAX_P * 2);
+    const laserVerts = new Float32Array(4);
+    let cachedTileCount = 0;
+
+    function rebuildTilingCache() {
+      const baseVerts = generateBasePolygon(p, q);
+      cachedTileCount = 0;
+
+      function buildTileRecursive(center: Complex, depth: number) {
+        if (depth > maxDepth || cachedTileCount >= MAX_TOTAL_TILES) return;
+        const tileIdx = cachedTileCount++;
+        tileDepths[tileIdx] = depth;
+        const negCenter: Complex = { re: -center.re, im: -center.im };
+        const baseOffset = tileIdx * MAX_P * 2;
+        for (let i = 0; i < p; i++) {
+          const placed = mobiusTransform(baseVerts[i], negCenter);
+          tileVertices[baseOffset + i * 2] = placed.re;
+          tileVertices[baseOffset + i * 2 + 1] = placed.im;
+        }
+
+        if (depth < maxDepth && cachedTileCount < MAX_TOTAL_TILES) {
+          for (let i = 0; i < p; i++) {
+            if (cachedTileCount >= MAX_TOTAL_TILES) break;
+            const nextI = (i + 1) % p;
+            const edgeMid: Complex = {
+              re: (baseVerts[i].re + baseVerts[nextI].re) * 0.5,
+              im: (baseVerts[i].im + baseVerts[nextI].im) * 0.5
+            };
+            const stepVec: Complex = { re: -edgeMid.re * 1.35, im: -edgeMid.im * 1.35 };
+            const branch = mobiusTransform(center, stepVec);
+            if (cAbsSq(branch) < 0.88) {
+              buildTileRecursive(branch, depth + 1);
+            }
+          }
+        }
+      }
+
+      buildTileRecursive({ re: 0, im: 0 }, 1);
+    }
+
+    // Draw Geodesic Arc Between Two Points (scalar coords, zero object allocs)
+    function drawGeodesicXY(ctx: CanvasRenderingContext2D, x1: number, y1: number, x2: number, y2: number, diskR: number, cx: number, cy: number) {
       // Check if collinear with origin (straight line)
-      const cross = p1.re * p2.im - p1.im * p2.re;
+      const cross = x1 * y2 - y1 * x2;
       if (Math.abs(cross) < 1e-4) {
         ctx.beginPath();
-        ctx.moveTo(cx + p1.re * diskR, cy + p1.im * diskR);
-        ctx.lineTo(cx + p2.re * diskR, cy + p2.im * diskR);
+        ctx.moveTo(cx + x1 * diskR, cy + y1 * diskR);
+        ctx.lineTo(cx + x2 * diskR, cy + y2 * diskR);
         ctx.stroke();
         return;
       }
 
       // Compute Euclidean circle orthogonal to unit disk passing through p1 and p2
-      const d1 = cAbsSq(p1);
-      const d2 = cAbsSq(p2);
-      const invP1: Complex = { re: p1.re / d1, im: p1.im / d1 };
-
-      // Circle through p1, p2, and inversion of p1
-      const x1 = p1.re, y1 = p1.im;
-      const x2 = p2.re, y2 = p2.im;
-      const x3 = invP1.re, y3 = invP1.im;
+      const d1 = x1 * x1 + y1 * y1;
+      const x3 = x1 / d1;
+      const y3 = y1 / d1;
 
       const A = x1 * (y2 - y3) - y1 * (x2 - x3) + x2 * y3 - x3 * y2;
       if (Math.abs(A) < 1e-4) {
         ctx.beginPath();
-        ctx.moveTo(cx + p1.re * diskR, cy + p1.im * diskR);
-        ctx.lineTo(cx + p2.re * diskR, cy + p2.im * diskR);
+        ctx.moveTo(cx + x1 * diskR, cy + y1 * diskR);
+        ctx.lineTo(cx + x2 * diskR, cy + y2 * diskR);
         ctx.stroke();
         return;
       }
 
-      const B = (x1*x1 + y1*y1) * (y3 - y2) + (x2*x2 + y2*y2) * (y1 - y3) + (x3*x3 + y3*y3) * (y2 - y1);
-      const C = (x1*x1 + y1*y1) * (x2 - x3) + (x2*x2 + y2*y2) * (x3 - x1) + (x3*x3 + y3*y3) * (x1 - x2);
+      const d2 = x2 * x2 + y2 * y2;
+      const d3 = x3 * x3 + y3 * y3;
+      const B = d1 * (y3 - y2) + d2 * (y1 - y3) + d3 * (y2 - y1);
+      const C = d1 * (x2 - x3) + d2 * (x3 - x1) + d3 * (x1 - x2);
 
       const arcCx = -B / (2 * A);
       const arcCy = -C / (2 * A);
@@ -306,7 +361,8 @@ const labels = {
       ctx.arc(cx + arcCx * diskR, cy + arcCy * diskR, arcR * diskR, angle1, angle1 + diff, diff < 0);
       ctx.stroke();
     }
-    // Mouse Navigation (Möbius Drag: pointer events mouse + touch)
+
+    // Pointer Navigation (Möbius Drag: pointer events mouse + touch)
     canvas.addEventListener('pointerdown', (e) => {
       isDragging = true;
       lastMouseX = e.clientX;
@@ -315,8 +371,9 @@ const labels = {
     });
 
     onMouseUp = () => { isDragging = false; };
-    window.addEventListener('mouseup', onMouseUp);
-    onMouseMove = (e: MouseEvent) => {
+    window.addEventListener('pointerup', onMouseUp);
+    window.addEventListener('pointercancel', onMouseUp);
+    onMouseMove = (e: PointerEvent) => {
       if (!isDragging) return;
       const dx = (e.clientX - lastMouseX) * 0.003;
       const dy = (e.clientY - lastMouseY) * 0.003;
@@ -341,14 +398,16 @@ const labels = {
         osc.frequency.setTargetAtTime(180 + audioDist * 300, audioCtx.currentTime, 0.05);
       }
     };
-    window.addEventListener('mousemove', onMouseMove);
+    window.addEventListener('pointermove', onMouseMove);
 
     // UI Hookups
     function updateHyperbolicNotice() {
       const notice = document.getElementById('poincare-hyperbolic-notice');
-      if (!notice) return;
-      const hyperbolic = (1 / p + 1 / q) < 0.5;
-      notice.classList.toggle('hidden', hyperbolic);
+      if (notice) {
+        const hyperbolic = (1 / p + 1 / q) < 0.5;
+        notice.classList.toggle('hidden', hyperbolic);
+      }
+      rebuildTilingCache();
     }
     document.querySelectorAll('.poincare-preset').forEach(btn => {
       btn.addEventListener('click', (e) => {
@@ -400,6 +459,7 @@ const labels = {
       maxDepth = Math.max(1, Math.min(4, dv));
       const val = document.getElementById('depth-val');
       if (val) val.textContent = String(maxDepth);
+      rebuildTilingCache();
     });
     updateHyperbolicNotice();
 
@@ -452,63 +512,41 @@ const labels = {
       ctx.lineWidth = 2.5;
       ctx.stroke();
 
-      const offsetW: Complex = { re: centerOffsetX, im: centerOffsetY };
-      const baseVerts = generateBasePolygon(p, q);
-
-      let totalTiles = 0;
-      const MAX_TOTAL_TILES = 250;
-
-      // Recursive Tiling Generator
-      function drawTileRecursive(center: Complex, depth: number) {
-        if (!ctx || depth > maxDepth || totalTiles >= MAX_TOTAL_TILES) return;
-        totalTiles++;
-
-        const transformed: Complex[] = [];
-        for (const v of baseVerts) {
-          const combined = cAdd(center, v);
-          const warped = mobiusTransform(combined, offsetW);
-          transformed.push(warped);
+      for (let t = 0; t < cachedTileCount; t++) {
+        const depth = tileDepths[t];
+        const baseOffset = t * MAX_P * 2;
+        for (let i = 0; i < p; i++) {
+          const zRe = tileVertices[baseOffset + i * 2];
+          const zIm = tileVertices[baseOffset + i * 2 + 1];
+          mobiusScalar(zRe, zIm, centerOffsetX, centerOffsetY, warpedVerts, i * 2);
         }
 
         ctx.strokeStyle = depth === 1 ? '#a3e635' : (depth % 2 === 0 ? '#00f0ff' : '#ff2a85');
         ctx.lineWidth = Math.max(0.7, 2.0 / depth);
 
         for (let i = 0; i < p; i++) {
-          const p1 = transformed[i];
-          const p2 = transformed[(i + 1) % p];
-          if (cAbsSq(p1) < 0.99 && cAbsSq(p2) < 0.99) {
-            drawGeodesic(ctx, p1, p2, diskR, cx, cy);
-          }
-        }
-
-        if (depth < maxDepth && totalTiles < MAX_TOTAL_TILES) {
-          for (let i = 0; i < p; i++) {
-            if (totalTiles >= MAX_TOTAL_TILES) break;
-            const edgeMid = {
-              re: (baseVerts[i].re + baseVerts[(i+1)%p].re) * 0.5,
-              im: (baseVerts[i].im + baseVerts[(i+1)%p].im) * 0.5
-            };
-            const branch = cAdd(center, { re: edgeMid.re * 1.5, im: edgeMid.im * 1.5 });
-            if (cAbsSq(branch) < 0.85) {
-              drawTileRecursive(branch, depth + 1);
-            }
+          const nextI = (i + 1) % p;
+          const x1 = warpedVerts[i * 2];
+          const y1 = warpedVerts[i * 2 + 1];
+          const x2 = warpedVerts[nextI * 2];
+          const y2 = warpedVerts[nextI * 2 + 1];
+          if (x1 * x1 + y1 * y1 < 0.99 && x2 * x2 + y2 * y2 < 0.99) {
+            drawGeodesicXY(ctx, x1, y1, x2, y2, diskR, cx, cy);
           }
         }
       }
 
-      drawTileRecursive({ re: 0, im: 0 }, 1);
-
       // Laser Geodesic Beam
       if (showLaser) {
         laserAngle += 0.015;
-        const l1: Complex = mobiusTransform({ re: 0.8 * Math.cos(laserAngle), im: 0.8 * Math.sin(laserAngle) }, offsetW);
-        const l2: Complex = mobiusTransform({ re: 0.8 * Math.cos(laserAngle + Math.PI * 0.7), im: 0.8 * Math.sin(laserAngle + Math.PI * 0.7) }, offsetW);
+        mobiusScalar(0.8 * Math.cos(laserAngle), 0.8 * Math.sin(laserAngle), centerOffsetX, centerOffsetY, laserVerts, 0);
+        mobiusScalar(0.8 * Math.cos(laserAngle + Math.PI * 0.7), 0.8 * Math.sin(laserAngle + Math.PI * 0.7), centerOffsetX, centerOffsetY, laserVerts, 2);
 
         ctx.strokeStyle = '#ffe600';
         ctx.lineWidth = 3;
         ctx.shadowColor = '#ffe600';
         ctx.shadowBlur = 10;
-        drawGeodesic(ctx, l1, l2, diskR, cx, cy);
+        drawGeodesicXY(ctx, laserVerts[0], laserVerts[1], laserVerts[2], laserVerts[3], diskR, cx, cy);
         ctx.shadowBlur = 0;
       }
     }
@@ -563,11 +601,12 @@ const labels = {
         audioCtx = null;
       }
       if (onMouseUp) {
-        window.removeEventListener('mouseup', onMouseUp);
+        window.removeEventListener('pointerup', onMouseUp);
+        window.removeEventListener('pointercancel', onMouseUp);
         onMouseUp = null;
       }
       if (onMouseMove) {
-        window.removeEventListener('mousemove', onMouseMove);
+        window.removeEventListener('pointermove', onMouseMove);
         onMouseMove = null;
       }
       if (onResize) {

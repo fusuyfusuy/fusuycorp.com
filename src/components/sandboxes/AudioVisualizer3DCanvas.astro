@@ -129,7 +129,7 @@ const labels = {
   let rafId: number | null = null;
   let audioCtx: AudioContext | null = null;
   let synthTimer: any = null;
-  let onMouseMove: ((e: MouseEvent) => void) | null = null;
+  let onMouseMove: ((e: PointerEvent) => void) | null = null;
   let onMouseUp: (() => void) | null = null;
   let onResize: (() => void) | null = null;
 
@@ -140,11 +140,12 @@ const labels = {
       synthTimer = null;
     }
     if (onMouseMove) {
-      window.removeEventListener('mousemove', onMouseMove);
+      window.removeEventListener('pointermove', onMouseMove);
       onMouseMove = null;
     }
     if (onMouseUp) {
-      window.removeEventListener('mouseup', onMouseUp);
+      window.removeEventListener('pointerup', onMouseUp);
+      window.removeEventListener('pointercancel', onMouseUp);
       onMouseUp = null;
     }
     if (onResize) {
@@ -202,6 +203,13 @@ const labels = {
       filter.connect(noteGain);
       noteGain.connect(analyser);
 
+      osc.onended = () => {
+        try {
+          osc.disconnect();
+          filter.disconnect();
+          noteGain.disconnect();
+        } catch {}
+      };
       osc.start(now);
       osc.stop(now + dur);
     }
@@ -289,18 +297,25 @@ const labels = {
       if (gainVal) gainVal.textContent = `${ampMultiplier.toFixed(1)}x`;
     });
 
-    // Waterfall History Buffer
+    // Waterfall History Buffer & Precomputed Row Palette
     const HISTORY_ROWS = 36;
     const FFT_BINS = 64;
     const historyBuffer: Float32Array[] = [];
+    const rowStrokeStyles: string[] = [];
+    const rowFillStyles: string[] = [];
     for (let r = 0; r < HISTORY_ROWS; r++) {
       historyBuffer.push(new Float32Array(FFT_BINS));
+      const zDepth = r / HISTORY_ROWS;
+      const alpha = 1.0 - zDepth * 0.75;
+      const hue = 180 + zDepth * 140;
+      rowStrokeStyles.push(`hsla(${hue}, 100%, 60%, ${alpha})`);
+      rowFillStyles.push(`hsla(${hue}, 100%, 40%, ${alpha * 0.2})`);
     }
 
     const freqData = new Uint8Array(128);
     const timeData = new Uint8Array(128);
 
-    // Mouse Orbit
+    // Pointer Orbit
     let isDragging = false;
     let prevX = 0;
     let prevY = 0;
@@ -314,7 +329,7 @@ const labels = {
     };
     canvas.addEventListener('pointerdown', onPointerDown);
 
-    onMouseMove = (e: MouseEvent) => {
+    onMouseMove = (e: PointerEvent) => {
       if (!isDragging) return;
       const dx = e.clientX - prevX;
       const dy = e.clientY - prevY;
@@ -345,8 +360,8 @@ const labels = {
 
     // Render Loop
     function render() {
-      const w = canvas.width;
-      const h = canvas.height;
+      const w = canvas.clientWidth || canvas.width;
+      const h = canvas.clientHeight || canvas.height;
       if (!w || !h) { rafId = requestAnimationFrame(render); return; }
 
       if (analyser) {
@@ -354,7 +369,7 @@ const labels = {
         analyser.getByteTimeDomainData(timeData);
 
         // Push new frequency slice to top of waterfall history (Zero-GC ring buffer)
-        const slice = historyBuffer.pop() || new Float32Array(FFT_BINS);
+        const slice = historyBuffer.pop()!;
         for (let i = 0; i < FFT_BINS; i++) {
           slice[i] = (freqData[i] / 255) * ampMultiplier;
         }
@@ -375,11 +390,9 @@ const labels = {
           const zDepth = r / HISTORY_ROWS; // 0 (front) to 1 (back)
           const rowY = cy + (1.0 - zDepth) * (h * 0.4) * rotX;
           const rowW = widthScale * (1.0 - zDepth * 0.45);
-          const alpha = 1.0 - zDepth * 0.75;
 
-          const hue = 180 + zDepth * 140;
-          ctx!.strokeStyle = `hsla(${hue}, 100%, 60%, ${alpha})`;
-          ctx!.fillStyle = `hsla(${hue}, 100%, 40%, ${alpha * 0.2})`;
+          ctx!.strokeStyle = rowStrokeStyles[r];
+          ctx!.fillStyle = rowFillStyles[r];
           ctx!.lineWidth = 2;
 
           ctx!.beginPath();
@@ -481,11 +494,12 @@ const labels = {
         audioCtx = null;
       }
       if (onMouseMove) {
-        window.removeEventListener('mousemove', onMouseMove);
+        window.removeEventListener('pointermove', onMouseMove);
         onMouseMove = null;
       }
       if (onMouseUp) {
-        window.removeEventListener('mouseup', onMouseUp);
+        window.removeEventListener('pointerup', onMouseUp);
+        window.removeEventListener('pointercancel', onMouseUp);
         onMouseUp = null;
       }
       if (onResize) {

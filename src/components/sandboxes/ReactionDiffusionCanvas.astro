@@ -154,6 +154,7 @@ const labels = {
     if (onMouseUp) {
       window.removeEventListener('mouseup', onMouseUp);
       window.removeEventListener('pointerup', onMouseUp);
+      window.removeEventListener('pointercancel', onMouseUp);
       onMouseUp = null;
     }
     if (onResize) {
@@ -415,6 +416,8 @@ const labels = {
     window.addEventListener('keydown', onKeyDown);
 
     const cleanup = () => {
+      if (rafId !== null) cancelAnimationFrame(rafId);
+      window.removeEventListener('keydown', onKeyDown);
       if (onMouseMove) {
         window.removeEventListener('mousemove', onMouseMove);
         window.removeEventListener('pointermove', onMouseMove);

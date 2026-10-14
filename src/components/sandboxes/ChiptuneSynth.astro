@@ -593,6 +593,19 @@ const labels = {
     }
 
     // Sound Chip Voice Synthesizers
+    const pendingTimers = new Set<number>();
+    function scheduleUiTimer(fn: () => void, ms: number) {
+      const id = window.setTimeout(() => {
+        pendingTimers.delete(id);
+        fn();
+      }, ms);
+      pendingTimers.add(id);
+    }
+    function clearPendingTimers() {
+      pendingTimers.forEach((id) => clearTimeout(id));
+      pendingTimers.clear();
+    }
+
     // Duty-cycle PeriodicWave cache (rebuilt when the duty slider moves)
     let dutyWave: PeriodicWave | null = null;
     function rebuildDutyWave() {
@@ -614,6 +627,8 @@ const labels = {
 
       const osc = ctx.createOscillator();
       const gain = ctx.createGain();
+      let fmMod: OscillatorNode | null = null;
+      let fmModGain: GainNode | null = null;
 
       if (currentChip === 'nes' || currentChip === 'gameboy') {
         // Variable-duty pulse via PeriodicWave (Fourier series of a duty-d pulse)
@@ -635,16 +650,17 @@ const labels = {
         osc.type = 'sine';
         osc.frequency.setValueAtTime(freq, t0);
 
-        const mod = ctx.createOscillator();
-        const modGain = ctx.createGain();
-        mod.type = 'sine';
-        mod.frequency.setValueAtTime(freq * 2.0, t0);
-        modGain.gain.setValueAtTime(freq * 1.6, t0);
-        modGain.gain.exponentialRampToValueAtTime(1.0, t0 + duration);
+        fmMod = ctx.createOscillator();
+        fmModGain = ctx.createGain();
+        fmMod.type = 'sine';
+        fmMod.frequency.setValueAtTime(freq * 2.0, t0);
+        fmModGain.gain.setValueAtTime(freq * 1.6, t0);
+        fmModGain.gain.exponentialRampToValueAtTime(1.0, t0 + duration);
 
-        mod.connect(osc.frequency);
-        mod.start(t0);
-        mod.stop(t0 + duration);
+        fmMod.connect(fmModGain);
+        fmModGain.connect(osc.frequency);
+        fmMod.start(t0);
+        fmMod.stop(t0 + duration);
       } else if (currentChip === 'amiga') {
         // Amiga 8-bit periodic stepped sawtooth wave
         osc.type = 'sawtooth';
@@ -674,6 +690,10 @@ const labels = {
       osc.onended = () => {
         try { osc.disconnect(); } catch {}
         try { gain.disconnect(); } catch {}
+        if (fmMod) { try { fmMod.disconnect(); } catch {} }
+        if (fmModGain) { try { fmModGain.disconnect(); } catch {} }
+        activeVoices = Math.max(0, activeVoices - 1);
+        updateVoiceDisplay();
       };
 
       activeVoices++;
@@ -681,10 +701,6 @@ const labels = {
 
       osc.start(t0);
       osc.stop(t0 + duration);
-      setTimeout(() => {
-        activeVoices = Math.max(0, activeVoices - 1);
-        updateVoiceDisplay();
-      }, duration * 1000);
     }
 
     function playBassVoice(freq: number, duration: number, gainLevel: number, when?: number) {
@@ -694,6 +710,8 @@ const labels = {
 
       const osc = ctx.createOscillator();
       const gain = ctx.createGain();
+      let fmMod: OscillatorNode | null = null;
+      let fmModGain: GainNode | null = null;
 
       if (currentChip === 'nes') {
         // Authentic NES 32-step stepped triangle bass
@@ -702,15 +720,16 @@ const labels = {
         osc.type = 'sawtooth';
       } else if (currentChip === 'fm') {
         osc.type = 'sine';
-        const mod = ctx.createOscillator();
-        const modGain = ctx.createGain();
-        mod.type = 'sine';
-        mod.frequency.setValueAtTime(freq * 0.5, t0);
-        modGain.gain.setValueAtTime(freq * 2.2, t0);
-        modGain.gain.exponentialRampToValueAtTime(0.1, t0 + duration);
-        mod.connect(osc.frequency);
-        mod.start(t0);
-        mod.stop(t0 + duration);
+        fmMod = ctx.createOscillator();
+        fmModGain = ctx.createGain();
+        fmMod.type = 'sine';
+        fmMod.frequency.setValueAtTime(freq * 0.5, t0);
+        fmModGain.gain.setValueAtTime(freq * 2.2, t0);
+        fmModGain.gain.exponentialRampToValueAtTime(0.1, t0 + duration);
+        fmMod.connect(fmModGain);
+        fmModGain.connect(osc.frequency);
+        fmMod.start(t0);
+        fmMod.stop(t0 + duration);
       } else {
         osc.type = 'triangle';
       }
@@ -724,6 +743,10 @@ const labels = {
       osc.onended = () => {
         try { osc.disconnect(); } catch {}
         try { gain.disconnect(); } catch {}
+        if (fmMod) { try { fmMod.disconnect(); } catch {} }
+        if (fmModGain) { try { fmModGain.disconnect(); } catch {} }
+        activeVoices = Math.max(0, activeVoices - 1);
+        updateVoiceDisplay();
       };
 
       activeVoices++;
@@ -731,10 +754,6 @@ const labels = {
 
       osc.start(t0);
       osc.stop(t0 + duration);
-      setTimeout(() => {
-        activeVoices = Math.max(0, activeVoices - 1);
-        updateVoiceDisplay();
-      }, duration * 1000);
     }
 
     function playKickDrum(when?: number) {
@@ -756,6 +775,8 @@ const labels = {
       osc.onended = () => {
         try { osc.disconnect(); } catch {}
         try { gain.disconnect(); } catch {}
+        activeVoices = Math.max(0, activeVoices - 1);
+        updateVoiceDisplay();
       };
 
       activeVoices++;
@@ -763,10 +784,6 @@ const labels = {
 
       osc.start(t0);
       osc.stop(t0 + 0.12);
-      setTimeout(() => {
-        activeVoices = Math.max(0, activeVoices - 1);
-        updateVoiceDisplay();
-      }, 120);
     }
 
     function playNoiseSnare(when?: number) {
@@ -792,6 +809,8 @@ const labels = {
         try { src.disconnect(); } catch {}
         try { filter.disconnect(); } catch {}
         try { gain.disconnect(); } catch {}
+        activeVoices = Math.max(0, activeVoices - 1);
+        updateVoiceDisplay();
       };
 
       activeVoices++;
@@ -799,10 +818,6 @@ const labels = {
 
       src.start(t0);
       src.stop(t0 + 0.09);
-      setTimeout(() => {
-        activeVoices = Math.max(0, activeVoices - 1);
-        updateVoiceDisplay();
-      }, 90);
     }
 
     function updateVoiceDisplay() {
@@ -874,7 +889,7 @@ const labels = {
         const idx = currentStep % totalSteps;
         triggerVoices(idx, nextStepTime);
         const delayMs = Math.max(0, (nextStepTime - audioCtx.currentTime) * 1000);
-        setTimeout(((s: number) => () => { if (isPlaying) highlightStep(s); })(idx), delayMs);
+        scheduleUiTimer(() => { if (isPlaying) highlightStep(idx); }, delayMs);
         currentStep = (currentStep + 1) % totalSteps;
         nextStepTime += stepDurSec();
       }
@@ -902,6 +917,7 @@ const labels = {
         clearInterval(sequencerIntervalId);
         sequencerIntervalId = null;
       }
+      clearPendingTimers();
       currentStep = 0;
       document.querySelectorAll('.step-marker').forEach(m => m.classList.remove('bg-[#ff2a85]', 'text-white'));
       document.querySelectorAll('.step-cell').forEach(c => c.classList.remove('border-white', 'ring-1', 'ring-white'));
@@ -920,13 +936,13 @@ const labels = {
 
     function resizeScopeCanvas() {
       if (!scopeCanvas) return;
-      const dpr = window.devicePixelRatio || 1;
-      const rect = scopeCanvas.getBoundingClientRect();
-      scopeCanvas.width = rect.width * dpr;
-      scopeCanvas.height = rect.height * dpr;
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      const host = scopeCanvas.parentElement || scopeCanvas;
+      const rect = host.getBoundingClientRect();
+      scopeCanvas.width = Math.max(1, Math.round(rect.width * dpr));
+      scopeCanvas.height = Math.max(1, Math.round(rect.height * dpr));
       if (scopeCtx) {
-        scopeCtx.resetTransform?.();
-        scopeCtx.scale(dpr, dpr);
+        scopeCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
       }
     }
     resizeScopeCanvas();
@@ -1042,7 +1058,7 @@ const labels = {
         const freq = parseFloat((match as HTMLElement).dataset.freq || '440');
         playPulseVoice(freq, 0.25, 0.22);
         match.classList.add('bg-[#ff2a85]', 'text-white');
-        setTimeout(() => {
+        scheduleUiTimer(() => {
           match.classList.remove('bg-[#ff2a85]', 'text-white');
         }, 150);
       }
@@ -1366,6 +1382,7 @@ const labels = {
         cancelAnimationFrame(rafScopeId);
         rafScopeId = null;
       }
+      clearPendingTimers();
       window.removeEventListener('resize', resizeScopeCanvas);
       window.removeEventListener('keydown', onKeyDown);
       container.removeEventListener('sandbox:plus-toggle', onPlusToggle);

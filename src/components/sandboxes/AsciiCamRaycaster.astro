@@ -177,6 +177,7 @@ const labels = {
     if (!rawScreen || !video || !hiddenCanvas) return;
     if (((asciiContainer ?? rawScreen) as any).__sandboxBooted) return;
     ((asciiContainer ?? rawScreen) as any).__sandboxBooted = true;
+    const screen = rawScreen as HTMLElement;
 
     const hiddenCtx = hiddenCanvas.getContext('2d', { willReadFrequently: true });
     if (!hiddenCtx) return;
@@ -252,12 +253,15 @@ const labels = {
     let isInverted = false;
     let currentColor = '#10b981';
     let currentAsciiText = '';
+    let copyTimer: number | null = null;
+    let lumGrid = new Float32Array(cols * rows);
 
     // Pre-size hidden canvas to avoid 60fps reallocation thrashing
     function updateDimensions() {
       rows = Math.floor(cols * 0.45);
       if (hiddenCanvas.width !== cols) hiddenCanvas.width = cols;
       if (hiddenCanvas.height !== rows) hiddenCanvas.height = rows;
+      if (lumGrid.length !== cols * rows) lumGrid = new Float32Array(cols * rows);
     }
     updateDimensions();
 
@@ -316,8 +320,10 @@ const labels = {
       if (!currentAsciiText) return;
       navigator.clipboard.writeText(currentAsciiText).then(() => {
         copyBtn.textContent = '✔ COPIED TO CLIPBOARD!';
-        setTimeout(() => {
+        if (copyTimer !== null) clearTimeout(copyTimer);
+        copyTimer = window.setTimeout(() => {
           copyBtn.textContent = copyBtn.getAttribute('data-label-original') || '📋 COPY ASCII TEXT';
+          copyTimer = null;
         }, 1500);
       }).catch(() => {
         showError('Clipboard write permission denied. Text selection is enabled in the screen view.');
@@ -398,12 +404,14 @@ const labels = {
       } else {
         renderSynthetic(cols, rows);
       }
+      const imgData = hiddenCtx!.getImageData(0, 0, cols, rows);
       const pixels = imgData.data;
       let asciiStr = '';
 
       for (let y = 0; y < rows; y++) {
         for (let x = 0; x < cols; x++) {
-          const idx = (y * cols + x) * 4;
+          const cellIdx = y * cols + x;
+          const idx = cellIdx * 4;
           const r = pixels[idx];
           const g = pixels[idx + 1];
           const b = pixels[idx + 2];
@@ -417,6 +425,7 @@ const labels = {
           }
 
           if (isInverted) lum = 1.0 - lum;
+          lumGrid[cellIdx] = lum;
 
           const charIdx = Math.floor(lum * (activeCharset.length - 1));
           asciiStr += activeCharset[charIdx] || ' ';
@@ -435,6 +444,10 @@ const labels = {
     const cleanup = () => {
       isDestroyed = true;
       if (rafId !== null) cancelAnimationFrame(rafId);
+      if (copyTimer !== null) {
+        clearTimeout(copyTimer);
+        copyTimer = null;
+      }
       window.removeEventListener('keydown', onKeyDown);
       if (videoStream) {
         videoStream.getTracks().forEach(t => t.stop());

@@ -840,7 +840,11 @@ const labels = {
       isPointerActive = false;
     };
     window.addEventListener('pointerup', onPointerUp);
-    cleanupFns.push(() => window.removeEventListener('pointerup', onPointerUp));
+    window.addEventListener('pointercancel', onPointerUp);
+    cleanupFns.push(() => {
+      window.removeEventListener('pointerup', onPointerUp);
+      window.removeEventListener('pointercancel', onPointerUp);
+    });
 
     // Resize Canvas
     function resize() {
@@ -1173,9 +1177,9 @@ const labels = {
           ctx!.restore();
         } else {
           // Idle Oscilloscope Flatline with gentle breathing phosphor beam
-          const idleWave = Math.sin(frameCount * 0.05) * 4 * (window.devicePixelRatio || 1);
+          const idleWave = Math.sin(frameCount * 0.05) * 4;
           ctx!.save();
-          ctx!.lineWidth = 1.8 * (window.devicePixelRatio || 1);
+          ctx!.lineWidth = 1.8;
           ctx!.strokeStyle = 'rgba(0, 240, 255, 0.45)';
           ctx!.shadowColor = '#00f0ff';
           ctx!.shadowBlur = 8;
@@ -1196,14 +1200,14 @@ const labels = {
         ctx!.strokeStyle = '#ffe600';
         ctx!.lineWidth = 2;
         ctx!.beginPath();
-        ctx!.arc(curPx, curPy, 22 * (window.devicePixelRatio || 1), 0, Math.PI * 2);
+        ctx!.arc(curPx, curPy, 22, 0, Math.PI * 2);
         ctx!.stroke();
 
         ctx!.fillStyle = '#ff2a85';
         ctx!.shadowColor = '#ff2a85';
         ctx!.shadowBlur = 10;
         ctx!.beginPath();
-        ctx!.arc(curPx, curPy, 5 * (window.devicePixelRatio || 1), 0, Math.PI * 2);
+        ctx!.arc(curPx, curPy, 5, 0, Math.PI * 2);
         ctx!.fill();
         ctx!.restore();
       }

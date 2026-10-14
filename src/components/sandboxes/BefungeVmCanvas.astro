@@ -169,6 +169,8 @@ const labels = {
     const COLS = 80;
     const ROWS = 25;
     let grid: string[][] = [];
+    const cellGlow = new Float32Array(ROWS * COLS);
+    let focusTimer: number | null = null;
 
     // Preloaded Programs
     const PROGRAMS: Record<string, string[]> = {
@@ -202,6 +204,7 @@ const labels = {
 
     function loadProgram(name: string) {
       grid = Array.from({ length: ROWS }, () => Array(COLS).fill(' '));
+      cellGlow.fill(0);
       const lines = PROGRAMS[name] || PROGRAMS.primes;
       for (let r = 0; r < Math.min(ROWS, lines.length); r++) {
         const line = lines[r];
@@ -257,7 +260,11 @@ const labels = {
       }
       if (inputModal) inputModal.classList.remove('hidden');
       pendingInputCallback = cb;
-      setTimeout(() => inputField?.focus(), 50);
+      if (focusTimer !== null) clearTimeout(focusTimer);
+      focusTimer = window.setTimeout(() => {
+        focusTimer = null;
+        inputField?.focus();
+      }, 50);
     }
 
     function closeVmInput(submit: boolean) {
@@ -309,6 +316,10 @@ const labels = {
         g.gain.exponentialRampToValueAtTime(0.0001, audioCtx.currentTime + 0.04);
         osc.connect(g);
         g.connect(audioCtx.destination);
+        osc.onended = () => {
+          try { osc.disconnect(); } catch {}
+          try { g.disconnect(); } catch {}
+        };
         osc.start();
         osc.stop(audioCtx.currentTime + 0.04);
       } catch {}
@@ -334,6 +345,7 @@ const labels = {
 
     // VM Step Execution
     function step() {
+      cellGlow[ipY * COLS + ipX] = 1.0;
       const char = grid[ipY][ipX] || ' ';
 
       if (stringMode) {
@@ -677,6 +689,12 @@ const labels = {
 
       for (let r = 0; r < ROWS; r++) {
         for (let c = 0; c < COLS; c++) {
+          const idx = r * COLS + c;
+          if (cellGlow[idx] > 0.01) {
+            cellGlow[idx] *= 0.92;
+          } else {
+            cellGlow[idx] = 0;
+          }
           const char = grid[r][c];
           if (char && char !== ' ') {
             const isIP = (r === ipY && c === ipX);
@@ -686,11 +704,11 @@ const labels = {
               ctx.fillStyle = '#ffffff';
             } else if (char >= '0' && char <= '9') {
               ctx.fillStyle = '#ffe600';
-            } else if (['>', '<', '^', 'v', '?'].includes(char)) {
+            } else if (char === '>' || char === '<' || char === '^' || char === 'v' || char === '?') {
               ctx.fillStyle = '#00f0ff';
-            } else if (['+', '-', '*', '/', '%'].includes(char)) {
+            } else if (char === '+' || char === '-' || char === '*' || char === '/' || char === '%') {
               ctx.fillStyle = '#a3e635';
-            } else if (['g', 'p'].includes(char)) {
+            } else if (char === 'g' || char === 'p') {
               ctx.fillStyle = '#ff0055';
             } else {
               ctx.fillStyle = '#b0b8c4';
@@ -749,6 +767,10 @@ const labels = {
 
     const cleanup = () => {
       if (rafId !== null) cancelAnimationFrame(rafId);
+      if (focusTimer !== null) {
+        clearTimeout(focusTimer);
+        focusTimer = null;
+      }
       window.removeEventListener('keydown', onKeyDown);
       if (audioCtx) {
         audioCtx.close().catch(() => {});

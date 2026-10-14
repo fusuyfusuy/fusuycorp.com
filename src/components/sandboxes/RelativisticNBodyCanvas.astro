@@ -139,12 +139,11 @@ const labels = {
     if (rafId !== null) cancelAnimationFrame(rafId);
     if (onMouseMove) {
       window.removeEventListener('pointermove', onMouseMove);
-      window.removeEventListener('mousemove', onMouseMove);
       onMouseMove = null;
     }
     if (onMouseUp) {
       window.removeEventListener('pointerup', onMouseUp);
-      window.removeEventListener('mouseup', onMouseUp);
+      window.removeEventListener('pointercancel', onMouseUp);
       onMouseUp = null;
     }
     if (onResize) {
@@ -203,8 +202,8 @@ const labels = {
     let bodies: Body[] = [];
 
     function setupPreset(type: string) {
-      const w = canvas.width || 800;
-      const h = canvas.height || 600;
+      const w = canvas.clientWidth || canvas.width || 800;
+      const h = canvas.clientHeight || canvas.height || 600;
       const cx = w / 2;
       const cy = h / 2;
       bodies = [];
@@ -377,6 +376,7 @@ const labels = {
       evictOldestAsteroids();
     };
     window.addEventListener('pointerup', onMouseUp);
+    window.addEventListener('pointercancel', onMouseUp);
 
     // Resize
     function resize() {
@@ -628,12 +628,11 @@ const labels = {
       window.removeEventListener('keydown', onKeyDown);
       if (onMouseMove) {
         window.removeEventListener('pointermove', onMouseMove);
-        window.removeEventListener('mousemove', onMouseMove);
         onMouseMove = null;
       }
       if (onMouseUp) {
         window.removeEventListener('pointerup', onMouseUp);
-        window.removeEventListener('mouseup', onMouseUp);
+        window.removeEventListener('pointercancel', onMouseUp);
         onMouseUp = null;
       }
       if (onResize) {
