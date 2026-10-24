@@ -678,7 +678,7 @@ export const appCommands: CommandDef[] = [
 
       if (sub === "remote") {
         const out =
-          "origin\thttps://github.com/fusuyfusuy/yusufakcakaya.com (fetch)\norigin\thttps://github.com/fusuyfusuy/yusufakcakaya.com (push)";
+          "origin\thttps://github.com/fusuyfusuy/fusuycorp.com (fetch)\norigin\thttps://github.com/fusuyfusuy/fusuycorp.com (push)";
         return {
           rawText: out,
           html: `<div class="font-mono text-xs text-neutral-300 whitespace-pre-wrap">${escapeHtml(out)}</div>`,

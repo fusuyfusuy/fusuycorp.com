@@ -21,6 +21,10 @@
   ],
   "author": "Yusuf Akçakaya",
   "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/fusuyfusuy/fusuycorp.com.git"
+  },
   "packageManager": "pnpm@11.23.0",
   "dependencies": {
     "@astrojs/check": "^0.9.4",

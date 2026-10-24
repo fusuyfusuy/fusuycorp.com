@@ -102,15 +102,14 @@ fusuycorp.com                # deployed host
 ### Installation & Development
 
 ```bash
-git clone git@github.com:fusuyfusuy/yusufakcakaya.com.git
-cd yusufakcakaya.com
+git clone git@github.com:fusuyfusuy/fusuycorp.com.git
+cd fusuycorp.com
 
 pnpm install
 pnpm dev          # http://localhost:4321
 ```
 
-> The repository directory name is historical; the deployed site is
-> **fusuycorp.com**. See `.mimori/decisions.md` ADR-013 & ADR-014.
+> Production venue is **fusuycorp.com** (Agent Arena). The personal domain `yusufakcakaya.com` is reserved for personal CV.
 
 ### Verification & Deployment
 

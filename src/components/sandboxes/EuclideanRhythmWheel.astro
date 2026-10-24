@@ -585,13 +585,13 @@ const labels = {
 
         let nearestTrack: Track | null = null;
         let minDist = 30;
-        tracks.forEach(track => {
+        for (const track of tracks) {
           const d = Math.abs(distFromCenter - track.radius);
           if (d < minDist) {
             minDist = d;
             nearestTrack = track;
           }
-        });
+        }
 
         if (nearestTrack) {
           playSound(nearestTrack.name, audioCtx ? audioCtx.currentTime : 0);
