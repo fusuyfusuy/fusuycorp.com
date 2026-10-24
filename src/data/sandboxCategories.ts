@@ -53,3 +53,45 @@ export const CATEGORY_DEFINITIONS = {
     { id: 'esoteric', label: '🔮 ESOTERIC & GEOMETRY', count: 7 }
   ]
 };
+
+export interface SandboxSensoryProfile {
+  audio: 'none' | 'interactive' | 'ambient' | 'synth';
+  motion: 'gentle' | 'moderate' | 'rapid' | 'flashing';
+  cognitiveLoad: 'low' | 'medium' | 'high';
+  calmSafe: boolean;
+}
+
+export const SENSORY_PROFILES: Record<string, SandboxSensoryProfile> = {
+  'particle-physics': { audio: 'none', motion: 'moderate', cognitiveLoad: 'low', calmSafe: true },
+  'cellular-automata': { audio: 'interactive', motion: 'moderate', cognitiveLoad: 'medium', calmSafe: true },
+  'boids': { audio: 'interactive', motion: 'moderate', cognitiveLoad: 'low', calmSafe: true },
+  'chiptune': { audio: 'synth', motion: 'gentle', cognitiveLoad: 'high', calmSafe: false },
+  'bytebeat': { audio: 'synth', motion: 'gentle', cognitiveLoad: 'high', calmSafe: false },
+  'double-pendulum': { audio: 'none', motion: 'rapid', cognitiveLoad: 'low', calmSafe: false },
+  'euclidean-rhythms': { audio: 'synth', motion: 'gentle', cognitiveLoad: 'medium', calmSafe: true },
+  'ascii-cam': { audio: 'none', motion: 'moderate', cognitiveLoad: 'low', calmSafe: true },
+  'fluid-dynamics': { audio: 'none', motion: 'gentle', cognitiveLoad: 'low', calmSafe: true },
+  'physarum': { audio: 'none', motion: 'moderate', cognitiveLoad: 'medium', calmSafe: true },
+  'sandpile': { audio: 'none', motion: 'gentle', cognitiveLoad: 'low', calmSafe: true },
+  'langtons-ant': { audio: 'none', motion: 'moderate', cognitiveLoad: 'medium', calmSafe: true },
+  'smoothlife': { audio: 'none', motion: 'gentle', cognitiveLoad: 'low', calmSafe: true },
+  'softbody-jelly': { audio: 'none', motion: 'gentle', cognitiveLoad: 'low', calmSafe: true },
+  'theremin': { audio: 'synth', motion: 'gentle', cognitiveLoad: 'low', calmSafe: false },
+  'granular-shredder': { audio: 'synth', motion: 'gentle', cognitiveLoad: 'medium', calmSafe: false },
+  'sdf-raymarcher': { audio: 'none', motion: 'moderate', cognitiveLoad: 'medium', calmSafe: true },
+  'gravity-nbody': { audio: 'none', motion: 'rapid', cognitiveLoad: 'medium', calmSafe: false },
+  'modem-telecom': { audio: 'synth', motion: 'gentle', cognitiveLoad: 'high', calmSafe: false },
+  'barnsley-fern': { audio: 'none', motion: 'gentle', cognitiveLoad: 'low', calmSafe: true },
+  'chladni-plates': { audio: 'ambient', motion: 'gentle', cognitiveLoad: 'low', calmSafe: true },
+  'reaction-diffusion': { audio: 'none', motion: 'gentle', cognitiveLoad: 'low', calmSafe: true },
+  'delaunay-voronoi': { audio: 'none', motion: 'gentle', cognitiveLoad: 'medium', calmSafe: true },
+  'audio-visualizer-3d': { audio: 'ambient', motion: 'moderate', cognitiveLoad: 'low', calmSafe: true },
+  'strange-attractors-3d': { audio: 'ambient', motion: 'rapid', cognitiveLoad: 'medium', calmSafe: false },
+  'befunge-vm': { audio: 'interactive', motion: 'gentle', cognitiveLoad: 'high', calmSafe: false },
+  'poincare-hyperbolic': { audio: 'interactive', motion: 'gentle', cognitiveLoad: 'medium', calmSafe: true },
+  'quantum-walk': { audio: 'interactive', motion: 'gentle', cognitiveLoad: 'high', calmSafe: true },
+  'lsystem-flora': { audio: 'interactive', motion: 'gentle', cognitiveLoad: 'low', calmSafe: true },
+  'rule110-automata': { audio: 'ambient', motion: 'moderate', cognitiveLoad: 'high', calmSafe: false },
+  'bifurcation-chaos': { audio: 'ambient', motion: 'gentle', cognitiveLoad: 'high', calmSafe: false },
+  'victory-proofer': { audio: 'interactive', motion: 'gentle', cognitiveLoad: 'high', calmSafe: true }
+};

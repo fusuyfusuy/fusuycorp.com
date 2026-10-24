@@ -404,7 +404,7 @@ export const sandboxResources: Record<string, SandboxLearningData> = {
         title: "Algorithmic Symphonies From One Line of C Code",
         type: "paper",
         authorOrSource: "Ville-Matias Heikkilä (viznut, 2011)",
-        url: "http://canonical.org/~kragen/bytebeat/",
+        url: "https://canonical.org/~kragen/bytebeat/",
         description:
           "The original post that launched the worldwide bytebeat demoscene movement.",
       },
@@ -480,7 +480,7 @@ export const sandboxResources: Record<string, SandboxLearningData> = {
         title: "The Euclidean Algorithm Generates Traditional Musical Rhythms",
         type: "paper",
         authorOrSource: "Godfried Toussaint (McGill University, 2005)",
-        url: "http://cgm.cs.mcgill.ca/~godfried/publications/banff.pdf",
+        url: "https://cgm.cs.mcgill.ca/~godfried/publications/banff.pdf",
         description:
           "The seminal ethnomusicological paper connecting Euclid's algorithm to world music.",
       },
@@ -615,7 +615,8 @@ export const sandboxResources: Record<string, SandboxLearningData> = {
     experiments: [
       {
         label: "Apollonian Circle Emergence",
-        instruction: "Click 'Center Drop' (+60k grains) and set speed to 35x.",
+        instruction:
+          "Select '⏳ DROP AT CENTER' and click '💥 +10K GRAINS' to observe toppling cascades.",
         expectedResult:
           "Observe the spontaneous formation of self-similar fractal circular patterns and Sierpinski triangles.",
       },
@@ -888,7 +889,7 @@ export const sandboxResources: Record<string, SandboxLearningData> = {
       {
         label: "Bell 202 Text Transmission (slowed demo)",
         instruction:
-          "Type 'HELLO WORLD' in the FSK input box and click TRANSMIT DATA.",
+          "Type 'HELLO WORLD' in the FSK input box and click '📡 TRANSMIT DATA (MODULATE)'.",
         expectedResult:
           "Hear the high-frequency chirp tones (1200Hz/2200Hz) as each 8-bit ASCII character is modulated in real-time at a slowed demo rate.",
       },
@@ -919,7 +920,7 @@ export const sandboxResources: Record<string, SandboxLearningData> = {
       {
         label: "Cyclosorus Mutation",
         instruction:
-          "Select 'Cyclosorus' preset and adjust 'Stem Mutation Bend' to +0.08.",
+          "Select 'Cyclosorus' preset, set 'Stem Mutation Bend' slider to 0.15 and 'Points/Frame' to 15,000.",
         expectedResult:
           "Watch the fronds curl into wind-swept spiral flora with realistic botanical curvature.",
       },
@@ -1217,7 +1218,7 @@ export const sandboxResources: Record<string, SandboxLearningData> = {
         title: "The Algorithmic Beauty of Plants",
         type: "book",
         authorOrSource: "Przemyslaw Prusinkiewicz & Aristid Lindenmayer (1990)",
-        url: "http://algorithmicbotany.org/papers/abop/abop.pdf",
+        url: "https://algorithmicbotany.org/papers/abop/abop.pdf",
         description:
           "The definitive open-access treatise on computational botany and generative L-systems.",
       },

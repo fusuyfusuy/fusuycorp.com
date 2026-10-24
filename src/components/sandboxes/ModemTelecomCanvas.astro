@@ -12,14 +12,16 @@ const labels = {
     dataStream: "// İLETİLECEK VERİ DİZGİSİ",
     transmit: "📡 VERİYİ İLET (MODÜLE ET)",
     handshake: "⚡ V.90 EL SIKIŞMA",
-    tip: "💡 İPUCU: Metin girin ve WebAudio ile gerçek zamanlı Bell 202 FSK ses tonlarına dönüşmesini dinleyin."
+    tip: "💡 İPUCU: Metin girin ve WebAudio ile gerçek zamanlı Bell 202 FSK ses tonlarına dönüşmesini dinleyin.",
+    audioToggle: "Sesi Aç/Kapat (Mute)"
   },
   en: {
     title: "ACOUSTIC FSK // V.34 MODEM",
     dataStream: "// TRANSMISSION DATA STREAM",
     transmit: "📡 TRANSMIT DATA (MODULATE)",
     handshake: "⚡ V.90 HANDSHAKE",
-    tip: "💡 TIP: Type text and listen to authentic Bell 202 FSK audio tones modulated in real time."
+    tip: "💡 TIP: Type text and listen to authentic Bell 202 FSK audio tones modulated in real time.",
+    audioToggle: "Toggle Audio Mute"
   }
 }[lang === 'en' ? 'en' : 'tr'];
 ---
@@ -40,6 +42,15 @@ const labels = {
         <span>{labels.title}</span>
       </div>
       <div class="flex items-center space-x-1.5 flex-shrink-0 ml-2">
+        <button 
+          type="button" 
+          id="btn-modem-audio-toggle" 
+          class="px-1.5 py-0.5 bg-[#10b981] text-black font-bold text-[10px] border border-black hover:bg-[#ffe600] cursor-pointer"
+          title={labels.audioToggle}
+          aria-label={labels.audioToggle}
+        >
+          🔊 AUDIO
+        </button>
         <span class="px-1.5 py-0.5 bg-black text-[#ffe600] font-bold text-[10px]" id="modem-baud">NO CARRIER</span>
         <button 
           type="button" 
@@ -124,6 +135,9 @@ const labels = {
 </div><script>
   let rafId: number | null = null;
   let audioCtx: AudioContext | null = null;
+  let masterGain: GainNode | null = null;
+  let isMuted = false;
+  const MASTER_VOLUME = 0.25;
   let onResize: (() => void) | null = null;
 
   function initModemTelecom() {
@@ -151,6 +165,43 @@ const labels = {
     const fskInput = document.getElementById('fsk-input') as HTMLInputElement;
     const demodFeed = document.getElementById('demod-feed');
     const modBtns = document.querySelectorAll('.mod-btn');
+    const btnAudioToggle = document.getElementById('btn-modem-audio-toggle');
+
+    function updateAudioButton() {
+      if (!btnAudioToggle) return;
+      if (isMuted) {
+        btnAudioToggle.textContent = '🔇 MUTE';
+        btnAudioToggle.className = 'px-1.5 py-0.5 bg-[#ff2a85] text-white font-bold text-[10px] border border-black hover:bg-[#ffe600] hover:text-black cursor-pointer';
+      } else {
+        btnAudioToggle.textContent = '🔊 AUDIO';
+        btnAudioToggle.className = 'px-1.5 py-0.5 bg-[#10b981] text-black font-bold text-[10px] border border-black hover:bg-[#ffe600] cursor-pointer';
+      }
+    }
+    updateAudioButton();
+
+    btnAudioToggle?.addEventListener('click', (e) => {
+      e.stopPropagation();
+      isMuted = !isMuted;
+      updateAudioButton();
+      if (masterGain && audioCtx) {
+        masterGain.gain.setValueAtTime(isMuted ? 0 : MASTER_VOLUME, audioCtx.currentTime);
+      }
+    });
+
+    function getAudioCtx(): AudioContext | null {
+      if (!audioCtx) {
+        const AudioCtxClass = window.AudioContext || (window as any).webkitAudioContext;
+        if (!AudioCtxClass) return null;
+        audioCtx = new AudioCtxClass();
+        masterGain = audioCtx.createGain();
+        masterGain.gain.setValueAtTime(isMuted ? 0 : MASTER_VOLUME, audioCtx.currentTime);
+        masterGain.connect(audioCtx.destination);
+      }
+      if (audioCtx.state === 'suspended') {
+        audioCtx.resume();
+      }
+      return audioCtx;
+    }
 
     let isConnected = false;
     let activeMod = 'qam16';
@@ -175,19 +226,22 @@ const labels = {
 
     // Sound Generation: Play Dual Tone
     function playTone(f1: number, f2: number, duration: number, startTime: number) {
-      if (!audioCtx) return;
-      const osc1 = audioCtx.createOscillator();
-      const osc2 = audioCtx.createOscillator();
-      const gain = audioCtx.createGain();
+      const actx = getAudioCtx();
+      if (!actx || !masterGain || isMuted) return;
+      const osc1 = actx.createOscillator();
+      const osc2 = actx.createOscillator();
+      const gain = actx.createGain();
 
       osc1.frequency.value = f1;
       osc2.frequency.value = f2;
-      gain.gain.setValueAtTime(0.12, startTime);
-      gain.gain.exponentialRampToValueAtTime(0.001, startTime + duration);
+      // Attenuate tone gain (especially 2100Hz CED tone) to prevent acoustic blast
+      const toneGain = f1 === f2 ? 0.05 : 0.08;
+      gain.gain.setValueAtTime(toneGain, startTime);
+      gain.gain.exponentialRampToValueAtTime(0.0005, startTime + duration);
 
       osc1.connect(gain);
       osc2.connect(gain);
-      gain.connect(audioCtx.destination);
+      gain.connect(masterGain);
       osc1.onended = () => {
         try { osc1.disconnect(); } catch {}
         try { osc2.disconnect(); } catch {}
@@ -202,21 +256,23 @@ const labels = {
 
     // Play White Noise Burst for Scrambler Training
     function playNoise(duration: number, startTime: number) {
-      if (!audioCtx) return;
-      const bufSize = Math.floor(audioCtx.sampleRate * duration);
-      const buf = audioCtx.createBuffer(1, bufSize, audioCtx.sampleRate);
+      const actx = getAudioCtx();
+      if (!actx || !masterGain || isMuted) return;
+      const bufSize = Math.floor(actx.sampleRate * duration);
+      const buf = actx.createBuffer(1, bufSize, actx.sampleRate);
       const data = buf.getChannelData(0);
-      for (let i = 0; i < bufSize; i++) data[i] = (Math.random() * 2 - 1) * 0.15;
+      // Attenuate white noise amplitude from 0.15 to 0.04 to prevent harsh blasting
+      for (let i = 0; i < bufSize; i++) data[i] = (Math.random() * 2 - 1) * 0.04;
 
-      const src = audioCtx.createBufferSource();
+      const src = actx.createBufferSource();
       src.buffer = buf;
-      const filter = audioCtx.createBiquadFilter();
+      const filter = actx.createBiquadFilter();
       filter.type = 'bandpass';
       filter.frequency.value = 1800;
       filter.Q.value = 1.2;
 
       src.connect(filter);
-      filter.connect(audioCtx.destination);
+      filter.connect(masterGain);
       src.onended = () => {
         try { src.disconnect(); } catch {}
         try { filter.disconnect(); } catch {}
@@ -230,13 +286,13 @@ const labels = {
     dialBtn?.addEventListener('click', () => {
       if (dialing) return;
       dialing = true;
-      if (!audioCtx) audioCtx = new (window.AudioContext || (window as any).webkitAudioContext)();
-      if (audioCtx.state === 'suspended') audioCtx.resume();
+      const actx = getAudioCtx();
+      if (!actx) return;
 
       logFeed('> ATDT 555-0199 (DIALING)');
       if (baudDisplay) baudDisplay.textContent = 'DIALING...';
 
-      let t = audioCtx.currentTime;
+      let t = actx.currentTime;
 
       // 1. Dial Tone (350Hz + 440Hz)
       playTone(350, 440, 0.6, t);
@@ -269,7 +325,7 @@ const labels = {
         isConnected = true;
         if (baudDisplay) baudDisplay.textContent = '56,000 BPS V.90';
         logFeed('✅ CONNECT 56000/ARQ/V90/LAPM');
-      }, Math.max(0, (t - audioCtx.currentTime)) * 1000);
+      }, Math.max(0, (t - actx.currentTime)) * 1000);
     });
 
     hangupBtn?.addEventListener('click', () => {
@@ -279,15 +335,23 @@ const labels = {
       if (txTimer) { clearTimeout(txTimer); txTimer = null; }
       if (baudDisplay) baudDisplay.textContent = 'NO CARRIER';
       logFeed('🛑 ATH0 (DISCONNECTED)');
+      if (masterGain && audioCtx) {
+        masterGain.gain.cancelScheduledValues(audioCtx.currentTime);
+        masterGain.gain.setValueAtTime(0, audioCtx.currentTime);
+        if (!isMuted) {
+          masterGain.gain.setValueAtTime(MASTER_VOLUME, audioCtx.currentTime + 0.05);
+        }
+      }
     });
 
     // FSK Text Transmitter
     transmitBtn?.addEventListener('click', () => {
-      if (!audioCtx) audioCtx = new (window.AudioContext || (window as any).webkitAudioContext)();
+      const actx = getAudioCtx();
+      if (!actx) return;
       const text = fskInput?.value || 'HELLO';
       logFeed(`> TX: "${text}"`);
 
-      let t = audioCtx.currentTime;
+      let t = actx.currentTime;
       for (let i = 0; i < text.length; i++) {
         const code = text.charCodeAt(i);
         // Slowed demo framing: bare 8-bit cells at ~33 baud (real Bell 202
@@ -304,7 +368,7 @@ const labels = {
       txTimer = setTimeout(() => {
         txTimer = null;
         logFeed(`✅ RX CONFIRMED: "${text}"`);
-      }, Math.max(0, (t - audioCtx.currentTime)) * 1000);
+      }, Math.max(0, (t - actx.currentTime)) * 1000);
     });
 
     // Resize (wrapper rect + DPR)
@@ -463,6 +527,7 @@ const labels = {
       if (audioCtx) {
         audioCtx.close().catch(() => {});
         audioCtx = null;
+        masterGain = null;
       }
       if (onResize) {
         window.removeEventListener('resize', onResize);

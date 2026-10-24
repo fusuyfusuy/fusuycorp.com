@@ -381,7 +381,7 @@ export const trSandboxResources: Record<string, SandboxLearningData> = {
         title: "Algorithmic Symphonies From One Line of C Code",
         type: "paper",
         authorOrSource: "Ville-Matias Heikkilä (viznut, 2011)",
-        url: "http://canonical.org/~kragen/bytebeat/",
+        url: "https://canonical.org/~kragen/bytebeat/",
         description:
           "Tüm dünyadaki bytebeat demoscene akımını başlatan orijinal makale.",
       },
@@ -457,7 +457,7 @@ export const trSandboxResources: Record<string, SandboxLearningData> = {
         title: "The Euclidean Algorithm Generates Traditional Musical Rhythms",
         type: "paper",
         authorOrSource: "Godfried Toussaint (McGill University, 2005)",
-        url: "http://cgm.cs.mcgill.ca/~godfried/publications/banff.pdf",
+        url: "https://cgm.cs.mcgill.ca/~godfried/publications/banff.pdf",
         description:
           "Öklid algoritmasını dünya müziğine bağlayan öncü etnomüzikoloji makalesi.",
       },
@@ -595,7 +595,7 @@ export const trSandboxResources: Record<string, SandboxLearningData> = {
       {
         label: "Apollonian Çember Belirişi",
         instruction:
-          "'Center Drop' (+60k tane) düğmesine basın ve hızı 35x yapın.",
+          "'⏳ MERKEZE DÖK' modunu seçin ve '💥 +10K GRAINS' düğmesine tıklayarak çığ dinamiklerini gözlemleyin.",
         expectedResult:
           "Kendiliğinden oluşan fraktal çembersel desenleri ve Sierpinski üçgenlerini izleyin.",
       },
@@ -864,7 +864,7 @@ export const trSandboxResources: Record<string, SandboxLearningData> = {
       {
         label: "Bell 202 Metin İletimi (yavaşlatılmış demo)",
         instruction:
-          "FSK kutusuna 'MERHABA DUNYA' yazın ve VERİYİ İLET'e basın.",
+          "FSK kutusuna 'MERHABA DUNYA' yazın ve '📡 VERİYİ İLET (MODÜLE ET)' düğmesine basın.",
         expectedResult:
           "Her 8-bitlik ASCII karakteri gerçek zamanlı modüle edilirken çıkan yüksek frekanslı cıvıltı tonlarını (1200Hz/2200Hz) yavaşlatılmış demo hızında dinleyin.",
       },
@@ -895,7 +895,7 @@ export const trSandboxResources: Record<string, SandboxLearningData> = {
       {
         label: "Cyclosorus Mutasyonu",
         instruction:
-          "'Cyclosorus' ön ayarını seçin ve 'Stem Mutation Bend' değerini +0.08 yapın.",
+          "'Cyclosorus' ön ayarını seçin, 'Stem Mutation Bend' sürgüsünü 0.15 ve 'Points/Frame' değerini 15.000 yapın.",
         expectedResult:
           "Eğrelti otu yapraklarının rüzgârda eğrilmiş gerçekçi bir botanik kıvrıma bürünmesini izleyin.",
       },
@@ -1193,7 +1193,7 @@ export const trSandboxResources: Record<string, SandboxLearningData> = {
         title: "Bitkilerin Algoritmik Güzelliği",
         type: "book",
         authorOrSource: "Przemyslaw Prusinkiewicz & Aristid Lindenmayer (1990)",
-        url: "http://algorithmicbotany.org/papers/abop/abop.pdf",
+        url: "https://algorithmicbotany.org/papers/abop/abop.pdf",
         description:
           "Hesaplamalı botanik ve üretken L-sistemleri üzerine açık erişimli başyapıt.",
       },

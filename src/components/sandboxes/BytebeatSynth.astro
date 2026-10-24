@@ -690,11 +690,19 @@ const labels = {
         t = Math.floor(localT);
       };
 
+      const highpass = audioCtx.createBiquadFilter();
+      highpass.type = 'highpass';
+      highpass.frequency.setValueAtTime(40, audioCtx.currentTime);
+
+      const compressor = audioCtx.createDynamicsCompressor();
+
       scriptNode.connect(splitter);
       splitter.connect(analyserL, 0);
       splitter.connect(analyserR, 1);
       scriptNode.connect(gainNode);
-      gainNode.connect(audioCtx.destination);
+      gainNode.connect(highpass);
+      highpass.connect(compressor);
+      compressor.connect(audioCtx.destination);
 
       isPlaying = true;
       if (statusLabel) {
