@@ -129,29 +129,31 @@ const labels = {
   </div>
 </div><script>
   let rafId: number | null = null;
-  let onMouseMove: ((e: MouseEvent) => void) | null = null;
-  let onMouseUp: (() => void) | null = null;
+  let onPointerMove: ((e: PointerEvent) => void) | null = null;
+  let onPointerUp: ((e: PointerEvent) => void) | null = null;
   let onResize: (() => void) | null = null;
 
   function initSdfRaymarcher() {
-    if (rafId !== null) cancelAnimationFrame(rafId);
-    if (onMouseMove) {
-      window.removeEventListener('mousemove', onMouseMove);
-      onMouseMove = null;
-    }
-    if (onMouseUp) {
-      window.removeEventListener('mouseup', onMouseUp);
-      onMouseUp = null;
-    }
-    if (onResize) {
-      window.removeEventListener('resize', onResize);
-      onResize = null;
-    }
     const container = document.getElementById('sdf-container');
     const canvas = document.getElementById('sdf-canvas') as HTMLCanvasElement;
     if (!container || !canvas) return;
     if ((container as any).__sandboxBooted) return;
     (container as any).__sandboxBooted = true;
+
+    if (rafId !== null) cancelAnimationFrame(rafId);
+    if (onPointerMove) {
+      canvas.removeEventListener('pointermove', onPointerMove);
+      onPointerMove = null;
+    }
+    if (onPointerUp) {
+      canvas.removeEventListener('pointerup', onPointerUp);
+      canvas.removeEventListener('pointercancel', onPointerUp);
+      onPointerUp = null;
+    }
+    if (onResize) {
+      window.removeEventListener('resize', onResize);
+      onResize = null;
+    }
 
     const gl = canvas.getContext('webgl');
     if (!gl) {
@@ -403,7 +405,7 @@ const labels = {
       canvas.setPointerCapture?.(e.pointerId);
     });
 
-    onMouseMove = (e: MouseEvent) => {
+    onPointerMove = (e: PointerEvent) => {
       if (!isDragging) return;
       const dx = e.clientX - prevX;
       const dy = e.clientY - prevY;
@@ -412,12 +414,16 @@ const labels = {
       prevX = e.clientX;
       prevY = e.clientY;
     };
-    window.addEventListener('mousemove', onMouseMove);
+    canvas.addEventListener('pointermove', onPointerMove);
 
-    onMouseUp = () => {
+    onPointerUp = (e: PointerEvent) => {
       isDragging = false;
+      if (canvas.hasPointerCapture?.(e.pointerId)) {
+        canvas.releasePointerCapture?.(e.pointerId);
+      }
     };
-    window.addEventListener('mouseup', onMouseUp);
+    canvas.addEventListener('pointerup', onPointerUp);
+    canvas.addEventListener('pointercancel', onPointerUp);
 
     // Resize (wrapper rect + DPR capped at 1.5 for GPU thermal; keep viewport sync)
     function resize() {
@@ -507,13 +513,14 @@ const labels = {
     const cleanup = () => {
       if (rafId !== null) cancelAnimationFrame(rafId);
       window.removeEventListener('keydown', onKeyDown);
-      if (onMouseMove) {
-        window.removeEventListener('mousemove', onMouseMove);
-        onMouseMove = null;
+      if (onPointerMove) {
+        canvas.removeEventListener('pointermove', onPointerMove);
+        onPointerMove = null;
       }
-      if (onMouseUp) {
-        window.removeEventListener('mouseup', onMouseUp);
-        onMouseUp = null;
+      if (onPointerUp) {
+        canvas.removeEventListener('pointerup', onPointerUp);
+        canvas.removeEventListener('pointercancel', onPointerUp);
+        onPointerUp = null;
       }
       if (onResize) {
         window.removeEventListener('resize', onResize);

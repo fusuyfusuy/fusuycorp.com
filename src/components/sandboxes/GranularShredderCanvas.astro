@@ -126,16 +126,17 @@ const labels = {
   let onResize: (() => void) | null = null;
 
   function initGranularShredder() {
-    if (rafId !== null) cancelAnimationFrame(rafId);
-    if (onResize) {
-      window.removeEventListener('resize', onResize);
-      onResize = null;
-    }
     const container = document.getElementById('granular-container');
     const canvas = document.getElementById('granular-canvas') as HTMLCanvasElement;
     if (!container || !canvas) return;
     if ((container as any).__sandboxBooted) return;
     (container as any).__sandboxBooted = true;
+
+    if (rafId !== null) cancelAnimationFrame(rafId);
+    if (onResize) {
+      window.removeEventListener('resize', onResize);
+      onResize = null;
+    }
 
     const ctx = canvas.getContext('2d');
     if (!ctx) return;
@@ -279,11 +280,13 @@ const labels = {
     }
 
     toggleBtn?.addEventListener('click', () => {
-      if (!audioCtx) {
-        audioCtx = new (window.AudioContext || (window as any).webkitAudioContext)();
+      if (!audioCtx) audioCtx = new (window.AudioContext || (window as any).webkitAudioContext)();
+      if (!masterGain) {
         masterGain = audioCtx.createGain();
         masterGain.gain.setValueAtTime(0.5, audioCtx.currentTime);
         masterGain.connect(audioCtx.destination);
+      }
+      if (!sampleBuffer) {
         sampleBuffer = generateBuffer(activeBank);
       }
       if (audioCtx.state === 'suspended') {

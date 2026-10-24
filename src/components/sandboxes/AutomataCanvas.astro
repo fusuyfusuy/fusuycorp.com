@@ -352,13 +352,13 @@ const labels = {
   let audioMuted = true;
 
   function initAutomata() {
-    if (rafId !== null) cancelAnimationFrame(rafId);
-
     const canvas = document.getElementById('automata-canvas') as HTMLCanvasElement | null;
     const container = document.getElementById('cellular-automata-sandbox-container') || document.getElementById('automata-sandbox-container');
     if (!canvas || !container) return;
     if ((container as any).__sandboxBooted) return;
     (container as any).__sandboxBooted = true;
+
+    if (rafId !== null) cancelAnimationFrame(rafId);
 
     const ctx = canvas.getContext('2d', { alpha: false });
     if (!ctx) return;

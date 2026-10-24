@@ -127,16 +127,17 @@ const labels = {
   let onResize: (() => void) | null = null;
 
   function initModemTelecom() {
-    if (rafId !== null) cancelAnimationFrame(rafId);
-    if (onResize) {
-      window.removeEventListener('resize', onResize);
-      onResize = null;
-    }
     const container = document.getElementById('modem-container');
     const canvas = document.getElementById('modem-canvas') as HTMLCanvasElement;
     if (!container || !canvas) return;
     if ((container as any).__sandboxBooted) return;
     (container as any).__sandboxBooted = true;
+
+    if (rafId !== null) cancelAnimationFrame(rafId);
+    if (onResize) {
+      window.removeEventListener('resize', onResize);
+      onResize = null;
+    }
     let dialTimer: ReturnType<typeof setTimeout> | null = null;
     let txTimer: ReturnType<typeof setTimeout> | null = null;
 

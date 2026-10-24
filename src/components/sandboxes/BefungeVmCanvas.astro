@@ -152,16 +152,17 @@ const labels = {
   let onResize: (() => void) | null = null;
 
   function initBefungeVm() {
-    if (rafId !== null) cancelAnimationFrame(rafId);
-    if (onResize) {
-      window.removeEventListener('resize', onResize);
-      onResize = null;
-    }
     const container = document.getElementById('befunge-container');
     const canvas = document.getElementById('befunge-canvas') as HTMLCanvasElement;
     if (!canvas) return;
     if (((container ?? canvas) as any).__sandboxBooted) return;
     ((container ?? canvas) as any).__sandboxBooted = true;
+
+    if (rafId !== null) cancelAnimationFrame(rafId);
+    if (onResize) {
+      window.removeEventListener('resize', onResize);
+      onResize = null;
+    }
     const ctx = canvas.getContext('2d');
     if (!ctx) return;
     canvas.style.touchAction = 'none';

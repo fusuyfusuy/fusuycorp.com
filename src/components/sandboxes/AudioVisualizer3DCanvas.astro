@@ -134,6 +134,12 @@ const labels = {
   let onResize: (() => void) | null = null;
 
   function initAudioVisualizer3D() {
+    const container = document.getElementById('vis3d-container');
+    const canvas = document.getElementById('vis3d-canvas') as HTMLCanvasElement;
+    if (!container || !canvas) return;
+    if ((container as any).__sandboxBooted) return;
+    (container as any).__sandboxBooted = true;
+
     if (rafId !== null) cancelAnimationFrame(rafId);
     if (synthTimer !== null) {
       clearInterval(synthTimer);
@@ -152,11 +158,6 @@ const labels = {
       window.removeEventListener('resize', onResize);
       onResize = null;
     }
-    const container = document.getElementById('vis3d-container');
-    const canvas = document.getElementById('vis3d-canvas') as HTMLCanvasElement;
-    if (!container || !canvas) return;
-    if ((container as any).__sandboxBooted) return;
-    (container as any).__sandboxBooted = true;
 
     const ctx = canvas.getContext('2d');
     if (!ctx) return;
@@ -355,6 +356,7 @@ const labels = {
       ctx?.setTransform(dpr, 0, 0, dpr, 0, 0);
     }
     resize();
+    render();
     onResize = resize;
     window.addEventListener('resize', onResize);
 

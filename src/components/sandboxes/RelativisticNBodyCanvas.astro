@@ -136,6 +136,12 @@ const labels = {
   let onResize: (() => void) | null = null;
 
   function initNBody() {
+    const container = document.getElementById('nbody-container');
+    const canvas = document.getElementById('nbody-canvas') as HTMLCanvasElement;
+    if (!container || !canvas) return;
+    if ((container as any).__sandboxBooted) return;
+    (container as any).__sandboxBooted = true;
+
     if (rafId !== null) cancelAnimationFrame(rafId);
     if (onMouseMove) {
       window.removeEventListener('pointermove', onMouseMove);
@@ -150,11 +156,6 @@ const labels = {
       window.removeEventListener('resize', onResize);
       onResize = null;
     }
-    const container = document.getElementById('nbody-container');
-    const canvas = document.getElementById('nbody-canvas') as HTMLCanvasElement;
-    if (!container || !canvas) return;
-    if ((container as any).__sandboxBooted) return;
-    (container as any).__sandboxBooted = true;
 
     canvas.style.touchAction = 'none';
 

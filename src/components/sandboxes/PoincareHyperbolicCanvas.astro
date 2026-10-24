@@ -144,6 +144,12 @@ const labels = {
   let onMouseMove: ((e: PointerEvent) => void) | null = null;
   let onResize: (() => void) | null = null;
   function initPoincareDisk() {
+    const container = document.getElementById('poincare-container');
+    const canvas = document.getElementById('poincare-canvas') as HTMLCanvasElement;
+    if (!canvas) return;
+    if (((container ?? canvas) as any).__sandboxBooted) return;
+    ((container ?? canvas) as any).__sandboxBooted = true;
+
     if (rafId !== null) cancelAnimationFrame(rafId);
     if (onMouseUp) {
       window.removeEventListener('pointerup', onMouseUp);
@@ -158,11 +164,6 @@ const labels = {
       window.removeEventListener('resize', onResize);
       onResize = null;
     }
-    const container = document.getElementById('poincare-container');
-    const canvas = document.getElementById('poincare-canvas') as HTMLCanvasElement;
-    if (!canvas) return;
-    if (((container ?? canvas) as any).__sandboxBooted) return;
-    ((container ?? canvas) as any).__sandboxBooted = true;
     const ctx = canvas.getContext('2d');
     if (!ctx) return;
     canvas.style.touchAction = 'none';

@@ -345,6 +345,12 @@ const labels = {
   let ambientDroneGain: GainNode | null = null;
 
   function initBoids() {
+    const canvas = document.getElementById('boids-canvas') as HTMLCanvasElement | null;
+    const container = document.getElementById('boids-sandbox-container');
+    if (!canvas || !container) return;
+    if ((container as any).__sandboxBooted) return;
+    (container as any).__sandboxBooted = true;
+
     if (rafId !== null) {
       cancelAnimationFrame(rafId);
       rafId = null;
@@ -363,12 +369,6 @@ const labels = {
       } catch {}
       audioCtx = null;
     }
-
-    const canvas = document.getElementById('boids-canvas') as HTMLCanvasElement | null;
-    const container = document.getElementById('boids-sandbox-container');
-    if (!canvas || !container) return;
-    if ((container as any).__sandboxBooted) return;
-    (container as any).__sandboxBooted = true;
 
     const ctx = canvas.getContext('2d');
     if (!ctx) return;

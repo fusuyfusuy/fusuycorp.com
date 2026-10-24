@@ -246,18 +246,19 @@ const labels = {
   }
 
   function setupVictoryProofer() {
+    const container = document.getElementById('proofer-container');
+    if (!container) return;
+    if ((container as any).__sandboxBooted) return;
+    (container as any).__sandboxBooted = true;
+
     if (confettiRafId !== null) {
       cancelAnimationFrame(confettiRafId);
       confettiRafId = null;
     }
-    const container = document.getElementById('proofer-container');
     const input = document.getElementById('token-input') as HTMLInputElement | null;
     const btnVerify = document.getElementById('btn-verify');
     const btnAutofill = document.getElementById('btn-autofill');
     const btnClipboard = document.getElementById('btn-clipboard');
-    if (!container) return;
-    if ((container as any).__sandboxBooted) return;
-    (container as any).__sandboxBooted = true;
     const statusContainer = document.getElementById('status-container');
     const statusSuccess = document.getElementById('status-success');
     const statusError = document.getElementById('status-error');

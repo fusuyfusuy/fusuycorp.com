@@ -138,15 +138,16 @@ const labels = {
   let onResize: (() => void) | null = null;
 
   function initRule110() {
+    const canvas = document.getElementById('rule110-canvas') as HTMLCanvasElement;
+    if (!canvas) return;
+    if ((canvas as any).__sandboxBooted) return;
+    (canvas as any).__sandboxBooted = true;
+
     if (rafId !== null) cancelAnimationFrame(rafId);
     if (onResize) {
       window.removeEventListener('resize', onResize);
       onResize = null;
     }
-    const canvas = document.getElementById('rule110-canvas') as HTMLCanvasElement;
-    if (!canvas) return;
-    if ((canvas as any).__sandboxBooted) return;
-    (canvas as any).__sandboxBooted = true;
     const ctx = canvas.getContext('2d', { alpha: false });
     if (!ctx) return;
 
@@ -360,8 +361,9 @@ const labels = {
       flipSeedAt(e.clientX);
     });
     canvas.addEventListener('touchstart', (e) => {
+      e.preventDefault();
       if (e.touches.length > 0) flipSeedAt(e.touches[0].clientX);
-    }, { passive: true });
+    }, { passive: false });
 
     // Main Render Loop
     function render(now: number) {

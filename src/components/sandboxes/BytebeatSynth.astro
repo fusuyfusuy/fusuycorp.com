@@ -306,13 +306,13 @@ const labels = {
   }
 
   function initBytebeat() {
-    cleanupBytebeat();
-
     const container = document.getElementById('bytebeat-container');
     const canvas = document.getElementById('bytebeat-canvas') as HTMLCanvasElement;
     if (!container || !canvas) return;
     if ((container as any).__sandboxBooted) return;
     (container as any).__sandboxBooted = true;
+
+    cleanupBytebeat();
 
     const ctx = canvas.getContext('2d', { alpha: false });
     if (!ctx) return;
@@ -923,7 +923,7 @@ const labels = {
         // Cartesian CRT Grid Lines
         ctx!.strokeStyle = 'rgba(255, 255, 255, 0.04)';
         ctx!.lineWidth = 1;
-        const gridSize = 40 * (window.devicePixelRatio || 1);
+        const gridSize = 40;
         for (let x = 0; x < w; x += gridSize) {
           ctx!.beginPath();
           ctx!.moveTo(x, 0);
@@ -1005,12 +1005,12 @@ const labels = {
 
           // Brutalist Canvas Border for the Fractal Frame
           ctx!.strokeStyle = '#00f0ff';
-          ctx!.lineWidth = 2 * (window.devicePixelRatio || 1);
+          ctx!.lineWidth = 2;
           ctx!.strokeRect(startX, startY, drawDim, drawDim);
 
           // Subtle Scanlines
           ctx!.fillStyle = 'rgba(0, 0, 0, 0.2)';
-          const scanGap = 4 * (window.devicePixelRatio || 1);
+          const scanGap = 4;
           for (let y = startY; y < startY + drawDim; y += scanGap) {
             ctx!.fillRect(startX, y, drawDim, 1.5);
           }
@@ -1047,7 +1047,7 @@ const labels = {
           const len = Math.min(timeDataL.length - delayOffset, 384);
 
           ctx!.save();
-          ctx!.lineWidth = 2.5 * (window.devicePixelRatio || 1);
+          ctx!.lineWidth = 2.5;
           ctx!.strokeStyle = '#ff2a85';
           ctx!.shadowColor = '#ff2a85';
           ctx!.shadowBlur = 14;
@@ -1074,7 +1074,7 @@ const labels = {
             ctx!.shadowColor = '#00f0ff';
             ctx!.shadowBlur = 16;
             ctx!.beginPath();
-            ctx!.arc(cx + (uHead * maxR), cy - (vHead * maxR), 4 * (window.devicePixelRatio || 1), 0, Math.PI * 2);
+            ctx!.arc(cx + (uHead * maxR), cy - (vHead * maxR), 4, 0, Math.PI * 2);
             ctx!.fill();
           }
           ctx!.restore();
@@ -1082,7 +1082,7 @@ const labels = {
           // Idle Dormant Lissajous Calibration Orbit
           const idleTime = frameCount * 0.03;
           ctx!.save();
-          ctx!.lineWidth = 1.5 * (window.devicePixelRatio || 1);
+          ctx!.lineWidth = 1.5;
           ctx!.strokeStyle = 'rgba(255, 42, 133, 0.4)';
           ctx!.shadowColor = '#ff2a85';
           ctx!.shadowBlur = 8;
@@ -1140,7 +1140,7 @@ const labels = {
           // Secondary Right Channel Waveform (Stereo Mode)
           if (isStereoActive && analyserR) {
             ctx!.save();
-            ctx!.lineWidth = 2 * (window.devicePixelRatio || 1);
+            ctx!.lineWidth = 2;
             ctx!.strokeStyle = '#ffe600';
             ctx!.shadowColor = '#ffe600';
             ctx!.shadowBlur = 10;
@@ -1159,7 +1159,7 @@ const labels = {
 
           // Primary Left Channel Waveform
           ctx!.save();
-          ctx!.lineWidth = 2.5 * (window.devicePixelRatio || 1);
+          ctx!.lineWidth = 2.5;
           ctx!.strokeStyle = '#00f0ff';
           ctx!.shadowColor = '#00f0ff';
           ctx!.shadowBlur = 12;

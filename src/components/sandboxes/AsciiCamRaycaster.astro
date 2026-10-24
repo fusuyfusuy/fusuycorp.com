@@ -165,11 +165,6 @@ const labels = {
   let activeSessionId = 0;
 
   function initAsciiCam() {
-    activeSessionId++;
-    const currentSession = activeSessionId;
-    let isDestroyed = false;
-
-    if (rafId !== null) cancelAnimationFrame(rafId);
     const rawScreen = document.getElementById('ascii-screen');
     const video = document.getElementById('ascii-video') as HTMLVideoElement;
     const hiddenCanvas = document.getElementById('ascii-hidden-canvas') as HTMLCanvasElement;
@@ -177,6 +172,12 @@ const labels = {
     if (!rawScreen || !video || !hiddenCanvas) return;
     if (((asciiContainer ?? rawScreen) as any).__sandboxBooted) return;
     ((asciiContainer ?? rawScreen) as any).__sandboxBooted = true;
+
+    activeSessionId++;
+    const currentSession = activeSessionId;
+    let isDestroyed = false;
+
+    if (rafId !== null) cancelAnimationFrame(rafId);
     const screen = rawScreen as HTMLElement;
 
     const hiddenCtx = hiddenCanvas.getContext('2d', { willReadFrequently: true });

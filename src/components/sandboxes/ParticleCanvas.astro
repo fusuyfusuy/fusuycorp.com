@@ -276,13 +276,13 @@ const labels = {
   let rafId: number | null = null;
 
   function initParticlePhysics() {
-    if (rafId !== null) cancelAnimationFrame(rafId);
-
     const canvas = document.getElementById('particle-canvas') as HTMLCanvasElement | null;
     const container = document.getElementById('particle-physics-sandbox-container') || document.getElementById('particle-sandbox-container');
     if (!canvas || !container) return;
     if ((container as any).__sandboxBooted) return;
     (container as any).__sandboxBooted = true;
+
+    if (rafId !== null) cancelAnimationFrame(rafId);
 
     const ctx = canvas.getContext('2d');
     if (!ctx) return;
@@ -1125,13 +1125,17 @@ const labels = {
     const onResize = () => resize();
     window.addEventListener('resize', onResize);
 
+    let lastTouchEndTime = 0;
+
     const onMouseMove = (e: MouseEvent) => {
+      if (Date.now() - lastTouchEndTime < 500) return;
       const rect = canvas.getBoundingClientRect();
       mouse.x = e.clientX - rect.left;
       mouse.y = e.clientY - rect.top;
     };
 
     const onMouseDown = (e: MouseEvent) => {
+      if (Date.now() - lastTouchEndTime < 500) return;
       mouse.isDown = true;
       const rect = canvas.getBoundingClientRect();
       mouse.x = e.clientX - rect.left;
@@ -1156,6 +1160,8 @@ const labels = {
         const rect = canvas.getBoundingClientRect();
         mouse.x = touch.clientX - rect.left;
         mouse.y = touch.clientY - rect.top;
+        mouse.prevX = mouse.x;
+        mouse.prevY = mouse.y;
         mouse.isDown = true;
       }
     };
@@ -1170,9 +1176,23 @@ const labels = {
     };
 
     const onTouchEnd = () => {
+      lastTouchEndTime = Date.now();
       mouse.isDown = false;
       mouse.x = -1000;
       mouse.y = -1000;
+      mouse.prevX = -1000;
+      mouse.prevY = -1000;
+    };
+
+    const onPointerUp = (e: PointerEvent) => {
+      mouse.isDown = false;
+      if (e.pointerType === 'touch') {
+        lastTouchEndTime = Date.now();
+        mouse.x = -1000;
+        mouse.y = -1000;
+        mouse.prevX = -1000;
+        mouse.prevY = -1000;
+      }
     };
 
     const onWheel = (e: WheelEvent) => {
@@ -1185,6 +1205,7 @@ const labels = {
     canvas.addEventListener('mousemove', onMouseMove);
     canvas.addEventListener('mousedown', onMouseDown);
     window.addEventListener('mouseup', onMouseUp);
+    window.addEventListener('pointerup', onPointerUp);
     canvas.addEventListener('mouseleave', onMouseLeave);
 
     canvas.addEventListener('touchstart', onTouchStart, { passive: true });
@@ -1554,6 +1575,7 @@ const labels = {
       if (rafId !== null) cancelAnimationFrame(rafId);
       window.removeEventListener('resize', onResize);
       window.removeEventListener('mouseup', onMouseUp);
+      window.removeEventListener('pointerup', onPointerUp);
       window.removeEventListener('keydown', onKeyDown);
       canvas.removeEventListener('mousemove', onMouseMove);
       canvas.removeEventListener('mousedown', onMouseDown);

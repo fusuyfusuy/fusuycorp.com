@@ -468,6 +468,11 @@ const labels = {
   let sequencerIntervalId: number | null = null;
 
   function initChiptuneSynthesizer() {
+    const container = document.getElementById('chiptune-sandbox-container');
+    if (!container) return;
+    if ((container as any).__sandboxBooted) return;
+    (container as any).__sandboxBooted = true;
+
     // Teardown any prior instances
     if (sequencerIntervalId !== null) {
       clearInterval(sequencerIntervalId);
@@ -477,11 +482,6 @@ const labels = {
       cancelAnimationFrame(rafScopeId);
       rafScopeId = null;
     }
-
-    const container = document.getElementById('chiptune-sandbox-container');
-    if (!container) return;
-    if ((container as any).__sandboxBooted) return;
-    (container as any).__sandboxBooted = true;
 
     // State Variables
     let isPlaying = false;

@@ -144,16 +144,17 @@ const labels = {
   let onResize: (() => void) | null = null;
 
   function initChladniPlates() {
-    if (rafId !== null) cancelAnimationFrame(rafId);
-    if (onResize) {
-      window.removeEventListener('resize', onResize);
-      onResize = null;
-    }
     const container = document.getElementById('chladni-container');
     const canvas = document.getElementById('chladni-canvas') as HTMLCanvasElement;
     if (!container || !canvas) return;
     if ((container as any).__sandboxBooted) return;
     (container as any).__sandboxBooted = true;
+
+    if (rafId !== null) cancelAnimationFrame(rafId);
+    if (onResize) {
+      window.removeEventListener('resize', onResize);
+      onResize = null;
+    }
 
     const ctx = canvas.getContext('2d');
     if (!ctx) return;

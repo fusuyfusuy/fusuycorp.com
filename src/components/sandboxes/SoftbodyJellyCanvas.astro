@@ -132,6 +132,12 @@ const labels = {
   let onResize: (() => void) | null = null;
 
   function initSoftbodyJelly() {
+    const container = document.getElementById('jelly-container');
+    const canvas = document.getElementById('jelly-canvas') as HTMLCanvasElement;
+    if (!container || !canvas) return;
+    if ((container as any).__sandboxBooted) return;
+    (container as any).__sandboxBooted = true;
+
     if (rafId !== null) cancelAnimationFrame(rafId);
     if (onPointerMove) {
       window.removeEventListener('pointermove', onPointerMove);
@@ -146,11 +152,6 @@ const labels = {
       window.removeEventListener('resize', onResize);
       onResize = null;
     }
-    const container = document.getElementById('jelly-container');
-    const canvas = document.getElementById('jelly-canvas') as HTMLCanvasElement;
-    if (!container || !canvas) return;
-    if ((container as any).__sandboxBooted) return;
-    (container as any).__sandboxBooted = true;
 
     const ctx = canvas.getContext('2d');
     if (!ctx) return;

@@ -143,6 +143,12 @@ const labels = {
   let onResize: (() => void) | null = null;
 
   function initSmoothLife() {
+    const container = document.getElementById('smoothlife-container');
+    const canvas = document.getElementById('smoothlife-canvas') as HTMLCanvasElement;
+    if (!container || !canvas) return;
+    if ((container as any).__sandboxBooted) return;
+    (container as any).__sandboxBooted = true;
+
     if (rafId !== null) cancelAnimationFrame(rafId);
     if (onMouseMove) {
       window.removeEventListener('mousemove', onMouseMove);
@@ -156,11 +162,6 @@ const labels = {
       window.removeEventListener('resize', onResize);
       onResize = null;
     }
-    const container = document.getElementById('smoothlife-container');
-    const canvas = document.getElementById('smoothlife-canvas') as HTMLCanvasElement;
-    if (!container || !canvas) return;
-    if ((container as any).__sandboxBooted) return;
-    (container as any).__sandboxBooted = true;
 
     const ctx = canvas.getContext('2d');
     if (!ctx) return;
