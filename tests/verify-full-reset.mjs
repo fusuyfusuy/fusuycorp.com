@@ -15,14 +15,18 @@ globalThis.sessionStorage = {
   getItem: (key) => mockSessionStorage.get(key) || null,
   setItem: (key, val) => mockSessionStorage.set(key, String(val)),
   removeItem: (key) => mockSessionStorage.delete(key),
-  clear: () => mockSessionStorage.clear()
+  clear: () => mockSessionStorage.clear(),
+  get length() { return mockSessionStorage.size; },
+  key: (i) => Array.from(mockSessionStorage.keys())[i] || null,
 };
 
 globalThis.localStorage = {
   getItem: (key) => mockLocalStorage.get(key) || null,
   setItem: (key, val) => mockLocalStorage.set(key, String(val)),
   removeItem: (key) => mockLocalStorage.delete(key),
-  clear: () => mockLocalStorage.clear()
+  clear: () => mockLocalStorage.clear(),
+  get length() { return mockLocalStorage.size; },
+  key: (i) => Array.from(mockLocalStorage.keys())[i] || null,
 };
 
 globalThis.window = {
@@ -126,7 +130,10 @@ output = '';
 dispatcher.execute('full-reset --full');
 
 // Asserts after --full purge:
-assert.equal(mockLocalStorage.size, 0, 'LocalStorage completely purged');
+assert.equal(mockLocalStorage.get('yusuf_stickers_positions'), undefined, 'Stickers purged');
+assert.equal(mockLocalStorage.get('yusuf_terminal_crt'), undefined, 'CRT setting purged');
+assert.equal(mockLocalStorage.get('umami_custom_test'), '123', 'Unrelated domain storage preserved');
+assert.equal(mockLocalStorage.size, 1, 'Only scoped keys purged');
 assert.equal(mockSessionStorage.size, 0, 'SessionStorage completely purged');
 assert.ok(output.includes('FACTORY PURGE: COMPLETE WEBPAGE STATE ZEROED'), 'Factory purge banner rendered');
 assert.ok(output.includes('localStorage'), 'Mentioned localStorage in confirmation output');

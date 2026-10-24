@@ -87,14 +87,15 @@ export class ShellLexer {
   static parseChains(
     input: string,
   ): { type: "seq" | "and" | "or"; pipeline: string }[] {
+    const { text: masked, spans } = ShellLexer.maskSubshells(input);
     const result: { type: "seq" | "and" | "or"; pipeline: string }[] = [];
     let current = "";
     let currentType: "seq" | "and" | "or" = "seq";
     let inQuote: string | null = null;
 
-    for (let i = 0; i < input.length; i++) {
-      const char = input[i];
-      const prev = i > 0 ? input[i - 1] : "";
+    for (let i = 0; i < masked.length; i++) {
+      const char = masked[i];
+      const prev = i > 0 ? masked[i - 1] : "";
 
       if ((char === '"' || char === "'") && prev !== "\\") {
         if (!inQuote) inQuote = char;
@@ -102,13 +103,13 @@ export class ShellLexer {
         current += char;
       } else if (inQuote) {
         current += char;
-      } else if (char === "&" && input[i + 1] === "&") {
+      } else if (char === "&" && masked[i + 1] === "&") {
         if (current.trim())
           result.push({ type: currentType, pipeline: current.trim() });
         current = "";
         currentType = "and";
         i++;
-      } else if (char === "|" && input[i + 1] === "|") {
+      } else if (char === "|" && masked[i + 1] === "|") {
         if (current.trim())
           result.push({ type: currentType, pipeline: current.trim() });
         current = "";
@@ -128,7 +129,11 @@ export class ShellLexer {
       result.push({ type: currentType, pipeline: current.trim() });
     }
 
-    return result;
+    if (spans.length === 0) return result;
+    return result.map((item) => ({
+      ...item,
+      pipeline: ShellLexer.unmaskSubshells(item.pipeline, spans),
+    }));
   }
 
   // Shared $(...) and `...` masking used by splitTokens/splitPipes so neither
@@ -215,7 +220,7 @@ export class ShellLexer {
     return parts.map((p) => ShellLexer.unmaskSubshells(p, spans));
   }
 
-  private static findSubshellEnd(s: string, openIdx: number): number {
+  static findSubshellEnd(s: string, openIdx: number): number {
     // s[openIdx] must be '('. Returns the matching ')' index, nesting- and quote-aware, or -1.
     let depth = 0;
     let quote: string | null = null;
@@ -317,13 +322,13 @@ export class ShellEvaluator {
     res = res.replace(
       /\$\{([a-zA-Z0-9_]+)(?::-([^}]+))?\}/g,
       (_, varName, defVal) => {
-        if (varName in env) return env[varName];
+        if (Object.hasOwn(env, varName)) return env[varName];
         return defVal === undefined ? "" : defVal;
       },
     );
 
     res = res.replace(/\$([a-zA-Z0-9_]+)/g, (match, varName) => {
-      if (varName in env) return env[varName];
+      if (Object.hasOwn(env, varName)) return env[varName];
       return match;
     });
 
@@ -364,20 +369,13 @@ export class ShellEvaluator {
     let i = 0;
     while (i < input.length) {
       if (input[i] === "$" && input[i + 1] === "(") {
-        let depth = 1;
-        const start = i + 2;
-        let j = start;
-        while (j < input.length && depth > 0) {
-          if (input[j] === "(") depth++;
-          else if (input[j] === ")") depth--;
-          j++;
-        }
-        if (depth === 0) {
-          const subCmd = input.slice(start, j - 1).trim();
+        const end = ShellLexer.findSubshellEnd(input, i + 1);
+        if (end !== -1) {
+          const subCmd = input.slice(i + 2, end).trim();
           const expandedSubCmd = this.expandSubshells(subCmd, ctx);
           const subRes = this.evalSubshell(expandedSubCmd, ctx);
           result += (subRes.rawText || "").replace(/[\r\n]+$/, "");
-          i = j;
+          i = end + 1;
           continue;
         }
       } else if (input[i] === "`") {
@@ -432,7 +430,9 @@ export class ShellEvaluator {
       const seen = new Set<string>();
       for (let pass = 0; pass < 10; pass++) {
         const firstRaw = stageTokens[0];
-        const aliasExpanded = ctx.aliases[firstRaw];
+        const aliasExpanded = Object.hasOwn(ctx.aliases, firstRaw)
+          ? ctx.aliases[firstRaw]
+          : undefined;
         if (!aliasExpanded || seen.has(firstRaw)) break;
         seen.add(firstRaw);
         const aliasTokens = ShellLexer.splitTokens(aliasExpanded);
@@ -726,7 +726,7 @@ export class ShellEvaluator {
           }
         }
         // A mid-pipe redirection applies without aborting downstream stages.
-        currentStdin = outputText;
+        currentStdin = "";
         continue;
       }
 

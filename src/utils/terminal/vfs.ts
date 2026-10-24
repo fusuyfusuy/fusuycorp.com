@@ -436,6 +436,9 @@ export class VirtualFileSystem {
     this.root = this.buildVFS(this.lang);
     this.loadState();
     this.syncSecretFiles();
+    if (this.isProcUnlocked()) {
+      this.mountProcFileSystem();
+    }
     this.ensureRabbithole2Script();
   }
 
@@ -457,6 +460,9 @@ export class VirtualFileSystem {
     this.root = this.buildVFS(this.lang);
     this.loadState();
     this.syncSecretFiles();
+    if (this.isProcUnlocked()) {
+      this.mountProcFileSystem();
+    }
     this.ensureRabbithole2Script();
   }
 
@@ -1714,6 +1720,22 @@ export class VirtualFileSystem {
     destPath: string,
   ): { success: boolean; error?: string } {
     const normSrc = this.normalizePath(srcPath);
+    const normDest = this.normalizePath(destPath);
+    const destNode = this.getNode(normDest);
+    const resolvedDest =
+      destNode && destNode.type === "dir"
+        ? this.normalizePath(
+            `${normDest}/${normSrc.split("/").filter(Boolean).pop() || ""}`,
+          )
+        : normDest;
+
+    if (normSrc === normDest || normSrc === resolvedDest) {
+      return {
+        success: false,
+        error: `mv: '${srcPath}' and '${destPath}' are the same file`,
+      };
+    }
+
     if (
       normSrc === "/" ||
       normSrc === "/home" ||

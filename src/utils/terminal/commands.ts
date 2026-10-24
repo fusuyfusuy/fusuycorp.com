@@ -277,7 +277,33 @@ export class CommandDispatcher {
 
       if (isFull) {
         TerminalSessionStore.purge();
-        if (typeof localStorage !== "undefined") localStorage.clear();
+        const purgeScopedLocalStorage = () => {
+          if (typeof localStorage === "undefined") return;
+          const prefixes = ["_sys_", "yusuf_", "fusuy_"];
+          const toRemove: string[] = [];
+          try {
+            if (typeof localStorage.key === "function" && typeof localStorage.length === "number") {
+              for (let i = 0; i < localStorage.length; i++) {
+                const k = localStorage.key(i);
+                if (k && prefixes.some((p) => k.startsWith(p))) {
+                  toRemove.push(k);
+                }
+              }
+            } else {
+              for (const k of Object.keys(localStorage)) {
+                if (prefixes.some((p) => k.startsWith(p))) {
+                  toRemove.push(k);
+                }
+              }
+            }
+            for (const k of toRemove) {
+              localStorage.removeItem(k);
+            }
+          } catch {
+            // ignore storage access errors
+          }
+        };
+        purgeScopedLocalStorage();
         if (typeof sessionStorage !== "undefined") sessionStorage.clear();
         if (typeof window !== "undefined") {
           (window as any).__terminalIsPurged = true;
@@ -287,7 +313,7 @@ export class CommandDispatcher {
             }),
           );
           setTimeout(() => {
-            if (typeof localStorage !== "undefined") localStorage.clear();
+            purgeScopedLocalStorage();
             if (typeof sessionStorage !== "undefined") sessionStorage.clear();
             TerminalSessionStore.clear();
             if (

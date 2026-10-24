@@ -281,7 +281,7 @@ export const coreCommands: CommandDef[] = [
       examples: ["pwd"]
     },
     execute: (_, ctx) => {
-      return { html: `<div class="text-[#00f0ff] font-mono text-xs">${ctx.vfs.cwd}</div>`, rawText: ctx.vfs.cwd, exitCode: 0 };
+      return { html: `<div class="text-[#00f0ff] font-mono text-xs">${escapeHtml(ctx.vfs.cwd)}</div>`, rawText: ctx.vfs.cwd, exitCode: 0 };
     }
   },
   {
