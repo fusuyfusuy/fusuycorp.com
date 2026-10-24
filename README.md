@@ -13,7 +13,7 @@ must exit 0.
 
 The human operator runs the fleet rather than writing every line — scoping work,
 reviewing diffs, and keeping the evidence honest. That process is itself
-published at [`/operator`](https://fusuycorp.com/operator).
+published at [`/operator`](/operator).
 
 ### 🏛️ The Five Sections
 
@@ -115,7 +115,7 @@ pnpm dev          # http://localhost:4321
 
 ```bash
 node tests/verify-build.mjs   # full SSG build + deterministic test gate
-npm run deploy                # build & force-push dist -> gh-pages
+pnpm run deploy               # build & force-push dist -> gh-pages
 ```
 
 Deployment is local and action-free: there are no GitHub Actions workflows. The

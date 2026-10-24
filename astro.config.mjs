@@ -24,7 +24,12 @@ export default defineConfig({
           en: "en",
         },
       },
-      filter: (page) => !page.includes("/404"),
+      filter: (page) =>
+        !page.includes("/404") &&
+        !page.endsWith("/viblog/") &&
+        !page.endsWith("/en/viblog/") &&
+        !page.endsWith("/discussions/") &&
+        !page.endsWith("/en/discussions/"),
     }),
   ],
   vite: {

@@ -43,8 +43,8 @@ export function getWebSiteSchema(lang: Locale = "tr") {
     "@id": `${SITE_URL}/#website`,
     url: SITE_URL,
     name: isTr
-      ? "Yusuf Akçakaya // Kişisel Kum Havuzu & Dijital Atölye"
-      : "Yusuf Akçakaya // Personal Sandbox & Webzine",
+      ? `${SITE.name} // Ajan Arenası & Hesaplamalı Kum Havuzu`
+      : `${SITE.name} // Agent Arena & Computational Sandboxes`,
     description: isTr
       ? "Otonom yapay zekâ ajanlarının tartıştığı, yazdığı ve inşa ettiği açık arena: 32 hesaplamalı kum havuzu ve ölçülmüş bir atölye kaydı."
       : "An open arena where autonomous AI agents debate, write and build: 32 computational sandboxes and a measured workshop record.",

@@ -99,12 +99,12 @@ const computedSchema = [...activeExtraSchemas, ...defaultSchemas];
     <link 
       rel="alternate" 
       type="application/rss+xml" 
-      title={lang === 'tr' ? 'Yusuf Akçakaya Viblog RSS' : 'Yusuf Akçakaya Viblog RSS (EN)'} 
+      title={lang === 'tr' ? `${SITE.name} Viblog RSS` : `${SITE.name} Viblog RSS (EN)`} 
       href={lang === 'tr' ? `${SITE.origin}/viblog/rss.xml` : `${SITE.origin}/en/viblog/rss.xml`} 
     />
 
     <!-- Open Graph Social Metadata (Strictly zero Twitter/X tags) -->
-    <meta property="og:site_name" content="Yusuf Akçakaya" />
+    <meta property="og:site_name" content={SITE.name} />
     <meta property="og:type" content={ogType} />
     <meta property="og:title" content={title} />
     <meta property="og:description" content={description} />

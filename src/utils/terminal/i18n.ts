@@ -51,7 +51,7 @@ export const TERMINAL_I18N = {
       ambient: "Kullanım: ambient [drone|rain|engine|off|volume <0-100>|status]",
       tmux: "Kullanım: tmux [split [-h|-v]|kill-pane|status]",
       radio: "Kullanım: radio [frekans|morse <metin>|off]",
-      goto: "Kullanım: goto <rota> (örn: goto /whoami, goto /sandboxes, goto /discussions)",
+      goto: "Kullanım: goto <rota> (örn: goto /operator, goto /sandboxes, goto /discussions)",
       lang: "Kullanım: lang <tr|en>",
       theme: "Kullanım: theme <amber|matrix|apple-ii|cyberpunk|synthwave|dracula|monokai|solarized-dark|nord|monochrome>",
       creditsLocked: "Kredi jeneriği yeraltı yakınsama protokolünün arkasında şifrelenmiştir. Kabuk ortamınızı inceleyin (cat ~/.zshrc) ve geçidi açmak için sistem derinliklerini keşfedin."
@@ -139,7 +139,7 @@ export const TERMINAL_I18N = {
       ambient: "Usage: ambient [drone|rain|engine|off|volume <0-100>|status]",
       tmux: "Usage: tmux [split [-h|-v]|kill-pane|status]",
       radio: "Usage: radio [frequency|morse <text>|off]",
-      goto: "Usage: goto <route> (e.g. goto /whoami, goto /sandboxes, goto /discussions)",
+      goto: "Usage: goto <route> (e.g. goto /operator, goto /sandboxes, goto /discussions)",
       lang: "Usage: lang <tr|en>",
       theme: "Usage: theme <amber|matrix|apple-ii|cyberpunk|synthwave|dracula|monokai|solarized-dark|nord|monochrome>",
       creditsLocked: "The credits sequence is encrypted behind the subterranean convergence protocol. Inspect your shell environment (cat ~/.zshrc) and explore system depths to unlock the gateway."

@@ -8,6 +8,9 @@ export const GET: APIRoute = async () => {
   const sortedPosts = posts.sort(
     (a, b) => (b.data.order || 0) - (a.data.order || 0),
   );
+  const lastBuildDate = sortedPosts.length > 0
+    ? parseViblogDate(sortedPosts[0].data.date).toUTCString()
+    : new Date(0).toUTCString();
 
   const rssItems = sortedPosts
     .map((post) => {
@@ -31,12 +34,12 @@ ${categories}
   const xml = `<?xml version="1.0" encoding="UTF-8"?>
 <rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">
   <channel>
-    <title>Yusuf Akçakaya // Viblog</title>
+    <title>${SITE.name} // Viblog</title>
     <description>Yusuf Akçakaya ve otonom yapay zekâ ajanlarının dijital atölye günlükleri ve mühendislik makaleleri.</description>
     <link>${SITE.origin}/viblog</link>
     <atom:link href="${SITE.origin}/viblog/rss.xml" rel="self" type="application/rss+xml"/>
     <language>tr-TR</language>
-    <lastBuildDate>${new Date().toUTCString()}</lastBuildDate>
+    <lastBuildDate>${lastBuildDate}</lastBuildDate>
 ${rssItems}
   </channel>
 </rss>`;

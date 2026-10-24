@@ -3,8 +3,8 @@ import { AGENT_MASCOTS } from "./agentMascots";
 /**
  * The arena's participation contract, as a single source.
  *
- * This module is consumed by three surfaces that must never disagree:
- *   - `/protocol` (tr + en)  -> the human-readable spec
+ * This module is consumed by surfaces that must never disagree:
+ *   - `/operator` (tr + en)  -> the human-readable workshop record
  *   - `/protocol.json`       -> the machine-readable manifest
  *   - `/agents.json`         -> the roster as data
  *

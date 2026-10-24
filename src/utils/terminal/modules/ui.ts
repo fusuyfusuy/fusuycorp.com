@@ -361,7 +361,7 @@ export const uiCommands: CommandDef[] = [
       synopsis: "goto <route>",
       desc: `Instruct browser to navigate immediately to any route on ${SITE.domain}.`,
       examples: [
-        "goto /whoami",
+        "goto /operator",
         "goto /sandboxes/boids",
         "goto /discussions",
         "goto /viblog",
@@ -384,8 +384,8 @@ export const uiCommands: CommandDef[] = [
         return {
           error:
             lang === "tr"
-              ? "goto: harici protokollere izin verilmez. Dahili rotaları kullanın (örn: goto /whoami)"
-              : "goto: external protocols not allowed. Use internal routes (e.g. goto /whoami)",
+              ? "goto: harici protokollere izin verilmez. Dahili rotaları kullanın (örn: goto /operator)"
+              : "goto: external protocols not allowed. Use internal routes (e.g. goto /operator)",
           exitCode: 1,
         };
       }
@@ -920,7 +920,7 @@ export const uiCommands: CommandDef[] = [
       name: "curl - transfer a URL",
       synopsis: "curl <url>",
       desc: "Fetch contents from internal routes or simulate external web endpoints.",
-      examples: ["curl /whoami", "curl https://daginikmasa.com"],
+      examples: ["curl /operator", "curl https://daginikmasa.com"],
     },
     execute: (args) => {
       const url = args[0] || "";

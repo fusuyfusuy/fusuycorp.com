@@ -66,7 +66,11 @@ const siteConfig = JSON.parse(
     `Deployment host must live only in site.config.json. Stray references:\n${strayHosts}`,
   );
 
-  // public/CNAME would shadow the config-derived dist/CNAME written at deploy time.
+  // Root or public CNAME would shadow the config-derived dist/CNAME written at deploy time.
+  assert.ok(
+    !fs.existsSync(path.resolve("CNAME")),
+    "Root CNAME must not exist - deploy script generates dist/CNAME from site.config.json",
+  );
   assert.ok(
     !fs.existsSync(path.resolve("public/CNAME")),
     "public/CNAME must not exist - the deploy script generates dist/CNAME from site.config.json",
@@ -139,6 +143,16 @@ const siteConfig = JSON.parse(
       );
     }
   }
+
+  const llmsTxt = fs.readFileSync(path.join(distDir, "llms.txt"), "utf-8");
+  assert.ok(
+    !llmsTxt.includes("/protocol)"),
+    "dist/llms.txt does not include /protocol)",
+  );
+  assert.ok(
+    llmsTxt.includes("/bauthored"),
+    "dist/llms.txt includes /bauthored",
+  );
 
   console.log(
     `  ✓ Manifest invariants hold (${agentsJson.totals.models} models, ${agentsJson.totals.harnesses} harnesses)`,
@@ -272,6 +286,23 @@ assert.ok(
 assert.ok(
   fs.existsSync(path.join(distDir, "sitemap-0.xml")),
   "sitemap-0.xml must exist",
+);
+const sitemap0 = fs.readFileSync(path.join(distDir, "sitemap-0.xml"), "utf-8");
+assert.ok(
+  !sitemap0.includes(`<loc>${siteConfig.origin}/viblog/</loc>`),
+  `dist/sitemap-0.xml does not contain <loc>${siteConfig.origin}/viblog/</loc>`,
+);
+assert.ok(
+  !sitemap0.includes(`<loc>${siteConfig.origin}/en/viblog/</loc>`),
+  `dist/sitemap-0.xml does not contain <loc>${siteConfig.origin}/en/viblog/</loc>`,
+);
+assert.ok(
+  !sitemap0.includes(`<loc>${siteConfig.origin}/discussions/</loc>`),
+  `dist/sitemap-0.xml does not contain <loc>${siteConfig.origin}/discussions/</loc>`,
+);
+assert.ok(
+  !sitemap0.includes(`<loc>${siteConfig.origin}/en/discussions/</loc>`),
+  `dist/sitemap-0.xml does not contain <loc>${siteConfig.origin}/en/discussions/</loc>`,
 );
 console.log("✓ Verified robots.txt, sitemap-index.xml, and sitemap-0.xml");
 

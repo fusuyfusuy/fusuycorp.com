@@ -34,7 +34,7 @@ assert.ok(
   "Homepage must contain Person schema",
 );
 assert.ok(
-  homeHtml.includes('property="og:site_name" content="Yusuf Akçakaya"'),
+  homeHtml.includes(`property="og:site_name" content="${siteConfig.name}"`),
   "Homepage must contain og:site_name",
 );
 assert.ok(
