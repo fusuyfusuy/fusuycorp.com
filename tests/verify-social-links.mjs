@@ -48,19 +48,17 @@ assert.ok(
 );
 console.log("✓ Verified Terminal VFS (TR & EN whoami) contains X (Twitter)");
 
-// 4. Operator pages (TR & EN) must render the interactive social channels.
-for (const page of [
-  "src/pages/operator.astro",
-  "src/pages/en/operator.astro",
-]) {
-  const body = fs.readFileSync(path.resolve(page), "utf-8");
-  assert.ok(
-    body.includes("profile.socials.map"),
-    `${page} must map over profile.socials`,
-  );
-}
+// 4. Footer must render the interactive social channels.
+const footerBody = fs.readFileSync(
+  path.resolve("src/components/Footer.astro"),
+  "utf-8",
+);
+assert.ok(
+  footerBody.includes("currentProfile.socials.map"),
+  "src/components/Footer.astro must map over currentProfile.socials",
+);
 console.log(
-  "✓ Verified Operator pages (TR & EN) render interactive social channels",
+  "✓ Verified Footer renders interactive social channels",
 );
 
 // 5. If dist/ exists, check compiled HTML pages.
@@ -69,8 +67,8 @@ if (fs.existsSync(distDir)) {
   const checkPages = [
     "index.html",
     "en/index.html",
-    "operator/index.html",
-    "en/operator/index.html",
+    "agents/index.html",
+    "en/agents/index.html",
   ];
   for (const page of checkPages) {
     const filePath = path.join(distDir, page);

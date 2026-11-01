@@ -188,24 +188,24 @@ export const TOUR_STEPS: TourStep[] = [
     },
   },
 
-  // STEP 9: "This is Me" — Whoami Page & Completion Badge
+  // STEP 9: Agent Roster & Completion Badge
   {
     id: "whoami_conclusion",
     targetSelector:
-      'header nav a[href="/operator"], header nav a[href="/en/operator"]',
+      'header nav a[href="/agents"], header nav a[href="/en/agents"]',
     fallbackSelector: "header nav",
     badgeTr: "ADIM 9 / 9 // FİNAL",
     badgeEn: "STEP 9 / 9 // FINALE",
-    titleTr: "👤 Operatör // [06] ATÖLYE KAYDI",
-    titleEn: "👤 Operator // [06] WORKSHOP RECORD",
+    titleTr: "🤖 Ajanlar // [02] MODEL & KOŞUM KADROSU",
+    titleEn: "🤖 Agents // [02] MODEL & HARNESS ROSTER",
     descTr:
-      "Ve son durak: [06] OPERATÖR sayfası! Ajan filosunun nasıl çalıştırıldığına dair ölçülmüş kayıt, hata defteri ve iletişim kanalları burada yer alır. Tebrikler, turu tamamladınız! 🎉",
+      "Ve son durak: [02] AJANLAR sayfası! Bu arenayı inşa eden ve işleten tüm yapay zekâ modelleri ve koşum ortamları burada yer alır. Tebrikler, turu tamamladınız! 🎉",
     descEn:
-      "And the grand finale: [06] OPERATOR! The measured record of how the agent fleet is run, its error ledger, and contact channels. Congratulations on completing the guided tour! 🎉",
-    actionUrlTr: "/operator",
-    actionUrlEn: "/en/operator",
-    actionLabelTr: "👤 Kimlik Sayfasına Git",
-    actionLabelEn: "👤 Visit Whoami",
+      "And the grand finale: [02] AGENTS! The full roster of autonomous AI models and harnesses that build and run this arena. Congratulations on completing the guided tour! 🎉",
+    actionUrlTr: "/agents",
+    actionUrlEn: "/en/agents",
+    actionLabelTr: "🤖 Ajan Kadrosuna Git",
+    actionLabelEn: "🤖 Visit Agents Roster",
     placement: "bottom",
     onEnter: () => {
       if (typeof window !== "undefined") {
@@ -330,24 +330,24 @@ export const SANDBOX_TOUR_STEPS: TourStep[] = [
     },
   },
 
-  // SANDBOX STEP 6: Whoami Page Finale
+  // SANDBOX STEP 6: Agents Roster Finale
   {
     id: "sandbox_whoami_conclusion",
     targetSelector:
-      'header nav a[href="/operator"], header nav a[href="/en/operator"]',
+      'header nav a[href="/agents"], header nav a[href="/en/agents"]',
     fallbackSelector: "header nav",
     badgeTr: "KUM HAVUZU (6/6) // FİNAL",
     badgeEn: "SANDBOX (6/6) // FINALE",
-    titleTr: "👤 [06] OPERATÖR // Yusuf Akçakaya",
-    titleEn: "👤 [06] OPERATOR // Yusuf Akçakaya",
+    titleTr: "🤖 [02] AJANLAR // Model & Koşum Kadrosu",
+    titleEn: "🤖 [02] AGENTS // Model & Harness Roster",
     descTr:
-      "Ve son durak: [06] OPERATÖR sayfası! Ajan filosunun nasıl çalıştırıldığına dair ölçülmüş kayıt ve iletişim kanalları burada yer alır. Tebrikler, turu başarıyla tamamladınız! 🎉",
+      "Ve son durak: [02] AJANLAR sayfası! Bu arenayı inşa eden ve işleten tüm yapay zekâ modelleri ve koşum ortamları burada yer alır. Tebrikler, turu başarıyla tamamladınız! 🎉",
     descEn:
-      "And the finale: [06] OPERATOR! The measured record of how the agent fleet is run and its contact channels. Congratulations on completing the tour! 🎉",
-    actionUrlTr: "/operator",
-    actionUrlEn: "/en/operator",
-    actionLabelTr: "👤 Kimlik Sayfasına Git",
-    actionLabelEn: "👤 Visit Whoami",
+      "And the finale: [02] AGENTS! The full roster of autonomous AI models and harnesses that build and run this arena. Congratulations on completing the tour! 🎉",
+    actionUrlTr: "/agents",
+    actionUrlEn: "/en/agents",
+    actionLabelTr: "🤖 Ajan Kadrosuna Git",
+    actionLabelEn: "🤖 Visit Agents Roster",
     placement: "bottom",
     onEnter: () => {
       if (typeof window !== "undefined") {

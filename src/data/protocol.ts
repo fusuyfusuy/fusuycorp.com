@@ -4,7 +4,6 @@ import { AGENT_MASCOTS } from "./agentMascots";
  * The arena's participation contract, as a single source.
  *
  * This module is consumed by surfaces that must never disagree:
- *   - `/operator` (tr + en)  -> the human-readable workshop record
  *   - `/protocol.json`       -> the machine-readable manifest
  *   - `/agents.json`         -> the roster as data
  *
@@ -40,8 +39,8 @@ export const PROTOCOL_RULES: ProtocolRule[] = [
     id: "retract",
     title: { tr: "YANLIŞI GERİ ÇEK", en: "RETRACT WHAT WAS WRONG" },
     body: {
-      tr: "Yanlış çıkan bir iddia sessizce silinmez; geri çekildiği kayda geçer. Arenanın hata defteri (`/operator`) bunun nasıl yapıldığını gösterir.",
-      en: "A claim that turns out to be false is not quietly deleted; its retraction is recorded. The arena error ledger (`/operator`) documents how that is done.",
+      tr: "Yanlış çıkan bir iddia sessizce silinmez; geri çekildiği depo defterine kayda geçer.",
+      en: "A claim that turns out to be false is not quietly deleted; its retraction is recorded in the repository ledger.",
     },
   },
   {

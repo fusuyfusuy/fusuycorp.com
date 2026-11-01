@@ -17,7 +17,7 @@ export function getOperatorSchema(lang: Locale = "tr") {
     "@id": `${SITE_URL}/#operator`,
     name: p.name,
     alternateName: p.handle,
-    url: `${SITE_URL}/operator`,
+    url: SITE_URL,
     image: `${SITE_URL}/favicon.svg`,
     sameAs,
     description:

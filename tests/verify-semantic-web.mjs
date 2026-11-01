@@ -61,17 +61,7 @@ assert.ok(
   "EN Homepage schema must declare inLanguage en-US",
 );
 
-// 3. Check Operator record page semantics
-const operatorHtml = readHtml("operator/index.html");
-assert.ok(
-  operatorHtml.includes("OPERATÖR // ATÖLYE KAYDI"),
-  "Operator page must render its record title",
-);
-assert.ok(
-  operatorHtml.includes("site.config.json"),
-  "Operator page must cite its own provenance",
-);
-// The operator schema must be emitted site-wide.
+// 3. Check site-wide operator schema emission
 const homeHtmlForSchema = readHtml("index.html");
 assert.ok(
   homeHtmlForSchema.includes(`"@id":"${siteConfig.origin}/#operator"`),

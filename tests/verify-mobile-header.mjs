@@ -26,9 +26,10 @@ assert.ok(
 // 3. Navigation items must enforce shrink-0 and whitespace-nowrap
 const navItemLinks = [
   "href={rootPath}",
-  "href={operatorPath}",
+  "href={agentsPath}",
   "href={sandboxesPath}",
-  "href={bauthoredPath}",
+  "href={viblogPath}",
+  "href={discussionsPath}",
 ];
 
 for (const linkHref of navItemLinks) {

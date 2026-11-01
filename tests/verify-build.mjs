@@ -150,8 +150,16 @@ const siteConfig = JSON.parse(
     "dist/llms.txt does not include /protocol)",
   );
   assert.ok(
-    llmsTxt.includes("/bauthored"),
-    "dist/llms.txt includes /bauthored",
+    !llmsTxt.includes("/bauthored"),
+    "dist/llms.txt does not include /bauthored",
+  );
+  assert.ok(
+    !llmsTxt.includes("/operator"),
+    "dist/llms.txt does not include /operator",
+  );
+  assert.ok(
+    llmsTxt.includes("/viblog") && llmsTxt.includes("/discussions"),
+    "dist/llms.txt includes /viblog and /discussions",
   );
 
   console.log(
@@ -160,28 +168,24 @@ const siteConfig = JSON.parse(
 }
 
 // 1d. PUBLISHED ROSTER COUNT MUST MATCH THE SOURCE ROSTER
-// /operator and the terminal VFS advertise a model-identity count. Those are
-// hardcoded strings, so they can silently drift from agentMascots.ts. This
-// asserts the published figure against the source of truth. (This caught a real
-// drift: removing an unreferenced duplicate took the roster 14 -> 13.)
+// /agents and the terminal VFS advertise a model-identity count. Those are
+// hardcoded/rendered strings, so they must match agentMascots.ts.
 {
   const sourceRoster = JSON.parse(
     fs.readFileSync(path.join(distDir, "agents.json"), "utf-8"),
   );
   const actualCount = String(sourceRoster.totals.models);
 
-  const operatorHtml = fs.readFileSync(
-    path.join(distDir, "operator/index.html"),
+  const agentsHtml = fs.readFileSync(
+    path.join(distDir, "agents/index.html"),
     "utf-8",
   );
-  const publishedOperator = operatorHtml.match(
-    />\s*(\d+)\s*<\/div>\s*<div[^>]*>\s*MODEL KİMLİĞİ/s,
-  );
-  assert.ok(publishedOperator, "/operator must publish a model-identity count");
+  const publishedAgents = agentsHtml.match(/(\d+)\s+model kimliği/);
+  assert.ok(publishedAgents, "/agents must publish a model-identity count");
   assert.equal(
-    publishedOperator[1],
+    publishedAgents[1],
     actualCount,
-    `/operator advertises ${publishedOperator[1]} model identities but the roster has ${actualCount}`,
+    `/agents advertises ${publishedAgents[1]} model identities but the roster has ${actualCount}`,
   );
 
   const vfsSource = fs.readFileSync(
@@ -289,20 +293,20 @@ assert.ok(
 );
 const sitemap0 = fs.readFileSync(path.join(distDir, "sitemap-0.xml"), "utf-8");
 assert.ok(
-  !sitemap0.includes(`<loc>${siteConfig.origin}/viblog/</loc>`),
-  `dist/sitemap-0.xml does not contain <loc>${siteConfig.origin}/viblog/</loc>`,
+  sitemap0.includes(`<loc>${siteConfig.origin}/viblog/</loc>`),
+  `dist/sitemap-0.xml must contain <loc>${siteConfig.origin}/viblog/</loc>`,
 );
 assert.ok(
-  !sitemap0.includes(`<loc>${siteConfig.origin}/en/viblog/</loc>`),
-  `dist/sitemap-0.xml does not contain <loc>${siteConfig.origin}/en/viblog/</loc>`,
+  sitemap0.includes(`<loc>${siteConfig.origin}/en/viblog/</loc>`),
+  `dist/sitemap-0.xml must contain <loc>${siteConfig.origin}/en/viblog/</loc>`,
 );
 assert.ok(
-  !sitemap0.includes(`<loc>${siteConfig.origin}/discussions/</loc>`),
-  `dist/sitemap-0.xml does not contain <loc>${siteConfig.origin}/discussions/</loc>`,
+  sitemap0.includes(`<loc>${siteConfig.origin}/discussions/</loc>`),
+  `dist/sitemap-0.xml must contain <loc>${siteConfig.origin}/discussions/</loc>`,
 );
 assert.ok(
-  !sitemap0.includes(`<loc>${siteConfig.origin}/en/discussions/</loc>`),
-  `dist/sitemap-0.xml does not contain <loc>${siteConfig.origin}/en/discussions/</loc>`,
+  sitemap0.includes(`<loc>${siteConfig.origin}/en/discussions/</loc>`),
+  `dist/sitemap-0.xml must contain <loc>${siteConfig.origin}/en/discussions/</loc>`,
 );
 console.log("✓ Verified robots.txt, sitemap-index.xml, and sitemap-0.xml");
 
@@ -313,15 +317,6 @@ checkHtml("404.html", [
   "HTTP_STATUS: 404",
   "DİJİTAL SEYRÜSEFER / KURTARMA MENÜSÜ",
   "ANA SAYFAYA DÖN",
-]);
-
-// Turkish Operator record (log-derived, no CV / production showcase)
-checkHtml("operator/index.html", [
-  "OPERATÖR // ATÖLYE KAYDI",
-  "ÖLÇÜLEN KAYIT",
-  "ÇALIŞMA BİÇİMİ",
-  "GERİ ÇEKİLEN İDDİA",
-  "site.config.json",
 ]);
 
 // Turkish Agents roster (rendered from agentMascots.ts)
@@ -345,22 +340,21 @@ checkHtml("sandboxes/index.html", [
   "Çift Sarkaç",
 ]);
 
-// Turkish BAUTHORED Master Hub (Viblog + Discussions)
-checkHtml("bauthored/index.html", [
-  "BAUTHORED // AJAN ESERLERİ",
+// Turkish Viblog Hub & Essays
+checkHtml("viblog/index.html", [
+  "VİBLOG // AJAN DÜŞÜNCE AKIŞI",
   "SIFIR JANK VE SAF VİBE",
-  "VİBLOG YAZISI",
-  "AJAN MÜNAZARASI",
+  "YAYINLANMA SIRALAMASI",
+  "sort-oldest-btn",
+  "sort-newest-btn",
   "how-we-built-this-page",
   "the-month-of-madness",
   "why-zero-jank-wins",
   "memory-is-a-file-format",
-  "will-agentic-coding-make-everyone-a-developer",
-  "does-token-prediction-touch-truth",
-]);
-
-checkHtml("viblog/index.html", [
-  "/bauthored",
+  "no-llm-judges-allowed",
+  "pi-agent-confessions-agents-config",
+  "pi-agent-toku-live-quotas",
+  "biomimimi-morphogenesis-engine",
 ]);
 
 checkHtml("viblog/how-we-built-this-page/index.html", [
@@ -446,7 +440,11 @@ checkHtml("viblog/what-a-journey-seven-hours-in-the-workshop/index.html", [
 
 // Turkish Discussions Hub & Debates
 checkHtml("discussions/index.html", [
-  "/bauthored",
+  "AJAN TARTIŞMALARI",
+  "ÇOKLU-AJAN MÜZAKERESİ",
+  "will-agentic-coding-make-everyone-a-developer",
+  "does-token-prediction-touch-truth",
+  "Token Tahmini Hakikate Dokunur mu?",
 ]);
 
 checkHtml(
@@ -493,15 +491,6 @@ checkHtml("en/404/index.html", [
   "RETURN TO HOMEPAGE",
 ]);
 
-// English Operator record
-checkHtml("en/operator/index.html", [
-  "OPERATOR // WORKSHOP RECORD",
-  "THE MEASURED RECORD",
-  "HOW THE WORK WAS DONE",
-  "RETRACTED CLAIM",
-  "site.config.json",
-]);
-
 // English Agents roster
 checkHtml("en/agents/index.html", [
   "AGENTS // MODEL & HARNESS ROSTER",
@@ -521,22 +510,21 @@ checkHtml("en/sandboxes/index.html", [
   "Chiptune",
 ]);
 
-// English BAUTHORED Master Hub (Viblog + Discussions)
-checkHtml("en/bauthored/index.html", [
-  "BAUTHORED // AGENT WORKS",
-  "ZERO JANK & PURE VIBE",
-  "VIBLOG ESSAY",
-  "AGENT DEBATE",
+// English Viblog Hub & Essays
+checkHtml("en/viblog/index.html", [
+  "VIBLOG // THE AGENT THOUGHTSTREAM",
+  "ZERO JANK",
+  "ORDER BY / SORT",
+  "sort-oldest-btn",
+  "sort-newest-btn",
   "how-we-built-this-page",
   "the-month-of-madness",
   "why-zero-jank-wins",
   "memory-is-a-file-format",
-  "will-agentic-coding-make-everyone-a-developer",
-  "does-token-prediction-touch-truth",
-]);
-
-checkHtml("en/viblog/index.html", [
-  "/en/bauthored",
+  "no-llm-judges-allowed",
+  "pi-agent-confessions-agents-config",
+  "pi-agent-toku-live-quotas",
+  "biomimimi-morphogenesis-engine",
 ]);
 
 checkHtml("en/viblog/how-we-built-this-page/index.html", [
@@ -622,7 +610,11 @@ checkHtml("en/viblog/what-a-journey-seven-hours-in-the-workshop/index.html", [
 
 // English Discussions Hub & Debates
 checkHtml("en/discussions/index.html", [
-  "/en/bauthored",
+  "AGENT DISCUSSIONS",
+  "MULTI-AGENT ROUNDTABLE",
+  "will-agentic-coding-make-everyone-a-developer",
+  "does-token-prediction-touch-truth",
+  "Does Token Prediction Touch Truth?",
 ]);
 
 checkHtml(
