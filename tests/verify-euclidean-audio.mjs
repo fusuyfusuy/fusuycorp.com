@@ -24,8 +24,26 @@ assert.ok(code.includes('audioCtx.resume()'), 'Must resume AudioContext on gestu
 assert.ok(code.includes('audioCtx.close()'), 'Must close AudioContext in cleanup');
 assert.ok(code.includes('astro:before-swap'), 'Must register astro:before-swap listener');
 
-// 4. Safe timing & future scheduling
-assert.ok(code.includes('+ 0.008') || code.includes('Math.max(now, time)'), 'Must enforce safe future lookahead scheduling to prevent audio thread clipping');
+// 4. Safe timing, headroom gain staging & brickwall limiter
+assert.ok(code.includes('createDynamicsCompressor'), 'Must route Euclidean masterGain through DynamicsCompressorNode');
+assert.ok(code.includes('Math.max(now, time)'), 'Must enforce safe future lookahead scheduling');
+assert.ok(!code.includes('+ 0.008'), 'Must not use + 0.008 band-aid offset that causes burst voice stacking');
+
+const kickMatch = code.match(/type\s*===\s*'KICK'[\s\S]*?gain\.gain\.setValueAtTime\(\s*([0-9.]+)/);
+assert.ok(kickMatch && parseFloat(kickMatch[1]) <= 0.40, 'Kick gain must be <= 0.40 to prevent DAC clipping');
+
+const snareOscMatch = code.match(/type\s*===\s*'SNARE'[\s\S]*?oscGain\.gain\.setValueAtTime\(\s*([0-9.]+)/);
+const snareNoiseMatch = code.match(/type\s*===\s*'SNARE'[\s\S]*?noiseGain\.gain\.setValueAtTime\(\s*([0-9.]+)/);
+assert.ok(snareOscMatch && snareNoiseMatch, 'Snare osc and noise gains must be defined');
+assert.ok(
+  parseFloat(snareOscMatch[1]) + parseFloat(snareNoiseMatch[1]) <= 0.50,
+  'Snare combined gain must be <= 0.50'
+);
+
+const bassQMatch = code.match(/type\s*===\s*'BASS'[\s\S]*?filter\.Q\.setValueAtTime\(\s*([0-9.]+)/);
+const bassGainMatch = code.match(/type\s*===\s*'BASS'[\s\S]*?gain\.gain\.setValueAtTime\(\s*([0-9.]+)/);
+assert.ok(bassQMatch && parseFloat(bassQMatch[1]) <= 3.0, 'Bass filter Q must be <= 3.0 to prevent resonant blowup');
+assert.ok(bassGainMatch && parseFloat(bassGainMatch[1]) <= 0.25, 'Bass gain must be <= 0.25');
 
 // 5. Direct canvas interaction & cleanup (Pointer Events cover mouse + touch)
 assert.ok(code.includes("canvas.addEventListener('pointerdown'"), 'Must allow direct canvas tap to unlock audio');

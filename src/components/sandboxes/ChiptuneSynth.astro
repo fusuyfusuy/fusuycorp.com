@@ -460,6 +460,7 @@ const labels = {
 <script>
   let audioCtx: AudioContext | null = null;
   let masterGain: GainNode | null = null;
+  let masterLimiter: DynamicsCompressorNode | null = null;
   let masterFilter: BiquadFilterNode | null = null;
   let bitcrusherNode: WaveShaperNode | null = null;
   let analyserNode: AnalyserNode | null = null;
@@ -553,10 +554,18 @@ const labels = {
         analyserNode.fftSize = 128;
         analyserNode.smoothingTimeConstant = 0.8;
 
-        // Signal Chain: Nodes -> masterFilter -> bitcrusherNode -> masterGain -> analyserNode -> destination
+        masterLimiter = audioCtx.createDynamicsCompressor();
+        masterLimiter.threshold.setValueAtTime(-6, audioCtx.currentTime);
+        masterLimiter.knee.setValueAtTime(6, audioCtx.currentTime);
+        masterLimiter.ratio.setValueAtTime(16, audioCtx.currentTime);
+        masterLimiter.attack.setValueAtTime(0.003, audioCtx.currentTime);
+        masterLimiter.release.setValueAtTime(0.15, audioCtx.currentTime);
+
+        // Signal Chain: Nodes -> masterFilter -> bitcrusherNode -> masterGain -> masterLimiter -> analyserNode -> destination
         masterFilter.connect(bitcrusherNode);
         bitcrusherNode.connect(masterGain);
-        masterGain.connect(analyserNode);
+        masterGain.connect(masterLimiter);
+        masterLimiter.connect(analyserNode);
         analyserNode.connect(audioCtx.destination);
 
         // Preallocate 15-bit Galois LFSR pseudo-random noise buffer
@@ -885,13 +894,20 @@ const labels = {
 
     function schedulerTick() {
       if (!isPlaying || !audioCtx) return;
-      while (nextStepTime < audioCtx.currentTime + HORIZON_S) {
+      const now = audioCtx.currentTime;
+      const dur = stepDurSec();
+      if (nextStepTime < now - 0.15) {
+        const missedSteps = Math.floor((now - nextStepTime) / dur) + 1;
+        currentStep = (currentStep + missedSteps) % totalSteps;
+        nextStepTime += missedSteps * dur;
+      }
+      while (nextStepTime < now + HORIZON_S) {
         const idx = currentStep % totalSteps;
         triggerVoices(idx, nextStepTime);
         const delayMs = Math.max(0, (nextStepTime - audioCtx.currentTime) * 1000);
         scheduleUiTimer(() => { if (isPlaying) highlightStep(idx); }, delayMs);
         currentStep = (currentStep + 1) % totalSteps;
-        nextStepTime += stepDurSec();
+        nextStepTime += dur;
       }
     }
 
@@ -1386,6 +1402,10 @@ const labels = {
       window.removeEventListener('resize', resizeScopeCanvas);
       window.removeEventListener('keydown', onKeyDown);
       container.removeEventListener('sandbox:plus-toggle', onPlusToggle);
+      if (masterLimiter) {
+        try { masterLimiter.disconnect(); } catch {}
+        masterLimiter = null;
+      }
       if (audioCtx) {
         try {
           audioCtx.close().catch(() => {});
