@@ -429,6 +429,7 @@ export class VirtualFileSystem {
   root: VFSNode;
   cwd: string; // Absolute path, e.g. "/home/fusuy"
   lang: VFSLanguage;
+  private deletedPaths: Set<string> = new Set();
 
   constructor(lang: VFSLanguage = "tr") {
     this.lang = lang === "en" ? "en" : "tr";
@@ -449,6 +450,7 @@ export class VirtualFileSystem {
       localStorage.removeItem(RABBITHOLE_STORAGE_KEYS.VICTORY_TOKEN);
       localStorage.removeItem(RABBITHOLE_STORAGE_KEYS.VFS_DELTA);
     }
+    this.deletedPaths.clear();
     this.isSecretUnlockedFlag = false;
     this.isProcUnlockedFlag = false;
     this.cwd = "/home/fusuy";
@@ -1147,7 +1149,9 @@ export class VirtualFileSystem {
       if (curr.type !== "dir" || !curr.children) {
         return null;
       }
-      let next = curr.children[p];
+      let next = Object.hasOwn(curr.children, p)
+        ? curr.children[p]
+        : undefined;
       if (
         !next &&
         i === parts.length - 1 &&
@@ -2015,7 +2019,7 @@ export class VirtualFileSystem {
       !parentNode ||
       parentNode.type !== "dir" ||
       !parentNode.children ||
-      !parentNode.children[targetName]
+      !Object.hasOwn(parentNode.children, targetName)
     ) {
       return {
         success: false,
@@ -2027,6 +2031,8 @@ export class VirtualFileSystem {
     }
 
     delete parentNode.children[targetName];
+    this.deletedPaths.add(resolved);
+    this.saveState();
     return { success: true };
   }
 
@@ -2129,7 +2135,9 @@ exec /bin/rabbithole2`,
       };
     }
 
-    const existing = parent.children[fileName];
+    const existing = Object.hasOwn(parent.children, fileName)
+      ? parent.children[fileName]
+      : undefined;
     if (existing) {
       if (existing.type === "dir") {
         return {
@@ -2156,6 +2164,7 @@ exec /bin/rabbithole2`,
       permissions: existing?.permissions || "-rw-r--r--",
       content,
     };
+    this.deletedPaths.delete(resolved);
 
     this.ensureRabbithole2Script();
     this.saveState();
@@ -2183,7 +2192,7 @@ exec /bin/rabbithole2`,
       if (fusuyDir && fusuyDir.type === "dir" && fusuyDir.children) {
         const delta: Record<
           string,
-          { content?: string; permissions?: string }
+          { content?: string; permissions?: string; deletedPaths?: string[] }
         > = {};
         for (const [name, node] of Object.entries(fusuyDir.children)) {
           if (node.type === "file") {
@@ -2192,6 +2201,11 @@ exec /bin/rabbithole2`,
               permissions: node.permissions,
             };
           }
+        }
+        if (this.deletedPaths.size > 0) {
+          delta.__deleted__ = {
+            deletedPaths: Array.from(this.deletedPaths),
+          };
         }
         localStorage.setItem(
           RABBITHOLE_STORAGE_KEYS.VFS_DELTA,
@@ -2212,9 +2226,29 @@ exec /bin/rabbithole2`,
       const fusuyDir = this.getNode("/home/fusuy");
       if (fusuyDir && fusuyDir.type === "dir" && fusuyDir.children) {
         for (const [name, data] of Object.entries(
-          delta as Record<string, { content?: string; permissions?: string }>,
+          delta as Record<
+            string,
+            { content?: string; permissions?: string; deletedPaths?: string[] }
+          >,
         )) {
-          if (fusuyDir.children[name]) {
+          if (name === "__deleted__" && Array.isArray(data?.deletedPaths)) {
+            for (const delPath of data.deletedPaths) {
+              this.deletedPaths.add(delPath);
+              const segs = delPath.split("/").filter(Boolean);
+              const target = segs.pop();
+              const pNode = this.getNode("/" + segs.join("/"));
+              if (
+                target &&
+                pNode?.type === "dir" &&
+                pNode.children &&
+                Object.hasOwn(pNode.children, target)
+              ) {
+                delete pNode.children[target];
+              }
+            }
+            continue;
+          }
+          if (Object.hasOwn(fusuyDir.children, name)) {
             if (data.content !== undefined)
               fusuyDir.children[name].content = data.content;
             if (data.permissions !== undefined)

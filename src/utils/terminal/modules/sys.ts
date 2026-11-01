@@ -974,7 +974,7 @@ MiB Mem :  16384.0 total,  12140.0 free,   3240.0 used,   1004.0 buff/cache
         },
       };
 
-      const st = stations[freq] || {
+      const st = (Object.hasOwn(stations, freq) ? stations[freq] : null) || {
         name: `Unknown Frequency Channel (${freq} kHz)`,
         location: "Deep Space Ionosphere",
         mode: "Wideband Noise Receiver",
@@ -986,11 +986,11 @@ MiB Mem :  16384.0 total,  12140.0 free,   3240.0 used,   1004.0 buff/cache
 <div class="p-3 bg-black border-2 border-[#00f0ff] text-neutral-200 font-mono text-xs space-y-2">
   <div class="flex justify-between items-center border-b border-neutral-800 pb-1.5">
     <div class="text-[#00f0ff] font-black">📻 SHORTWAVE NUMBERS STATION [${escapeHtml(freq)} kHz]</div>
-    <div class="text-[#ffe600] font-bold">${st.mode}</div>
+    <div class="text-[#ffe600] font-bold">${escapeHtml(st.mode)}</div>
   </div>
   <div class="space-y-1">
-    <div>STATION: <strong class="text-white">${st.name}</strong></div>
-    <div class="text-neutral-400">ORIGIN: ${st.location}</div>
+    <div>STATION: <strong class="text-white">${escapeHtml(st.name)}</strong></div>
+    <div class="text-neutral-400">ORIGIN: ${escapeHtml(st.location)}</div>
     <div class="p-2 bg-neutral-900 border border-neutral-800 text-[#10b981] font-bold tracking-wider">
       "${st.message}"
     </div>

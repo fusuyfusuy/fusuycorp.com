@@ -32,6 +32,16 @@ export interface LogicalNode {
 export type ASTNode = CommandNode | PipelineNode | LogicalNode;
 
 export class ShellLexer {
+  static isEscapedAt(src: string, idx: number): boolean {
+    let backslashCount = 0;
+    let k = idx - 1;
+    while (k >= 0 && src[k] === "\\") {
+      backslashCount++;
+      k--;
+    }
+    return backslashCount % 2 !== 0;
+  }
+
   // Masks $(...) and `...` spans (see maskSubshells) so tokenizing never splits
   // inside command substitutions; spans are restored before returning.
   static splitTokens(input: string): string[] {
@@ -43,17 +53,8 @@ export class ShellLexer {
 
     for (let i = 0; i < src.length; i++) {
       const char = src[i];
-
-      let isEscaped = false;
-      if (i > 0) {
-        let backslashCount = 0;
-        let k = i - 1;
-        while (k >= 0 && src[k] === "\\") {
-          backslashCount++;
-          k--;
-        }
-        isEscaped = backslashCount % 2 !== 0;
-      }
+      const isEscaped =
+        inQuote === "'" ? false : ShellLexer.isEscapedAt(src, i);
 
       if ((char === '"' || char === "'") && !isEscaped) {
         if (!inQuote) inQuote = char;
@@ -95,9 +96,10 @@ export class ShellLexer {
 
     for (let i = 0; i < masked.length; i++) {
       const char = masked[i];
-      const prev = i > 0 ? masked[i - 1] : "";
+      const isEscaped =
+        inQuote === "'" ? false : ShellLexer.isEscapedAt(masked, i);
 
-      if ((char === '"' || char === "'") && prev !== "\\") {
+      if ((char === '"' || char === "'") && !isEscaped) {
         if (!inQuote) inQuote = char;
         else if (inQuote === char) inQuote = null;
         current += char;
@@ -157,9 +159,12 @@ export class ShellLexer {
           continue;
         }
       }
-      if (!inSingle && char === "`") {
+      if (!inSingle && char === "`" && !ShellLexer.isEscapedAt(input, i)) {
         let j = i + 1;
-        while (j < input.length && !(input[j] === "`" && input[j - 1] !== "\\"))
+        while (
+          j < input.length &&
+          !(input[j] === "`" && !ShellLexer.isEscapedAt(input, j))
+        )
           j++;
         if (j < input.length) {
           spans.push(input.slice(i, j + 1));
@@ -170,7 +175,7 @@ export class ShellLexer {
       }
       if (
         (char === '"' || char === "'") &&
-        (i === 0 || input[i - 1] !== "\\")
+        !(quote !== "'" && ShellLexer.isEscapedAt(input, i))
       ) {
         if (!quote) quote = char;
         else if (quote === char) quote = null;
@@ -201,9 +206,10 @@ export class ShellLexer {
 
     for (let i = 0; i < masked.length; i++) {
       const char = masked[i];
-      const prev = i > 0 ? masked[i - 1] : "";
+      const isEscaped =
+        inQuote === "'" ? false : ShellLexer.isEscapedAt(masked, i);
 
-      if ((char === '"' || char === "'") && prev !== "\\") {
+      if ((char === '"' || char === "'") && !isEscaped) {
         if (!inQuote) inQuote = char;
         else if (inQuote === char) inQuote = null;
         current += char;
@@ -227,10 +233,11 @@ export class ShellLexer {
     for (let j = openIdx; j < s.length; j++) {
       const c = s[j];
       if (quote) {
-        if (c === quote && s[j - 1] !== "\\") quote = null;
+        if (c === quote && (quote === "'" || !ShellLexer.isEscapedAt(s, j)))
+          quote = null;
         continue;
       }
-      if (c === '"' || c === "'") {
+      if ((c === '"' || c === "'") && !ShellLexer.isEscapedAt(s, j)) {
         quote = c;
         continue;
       }
@@ -733,6 +740,10 @@ export class ShellEvaluator {
       if (isLast) {
         if (result.html) {
           ctx.ctx.appendOutput(result.html);
+        } else if (result.rawText) {
+          ctx.ctx.appendOutput(
+            `<div class="text-neutral-200 font-mono text-xs whitespace-pre-wrap">${escapeHtml(result.rawText)}</div>`,
+          );
         }
       } else {
         currentStdin = outputText;

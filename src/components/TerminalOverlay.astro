@@ -120,6 +120,7 @@ const { lang = 'tr' } = Astro.props;
   import { BtopMonitor } from '../utils/terminal/btop';
   import { IcebreakGame } from '../utils/terminal/icebreak';
   import { TmuxManager } from '../utils/terminal/tmux';
+  import { escapeHtml } from '../utils/terminal/ansi';
   import { CommandDispatcher, getOrAssignUserIdentity } from '../utils/terminal/commands';
   import { terminalSound } from '../utils/terminal/sound';
   import { TerminalSessionStore } from '../utils/terminal/session';
@@ -330,6 +331,20 @@ const { lang = 'tr' } = Astro.props;
     });
     modalObserver.observe(gameMount, { childList: true, subtree: true });
 
+    function stopAllModals(includeEditors = true) {
+      if (snake.isActive) snake.stop();
+      if (pipes.isActive) pipes.stop();
+      if (less.isActive) less.stop();
+      if (starfield.isActive) starfield.stop();
+      if (cava.isActive) cava.stop();
+      if (btop.isActive) btop.stop();
+      if (icebreak.isActive) icebreak.stop();
+      if (includeEditors) {
+        if (vim.isActive) vim.stop();
+        if (nano.isActive) nano.stop();
+      }
+    }
+
     function openTerminal() {
       overlay.style.display = 'flex';
       void overlay.offsetHeight;
@@ -341,13 +356,15 @@ const { lang = 'tr' } = Astro.props;
       persistSession();
       setTimeout(() => {
         updateModalPromptVisibility();
-        if (!snake.isActive && !pipes.isActive && !less.isActive && !vim.isActive && !nano.isActive) {
+        if (!snake.isActive && !pipes.isActive && !less.isActive && !vim.isActive && !nano.isActive && !starfield.isActive && !cava.isActive && !btop.isActive && !icebreak.isActive) {
           input.focus();
         }
       }, 50);
     }
 
     function closeTerminal() {
+      stopAllModals(true);
+      updateModalPromptVisibility();
       overlay.style.transform = 'translateY(-100%)';
       isOpen = false;
       document.documentElement.style.overflow = '';
@@ -490,7 +507,8 @@ const { lang = 'tr' } = Astro.props;
         customPromptText = p;
         updatePrompt();
         persistSession();
-      }
+      },
+      stopAllModals: () => stopAllModals(true)
     });
 
     // Hydrate existing terminal session across page navigation or refresh
@@ -550,7 +568,7 @@ const { lang = 'tr' } = Astro.props;
     }
     function applyTutorialEffect(effect: TutorialEffect): void {
       if (effect.echo !== undefined) {
-        appendOutput(`<div class="text-neutral-400 font-mono"><span class="text-[#10b981]">${promptLabel.textContent}</span> ${effect.echo}</div>`);
+        appendOutput(`<div class="text-neutral-400 font-mono"><span class="text-[#10b981]">${escapeHtml(promptLabel.textContent || '')}</span> ${escapeHtml(effect.echo)}</div>`);
       }
       if (effect.persist !== undefined) persistTutorialChoice(effect.persist);
       if (effect.html !== undefined) appendOutput(effect.html);
@@ -566,7 +584,10 @@ const { lang = 'tr' } = Astro.props;
     }
 
     window.addEventListener('beforeunload', persistSession);
-    document.addEventListener('astro:before-swap', persistSession);
+    document.addEventListener('astro:before-swap', () => {
+      stopAllModals(true);
+      persistSession();
+    });
 
     // Toolbar Listeners
     diffBtn?.addEventListener('click', () => {
@@ -665,6 +686,14 @@ const { lang = 'tr' } = Astro.props;
           pipes.stop();
         } else if (less.isActive) {
           less.stop();
+        } else if (starfield.isActive) {
+          starfield.stop();
+        } else if (cava.isActive) {
+          cava.stop();
+        } else if (btop.isActive) {
+          btop.stop();
+        } else if (icebreak.isActive) {
+          icebreak.stop();
         } else if (vim.isActive) {
           // Vim handles its own escape inside its key listener
         } else if (nano.isActive) {
@@ -675,7 +704,7 @@ const { lang = 'tr' } = Astro.props;
         return;
       }
 
-      if (snake.isActive || pipes.isActive) {
+      if (snake.isActive || pipes.isActive || starfield.isActive || cava.isActive || btop.isActive || icebreak.isActive) {
         const navKeys = ['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', ' ', 'PageUp', 'PageDown', 'Home', 'End', 'Tab'];
         if (navKeys.includes(e.key)) {
           e.preventDefault();
@@ -706,7 +735,7 @@ const { lang = 'tr' } = Astro.props;
         e.stopPropagation();
         const cmdToRun = chip.dataset.command;
         terminalSound.playKeyClick(true);
-        appendOutput(`<div class="text-neutral-400 font-mono"><span class="text-[#10b981]">${promptLabel.textContent}</span> ${cmdToRun}</div>`);
+        appendOutput(`<div class="text-neutral-400 font-mono"><span class="text-[#10b981]">${escapeHtml(promptLabel.textContent || '')}</span> ${escapeHtml(cmdToRun)}</div>`);
         history.push(cmdToRun);
         if (history.length > 60) history.shift();
         dispatcher.execute(cmdToRun);
@@ -867,18 +896,21 @@ const { lang = 'tr' } = Astro.props;
 
       // Ctrl+C to cancel current line / interrupt process
       if (e.ctrlKey && e.key === 'c') {
-        appendOutput(`<div class="text-neutral-500 font-mono">${promptLabel.textContent} ${input.value}^C</div>`);
+        appendOutput(`<div class="text-neutral-500 font-mono">${escapeHtml(promptLabel.textContent || '')} ${escapeHtml(input.value)}^C</div>`);
         input.value = '';
         historyIdx = -1;
         isReverseSearch = false;
         dispatcher.getProcessManager().abortForeground();
-        if (rabbithole.state !== 'idle') {
+        if (rabbithole.state !== 'idle' || dispatcher.isGenesisGateActive) {
           rabbithole.state = 'idle';
+          dispatcher.isGenesisGateActive = false;
+          customPromptText = null;
           appendOutput('<div class="text-neutral-400 font-mono">// Cancelled.</div>');
         }
-        if (pipes.isActive) pipes.stop();
-        if (less.isActive) less.stop();
+        stopAllModals(false);
+        updateModalPromptVisibility();
         updatePrompt();
+        persistSession();
         return;
       }
 
@@ -923,7 +955,7 @@ const { lang = 'tr' } = Astro.props;
           if (history.length > 60) history.shift();
         }
 
-        appendOutput(`<div class="text-neutral-400 font-mono"><span class="text-[#10b981]">${promptLabel.textContent}</span> ${raw}</div>`);
+        appendOutput(`<div class="text-neutral-400 font-mono"><span class="text-[#10b981]">${escapeHtml(promptLabel.textContent || '')}</span> ${escapeHtml(raw)}</div>`);
 
         dispatcher.execute(raw);
         if (getTerminalDifficulty() === 'godmode' && dispatcher.lastExitCode !== 0) {

@@ -190,6 +190,13 @@ export class CavaVisualizer {
       cancelAnimationFrame(this.animId);
       this.animId = null;
     }
+    if (this.analyser) {
+      try {
+        this.analyser.disconnect();
+      } catch {}
+      this.analyser = null;
+    }
+    this.dataArray = null;
     if ((this as any)._cleanupKeys) {
       (this as any)._cleanupKeys();
     }

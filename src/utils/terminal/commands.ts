@@ -234,6 +234,10 @@ export class CommandDispatcher {
     };
     clearTerminalOwnedStorage();
     this.processManager.abortForeground();
+    this.ctx.stopAllModals?.();
+    if (this.ctx.tmux?.isSplitActive) {
+      this.ctx.tmux.closeSplit();
+    }
     this.ctx.vfs.reset();
     this.ctx.history.length = 0;
     if (this.ctx.rabbithole) {

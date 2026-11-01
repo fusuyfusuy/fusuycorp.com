@@ -39,6 +39,7 @@ export interface CommandContext {
   clearOutput: () => void;
   setPromptBadge: (badge: string) => void;
   setPromptText?: (prompt: string | null) => void;
+  stopAllModals?: () => void;
 }
 
 export interface ExecutionContext {
@@ -49,6 +50,7 @@ export interface ExecutionContext {
   signal?: AbortSignal;
   lastExitCode: number;
   pid?: number;
+  callDepth?: number;
   difficulty?: TerminalDifficulty;
   ctx: CommandContext;
   dispatcher?: any;

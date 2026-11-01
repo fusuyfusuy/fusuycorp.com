@@ -18,6 +18,7 @@ export class IcebreakGame {
   private usedCells: Set<string> = new Set();
   private timeLeft: number = 30;
   private timerId: number | null = null;
+  private closeHandler: ((e: KeyboardEvent) => void) | null = null;
   private onExitCallback: (() => void) | null = null;
 
   private readonly HEX_POOL = ['1C', 'E9', '7A', 'BD', '55', 'FF'];
@@ -27,6 +28,9 @@ export class IcebreakGame {
   }
 
   public start(onExit?: () => void) {
+    if (this.isActive || this.closeHandler) {
+      this.stop();
+    }
     this.onExitCallback = onExit || null;
     this.isActive = true;
     this.mount.innerHTML = '';
@@ -212,13 +216,15 @@ export class IcebreakGame {
       `;
       wrapper.appendChild(modal);
 
-      const closeHandler = (e: KeyboardEvent) => {
+      if (this.closeHandler) {
+        window.removeEventListener('keydown', this.closeHandler);
+      }
+      this.closeHandler = (e: KeyboardEvent) => {
         if (e.key === 'Enter' || e.key === 'Escape' || e.key === ' ') {
-          window.removeEventListener('keydown', closeHandler);
           this.stop();
         }
       };
-      window.addEventListener('keydown', closeHandler);
+      window.addEventListener('keydown', this.closeHandler);
     }
   }
 
@@ -309,6 +315,10 @@ export class IcebreakGame {
   }
 
   public stop() {
+    if (this.closeHandler) {
+      window.removeEventListener('keydown', this.closeHandler);
+      this.closeHandler = null;
+    }
     if (!this.isActive) return;
     this.isActive = false;
     if (this.timerId) {

@@ -88,10 +88,15 @@ export class TmuxManager {
     `;
     this.statusLine = status;
 
-    // Replace output view with split wrapper
+    // Replace output view with split wrapper and insert status bar above inputBar
     this.outputEl.classList.add('hidden');
     parent.insertBefore(splitWrapper, this.outputEl);
-    parent.appendChild(status);
+    const inputBar = document.getElementById('terminal-input-bar');
+    if (inputBar && inputBar.parentElement === parent) {
+      parent.insertBefore(status, inputBar);
+    } else {
+      parent.appendChild(status);
+    }
 
     return true;
   }

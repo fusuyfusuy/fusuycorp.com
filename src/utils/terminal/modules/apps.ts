@@ -1,10 +1,23 @@
-import type { CommandDef } from "../types.ts";
+import type { CommandContext, CommandDef } from "../types.ts";
 import { escapeHtml } from "../ansi.ts";
 import { renderFiglet } from "../figlet.ts";
 import { runRabbithole2, RABBITHOLE_STORAGE_KEYS } from "../rabbithole.ts";
 import { parseCliArgs } from "../parser.ts";
 import { getTerminalI18n } from "../i18n.ts";
 import { SITE } from "../../../config.ts";
+
+function stopActiveModals(c: CommandContext): void {
+  c.stopAllModals?.();
+  if (c.snake?.isActive) c.snake.stop();
+  if (c.pipes?.isActive) c.pipes.stop();
+  if (c.less?.isActive) c.less.stop();
+  if (c.vim?.isActive) c.vim.stop();
+  if (c.nano?.isActive) c.nano.stop();
+  if (c.starfield?.isActive) c.starfield.stop();
+  if (c.cava?.isActive) c.cava.stop();
+  if (c.btop?.isActive) c.btop.stop();
+  if (c.icebreak?.isActive) c.icebreak.stop();
+}
 
 export const FORTUNES = [
   '"In mathematics you don\'t understand things. You just get used to them." — John von Neumann',
@@ -36,6 +49,7 @@ export const appCommands: CommandDef[] = [
       const content = readRes.success ? readRes.content || "" : "";
 
       if (ctx.ctx.vim) {
+        stopActiveModals(ctx.ctx);
         ctx.ctx.vim.open(target, content);
         return { exitCode: 0 };
       }
@@ -59,6 +73,7 @@ export const appCommands: CommandDef[] = [
       const currentContent = readRes.success ? readRes.content || "" : "";
 
       if (ctx.ctx.nano) {
+        stopActiveModals(ctx.ctx);
         ctx.ctx.nano.open(targetFile, currentContent);
         return { exitCode: 0 };
       }
@@ -91,6 +106,7 @@ export const appCommands: CommandDef[] = [
         return { error: "less: no content to display", exitCode: 1 };
 
       if (ctx.ctx.less) {
+        stopActiveModals(ctx.ctx);
         ctx.ctx.less.open(target || "stdin", content);
         return { exitCode: 0 };
       }
@@ -112,6 +128,7 @@ export const appCommands: CommandDef[] = [
     },
     execute: (_, ctx) => {
       if (ctx.ctx.pipes) {
+        stopActiveModals(ctx.ctx);
         ctx.ctx.pipes.start();
         return { exitCode: 0 };
       }
@@ -128,6 +145,7 @@ export const appCommands: CommandDef[] = [
       examples: ["snake"],
     },
     execute: (_, ctx) => {
+      stopActiveModals(ctx.ctx);
       ctx.ctx.snake.start();
       return { exitCode: 0 };
     },
@@ -145,6 +163,7 @@ export const appCommands: CommandDef[] = [
     },
     execute: (_, ctx) => {
       if (ctx.ctx.starfield) {
+        stopActiveModals(ctx.ctx);
         ctx.ctx.starfield.start();
         return { exitCode: 0 };
       }
@@ -163,6 +182,7 @@ export const appCommands: CommandDef[] = [
     },
     execute: (_, ctx) => {
       if (ctx.ctx.cava) {
+        stopActiveModals(ctx.ctx);
         ctx.ctx.cava.start();
         return { exitCode: 0 };
       }
@@ -184,6 +204,7 @@ export const appCommands: CommandDef[] = [
     },
     execute: (_, ctx) => {
       if (ctx.ctx.btop) {
+        stopActiveModals(ctx.ctx);
         ctx.ctx.btop.start();
         return { exitCode: 0 };
       }
@@ -206,6 +227,7 @@ export const appCommands: CommandDef[] = [
     },
     execute: (_, ctx) => {
       if (ctx.ctx.icebreak) {
+        stopActiveModals(ctx.ctx);
         ctx.ctx.icebreak.start();
         return { exitCode: 0 };
       }
@@ -351,7 +373,7 @@ export const appCommands: CommandDef[] = [
                 ||     ||
 `;
       return {
-        html: `<div class="text-[#00f0ff] font-mono text-xs leading-tight whitespace-pre select-all"><pre>${cow}</pre></div>`,
+        html: `<div class="text-[#00f0ff] font-mono text-xs leading-tight whitespace-pre select-all"><pre>${escapeHtml(cow)}</pre></div>`,
         rawText: cow,
         exitCode: 0,
       };
@@ -398,6 +420,10 @@ export const appCommands: CommandDef[] = [
       );
       let count = 0;
       const matrixInterval = setInterval(() => {
+        if (ctx.signal?.aborted) {
+          clearInterval(matrixInterval);
+          return;
+        }
         const chars = "0123456789ABCDEF0101010101XYZΑΒΓΔ";
         let str = "";
         for (let i = 0; i < 35; i++)
@@ -408,6 +434,7 @@ export const appCommands: CommandDef[] = [
         count++;
         if (count > 20) clearInterval(matrixInterval);
       }, 50);
+      ctx.signal?.addEventListener("abort", () => clearInterval(matrixInterval), { once: true });
       return { exitCode: 0 };
     },
   },
@@ -538,10 +565,28 @@ export const appCommands: CommandDef[] = [
       }
 
       if (ctx.executeCommand) {
+        const depth = ((ctx.dispatcher as any)?._shDepth ?? 0) + 1;
+        if (depth > 10) {
+          return {
+            error: "sh: maximum script recursion depth exceeded (10)",
+            exitCode: 126,
+          };
+        }
         const lines = (res.content || "")
           .split("\n")
           .filter((l) => l.trim() && !l.startsWith("#"));
-        for (const l of lines) ctx.executeCommand(l);
+        if (ctx.dispatcher) (ctx.dispatcher as any)._shDepth = depth;
+        try {
+          for (const l of lines) {
+            if (ctx.dispatcher && ctx.dispatcher.lastExitCode === 126) break;
+            ctx.executeCommand(l);
+          }
+        } finally {
+          if (ctx.dispatcher) (ctx.dispatcher as any)._shDepth = depth - 1;
+        }
+        if (ctx.dispatcher?.lastExitCode === 126) {
+          return { exitCode: 126 };
+        }
       }
       return { rawText: `Executed ${target}`, exitCode: 0 };
     },

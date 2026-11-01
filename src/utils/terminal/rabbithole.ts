@@ -1301,6 +1301,10 @@ export function runRabbithole2(): {
         let scrollAnimId;
         function autoScroll(now) {
           if (isRevealed) return;
+          if (!scrollBox || !scrollBox.isConnected) {
+            cancelAnimationFrame(scrollAnimId);
+            return;
+          }
           const elapsed = (now - startTime) / 1000;
           const progress = Math.min(elapsed / totalDuration, 1);
           if (scrollBox) {
@@ -1314,6 +1318,11 @@ export function runRabbithole2(): {
         scrollAnimId = requestAnimationFrame(autoScroll);
 
         const timerInterval = setInterval(() => {
+          if (!scrollBox || !scrollBox.isConnected) {
+            clearInterval(timerInterval);
+            cancelAnimationFrame(scrollAnimId);
+            return;
+          }
           timeLeft--;
           if (timerBadge) timerBadge.textContent = timeLeft + 's';
           if (countdownText) countdownText.textContent = timeLeft + 's remaining';
