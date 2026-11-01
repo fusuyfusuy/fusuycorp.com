@@ -5,6 +5,7 @@
  * - Uniform spatial-hash acceleration grid (cellHead, particleNext) for O(N) neighbor lookups
  * - Short-range elastic Hookean repulsion between particles
  * - Force fields: Attractor, Repulsor, Kerr vortex, uniform gravity
+ * - 2D Discrete Pilot-Wave PDE stepper (Float32Array / Uint8Array)
  * - Symplectic Velocity-Verlet integrator with boundary restitution
  *
  * Zero DOM / Zero Window dependencies. Fully Node-erasable TypeScript.
@@ -26,6 +27,71 @@ export interface ParticleSwarmState {
   gridRows: number;
   cellHead: Int32Array;
   particleNext: Int32Array;
+}
+
+export function stepPilotWaveField(
+  waveU0: Float32Array,
+  waveU1: Float32Array,
+  waveU2: Float32Array,
+  waveObstacles: Uint8Array,
+  wg: number,
+  hg: number
+): void {
+  const c2 = 0.38;
+  const damp = 0.982;
+  for (let y = 1; y < hg - 1; y++) {
+    const row = y * wg;
+    for (let x = 1; x < wg - 1; x++) {
+      const idx = row + x;
+      if (waveObstacles[idx]) continue;
+      const laplacian =
+        waveU0[idx - 1] +
+        waveU0[idx + 1] +
+        waveU0[idx - wg] +
+        waveU0[idx + wg] -
+        4 * waveU0[idx];
+      waveU2[idx] = (2 * waveU0[idx] - waveU1[idx] + c2 * laplacian) * damp;
+    }
+  }
+  waveU1.set(waveU0);
+  waveU0.set(waveU2);
+}
+
+export function computeParticleForce(
+  mode: string,
+  p: { x: number; y: number },
+  mouse: { x: number; y: number; isDown: boolean },
+  triggerMode: 'hold' | 'always',
+  gravityForce: number,
+  effectiveRadius: number
+): { fx: number; fy: number } {
+  const isForceActive =
+    (triggerMode === 'always' && mouse.x > 0 && mouse.y > 0) ||
+    (mouse.isDown && mouse.x > 0 && mouse.y > 0);
+  if (!isForceActive) return { fx: 0, fy: 0 };
+
+  const dx = mouse.x - p.x;
+  const dy = mouse.y - p.y;
+  const dist = Math.sqrt(dx * dx + dy * dy);
+
+  if (dist >= effectiveRadius || dist <= 1) return { fx: 0, fy: 0 };
+
+  const boost = triggerMode === 'always' && mouse.isDown ? 1.35 : 1.0;
+  const force = (1 - dist / effectiveRadius) * gravityForce * boost;
+  const nx = dx / dist;
+  const ny = dy / dist;
+
+  if (mode === 'attract') {
+    return { fx: nx * force * 0.8, fy: ny * force * 0.8 };
+  } else if (mode === 'repel') {
+    return { fx: -nx * force * 1.5, fy: -ny * force * 1.5 };
+  } else if (mode === 'vortex') {
+    return {
+      fx: -ny * force * 1.2 + nx * force * 0.3,
+      fy: nx * force * 1.2 + ny * force * 0.3
+    };
+  }
+  return { fx: 0, fy: 0 };
 }
 
 export function createParticleSwarm(

@@ -12,9 +12,17 @@ const labels = {
     grainSize: "TANE BOYUTU (MS)",
     density: "TANE YOĞUNLUĞU",
     spray: "PİTCH / PERDE SAPMASI",
-    audioOn: "🔊 SES: AÇIK",
-    audioOff: "🔇 SES: KAPALI",
+    reverse: "TERS TANE OLASILIĞI",
+    lfoRate: "OTO-TARAMA LFO HIZI",
+    windowShape: "ZARF PENCERESİ (WINDOW)",
+    audioOn: "🔊 BULUTU DURDUR",
+    audioOff: "▶️ BULUTU BAŞLAT",
+    freeze: "❄️ DONDUR (FREEZE)",
+    frozen: "❄️ DONMUŞ BULUT",
     random: "🎲 RASTGELE BULUT",
+    plusTitle: "⚡ PLUS: GABOR HARMONİK SHIMMER & SPREY",
+    posSpray: "KONUM SAÇILMASI",
+    shimmer: "OKTAV SHIMMER",
     tip: "💡 İPUCU: Ses dalgası üzerinde fareyi gezdirerek mikro tanecik bulutları oluşturun."
   },
   en: {
@@ -22,39 +30,48 @@ const labels = {
     grainSize: "GRAIN SIZE (MS)",
     density: "GRAIN DENSITY",
     spray: "PITCH SPRAY",
-    audioOn: "🔊 AUDIO: ON",
-    audioOff: "🔇 AUDIO: OFF",
+    reverse: "REVERSE GRAIN PROB",
+    lfoRate: "AUTO-SCAN LFO RATE",
+    windowShape: "GRAIN WINDOW ENVELOPE",
+    audioOn: "🔊 STOP CLOUD",
+    audioOff: "▶️ START CLOUD",
+    freeze: "❄️ FREEZE SCAN",
+    frozen: "❄️ FROZEN CLOUD",
     random: "🎲 RANDOM CLOUD",
+    plusTitle: "⚡ PLUS: GABOR HARMONIC SHIMMER & SPRAY",
+    posSpray: "POSITION JITTER",
+    shimmer: "OCTAVE SHIMMER",
     tip: "💡 TIP: Scrub across the waveform buffer to synthesize dense micro-acoustic grain clouds."
   }
 }[lang === 'en' ? 'en' : 'tr'];
 ---
 
 <div class="relative w-full brutal-border-thick bg-[#050608] select-none flex flex-col md:block" id="granular-container" data-sandbox-container="granular-shredder">
-    <!-- Interactive 2D Canvas Wrapper -->
+  <!-- Interactive 2D Canvas Wrapper -->
   <div class="sandbox-canvas-wrapper relative w-full h-[450px] sm:h-[550px] md:h-[650px] overflow-hidden flex-1">
     <canvas id="granular-canvas" class="w-full h-full block cursor-crosshair"></canvas>
   </div>
 
   <!-- Brutalist Floating HUD Control Panel -->
-    <!-- Brutalist Floating HUD Control Panel -->
-  <div id="granular-hud" class="sandbox-hud w-full border-t-2 border-black bg-white/95 text-black p-3 sm:p-4 font-mono text-xs z-20 md:absolute md:top-4 md:left-4 md:w-auto md:max-w-sm md:max-h-[85%] md:overflow-y-auto no-scrollbar md:border-2 md:shadow-[4px_4px_0px_0px_#000] md:backdrop-blur transition-all">
-        <!-- Header (Always visible) -->
+  <div id="granular-hud" class="sandbox-hud w-full border-t-2 border-black bg-white/95 text-black p-3 sm:p-4 font-mono text-xs z-20 md:absolute md:top-4 md:left-4 md:w-auto md:max-w-sm md:max-h-[88%] md:overflow-y-auto no-scrollbar md:border-2 md:shadow-[4px_4px_0px_0px_#000] md:backdrop-blur transition-all">
+    <!-- Header (Always visible) -->
     <div id="granular-hud-header" class="flex items-center justify-between border-b-2 border-black pb-2 mb-3 cursor-pointer select-none">
       <div class="font-black text-sm uppercase flex items-center space-x-1.5 truncate">
         <span class="w-2.5 h-2.5 bg-[#00f0ff] inline-block border border-black animate-pulse"></span>
-        <span>GRANULAR SHREDDER HUD</span>
+        <span>{labels.title}</span>
       </div>
       <div class="flex items-center space-x-1.5 flex-shrink-0 ml-2">
-        <button 
-        id="gran-toggle-btn"
-        class="px-3 py-0.5 bg-[#ffe600] text-black font-black uppercase border border-black text-[10px] hover:bg-[#ff2a85] hover:text-white cursor-pointer"
-      >
-        START CLOUD
-      </button>
-        <button 
-          type="button" 
-          id="btn-toggle-hud" 
+        <button
+          id="gran-toggle-btn"
+          data-label-on={labels.audioOn}
+          data-label-off={labels.audioOff}
+          class="px-2.5 py-0.5 bg-[#ffe600] text-black font-black uppercase border border-black text-[10px] hover:bg-[#ff2a85] hover:text-white cursor-pointer"
+        >
+          START CLOUD
+        </button>
+        <button
+          type="button"
+          id="btn-toggle-hud"
           class="brutal-btn px-1.5 py-0.5 text-[10px] font-black bg-[#ffe600] text-black hover:bg-black hover:text-[#ffe600]"
           title="Toggle HUD (Tab)"
           aria-label="Toggle HUD"
@@ -66,62 +83,158 @@ const labels = {
 
     <!-- Collapsible Controls Body -->
     <div id="granular-hud-body" class="space-y-3">
+      <!-- Soundbank Presets (6 Harmonic Wavetables) -->
+      <div>
+        <label class="block font-bold uppercase text-[10px] text-neutral-600 mb-1">
+          // SYNTHETIC BUFFER SOUNDBANK
+        </label>
+        <div class="grid grid-cols-2 gap-1 text-[10px]">
+          <button class="gran-bank brutal-btn py-1 px-1.5 text-left bg-[#ffe600] text-black font-bold" data-bank="bells">
+            🔔 Crystal Bells
+          </button>
+          <button class="gran-bank brutal-btn py-1 px-1.5 text-left bg-white text-black" data-bank="bass">
+            ⚡ 808 Sub Acid
+          </button>
+          <button class="gran-bank brutal-btn py-1 px-1.5 text-left bg-white text-black" data-bank="drone">
+            🪐 Cosmic Drone
+          </button>
+          <button class="gran-bank brutal-btn py-1 px-1.5 text-left bg-white text-black" data-bank="pad">
+            🌊 Lush Pad
+          </button>
+          <button class="gran-bank brutal-btn py-1 px-1.5 text-left bg-white text-black" data-bank="vocal">
+            🗣️ Vowel Choir
+          </button>
+          <button class="gran-bank brutal-btn py-1 px-1.5 text-left bg-white text-black" data-bank="glitch">
+            🎛️ IDM Glitch
+          </button>
+        </div>
+      </div>
 
-    <!-- Soundbank Presets -->
-    <div>
-      <label class="block font-bold uppercase text-[10px] text-neutral-600 mb-1">
-        // SYNTHETIC BUFFER SOUNDBANK
-      </label>
-      <div class="grid grid-cols-2 gap-1 text-[10px]">
-        <button class="gran-bank brutal-btn py-1 px-1.5 text-left bg-[#ffe600] text-black font-bold" data-bank="bells">
-          🔔 Crystal Bells
+      <!-- Grain Envelope Window Shape Selector -->
+      <div class="pt-1 border-t border-neutral-200">
+        <label class="block font-bold uppercase text-[10px] text-neutral-600 mb-1">
+          // {labels.windowShape}
+        </label>
+        <div class="grid grid-cols-3 gap-1 text-[10px]">
+          <button class="gran-window brutal-btn py-1 px-1 text-center bg-[#00f0ff] text-black font-bold" data-window="hanning">
+            HANNING
+          </button>
+          <button class="gran-window brutal-btn py-1 px-1 text-center bg-white text-black" data-window="gaussian">
+            GAUSSIAN
+          </button>
+          <button class="gran-window brutal-btn py-1 px-1 text-center bg-white text-black" data-window="trapezoid">
+            TRAPEZOID
+          </button>
+        </div>
+      </div>
+
+      <!-- Sliders: Grain Size, Density, Pitch Spray, Reverse Prob, LFO Auto-Scan -->
+      <div class="space-y-2 pt-1 border-t border-neutral-200">
+        <div>
+          <div class="flex justify-between text-[10px] font-bold mb-0.5">
+            <span>{labels.grainSize}</span>
+            <span id="dur-val" class="text-black font-bold">60 ms</span>
+          </div>
+          <input type="range" id="grain-dur" min="15" max="250" step="5" value="60" class="w-full accent-black cursor-pointer" />
+        </div>
+
+        <div>
+          <div class="flex justify-between text-[10px] font-bold mb-0.5">
+            <span>{labels.density}</span>
+            <span id="rate-val" class="text-black font-bold">35/sec</span>
+          </div>
+          <input type="range" id="grain-density" min="10" max="80" step="5" value="35" class="w-full accent-black cursor-pointer" />
+        </div>
+
+        <div>
+          <div class="flex justify-between text-[10px] font-bold mb-0.5">
+            <span>{labels.spray}</span>
+            <span id="spray-val" class="text-black font-bold">±0.25</span>
+          </div>
+          <input type="range" id="pitch-spray" min="0" max="1.5" step="0.05" value="0.25" class="w-full accent-black cursor-pointer" />
+        </div>
+
+        <div>
+          <div class="flex justify-between text-[10px] font-bold mb-0.5">
+            <span>{labels.reverse}</span>
+            <span id="rev-val" class="text-black font-bold">15%</span>
+          </div>
+          <input type="range" id="reverse-prob" min="0" max="100" step="5" value="15" class="w-full accent-black cursor-pointer" />
+        </div>
+
+        <div>
+          <div class="flex justify-between text-[10px] font-bold mb-0.5">
+            <span>{labels.lfoRate}</span>
+            <span id="lfo-val" class="text-black font-bold">0.15 Hz</span>
+          </div>
+          <input type="range" id="lfo-rate" min="0" max="1.5" step="0.05" value="0.15" class="w-full accent-black cursor-pointer" />
+        </div>
+      </div>
+
+      <!-- Freeze & Random Cloud Action Row -->
+      <div class="grid grid-cols-2 gap-1.5 pt-1 border-t border-neutral-200">
+        <button
+          type="button"
+          id="gran-freeze-btn"
+          data-label-freeze={labels.freeze}
+          data-label-frozen={labels.frozen}
+          class="brutal-btn py-1 px-2 text-[10px] font-bold bg-white text-black hover:bg-[#00f0ff]"
+        >
+          {labels.freeze}
         </button>
-        <button class="gran-bank brutal-btn py-1 px-1.5 text-left bg-white text-black" data-bank="bass">
-          ⚡ 808 Sub Resonance
+        <button
+          type="button"
+          id="gran-random-btn"
+          class="brutal-btn py-1 px-2 text-[10px] font-bold bg-[#ffe600] text-black hover:bg-[#ff2a85] hover:text-white"
+        >
+          {labels.random}
         </button>
-        <button class="gran-bank brutal-btn py-1 px-1.5 text-left bg-white text-black" data-bank="drone">
-          🪐 Cosmic Drone
-        </button>
-        <button class="gran-bank brutal-btn py-1 px-1.5 text-left bg-white text-black" data-bank="noise">
-          📻 Telecom Static
-        </button>
+      </div>
+
+      <!-- Plus Mode Panel (Toggled via sandbox:plus-toggle or HUD Plus switch) -->
+      <div id="gran-plus-panel" class="space-y-2 pt-2 border-t-2 border-dashed border-black bg-neutral-100 p-2">
+        <div class="flex items-center justify-between">
+          <span class="font-black text-[10px] uppercase text-[#ff2a85]">{labels.plusTitle}</span>
+          <button
+            type="button"
+            id="gran-plus-btn"
+            class="px-1.5 py-0.5 text-[9px] font-black uppercase border border-black bg-white text-black cursor-pointer"
+          >
+            PLUS: OFF
+          </button>
+        </div>
+        <div>
+          <div class="flex justify-between text-[10px] font-bold mb-0.5">
+            <span>{labels.posSpray}</span>
+            <span id="pos-spray-val" class="text-black font-bold">10%</span>
+          </div>
+          <input type="range" id="pos-spray" min="1" max="50" step="1" value="10" class="w-full accent-black cursor-pointer" />
+        </div>
+        <div>
+          <div class="flex justify-between text-[10px] font-bold mb-0.5">
+            <span>{labels.shimmer}</span>
+            <span id="shimmer-val" class="text-black font-bold">20%</span>
+          </div>
+          <input type="range" id="shimmer-prob" min="0" max="100" step="5" value="20" class="w-full accent-black cursor-pointer" />
+        </div>
+      </div>
+
+      <div class="text-[10px] text-neutral-600 pt-1 leading-tight">
+        {labels.tip}
       </div>
     </div>
-
-    <!-- Sliders: Grain Size & Density -->
-    <div class="space-y-2 pt-1 border-t border-neutral-200">
-      <div>
-        <div class="flex justify-between text-[10px] font-bold mb-1">
-          <span>GRAIN DURATION</span>
-          <span id="dur-val" class="text-black font-bold">60 ms</span>
-        </div>
-        <input type="range" id="grain-dur" min="15" max="250" step="5" value="60" class="w-full accent-black cursor-pointer" />
-      </div>
-
-      <div>
-        <div class="flex justify-between text-[10px] font-bold mb-1">
-          <span>GRAIN DENSITY (RATE)</span>
-          <span id="rate-val" class="text-black font-bold">35/sec</span>
-        </div>
-        <input type="range" id="grain-density" min="10" max="80" step="5" value="35" class="w-full accent-black cursor-pointer" />
-      </div>
-
-      <div>
-        <div class="flex justify-between text-[10px] font-bold mb-1">
-          <span>PITCH SPRAY JITTER</span>
-          <span id="spray-val" class="text-black font-bold">±0.25</span>
-        </div>
-        <input type="range" id="pitch-spray" min="0" max="1.5" step="0.05" value="0.25" class="w-full accent-black cursor-pointer" />
-      </div>
-    </div>
-
-    <div class="text-[10px] text-neutral-500 pt-1">
-      [Move mouse horizontally to scrub sample buffer scanhead]
-    </div>
-      </div>
   </div>
-</div><script>
-  import { synthesizeGranularBank, computeGaborGrainGain } from '../../utils/sandboxes/granularCore';
+</div>
+
+<script>
+  import {
+    synthesizeGranularBank,
+    computeGaborGrainGain,
+    computeGrainWindowCurve,
+    reverseBufferPcm,
+    computeWaveformPeaks,
+    type GrainWindowShape,
+  } from '../../utils/sandboxes/granularCore';
 
   let rafId: number | null = null;
   let audioCtx: AudioContext | null = null;
@@ -144,39 +257,103 @@ const labels = {
     if (!ctx) return;
 
     const toggleBtn = document.getElementById('gran-toggle-btn');
+    const freezeBtn = document.getElementById('gran-freeze-btn');
+    const randomBtn = document.getElementById('gran-random-btn');
+    const plusBtn = document.getElementById('gran-plus-btn');
+
     const durSlider = document.getElementById('grain-dur') as HTMLInputElement;
     const durVal = document.getElementById('dur-val');
     const densitySlider = document.getElementById('grain-density') as HTMLInputElement;
     const densityVal = document.getElementById('rate-val');
     const spraySlider = document.getElementById('pitch-spray') as HTMLInputElement;
     const sprayVal = document.getElementById('spray-val');
+    const revSlider = document.getElementById('reverse-prob') as HTMLInputElement;
+    const revVal = document.getElementById('rev-val');
+    const lfoSlider = document.getElementById('lfo-rate') as HTMLInputElement;
+    const lfoVal = document.getElementById('lfo-val');
+    const posSpraySlider = document.getElementById('pos-spray') as HTMLInputElement;
+    const posSprayVal = document.getElementById('pos-spray-val');
+    const shimmerSlider = document.getElementById('shimmer-prob') as HTMLInputElement;
+    const shimmerVal = document.getElementById('shimmer-val');
+
     const bankBtns = document.querySelectorAll('.gran-bank');
+    const windowBtns = document.querySelectorAll('.gran-window');
 
     let masterGain: GainNode | null = null;
+    let cloudFilter: BiquadFilterNode | null = null;
     let masterLimiter: DynamicsCompressorNode | null = null;
     let sampleBuffer: AudioBuffer | null = null;
+    let reversedSampleBuffer: AudioBuffer | null = null;
 
     let isPlaying = false;
+    let isFrozen = false;
+    let isPlusMode = false;
+    let isPointerScrubbing = false;
+
     let grainDuration = 0.06; // 60ms
     let grainRate = 35;       // grains per sec
     let pitchSpray = 0.25;
-    let scanPosition = 0.5;   // 0.0 to 1.0 buffer scrub
+    let reverseProb = 0.15;   // 15% reverse grains
+    let lfoRate = 0.15;       // 0.15 Hz auto-scan LFO
+    let posSpray = 0.10;      // 10% buffer position jitter
+    let shimmerProb = 0.20;   // 20% octave shimmer in Plus mode
+    let scanPosition = 0.35;  // 0.0 to 1.0 buffer scrub
     let activeBank = 'bells';
+    let windowShape: GrainWindowShape = 'hanning';
 
-    // Generate Synthetic Sample Buffers via Clean-Room Gabor Granular DSP Core
-    function generateBuffer(type: string): AudioBuffer {
-      if (!audioCtx) audioCtx = new (window.AudioContext || (window as any).webkitAudioContext)();
+    // Precompute visual waveform peaks immediately at boot (no AudioContext needed for visual preview)
+    const WAVEFORM_BINS = 240;
+    let activePcm = synthesizeGranularBank(activeBank, 22050);
+    let waveformPeaks = computeWaveformPeaks(activePcm, WAVEFORM_BINS);
+
+    function rebuildAudioBuffers(type: string) {
+      activePcm = synthesizeGranularBank(type, 22050);
+      waveformPeaks = computeWaveformPeaks(activePcm, WAVEFORM_BINS);
+
+      if (!audioCtx) return;
       const sr = audioCtx.sampleRate;
       const pcm = synthesizeGranularBank(type, sr);
+      const revPcm = reverseBufferPcm(pcm);
+
       const buf = audioCtx.createBuffer(1, pcm.length, sr);
       buf.getChannelData(0).set(pcm);
-      return buf;
+      sampleBuffer = buf;
+
+      const revBuf = audioCtx.createBuffer(1, revPcm.length, sr);
+      revBuf.getChannelData(0).set(revPcm);
+      reversedSampleBuffer = revBuf;
     }
+
+    function setPlusMode(enabled: boolean) {
+      isPlusMode = enabled;
+      if (plusBtn) {
+        plusBtn.textContent = isPlusMode ? 'PLUS: ON' : 'PLUS: OFF';
+        plusBtn.className = isPlusMode
+          ? 'px-1.5 py-0.5 text-[9px] font-black uppercase border border-black bg-[#ff2a85] text-white cursor-pointer'
+          : 'px-1.5 py-0.5 text-[9px] font-black uppercase border border-black bg-white text-black cursor-pointer';
+      }
+      if (cloudFilter && audioCtx) {
+        cloudFilter.type = isPlusMode ? 'bandpass' : 'allpass';
+        cloudFilter.Q.setValueAtTime(isPlusMode ? 2.4 : 0.7, audioCtx.currentTime);
+      }
+    }
+
+    plusBtn?.addEventListener('click', () => {
+      setPlusMode(!isPlusMode);
+    });
+
+    const onPlusToggle = (e: Event) => {
+      const detail = (e as CustomEvent)?.detail;
+      if (detail && detail.slug && detail.slug !== 'granular-shredder') return;
+      const nextState = typeof detail?.enabled === 'boolean' ? detail.enabled : !isPlusMode;
+      setPlusMode(nextState);
+    };
+    window.addEventListener('sandbox:plus-toggle', onPlusToggle);
 
     durSlider?.addEventListener('input', () => {
       const dv = parseInt(durSlider.value, 10);
       if (!Number.isFinite(dv)) return;
-      grainDuration = Math.max(20, Math.min(1000, dv)) / 1000;
+      grainDuration = Math.max(15, Math.min(500, dv)) / 1000;
       if (durVal) durVal.textContent = `${Math.round(grainDuration * 1000)} ms`;
     });
 
@@ -190,94 +367,220 @@ const labels = {
     spraySlider?.addEventListener('input', () => {
       const pv = parseFloat(spraySlider.value);
       if (!Number.isFinite(pv)) return;
-      pitchSpray = Math.max(0, Math.min(1, pv));
+      pitchSpray = Math.max(0, Math.min(1.5, pv));
       if (sprayVal) sprayVal.textContent = `±${pitchSpray.toFixed(2)}`;
     });
 
-    bankBtns.forEach(btn => {
+    revSlider?.addEventListener('input', () => {
+      const rv = parseInt(revSlider.value, 10);
+      if (!Number.isFinite(rv)) return;
+      reverseProb = Math.max(0, Math.min(100, rv)) / 100;
+      if (revVal) revVal.textContent = `${Math.round(reverseProb * 100)}%`;
+    });
+
+    lfoSlider?.addEventListener('input', () => {
+      const lv = parseFloat(lfoSlider.value);
+      if (!Number.isFinite(lv)) return;
+      lfoRate = Math.max(0, Math.min(2.0, lv));
+      if (lfoVal) lfoVal.textContent = lfoRate === 0 ? 'MANUAL' : `${lfoRate.toFixed(2)} Hz`;
+    });
+
+    posSpraySlider?.addEventListener('input', () => {
+      const sv = parseInt(posSpraySlider.value, 10);
+      if (!Number.isFinite(sv)) return;
+      posSpray = Math.max(1, Math.min(50, sv)) / 100;
+      if (posSprayVal) posSprayVal.textContent = `${Math.round(posSpray * 100)}%`;
+    });
+
+    shimmerSlider?.addEventListener('input', () => {
+      const shv = parseInt(shimmerSlider.value, 10);
+      if (!Number.isFinite(shv)) return;
+      shimmerProb = Math.max(0, Math.min(100, shv)) / 100;
+      if (shimmerVal) shimmerVal.textContent = `${Math.round(shimmerProb * 100)}%`;
+    });
+
+    bankBtns.forEach((btn) => {
       btn.addEventListener('click', () => {
-        bankBtns.forEach(b => b.className = 'gran-bank brutal-btn py-1 px-1.5 text-left bg-white text-black');
+        bankBtns.forEach((b) => (b.className = 'gran-bank brutal-btn py-1 px-1.5 text-left bg-white text-black'));
         btn.className = 'gran-bank brutal-btn py-1 px-1.5 text-left bg-[#ffe600] text-black font-bold';
         activeBank = btn.getAttribute('data-bank') || 'bells';
-        sampleBuffer = generateBuffer(activeBank);
+        rebuildAudioBuffers(activeBank);
       });
     });
 
-    // Preallocated Float32Array ring buffer for grain particles (stride 5: x, y, radius, alpha, colorIdx)
+    windowBtns.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        windowBtns.forEach((b) => (b.className = 'gran-window brutal-btn py-1 px-1 text-center bg-white text-black'));
+        btn.className = 'gran-window brutal-btn py-1 px-1 text-center bg-[#00f0ff] text-black font-bold';
+        const shapeAttr = btn.getAttribute('data-window');
+        if (shapeAttr === 'gaussian' || shapeAttr === 'trapezoid' || shapeAttr === 'hanning') {
+          windowShape = shapeAttr;
+        }
+      });
+    });
+
+    freezeBtn?.addEventListener('click', () => {
+      isFrozen = !isFrozen;
+      const freezeLabel = freezeBtn.getAttribute('data-label-freeze') || '❄️ FREEZE SCAN';
+      const frozenLabel = freezeBtn.getAttribute('data-label-frozen') || '❄️ FROZEN CLOUD';
+      freezeBtn.textContent = isFrozen ? frozenLabel : freezeLabel;
+      freezeBtn.className = isFrozen
+        ? 'brutal-btn py-1 px-2 text-[10px] font-bold bg-[#00f0ff] text-black'
+        : 'brutal-btn py-1 px-2 text-[10px] font-bold bg-white text-black hover:bg-[#00f0ff]';
+    });
+
+    randomBtn?.addEventListener('click', () => {
+      const banks = ['bells', 'bass', 'drone', 'pad', 'vocal', 'glitch'];
+      const windows: GrainWindowShape[] = ['hanning', 'gaussian', 'trapezoid'];
+      activeBank = banks[Math.floor(Math.random() * banks.length)];
+      windowShape = windows[Math.floor(Math.random() * windows.length)];
+      rebuildAudioBuffers(activeBank);
+
+      bankBtns.forEach((b) => {
+        const isMatch = b.getAttribute('data-bank') === activeBank;
+        b.className = isMatch
+          ? 'gran-bank brutal-btn py-1 px-1.5 text-left bg-[#ffe600] text-black font-bold'
+          : 'gran-bank brutal-btn py-1 px-1.5 text-left bg-white text-black';
+      });
+      windowBtns.forEach((b) => {
+        const isMatch = b.getAttribute('data-window') === windowShape;
+        b.className = isMatch
+          ? 'gran-window brutal-btn py-1 px-1 text-center bg-[#00f0ff] text-black font-bold'
+          : 'gran-window brutal-btn py-1 px-1 text-center bg-white text-black';
+      });
+
+      const rDur = Math.round((25 + Math.random() * 195) / 5) * 5;
+      grainDuration = rDur / 1000;
+      if (durSlider) durSlider.value = String(rDur);
+      if (durVal) durVal.textContent = `${rDur} ms`;
+
+      const rRate = Math.round((15 + Math.random() * 60) / 5) * 5;
+      grainRate = rRate;
+      if (densitySlider) densitySlider.value = String(rRate);
+      if (densityVal) densityVal.textContent = `${rRate}/sec`;
+
+      const rSpray = Math.round(Math.random() * 20) * 0.05;
+      pitchSpray = rSpray;
+      if (spraySlider) spraySlider.value = rSpray.toFixed(2);
+      if (sprayVal) sprayVal.textContent = `±${rSpray.toFixed(2)}`;
+
+      const rRev = Math.round((Math.random() * 75) / 5) * 5;
+      reverseProb = rRev / 100;
+      if (revSlider) revSlider.value = String(rRev);
+      if (revVal) revVal.textContent = `${rRev}%`;
+    });
+
+    // Preallocated Float32Array ring buffer for grain particles (stride 6: x, y, radius, alpha, colorIdx, vx)
     const MAX_GRAINS = 160;
-    const grainBuf = new Float32Array(MAX_GRAINS * 5);
-    const grainColors = ['#00f0ff', '#ffe600', '#ff2a85', '#a3e635'];
+    const grainBuf = new Float32Array(MAX_GRAINS * 6);
+    const grainColors = ['#00f0ff', '#ffe600', '#ff2a85', '#a3e635', '#c084fc'];
     let grainWriteIdx = 0;
 
+    function pushVisualGrain(normX: number, pitchOffset: number, isReversed: boolean, isShimmer: boolean) {
+      const w = canvas.clientWidth || canvas.width;
+      const h = canvas.clientHeight || canvas.height;
+      const base = grainWriteIdx * 6;
+      grainWriteIdx = (grainWriteIdx + 1) % MAX_GRAINS;
+      grainBuf[base] = normX * w + (Math.random() - 0.5) * 24;
+      grainBuf[base + 1] = h * 0.5 - (pitchOffset / 1.5) * (h * 0.32) + (Math.random() - 0.5) * 32;
+      grainBuf[base + 2] = Math.max(3, grainDuration * 180);
+      grainBuf[base + 3] = 1.0;
+      grainBuf[base + 4] = isShimmer ? 4 : isReversed ? 2 : Math.floor(Math.random() * 4);
+      grainBuf[base + 5] = (isReversed ? -1 : 1) * (0.35 + Math.random() * 0.8);
+    }
+
     function triggerGrain() {
+      const effectiveJitter = isFrozen ? 0.015 : posSpray;
+      const offsetJitter = (Math.random() - 0.5) * effectiveJitter;
+      const grainNormPos = Math.max(0, Math.min(1, scanPosition + offsetJitter));
+      const isReversed = Math.random() < reverseProb;
+      const isShimmer = isPlusMode && Math.random() < shimmerProb;
+
+      let pitchOffset = (Math.random() - 0.5) * 2 * pitchSpray;
+      let rateMultiplier = Math.max(0.2, 1.0 + pitchOffset);
+      if (isShimmer) {
+        rateMultiplier *= Math.random() < 0.65 ? 2.0 : 0.5;
+        pitchOffset += rateMultiplier > 1.5 ? 0.65 : -0.45;
+      }
+
+      pushVisualGrain(grainNormPos, pitchOffset, isReversed, isShimmer);
+
       if (!audioCtx || !masterGain || !sampleBuffer || !isPlaying) return;
 
       const src = audioCtx.createBufferSource();
       const gain = audioCtx.createGain();
       const panner = audioCtx.createStereoPanner ? audioCtx.createStereoPanner() : null;
 
-      src.buffer = sampleBuffer;
+      const activeBuf = isReversed && reversedSampleBuffer ? reversedSampleBuffer : sampleBuffer;
+      src.buffer = activeBuf;
 
-      // Random jitter around scanhead position
-      const offsetJitter = (Math.random() - 0.5) * 0.1;
-      const startOffset = Math.max(0, Math.min(sampleBuffer.duration - grainDuration, (scanPosition + offsetJitter) * sampleBuffer.duration));
+      const maxOffset = Math.max(0, activeBuf.duration - grainDuration);
+      const rawOffset = grainNormPos * activeBuf.duration;
+      const startOffset = isReversed
+        ? Math.max(0, Math.min(maxOffset, activeBuf.duration - rawOffset - grainDuration))
+        : Math.max(0, Math.min(maxOffset, rawOffset));
 
-      // Pitch playback rate
-      const pitchOffset = (Math.random() - 0.5) * 2 * pitchSpray;
-      src.playbackRate.value = Math.max(0.2, 1.0 + pitchOffset);
+      src.playbackRate.value = rateMultiplier;
 
-      // Smooth Hanning / Bell Envelope with Gabor equal-power overlap normalization
+      // Zero-endpoint Gabor window curve (Hanning / Gaussian / Trapezoid) with ramp fallback
       const now = audioCtx.currentTime;
       const peakGain = computeGaborGrainGain(grainRate, grainDuration);
-      gain.gain.setValueAtTime(0.001, now);
-      gain.gain.linearRampToValueAtTime(peakGain, now + grainDuration * 0.4);
-      gain.gain.exponentialRampToValueAtTime(0.001, now + grainDuration);
+      const windowCurve = computeGrainWindowCurve(windowShape, peakGain, 64);
+      try {
+        gain.gain.setValueAtTime(0, now);
+        gain.gain.setValueCurveAtTime(windowCurve, now, grainDuration);
+      } catch {
+        gain.gain.setValueAtTime(0.0001, now);
+        gain.gain.linearRampToValueAtTime(peakGain, now + grainDuration * 0.4);
+        gain.gain.exponentialRampToValueAtTime(0.0001, now + grainDuration);
+      }
 
+      const targetNode = cloudFilter || masterGain;
       if (panner) {
-        panner.pan.value = (Math.random() * 2 - 1) * 0.8;
+        panner.pan.value = (Math.random() * 2 - 1) * (isPlusMode ? 0.95 : 0.75);
         src.connect(gain);
         gain.connect(panner);
-        panner.connect(masterGain);
+        panner.connect(targetNode);
       } else {
         src.connect(gain);
-        gain.connect(masterGain);
+        gain.connect(targetNode);
       }
+
       src.onended = () => {
         try { src.disconnect(); } catch {}
         try { gain.disconnect(); } catch {}
-        if (panner) { try { panner.disconnect(); } catch {} }
+        if (panner) {
+          try { panner.disconnect(); } catch {}
+        }
       };
 
       src.start(now, startOffset, grainDuration);
-
-      // Push grain visual particle (CSS px, matches transformed render)
-      const w = canvas.clientWidth || canvas.width;
-      const h = canvas.clientHeight || canvas.height;
-      const base = grainWriteIdx * 5;
-      grainWriteIdx = (grainWriteIdx + 1) % MAX_GRAINS;
-      grainBuf[base] = scanPosition * w + (Math.random() - 0.5) * 80;
-      grainBuf[base + 1] = h * 0.5 + (pitchOffset / 1.5) * (h * 0.3) + (Math.random() - 0.5) * 40;
-      grainBuf[base + 2] = grainDuration * 200;
-      grainBuf[base + 3] = 1.0;
-      grainBuf[base + 4] = Math.floor(Math.random() * grainColors.length);
     }
 
     toggleBtn?.addEventListener('click', () => {
       if (!audioCtx) audioCtx = new (window.AudioContext || (window as any).webkitAudioContext)();
       if (!masterGain) {
         masterGain = audioCtx.createGain();
-        masterGain.gain.setValueAtTime(0.5, audioCtx.currentTime);
+        masterGain.gain.setValueAtTime(0.55, audioCtx.currentTime);
+
+        cloudFilter = audioCtx.createBiquadFilter();
+        cloudFilter.type = isPlusMode ? 'bandpass' : 'allpass';
+        cloudFilter.frequency.setValueAtTime(1200, audioCtx.currentTime);
+        cloudFilter.Q.setValueAtTime(isPlusMode ? 2.4 : 0.7, audioCtx.currentTime);
+
         masterLimiter = audioCtx.createDynamicsCompressor();
         masterLimiter.threshold.setValueAtTime(-6, audioCtx.currentTime);
         masterLimiter.knee.setValueAtTime(6, audioCtx.currentTime);
         masterLimiter.ratio.setValueAtTime(16, audioCtx.currentTime);
         masterLimiter.attack.setValueAtTime(0.003, audioCtx.currentTime);
         masterLimiter.release.setValueAtTime(0.15, audioCtx.currentTime);
+
+        cloudFilter.connect(masterGain);
         masterGain.connect(masterLimiter);
         masterLimiter.connect(audioCtx.destination);
       }
       if (!sampleBuffer) {
-        sampleBuffer = generateBuffer(activeBank);
+        rebuildAudioBuffers(activeBank);
       }
       if (audioCtx.state === 'suspended') {
         audioCtx.resume();
@@ -285,10 +588,12 @@ const labels = {
 
       isPlaying = !isPlaying;
       if (toggleBtn) {
-        toggleBtn.textContent = isPlaying ? 'STOP CLOUD' : 'START CLOUD';
+        const labelOn = toggleBtn.getAttribute('data-label-on') || 'STOP CLOUD';
+        const labelOff = toggleBtn.getAttribute('data-label-off') || 'START CLOUD';
+        toggleBtn.textContent = isPlaying ? labelOn : labelOff;
         toggleBtn.className = isPlaying
-          ? 'px-3 py-0.5 bg-[#ff2a85] text-white font-black uppercase border border-black text-[10px] cursor-pointer'
-          : 'px-3 py-0.5 bg-[#ffe600] text-black font-black uppercase border border-black text-[10px] cursor-pointer';
+          ? 'px-2.5 py-0.5 bg-[#ff2a85] text-white font-black uppercase border border-black text-[10px] cursor-pointer'
+          : 'px-2.5 py-0.5 bg-[#ffe600] text-black font-black uppercase border border-black text-[10px] cursor-pointer';
       }
     });
 
@@ -296,14 +601,24 @@ const labels = {
     canvas.style.touchAction = 'none';
     function scrubTo(clientX: number) {
       const rect = canvas.getBoundingClientRect();
+      if (rect.width <= 0) return;
       scanPosition = Math.max(0, Math.min(1, (clientX - rect.left) / rect.width));
     }
-    canvas.addEventListener('pointermove', (e) => {
-      scrubTo(e.clientX);
-    });
     canvas.addEventListener('pointerdown', (e) => {
+      isPointerScrubbing = true;
       scrubTo(e.clientX);
     });
+    canvas.addEventListener('pointermove', (e) => {
+      if (e.buttons > 0 || e.pointerType === 'mouse') {
+        scrubTo(e.clientX);
+      }
+    });
+    const endScrub = () => {
+      isPointerScrubbing = false;
+    };
+    canvas.addEventListener('pointerup', endScrub);
+    canvas.addEventListener('pointercancel', endScrub);
+    canvas.addEventListener('pointerleave', endScrub);
 
     // Resize (wrapper rect + DPR)
     function resize() {
@@ -319,8 +634,20 @@ const labels = {
     onResize = resize;
     window.addEventListener('resize', onResize);
 
+    // Seed initial visual cloud particles so canvas is alive on frame 0
+    for (let i = 0; i < 24; i++) {
+      pushVisualGrain(
+        scanPosition + (Math.random() - 0.5) * posSpray,
+        (Math.random() - 0.5) * pitchSpray,
+        false,
+        false
+      );
+    }
+
     // Audio Trigger Scheduler & Canvas Loop
     let lastGrainTime = 0;
+    let lastFrameTime = 0;
+    let lfoPhase = 0;
 
     function render(now: number) {
       const w = canvas.clientWidth || canvas.width;
@@ -330,41 +657,97 @@ const labels = {
         return;
       }
 
-      // Trigger Grains based on density rate
-      const intervalMs = 1000 / grainRate;
-      if (isPlaying) {
-        if (lastGrainTime === 0) lastGrainTime = now;
-        let elapsed = now - lastGrainTime;
-        let spawned = 0;
-        while (elapsed >= intervalMs && spawned < 6) {
-          triggerGrain();
-          elapsed -= intervalMs;
-          lastGrainTime += intervalMs;
-          spawned++;
-        }
-        if (spawned >= 6) {
-          lastGrainTime = now;
-        }
-      } else {
+      const dt = lastFrameTime > 0 ? Math.min(0.1, (now - lastFrameTime) / 1000) : 0.016;
+      lastFrameTime = now;
+
+      // Auto-Scan LFO scrub when not frozen and not actively pointer-dragging
+      if (!isFrozen && !isPointerScrubbing && lfoRate > 0) {
+        lfoPhase = (lfoPhase + dt * lfoRate) % 1.0;
+        scanPosition = 0.5 + 0.42 * Math.sin(lfoPhase * Math.PI * 2);
+      }
+
+      if (cloudFilter && audioCtx && isPlusMode) {
+        const cutoff = 320 + scanPosition * 2800;
+        cloudFilter.frequency.setTargetAtTime(cutoff, audioCtx.currentTime, 0.03);
+      }
+
+      // Trigger Grains based on density rate (visual preview continues at gentler rate when muted)
+      const effectiveRate = isPlaying ? grainRate : Math.min(18, grainRate * 0.45);
+      const intervalMs = 1000 / Math.max(1, effectiveRate);
+      if (lastGrainTime === 0) lastGrainTime = now;
+      let elapsed = now - lastGrainTime;
+      let spawned = 0;
+      while (elapsed >= intervalMs && spawned < 6) {
+        triggerGrain();
+        elapsed -= intervalMs;
+        lastGrainTime += intervalMs;
+        spawned++;
+      }
+      if (spawned >= 6) {
         lastGrainTime = now;
       }
 
-      // Dark background
-      ctx!.fillStyle = 'rgba(5, 6, 8, 0.25)';
+      // Dark phosphor trail background
+      ctx!.fillStyle = 'rgba(5, 6, 8, 0.28)';
       ctx!.fillRect(0, 0, w, h);
 
       // Buffer Scanline Grid
       ctx!.strokeStyle = 'rgba(255, 255, 255, 0.05)';
       ctx!.lineWidth = 1;
       for (let x = 0; x < w; x += 50) {
-        ctx!.beginPath(); ctx!.moveTo(x, 0); ctx!.lineTo(x, h); ctx!.stroke();
+        ctx!.beginPath();
+        ctx!.moveTo(x, 0);
+        ctx!.lineTo(x, h);
+        ctx!.stroke();
+      }
+      ctx!.beginPath();
+      ctx!.moveTo(0, h * 0.5);
+      ctx!.lineTo(w, h * 0.5);
+      ctx!.stroke();
+
+      // Active Grain Extraction Window Shaded Band
+      const jitterSpan = isFrozen ? 0.015 : posSpray;
+      const winHalf = Math.max(0.015, jitterSpan * 0.5 + grainDuration / 5.0);
+      const winStartNorm = Math.max(0, scanPosition - winHalf);
+      const winEndNorm = Math.min(1, scanPosition + winHalf);
+      const winX = winStartNorm * w;
+      const winW = Math.max(4, (winEndNorm - winStartNorm) * w);
+
+      ctx!.fillStyle = isFrozen ? 'rgba(0, 240, 255, 0.10)' : 'rgba(255, 230, 0, 0.07)';
+      ctx!.fillRect(winX, 0, winW, h);
+
+      // Draw Background PCM Waveform of Active Sample Buffer
+      const numBins = waveformPeaks.length >> 1;
+      const binWidth = w / numBins;
+      const midY = h * 0.5;
+      const ampScale = h * 0.36;
+
+      for (let b = 0; b < numBins; b++) {
+        const normB = b / numBins;
+        const inWindow = normB >= winStartNorm && normB <= winEndNorm;
+        const minV = waveformPeaks[b * 2];
+        const maxV = waveformPeaks[b * 2 + 1];
+        const x = b * binWidth;
+        const yTop = midY - maxV * ampScale;
+        const yBot = midY - minV * ampScale;
+
+        ctx!.strokeStyle = inWindow
+          ? isFrozen
+            ? 'rgba(0, 240, 255, 0.78)'
+            : 'rgba(255, 230, 0, 0.78)'
+          : 'rgba(0, 240, 255, 0.22)';
+        ctx!.lineWidth = inWindow ? 2 : 1;
+        ctx!.beginPath();
+        ctx!.moveTo(x, yTop);
+        ctx!.lineTo(x, Math.max(yTop + 1, yBot));
+        ctx!.stroke();
       }
 
       // Draw Buffer Playhead Cursor
       const playheadX = scanPosition * w;
-      ctx!.strokeStyle = '#00f0ff';
+      ctx!.strokeStyle = isFrozen ? '#ffe600' : '#00f0ff';
       ctx!.lineWidth = 2;
-      ctx!.shadowColor = '#00f0ff';
+      ctx!.shadowColor = isFrozen ? '#ffe600' : '#00f0ff';
       ctx!.shadowBlur = 10;
       ctx!.beginPath();
       ctx!.moveTo(playheadX, 0);
@@ -374,21 +757,23 @@ const labels = {
 
       // Draw Granular Cloud Particles
       for (let i = 0; i < MAX_GRAINS; i++) {
-        const base = i * 5;
-        const alpha = grainBuf[base + 3] - 0.025;
+        const base = i * 6;
+        const alpha = grainBuf[base + 3] - 0.024;
         if (alpha <= 0) {
           grainBuf[base + 3] = 0;
           continue;
         }
+        grainBuf[base] += grainBuf[base + 5];
         grainBuf[base + 3] = alpha;
-        const radius = grainBuf[base + 2] + 0.5;
+        const radius = grainBuf[base + 2] + 0.45;
         grainBuf[base + 2] = radius;
-        const color = grainColors[grainBuf[base + 4] | 0] || '#00f0ff';
+        const colorIdx = grainBuf[base + 4] | 0;
+        const color = grainColors[colorIdx] || '#00f0ff';
 
         ctx!.fillStyle = color;
         ctx!.shadowColor = color;
         ctx!.shadowBlur = 8;
-        ctx!.globalAlpha = alpha;
+        ctx!.globalAlpha = alpha * (isPlaying ? 0.95 : 0.55);
         ctx!.beginPath();
         ctx!.arc(grainBuf[base], grainBuf[base + 1], radius, 0, Math.PI * 2);
         ctx!.fill();
@@ -396,12 +781,19 @@ const labels = {
       ctx!.globalAlpha = 1.0;
       ctx!.shadowBlur = 0;
 
+      // Bottom-Right Telemetry Readout
+      ctx!.font = 'bold 10px monospace';
+      ctx!.fillStyle = 'rgba(255, 255, 255, 0.75)';
+      ctx!.textAlign = 'right';
+      const statusTag = `${activeBank.toUpperCase()} // ${windowShape.toUpperCase()} // POS ${(scanPosition * 2.5).toFixed(2)}s${isFrozen ? ' [FROZEN]' : ''}${isPlusMode ? ' [PLUS]' : ''}`;
+      ctx!.fillText(statusTag, w - 12, h - 12);
+      ctx!.textAlign = 'left';
+
       rafId = requestAnimationFrame(render);
     }
 
     rafId = requestAnimationFrame(render);
 
-    
     // Standardized Option A Responsive HUD Wiring
     const isMobile = window.matchMedia('(max-width: 767px)').matches;
     let isHudCollapsed = isMobile;
@@ -444,6 +836,11 @@ const labels = {
     const cleanup = () => {
       if (rafId !== null) cancelAnimationFrame(rafId);
       window.removeEventListener('keydown', onKeyDown);
+      window.removeEventListener('sandbox:plus-toggle', onPlusToggle);
+      if (cloudFilter) {
+        try { cloudFilter.disconnect(); } catch (_) {}
+        cloudFilter = null;
+      }
       if (masterGain) {
         try { masterGain.disconnect(); } catch (_) {}
         masterGain = null;

@@ -1,5 +1,5 @@
 ---
-// Befunge-93 2D Self-Modifying Grid Virtual Machine
+// Befunge-93 / Funge-98 2D Self-Modifying Grid Virtual Machine
 interface Props {
   lang?: 'tr' | 'en';
 }
@@ -12,11 +12,17 @@ const labels = {
     cartridges: "// EZOTERİK PROGRAM KARTUŞLARI",
     audioOn: "🔊 SES: AÇIK",
     audioOff: "🔇 SES: KAPALI",
-    speed: "VM SAAT FREKANSI",
+    speed: "VM SAAT FREKANSI (OPS/SN)",
     pause: "⏸ DURDUR",
     play: "▶ ÇALIŞTIR",
     step: "⏭ ADIM",
     reset: "🔄 SIFIRLA",
+    plusRegimes: "// FUNGE-98 CONCURRENT & ISI HARİTASI",
+    concurrentToggle: "🧵 't' ÇOKLU-IP",
+    heatmapToggle: "🔥 'p'/'g' İZİ",
+    threadsLabel: "AKTİF IP:",
+    rwLabel: "BELLEK G/P:",
+    inspectorLabel: "HÜCRE:",
     tip: "💡 İPUCU: 2D ızgara üzerindeki komutları canlı düzenlemek için herhangi bir hücreye tıklayın."
   },
   en: {
@@ -24,11 +30,17 @@ const labels = {
     cartridges: "// PRELOADED ESOTERIC CARTRIDGES",
     audioOn: "🔊 AUDIO: ON",
     audioOff: "🔇 AUDIO: OFF",
-    speed: "EXECUTION CLOCK SPEED",
+    speed: "CLOCK FREQUENCY (OPS/SEC)",
     pause: "⏸ PAUSE",
     play: "▶ RUN",
     step: "⏭ STEP",
     reset: "↺ RESET",
+    plusRegimes: "// FUNGE-98 CONCURRENT & HEATMAP",
+    concurrentToggle: "🧵 't' MULTI-IP",
+    heatmapToggle: "🔥 'p'/'g' HEAT",
+    threadsLabel: "ACTIVE IPs:",
+    rwLabel: "MEM G/P:",
+    inspectorLabel: "CELL:",
     tip: "💡 TIP: Click on any matrix grid cell to live-edit the self-modifying Befunge byte code."
   }
 }[lang === 'en' ? 'en' : 'tr'];
@@ -47,6 +59,7 @@ const labels = {
       <div class="font-black text-sm uppercase flex items-center space-x-1.5 truncate">
         <span class="w-2.5 h-2.5 bg-[#00f0ff] inline-block border border-black animate-pulse"></span>
         <span>{labels.title}</span>
+        <span id="befunge-plus-badge" class="hidden px-1 py-0.5 bg-[#ff2a85] text-white text-[9px] font-black border border-black">PLUS</span>
       </div>
       <div class="flex items-center space-x-1.5 flex-shrink-0 ml-2">
         <button 
@@ -100,6 +113,27 @@ const labels = {
           <button class="befunge-preset brutal-btn py-1 px-1.5 text-left bg-white text-black" data-prog="factorial">
             04. ⚡ Factorial Loop
           </button>
+          <button class="befunge-preset brutal-btn py-1 px-1.5 text-left bg-white text-black" data-prog="selfmod">
+            05. 🛠️ Self-Modifying
+          </button>
+          <button class="befunge-preset brutal-btn py-1 px-1.5 text-left bg-white text-black" data-prog="forkbomb">
+            06. 🧵 DNA Fork-Bomb
+          </button>
+        </div>
+      </div>
+
+      <!-- Funge-98 Concurrent & Self-Modifying Heatmap Controls -->
+      <div id="befunge-plus-panel" class="space-y-1.5 pt-1 border-t border-neutral-200">
+        <label class="block font-bold uppercase text-[10px] text-neutral-600">
+          {labels.plusRegimes}
+        </label>
+        <div class="grid grid-cols-2 gap-1.5 text-[10px]">
+          <button id="befunge-concurrent-btn" type="button" class="brutal-btn py-1 px-1.5 bg-[#00f0ff] text-black font-black uppercase">
+            {labels.concurrentToggle}: ON
+          </button>
+          <button id="befunge-heatmap-btn" type="button" class="brutal-btn py-1 px-1.5 bg-[#ff2a85] text-white font-black uppercase">
+            {labels.heatmapToggle}: ON
+          </button>
         </div>
       </div>
 
@@ -119,22 +153,30 @@ const labels = {
 
         <div>
           <div class="flex justify-between text-[10px] font-bold mb-1">
-            <span>CLOCK FREQUENCY (OPS/SEC)</span>
+            <span>{labels.speed}</span>
             <span id="befunge-speed-val" class="text-black font-bold">120 Hz</span>
           </div>
           <input type="range" id="befunge-speed-slider" min="1" max="600" step="5" value="120" class="w-full accent-black cursor-pointer" />
         </div>
       </div>
 
-      <!-- Stack & Output Tape Gauge -->
+      <!-- Stack, Thread Telemetry & Output Tape Gauge -->
       <div class="p-2 bg-black text-[#00f0ff] border border-neutral-800 font-mono text-[11px] space-y-1">
         <div class="flex justify-between border-b border-neutral-800 pb-1">
           <span class="text-neutral-400">STACK:</span>
           <span id="befunge-stack-view" class="text-[#ffe600] truncate max-w-[170px]">[ empty ]</span>
         </div>
-        <div class="flex justify-between pt-0.5">
+        <div class="flex justify-between border-b border-neutral-800 pb-1 pt-0.5">
           <span class="text-neutral-400">STDOUT:</span>
           <span id="befunge-stdout-view" class="text-[#a3e635] truncate max-w-[170px] font-bold"></span>
+        </div>
+        <div class="flex justify-between text-[10px] pt-0.5 text-neutral-300">
+          <span>{labels.threadsLabel} <strong id="befunge-threads-view" class="text-[#00f0ff]">1</strong></span>
+          <span>{labels.rwLabel} <strong id="befunge-rw-view" class="text-[#ff2a85]">0 / 0</strong></span>
+        </div>
+        <div class="flex justify-between text-[10px] pt-0.5 text-neutral-400 border-t border-neutral-900">
+          <span>{labels.inspectorLabel}</span>
+          <span id="befunge-cell-inspector" class="text-white font-bold">[0, 0] '2' (50)</span>
         </div>
       </div>
 
@@ -143,19 +185,30 @@ const labels = {
       </div>
     </div>
   </div>
+
+  <!-- Instruction Footer -->
+  <div class="absolute bottom-3 right-4 z-10 hidden sm:flex items-center space-x-2 bg-black/80 text-white font-mono text-[11px] px-3 py-1.5 border border-neutral-700 pointer-events-none">
+    <span class="text-[#00f0ff]">CLICK CELL</span>: Paint / Edit Instruction | 
+    <span class="text-[#ffe600]">'p' / 'g'</span>: Self-Modifying Memory | 
+    <span class="text-[#ff2a85]">'t'</span>: Funge-98 Split | 
+    <span class="text-[#a3e635]">TOROIDAL</span>: 80×25 Wrapped Grid
+  </div>
 </div>
 
 <script>
   import {
     createBefungeVm,
     stepBefungeVm,
+    decayBefungeHeatmaps,
     BEFUNGE_COLS,
     BEFUNGE_ROWS,
+    BEFUNGE_PROGRAMS,
     type BefungeVmState,
   } from '../../utils/sandboxes/befungeVmCore.ts';
 
   let rafId: number | null = null;
   let audioCtx: AudioContext | null = null;
+  let masterLimiter: DynamicsCompressorNode | null = null;
   let onResize: (() => void) | null = null;
 
   function initBefungeVm() {
@@ -174,12 +227,532 @@ const labels = {
     if (!ctx) return;
     canvas.style.touchAction = 'none';
 
-    // HUD Collapse toggle
+    const COLS = BEFUNGE_COLS;
+    const ROWS = BEFUNGE_ROWS;
+    let focusTimer: number | null = null;
+
+    let currentProg = 'primes';
+    let concurrentMode = true;
+    let showHeatmap = true;
+    let isPlusMode = container?.getAttribute('data-plus-active') === 'true';
+
+    let vm: BefungeVmState = createBefungeVm(
+      BEFUNGE_PROGRAMS.primes.join('\n'),
+      '',
+      concurrentMode,
+    );
+    let running = false;
+    let isAwaitingInput = false;
+    let clockHz = 120;
+    let lastClockTime = 0;
+
+    function loadProgram(name: string) {
+      currentProg = name;
+      const lines = BEFUNGE_PROGRAMS[name] || BEFUNGE_PROGRAMS.primes;
+      vm = createBefungeVm(lines.join('\n'), '', concurrentMode);
+      running = false;
+      isAwaitingInput = false;
+      updatePlayBtn();
+      updateGauges();
+      updateInspector(0, 0);
+    }
+
+    // In-HUD Non-Blocking Modal Input Handler
+    const inputModal = document.getElementById('befunge-input-modal');
+    const inputTitle = document.getElementById('befunge-input-title');
+    const inputPrompt = document.getElementById('befunge-input-prompt');
+    const inputField = document.getElementById('befunge-input-field') as HTMLInputElement | null;
+    const inputSubmit = document.getElementById('befunge-input-submit');
+    const inputCancel = document.getElementById('befunge-input-cancel');
+
+    let pendingInputCallback: ((val: string | null) => void) | null = null;
+
+    function requestVmInput(
+      title: string,
+      promptText: string,
+      defaultVal: string,
+      cb: (val: string | null) => void,
+    ) {
+      isAwaitingInput = true;
+      if (inputTitle) inputTitle.textContent = title;
+      if (inputPrompt) inputPrompt.textContent = promptText;
+      if (inputField) {
+        inputField.value = defaultVal;
+      }
+      if (inputModal) inputModal.classList.remove('hidden');
+      pendingInputCallback = cb;
+      if (focusTimer !== null) clearTimeout(focusTimer);
+      focusTimer = window.setTimeout(() => {
+        focusTimer = null;
+        inputField?.focus();
+      }, 50);
+    }
+
+    function closeVmInput(submit: boolean) {
+      isAwaitingInput = false;
+      if (inputModal) inputModal.classList.add('hidden');
+      if (pendingInputCallback) {
+        const val = submit && inputField ? inputField.value : null;
+        const cb = pendingInputCallback;
+        pendingInputCallback = null;
+        cb(val);
+      }
+    }
+
+    inputSubmit?.addEventListener('click', (e) => {
+      e.stopPropagation();
+      closeVmInput(true);
+    });
+
+    inputCancel?.addEventListener('click', (e) => {
+      e.stopPropagation();
+      closeVmInput(false);
+    });
+
+    inputField?.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') {
+        e.preventDefault();
+        closeVmInput(true);
+      } else if (e.key === 'Escape') {
+        e.preventDefault();
+        closeVmInput(false);
+      }
+    });
+
+    // WebAudio Bleeps (throttled to max ~20/s with DynamicsCompressorNode limiter)
+    let isAudioOn = false;
+    let lastTick = 0;
+
+    function playTickSound(freq: number) {
+      if (!isAudioOn || !audioCtx || freq <= 0) return;
+      const tickNow = performance.now();
+      if (tickNow - lastTick < 50) return;
+      lastTick = tickNow;
+      try {
+        const osc = audioCtx.createOscillator();
+        const g = audioCtx.createGain();
+        osc.type = isPlusMode ? 'triangle' : 'square';
+        osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
+        g.gain.setValueAtTime(0.025, audioCtx.currentTime);
+        g.gain.exponentialRampToValueAtTime(0.0001, audioCtx.currentTime + 0.045);
+        osc.connect(g);
+        g.connect(masterLimiter ?? audioCtx.destination);
+        osc.onended = () => {
+          try { osc.disconnect(); } catch {}
+          try { g.disconnect(); } catch {}
+        };
+        osc.start();
+        osc.stop(audioCtx.currentTime + 0.045);
+      } catch {}
+    }
+
+    function toggleAudio() {
+      if (!audioCtx) {
+        const AudioContextClass = window.AudioContext || (window as any).webkitAudioContext;
+        audioCtx = new AudioContextClass();
+        masterLimiter = audioCtx.createDynamicsCompressor();
+        masterLimiter.threshold.setValueAtTime(-12, audioCtx.currentTime);
+        masterLimiter.knee.setValueAtTime(10, audioCtx.currentTime);
+        masterLimiter.ratio.setValueAtTime(12, audioCtx.currentTime);
+        masterLimiter.attack.setValueAtTime(0.003, audioCtx.currentTime);
+        masterLimiter.release.setValueAtTime(0.15, audioCtx.currentTime);
+        masterLimiter.connect(audioCtx.destination);
+      }
+      if (audioCtx.state === 'suspended') {
+        audioCtx.resume();
+      }
+      isAudioOn = !isAudioOn;
+      const btn = document.getElementById('befunge-audio-btn');
+      if (btn) {
+        btn.textContent = isAudioOn ? '🔊 AUDIO: ON' : '🔈 AUDIO: OFF';
+        btn.className = isAudioOn
+          ? 'px-2 py-0.5 bg-[#ff2a85] text-white font-black uppercase border border-black text-[10px] cursor-pointer'
+          : 'px-2 py-0.5 bg-[#ffe600] text-black font-black uppercase border border-black text-[10px] cursor-pointer';
+      }
+    }
+
+    function step() {
+      const activeThread = vm.threads[0];
+      const peekChar = activeThread
+        ? String.fromCharCode(vm.grid[activeThread.y * COLS + activeThread.x])
+        : ' ';
+
+      if (activeThread && !activeThread.stringMode && !vm.inputQueue) {
+        switch (peekChar) {
+          case '&': {
+            const wasRunning = running;
+            running = false;
+            updatePlayBtn();
+            requestVmInput(
+              'BEFUNGE INTEGER INPUT (&)',
+              'Enter integer value for stack:',
+              '6',
+              (inp) => {
+                const parsed = parseInt(inp || '6', 10);
+                const num = Number.isFinite(parsed) ? parsed : 0;
+                vm.inputQueue = `${num} `;
+                stepBefungeVm(vm);
+                playTickSound(550);
+                updateGauges();
+                if (wasRunning) {
+                  running = true;
+                  updatePlayBtn();
+                }
+              },
+            );
+            return;
+          }
+          case '~': {
+            const wasRunning = running;
+            running = false;
+            updatePlayBtn();
+            requestVmInput(
+              'BEFUNGE CHAR INPUT (~)',
+              'Enter 1 character for stack:',
+              'A',
+              (inp) => {
+                const ch = inp && inp.length > 0 ? inp[0] : 'A';
+                vm.inputQueue = ch;
+                stepBefungeVm(vm);
+                playTickSound(550);
+                updateGauges();
+                if (wasRunning) {
+                  running = true;
+                  updatePlayBtn();
+                }
+              },
+            );
+            return;
+          }
+        }
+      }
+
+      const status = stepBefungeVm(vm);
+      if (vm.stdout.length > 2000) {
+        vm.stdout = vm.stdout.slice(-2000);
+      }
+
+      if (vm.lastFreq > 0) {
+        playTickSound(vm.lastFreq);
+      }
+
+      if (status === 'halted') {
+        running = false;
+        updatePlayBtn();
+        playTickSound(200);
+      }
+
+      updateGauges();
+    }
+
+    function updateGauges() {
+      const stackView = document.getElementById('befunge-stack-view');
+      if (stackView) {
+        const items = Array.from(vm.stack.subarray(0, vm.stackTop));
+        stackView.textContent = items.length ? `[ ${items.slice(-6).join(', ')} ]` : '[ empty ]';
+      }
+      const stdoutView = document.getElementById('befunge-stdout-view');
+      if (stdoutView) {
+        stdoutView.textContent = vm.stdout ? vm.stdout.slice(-25) : '';
+      }
+      const threadsView = document.getElementById('befunge-threads-view');
+      if (threadsView) {
+        threadsView.textContent = `${vm.threads.length}`;
+      }
+      const rwView = document.getElementById('befunge-rw-view');
+      if (rwView) {
+        rwView.textContent = `${vm.getCount} / ${vm.putCount}`;
+      }
+    }
+
+    function updateInspector(col: number, row: number) {
+      const inspectorEl = document.getElementById('befunge-cell-inspector');
+      if (!inspectorEl) return;
+      if (col < 0 || col >= COLS || row < 0 || row >= ROWS) return;
+      const code = vm.grid[row * COLS + col];
+      const ch = code >= 32 && code <= 126 ? String.fromCharCode(code) : '?';
+      inspectorEl.textContent = `[${col}, ${row}] '${ch}' (${code})`;
+    }
+
+    function updatePlayBtn() {
+      const btn = document.getElementById('befunge-play-btn');
+      if (btn) {
+        btn.textContent = running ? '⏸ PAUSE' : '▶ RUN';
+        btn.className = running
+          ? 'flex-1 brutal-btn py-1 px-2 bg-[#ff2a85] font-black text-white'
+          : 'flex-1 brutal-btn py-1 px-2 bg-[#00f0ff] font-black text-black';
+      }
+    }
+
+    loadProgram('primes');
+
+    // UI Hookups
+    document.getElementById('befunge-play-btn')?.addEventListener('click', () => {
+      if (vm.halted) {
+        loadProgram(currentProg);
+      }
+      running = !running;
+      updatePlayBtn();
+    });
+    document.getElementById('befunge-step-btn')?.addEventListener('click', () => {
+      running = false;
+      updatePlayBtn();
+      step();
+    });
+    document.getElementById('befunge-reset-btn')?.addEventListener('click', () => {
+      loadProgram(currentProg);
+    });
+    document.getElementById('befunge-audio-btn')?.addEventListener('click', toggleAudio);
+
+    const concurrentBtn = document.getElementById('befunge-concurrent-btn');
+    const heatmapBtn = document.getElementById('befunge-heatmap-btn');
+
+    function syncPlusButtons() {
+      if (concurrentBtn) {
+        concurrentBtn.textContent = `🧵 't' MULTI-IP: ${concurrentMode ? 'ON' : 'OFF'}`;
+        concurrentBtn.className = concurrentMode
+          ? 'brutal-btn py-1 px-1.5 bg-[#00f0ff] text-black font-black uppercase'
+          : 'brutal-btn py-1 px-1.5 bg-neutral-200 text-neutral-700 font-bold uppercase';
+      }
+      if (heatmapBtn) {
+        heatmapBtn.textContent = `🔥 'p'/'g' HEAT: ${showHeatmap ? 'ON' : 'OFF'}`;
+        heatmapBtn.className = showHeatmap
+          ? 'brutal-btn py-1 px-1.5 bg-[#ff2a85] text-white font-black uppercase'
+          : 'brutal-btn py-1 px-1.5 bg-neutral-200 text-neutral-700 font-bold uppercase';
+      }
+    }
+
+    concurrentBtn?.addEventListener('click', () => {
+      concurrentMode = !concurrentMode;
+      vm.concurrentMode = concurrentMode;
+      syncPlusButtons();
+    });
+
+    heatmapBtn?.addEventListener('click', () => {
+      showHeatmap = !showHeatmap;
+      syncPlusButtons();
+    });
+
+    const plusBadge = document.getElementById('befunge-plus-badge');
+    const onPlusToggle = (e: Event) => {
+      const customEvent = e as CustomEvent<{ active?: boolean }>;
+      isPlusMode = Boolean(customEvent.detail?.active);
+      plusBadge?.classList.toggle('hidden', !isPlusMode);
+      if (isPlusMode) {
+        concurrentMode = true;
+        showHeatmap = true;
+        vm.concurrentMode = true;
+        syncPlusButtons();
+      }
+    };
+    container?.addEventListener('sandbox:plus-toggle', onPlusToggle);
+    if (isPlusMode) {
+      plusBadge?.classList.remove('hidden');
+    }
+
+    document.querySelectorAll('.befunge-preset').forEach((btn) => {
+      btn.addEventListener('click', (e) => {
+        const target = e.currentTarget as HTMLElement;
+        const prog = target.getAttribute('data-prog');
+        if (prog && BEFUNGE_PROGRAMS[prog]) {
+          currentProg = prog;
+          document.querySelectorAll('.befunge-preset').forEach((b) => {
+            b.className = 'befunge-preset brutal-btn py-1 px-1.5 text-left bg-white text-black';
+          });
+          target.className = 'befunge-preset brutal-btn py-1 px-1.5 text-left bg-[#ffe600] text-black font-bold';
+          loadProgram(prog);
+        }
+      });
+    });
+
+    const speedSlider = document.getElementById('befunge-speed-slider') as HTMLInputElement;
+    const speedVal = document.getElementById('befunge-speed-val');
+    speedSlider?.addEventListener('input', (e) => {
+      const hz = parseInt((e.target as HTMLInputElement).value, 10);
+      if (!Number.isFinite(hz)) return;
+      clockHz = Math.max(1, Math.min(600, hz));
+      if (speedVal) speedVal.textContent = `${clockHz} Hz`;
+    });
+
+    // Interactive Paint / Edit on Grid (pointer events: mouse + touch)
+    canvas.addEventListener('pointerdown', (e) => {
+      const rect = canvas.getBoundingClientRect();
+      const clickX = e.clientX - rect.left;
+      const clickY = e.clientY - rect.top;
+      const viewW = canvas.clientWidth || rect.width || 1;
+      const viewH = canvas.clientHeight || rect.height || 1;
+      const cellW = viewW / COLS;
+      const cellH = viewH / ROWS;
+      const col = Math.floor(clickX / cellW);
+      const row = Math.floor(clickY / cellH);
+      if (row >= 0 && row < ROWS && col >= 0 && col < COLS) {
+        updateInspector(col, row);
+        const currentChar = String.fromCharCode(vm.grid[row * COLS + col] || 32);
+        requestVmInput(
+          `EDIT CELL [${col}, ${row}]`,
+          'Enter 1 character instruction (e.g. >, <, ^, v, +, :, p, g, t, @):',
+          currentChar,
+          (char) => {
+            if (char && char.length > 0) {
+              const idx = row * COLS + col;
+              vm.grid[idx] = char.charCodeAt(0) & 0xff;
+              vm.writeHeat[idx] = 1.0;
+              updateInspector(col, row);
+            }
+          },
+        );
+      }
+    });
+
+    canvas.addEventListener('pointermove', (e) => {
+      const rect = canvas.getBoundingClientRect();
+      const viewW = canvas.clientWidth || rect.width || 1;
+      const viewH = canvas.clientHeight || rect.height || 1;
+      const col = Math.floor((e.clientX - rect.left) / (viewW / COLS));
+      const row = Math.floor((e.clientY - rect.top) / (viewH / ROWS));
+      if (row >= 0 && row < ROWS && col >= 0 && col < COLS) {
+        updateInspector(col, row);
+      }
+    });
+
+    // Resize (wrapper rect + DPR)
+    function resize() {
+      const host = canvas.parentElement || container;
+      const rect = host?.getBoundingClientRect();
+      if (!rect) return;
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      canvas.width = Math.max(1, Math.round(rect.width * dpr));
+      canvas.height = Math.max(1, Math.round(rect.height * dpr));
+      ctx?.setTransform(dpr, 0, 0, dpr, 0, 0);
+    }
+    resize();
+    onResize = resize;
+    window.addEventListener('resize', onResize);
+
+    const THREAD_PALETTE = ['#ff2a85', '#00f0ff', '#ffe600', '#a3e635', '#c084fc', '#fb923c'];
+
+    // Render Grid (CSS-px coords: ctx has DPR setTransform)
+    function render(now: number) {
+      rafId = requestAnimationFrame(render);
+      if (!ctx) return;
+      const viewW = canvas.clientWidth || 0;
+      const viewH = canvas.clientHeight || 0;
+      if (!viewW || !viewH) return;
+
+      // Run clock cycles based on clockHz
+      if (running && !isAwaitingInput) {
+        const interval = 1000 / clockHz;
+        if (now - lastClockTime > 500) {
+          lastClockTime = now - interval;
+        }
+        let cycles = 0;
+        while (now - lastClockTime >= interval && cycles < 20) {
+          step();
+          lastClockTime += interval;
+          cycles++;
+          if (!running || isAwaitingInput) break;
+        }
+      } else {
+        lastClockTime = now;
+      }
+
+      decayBefungeHeatmaps(vm, 0.92);
+
+      const cellW = viewW / COLS;
+      const cellH = viewH / ROWS;
+
+      // Dark background
+      ctx.fillStyle = '#06060c';
+      ctx.fillRect(0, 0, viewW, viewH);
+
+      // Grid lines
+      ctx.strokeStyle = '#121220';
+      ctx.lineWidth = 0.5;
+      for (let r = 0; r <= ROWS; r++) {
+        ctx.beginPath();
+        ctx.moveTo(0, r * cellH);
+        ctx.lineTo(viewW, r * cellH);
+        ctx.stroke();
+      }
+      for (let c = 0; c <= COLS; c++) {
+        ctx.beginPath();
+        ctx.moveTo(c * cellW, 0);
+        ctx.lineTo(c * cellW, viewH);
+        ctx.stroke();
+      }
+
+      // Draw Heatmap & Characters
+      ctx.font = `${Math.floor(cellH * 0.7)}px monospace`;
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+
+      for (let r = 0; r < ROWS; r++) {
+        for (let c = 0; c < COLS; c++) {
+          const idx = r * COLS + c;
+          const x = c * cellW;
+          const y = r * cellH;
+
+          if (showHeatmap) {
+            const eHeat = vm.execHeat[idx];
+            const rHeat = vm.readHeat[idx];
+            const wHeat = vm.writeHeat[idx];
+            if (wHeat > 0.02) {
+              ctx.fillStyle = `rgba(255, 0, 85, ${wHeat * 0.55})`;
+              ctx.fillRect(x, y, cellW, cellH);
+            } else if (rHeat > 0.02) {
+              ctx.fillStyle = `rgba(163, 230, 53, ${rHeat * 0.45})`;
+              ctx.fillRect(x, y, cellW, cellH);
+            } else if (eHeat > 0.02) {
+              ctx.fillStyle = `rgba(0, 240, 255, ${eHeat * 0.3})`;
+              ctx.fillRect(x, y, cellW, cellH);
+            }
+          }
+
+          let ipThreadIndex = -1;
+          for (let ti = 0; ti < vm.threads.length; ti++) {
+            const t = vm.threads[ti];
+            if (t.x === c && t.y === r) {
+              ipThreadIndex = ti;
+              break;
+            }
+          }
+
+          const code = vm.grid[idx];
+          const char = String.fromCharCode(code);
+
+          if (ipThreadIndex >= 0) {
+            ctx.fillStyle = THREAD_PALETTE[ipThreadIndex % THREAD_PALETTE.length];
+            ctx.fillRect(x, y, cellW, cellH);
+            ctx.fillStyle = '#000000';
+            if (code !== 32) {
+              ctx.fillText(char, x + cellW / 2, y + cellH / 2);
+            }
+          } else if (code !== 32) {
+            if (char >= '0' && char <= '9') {
+              ctx.fillStyle = '#ffe600';
+            } else if (char === '>' || char === '<' || char === '^' || char === 'v' || char === '?') {
+              ctx.fillStyle = '#00f0ff';
+            } else if (char === '+' || char === '-' || char === '*' || char === '/' || char === '%') {
+              ctx.fillStyle = '#a3e635';
+            } else if (char === 'g' || char === 'p' || char === 't') {
+              ctx.fillStyle = '#ff0055';
+            } else {
+              ctx.fillStyle = '#b0b8c4';
+            }
+            ctx.fillText(char, x + cellW / 2, y + cellH / 2);
+          }
+        }
+      }
+    }
+
+    rafId = requestAnimationFrame(render);
+
+    // Standardized Option A Responsive HUD Wiring
+    const isMobile = window.matchMedia('(max-width: 767px)').matches;
+    let isHudCollapsed = isMobile;
     const hudHeader = document.getElementById('befunge-hud-header');
     const hudBody = document.getElementById('befunge-hud-body');
     const btnToggleHud = document.getElementById('btn-toggle-hud');
-    const isMobile = window.matchMedia('(max-width: 767px)').matches;
-    let isHudCollapsed = isMobile;
 
     function toggleHud(forceState?: boolean) {
       isHudCollapsed = forceState !== undefined ? forceState : !isHudCollapsed;
@@ -203,291 +776,6 @@ const labels = {
       toggleHud();
     });
 
-    const PROGRAMS: Record<string, string[]> = {
-      primes: [
-        '2>:3g" "-!v\\g" "*::*v',
-        ' /p3" ":-1  <        >',
-        '>  #v:#_>#:\\1+:99+*4+g*1+v',
-        ':  p                 v   <',
-        '>  ^           <     <    ',
-        '                     >   ^',
-        '2 3 5 7 11 13 17 19 23 29 ',
-        '31 37 41 43 47 53 59 61 67',
-        '71 73 79 83 89 97 101 103 ',
-      ],
-      quine: [
-        ':0g,:93+`#@_1+',
-        '>00g:1+00p:80`#@_00g,1+v',
-        '^                      <',
-      ],
-      dna: [
-        '>?v?v?v?v?v?v?v?v?v?v?v',
-        '>/\\/\\/\\/\\/\\/\\/\\/\\/\\/\\/v',
-        '^                      <',
-      ],
-      factorial: [
-        '&>:1-:v v *_$.@',
-        ' ^    _$>\\:^    ',
-        '6               ',
-      ],
-    };
-
-    let currentProgram = 'primes';
-    let vm: BefungeVmState = createBefungeVm(PROGRAMS.primes.join('\n'));
-    let running = false;
-    let clockHz = 120;
-    let lastClockTime = 0;
-    const cellGlow = new Float32Array(BEFUNGE_COLS * BEFUNGE_ROWS);
-
-    function loadProgram(name: string) {
-      currentProgram = name;
-      const lines = PROGRAMS[name] || PROGRAMS.primes;
-      vm = createBefungeVm(lines.join('\n'));
-      cellGlow.fill(0);
-      running = false;
-      updatePlayBtn();
-      updateGauges();
-    }
-
-    // Modal Input Hookup
-    const inputModal = document.getElementById('befunge-input-modal');
-    const inputTitle = document.getElementById('befunge-input-title');
-    const inputPrompt = document.getElementById('befunge-input-prompt');
-    const inputField = document.getElementById('befunge-input-field') as HTMLInputElement | null;
-    const inputSubmit = document.getElementById('befunge-input-submit');
-    const inputCancel = document.getElementById('befunge-input-cancel');
-
-    let isAwaitingInput = false;
-
-    function requestInput(title: string, promptText: string, defaultVal: string) {
-      isAwaitingInput = true;
-      if (inputTitle) inputTitle.textContent = title;
-      if (inputPrompt) inputPrompt.textContent = promptText;
-      if (inputField) {
-        inputField.value = defaultVal;
-      }
-      if (inputModal) inputModal.classList.remove('hidden');
-      setTimeout(() => inputField?.focus(), 50);
-    }
-
-    function closeInput(submitted: boolean) {
-      isAwaitingInput = false;
-      if (inputModal) inputModal.classList.add('hidden');
-      if (submitted && inputField) {
-        vm.inputQueue += inputField.value;
-      }
-    }
-
-    inputSubmit?.addEventListener('click', (e) => {
-      e.stopPropagation();
-      closeInput(true);
-    });
-
-    inputCancel?.addEventListener('click', (e) => {
-      e.stopPropagation();
-      closeInput(false);
-    });
-
-    // WebAudio
-    let isAudioOn = false;
-
-    function playTickSound(freq: number) {
-      if (!isAudioOn || !audioCtx) return;
-      try {
-        const osc = audioCtx.createOscillator();
-        const g = audioCtx.createGain();
-        osc.type = 'square';
-        osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
-        g.gain.setValueAtTime(0.02, audioCtx.currentTime);
-        g.gain.exponentialRampToValueAtTime(0.0001, audioCtx.currentTime + 0.04);
-        osc.connect(g);
-        g.connect(audioCtx.destination);
-        osc.start();
-        osc.stop(audioCtx.currentTime + 0.04);
-      } catch {}
-    }
-
-    function toggleAudio() {
-      if (!audioCtx) {
-        const AudioContextClass = window.AudioContext || (window as any).webkitAudioContext;
-        audioCtx = new AudioContextClass();
-      }
-      if (audioCtx.state === 'suspended') audioCtx.resume();
-      isAudioOn = !isAudioOn;
-
-      const btn = document.getElementById('befunge-audio-btn');
-      if (btn) {
-        btn.textContent = isAudioOn ? '🔊 AUDIO: ON' : '🔈 AUDIO: OFF';
-        btn.className = isAudioOn
-          ? 'px-2 py-0.5 bg-[#ff2a85] text-white font-black uppercase border border-black text-[10px] cursor-pointer'
-          : 'px-2 py-0.5 bg-[#ffe600] text-black font-black uppercase border border-black text-[10px] cursor-pointer';
-      }
-    }
-
-    function stepOnce() {
-      cellGlow[vm.y * vm.cols + vm.x] = 1.0;
-      const status = stepBefungeVm(vm);
-
-      if (status === 'waiting_input') {
-        running = false;
-        updatePlayBtn();
-        requestInput('BEFUNGE INPUT REQUIRED', 'Enter value for standard input:', '6');
-      } else if (status === 'halted') {
-        running = false;
-        updatePlayBtn();
-      }
-
-      playTickSound(300 + (vm.stackTop > 0 ? (vm.stack[vm.stackTop - 1] % 20) * 20 : 0));
-      updateGauges();
-    }
-
-    function updateGauges() {
-      const stackView = document.getElementById('befunge-stack-view');
-      if (stackView) {
-        const items = Array.from(vm.stack.subarray(0, vm.stackTop));
-        stackView.textContent = items.length > 0 ? `[ ${items.slice(-6).join(', ')} ]` : '[ empty ]';
-      }
-      const stdoutView = document.getElementById('befunge-stdout-view');
-      if (stdoutView) {
-        stdoutView.textContent = vm.stdout.length > 0 ? vm.stdout.slice(-25) : '';
-      }
-    }
-
-    function updatePlayBtn() {
-      const btn = document.getElementById('befunge-play-btn');
-      if (btn) {
-        btn.textContent = running ? '⏸ PAUSE' : '▶ RUN';
-        btn.className = running
-          ? 'flex-1 brutal-btn py-1 px-2 bg-[#ff2a85] font-black text-white'
-          : 'flex-1 brutal-btn py-1 px-2 bg-[#00f0ff] font-black text-black';
-      }
-    }
-
-    // UI Hookups
-    document.querySelectorAll('.befunge-preset').forEach((btn) => {
-      btn.addEventListener('click', (e) => {
-        const target = e.currentTarget as HTMLElement;
-        const prog = target.getAttribute('data-prog');
-        if (prog && PROGRAMS[prog]) {
-          document.querySelectorAll('.befunge-preset').forEach((b) => {
-            b.className = 'befunge-preset brutal-btn py-1 px-1.5 text-left bg-white text-black';
-          });
-          target.className = 'befunge-preset brutal-btn py-1 px-1.5 text-left bg-[#ffe600] text-black font-bold';
-          loadProgram(prog);
-        }
-      });
-    });
-
-    document.getElementById('befunge-play-btn')?.addEventListener('click', () => {
-      running = !running;
-      updatePlayBtn();
-    });
-
-    document.getElementById('befunge-step-btn')?.addEventListener('click', () => {
-      running = false;
-      updatePlayBtn();
-      stepOnce();
-    });
-
-    document.getElementById('befunge-reset-btn')?.addEventListener('click', () => {
-      loadProgram(currentProgram);
-    });
-
-    const speedSlider = document.getElementById('befunge-speed-slider') as HTMLInputElement;
-    speedSlider?.addEventListener('input', (e) => {
-      const parsed = parseInt((e.target as HTMLInputElement).value, 10);
-      if (Number.isFinite(parsed)) {
-        clockHz = Math.max(1, Math.min(600, parsed));
-        const val = document.getElementById('befunge-speed-val');
-        if (val) val.textContent = `${clockHz} Hz`;
-      }
-    });
-
-    document.getElementById('befunge-audio-btn')?.addEventListener('click', toggleAudio);
-
-    // Click cell to edit character
-    canvas.addEventListener('click', (e) => {
-      const rect = canvas.getBoundingClientRect();
-      const cellW = rect.width / BEFUNGE_COLS;
-      const cellH = rect.height / BEFUNGE_ROWS;
-      const col = Math.floor((e.clientX - rect.left) / cellW);
-      const row = Math.floor((e.clientY - rect.top) / cellH);
-
-      if (col >= 0 && col < BEFUNGE_COLS && row >= 0 && row < BEFUNGE_ROWS) {
-        requestInput(`EDIT CELL (${col}, ${row})`, 'Enter ASCII character:', String.fromCharCode(vm.grid[row * vm.cols + col]));
-      }
-    });
-
-    // Canvas Resize (wrapper rect + DPR)
-    let width = 0;
-    let height = 0;
-
-    function resize() {
-      const host = canvas.parentElement || container;
-      const rect = host?.getBoundingClientRect();
-      if (!rect || !rect.width || !rect.height) return;
-      const dpr = Math.min(window.devicePixelRatio || 1, 2);
-      width = Math.max(1, Math.round(rect.width * dpr));
-      height = Math.max(1, Math.round(rect.height * dpr));
-      canvas.width = width;
-      canvas.height = height;
-      ctx?.setTransform(dpr, 0, 0, dpr, 0, 0);
-    }
-    resize();
-    onResize = resize;
-    window.addEventListener('resize', onResize);
-
-    function loop(now: number) {
-      rafId = requestAnimationFrame(loop);
-      if (!ctx || width === 0 || height === 0) return;
-
-      if (running && !isAwaitingInput && now - lastClockTime > 1000 / clockHz) {
-        lastClockTime = now;
-        stepOnce();
-      }
-
-      const rect = canvas.getBoundingClientRect();
-      ctx.fillStyle = '#05050a';
-      ctx.fillRect(0, 0, rect.width, rect.height);
-
-      const cellW = rect.width / BEFUNGE_COLS;
-      const cellH = rect.height / BEFUNGE_ROWS;
-      const fontSize = Math.max(8, Math.min(14, Math.floor(cellH * 0.75)));
-      ctx.font = `${fontSize}px monospace`;
-      ctx.textAlign = 'center';
-      ctx.textBaseline = 'middle';
-
-      for (let r = 0; r < BEFUNGE_ROWS; r++) {
-        for (let c = 0; c < BEFUNGE_COLS; c++) {
-          const idx = r * BEFUNGE_COLS + c;
-          const code = vm.grid[idx];
-          const x = c * cellW;
-          const y = r * cellH;
-
-          // Decay cell glow
-          if (cellGlow[idx] > 0) {
-            cellGlow[idx] = Math.max(0, cellGlow[idx] - 0.04);
-            ctx.fillStyle = `rgba(0, 240, 255, ${cellGlow[idx] * 0.4})`;
-            ctx.fillRect(x, y, cellW, cellH);
-          }
-
-          // Instruction Pointer Highlight
-          if (c === vm.x && r === vm.y) {
-            ctx.fillStyle = '#ffe600';
-            ctx.fillRect(x, y, cellW, cellH);
-            ctx.fillStyle = '#000000';
-          } else {
-            ctx.fillStyle = code === 32 ? '#1e2030' : '#a3e635';
-          }
-
-          if (code !== 32) {
-            ctx.fillText(String.fromCharCode(code), x + cellW / 2, y + cellH / 2);
-          }
-        }
-      }
-    }
-    loop(performance.now());
-
     const onKeyDown = (e: KeyboardEvent) => {
       if (e.key === 'Tab') {
         const target = e.target as HTMLElement | null;
@@ -500,7 +788,16 @@ const labels = {
 
     const cleanup = () => {
       if (rafId !== null) cancelAnimationFrame(rafId);
+      if (focusTimer !== null) {
+        clearTimeout(focusTimer);
+        focusTimer = null;
+      }
       window.removeEventListener('keydown', onKeyDown);
+      container?.removeEventListener('sandbox:plus-toggle', onPlusToggle);
+      if (masterLimiter) {
+        try { masterLimiter.disconnect(); } catch {}
+        masterLimiter = null;
+      }
       if (audioCtx) {
         audioCtx.close().catch(() => {});
         audioCtx = null;

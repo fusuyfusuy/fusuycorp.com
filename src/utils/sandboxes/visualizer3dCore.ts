@@ -144,18 +144,29 @@ export function synthesizeAcidDemoStep(
   let lowR = 0.0, bandR = 0.0;
 
   const qDamping = Math.max(0.08, 1.0 - Math.min(0.98, resonanceNorm) * 0.90);
-  const attackSamples = Math.max(1, Math.floor(sr * 0.003));
+  const attackSamples = Math.max(1, Math.floor(sr * 0.004));
+  const releaseSamples = Math.max(1, Math.floor(sr * 0.012));
 
   for (let i = 0; i < numSamples; i++) {
     const t = i / numSamples;
     // Exponential filter decay envelope
     const envDecay = Math.exp(-t * 4.2);
-    // Smooth attack and release to prevent speaker clicks
-    const envAmp = Math.min(1.0, i / attackSamples) * Math.exp(-t * 2.8);
+    // Smooth attack, exponential body decay, and exact-zero cosine release tail to prevent truncation clicks
+    const attackEnv = i < attackSamples ? 0.5 * (1.0 - Math.cos(Math.PI * (i / attackSamples))) : 1.0;
+    const rem = numSamples - 1 - i;
+    const releaseEnv = rem < releaseSamples ? 0.5 * (1.0 - Math.cos(Math.PI * (rem / releaseSamples))) : 1.0;
+    const envAmp = attackEnv * releaseEnv * Math.exp(-t * 2.8);
 
-    // Bandlimited saw oscillator approximation + sub harmonic
+    // PolyBLEP bandlimited sawtooth oscillator + sub harmonic
     phase = (phase + phaseInc) % 1.0;
-    const saw = 2.0 * phase - 1.0;
+    let saw = 2.0 * phase - 1.0;
+    if (phase < phaseInc) {
+      const dt = phase / phaseInc;
+      saw -= dt + dt - dt * dt - 1.0;
+    } else if (phase > 1.0 - phaseInc) {
+      const dt = (phase - 1.0) / phaseInc;
+      saw -= dt * dt + dt + dt + 1.0;
+    }
     const sub = Math.sin(Math.PI * 2.0 * (noteHz * 0.5) * (i / sr));
     const rawMono = 0.72 * saw + 0.28 * sub;
 

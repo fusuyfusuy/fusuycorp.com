@@ -173,34 +173,65 @@ export function computeEuclideanPattern(
 }
 
 /**
- * Removes DC offset, applies a 3ms anti-click cosine fade-out at the tail,
- * and normalizes peak amplitude to `targetPeak`.
+ * Removes DC offset, applies anti-click cosine attack & release tapers so both
+ * endpoints are strictly 0.0, and normalizes peak amplitude to `targetPeak`.
  */
 export function finalizePcmBuffer(buf: Float32Array, targetPeak: number): Float32Array {
   const n = buf.length;
   if (n === 0) return buf;
 
-  let sum = 0;
+  // 1. 1-pole high-pass DC blocker (~25 Hz at 44.1 kHz) to eliminate asymmetric transient drift
+  let prevX = 0;
+  let prevY = 0;
+  const rCoeff = 0.996;
   for (let i = 0; i < n; i++) {
-    sum += buf[i];
+    const x = buf[i];
+    const y = x - prevX + rCoeff * prevY;
+    prevX = x;
+    prevY = y;
+    buf[i] = y;
   }
-  const mean = sum / n;
 
-  // Apply DC removal + linear Zero-endpoint ramp so final sample is 0
-  let maxAbs = 0;
-  const tailLen = Math.min(128, Math.floor(n * 0.15));
+  // 2. Apply zero-endpoint half-cosine attack & release tapers
+  const headLen = Math.min(48, Math.max(4, Math.floor(n * 0.025)));
+  const tailLen = Math.min(256, Math.max(8, Math.floor(n * 0.18)));
   const tailStart = n - tailLen;
 
+  let weightedSum = 0;
+  let weightTotal = 0;
+
   for (let i = 0; i < n; i++) {
-    let s = buf[i] - mean;
-    if (i >= tailStart) {
-      const w = 0.5 * (1 + Math.cos(Math.PI * ((i - tailStart) / tailLen)));
-      s *= w;
+    let w = 1.0;
+    if (i < headLen) {
+      w = 0.5 * (1 - Math.cos(Math.PI * (i / headLen)));
+    } else if (i >= tailStart) {
+      w = 0.5 * (1 + Math.cos(Math.PI * ((i - tailStart) / Math.max(1, tailLen - 1))));
     }
+    const s = buf[i] * w;
+    buf[i] = s;
+    weightedSum += s;
+    weightTotal += w;
+  }
+
+  // 3. Remove any residual DC bias modulated by the window so endpoints remain strictly 0.0
+  const dcCorrection = weightTotal > 1e-6 ? weightedSum / weightTotal : 0;
+  let maxAbs = 0;
+
+  for (let i = 0; i < n; i++) {
+    let w = 1.0;
+    if (i < headLen) {
+      w = 0.5 * (1 - Math.cos(Math.PI * (i / headLen)));
+    } else if (i >= tailStart) {
+      w = 0.5 * (1 + Math.cos(Math.PI * ((i - tailStart) / Math.max(1, tailLen - 1))));
+    }
+    const s = buf[i] - dcCorrection * w;
     buf[i] = s;
     const a = Math.abs(s);
     if (a > maxAbs) maxAbs = a;
   }
+
+  buf[0] = 0;
+  buf[n - 1] = 0;
 
   if (maxAbs > 1e-6) {
     const scale = targetPeak / maxAbs;
@@ -325,15 +356,15 @@ export function synthesizeEuclideanVoice(
       return finalizePcmBuffer(buf, 0.45);
     }
     if (voice === 'HIHAT') {
-      // Crystalline FM Metallic Bell Hat
+      // Crystalline FM Metallic Bell Hat (bandlimited 2-op phase modulation)
       const len = Math.floor(sr * 0.055);
       const buf = new Float32Array(len);
-      const fc = 580;
-      const fm = fc * 3.14159;
+      const fc = 540;
+      const fm = fc * 2.4142;
       for (let i = 0; i < len; i++) {
         const t = i / sr;
-        const modIdx = 3.2 * Math.exp(-t / 0.008);
-        const env = Math.min(1, t / 0.001) * Math.exp(-t / 0.014);
+        const modIdx = 1.6 * Math.exp(-t / 0.009);
+        const env = Math.min(1, t / 0.0018) * Math.exp(-t / 0.015);
         buf[i] = Math.sin(twoPi * fc * t + modIdx * Math.sin(twoPi * fm * t)) * env;
       }
       return finalizePcmBuffer(buf, 0.30);
@@ -445,48 +476,56 @@ export function synthesizeEuclideanVoice(
   }
 
   if (voice === 'HIHAT') {
-    // Authentic 6-oscillator metallic percussion tick (zero white-noise hiss)
-    const len = Math.floor(sr * 0.045);
+    // Bandlimited 6-oscillator metallic percussion tick (zero aliasing, zero white-noise hiss)
+    const len = Math.floor(sr * 0.048);
     const buf = new Float32Array(len);
     const ratios = [342, 468, 540, 645, 748, 812];
     let bpLow = 0;
     let bpBand = 0;
-    const fCoeff = 2 * Math.sin((Math.PI * 3200) / sr);
+    const fCoeff = 2 * Math.sin((Math.PI * 2400) / sr);
 
     for (let i = 0; i < len; i++) {
       const t = i / sr;
       let metal = 0;
       for (let r = 0; r < 6; r++) {
-        metal += Math.sin(twoPi * ratios[r] * t) >= 0 ? 0.16 : -0.16;
+        const w = twoPi * ratios[r] * t;
+        metal += (Math.sin(w) + 0.33 * Math.sin(w * 3)) * 0.16;
       }
       bpLow += fCoeff * bpBand;
-      const bpHigh = metal - bpLow - 0.5 * bpBand;
+      const bpHigh = metal - bpLow - 0.55 * bpBand;
       bpBand += fCoeff * bpHigh;
 
-      const env = Math.min(1, t / 0.001) * Math.exp(-t / 0.009);
+      const env = Math.min(1, t / 0.0018) * Math.exp(-t / 0.010);
       buf[i] = bpBand * env;
     }
     return finalizePcmBuffer(buf, 0.30);
   }
 
-  // BASS: 2x-oversampled Chamberlin SVF Resonant Acid Bass in clear mid-bass register
+  // BASS: 2x-oversampled Chamberlin SVF Resonant Acid Bass with bandlimited additive sawtooth
   const len = Math.floor(sr * 0.24);
   const buf = new Float32Array(len);
   const f0 = BASS_PENTATONIC_HZ[noteSlot];
-  let phase = 0;
   let low = 0;
   let band = 0;
 
   for (let i = 0; i < len; i++) {
     const t = i / sr;
-    phase = (phase + f0 / sr) % 1.0;
-    const saw = 2.0 * phase - 1.0;
-    const sub = Math.sin(twoPi * f0 * t);
-    const raw = 0.65 * saw + 0.35 * sub;
+    const w0 = twoPi * f0 * t;
+    // Bandlimited 6-harmonic sawtooth (zero phase jump at t=0, zero Nyquist aliasing)
+    const saw =
+      (Math.sin(w0) -
+        0.5 * Math.sin(w0 * 2) +
+        0.3333 * Math.sin(w0 * 3) -
+        0.25 * Math.sin(w0 * 4) +
+        0.2 * Math.sin(w0 * 5) -
+        0.1667 * Math.sin(w0 * 6)) *
+      0.62;
+    const sub = Math.sin(w0 * 0.5);
+    const raw = 0.68 * saw + 0.32 * sub;
 
-    const cutoff = Math.min(sr * 0.42, 360 + 1850 * Math.exp(-t / 0.055));
+    const cutoff = Math.min(sr * 0.42, 340 + 1650 * Math.exp(-t / 0.055));
     const fCoeff = 2 * Math.sin((Math.PI * cutoff) / (sr * 2));
-    const qDamp = 0.42; // Resonant Q ~ 2.4 without self-oscillation
+    const qDamp = 0.45; // Resonant Q ~ 2.2 without self-oscillation
 
     // 2x oversampled SVF step for stability
     for (let os = 0; os < 2; os++) {
@@ -497,7 +536,7 @@ export function synthesizeEuclideanVoice(
 
     const attack = Math.min(1, t / 0.003);
     const sustain = t < 0.085 ? attack : Math.exp(-(t - 0.085) / 0.055);
-    buf[i] = Math.tanh(1.4 * low) * sustain;
+    buf[i] = Math.tanh(1.35 * low) * sustain;
   }
   return finalizePcmBuffer(buf, 0.48);
 }

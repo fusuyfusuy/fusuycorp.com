@@ -1,11 +1,28 @@
 /**
- * Bifurcation Diagram & Lyapunov Exponent Pure Functional Core.
- * - Logistic, Sine, and Tent 1D iterative map families
- * - Analytical first-order derivatives for Lyapunov calculations
- * - Orbit computation and Lyapunov exponent estimation
+ * Bifurcation Diagram, Feigenbaum Universality & Cobweb Orbit Pure Functional Core.
+ * - 5 canonical 1D unimodal chaotic map families: Logistic, Sine, Tent, Gauss, Ricker
+ * - Analytical first-order derivatives for finite-time Lyapunov exponent λ(r)
+ * - Orbit settling, period detection, and Cobweb diagram (x_{n+1} = f(x_n)) trajectory generation
  */
 
-export type MapFamily = 'logistic' | 'sine' | 'tent';
+export type MapFamily = 'logistic' | 'sine' | 'tent' | 'gauss' | 'ricker';
+
+export const FEIGENBAUM_DELTA = 4.669201609102990671853;
+export const FEIGENBAUM_ALPHA = 2.502907875095892822283;
+
+export interface FeigenbaumLandmark {
+  r: number;
+  label: string;
+  period: string;
+}
+
+export const BIFURCATION_LANDMARKS: readonly FeigenbaumLandmark[] = [
+  { r: 3.0, label: 'r₁ = 3.0000', period: 'P1→P2' },
+  { r: 3.44949, label: 'r₂ = 3.4495', period: 'P2→P4' },
+  { r: 3.54409, label: 'r₃ = 3.5441', period: 'P4→P8' },
+  { r: 3.5699456, label: 'r∞ = 3.5699', period: 'CHAOS' },
+  { r: 3.828427, label: 'r_P3 = 3.8284', period: 'P3 ISLAND' },
+];
 
 export interface ChaoticMapStep {
   nextX: number;
@@ -13,7 +30,7 @@ export interface ChaoticMapStep {
 }
 
 /**
- * Evaluates f_r(x) and analytical f'_r(x) for the given 1D chaotic map family.
+ * Evaluates f_r(x) and analytical f'_r(x) for the given 1D chaotic map family on x in [0, 1].
  */
 export function evaluateChaoticMap(family: MapFamily, r: number, x: number): ChaoticMapStep {
   switch (family) {
@@ -32,27 +49,41 @@ export function evaluateChaoticMap(family: MapFamily, r: number, x: number): Cha
       return { nextX, derivative };
     }
     case 'tent': {
-      // f_r(x) = r * min(x, 1 - x)
-      // f'_r(x) = r if x < 0.5, -r if x > 0.5, 0 at 0.5
-      let nextX: number;
-      let derivative: number;
+      // Supports direct tent slope r in [0, 2] as well as [2.8, 4.0] viewport sweep mapped to mu in [1.0, 2.0]
+      const mu = r <= 2.0001 ? r : Math.max(0.5, Math.min(2.0, 1.0 + (r - 2.8) / 1.2));
       if (x < 0.5) {
-        nextX = r * x;
-        derivative = r;
+        return { nextX: mu * x, derivative: mu };
       } else if (x > 0.5) {
-        nextX = r * (1.0 - x);
-        derivative = -r;
-      } else {
-        nextX = r * 0.5;
-        derivative = 0;
+        return { nextX: mu * (1.0 - x), derivative: -mu };
       }
+      return { nextX: mu * 0.5, derivative: 0 };
+    }
+    case 'gauss': {
+      // Gauss "Mouse" map u_{n+1} = exp(-alpha * u_n^2) + beta normalized to x in [0, 1]
+      const alpha = 6.2;
+      const beta = -0.9 + 0.65 * ((r - 2.8) / 1.2);
+      const u = 1.9 * x - 0.9;
+      const expTerm = Math.exp(-alpha * u * u);
+      const nextU = expTerm + beta;
+      const nextX = Math.max(0.0, Math.min(1.0, (nextU + 0.9) / 1.9));
+      const derivative = -2.0 * alpha * u * expTerm;
+      return { nextX, derivative };
+    }
+    case 'ricker': {
+      // Ricker population map u_{n+1} = u_n * exp(rho * (1 - u_n)) normalized to x in [0, 1]
+      const rho = Math.max(0.5, 1.8 + 1.8 * ((r - 2.8) / 1.2));
+      const u = 4.0 * x;
+      const expTerm = Math.exp(rho * (1.0 - u));
+      const nextU = u * expTerm;
+      const nextX = Math.max(0.0, Math.min(1.0, nextU / 4.0));
+      const derivative = (1.0 - rho * u) * expTerm;
       return { nextX, derivative };
     }
   }
 }
 
 /**
- * Computes asymptotic attractor orbit and exact finite-time Lyapunov exponent:
+ * Computes asymptotic attractor orbit, finite-time Lyapunov exponent λ(r), and detected cycle period:
  * λ(r) = (1 / N) * ∑ ln |f'_r(x_n)|
  */
 export function computeOrbitAndLyapunov(
@@ -61,14 +92,14 @@ export function computeOrbitAndLyapunov(
   warmupSteps: number,
   sampleSteps: number,
   outOrbit: Float32Array,
-): { lyapunov: number } {
-  let x = 0.499;
+  initialX = 0.499,
+): { lyapunov: number; period: number } {
+  let x = Number.isFinite(initialX) && initialX > 0 && initialX < 1 ? initialX : 0.499;
 
-  // Asymptotic warmup to reach the steady-state attractor / manifold
+  // Asymptotic warmup to settle onto the steady-state attractor manifold
   for (let i = 0; i < warmupSteps; i++) {
     const res = evaluateChaoticMap(family, r, x);
     x = res.nextX;
-    // Guard against runaway/NaN
     if (!Number.isFinite(x) || x < 0 || x > 1) {
       x = 0.499;
     }
@@ -81,6 +112,9 @@ export function computeOrbitAndLyapunov(
   for (let i = 0; i < numSamples; i++) {
     const res = evaluateChaoticMap(family, r, x);
     x = res.nextX;
+    if (!Number.isFinite(x) || x < 0 || x > 1) {
+      x = 0.499;
+    }
     if (i < orbitLen) {
       outOrbit[i] = x;
     }
@@ -89,5 +123,66 @@ export function computeOrbitAndLyapunov(
   }
 
   const lyapunov = sumLogDeriv / numSamples;
-  return { lyapunov };
+
+  // Detect cycle period (up to period 16) from the tail of outOrbit
+  const filled = Math.min(orbitLen, numSamples);
+  let period = 0;
+  if (filled >= 32 && lyapunov < 0.015) {
+    const last = outOrbit[filled - 1];
+    for (let p = 1; p <= 16; p++) {
+      if (
+        Math.abs(outOrbit[filled - 1 - p] - last) < 1e-3 &&
+        Math.abs(outOrbit[filled - 1 - 2 * p] - last) < 1e-3
+      ) {
+        period = p;
+        break;
+      }
+    }
+  }
+
+  return { lyapunov, period };
+}
+
+/**
+ * Generates interleaved (x, y) vertices in [0, 1]^2 for a Cobweb diagram:
+ * (x_0, 0) -> (x_0, x_1) -> (x_1, x_1) -> (x_1, x_2) -> ...
+ * Returns the number of vertices written (each vertex occupies 2 floats in outPoints).
+ */
+export function computeCobwebTrajectory(
+  family: MapFamily,
+  r: number,
+  x0: number,
+  steps: number,
+  outPoints: Float32Array,
+): number {
+  const maxVertices = Math.floor(outPoints.length / 2);
+  if (maxVertices < 2) return 0;
+
+  let x = Math.max(0.001, Math.min(0.999, Number.isFinite(x0) ? x0 : 0.5));
+  let vIdx = 0;
+
+  // Start on the horizontal axis at (x0, 0)
+  outPoints[vIdx * 2] = x;
+  outPoints[vIdx * 2 + 1] = 0;
+  vIdx++;
+
+  const totalSteps = Math.min(steps, Math.floor((maxVertices - 1) / 2));
+  for (let i = 0; i < totalSteps; i++) {
+    const { nextX } = evaluateChaoticMap(family, r, x);
+    const y = Math.max(0.0, Math.min(1.0, Number.isFinite(nextX) ? nextX : 0.5));
+
+    // Vertical projection to map curve: (x_n, f(x_n))
+    outPoints[vIdx * 2] = x;
+    outPoints[vIdx * 2 + 1] = y;
+    vIdx++;
+
+    // Horizontal projection to identity diagonal y = x: (x_{n+1}, x_{n+1})
+    outPoints[vIdx * 2] = y;
+    outPoints[vIdx * 2 + 1] = y;
+    vIdx++;
+
+    x = y;
+  }
+
+  return vIdx;
 }

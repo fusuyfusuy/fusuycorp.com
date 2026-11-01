@@ -3,14 +3,44 @@
  * - Bowyer-Watson incremental Delaunay triangulation algorithm
  * - Exact circumcircle and circumcenter calculation
  * - Super-triangle vertex pruning
+ * - Dual Voronoi shared-edge extraction
  * - Lloyd centroid relaxation via Shoelace polygon centroiding
+ * - Proximity Graph Subgraphs: Gabriel Graph, Urquhart Graph, Euclidean Minimum Spanning Tree (EMST)
+ * - Circumcircle Empty-Circle Inspector (hover triangle lookup & circumradius)
+ * - Spatial seed presets (Random, Hexagonal Lattice, Fibonacci Phyllotaxis, Ring / Cluster, Uniform Grid)
  */
 
 export interface DelaunayResult {
   triangles: Uint32Array; // triCount * 3 site indices
   circumcenters: Float32Array; // triCount * 2 circumcenter coordinates [cx, cy]
+  circumradiiSq: Float32Array; // triCount squared circumradii [rSq]
+  voronoiEdges: Float32Array; // voronoiEdgeCount * 4 coordinates [x1, y1, x2, y2]
+  voronoiEdgeCount: number;
   triCount: number;
 }
+
+export interface ProximitySubgraphs {
+  gabrielEdges: Uint32Array; // gabrielCount * 2 site indices [u, v]
+  gabrielCount: number;
+  urquhartEdges: Uint32Array; // urquhartCount * 2 site indices [u, v]
+  urquhartCount: number;
+  emstEdges: Uint32Array; // emstCount * 2 site indices [u, v]
+  emstCount: number;
+  emstTotalLength: number;
+}
+
+export interface CircumcircleInspection {
+  triIndex: number;
+  p1: number;
+  p2: number;
+  p3: number;
+  cx: number;
+  cy: number;
+  radius: number;
+  minAngleDeg: number;
+}
+
+export type SeedPreset = 'random' | 'hex' | 'spiral' | 'ring' | 'grid';
 
 interface InternalTriangle {
   p1: number;
@@ -21,7 +51,7 @@ interface InternalTriangle {
   rSq: number;
 }
 
-function calcCircumcircle(
+export function calcCircumcircle(
   x1: number,
   y1: number,
   x2: number,
@@ -46,7 +76,7 @@ function calcCircumcircle(
 }
 
 /**
- * Computes Delaunay triangulation and triangle circumcenters using Bowyer-Watson.
+ * Computes Delaunay triangulation, circumcenters, circumradii, and dual Voronoi edges using Bowyer-Watson.
  */
 export function computeDelaunayTriangulation(
   px: Float32Array,
@@ -59,6 +89,9 @@ export function computeDelaunayTriangulation(
     return {
       triangles: new Uint32Array(0),
       circumcenters: new Float32Array(0),
+      circumradiiSq: new Float32Array(0),
+      voronoiEdges: new Float32Array(0),
+      voronoiEdgeCount: 0,
       triCount: 0,
     };
   }
@@ -174,6 +207,7 @@ export function computeDelaunayTriangulation(
   const triCount = finalTriangles.length;
   const triangles = new Uint32Array(triCount * 3);
   const circumcenters = new Float32Array(triCount * 2);
+  const circumradiiSq = new Float32Array(triCount);
 
   for (let i = 0; i < triCount; i++) {
     const t = finalTriangles[i];
@@ -183,13 +217,42 @@ export function computeDelaunayTriangulation(
 
     circumcenters[i * 2] = t.cx;
     circumcenters[i * 2 + 1] = t.cy;
+    circumradiiSq[i] = t.rSq;
   }
 
-  return { triangles, circumcenters, triCount };
+  // Extract dual Voronoi edges (connecting circumcenters of triangles sharing an edge)
+  const voronoiList: number[] = [];
+  for (let i = 0; i < triCount; i++) {
+    const t1 = finalTriangles[i];
+    for (let j = i + 1; j < triCount; j++) {
+      const t2 = finalTriangles[j];
+      let sharedCount = 0;
+      if (t1.p1 === t2.p1 || t1.p1 === t2.p2 || t1.p1 === t2.p3) sharedCount++;
+      if (t1.p2 === t2.p1 || t1.p2 === t2.p2 || t1.p2 === t2.p3) sharedCount++;
+      if (t1.p3 === t2.p1 || t1.p3 === t2.p2 || t1.p3 === t2.p3) sharedCount++;
+      if (sharedCount === 2) {
+        voronoiList.push(t1.cx, t1.cy, t2.cx, t2.cy);
+      }
+    }
+  }
+
+  const voronoiEdges = new Float32Array(voronoiList);
+  const voronoiEdgeCount = voronoiList.length >>> 2;
+
+  return {
+    triangles,
+    circumcenters,
+    circumradiiSq,
+    voronoiEdges,
+    voronoiEdgeCount,
+    triCount,
+  };
 }
 
 /**
  * Relaxes generator sites toward their dual Voronoi cell centroids (Lloyd step).
+ * Uses exact Shoelace polygon centroiding with arithmetic mean fallback for thin cells,
+ * and damps velocity vectors (vx, vy) if provided.
  * Returns RMS displacement.
  */
 export function stepLloydRelaxation(
@@ -201,7 +264,9 @@ export function stepLloydRelaxation(
   triCount: number,
   width: number,
   height: number,
-  alpha = 0.5,
+  alpha = 0.75,
+  vx?: Float32Array,
+  vy?: Float32Array,
 ): number {
   if (count === 0 || triCount === 0) return 0;
 
@@ -255,13 +320,27 @@ export function stepLloydRelaxation(
 
     signedArea *= 0.5;
 
+    let targetX = sx;
+    let targetY = sy;
+
     if (Math.abs(signedArea) > 1e-4) {
-      const targetX = centroidX / (6 * signedArea);
-      const targetY = centroidY / (6 * signedArea);
+      targetX = centroidX / (6 * signedArea);
+      targetY = centroidY / (6 * signedArea);
+    } else {
+      let sumX = 0;
+      let sumY = 0;
+      for (let j = 0; j < n; j++) {
+        sumX += pts[j].cx;
+        sumY += pts[j].cy;
+      }
+      targetX = sumX / n;
+      targetY = sumY / n;
+    }
 
-      const clampedX = Math.max(10, Math.min(width - 10, targetX));
-      const clampedY = Math.max(10, Math.min(height - 10, targetY));
+    const clampedX = Math.max(20, Math.min(width - 20, targetX));
+    const clampedY = Math.max(20, Math.min(height - 20, targetY));
 
+    if (Number.isFinite(clampedX) && Number.isFinite(clampedY)) {
       const dx = (clampedX - sx) * alpha;
       const dy = (clampedY - sy) * alpha;
 
@@ -270,7 +349,344 @@ export function stepLloydRelaxation(
 
       totalSqDisp += dx * dx + dy * dy;
     }
+
+    if (vx && vy) {
+      vx[i] *= 0.2;
+      vy[i] *= 0.2;
+    }
   }
 
   return Math.sqrt(totalSqDisp / Math.max(1, count));
 }
+
+/**
+ * Computes classical computational-geometry subgraphs of the Delaunay triangulation:
+ * 1. Urquhart Graph: obtained by removing the longest edge from every Delaunay triangle.
+ * 2. Gabriel Graph: subset of Delaunay edges (u,v) whose diametral circle contains no other site.
+ * 3. Euclidean Minimum Spanning Tree (EMST): Kruskal's algorithm on the Delaunay edge set.
+ */
+export function computeProximitySubgraphs(
+  px: Float32Array,
+  py: Float32Array,
+  count: number,
+  triangles: Uint32Array,
+  triCount: number,
+): ProximitySubgraphs {
+  if (count < 2 || triCount === 0) {
+    return {
+      gabrielEdges: new Uint32Array(0),
+      gabrielCount: 0,
+      urquhartEdges: new Uint32Array(0),
+      urquhartCount: 0,
+      emstEdges: new Uint32Array(0),
+      emstCount: 0,
+      emstTotalLength: 0,
+    };
+  }
+
+  const edgeKey = (u: number, v: number) => (u < v ? (u << 16) | v : (v << 16) | u);
+  const uniqueEdgeMap = new Map<number, { u: number; v: number; dSq: number }>();
+  const longestInSomeTri = new Set<number>();
+
+  for (let t = 0; t < triCount; t++) {
+    const a = triangles[t * 3];
+    const b = triangles[t * 3 + 1];
+    const c = triangles[t * 3 + 2];
+
+    const dab = (px[a] - px[b]) * (px[a] - px[b]) + (py[a] - py[b]) * (py[a] - py[b]);
+    const dbc = (px[b] - px[c]) * (px[b] - px[c]) + (py[b] - py[c]) * (py[b] - py[c]);
+    const dca = (px[c] - px[a]) * (px[c] - px[a]) + (py[c] - py[a]) * (py[c] - py[a]);
+
+    const kab = edgeKey(a, b);
+    const kbc = edgeKey(b, c);
+    const kca = edgeKey(c, a);
+
+    if (!uniqueEdgeMap.has(kab)) uniqueEdgeMap.set(kab, { u: Math.min(a, b), v: Math.max(a, b), dSq: dab });
+    if (!uniqueEdgeMap.has(kbc)) uniqueEdgeMap.set(kbc, { u: Math.min(b, c), v: Math.max(b, c), dSq: dbc });
+    if (!uniqueEdgeMap.has(kca)) uniqueEdgeMap.set(kca, { u: Math.min(c, a), v: Math.max(c, a), dSq: dca });
+
+    if (dab >= dbc && dab >= dca) {
+      longestInSomeTri.add(kab);
+    } else if (dbc >= dab && dbc >= dca) {
+      longestInSomeTri.add(kbc);
+    } else {
+      longestInSomeTri.add(kca);
+    }
+  }
+
+  const allEdges = Array.from(uniqueEdgeMap.entries());
+  const urquhartList: number[] = [];
+  const gabrielList: number[] = [];
+
+  for (let i = 0; i < allEdges.length; i++) {
+    const [key, e] = allEdges[i];
+    if (!longestInSomeTri.has(key)) {
+      urquhartList.push(e.u, e.v);
+    }
+
+    // Gabriel test: diametral disk centered at midpoint of (u, v) with radius^2 = dSq / 4
+    const mx = 0.5 * (px[e.u] + px[e.v]);
+    const my = 0.5 * (py[e.u] + py[e.v]);
+    const radSq = e.dSq * 0.25 - 1e-4;
+    let emptyDisk = true;
+    for (let k = 0; k < count; k++) {
+      if (k === e.u || k === e.v) continue;
+      const dx = px[k] - mx;
+      const dy = py[k] - my;
+      if (dx * dx + dy * dy < radSq) {
+        emptyDisk = false;
+        break;
+      }
+    }
+    if (emptyDisk) {
+      gabrielList.push(e.u, e.v);
+    }
+  }
+
+  // Kruskal's algorithm for Euclidean Minimum Spanning Tree (EMST is a subgraph of Delaunay)
+  const sortedEdges = allEdges.map((entry) => entry[1]).sort((a, b) => a.dSq - b.dSq);
+  const parent = new Int32Array(count);
+  for (let i = 0; i < count; i++) parent[i] = i;
+
+  const find = (x: number): number => {
+    let root = x;
+    while (parent[root] !== root) root = parent[root];
+    let curr = x;
+    while (curr !== root) {
+      const nxt = parent[curr];
+      parent[curr] = root;
+      curr = nxt;
+    }
+    return root;
+  };
+
+  const emstList: number[] = [];
+  let emstTotalLength = 0;
+  for (let i = 0; i < sortedEdges.length; i++) {
+    const e = sortedEdges[i];
+    const ru = find(e.u);
+    const rv = find(e.v);
+    if (ru !== rv) {
+      parent[ru] = rv;
+      emstList.push(e.u, e.v);
+      emstTotalLength += Math.sqrt(e.dSq);
+      if (emstList.length >= (count - 1) * 2) break;
+    }
+  }
+
+  return {
+    gabrielEdges: new Uint32Array(gabrielList),
+    gabrielCount: gabrielList.length >>> 1,
+    urquhartEdges: new Uint32Array(urquhartList),
+    urquhartCount: urquhartList.length >>> 1,
+    emstEdges: new Uint32Array(emstList),
+    emstCount: emstList.length >>> 1,
+    emstTotalLength,
+  };
+}
+
+/**
+ * Finds the Delaunay triangle containing (hx, hy) (or closest circumcenter/centroid)
+ * and returns its Empty-Circle circumcircle geometry and minimum interior angle.
+ */
+export function inspectHoveredTriangle(
+  px: Float32Array,
+  py: Float32Array,
+  count: number,
+  triangles: Uint32Array,
+  circumcenters: Float32Array,
+  circumradiiSq: Float32Array,
+  triCount: number,
+  hx: number,
+  hy: number,
+): CircumcircleInspection | null {
+  if (triCount === 0 || count < 3 || !Number.isFinite(hx) || !Number.isFinite(hy)) {
+    return null;
+  }
+
+  let foundTri = -1;
+
+  // Point-in-triangle barycentric test
+  for (let t = 0; t < triCount; t++) {
+    const p1 = triangles[t * 3];
+    const p2 = triangles[t * 3 + 1];
+    const p3 = triangles[t * 3 + 2];
+
+    const x1 = px[p1], y1 = py[p1];
+    const x2 = px[p2], y2 = py[p2];
+    const x3 = px[p3], y3 = py[p3];
+
+    const d1 = (hx - x2) * (y1 - y2) - (x1 - x2) * (hy - y2);
+    const d2 = (hx - x3) * (y2 - y3) - (x2 - x3) * (hy - y3);
+    const d3 = (hx - x1) * (y3 - y1) - (x3 - x1) * (hy - y1);
+
+    const hasNeg = d1 < 0 || d2 < 0 || d3 < 0;
+    const hasPos = d1 > 0 || d2 > 0 || d3 > 0;
+    if (!(hasNeg && hasPos)) {
+      foundTri = t;
+      break;
+    }
+  }
+
+  if (foundTri === -1) return null;
+
+  const p1 = triangles[foundTri * 3];
+  const p2 = triangles[foundTri * 3 + 1];
+  const p3 = triangles[foundTri * 3 + 2];
+  const cx = circumcenters[foundTri * 2];
+  const cy = circumcenters[foundTri * 2 + 1];
+  const rSq = circumradiiSq[foundTri];
+
+  const aSq = (px[p2] - px[p3]) ** 2 + (py[p2] - py[p3]) ** 2;
+  const bSq = (px[p1] - px[p3]) ** 2 + (py[p1] - py[p3]) ** 2;
+  const cSq = (px[p1] - px[p2]) ** 2 + (py[p1] - py[p2]) ** 2;
+  const a = Math.sqrt(aSq);
+  const b = Math.sqrt(bSq);
+  const c = Math.sqrt(cSq);
+
+  const cosA = Math.max(-1, Math.min(1, (bSq + cSq - aSq) / Math.max(1e-8, 2 * b * c)));
+  const cosB = Math.max(-1, Math.min(1, (aSq + cSq - bSq) / Math.max(1e-8, 2 * a * c)));
+  const cosC = Math.max(-1, Math.min(1, (aSq + bSq - cSq) / Math.max(1e-8, 2 * a * b)));
+
+  const minRad = Math.min(Math.acos(cosA), Math.acos(cosB), Math.acos(cosC));
+  const minAngleDeg = (minRad * 180) / Math.PI;
+
+  return {
+    triIndex: foundTri,
+    p1,
+    p2,
+    p3,
+    cx,
+    cy,
+    radius: Math.sqrt(Math.max(0, rSq)),
+    minAngleDeg,
+  };
+}
+
+/**
+ * Populates generator site coordinates for deterministic/structured geometric presets.
+ */
+export function generateSeedPreset(
+  preset: SeedPreset,
+  targetCount: number,
+  width: number,
+  height: number,
+  px: Float32Array,
+  py: Float32Array,
+  vx: Float32Array,
+  vy: Float32Array,
+  maxSites: number,
+): number {
+  const n = Math.max(3, Math.min(maxSites, targetCount));
+  const w = Math.max(100, width);
+  const h = Math.max(100, height);
+  const pad = 28;
+  const cx = w * 0.5;
+  const cy = h * 0.5;
+
+  let actualCount = 0;
+
+  if (preset === 'hex') {
+    const cols = Math.max(3, Math.round(Math.sqrt(n * (w / h))));
+    const rows = Math.max(3, Math.ceil(n / cols));
+    const dx = (w - pad * 2) / Math.max(1, cols - 1);
+    const dy = (h - pad * 2) / Math.max(1, rows - 1);
+    for (let r = 0; r < rows && actualCount < maxSites; r++) {
+      for (let c = 0; c < cols && actualCount < n; c++) {
+        const offset = (r % 2) * (dx * 0.48);
+        const x = Math.min(w - pad, Math.max(pad, pad + c * dx + offset + (Math.random() - 0.5) * 1.5));
+        const y = Math.min(h - pad, Math.max(pad, pad + r * dy + (Math.random() - 0.5) * 1.5));
+        px[actualCount] = x;
+        py[actualCount] = y;
+        vx[actualCount] = (Math.random() - 0.5) * 1.2;
+        vy[actualCount] = (Math.random() - 0.5) * 1.2;
+        actualCount++;
+      }
+    }
+    return actualCount;
+  }
+
+  if (preset === 'grid') {
+    const cols = Math.max(3, Math.round(Math.sqrt(n * (w / h))));
+    const rows = Math.max(3, Math.ceil(n / cols));
+    const dx = (w - pad * 2) / Math.max(1, cols - 1);
+    const dy = (h - pad * 2) / Math.max(1, rows - 1);
+    for (let r = 0; r < rows && actualCount < maxSites; r++) {
+      for (let c = 0; c < cols && actualCount < n; c++) {
+        // Tiny jitter prevents degenerate 4-cocircular point configurations
+        px[actualCount] = pad + c * dx + (Math.random() - 0.5) * 2.5;
+        py[actualCount] = pad + r * dy + (Math.random() - 0.5) * 2.5;
+        vx[actualCount] = (Math.random() - 0.5) * 1.2;
+        vy[actualCount] = (Math.random() - 0.5) * 1.2;
+        actualCount++;
+      }
+    }
+    return actualCount;
+  }
+
+  if (preset === 'spiral') {
+    const goldenAngle = Math.PI * (3 - Math.sqrt(5));
+    const maxR = Math.min(w, h) * 0.43;
+    for (let i = 0; i < n; i++) {
+      const r = maxR * Math.sqrt((i + 0.5) / n);
+      const theta = i * goldenAngle;
+      px[actualCount] = cx + r * Math.cos(theta);
+      py[actualCount] = cy + r * Math.sin(theta);
+      vx[actualCount] = -Math.sin(theta) * 0.9;
+      vy[actualCount] = Math.cos(theta) * 0.9;
+      actualCount++;
+    }
+    return actualCount;
+  }
+
+  if (preset === 'ring') {
+    const outerR = Math.min(w, h) * 0.4;
+    const innerR = outerR * 0.45;
+    const outerCount = Math.floor(n * 0.65);
+    const innerCount = n - outerCount;
+    for (let i = 0; i < outerCount; i++) {
+      const a = (i / outerCount) * Math.PI * 2;
+      px[actualCount] = cx + Math.cos(a) * outerR + (Math.random() - 0.5) * 4;
+      py[actualCount] = cy + Math.sin(a) * outerR + (Math.random() - 0.5) * 4;
+      vx[actualCount] = -Math.sin(a) * 1.0;
+      vy[actualCount] = Math.cos(a) * 1.0;
+      actualCount++;
+    }
+    for (let i = 0; i < innerCount; i++) {
+      const a = (i / Math.max(1, innerCount)) * Math.PI * 2 + 0.3;
+      px[actualCount] = cx + Math.cos(a) * innerR + (Math.random() - 0.5) * 4;
+      py[actualCount] = cy + Math.sin(a) * innerR + (Math.random() - 0.5) * 4;
+      vx[actualCount] = Math.sin(a) * 0.8;
+      vy[actualCount] = -Math.cos(a) * 0.8;
+      actualCount++;
+    }
+    return actualCount;
+  }
+
+  // Default: random distribution with minimum separation guard
+  const minDistSq = 16;
+  let guard = 0;
+  while (actualCount < n && guard < n * 25) {
+    guard++;
+    const x = Math.random() * (w - pad * 2) + pad;
+    const y = Math.random() * (h - pad * 2) + pad;
+    let tooClose = false;
+    for (let j = 0; j < actualCount; j++) {
+      const dx = px[j] - x;
+      const dy = py[j] - y;
+      if (dx * dx + dy * dy < minDistSq) {
+        tooClose = true;
+        break;
+      }
+    }
+    if (!tooClose) {
+      px[actualCount] = x;
+      py[actualCount] = y;
+      vx[actualCount] = (Math.random() - 0.5) * 1.5;
+      vy[actualCount] = (Math.random() - 0.5) * 1.5;
+      actualCount++;
+    }
+  }
+  return actualCount;
+}
+

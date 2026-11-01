@@ -12,20 +12,22 @@ const labels = {
     audioOn: "🔊 SES: AÇIK",
     audioOff: "🔇 SES: KAPALI",
     waveform: "DALGA BİÇİMİ",
+    regime: "DSP SENTEZ REJİMİ (PLUS)",
     reverb: "YANKI / REVERB",
     glide: "PORTAMENTO / KAYMA",
     scale: "MÜZİKAL DİNAMİK GAM",
-    tip: "💡 İPUCU: Yatay eksen perdeyi (frekans), dikey eksen ses yüksekliğini (genlik) kontrol eder."
+    tip: "💡 İPUCU: Yatay eksen perdeyi (frekans), dikey eksen ses yüksekliğini ve formant ünlü rezonansını kontrol eder."
   },
   en: {
     title: "OPTICAL THEREMIN HUD",
     audioOn: "🔊 AUDIO: ON",
     audioOff: "🔇 AUDIO: OFF",
     waveform: "WAVEFORM",
+    regime: "DSP SYNTHESIS REGIME (PLUS)",
     reverb: "REVERB SEND",
     glide: "PORTAMENTO GLIDE",
     scale: "MUSICAL SCALE",
-    tip: "💡 TIP: Horizontal axis modulates frequency; vertical axis controls master gain."
+    tip: "💡 TIP: Horizontal axis modulates frequency; vertical axis controls master gain & vowel formant cutoff."
   }
 }[lang === 'en' ? 'en' : 'tr'];
 ---
@@ -77,17 +79,29 @@ const labels = {
           // {labels.scale}
         </label>
         <div class="grid grid-cols-2 gap-1 text-[10px]">
-          <button type="button" class="scale-btn brutal-btn py-1 px-1.5 text-left bg-[#ffe600] text-black font-bold" data-scale="free">
-            〰️ Continuous Free
+          <button type="button" class="scale-btn brutal-btn py-1 px-1.5 text-left bg-[#ffe600] text-black font-bold" data-scale="micro">
+            〰️ Microtonal Free
           </button>
-          <button type="button" class="scale-btn brutal-btn py-1 px-1.5 text-left bg-white text-black font-bold" data-scale="pentatonic">
+          <button type="button" class="scale-btn brutal-btn py-1 px-1.5 text-left bg-white text-black" data-scale="hirajoshi">
+            🌸 Hirajoshi (Japan)
+          </button>
+          <button type="button" class="scale-btn brutal-btn py-1 px-1.5 text-left bg-white text-black" data-scale="pentatonic">
             🎸 Minor Pentatonic
           </button>
-          <button type="button" class="scale-btn brutal-btn py-1 px-1.5 text-left bg-white text-black font-bold" data-scale="major">
-            🌸 Major (Ionian)
+          <button type="button" class="scale-btn brutal-btn py-1 px-1.5 text-left bg-white text-black" data-scale="cyber">
+            ⚡ Cyber Dorian
           </button>
-          <button type="button" class="scale-btn brutal-btn py-1 px-1.5 text-left bg-white text-black font-bold" data-scale="blues">
-            ⚡ Blues Hexatonic
+          <button type="button" class="scale-btn brutal-btn py-1 px-1.5 text-left bg-white text-black" data-scale="chromatic">
+            🎹 Chromatic (12-TET)
+          </button>
+          <button type="button" class="scale-btn brutal-btn py-1 px-1.5 text-left bg-white text-black" data-scale="blues">
+            🎷 Blues Hexatonic
+          </button>
+          <button type="button" class="scale-btn brutal-btn py-1 px-1.5 text-left bg-white text-black" data-scale="harmonic_minor">
+            🎻 Harmonic Minor
+          </button>
+          <button type="button" class="scale-btn brutal-btn py-1 px-1.5 text-left bg-white text-black" data-scale="major">
+            ☀️ Major (Ionian)
           </button>
         </div>
       </div>
@@ -97,15 +111,34 @@ const labels = {
         <label class="block font-bold uppercase text-[10px] text-neutral-600 mb-1">
           // {labels.waveform}
         </label>
-        <div class="grid grid-cols-4 gap-1 text-[10px]">
+        <div class="grid grid-cols-5 gap-1 text-[10px]">
           <button type="button" class="wave-btn brutal-btn py-1 text-center bg-[#ffe600] text-black font-bold" data-wave="sine">SINE</button>
           <button type="button" class="wave-btn brutal-btn py-1 text-center bg-white text-black font-bold" data-wave="tube">TUBE</button>
           <button type="button" class="wave-btn brutal-btn py-1 text-center bg-white text-black font-bold" data-wave="triangle">TRI</button>
           <button type="button" class="wave-btn brutal-btn py-1 text-center bg-white text-black font-bold" data-wave="sawtooth">SAW</button>
+          <button type="button" class="wave-btn brutal-btn py-1 text-center bg-white text-black font-bold" data-wave="square">SQR</button>
         </div>
       </div>
 
-      <!-- Sliders: Delay Feedback & Glide Portamento -->
+      <!-- DSP Synthesis Regimes (Standard / Formant Vowel / Heterodyne Beat) -->
+      <div id="theremin-plus-panel" class="p-2 border border-black bg-neutral-50 transition-colors">
+        <label class="block font-bold uppercase text-[10px] text-neutral-700 mb-1">
+          // {labels.regime}
+        </label>
+        <div class="grid grid-cols-3 gap-1 text-[10px]">
+          <button type="button" class="regime-btn brutal-btn py-1 px-1 text-center bg-[#ffe600] text-black font-bold" data-regime="classic">
+            CLASSIC LP
+          </button>
+          <button type="button" class="regime-btn brutal-btn py-1 px-1 text-center bg-white text-black font-bold" data-regime="formant">
+            VOWEL FORMANT
+          </button>
+          <button type="button" class="regime-btn brutal-btn py-1 px-1 text-center bg-white text-black font-bold" data-regime="heterodyne">
+            HETERODYNE
+          </button>
+        </div>
+      </div>
+
+      <!-- Sliders: Delay Feedback, Glide Portamento & Heterodyne Detune -->
       <div class="space-y-2 pt-1 border-t border-neutral-200">
         <div>
           <div class="flex justify-between text-[10px] font-bold mb-1">
@@ -123,8 +156,17 @@ const labels = {
           <input type="range" id="delay-slider" min="0" max="0.85" step="0.05" value="0.5" class="w-full accent-black cursor-pointer" />
         </div>
 
+        <div>
+          <div class="flex justify-between text-[10px] font-bold mb-1">
+            <span>HETERODYNE BEAT / VIBRATO</span>
+            <span id="detune-val" class="text-black font-bold">14¢</span>
+          </div>
+          <input type="range" id="detune-slider" min="0" max="50" step="1" value="14" class="w-full accent-black cursor-pointer" />
+        </div>
+
         <div class="flex items-center justify-between text-[10px] font-mono pt-1">
           <span>NOTE: <strong id="note-display" class="text-[#ff2a85] font-black">---</strong></span>
+          <span>VOWEL: <strong id="vowel-display" class="text-[#a855f7] font-black">/a/</strong></span>
           <span>FREQ: <strong id="freq-display" class="text-[#00f0ff] font-black">--- Hz</strong></span>
         </div>
       </div>
@@ -138,7 +180,9 @@ const labels = {
 
 <script>
   import {
+    computeHeterodyneBeat,
     computeThereminFormantHarmonics,
+    computeVowelFormant,
     quantizePitchToScale,
     stepThereminGlide,
     THEREMIN_SCALES
@@ -167,17 +211,28 @@ const labels = {
     const audioBtn = document.getElementById('theremin-audio-btn') as HTMLButtonElement | null;
     const statusLabel = document.getElementById('theremin-status');
     const noteDisplay = document.getElementById('note-display');
+    const vowelDisplay = document.getElementById('vowel-display');
     const freqDisplay = document.getElementById('freq-display');
     const glideSlider = document.getElementById('glide-slider') as HTMLInputElement | null;
     const glideVal = document.getElementById('glide-val');
     const delaySlider = document.getElementById('delay-slider') as HTMLInputElement | null;
     const delayVal = document.getElementById('delay-val');
+    const detuneSlider = document.getElementById('detune-slider') as HTMLInputElement | null;
+    const detuneVal = document.getElementById('detune-val');
+    const plusPanel = document.getElementById('theremin-plus-panel');
     const scaleBtns = document.querySelectorAll('.scale-btn');
     const waveBtns = document.querySelectorAll('.wave-btn');
+    const regimeBtns = document.querySelectorAll('.regime-btn');
 
     let osc: OscillatorNode | null = null;
+    let osc2: OscillatorNode | null = null;
+    let osc2Gain: GainNode | null = null;
+    let vibratoLfo: OscillatorNode | null = null;
+    let vibratoGain: GainNode | null = null;
     let gain: GainNode | null = null;
     let filter: BiquadFilterNode | null = null;
+    let formantF1: BiquadFilterNode | null = null;
+    let formantF2: BiquadFilterNode | null = null;
     let delayNode: DelayNode | null = null;
     let delayFeedback: GainNode | null = null;
     let compressor: DynamicsCompressorNode | null = null;
@@ -190,6 +245,7 @@ const labels = {
     let smoothedX = -1;
     let smoothedY = -1;
     let lastFrameTime = performance.now();
+    let fieldPhase = 0;
     let lastRippleX = -1;
     let lastRippleY = -1;
 
@@ -197,59 +253,137 @@ const labels = {
     let currVol = 0;
     let glideMs = 40;
     let currentWave = 'sine';
-    let currentScaleId = 'free';
+    let currentScaleId = 'micro';
+    let currentRegime: 'classic' | 'formant' | 'heterodyne' = 'classic';
     let feedbackAmount = 0.5;
+    let detuneCents = 14;
 
     function getScaleIntervals(id: string): readonly number[] {
       const match = THEREMIN_SCALES.find(s => s.id === id);
       return match ? match.intervals : THEREMIN_SCALES[0].intervals;
     }
 
-    function applyWaveform(wave: string) {
-      if (!osc || !audioCtx) return;
+    function applyWaveformToOsc(targetOsc: OscillatorNode | null, wave: string) {
+      if (!targetOsc || !audioCtx) return;
       if (wave === 'tube') {
         const harmonics = computeThereminFormantHarmonics(0.85);
         const real = new Float32Array(harmonics.length);
         const imag = harmonics;
         const pWave = audioCtx.createPeriodicWave(real, imag);
-        osc.setPeriodicWave(pWave);
+        targetOsc.setPeriodicWave(pWave);
       } else {
-        osc.type = wave as OscillatorType;
+        targetOsc.type = wave as OscillatorType;
       }
     }
 
+    function applyRegimeRouting() {
+      if (!audioCtx || !osc2Gain || !formantF1 || !formantF2) return;
+      const now = audioCtx.currentTime;
+      const hetGain = currentRegime === 'heterodyne' ? 0.48 : 0.0;
+      osc2Gain.gain.setTargetAtTime(hetGain, now, 0.02);
+
+      if (currentRegime === 'formant') {
+        formantF1.type = 'peaking';
+        formantF2.type = 'peaking';
+        formantF1.gain.setTargetAtTime(11, now, 0.02);
+        formantF2.gain.setTargetAtTime(9, now, 0.02);
+      } else {
+        formantF1.type = 'peaking';
+        formantF2.type = 'peaking';
+        formantF1.gain.setTargetAtTime(0, now, 0.02);
+        formantF2.gain.setTargetAtTime(0, now, 0.02);
+      }
+    }
+
+    function teardownAudioNodes() {
+      for (const node of [osc, osc2, vibratoLfo, vibratoGain, osc2Gain, gain, filter, formantF1, formantF2, delayNode, delayFeedback, compressor]) {
+        if (node) { try { (node as OscillatorNode).stop?.(); } catch (_) {} }
+        if (node) { try { node.disconnect(); } catch (_) {} }
+      }
+      osc = null;
+      osc2 = null;
+      osc2Gain = null;
+      vibratoLfo = null;
+      vibratoGain = null;
+      gain = null;
+      filter = null;
+      formantF1 = null;
+      formantF2 = null;
+      delayNode = null;
+      delayFeedback = null;
+      compressor = null;
+    }
+
     function startSynth() {
-      if (osc) return;
-      const AudioCtxClass = window.AudioContext || (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext;
-      audioCtx = new AudioCtxClass();
+      if (!audioCtx || audioCtx.state === 'closed') {
+        const AudioCtxClass = window.AudioContext || (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext;
+        audioCtx = new AudioCtxClass();
+      }
+      if (audioCtx.state === 'suspended') {
+        audioCtx.resume().catch(() => {});
+      }
+
+      teardownAudioNodes();
 
       osc = audioCtx.createOscillator();
+      osc2 = audioCtx.createOscillator();
+      osc2Gain = audioCtx.createGain();
+      vibratoLfo = audioCtx.createOscillator();
+      vibratoGain = audioCtx.createGain();
       gain = audioCtx.createGain();
       filter = audioCtx.createBiquadFilter();
+      formantF1 = audioCtx.createBiquadFilter();
+      formantF2 = audioCtx.createBiquadFilter();
       delayNode = audioCtx.createDelay();
       delayFeedback = audioCtx.createGain();
 
-      applyWaveform(currentWave);
+      applyWaveformToOsc(osc, currentWave);
+      applyWaveformToOsc(osc2, currentWave === 'sine' ? 'tube' : currentWave);
+
       osc.frequency.setValueAtTime(220, audioCtx.currentTime);
+      osc2.frequency.setValueAtTime(222, audioCtx.currentTime);
+      osc2Gain.gain.setValueAtTime(currentRegime === 'heterodyne' ? 0.48 : 0.0, audioCtx.currentTime);
+
+      vibratoLfo.type = 'sine';
+      vibratoLfo.frequency.setValueAtTime(5.8, audioCtx.currentTime);
+      vibratoGain.gain.setValueAtTime(2.5, audioCtx.currentTime);
+      vibratoLfo.connect(vibratoGain);
+      vibratoGain.connect(osc.frequency);
 
       filter.type = 'lowpass';
       filter.frequency.setValueAtTime(1200, audioCtx.currentTime);
-      filter.Q.setValueAtTime(2.5, audioCtx.currentTime);
+      filter.Q.setValueAtTime(2.8, audioCtx.currentTime);
+
+      formantF1.type = 'peaking';
+      formantF1.frequency.setValueAtTime(730, audioCtx.currentTime);
+      formantF1.Q.setValueAtTime(5.5, audioCtx.currentTime);
+      formantF1.gain.setValueAtTime(0, audioCtx.currentTime);
+
+      formantF2.type = 'peaking';
+      formantF2.frequency.setValueAtTime(1090, audioCtx.currentTime);
+      formantF2.Q.setValueAtTime(7.0, audioCtx.currentTime);
+      formantF2.gain.setValueAtTime(0, audioCtx.currentTime);
 
       gain.gain.setValueAtTime(0, audioCtx.currentTime);
 
       delayNode.delayTime.setValueAtTime(0.28, audioCtx.currentTime);
       delayFeedback.gain.setValueAtTime(feedbackAmount, audioCtx.currentTime);
 
+      // Master Compressor for ear safety
       compressor = audioCtx.createDynamicsCompressor();
       compressor.threshold.setValueAtTime(-12, audioCtx.currentTime);
       compressor.knee.setValueAtTime(24, audioCtx.currentTime);
       compressor.ratio.setValueAtTime(12, audioCtx.currentTime);
       compressor.attack.setValueAtTime(0.003, audioCtx.currentTime);
-      compressor.release.setValueAtTime(0.2, audioCtx.currentTime);
+      compressor.release.setValueAtTime(0.25, audioCtx.currentTime);
       compressor.connect(audioCtx.destination);
 
-      osc.connect(filter);
+      // Routing chain: osc (+ osc2) -> formantF1 -> formantF2 -> filter -> gain -> compressor & delay loop
+      osc.connect(formantF1);
+      osc2.connect(osc2Gain);
+      osc2Gain.connect(formantF1);
+      formantF1.connect(formantF2);
+      formantF2.connect(filter);
       filter.connect(gain);
       gain.connect(compressor);
 
@@ -259,7 +393,11 @@ const labels = {
       delayFeedback.connect(delayNode);
       delayFeedback.connect(compressor);
 
+      applyRegimeRouting();
+
       osc.start();
+      osc2.start();
+      vibratoLfo.start();
     }
 
     function setAudioState(active: boolean) {
@@ -306,7 +444,7 @@ const labels = {
       btn.addEventListener('click', () => {
         scaleBtns.forEach(b => b.className = 'scale-btn brutal-btn py-1 px-1.5 text-left bg-white text-black');
         btn.className = 'scale-btn brutal-btn py-1 px-1.5 text-left bg-[#ffe600] text-black font-bold';
-        currentScaleId = btn.getAttribute('data-scale') || 'free';
+        currentScaleId = btn.getAttribute('data-scale') || 'micro';
       });
     });
 
@@ -315,9 +453,44 @@ const labels = {
         waveBtns.forEach(b => b.className = 'wave-btn brutal-btn py-1 text-center bg-white text-black font-bold');
         btn.className = 'wave-btn brutal-btn py-1 text-center bg-[#ffe600] text-black font-bold';
         currentWave = btn.getAttribute('data-wave') || 'sine';
-        applyWaveform(currentWave);
+        applyWaveformToOsc(osc, currentWave);
+        applyWaveformToOsc(osc2, currentWave === 'sine' ? 'tube' : currentWave);
       });
     });
+
+    function selectRegime(regime: 'classic' | 'formant' | 'heterodyne') {
+      currentRegime = regime;
+      regimeBtns.forEach(b => {
+        const isMatch = b.getAttribute('data-regime') === regime;
+        b.className = isMatch
+          ? 'regime-btn brutal-btn py-1 px-1 text-center bg-[#ffe600] text-black font-bold'
+          : 'regime-btn brutal-btn py-1 px-1 text-center bg-white text-black font-bold';
+      });
+      applyRegimeRouting();
+    }
+
+    regimeBtns.forEach(btn => {
+      btn.addEventListener('click', () => {
+        const reg = (btn.getAttribute('data-regime') || 'classic') as 'classic' | 'formant' | 'heterodyne';
+        selectRegime(reg);
+      });
+    });
+
+    const onPlusToggle = (e: Event) => {
+      const customEv = e as CustomEvent<{ active?: boolean }>;
+      const active = Boolean(customEv.detail?.active);
+      if (plusPanel) {
+        plusPanel.classList.toggle('bg-[#fff0f6]', active);
+        plusPanel.classList.toggle('border-[#ff2a85]', active);
+      }
+      if (active && currentRegime === 'classic') {
+        selectRegime('heterodyne');
+      } else if (!active && currentRegime !== 'classic') {
+        selectRegime('classic');
+      }
+    };
+    container.addEventListener('sandbox:plus-toggle', onPlusToggle);
+    window.addEventListener('sandbox:plus-toggle', onPlusToggle);
 
     glideSlider?.addEventListener('input', () => {
       const gv = parseInt(glideSlider.value, 10);
@@ -336,10 +509,20 @@ const labels = {
       }
     });
 
+    detuneSlider?.addEventListener('input', () => {
+      const cv = parseInt(detuneSlider.value, 10);
+      if (!Number.isFinite(cv)) return;
+      detuneCents = Math.max(0, Math.min(50, cv));
+      if (detuneVal) detuneVal.textContent = `${detuneCents}¢`;
+    });
+
+    // Preallocated Float32Array ring buffer for ripples (stride 5: x, y, radius, alpha, hueIdx)
     const MAX_RIPPLES = 64;
     const rippleBuf = new Float32Array(MAX_RIPPLES * 5);
+    const ripplePalette = Array.from({ length: 32 }, (_, i) => `hsl(${Math.round(160 + (i / 31) * 200)}, 100%, 60%)`);
     let rippleWriteIdx = 0;
 
+    // Cached Canvas Bounding Rect (zero layout thrashing in render loop)
     let canvasRect = { left: 0, top: 0, width: 1, height: 1 };
     function updateCanvasRect() {
       if (!canvas) return;
@@ -376,7 +559,9 @@ const labels = {
           smoothedY = targetPointerY;
         }
       } else {
-        if (isPointerDown) isPointerInside = true;
+        if (isPointerDown) {
+          isPointerInside = true;
+        }
       }
     };
 
@@ -420,10 +605,12 @@ const labels = {
     window.addEventListener('resize', onResize);
     window.addEventListener('scroll', updateCanvasRect, { passive: true });
 
+    // Animation Loop: 60-120fps continuous sub-pixel parameter tracking
     function draw() {
       const nowMs = performance.now();
       const dt = Math.min(0.05, Math.max(0.001, (nowMs - lastFrameTime) / 1000));
       lastFrameTime = nowMs;
+      fieldPhase += dt * 2.4;
 
       const w = canvas.clientWidth || canvas.width;
       const h = canvas.clientHeight || canvas.height;
@@ -432,15 +619,18 @@ const labels = {
         return;
       }
 
-      ctx!.fillStyle = 'rgba(5, 6, 8, 0.2)';
+      // Dark trailing fade
+      ctx!.fillStyle = 'rgba(5, 6, 8, 0.22)';
       ctx!.fillRect(0, 0, w, h);
 
+      // Continuous frequency & volume modulation in render loop
       if (isAudioActive && isPointerInside && targetPointerX >= 0) {
         if (smoothedX < 0) {
           smoothedX = targetPointerX;
           smoothedY = targetPointerY;
         } else {
-          const factor = 1.0 - Math.exp(-dt / Math.max(0.005, glideMs / 1000));
+          const tau = Math.max(0.005, glideMs / 1000);
+          const factor = 1.0 - Math.exp(-dt / tau);
           smoothedX += (targetPointerX - smoothedX) * factor;
           smoothedY += (targetPointerY - smoothedY) * factor;
         }
@@ -450,27 +640,54 @@ const labels = {
 
         const rawFreq = 65 * Math.pow(1200 / 65, normX);
         const intervals = getScaleIntervals(currentScaleId);
-        const snap = currentScaleId === 'free' ? 0.0 : 1.0;
+        const isFree = currentScaleId === 'free' || currentScaleId === 'micro';
+        const snap = isFree ? 0.0 : 1.0;
         const qRes = quantizePitchToScale(rawFreq, 60, intervals, snap);
 
         const targetFreq = qRes.quantizedHz;
-        const targetVol = Math.max(0.04, (1.0 - normY) * 0.42);
+        const targetVol = Math.max(0.04, (1.0 - normY) * 0.44);
 
-        // Frame-rate-independent smoothing from pure core
         const glideState = stepThereminGlide(currFreq, targetFreq, currVol, targetVol, dt, glideMs);
         currFreq = glideState.freq;
         currVol = glideState.vol;
 
+        const vowel = computeVowelFormant(1.0 - normY);
+        const het = computeHeterodyneBeat(currFreq, detuneCents);
+
         if (audioCtx && osc && gain && filter) {
+          if (audioCtx.state === 'suspended') {
+            audioCtx.resume().catch(() => {});
+          }
           const audioNow = audioCtx.currentTime;
-          osc.frequency.setTargetAtTime(currFreq, audioNow, 0.015);
+          const paramTau = Math.max(0.008, (glideMs * 0.5) / 1000);
+          osc.frequency.setTargetAtTime(het.primaryHz, audioNow, paramTau);
+          if (osc2) {
+            osc2.frequency.setTargetAtTime(het.secondaryHz, audioNow, paramTau);
+          }
+          if (vibratoGain) {
+            vibratoGain.gain.setTargetAtTime((detuneCents * 0.16) * (currFreq / 440), audioNow, 0.03);
+          }
           gain.gain.setTargetAtTime(currVol, audioNow, 0.02);
-          filter.frequency.setTargetAtTime(200 + (1.0 - normY) * 4000, audioNow, 0.03);
+          filter.frequency.setTargetAtTime(220 + (1.0 - normY) * 4200, audioNow, 0.03);
+
+          if (formantF1 && formantF2 && currentRegime === 'formant') {
+            formantF1.frequency.setTargetAtTime(vowel.f1, audioNow, 0.025);
+            formantF1.Q.setTargetAtTime(vowel.q1, audioNow, 0.025);
+            formantF2.frequency.setTargetAtTime(vowel.f2, audioNow, 0.025);
+            formantF2.Q.setTargetAtTime(vowel.q2, audioNow, 0.025);
+          }
         }
 
         if (freqDisplay) freqDisplay.textContent = `${Math.round(currFreq)} Hz`;
-        if (noteDisplay) noteDisplay.textContent = qRes.nearestNoteName;
+        if (noteDisplay) {
+          const centsSign = qRes.centsDeviation >= 0 ? '+' : '';
+          noteDisplay.textContent = isFree
+            ? `${qRes.nearestNoteName} (${centsSign}${Math.round(qRes.centsDeviation)}¢)`
+            : qRes.nearestNoteName;
+        }
+        if (vowelDisplay) vowelDisplay.textContent = vowel.vowelLabel;
 
+        // Spawn visual ripples periodically based on distance traveled
         const distFromLast = Math.hypot(smoothedX - lastRippleX, smoothedY - lastRippleY);
         if (distFromLast > 14 || lastRippleX < 0) {
           const base = rippleWriteIdx * 5;
@@ -479,63 +696,92 @@ const labels = {
           rippleBuf[base + 1] = smoothedY - canvasRect.top;
           rippleBuf[base + 2] = 6;
           rippleBuf[base + 3] = 0.9;
-          rippleBuf[base + 4] = normX;
+          rippleBuf[base + 4] = Math.min(31, Math.max(0, Math.round(normX * 31)));
           lastRippleX = smoothedX;
           lastRippleY = smoothedY;
         }
       }
 
-      // Pitch Guidelines Grid
+      // Pitch & Volume Guideline Grid
       ctx!.strokeStyle = 'rgba(255, 255, 255, 0.05)';
       ctx!.lineWidth = 1;
       for (let x = 0; x < w; x += 60) {
+        ctx!.beginPath(); ctx!.moveTo(x, 0); ctx!.lineTo(x, h); ctx!.stroke();
+      }
+      for (let y = 0; y < h; y += 60) {
+        ctx!.beginPath(); ctx!.moveTo(0, y); ctx!.lineTo(w, y); ctx!.stroke();
+      }
+
+      // Ambient Electromagnetic Antenna Field Visualization (Pitch Rod on right, Volume Loop at bottom)
+      const antennaX = w - 22;
+      ctx!.strokeStyle = 'rgba(0, 240, 255, 0.35)';
+      ctx!.lineWidth = 3;
+      ctx!.beginPath();
+      ctx!.moveTo(antennaX, 24);
+      ctx!.lineTo(antennaX, h - 24);
+      ctx!.stroke();
+
+      // Animated EM standing wave rings around Pitch Antenna
+      for (let ring = 0; ring < 3; ring++) {
+        const pulse = ((fieldPhase * 0.45 + ring * 0.33) % 1.0);
+        const rad = 12 + pulse * 55;
+        ctx!.strokeStyle = `rgba(168, 85, 247, ${(1.0 - pulse) * 0.25})`;
+        ctx!.lineWidth = 1.2;
         ctx!.beginPath();
-        ctx!.moveTo(x, 0);
-        ctx!.lineTo(x, h);
+        ctx!.arc(antennaX, h * 0.5, rad, Math.PI * 0.5, Math.PI * 1.5);
         ctx!.stroke();
       }
 
-      // Draw Ripples
-      for (let r = 0; r < MAX_RIPPLES; r++) {
-        const base = r * 5;
-        let alpha = rippleBuf[base + 3];
-        if (alpha <= 0.01) continue;
+      // Draw Ripples from TypedArray Ring Buffer
+      ctx!.lineWidth = 2;
+      for (let i = 0; i < MAX_RIPPLES; i++) {
+        const base = i * 5;
+        const alpha = rippleBuf[base + 3] - 0.02;
+        if (alpha <= 0) {
+          rippleBuf[base + 3] = 0;
+          continue;
+        }
+        rippleBuf[base + 3] = alpha;
+        const radius = rippleBuf[base + 2] + 2.5;
+        rippleBuf[base + 2] = radius;
+        const color = ripplePalette[rippleBuf[base + 4] | 0] || ripplePalette[0];
 
-        const rx = rippleBuf[base];
-        const ry = rippleBuf[base + 1];
-        let rad = rippleBuf[base + 2];
-        const normVal = rippleBuf[base + 4];
-
-        rad += 45 * dt;
-        alpha -= 0.75 * dt;
-        rippleBuf[base + 2] = rad;
-        rippleBuf[base + 3] = Math.max(0, alpha);
-
-        ctx!.strokeStyle = `hsla(${Math.round(180 + normVal * 160)}, 100%, 60%, ${alpha.toFixed(2)})`;
-        ctx!.lineWidth = 2;
+        ctx!.strokeStyle = color;
+        ctx!.shadowColor = color;
+        ctx!.shadowBlur = 10;
+        ctx!.globalAlpha = alpha;
         ctx!.beginPath();
-        ctx!.arc(rx, ry, rad, 0, Math.PI * 2);
+        ctx!.arc(rippleBuf[base], rippleBuf[base + 1], radius, 0, Math.PI * 2);
         ctx!.stroke();
       }
+      ctx!.globalAlpha = 1.0;
+      ctx!.shadowBlur = 0;
 
-      // Draw Active Pointer Crosshair
+      // Draw active theremin cursor reticle & heterodyne waveform halo if inside & active
       if (isAudioActive && isPointerInside && smoothedX >= 0) {
-        const px = smoothedX - canvasRect.left;
-        const py = smoothedY - canvasRect.top;
+        const cx = smoothedX - canvasRect.left;
+        const cy = smoothedY - canvasRect.top;
+        if (cx >= 0 && cx <= w && cy >= 0 && cy <= h) {
+          ctx!.strokeStyle = '#ffe600';
+          ctx!.lineWidth = 1.5;
+          ctx!.beginPath();
+          const points = 36;
+          for (let p = 0; p <= points; p++) {
+            const ang = (p / points) * Math.PI * 2;
+            const mod = Math.sin(ang * 4 + fieldPhase * 6) * (currentRegime === 'heterodyne' ? 4.5 : 1.5);
+            const r = 14 + mod;
+            const px = cx + Math.cos(ang) * r;
+            const py = cy + Math.sin(ang) * r;
+            if (p === 0) ctx!.moveTo(px, py);
+            else ctx!.lineTo(px, py);
+          }
+          ctx!.stroke();
 
-        ctx!.strokeStyle = '#ffe600';
-        ctx!.lineWidth = 2;
-        ctx!.beginPath();
-        ctx!.moveTo(px - 14, py);
-        ctx!.lineTo(px + 14, py);
-        ctx!.moveTo(px, py - 14);
-        ctx!.lineTo(px, py + 14);
-        ctx!.stroke();
-
-        ctx!.fillStyle = '#00f0ff';
-        ctx!.beginPath();
-        ctx!.arc(px, py, 4, 0, Math.PI * 2);
-        ctx!.fill();
+          ctx!.fillStyle = '#00f0ff';
+          ctx!.beginPath();
+          ctx!.arc(cx, cy, 3.5, 0, Math.PI * 2);
+          ctx!.fill();
+        }
       }
 
       rafId = requestAnimationFrame(draw);
@@ -583,15 +829,18 @@ const labels = {
     window.addEventListener('keydown', onKeyDown);
 
     const cleanup = () => {
+      (container as any).__sandboxBooted = false;
       if (rafId !== null) cancelAnimationFrame(rafId);
       window.removeEventListener('keydown', onKeyDown);
       window.removeEventListener('scroll', updateCanvasRect);
-      if (osc) { try { osc.disconnect(); } catch {} osc = null; }
-      if (gain) { try { gain.disconnect(); } catch {} gain = null; }
-      if (filter) { try { filter.disconnect(); } catch {} filter = null; }
-      if (delayNode) { try { delayNode.disconnect(); } catch {} delayNode = null; }
-      if (delayFeedback) { try { delayFeedback.disconnect(); } catch {} delayFeedback = null; }
-      if (compressor) { try { compressor.disconnect(); } catch {} compressor = null; }
+      window.removeEventListener('sandbox:plus-toggle', onPlusToggle);
+      container.removeEventListener('sandbox:plus-toggle', onPlusToggle);
+      canvas.removeEventListener('pointerdown', onPointerDown);
+      canvas.removeEventListener('pointermove', onPointerMove);
+      canvas.removeEventListener('pointerup', onPointerUp);
+      canvas.removeEventListener('pointercancel', onPointerUp);
+      canvas.removeEventListener('pointerleave', onPointerLeave);
+      teardownAudioNodes();
       if (audioCtx) {
         audioCtx.close().catch(() => {});
         audioCtx = null;

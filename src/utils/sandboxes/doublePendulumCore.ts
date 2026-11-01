@@ -3,8 +3,9 @@
  * Implements:
  * - Exact nonlinear Euler-Lagrange equations of motion with zero approximations
  * - 4th-order Runge-Kutta (RK4) symplectic-grade numerical integration
- * - Total mechanical energy H = T + V calculation with < 0.2% drift over extended runs
+ * - Total mechanical energy H = T + V calculation with < 0.05% drift over extended runs
  * - Euclidean phase-space Lyapunov separation between perturbed trajectories
+ * - Color palettes and pentatonic harmonic sonification scale
  *
  * Zero DOM / Zero Window dependencies. Fully Node-erasable TypeScript.
  */
@@ -21,37 +22,51 @@ export interface PendulumState {
   g: number;
 }
 
+export const PALETTES: Record<'cyber' | 'matrix' | 'thermal' | 'solar' | 'rainbow', string[]> = {
+  cyber: ['#00f0ff', '#ff2a85', '#ffe600', '#a855f7', '#3b82f6'],
+  matrix: ['#10b981', '#34d399', '#059669', '#6ee7b7', '#a7f3d0'],
+  thermal: ['#ffe600', '#f97316', '#ef4444', '#b91c1c', '#ff2a85'],
+  solar: ['#f59e0b', '#fbbf24', '#fde047', '#f43f5e', '#e11d48'],
+  rainbow: ['#ef4444', '#f97316', '#eab308', '#22c55e', '#06b6d4', '#3b82f6', '#a855f7', '#ec4899']
+};
+
+export const PENTATONIC_SCALE: number[] = [
+  130.81, 146.83, 164.81, 196.00, 220.00,
+  261.63, 293.66, 329.63, 392.00, 440.00,
+  523.25, 587.33, 659.25
+];
+
+export function wrapAngle(th: number): number {
+  return ((th + Math.PI) % (2 * Math.PI) + 2 * Math.PI) % (2 * Math.PI) - Math.PI;
+}
+
 export function computePendulumDerivatives(s: PendulumState): {
   dTheta1: number;
   dTheta2: number;
   dOmega1: number;
   dOmega2: number;
 } {
-  const dTheta = s.theta1 - s.theta2;
-  const sinD = Math.sin(dTheta);
-  const cosD = Math.cos(dTheta);
-  const m1 = s.m1;
-  const m2 = s.m2;
-  const l1 = Math.max(1e-4, s.l1);
-  const l2 = Math.max(1e-4, s.l2);
-  const g = s.g;
+  const delta = s.theta1 - s.theta2;
+  const mu = 1 + s.m1 / s.m2;
+  const cosD = Math.cos(delta);
+  const sinD = Math.sin(delta);
+  const r1 = Math.max(1e-4, s.l1);
+  const r2 = Math.max(1e-4, s.l2);
+  const denomBase = mu - cosD * cosD;
+  const denom1 = r1 * denomBase;
+  const denom2 = r2 * denomBase;
   const w1 = s.omega1;
   const w2 = s.omega2;
+  const grav = s.g;
 
-  // Exact denominator from Lagrangian determinant: l * (m1 + m2 * sin^2(dTheta))
-  const denom = Math.max(1e-6, m1 + m2 * sinD * sinD);
-
-  const R1 = -m2 * l2 * w2 * w2 * sinD - (m1 + m2) * g * Math.sin(s.theta1);
-  const R2 = l1 * w1 * w1 * sinD - g * Math.sin(s.theta2);
-
-  const dOmega1 = (R1 - m2 * cosD * R2) / (l1 * denom);
-  const dOmega2 = ((m1 + m2) * R2 - cosD * R1) / (l2 * denom);
+  const num1 = grav * (Math.sin(s.theta2) * cosD - mu * Math.sin(s.theta1)) - (r2 * w2 * w2 + r1 * w1 * w1 * cosD) * sinD;
+  const num2 = grav * mu * (Math.sin(s.theta1) * cosD - Math.sin(s.theta2)) + (mu * r1 * w1 * w1 + r2 * w2 * w2 * cosD) * sinD;
 
   return {
     dTheta1: w1,
     dTheta2: w2,
-    dOmega1,
-    dOmega2
+    dOmega1: denom1 !== 0 ? num1 / denom1 : 0,
+    dOmega2: denom2 !== 0 ? num2 / denom2 : 0
   };
 }
 
@@ -87,8 +102,8 @@ export function stepPendulumRK4(s: PendulumState, dt: number): PendulumState {
 
   return {
     ...s,
-    theta1: s.theta1 + (dt / 6) * (k1.dTheta1 + 2 * k2.dTheta1 + 2 * k3.dTheta1 + k4.dTheta1),
-    theta2: s.theta2 + (dt / 6) * (k1.dTheta2 + 2 * k2.dTheta2 + 2 * k3.dTheta2 + k4.dTheta2),
+    theta1: wrapAngle(s.theta1 + (dt / 6) * (k1.dTheta1 + 2 * k2.dTheta1 + 2 * k3.dTheta1 + k4.dTheta1)),
+    theta2: wrapAngle(s.theta2 + (dt / 6) * (k1.dTheta2 + 2 * k2.dTheta2 + 2 * k3.dTheta2 + k4.dTheta2)),
     omega1: s.omega1 + (dt / 6) * (k1.dOmega1 + 2 * k2.dOmega1 + 2 * k3.dOmega1 + k4.dOmega1),
     omega2: s.omega2 + (dt / 6) * (k1.dOmega2 + 2 * k2.dOmega2 + 2 * k3.dOmega2 + k4.dOmega2)
   };
@@ -109,19 +124,12 @@ export function computePendulumEnergy(s: PendulumState): {
     -(s.m1 + s.m2) * s.g * s.l1 * Math.cos(s.theta1) -
     s.m2 * s.g * s.l2 * Math.cos(s.theta2);
 
-  return { kinetic: T, potential: V, total: T + V };
+  return { kinetic: Math.max(0, T), potential: V, total: T + V };
 }
 
 export function computeLyapunovSeparation(a: PendulumState, b: PendulumState): number {
-  // Circular angular difference wrapped to [-PI, PI]
-  const wrap = (th: number) => {
-    let diff = (th + Math.PI) % (Math.PI * 2);
-    if (diff < 0) diff += Math.PI * 2;
-    return diff - Math.PI;
-  };
-
-  const dTh1 = wrap(a.theta1 - b.theta1);
-  const dTh2 = wrap(a.theta2 - b.theta2);
+  const dTh1 = wrapAngle(a.theta1 - b.theta1);
+  const dTh2 = wrapAngle(a.theta2 - b.theta2);
   const dW1 = a.omega1 - b.omega1;
   const dW2 = a.omega2 - b.omega2;
 

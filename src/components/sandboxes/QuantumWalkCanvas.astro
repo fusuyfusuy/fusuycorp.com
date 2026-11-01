@@ -1,5 +1,5 @@
 ---
-// Quantum Random Walk Superposition Sandbox Component
+// Quantum Random Walk Superposition & 2D Grover Lattice Sandbox Component
 interface Props {
   lang?: 'tr' | 'en';
 }
@@ -8,26 +8,36 @@ const { lang = 'tr' } = Astro.props;
 
 const labels = {
   tr: {
-    title: "1D KUANTUM YÜRÜYÜŞÜ",
-    coinOperator: "// KUANTUM PARA OPERATÖRÜ",
+    title: "1D/2D KUANTUM YÜRÜYÜŞÜ",
+    plusBadge: "⚡ PLUS: 2D GROVER & ANDERSON LOKALİZASYONU",
+    regimeLabel: "// KUANTUM REJİMİ",
+    coinOperator: "// KUANTUM PARA OPERATÖRÜ (Ĉ)",
+    spinorState: "// BAŞLANGIÇ SPİNÖR DURUMU |ψ₀⟩",
     audioOn: "🔊 SES: AÇIK",
     audioOff: "🔇 SES: KAPALI",
-    decoherence: "DEKOHERANS ORANI",
+    disorder: "ANDERSON DÜZENSİZLİĞİ (W)",
+    decoherence: "DEKOHERANS GÜRÜLTÜSÜ (γ)",
     speed: "ZAMAN EVRİM HIZI",
-    phaseAngle: "BAŞLANGIÇ FAZ AÇISI (θ)",
-    reset: "🔄 BAŞA DÖN",
-    tip: "💡 İPUCU: Kuantum süperpozisyonun klasik Gauss dağılımına karşı balistik yayılımını izleyin."
+    galtonOverlay: "GALTON / KLASİK KARŞILAŞTIRMA",
+    reseedDisorder: "🎲 DÜZENSİZLİĞİ YENİLE",
+    reset: "↺ BAŞA DÖN",
+    tip: "💡 İPUCU: Kuantum süperpozisyonun klasik Gauss/Galton dağılımına karşı balistik yayılımını izleyin; ölçüm çökmesi için tuvale tıklayın."
   },
   en: {
-    title: "1D QUANTUM RANDOM WALK",
-    coinOperator: "// QUANTUM COIN MATRIX",
+    title: "1D/2D QUANTUM RANDOM WALK",
+    plusBadge: "⚡ PLUS: 2D GROVER & ANDERSON LOCALIZATION",
+    regimeLabel: "// QUANTUM REGIME",
+    coinOperator: "// QUANTUM COIN MATRIX (Ĉ)",
+    spinorState: "// INITIAL SPINOR STATE |ψ₀⟩",
     audioOn: "🔊 AUDIO: ON",
     audioOff: "🔇 AUDIO: OFF",
-    decoherence: "DECOHERENCE NOISE",
+    disorder: "ANDERSON DISORDER (W)",
+    decoherence: "DECOHERENCE NOISE (γ)",
     speed: "TIME EVOLUTION SPEED",
-    phaseAngle: "INITIAL COIN PHASE (θ)",
+    galtonOverlay: "GALTON / CLASSICAL OVERLAY",
+    reseedDisorder: "🎲 RESEED DISORDER",
     reset: "↺ RESET",
-    tip: "💡 TIP: Compare ballistic quantum propagation with classical Brownian diffusive spreading."
+    tip: "💡 TIP: Compare ballistic quantum propagation with classical Galton diffusion; click canvas for Born-rule wavefunction collapse."
   }
 }[lang === 'en' ? 'en' : 'tr'];
 ---
@@ -39,7 +49,7 @@ const labels = {
   </div>
 
   <!-- Brutalist Floating HUD Control Panel -->
-  <div id="quantum-hud" class="sandbox-hud w-full border-t-2 border-black bg-white/95 text-black p-3 sm:p-4 font-mono text-xs z-20 md:absolute md:top-4 md:left-4 md:w-auto md:max-w-sm md:max-h-[85%] md:overflow-y-auto no-scrollbar md:border-2 md:shadow-[4px_4px_0px_0px_#000] md:backdrop-blur transition-all">
+  <div id="quantum-hud" class="sandbox-hud w-full border-t-2 border-black bg-white/95 text-black p-3 sm:p-4 font-mono text-xs z-20 md:absolute md:top-4 md:left-4 md:w-auto md:max-w-sm md:max-h-[88%] md:overflow-y-auto no-scrollbar md:border-2 md:shadow-[4px_4px_0px_0px_#000] md:backdrop-blur transition-all">
     <!-- Header (Always visible) -->
     <div id="quantum-hud-header" class="flex items-center justify-between border-b-2 border-black pb-2 mb-3 cursor-pointer select-none">
       <div class="font-black text-sm uppercase flex items-center space-x-1.5 truncate">
@@ -67,23 +77,98 @@ const labels = {
 
     <!-- Collapsible Controls Body -->
     <div id="quantum-hud-body" class="space-y-3">
+      <!-- Plus Mode Badge -->
+      <div id="quantum-plus-badge" class="hidden px-2 py-1 bg-[#ff2a85] text-white font-black text-[10px] uppercase border border-black tracking-wider">
+        {labels.plusBadge}
+      </div>
+
+      <!-- Regime Selector (1D Walk / 2D Grover Lattice / Anderson Localization / Decoherence) -->
+      <div id="quantum-plus-panel" class="p-2 border border-black bg-neutral-50 space-y-1.5">
+        <label class="block font-bold uppercase text-[10px] text-neutral-700">
+          {labels.regimeLabel}
+        </label>
+        <div class="grid grid-cols-2 gap-1 text-[10px]">
+          <button class="quantum-regime-btn brutal-btn py-1 px-1.5 text-left bg-[#00f0ff] text-black font-bold" data-regime="1d-walk">
+            01. 📈 1D Interference
+          </button>
+          <button class="quantum-regime-btn brutal-btn py-1 px-1.5 text-left bg-white text-black" data-regime="2d-grover">
+            02. 🕸️ 2D Grover Lattice
+          </button>
+          <button class="quantum-regime-btn brutal-btn py-1 px-1.5 text-left bg-white text-black" data-regime="anderson">
+            03. 🔒 Anderson Localize
+          </button>
+          <button class="quantum-regime-btn brutal-btn py-1 px-1.5 text-left bg-white text-black" data-regime="decoherence">
+            04. 🌫️ Thermal Decoherence
+          </button>
+        </div>
+      </div>
+
       <!-- Coin Operators -->
       <div>
         <label class="block font-bold uppercase text-[10px] text-neutral-600 mb-1">
-          {labels.coinOperator} (Ĥ)
+          {labels.coinOperator}
         </label>
         <div class="grid grid-cols-2 gap-1 text-[10px]">
           <button class="quantum-coin-btn brutal-btn py-1 px-1.5 text-left bg-[#ffe600] text-black font-bold" data-coin="hadamard">
-            01. 🪙 Hadamard (Balanced)
+            01. 🪙 Hadamard (Ĥ)
+          </button>
+          <button class="quantum-coin-btn brutal-btn py-1 px-1.5 text-left bg-white text-black" data-coin="grover">
+            02. 🔍 Grover (Ĝ)
           </button>
           <button class="quantum-coin-btn brutal-btn py-1 px-1.5 text-left bg-white text-black" data-coin="fourier">
-            02. 🌀 DFT (Phase Shift)
+            03. 🌀 DFT (F̂ Phase)
           </button>
           <button class="quantum-coin-btn brutal-btn py-1 px-1.5 text-left bg-white text-black" data-coin="identity">
-            03. ➡️ Identity (Ballistic)
+            04. ➡️ Identity (Ballistic)
           </button>
-          <button class="quantum-coin-btn brutal-btn py-1 px-1.5 text-left bg-white text-black" data-coin="classical">
-            04. 🎲 Classical (Diffusion)
+          <button class="quantum-coin-btn brutal-btn py-1 px-1.5 text-left bg-white text-black col-span-2" data-coin="classical">
+            05. 🎲 Classical Galton Binomial (Incoherent)
+          </button>
+        </div>
+      </div>
+
+      <!-- Initial Spinor State |ψ0⟩ -->
+      <div>
+        <label class="block font-bold uppercase text-[10px] text-neutral-600 mb-1">
+          {labels.spinorState}
+        </label>
+        <div class="grid grid-cols-3 gap-1 text-[10px]">
+          <button class="quantum-spin-btn brutal-btn py-1 px-1.5 text-center bg-[#a3e635] text-black font-bold" data-spin="symmetric">
+            (|L⟩+i|R⟩)/√2
+          </button>
+          <button class="quantum-spin-btn brutal-btn py-1 px-1.5 text-center bg-white text-black" data-spin="left">
+            |L⟩ (Left)
+          </button>
+          <button class="quantum-spin-btn brutal-btn py-1 px-1.5 text-center bg-white text-black" data-spin="right">
+            |R⟩ (Right)
+          </button>
+        </div>
+      </div>
+
+      <!-- Anderson Disorder & Decoherence Sliders -->
+      <div class="space-y-2 pt-1 border-t border-neutral-200">
+        <div>
+          <div class="flex justify-between text-[10px] font-bold mb-0.5">
+            <span>{labels.disorder}</span>
+            <span id="quantum-disorder-val" class="text-black font-bold">0.00 π</span>
+          </div>
+          <input type="range" id="quantum-disorder-slider" min="0" max="1" step="0.02" value="0" class="w-full accent-black cursor-pointer" />
+        </div>
+
+        <div>
+          <div class="flex justify-between text-[10px] font-bold mb-0.5">
+            <span>{labels.decoherence}</span>
+            <span id="quantum-decoherence-val" class="text-black font-bold">0%</span>
+          </div>
+          <input type="range" id="quantum-decoherence-slider" min="0" max="1" step="0.02" value="0" class="w-full accent-black cursor-pointer" />
+        </div>
+
+        <div class="flex items-center gap-1.5 pt-0.5">
+          <button id="quantum-galton-btn" class="flex-1 brutal-btn py-1 px-1.5 text-[10px] bg-[#ffe600] text-black font-bold">
+            ✓ {labels.galtonOverlay}
+          </button>
+          <button id="quantum-reseed-btn" class="brutal-btn py-1 px-1.5 text-[10px] bg-white text-black font-bold">
+            {labels.reseedDisorder}
           </button>
         </div>
       </div>
@@ -91,8 +176,8 @@ const labels = {
       <!-- Execution & Speed -->
       <div class="space-y-2 pt-1 border-t border-neutral-200">
         <div class="flex items-center space-x-1.5">
-          <button id="quantum-play-btn" class="flex-1 brutal-btn py-1 px-2 bg-[#00f0ff] font-black text-black">
-            ▶ EVOLVE
+          <button id="quantum-play-btn" class="flex-1 brutal-btn py-1 px-2 bg-[#ff2a85] font-black text-white">
+            ⏸ PAUSE
           </button>
           <button id="quantum-step-btn" class="brutal-btn py-1 px-2.5 bg-white font-bold text-black">
             ⏭ STEP
@@ -101,7 +186,7 @@ const labels = {
             💥 COLLAPSE
           </button>
           <button id="quantum-reset-btn" class="brutal-btn py-1 px-2 bg-neutral-100 font-bold text-black">
-            ↺ RESET
+            {labels.reset}
           </button>
         </div>
 
@@ -117,16 +202,16 @@ const labels = {
       <!-- Quantum State Metrics -->
       <div class="p-2 bg-black text-[#00f0ff] border border-neutral-800 font-mono text-[11px] space-y-1">
         <div class="flex justify-between">
-          <span class="text-neutral-400">SPREADING VELOCITY:</span>
-          <span class="text-[#a3e635] font-bold">O(t) Ballistic</span>
+          <span class="text-neutral-400">SPREADING SCALING:</span>
+          <span id="quantum-scaling-val" class="text-[#a3e635] font-bold">O(t) Ballistic</span>
         </div>
         <div class="flex justify-between">
           <span class="text-neutral-400">PROBABILITY SUM (Σ|ψ|²):</span>
           <span id="quantum-norm-val" class="text-[#ffe600] font-bold">1.0000</span>
         </div>
         <div class="flex justify-between">
-          <span class="text-neutral-400">STD DEV (σ):</span>
-          <span id="quantum-stddev-val" class="text-white font-bold">0.00</span>
+          <span class="text-neutral-400">DISPERSION (σ_q vs σ_c):</span>
+          <span id="quantum-stddev-val" class="text-white font-bold">0.00 / 0.00</span>
         </div>
       </div>
 
@@ -135,24 +220,41 @@ const labels = {
       </div>
     </div>
   </div>
+
+  <!-- Instruction Footer -->
+  <div class="absolute bottom-3 right-4 z-10 hidden sm:flex items-center space-x-2 bg-black/80 text-white font-mono text-[11px] px-3 py-1.5 border border-neutral-700 pointer-events-none">
+    <span class="text-[#00f0ff]">CLICK CANVAS</span>: Wavefunction Collapse (Observation) | 
+    <span class="text-[#a3e635]">CYAN PEAKS</span>: Constructive Interference | 
+    <span class="text-[#ffe600]">DASHED</span>: Classical Galton Binomial
+  </div>
 </div>
 
 <script>
   import {
     createQuantumLattice,
+    createDisorderField,
+    getSiteProbability1D,
     stepQuantumWalk1D,
+    collapseQuantumWalk1D,
+    createQuantumLattice2D,
+    stepQuantumWalk2D,
+    collapseQuantumWalk2D,
+    type CoinOperatorType,
+    type SpinorInitType,
+    type QuantumRegimeType,
   } from '../../utils/sandboxes/quantumWalkCore.ts';
 
   let rafId: number | null = null;
   let audioCtx: AudioContext | null = null;
+  let masterLimiter: DynamicsCompressorNode | null = null;
   let onResize: (() => void) | null = null;
 
   function initQuantumWalk() {
     const container = document.getElementById('quantum-container');
     const canvas = document.getElementById('quantum-canvas') as HTMLCanvasElement;
-    if (!canvas) return;
-    if (((container ?? canvas) as any).__sandboxBooted) return;
-    ((container ?? canvas) as any).__sandboxBooted = true;
+    if (!container || !canvas) return;
+    if ((container as any).__sandboxBooted) return;
+    (container as any).__sandboxBooted = true;
 
     if (rafId !== null) cancelAnimationFrame(rafId);
     if (onResize) {
@@ -164,12 +266,672 @@ const labels = {
     if (!ctx) return;
     canvas.style.touchAction = 'none';
 
-    // HUD Collapse toggle
+    const SITES = 201; // -100 to +100
+    const CENTER = 100;
+    const GRID_2D = 41; // 41x41 2D Grover lattice (-20 to +20)
+    const CENTER_2D = 20;
+
+    let regime: QuantumRegimeType = '1d-walk';
+    let coinType: CoinOperatorType = 'hadamard';
+    let spinState: SpinorInitType = 'symmetric';
+    let disorderStrength = 0.0;
+    let decoherenceRate = 0.0;
+    let showGaltonOverlay = true;
+    let isPlusMode = container.getAttribute('data-plus-active') === 'true';
+
+    let disorderSeed = 1337;
+    let disorder1D = createDisorderField(SITES, disorderSeed);
+    let disorder2D = createDisorderField(GRID_2D * GRID_2D, disorderSeed + 7);
+
+    // 1D Ping-Pong Buffers
+    let psiBufA = createQuantumLattice(SITES, spinState, CENTER);
+    let psiBufB = new Float32Array(SITES * 4);
+    let psiCur = psiBufA;
+    let psiNext = psiBufB;
+
+    // Classical Galton Binomial Distribution Buffer
+    let classBufA = new Float32Array(SITES);
+    let classBufB = new Float32Array(SITES);
+    let classCur = classBufA;
+    let classNext = classBufB;
+    classCur[CENTER] = 1.0;
+
+    // 2D Grover Lattice Ping-Pong Buffers
+    let psi2DA = createQuantumLattice2D(GRID_2D, spinState);
+    let psi2DB = new Float32Array(GRID_2D * GRID_2D * 8);
+    let psi2DCur = psi2DA;
+    let psi2DNext = psi2DB;
+
+    let timeStep = 0;
+    let running = true;
+    let simSpeed = 20; // steps/sec
+    let lastStepTime = 0;
+
+    // Visual measurement collapse flash state
+    let collapseFlashAlpha = 0;
+    let lastCollapsedSite1D = CENTER;
+    let lastCollapsedSite2D: [number, number] = [CENTER_2D, CENTER_2D];
+
+    // WebAudio Geiger Click & Harmonic Collapse Synth with DynamicsCompressorNode limiter
+    let isAudioOn = false;
+
+    function ensureAudio() {
+      if (!audioCtx) {
+        const AudioContextClass = window.AudioContext || (window as any).webkitAudioContext;
+        audioCtx = new AudioContextClass();
+        masterLimiter = audioCtx.createDynamicsCompressor();
+        masterLimiter.threshold.setValueAtTime(-12, audioCtx.currentTime);
+        masterLimiter.knee.setValueAtTime(6, audioCtx.currentTime);
+        masterLimiter.ratio.setValueAtTime(12, audioCtx.currentTime);
+        masterLimiter.attack.setValueAtTime(0.002, audioCtx.currentTime);
+        masterLimiter.release.setValueAtTime(0.1, audioCtx.currentTime);
+        masterLimiter.connect(audioCtx.destination);
+      }
+      if (audioCtx.state === 'suspended') {
+        audioCtx.resume().catch(() => {});
+      }
+    }
+
+    function playGeigerClick(freqBias = 0) {
+      if (!isAudioOn || !audioCtx || !masterLimiter) return;
+      try {
+        const now = audioCtx.currentTime;
+        const osc = audioCtx.createOscillator();
+        const g = audioCtx.createGain();
+        osc.type = 'sawtooth';
+        osc.frequency.setValueAtTime(750 + freqBias * 400 + Math.random() * 350, now);
+        g.gain.setValueAtTime(0.0001, now);
+        g.gain.linearRampToValueAtTime(0.09, now + 0.002);
+        g.gain.exponentialRampToValueAtTime(0.0001, now + 0.035);
+        osc.connect(g);
+        g.connect(masterLimiter);
+        osc.start(now);
+        osc.stop(now + 0.038);
+      } catch {}
+    }
+
+    function toggleAudio() {
+      ensureAudio();
+      isAudioOn = !isAudioOn;
+
+      const btn = document.getElementById('quantum-audio-btn');
+      if (btn) {
+        btn.textContent = isAudioOn ? '🔊 AUDIO: ON' : '🔇 AUDIO: OFF';
+        btn.className = isAudioOn
+          ? 'px-2 py-0.5 bg-[#ff2a85] text-white font-black uppercase border border-black text-[10px] cursor-pointer'
+          : 'px-2 py-0.5 bg-[#ffe600] text-black font-black uppercase border border-black text-[10px] cursor-pointer';
+      }
+      if (isAudioOn) playGeigerClick(0.2);
+    }
+
+    function updateMetricsDisplay(normVal = 1.0, qStdDev = 0, cStdDev = 0) {
+      const stepVal = document.getElementById('quantum-step-val');
+      if (stepVal) stepVal.textContent = String(timeStep);
+      const normDisplay = document.getElementById('quantum-norm-val');
+      if (normDisplay) normDisplay.textContent = normVal.toFixed(4);
+      const stdDevDisplay = document.getElementById('quantum-stddev-val');
+      if (stdDevDisplay) stdDevDisplay.textContent = `${qStdDev.toFixed(2)} / ${cStdDev.toFixed(2)}`;
+
+      const scalingDisplay = document.getElementById('quantum-scaling-val');
+      if (scalingDisplay) {
+        if (regime === '2d-grover') {
+          scalingDisplay.textContent = '2D Grover O(t) Ring';
+        } else if (disorderStrength > 0.15) {
+          scalingDisplay.textContent = 'Anderson Localized O(1)';
+        } else if (decoherenceRate > 0.35 || coinType === 'classical') {
+          scalingDisplay.textContent = 'O(√t) Classical Diffusive';
+        } else {
+          scalingDisplay.textContent = 'O(t) Ballistic Superposition';
+        }
+      }
+    }
+
+    function reset() {
+      psiBufA = createQuantumLattice(SITES, spinState, CENTER);
+      psiBufB.fill(0);
+      psiCur = psiBufA;
+      psiNext = psiBufB;
+
+      classBufA.fill(0);
+      classBufA[CENTER] = 1.0;
+      classBufB.fill(0);
+      classCur = classBufA;
+      classNext = classBufB;
+
+      psi2DA = createQuantumLattice2D(GRID_2D, spinState);
+      psi2DB.fill(0);
+      psi2DCur = psi2DA;
+      psi2DNext = psi2DB;
+
+      timeStep = 0;
+      collapseFlashAlpha = 0;
+      lastCollapsedSite1D = CENTER;
+      lastCollapsedSite2D = [CENTER_2D, CENTER_2D];
+      updateMetricsDisplay(1.0, 0, 0);
+    }
+
+    function step() {
+      const maxSteps = regime === '2d-grover' ? 19 : 95;
+      if (timeStep >= maxSteps) {
+        // Loop seamlessly or hold peak state while pulsing
+        reset();
+        return;
+      }
+      timeStep++;
+
+      // Step Classical Galton Binomial Distribution (always live for reference)
+      classNext.fill(0);
+      for (let x = 0; x < SITES; x++) {
+        const pv = classCur[x];
+        if (pv > 0) {
+          if (x > 0) classNext[x - 1] += pv * 0.5;
+          if (x < SITES - 1) classNext[x + 1] += pv * 0.5;
+        }
+      }
+      const cTmp = classCur;
+      classCur = classNext;
+      classNext = cTmp;
+      const classicalStd = Math.sqrt(timeStep);
+
+      if (regime === '2d-grover') {
+        const stats2D = stepQuantumWalk2D(
+          psi2DCur,
+          psi2DNext,
+          GRID_2D,
+          coinType,
+          disorder2D,
+          disorderStrength,
+          decoherenceRate,
+        );
+        const tmp2D = psi2DCur;
+        psi2DCur = psi2DNext;
+        psi2DNext = tmp2D;
+        updateMetricsDisplay(stats2D.normSum, stats2D.stdDevPos, classicalStd);
+      } else {
+        const stats1D = stepQuantumWalk1D(
+          psiCur,
+          psiNext,
+          SITES,
+          Math.PI / 4,
+          0,
+          undefined,
+          0,
+          {
+            coinType,
+            disorderField: disorder1D,
+            disorderStrength,
+            decoherenceRate,
+            openBoundaries: true,
+          },
+        );
+        const tmp1D = psiCur;
+        psiCur = psiNext;
+        psiNext = tmp1D;
+        updateMetricsDisplay(stats1D.normSum, stats1D.stdDevPos, classicalStd);
+      }
+    }
+
+    // Projective Wavefunction Collapse (Born Rule Observation)
+    function collapse(preferredSite1D?: number) {
+      collapseFlashAlpha = 1.0;
+      if (regime === '2d-grover') {
+        lastCollapsedSite2D = collapseQuantumWalk2D(psi2DCur, GRID_2D, spinState);
+        const bias = (lastCollapsedSite2D[0] - CENTER_2D) / CENTER_2D;
+        playGeigerClick(bias);
+      } else {
+        const site = collapseQuantumWalk1D(psiCur, SITES, spinState, preferredSite1D);
+        lastCollapsedSite1D = site;
+        classCur.fill(0);
+        classCur[site] = 1.0;
+        const bias = (site - CENTER) / CENTER;
+        playGeigerClick(bias);
+      }
+      updateMetricsDisplay(1.0, 0, 0);
+    }
+
+    function applyRegimePreset(newRegime: QuantumRegimeType) {
+      regime = newRegime;
+      document.querySelectorAll('.quantum-regime-btn').forEach((b) => {
+        const isMatch = b.getAttribute('data-regime') === newRegime;
+        b.className = isMatch
+          ? 'quantum-regime-btn brutal-btn py-1 px-1.5 text-left bg-[#00f0ff] text-black font-bold'
+          : 'quantum-regime-btn brutal-btn py-1 px-1.5 text-left bg-white text-black';
+      });
+
+      const disSlider = document.getElementById('quantum-disorder-slider') as HTMLInputElement;
+      const decSlider = document.getElementById('quantum-decoherence-slider') as HTMLInputElement;
+      const disVal = document.getElementById('quantum-disorder-val');
+      const decVal = document.getElementById('quantum-decoherence-val');
+
+      if (newRegime === '1d-walk') {
+        disorderStrength = 0;
+        decoherenceRate = 0;
+        if (coinType === 'grover') selectCoinUI('hadamard');
+      } else if (newRegime === '2d-grover') {
+        disorderStrength = 0;
+        decoherenceRate = 0;
+        selectCoinUI('grover');
+      } else if (newRegime === 'anderson') {
+        disorderStrength = 0.55;
+        decoherenceRate = 0;
+      } else if (newRegime === 'decoherence') {
+        disorderStrength = 0;
+        decoherenceRate = 0.65;
+      }
+
+      if (disSlider) disSlider.value = String(disorderStrength);
+      if (decSlider) decSlider.value = String(decoherenceRate);
+      if (disVal) disVal.textContent = `${disorderStrength.toFixed(2)} π`;
+      if (decVal) decVal.textContent = `${Math.round(decoherenceRate * 100)}%`;
+
+      reset();
+    }
+
+    function selectCoinUI(newCoin: CoinOperatorType) {
+      coinType = newCoin;
+      document.querySelectorAll('.quantum-coin-btn').forEach((b) => {
+        const isMatch = b.getAttribute('data-coin') === newCoin;
+        const spanClass = newCoin === 'classical' && isMatch
+          ? ' col-span-2'
+          : b.getAttribute('data-coin') === 'classical'
+            ? ' col-span-2'
+            : '';
+        b.className = isMatch
+          ? `quantum-coin-btn brutal-btn py-1 px-1.5 text-left bg-[#ffe600] text-black font-bold${spanClass}`
+          : `quantum-coin-btn brutal-btn py-1 px-1.5 text-left bg-white text-black${spanClass}`;
+      });
+    }
+
+    // Plus Mode Custom Event Listener
+    const plusBadge = document.getElementById('quantum-plus-badge');
+    const plusPanel = document.getElementById('quantum-plus-panel');
+
+    const onPlusToggle = (e: any) => {
+      const active = e.detail?.active ?? (container.getAttribute('data-plus-active') === 'true');
+      isPlusMode = Boolean(active);
+      plusBadge?.classList.toggle('hidden', !isPlusMode);
+      if (plusPanel) {
+        plusPanel.classList.toggle('bg-[#fff0f6]', isPlusMode);
+        plusPanel.classList.toggle('border-[#ff2a85]', isPlusMode);
+      }
+      if (isPlusMode && regime === '1d-walk') {
+        applyRegimePreset('2d-grover');
+      } else if (!isPlusMode && regime !== '1d-walk') {
+        applyRegimePreset('1d-walk');
+      }
+    };
+
+    container.addEventListener('sandbox:plus-toggle', onPlusToggle);
+    window.addEventListener('sandbox:plus-toggle', onPlusToggle);
+    if (isPlusMode) {
+      onPlusToggle(new CustomEvent('sandbox:plus-toggle', { detail: { active: true } }));
+    }
+
+    // UI Hookups
+    document.querySelectorAll('.quantum-regime-btn').forEach((btn) => {
+      btn.addEventListener('click', (e) => {
+        const target = e.currentTarget as HTMLElement;
+        const r = target.getAttribute('data-regime') as QuantumRegimeType;
+        if (r) applyRegimePreset(r);
+      });
+    });
+
+    document.querySelectorAll('.quantum-coin-btn').forEach((btn) => {
+      btn.addEventListener('click', (e) => {
+        const target = e.currentTarget as HTMLElement;
+        const c = target.getAttribute('data-coin') as CoinOperatorType;
+        if (c) {
+          selectCoinUI(c);
+          reset();
+        }
+      });
+    });
+
+    document.querySelectorAll('.quantum-spin-btn').forEach((btn) => {
+      btn.addEventListener('click', (e) => {
+        const target = e.currentTarget as HTMLElement;
+        const s = target.getAttribute('data-spin') as SpinorInitType;
+        if (s) {
+          spinState = s;
+          document.querySelectorAll('.quantum-spin-btn').forEach((b) => {
+            b.className = 'quantum-spin-btn brutal-btn py-1 px-1.5 text-center bg-white text-black';
+          });
+          target.className = 'quantum-spin-btn brutal-btn py-1 px-1.5 text-center bg-[#a3e635] text-black font-bold';
+          reset();
+        }
+      });
+    });
+
+    const disorderSlider = document.getElementById('quantum-disorder-slider') as HTMLInputElement;
+    disorderSlider?.addEventListener('input', (e) => {
+      const val = parseFloat((e.target as HTMLInputElement).value);
+      if (Number.isFinite(val)) {
+        disorderStrength = Math.max(0, Math.min(1, val));
+        const lbl = document.getElementById('quantum-disorder-val');
+        if (lbl) lbl.textContent = `${disorderStrength.toFixed(2)} π`;
+      }
+    });
+
+    const decoherenceSlider = document.getElementById('quantum-decoherence-slider') as HTMLInputElement;
+    decoherenceSlider?.addEventListener('input', (e) => {
+      const val = parseFloat((e.target as HTMLInputElement).value);
+      if (Number.isFinite(val)) {
+        decoherenceRate = Math.max(0, Math.min(1, val));
+        const lbl = document.getElementById('quantum-decoherence-val');
+        if (lbl) lbl.textContent = `${Math.round(decoherenceRate * 100)}%`;
+      }
+    });
+
+    const galtonBtn = document.getElementById('quantum-galton-btn');
+    galtonBtn?.addEventListener('click', () => {
+      showGaltonOverlay = !showGaltonOverlay;
+      if (galtonBtn) {
+        galtonBtn.className = showGaltonOverlay
+          ? 'flex-1 brutal-btn py-1 px-1.5 text-[10px] bg-[#ffe600] text-black font-bold'
+          : 'flex-1 brutal-btn py-1 px-1.5 text-[10px] bg-white text-neutral-500 font-bold';
+      }
+    });
+
+    document.getElementById('quantum-reseed-btn')?.addEventListener('click', () => {
+      disorderSeed = (disorderSeed + 7919) >>> 0;
+      disorder1D = createDisorderField(SITES, disorderSeed);
+      disorder2D = createDisorderField(GRID_2D * GRID_2D, disorderSeed + 7);
+      if (disorderStrength === 0) {
+        disorderStrength = 0.5;
+        if (disorderSlider) disorderSlider.value = '0.5';
+        const lbl = document.getElementById('quantum-disorder-val');
+        if (lbl) lbl.textContent = '0.50 π';
+      }
+      reset();
+    });
+
+    const playBtn = document.getElementById('quantum-play-btn');
+    playBtn?.addEventListener('click', () => {
+      running = !running;
+      if (playBtn) {
+        playBtn.textContent = running ? '⏸ PAUSE' : '▶ EVOLVE';
+        playBtn.className = running
+          ? 'flex-1 brutal-btn py-1 px-2 bg-[#ff2a85] font-black text-white'
+          : 'flex-1 brutal-btn py-1 px-2 bg-[#00f0ff] font-black text-black';
+      }
+    });
+
+    document.getElementById('quantum-step-btn')?.addEventListener('click', () => {
+      running = false;
+      if (playBtn) {
+        playBtn.textContent = '▶ EVOLVE';
+        playBtn.className = 'flex-1 brutal-btn py-1 px-2 bg-[#00f0ff] font-black text-black';
+      }
+      step();
+    });
+
+    document.getElementById('quantum-collapse-btn')?.addEventListener('click', () => collapse());
+    document.getElementById('quantum-reset-btn')?.addEventListener('click', reset);
+    document.getElementById('quantum-audio-btn')?.addEventListener('click', toggleAudio);
+
+    const onPointerDown = (e: PointerEvent) => {
+      const rect = canvas.getBoundingClientRect();
+      if (!rect.width) {
+        collapse();
+        return;
+      }
+      const relX = Math.max(0, Math.min(1, (e.clientX - rect.left) / rect.width));
+      const clickedSite = Math.round(relX * (SITES - 1));
+      collapse(clickedSite);
+    };
+    canvas.addEventListener('pointerdown', onPointerDown);
+
+    const speedSlider = document.getElementById('quantum-speed-slider') as HTMLInputElement;
+    speedSlider?.addEventListener('input', (e) => {
+      const sv = parseInt((e.target as HTMLInputElement).value, 10);
+      if (!Number.isFinite(sv)) return;
+      simSpeed = Math.max(1, Math.min(60, sv));
+    });
+
+    // Resize (wrapper rect + DPR + cached LinearGradient)
+    let cachedGrad: CanvasGradient | null = null;
+    function resize() {
+      const host = canvas.parentElement || container;
+      const rect = host?.getBoundingClientRect();
+      if (!rect || !rect.width || !rect.height) return;
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      canvas.width = Math.max(1, Math.round(rect.width * dpr));
+      canvas.height = Math.max(1, Math.round(rect.height * dpr));
+      ctx?.setTransform(dpr, 0, 0, dpr, 0, 0);
+      if (ctx && rect.height > 0) {
+        const g = ctx.createLinearGradient(0, 0, 0, rect.height * 0.78);
+        g.addColorStop(0, 'rgba(0, 240, 255, 0.5)');
+        g.addColorStop(1, 'rgba(0, 240, 255, 0.0)');
+        cachedGrad = g;
+      }
+    }
+    resize();
+    onResize = resize;
+    window.addEventListener('resize', onResize);
+
+    // Render 1D Wavefront or 2D Grover Lattice (CSS-px coords: ctx has DPR setTransform)
+    function render(now: number) {
+      rafId = requestAnimationFrame(render);
+      if (!ctx) return;
+      const w = canvas.clientWidth || 0;
+      const h = canvas.clientHeight || 0;
+      if (!w || !h) return;
+
+      if (running) {
+        const interval = 1000 / simSpeed;
+        if (now - lastStepTime >= interval) {
+          step();
+          lastStepTime = now;
+        }
+      }
+
+      if (collapseFlashAlpha > 0) {
+        collapseFlashAlpha = Math.max(0, collapseFlashAlpha - 0.04);
+      }
+
+      // Dark background
+      ctx.fillStyle = '#04050d';
+      ctx.fillRect(0, 0, w, h);
+
+      if (regime === '2d-grover') {
+        render2DGroverLattice(ctx, w, h);
+        return;
+      }
+
+      const baseY = h * 0.78;
+      const siteSpacing = w / SITES;
+
+      // Optional Anderson Disorder Potential Background Bars
+      if (disorderStrength > 0.01) {
+        ctx.fillStyle = 'rgba(255, 42, 133, 0.14)';
+        for (let x = 0; x < SITES; x++) {
+          const potH = Math.abs(disorder1D[x]) * disorderStrength * 45;
+          ctx.fillRect(x * siteSpacing, baseY - potH, Math.max(1, siteSpacing), potH);
+        }
+      }
+
+      // Grid Axis
+      ctx.strokeStyle = '#1a1c2e';
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      ctx.moveTo(0, baseY);
+      ctx.lineTo(w, baseY);
+      ctx.stroke();
+
+      // 1. Draw Classical Galton Board Peg Lattice & Binomial Envelope (Dashed Amber)
+      if (showGaltonOverlay) {
+        ctx.fillStyle = 'rgba(255, 230, 0, 0.14)';
+        const pegRows = 10;
+        const topPegY = h * 0.26;
+        const rowSpacing = (baseY - topPegY) / pegRows;
+        for (let r = 0; r < pegRows; r++) {
+          for (let c = -r; c <= r; c += 2) {
+            const pegX = (CENTER + c * 6) * siteSpacing;
+            const pegY = topPegY + r * rowSpacing;
+            ctx.beginPath();
+            ctx.arc(pegX, pegY, 1.8, 0, Math.PI * 2);
+            ctx.fill();
+          }
+        }
+
+        ctx.strokeStyle = '#ffe600';
+        ctx.lineWidth = 2;
+        ctx.setLineDash([4, 4]);
+        ctx.beginPath();
+        for (let x = 0; x < SITES; x++) {
+          const px = x * siteSpacing;
+          const py = baseY - classCur[x] * h * 2.5;
+          if (x === 0) ctx.moveTo(px, py);
+          else ctx.lineTo(px, py);
+        }
+        ctx.stroke();
+        ctx.setLineDash([]);
+      }
+
+      // 2. Draw Quantum Wavefunction Probability |ψ|² (Solid Neon Cyan & Cached Gradient Fill)
+      ctx.fillStyle = cachedGrad || 'rgba(0, 240, 255, 0.25)';
+      ctx.strokeStyle = '#00f0ff';
+      ctx.lineWidth = 2.5;
+
+      ctx.beginPath();
+      ctx.moveTo(0, baseY);
+      for (let x = 0; x < SITES; x++) {
+        const p = getSiteProbability1D(psiCur, x);
+        const px = x * siteSpacing;
+        const py = baseY - p * h * 2.5;
+        ctx.lineTo(px, py);
+      }
+      ctx.lineTo(w, baseY);
+      ctx.closePath();
+      ctx.fill();
+
+      // Top line stroke
+      ctx.beginPath();
+      for (let x = 0; x < SITES; x++) {
+        const p = getSiteProbability1D(psiCur, x);
+        const px = x * siteSpacing;
+        const py = baseY - p * h * 2.5;
+        if (x === 0) ctx.moveTo(px, py);
+        else ctx.lineTo(px, py);
+      }
+      ctx.stroke();
+
+      // Draw Center Origin Marker
+      ctx.strokeStyle = '#ff2a85';
+      ctx.lineWidth = 1.5;
+      ctx.beginPath();
+      ctx.moveTo(CENTER * siteSpacing, baseY - 10);
+      ctx.lineTo(CENTER * siteSpacing, baseY + 10);
+      ctx.stroke();
+
+      // Draw Interference Phase Whirls on Top Bar
+      const phaseBarY = h * 0.16;
+      for (let x = 6; x < SITES - 6; x += 3) {
+        const p = getSiteProbability1D(psiCur, x);
+        if (p > 0.001) {
+          const o = x * 4;
+          const phase = Math.atan2(psiCur[o + 1] + psiCur[o + 3], psiCur[o] + psiCur[o + 2]);
+          const px = x * siteSpacing;
+          const r = Math.min(18, p * 120);
+          ctx.strokeStyle = `hsl(${((phase * 180) / Math.PI + 360) % 360}, 100%, 65%)`;
+          ctx.beginPath();
+          ctx.arc(px, phaseBarY, r, 0, Math.PI * 2);
+          ctx.stroke();
+        }
+      }
+
+      // Draw Projective Measurement Laser Flash on Collapse
+      if (collapseFlashAlpha > 0) {
+        const cx = lastCollapsedSite1D * siteSpacing;
+        ctx.strokeStyle = `rgba(255, 42, 133, ${collapseFlashAlpha})`;
+        ctx.lineWidth = 2.5;
+        ctx.beginPath();
+        ctx.moveTo(cx, 0);
+        ctx.lineTo(cx, baseY);
+        ctx.stroke();
+
+        ctx.beginPath();
+        ctx.arc(cx, baseY, (1.1 - collapseFlashAlpha) * 45 + 6, 0, Math.PI * 2);
+        ctx.stroke();
+      }
+    }
+
+    function render2DGroverLattice(c: CanvasRenderingContext2D, w: number, h: number) {
+      const boardSize = Math.min(w * 0.86, h * 0.82);
+      const cellSize = boardSize / GRID_2D;
+      const startX = (w - boardSize) * 0.5 + w * 0.08;
+      const startY = (h - boardSize) * 0.5;
+
+      // Subtle lattice frame
+      c.strokeStyle = '#1f243d';
+      c.lineWidth = 1;
+      c.strokeRect(startX, startY, boardSize, boardSize);
+
+      for (let y = 0; y < GRID_2D; y++) {
+        for (let x = 0; x < GRID_2D; x++) {
+          const o = (y * GRID_2D + x) * 8;
+          const p =
+            psi2DCur[o] * psi2DCur[o] +
+            psi2DCur[o + 1] * psi2DCur[o + 1] +
+            psi2DCur[o + 2] * psi2DCur[o + 2] +
+            psi2DCur[o + 3] * psi2DCur[o + 3] +
+            psi2DCur[o + 4] * psi2DCur[o + 4] +
+            psi2DCur[o + 5] * psi2DCur[o + 5] +
+            psi2DCur[o + 6] * psi2DCur[o + 6] +
+            psi2DCur[o + 7] * psi2DCur[o + 7];
+
+          if (p > 0.0002) {
+            const phase = Math.atan2(
+              psi2DCur[o + 1] + psi2DCur[o + 3] + psi2DCur[o + 5] + psi2DCur[o + 7],
+              psi2DCur[o] + psi2DCur[o + 2] + psi2DCur[o + 4] + psi2DCur[o + 6],
+            );
+            const hue = ((phase * 180) / Math.PI + 360) % 360;
+            const alpha = Math.min(1, Math.sqrt(p) * 3.2);
+            c.fillStyle = `hsla(${hue}, 95%, 60%, ${alpha})`;
+            c.fillRect(
+              startX + x * cellSize + 0.5,
+              startY + y * cellSize + 0.5,
+              Math.max(1, cellSize - 1),
+              Math.max(1, cellSize - 1),
+            );
+          }
+        }
+      }
+
+      // Classical 2D Diffusion Reference Circle (σ_c = √t)
+      if (showGaltonOverlay && timeStep > 0) {
+        const cx = startX + (CENTER_2D + 0.5) * cellSize;
+        const cy = startY + (CENTER_2D + 0.5) * cellSize;
+        const radClassical = Math.sqrt(timeStep) * cellSize;
+        c.strokeStyle = '#ffe600';
+        c.lineWidth = 1.8;
+        c.setLineDash([4, 4]);
+        c.beginPath();
+        c.arc(cx, cy, radClassical, 0, Math.PI * 2);
+        c.stroke();
+        c.setLineDash([]);
+      }
+
+      if (collapseFlashAlpha > 0) {
+        const [kx, ky] = lastCollapsedSite2D;
+        const px = startX + (kx + 0.5) * cellSize;
+        const py = startY + (ky + 0.5) * cellSize;
+        c.strokeStyle = `rgba(255, 42, 133, ${collapseFlashAlpha})`;
+        c.lineWidth = 2.5;
+        c.beginPath();
+        c.arc(px, py, (1.1 - collapseFlashAlpha) * 40 + 5, 0, Math.PI * 2);
+        c.stroke();
+      }
+    }
+
+    rafId = requestAnimationFrame(render);
+
+    // Standardized Option A Responsive HUD Wiring
+    const isMobile = window.matchMedia('(max-width: 767px)').matches;
+    let isHudCollapsed = isMobile;
     const hudHeader = document.getElementById('quantum-hud-header');
     const hudBody = document.getElementById('quantum-hud-body');
     const btnToggleHud = document.getElementById('btn-toggle-hud');
-    const isMobile = window.matchMedia('(max-width: 767px)').matches;
-    let isHudCollapsed = isMobile;
 
     function toggleHud(forceState?: boolean) {
       isHudCollapsed = forceState !== undefined ? forceState : !isHudCollapsed;
@@ -193,294 +955,6 @@ const labels = {
       toggleHud();
     });
 
-    const SITES = 201; // -100 to +100
-    const CENTER = 100;
-
-    let psiCur = createQuantumLattice(SITES);
-    let psiNext = new Float32Array(SITES * 4);
-    let classCur = new Float32Array(SITES);
-    let classNext = new Float32Array(SITES);
-    classCur[CENTER] = 1.0;
-
-    let timeStep = 0;
-    let running = true;
-    let coinType: 'hadamard' | 'fourier' | 'identity' | 'classical' = 'hadamard';
-    let simSpeed = 20; // steps/sec
-    let lastStepTime = 0;
-
-    // WebAudio Geiger Click
-    let isAudioOn = false;
-
-    function playGeigerClick() {
-      if (!isAudioOn || !audioCtx) return;
-      try {
-        const osc = audioCtx.createOscillator();
-        const g = audioCtx.createGain();
-        osc.type = 'sawtooth';
-        osc.frequency.setValueAtTime(800 + Math.random() * 600, audioCtx.currentTime);
-        g.gain.setValueAtTime(0.08, audioCtx.currentTime);
-        g.gain.exponentialRampToValueAtTime(0.0001, audioCtx.currentTime + 0.03);
-        osc.connect(g);
-        g.connect(audioCtx.destination);
-        osc.start();
-        osc.stop(audioCtx.currentTime + 0.03);
-      } catch {}
-    }
-
-    function toggleAudio() {
-      if (!audioCtx) {
-        const AudioContextClass = window.AudioContext || (window as any).webkitAudioContext;
-        audioCtx = new AudioContextClass();
-      }
-      if (audioCtx.state === 'suspended') audioCtx.resume();
-      isAudioOn = !isAudioOn;
-
-      const btn = document.getElementById('quantum-audio-btn');
-      if (btn) {
-        btn.textContent = isAudioOn ? '🔊 AUDIO: ON' : '🔈 AUDIO: OFF';
-        btn.className = isAudioOn
-          ? 'px-2 py-0.5 bg-[#ff2a85] text-white font-black uppercase border border-black text-[10px] cursor-pointer'
-          : 'px-2 py-0.5 bg-[#ffe600] text-black font-black uppercase border border-black text-[10px] cursor-pointer';
-      }
-    }
-
-    function reset() {
-      psiCur = createQuantumLattice(SITES);
-      psiNext.fill(0);
-      classCur.fill(0);
-      classCur[CENTER] = 1.0;
-      classNext.fill(0);
-      timeStep = 0;
-      updateStepDisplay(1.0, 0);
-    }
-
-    function updateStepDisplay(normVal = 1.0, stdDev = 0) {
-      const stepVal = document.getElementById('quantum-step-val');
-      if (stepVal) stepVal.textContent = String(timeStep);
-      const normDisplay = document.getElementById('quantum-norm-val');
-      if (normDisplay) normDisplay.textContent = normVal.toFixed(4);
-      const stdDevDisplay = document.getElementById('quantum-stddev-val');
-      if (stdDevDisplay) stdDevDisplay.textContent = stdDev.toFixed(2);
-    }
-
-    function step() {
-      if (timeStep >= 95) return;
-      timeStep++;
-
-      let coinAngle = Math.PI / 4;
-      let phaseShift = 0;
-
-      if (coinType === 'fourier') {
-        phaseShift = Math.PI / 2;
-      } else if (coinType === 'identity') {
-        coinAngle = 0;
-      }
-
-      if (coinType === 'classical') {
-        // Pure classical diffusive step
-        classNext.fill(0);
-        for (let x = 0; x < SITES; x++) {
-          const pv = classCur[x];
-          if (pv > 0) {
-            if (x > 0) classNext[x - 1] += pv * 0.5;
-            if (x < SITES - 1) classNext[x + 1] += pv * 0.5;
-          }
-        }
-        classCur.set(classNext);
-        updateStepDisplay(1.0, Math.sqrt(timeStep * 0.5));
-      } else {
-        const stats = stepQuantumWalk1D(psiCur, psiNext, SITES, coinAngle, phaseShift);
-        psiCur.set(psiNext);
-
-        // Step parallel classical distribution for visual contrast
-        classNext.fill(0);
-        for (let x = 0; x < SITES; x++) {
-          const pv = classCur[x];
-          if (pv > 0) {
-            if (x > 0) classNext[x - 1] += pv * 0.5;
-            if (x < SITES - 1) classNext[x + 1] += pv * 0.5;
-          }
-        }
-        classCur.set(classNext);
-
-        updateStepDisplay(stats.normSum, stats.stdDevPos);
-      }
-
-      playGeigerClick();
-    }
-
-    // Born Rule Wavefunction Collapse
-    function collapse() {
-      let total = 0;
-      const probs = new Float32Array(SITES);
-      for (let x = 0; x < SITES; x++) {
-        const o = x * 4;
-        const p =
-          psiCur[o] * psiCur[o] +
-          psiCur[o + 1] * psiCur[o + 1] +
-          psiCur[o + 2] * psiCur[o + 2] +
-          psiCur[o + 3] * psiCur[o + 3];
-        probs[x] = p;
-        total += p;
-      }
-      if (total === 0) return;
-
-      const rand = Math.random() * total;
-      let acc = 0;
-      let collapsedSite = CENTER;
-      for (let x = 0; x < SITES; x++) {
-        acc += probs[x];
-        if (rand <= acc) {
-          collapsedSite = x;
-          break;
-        }
-      }
-
-      psiCur.fill(0);
-      psiCur[collapsedSite * 4] = 1.0; // Collapsed eigenstate
-      classCur.fill(0);
-      classCur[collapsedSite] = 1.0;
-      updateStepDisplay(1.0, 0);
-      playGeigerClick();
-    }
-
-    // UI Hookups
-    document.querySelectorAll('.quantum-coin-btn').forEach((btn) => {
-      btn.addEventListener('click', (e) => {
-        const target = e.currentTarget as HTMLElement;
-        const c = target.getAttribute('data-coin') as any;
-        if (c) {
-          coinType = c;
-          document.querySelectorAll('.quantum-coin-btn').forEach((b) => {
-            b.className = 'quantum-coin-btn brutal-btn py-1 px-1.5 text-left bg-white text-black';
-          });
-          target.className = 'quantum-coin-btn brutal-btn py-1 px-1.5 text-left bg-[#ffe600] text-black font-bold';
-          reset();
-        }
-      });
-    });
-
-    const playBtn = document.getElementById('quantum-play-btn');
-    playBtn?.addEventListener('click', () => {
-      running = !running;
-      if (playBtn) {
-        playBtn.textContent = running ? '⏸ PAUSE' : '▶ EVOLVE';
-        playBtn.className = running
-          ? 'flex-1 brutal-btn py-1 px-2 bg-[#ff2a85] font-black text-white'
-          : 'flex-1 brutal-btn py-1 px-2 bg-[#00f0ff] font-black text-black';
-      }
-    });
-
-    document.getElementById('quantum-step-btn')?.addEventListener('click', () => {
-      running = false;
-      if (playBtn) {
-        playBtn.textContent = '▶ EVOLVE';
-        playBtn.className = 'flex-1 brutal-btn py-1 px-2 bg-[#00f0ff] font-black text-black';
-      }
-      step();
-    });
-
-    document.getElementById('quantum-collapse-btn')?.addEventListener('click', collapse);
-    document.getElementById('quantum-reset-btn')?.addEventListener('click', reset);
-    canvas.addEventListener('click', collapse);
-
-    const speedSlider = document.getElementById('quantum-speed-slider') as HTMLInputElement;
-    speedSlider?.addEventListener('input', (e) => {
-      const parsed = parseInt((e.target as HTMLInputElement).value, 10);
-      if (Number.isFinite(parsed)) {
-        simSpeed = Math.max(1, Math.min(60, parsed));
-      }
-    });
-
-    document.getElementById('quantum-audio-btn')?.addEventListener('click', toggleAudio);
-
-    // Canvas Resize (wrapper rect + DPR)
-    let width = 0;
-    let height = 0;
-
-    function resize() {
-      const host = canvas.parentElement || container;
-      const rect = host?.getBoundingClientRect();
-      if (!rect || !rect.width || !rect.height) return;
-      const dpr = Math.min(window.devicePixelRatio || 1, 2);
-      width = Math.max(1, Math.round(rect.width * dpr));
-      height = Math.max(1, Math.round(rect.height * dpr));
-      canvas.width = width;
-      canvas.height = height;
-      ctx?.setTransform(dpr, 0, 0, dpr, 0, 0);
-    }
-    resize();
-    onResize = resize;
-    window.addEventListener('resize', onResize);
-
-    function loop(now: number) {
-      rafId = requestAnimationFrame(loop);
-      if (!ctx || width === 0 || height === 0) return;
-
-      if (running && now - lastStepTime > 1000 / simSpeed) {
-        lastStepTime = now;
-        step();
-      }
-
-      const rect = canvas.getBoundingClientRect();
-      ctx.fillStyle = '#04050d';
-      ctx.fillRect(0, 0, rect.width, rect.height);
-
-      const barWidth = rect.width / SITES;
-      const baselineY = rect.height * 0.85;
-      const chartHeight = rect.height * 0.72;
-
-      // Draw Grid Baseline
-      ctx.strokeStyle = '#222538';
-      ctx.lineWidth = 1;
-      ctx.beginPath();
-      ctx.moveTo(0, baselineY);
-      ctx.lineTo(rect.width, baselineY);
-      ctx.stroke();
-
-      // Origin Marker
-      ctx.strokeStyle = '#ffe600';
-      ctx.lineWidth = 1.5;
-      ctx.beginPath();
-      ctx.moveTo(CENTER * barWidth, baselineY - 10);
-      ctx.lineTo(CENTER * barWidth, baselineY + 10);
-      ctx.stroke();
-
-      // Draw Classical Distribution (Dashed Red Line)
-      ctx.strokeStyle = 'rgba(255, 42, 133, 0.75)';
-      ctx.lineWidth = 1.5;
-      ctx.setLineDash([4, 4]);
-      ctx.beginPath();
-      for (let x = 0; x < SITES; x++) {
-        const px = x * barWidth + barWidth * 0.5;
-        const py = baselineY - classCur[x] * chartHeight * 3.5;
-        if (x === 0) ctx.moveTo(px, py);
-        else ctx.lineTo(px, py);
-      }
-      ctx.stroke();
-      ctx.setLineDash([]);
-
-      // Draw Quantum Superposition Probability Density Bars
-      for (let x = 0; x < SITES; x++) {
-        const o = x * 4;
-        const prob =
-          psiCur[o] * psiCur[o] +
-          psiCur[o + 1] * psiCur[o + 1] +
-          psiCur[o + 2] * psiCur[o + 2] +
-          psiCur[o + 3] * psiCur[o + 3];
-
-        if (prob > 0.0001) {
-          const h = prob * chartHeight * 3.5;
-          const px = x * barWidth;
-          const py = baselineY - h;
-
-          ctx.fillStyle = 'rgba(0, 240, 255, 0.85)';
-          ctx.fillRect(px, py, Math.max(1.5, barWidth - 0.5), h);
-        }
-      }
-    }
-    loop(performance.now());
-
     const onKeyDown = (e: KeyboardEvent) => {
       if (e.key === 'Tab') {
         const target = e.target as HTMLElement | null;
@@ -492,11 +966,16 @@ const labels = {
     window.addEventListener('keydown', onKeyDown);
 
     const cleanup = () => {
+      delete (container as any).__sandboxBooted;
       if (rafId !== null) cancelAnimationFrame(rafId);
       window.removeEventListener('keydown', onKeyDown);
+      canvas.removeEventListener('pointerdown', onPointerDown);
+      container.removeEventListener('sandbox:plus-toggle', onPlusToggle);
+      window.removeEventListener('sandbox:plus-toggle', onPlusToggle);
       if (audioCtx) {
         audioCtx.close().catch(() => {});
         audioCtx = null;
+        masterLimiter = null;
       }
       if (onResize) {
         window.removeEventListener('resize', onResize);

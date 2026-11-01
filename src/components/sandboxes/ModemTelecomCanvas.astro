@@ -1,5 +1,5 @@
 ---
-// Acoustic FSK/V.34 Modem Audio DSP Sandbox Component
+// Acoustic FSK/V.34/V.90 Modem Audio DSP & QAM Telecom Analyzer Sandbox Component
 interface Props {
   lang?: 'tr' | 'en';
 }
@@ -12,7 +12,13 @@ const labels = {
     dataStream: "// İLETİLECEK VERİ DİZGİSİ",
     transmit: "📡 VERİYİ İLET (MODÜLE ET)",
     handshake: "⚡ V.90 EL SIKIŞMA",
-    tip: "💡 İPUCU: Metin girin ve WebAudio ile gerçek zamanlı Bell 202 FSK ses tonlarına dönüşmesini dinleyin.",
+    modulation: "// MODÜLASYON TAKIMYILDIZI",
+    scopeView: "// OSİLOSKOP & SPEKTRUM GÖRÜNÜMÜ",
+    snrLabel: "AWGN KANAL SNR",
+    plusHeader: "⚡ PLUS // V.90 TELEKOM ANALİZÖRÜ",
+    lmsEq: "ADAPTİF LMS DENKLEŞTİRİCİ (+6 dB)",
+    quadView: "4-BÖLMELİ SPEKTRUM & GÖZ ANALİZÖRÜ",
+    tip: "💡 İPUCU: Metin girin, AWGN SNR gürültüsünü değiştirin ve WebAudio FSK/QAM ses tonlarını dinleyin.",
     audioToggle: "Sesi Aç/Kapat (Mute)"
   },
   en: {
@@ -20,7 +26,13 @@ const labels = {
     dataStream: "// TRANSMISSION DATA STREAM",
     transmit: "📡 TRANSMIT DATA (MODULATE)",
     handshake: "⚡ V.90 HANDSHAKE",
-    tip: "💡 TIP: Type text and listen to authentic Bell 202 FSK audio tones modulated in real time.",
+    modulation: "// MODULATION CONSTELLATION",
+    scopeView: "// OSCILLOSCOPE & SPECTRUM VIEW",
+    snrLabel: "AWGN CHANNEL SNR",
+    plusHeader: "⚡ PLUS // V.90 TELECOM ANALYZER",
+    lmsEq: "ADAPTIVE LMS EQUALIZER (+6 dB)",
+    quadView: "QUAD-SPLIT EYE & WATERFALL ANALYZER",
+    tip: "💡 TIP: Type text, sweep AWGN SNR noise, and listen to real-time Bell 202 FSK & QAM audio tones.",
     audioToggle: "Toggle Audio Mute"
   }
 }[lang === 'en' ? 'en' : 'tr'];
@@ -33,7 +45,7 @@ const labels = {
   </div>
 
   <!-- Brutalist Floating HUD Control Panel -->
-  <div id="modem-hud" class="sandbox-hud w-full border-t-2 border-black bg-white/95 text-black p-3 sm:p-4 font-mono text-xs z-20 md:absolute md:top-4 md:left-4 md:w-auto md:max-w-sm md:max-h-[85%] md:overflow-y-auto no-scrollbar md:border-2 md:shadow-[4px_4px_0px_0px_#000] md:backdrop-blur transition-all">
+  <div id="modem-hud" class="sandbox-hud w-full border-t-2 border-black bg-white/95 text-black p-3 sm:p-4 font-mono text-xs z-20 md:absolute md:top-4 md:left-4 md:w-auto md:max-w-sm md:max-h-[88%] md:overflow-y-auto no-scrollbar md:border-2 md:shadow-[4px_4px_0px_0px_#000] md:backdrop-blur transition-all">
     <!-- Header (Always visible) -->
     <div id="modem-hud-header" class="flex items-center justify-between border-b-2 border-black pb-2 mb-3 cursor-pointer select-none">
       <div class="font-black text-sm uppercase flex items-center space-x-1.5 truncate">
@@ -64,7 +76,7 @@ const labels = {
     </div>
 
     <!-- Collapsible Controls Body -->
-    <div id="modem-hud-body" class="space-y-3">
+    <div id="modem-hud-body" class="space-y-2.5">
       <!-- Handshake Action -->
       <div>
         <label class="block font-bold uppercase text-[10px] text-neutral-600 mb-1">
@@ -80,10 +92,10 @@ const labels = {
         </div>
       </div>
 
-      <!-- Text Transmission over FSK Carrier -->
+      <!-- Text Transmission over FSK / QAM Carrier -->
       <div>
         <label class="block font-bold uppercase text-[10px] text-neutral-600 mb-1">
-          // {labels.dataStream}
+          {labels.dataStream}
         </label>
         <div class="flex space-x-1">
           <input 
@@ -99,29 +111,96 @@ const labels = {
         </div>
       </div>
 
-      <!-- Modulation Mode Selector -->
+      <!-- Modulation Mode Selector (BPSK / QPSK / 16-QAM / 64-QAM / FSK BELL) -->
       <div>
         <label class="block font-bold uppercase text-[10px] text-neutral-600 mb-1">
-          // MODULATION CONSTELLATION
+          {labels.modulation}
         </label>
-        <div class="grid grid-cols-3 gap-1 text-[10px]">
-          <button type="button" class="mod-btn brutal-btn py-1 text-center bg-[#ffe600] text-black font-bold" data-mod="QAM16">
-            16-QAM
+        <div class="grid grid-cols-5 gap-1 text-[10px]">
+          <button type="button" class="mod-btn brutal-btn py-1 text-center bg-white text-black font-bold" data-mod="BPSK">
+            BPSK
           </button>
           <button type="button" class="mod-btn brutal-btn py-1 text-center bg-white text-black font-bold" data-mod="QPSK">
             QPSK
           </button>
+          <button type="button" class="mod-btn brutal-btn py-1 text-center bg-[#ffe600] text-black font-bold" data-mod="QAM16">
+            16-QAM
+          </button>
+          <button type="button" class="mod-btn brutal-btn py-1 text-center bg-white text-black font-bold" data-mod="QAM64">
+            64-QAM
+          </button>
           <button type="button" class="mod-btn brutal-btn py-1 text-center bg-white text-black font-bold" data-mod="FSK">
-            FSK BELL
+            FSK
           </button>
         </div>
       </div>
 
+      <!-- Scope View Mode Selector (Constellation / Eye / Carrier / Waterfall / Quad) -->
+      <div>
+        <label class="block font-bold uppercase text-[10px] text-neutral-600 mb-1">
+          {labels.scopeView}
+        </label>
+        <div class="grid grid-cols-5 gap-1 text-[9px]">
+          <button type="button" class="view-btn brutal-btn py-1 text-center bg-[#00f0ff] text-black font-bold" data-view="constellation">
+            IQ MAP
+          </button>
+          <button type="button" class="view-btn brutal-btn py-1 text-center bg-white text-black font-bold" data-view="eye">
+            EYE DIAG
+          </button>
+          <button type="button" class="view-btn brutal-btn py-1 text-center bg-white text-black font-bold" data-view="carrier">
+            CARRIER
+          </button>
+          <button type="button" class="view-btn brutal-btn py-1 text-center bg-white text-black font-bold" data-view="waterfall">
+            WATERFALL
+          </button>
+          <button type="button" class="view-btn brutal-btn py-1 text-center bg-white text-black font-bold" data-view="quad">
+            4-QUAD
+          </button>
+        </div>
+      </div>
+
+      <!-- AWGN Channel SNR Slider -->
+      <div>
+        <div class="flex justify-between text-[10px] font-bold uppercase mb-0.5">
+          <span>{labels.snrLabel}</span>
+          <span id="snr-display" class="text-[#ff2a85] font-black">18.0 dB</span>
+        </div>
+        <input 
+          type="range" 
+          id="snr-slider" 
+          min="-2" 
+          max="35" 
+          step="0.5" 
+          value="18" 
+          class="w-full accent-black cursor-pointer h-1.5 bg-neutral-300"
+        />
+      </div>
+
       <!-- Live Shannon Capacity & BER Telemetry -->
-      <div class="border-t border-neutral-200 pt-1.5">
+      <div class="border-t border-neutral-200 pt-1.5 space-y-0.5">
         <div class="flex justify-between text-[10px] font-mono">
-          <span>CAPACITY: <strong id="shannon-cap" class="text-black font-bold">19.9 kbps</strong></span>
-          <span>SNR: <strong id="snr-display" class="text-[#ff2a85] font-bold">20 dB</strong></span>
+          <span>SHANNON CAP: <strong id="shannon-cap" class="text-black font-bold">20.5 kbps</strong></span>
+          <span>EFF: <strong id="eff-display" class="text-black font-bold">6.0 b/s/Hz</strong></span>
+        </div>
+        <div class="flex justify-between text-[10px] font-mono">
+          <span>THEORETICAL BER: <strong id="ber-display" class="text-[#ff2a85] font-bold">1.42e-4</strong></span>
+          <span>PKT ERR: <strong id="pkt-ber-display" class="text-[#10b981] font-bold">0 bits</strong></span>
+        </div>
+      </div>
+
+      <!-- Plus Mode Telecom Analyzer Panel -->
+      <div id="modem-plus-panel" class="border-2 border-dashed border-neutral-400 p-2 bg-neutral-50 transition-colors space-y-1.5">
+        <div class="flex items-center justify-between">
+          <span class="text-[9px] font-black uppercase tracking-wider text-[#ff2a85]">{labels.plusHeader}</span>
+          <span id="modem-plus-status" class="text-[9px] font-bold px-1 bg-black text-[#ffe600]">STANDBY</span>
+        </div>
+        <div class="grid grid-cols-2 gap-1 text-[9px]">
+          <button type="button" id="btn-lms-eq" class="brutal-btn py-1 px-1.5 text-center bg-white text-black font-bold">
+            {labels.lmsEq}
+          </button>
+          <button type="button" id="btn-plus-quad" class="brutal-btn py-1 px-1.5 text-center bg-white text-black font-bold">
+            {labels.quadView}
+          </button>
         </div>
       </div>
 
@@ -133,7 +212,7 @@ const labels = {
         </div>
       </div>
 
-      <div class="text-[10px] text-neutral-500 pt-1">
+      <div class="text-[10px] text-neutral-500 pt-0.5">
         {labels.tip}
       </div>
     </div>
@@ -143,14 +222,18 @@ const labels = {
 <script>
   import {
     computeShannonMetrics,
-    encodeAsciiToBits,
+    computeVoicebandSpectrumRow,
     getAlphabetSize,
     mapConstellationSymbol,
-    packBitsToSymbols,
+    normalizeModemScheme,
+    samplePassbandAndEyeBuffer,
     synthesizeModemFramePcm,
+    transmitPacketThroughAwgn,
     transmitThroughAwgn,
     type ModemScheme
   } from '../../utils/sandboxes/modemDspCore';
+
+  type ScopeViewMode = 'constellation' | 'eye' | 'carrier' | 'waterfall' | 'quad';
 
   let rafId: number | null = null;
   let audioCtx: AudioContext | null = null;
@@ -162,7 +245,7 @@ const labels = {
 
   function initModemTelecom() {
     const container = document.getElementById('modem-container');
-    const canvas = document.getElementById('modem-canvas') as HTMLCanvasElement;
+    const canvas = document.getElementById('modem-canvas') as HTMLCanvasElement | null;
     if (!container || !canvas) return;
     if ((container as any).__sandboxBooted) return;
     (container as any).__sandboxBooted = true;
@@ -174,6 +257,7 @@ const labels = {
     }
     let dialTimer: ReturnType<typeof setTimeout> | null = null;
     let txTimer: ReturnType<typeof setTimeout> | null = null;
+    let activeTxSource: AudioBufferSourceNode | null = null;
 
     const ctx = canvas.getContext('2d');
     if (!ctx) return;
@@ -185,9 +269,46 @@ const labels = {
     const fskInput = document.getElementById('fsk-input') as HTMLInputElement | null;
     const demodFeed = document.getElementById('demod-feed');
     const modBtns = document.querySelectorAll('.mod-btn');
+    const viewBtns = document.querySelectorAll('.view-btn');
     const btnAudioToggle = document.getElementById('btn-modem-audio-toggle');
+    const snrSlider = document.getElementById('snr-slider') as HTMLInputElement | null;
     const shannonCap = document.getElementById('shannon-cap');
     const snrDisplay = document.getElementById('snr-display');
+    const effDisplay = document.getElementById('eff-display');
+    const berDisplay = document.getElementById('ber-display');
+    const pktBerDisplay = document.getElementById('pkt-ber-display');
+    const plusPanel = document.getElementById('modem-plus-panel');
+    const plusStatus = document.getElementById('modem-plus-status');
+    const btnLmsEq = document.getElementById('btn-lms-eq');
+    const btnPlusQuad = document.getElementById('btn-plus-quad');
+
+    // Preallocated Float32Array DSP ring buffers (zero per-frame heap churn)
+    const MAX_SCATTER_POINTS = 256;
+    const constellationCoords = new Float32Array(MAX_SCATTER_POINTS * 2);
+    const constellationErrors = new Uint8Array(MAX_SCATTER_POINTS);
+    const WAVE_SAMPLES = 256;
+    const carrierWaveBuf = new Float32Array(WAVE_SAMPLES);
+    const eyeTraceI = new Float32Array(WAVE_SAMPLES);
+    const eyeTraceQ = new Float32Array(WAVE_SAMPLES);
+    const SPEC_BINS = 64;
+    const SPEC_ROWS = 42;
+    const spectrumRowBuf = new Float32Array(SPEC_BINS);
+    const waterfallHistory = new Float32Array(SPEC_BINS * SPEC_ROWS);
+    let lastTxRxI: Float32Array = new Float32Array(0);
+    let lastTxRxQ: Float32Array = new Float32Array(0);
+    let txHighlightUntil = 0;
+
+    let isConnected = false;
+    let isTransmitting = false;
+    let activeMod: ModemScheme = 'QAM16';
+    let activeView: ScopeViewMode = 'constellation';
+    let baseSnrDb = 18.0;
+    let lmsEqualizerActive = false;
+    let isPlusActive = container.getAttribute('data-plus-active') === 'true';
+
+    function getEffectiveSnrDb(): number {
+      return Math.min(40, baseSnrDb + (lmsEqualizerActive ? 6.0 : 0.0));
+    }
 
     function updateAudioButton() {
       if (!btnAudioToggle) return;
@@ -231,16 +352,56 @@ const labels = {
       return audioCtx;
     }
 
-    let isConnected = false;
-    let activeMod: ModemScheme = 'QAM16';
-
     function updateShannonTelemetry() {
-      const snr = isConnected ? 22 : 8;
-      const metrics = computeShannonMetrics(3400, snr, activeMod);
+      const effSnr = getEffectiveSnrDb();
+      const metrics = computeShannonMetrics(3400, effSnr, activeMod);
       if (shannonCap) shannonCap.textContent = `${(metrics.capacityBps / 1000).toFixed(1)} kbps`;
-      if (snrDisplay) snrDisplay.textContent = `${snr} dB`;
+      if (snrDisplay) snrDisplay.textContent = `${effSnr.toFixed(1)} dB${lmsEqualizerActive ? ' (EQ)' : ''}`;
+      if (effDisplay) effDisplay.textContent = `${metrics.spectralEfficiency.toFixed(1)} b/s/Hz`;
+      if (berDisplay) {
+        berDisplay.textContent =
+          metrics.theoreticalBer < 1e-6
+            ? '< 1e-6'
+            : metrics.theoreticalBer < 0.001
+              ? metrics.theoreticalBer.toExponential(2)
+              : `${(metrics.theoreticalBer * 100).toFixed(2)}%`;
+      }
     }
+
+    function syncModButtons() {
+      modBtns.forEach((b) => {
+        const bMod = normalizeModemScheme(b.getAttribute('data-mod'));
+        b.className =
+          bMod === activeMod
+            ? 'mod-btn brutal-btn py-1 text-center bg-[#ffe600] text-black font-bold'
+            : 'mod-btn brutal-btn py-1 text-center bg-white text-black font-bold';
+      });
+    }
+
+    function syncViewButtons() {
+      viewBtns.forEach((b) => {
+        const v = (b.getAttribute('data-view') || 'constellation') as ScopeViewMode;
+        b.className =
+          v === activeView
+            ? 'view-btn brutal-btn py-1 text-center bg-[#00f0ff] text-black font-bold'
+            : 'view-btn brutal-btn py-1 text-center bg-white text-black font-bold';
+      });
+      if (btnPlusQuad) {
+        btnPlusQuad.className =
+          activeView === 'quad'
+            ? 'brutal-btn py-1 px-1.5 text-center bg-[#ffe600] text-black font-bold'
+            : 'brutal-btn py-1 px-1.5 text-center bg-white text-black font-bold';
+      }
+      if (btnLmsEq) {
+        btnLmsEq.className = lmsEqualizerActive
+          ? 'brutal-btn py-1 px-1.5 text-center bg-[#10b981] text-black font-bold'
+          : 'brutal-btn py-1 px-1.5 text-center bg-white text-black font-bold';
+      }
+    }
+
     updateShannonTelemetry();
+    syncModButtons();
+    syncViewButtons();
 
     function logFeed(msg: string) {
       if (demodFeed) {
@@ -251,14 +412,68 @@ const labels = {
       }
     }
 
-    modBtns.forEach(btn => {
+    modBtns.forEach((btn) => {
       btn.addEventListener('click', () => {
-        modBtns.forEach(b => b.className = 'mod-btn brutal-btn py-1 text-center bg-white text-black font-bold');
-        btn.className = 'mod-btn brutal-btn py-1 text-center bg-[#ffe600] text-black font-bold';
-        activeMod = (btn.getAttribute('data-mod') || 'QAM16') as ModemScheme;
+        activeMod = normalizeModemScheme(btn.getAttribute('data-mod'));
+        syncModButtons();
         updateShannonTelemetry();
       });
     });
+
+    viewBtns.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        activeView = (btn.getAttribute('data-view') || 'constellation') as ScopeViewMode;
+        syncViewButtons();
+      });
+    });
+
+    snrSlider?.addEventListener('input', () => {
+      const parsed = parseFloat(snrSlider.value);
+      if (Number.isFinite(parsed)) {
+        baseSnrDb = parsed;
+        updateShannonTelemetry();
+      }
+    });
+
+    btnLmsEq?.addEventListener('click', () => {
+      lmsEqualizerActive = !lmsEqualizerActive;
+      syncViewButtons();
+      updateShannonTelemetry();
+      logFeed(lmsEqualizerActive ? '⚡ LMS ADAPTIVE EQUALIZER: ON (+6 dB)' : '⚡ LMS ADAPTIVE EQUALIZER: OFF');
+    });
+
+    btnPlusQuad?.addEventListener('click', () => {
+      activeView = activeView === 'quad' ? 'constellation' : 'quad';
+      syncViewButtons();
+    });
+
+    // Plus Mode Integration (sandbox:plus-toggle)
+    const onPlusToggle = (e: Event) => {
+      const detail = (e as CustomEvent).detail;
+      if (detail && detail.slug && detail.slug !== 'modem-telecom') return;
+      isPlusActive = typeof detail?.active === 'boolean' ? detail.active : !isPlusActive;
+      if (plusPanel) {
+        plusPanel.classList.toggle('bg-[#fff0f6]', isPlusActive);
+        plusPanel.classList.toggle('border-[#ff2a85]', isPlusActive);
+      }
+      if (plusStatus) {
+        plusStatus.textContent = isPlusActive ? 'ACTIVE' : 'STANDBY';
+      }
+      if (isPlusActive) {
+        activeMod = 'QAM64';
+        activeView = 'quad';
+        lmsEqualizerActive = true;
+        logFeed('⚡ PLUS MODE: 64-QAM QUAD TELECOM ANALYZER + LMS EQ');
+      } else {
+        lmsEqualizerActive = false;
+        if (activeView === 'quad') activeView = 'constellation';
+      }
+      syncModButtons();
+      syncViewButtons();
+      updateShannonTelemetry();
+    };
+    container.addEventListener('sandbox:plus-toggle', onPlusToggle);
+    window.addEventListener('sandbox:plus-toggle', onPlusToggle);
 
     // Sound Generation: Play Dual Tone
     function playTone(f1: number, f2: number, duration: number, startTime: number) {
@@ -289,7 +504,7 @@ const labels = {
       osc2.stop(startTime + duration);
     }
 
-    // Play Noise Burst for Scrambler Training
+    // Play White Noise Burst for Scrambler Training
     function playNoise(duration: number, startTime: number) {
       const actx = getAudioCtx();
       if (!actx || !masterGain || isMuted) return;
@@ -320,36 +535,49 @@ const labels = {
     dialBtn?.addEventListener('click', () => {
       if (dialing) return;
       dialing = true;
+      isTransmitting = true;
       const actx = getAudioCtx();
-      if (!actx) return;
 
       logFeed('> ATDT 555-0199 (DIALING)');
       if (baudDisplay) baudDisplay.textContent = 'DIALING...';
 
-      let t = actx.currentTime;
+      let totalDurationSec = 3.8;
+      if (actx) {
+        let t = actx.currentTime;
 
-      // 1. Dial Tone (350Hz + 440Hz)
-      playTone(350, 440, 0.6, t);
-      t += 0.7;
+        // 1. Dial Tone (350Hz + 440Hz)
+        playTone(350, 440, 0.6, t);
+        t += 0.7;
 
-      // 2. DTMF Tones
-      const dtmf = [[770, 1336], [770, 1336], [770, 1336], [941, 1336], [697, 1209], [852, 1477], [852, 1477]];
-      dtmf.forEach(pair => {
-        playTone(pair[0], pair[1], 0.08, t);
-        t += 0.12;
-      });
+        // 2. DTMF Tones
+        const dtmf = [
+          [770, 1336],
+          [770, 1336],
+          [770, 1336],
+          [941, 1336],
+          [697, 1209],
+          [852, 1477],
+          [852, 1477]
+        ];
+        dtmf.forEach((pair) => {
+          playTone(pair[0], pair[1], 0.08, t);
+          t += 0.12;
+        });
 
-      // 3. Ringing & Answer Tone 2100Hz (V.8 CED tone)
-      t += 0.4;
-      logFeed('> CONNECTING: V.8 ANS (2100 Hz)');
-      playTone(2100, 2100, 1.2, t);
-      t += 1.3;
+        // 3. Ringing & Answer Tone 2100Hz (V.8 CED tone)
+        t += 0.4;
+        logFeed('> CONNECTING: V.8 ANS (2100 Hz)');
+        playTone(2100, 2100, 1.2, t);
+        t += 1.3;
 
-      // 4. V.34 Scrambler Training
-      logFeed('> EQUALIZING: V.34 SCRAMBLER TRAINING');
-      playNoise(1.5, t);
-      playTone(1200, 2400, 1.5, t);
-      t += 1.6;
+        // 4. V.34 Scrambler Training
+        logFeed('> EQUALIZING: V.34 SCRAMBLER TRAINING');
+        playNoise(1.5, t);
+        playTone(1200, 2400, 1.5, t);
+        t += 1.6;
+
+        totalDurationSec = Math.max(0.1, t - actx.currentTime);
+      }
 
       // 5. Final Carrier Lock
       if (dialTimer) clearTimeout(dialTimer);
@@ -357,17 +585,28 @@ const labels = {
         dialTimer = null;
         dialing = false;
         isConnected = true;
+        isTransmitting = false;
+        if (baseSnrDb < 22) {
+          baseSnrDb = 22;
+          if (snrSlider) snrSlider.value = '22';
+        }
         if (baudDisplay) baudDisplay.textContent = '56,000 BPS V.90';
         logFeed('✅ CONNECT 56000/ARQ/V90/LAPM');
         updateShannonTelemetry();
-      }, Math.max(0, (t - actx.currentTime)) * 1000);
+      }, totalDurationSec * 1000);
     });
 
     hangupBtn?.addEventListener('click', () => {
       isConnected = false;
       dialing = false;
+      isTransmitting = false;
       if (dialTimer) { clearTimeout(dialTimer); dialTimer = null; }
       if (txTimer) { clearTimeout(txTimer); txTimer = null; }
+      if (activeTxSource) {
+        try { activeTxSource.stop(); } catch {}
+        try { activeTxSource.disconnect(); } catch {}
+        activeTxSource = null;
+      }
       if (baudDisplay) baudDisplay.textContent = 'NO CARRIER';
       logFeed('🛑 ATH0 (DISCONNECTED)');
       updateShannonTelemetry();
@@ -380,53 +619,401 @@ const labels = {
       }
     });
 
-    // Modulated Text Transmitter using synthesizeModemFramePcm
+    // Modulated Text Transmitter using transmitPacketThroughAwgn & synthesizeModemFramePcm
     transmitBtn?.addEventListener('click', () => {
+      const text = (fskInput?.value || 'HELLO').slice(0, 24);
+      const effSnr = getEffectiveSnrDb();
+      const pkt = transmitPacketThroughAwgn(text, activeMod, effSnr);
+      lastTxRxI = pkt.rxI;
+      lastTxRxQ = pkt.rxQ;
+      txHighlightUntil = performance.now() + 2200;
+      isTransmitting = true;
+
+      logFeed(`> TX [${activeMod} @ ${effSnr.toFixed(1)}dB]: "${pkt.txText}"`);
+      if (pktBerDisplay) {
+        pktBerDisplay.textContent = `${pkt.bitErrors}/${pkt.totalBits} (${(pkt.empiricalBer * 100).toFixed(1)}%)`;
+        pktBerDisplay.className = pkt.bitErrors === 0 ? 'text-[#10b981] font-bold' : 'text-[#ff2a85] font-bold';
+      }
+
+      let durationSec = 0.65;
       const actx = getAudioCtx();
-      if (!actx || !masterGain || isMuted) return;
-      const text = fskInput?.value || 'HELLO';
-      logFeed(`> TX: "${text}" [${activeMod}]`);
+      if (actx && masterGain && !isMuted) {
+        if (activeMod === 'FSK') {
+          // Authentic slowed Bell 202 1200Hz (Mark) / 2200Hz (Space) chirp framing + PCM buffer
+          let t = actx.currentTime;
+          for (let i = 0; i < text.length; i++) {
+            const code = text.charCodeAt(i);
+            for (let bit = 0; bit < 8; bit++) {
+              const isMark = (code >> bit) & 1;
+              const freq = isMark ? 1200 : 2200;
+              playTone(freq, freq, 0.022, t);
+              t += 0.026;
+            }
+          }
+          durationSec = Math.max(0.25, t - actx.currentTime);
+        } else {
+          const baud = 240;
+          const carrierHz = 1800;
+          const pcm = synthesizeModemFramePcm(activeMod, pkt.txSymbols, actx.sampleRate, baud, carrierHz);
+          const audioBuffer = actx.createBuffer(1, pcm.length, actx.sampleRate);
+          audioBuffer.getChannelData(0).set(pcm);
 
-      const bits = encodeAsciiToBits(text);
-      const symbols = packBitsToSymbols(bits, activeMod);
-      const baud = activeMod === 'FSK' ? 300 : 1200;
-      const carrierHz = activeMod === 'FSK' ? 1700 : 1800;
+          if (activeTxSource) {
+            try { activeTxSource.stop(); } catch {}
+            try { activeTxSource.disconnect(); } catch {}
+          }
+          const src = actx.createBufferSource();
+          src.buffer = audioBuffer;
+          src.connect(masterGain);
+          src.onended = () => {
+            try { src.disconnect(); } catch {}
+            if (activeTxSource === src) activeTxSource = null;
+          };
+          activeTxSource = src;
+          src.start();
+          durationSec = Math.max(0.25, pcm.length / actx.sampleRate);
+        }
+      }
 
-      const pcm = synthesizeModemFramePcm(activeMod, symbols, actx.sampleRate, baud, carrierHz);
-      const audioBuffer = actx.createBuffer(1, pcm.length, actx.sampleRate);
-      audioBuffer.getChannelData(0).set(pcm);
-
-      const src = actx.createBufferSource();
-      src.buffer = audioBuffer;
-      src.connect(masterGain);
-      src.start();
-
-      const durationSec = pcm.length / actx.sampleRate;
       if (txTimer) clearTimeout(txTimer);
       txTimer = setTimeout(() => {
         txTimer = null;
-        logFeed(`✅ RX CONFIRMED: "${text}"`);
+        isTransmitting = false;
+        const statusIcon = pkt.bitErrors === 0 ? '✅ RX OK' : `⚠️ RX (${pkt.bitErrors} BIT ERR)`;
+        logFeed(`${statusIcon}: "${pkt.rxText}"`);
       }, durationSec * 1000);
     });
 
     // Resize (wrapper rect + DPR)
     function resize() {
-      const host = canvas.parentElement || container;
-      const rect = host?.getBoundingClientRect();
+      const host = canvas!.parentElement || container!;
+      const rect = host.getBoundingClientRect();
       if (!rect) return;
       const dpr = Math.min(window.devicePixelRatio || 1, 2);
-      canvas.width = Math.max(1, Math.round(rect.width * dpr));
-      canvas.height = Math.max(1, Math.round(rect.height * dpr));
+      canvas!.width = Math.max(1, Math.round(rect.width * dpr));
+      canvas!.height = Math.max(1, Math.round(rect.height * dpr));
       ctx?.setTransform(dpr, 0, 0, dpr, 0, 0);
     }
     resize();
     onResize = resize;
     window.addEventListener('resize', onResize);
 
-    // QAM / FSK Constellation Visualizer using pure core functions
-    function render() {
-      const w = canvas.clientWidth || canvas.width;
-      const h = canvas.clientHeight || canvas.height;
+    // Sub-renderer 1: IQ Constellation Scope / FSK Rails
+    function drawConstellationPane(
+      px: number,
+      py: number,
+      pw: number,
+      ph: number,
+      nowMs: number
+    ) {
+      const cx = px + pw / 2;
+      const cy = py + ph / 2;
+      const R = Math.min(pw, ph);
+      const effSnr = getEffectiveSnrDb();
+
+      // Header tag
+      ctx!.fillStyle = '#00f0ff';
+      ctx!.font = 'bold 10px monospace';
+      ctx!.fillText(`IQ CONSTELLATION // ${activeMod} (${effSnr.toFixed(1)} dB)`, px + 10, py + 16);
+
+      if (activeMod === 'FSK') {
+        ctx!.strokeStyle = 'rgba(0, 240, 255, 0.25)';
+        ctx!.lineWidth = 1;
+        ctx!.fillStyle = '#00f0ff';
+        ctx!.font = '10px monospace';
+        ctx!.beginPath();
+        ctx!.moveTo(cx - R * 0.42, cy - R * 0.18);
+        ctx!.lineTo(cx + R * 0.42, cy - R * 0.18);
+        ctx!.stroke();
+        ctx!.fillText('MARK 1200 Hz (BIT 1)', cx - R * 0.42, cy - R * 0.18 - 6);
+
+        ctx!.beginPath();
+        ctx!.moveTo(cx - R * 0.42, cy + R * 0.18);
+        ctx!.lineTo(cx + R * 0.42, cy + R * 0.18);
+        ctx!.stroke();
+        ctx!.fillText('SPACE 2200 Hz (BIT 0)', cx - R * 0.42, cy + R * 0.18 + 14);
+
+        const noiseAmp = Math.max(1, (28 - effSnr) * 1.4);
+        for (let k = 0; k < 24; k++) {
+          const bit = (Math.floor(nowMs / 180) + k) % 2;
+          const xPos = cx - R * 0.4 + (k / 23) * R * 0.8;
+          const baseRail = bit === 1 ? cy - R * 0.18 : cy + R * 0.18;
+          const yPos = baseRail + (Math.random() - 0.5) * noiseAmp;
+          ctx!.fillStyle = isConnected ? '#a3e635' : '#ffe600';
+          ctx!.beginPath();
+          ctx!.arc(xPos, yPos, 2.5, 0, Math.PI * 2);
+          ctx!.fill();
+        }
+        return;
+      }
+
+      // Scope Circles
+      ctx!.strokeStyle = 'rgba(0, 240, 255, 0.14)';
+      ctx!.lineWidth = 1;
+      ctx!.beginPath(); ctx!.arc(cx, cy, R * 0.41, 0, Math.PI * 2); ctx!.stroke();
+      ctx!.beginPath(); ctx!.arc(cx, cy, R * 0.27, 0, Math.PI * 2); ctx!.stroke();
+      ctx!.beginPath(); ctx!.arc(cx, cy, R * 0.135, 0, Math.PI * 2); ctx!.stroke();
+
+      // Quadrature Axes
+      ctx!.strokeStyle = 'rgba(255, 255, 255, 0.2)';
+      ctx!.beginPath(); ctx!.moveTo(cx - R * 0.46, cy); ctx!.lineTo(cx + R * 0.46, cy); ctx!.stroke();
+      ctx!.beginPath(); ctx!.moveTo(cx, cy - R * 0.46); ctx!.lineTo(cx, cy + R * 0.46); ctx!.stroke();
+
+      ctx!.fillStyle = 'rgba(0, 240, 255, 0.75)';
+      ctx!.font = '9px monospace';
+      ctx!.fillText('+I', cx + R * 0.39, cy - 5);
+      ctx!.fillText('+Q', cx + 5, cy - R * 0.39);
+
+      const alphabet = getAlphabetSize(activeMod);
+      const scale = R * 0.34;
+
+      // Ideal Constellation Reference Crosshairs
+      ctx!.strokeStyle = 'rgba(255, 255, 255, 0.18)';
+      for (let s = 0; s < alphabet; s++) {
+        const ideal = mapConstellationSymbol(activeMod, s);
+        const ix = cx + ideal.i * scale;
+        const iy = cy - ideal.q * scale;
+        ctx!.beginPath();
+        ctx!.arc(ix, iy, 3.2, 0, Math.PI * 2);
+        ctx!.stroke();
+      }
+
+      // Populate Float32Array scatter cloud via transmitThroughAwgn
+      const samplesPerSym = alphabet >= 64 ? 2 : alphabet >= 16 ? 5 : 16;
+      let idx = 0;
+      for (let s = 0; s < alphabet; s++) {
+        for (let sample = 0; sample < samplesPerSym && idx < MAX_SCATTER_POINTS; sample++) {
+          const rx = transmitThroughAwgn(activeMod, s, effSnr, Math.random(), Math.random());
+          constellationCoords[idx * 2] = cx + rx.rxI * scale;
+          constellationCoords[idx * 2 + 1] = cy - rx.rxQ * scale;
+          constellationErrors[idx] = rx.symbolError ? 1 : 0;
+          idx++;
+        }
+      }
+
+      const okColor = isConnected ? '#a3e635' : '#ffe600';
+      ctx!.shadowBlur = 6;
+      for (let k = 0; k < idx; k++) {
+        const isErr = constellationErrors[k] === 1;
+        ctx!.fillStyle = isErr ? '#ff2a85' : okColor;
+        ctx!.shadowColor = ctx!.fillStyle;
+        ctx!.beginPath();
+        ctx!.arc(constellationCoords[k * 2], constellationCoords[k * 2 + 1], isErr ? 2.8 : 2.3, 0, Math.PI * 2);
+        ctx!.fill();
+      }
+
+      // Overlay active transmitted packet symbols if recently transmitted
+      if (nowMs < txHighlightUntil && lastTxRxI.length > 0) {
+        ctx!.strokeStyle = 'rgba(0, 240, 255, 0.45)';
+        ctx!.lineWidth = 1;
+        ctx!.beginPath();
+        const limit = Math.min(32, lastTxRxI.length);
+        for (let i = 0; i < limit; i++) {
+          const sx = cx + lastTxRxI[i] * scale;
+          const sy = cy - lastTxRxQ[i] * scale;
+          if (i === 0) ctx!.moveTo(sx, sy);
+          else ctx!.lineTo(sx, sy);
+        }
+        ctx!.stroke();
+      }
+      ctx!.shadowBlur = 0;
+    }
+
+    // Sub-renderer 2: Baseband Raised-Cosine Eye Diagram
+    function drawEyeDiagramPane(
+      px: number,
+      py: number,
+      pw: number,
+      ph: number,
+      nowMs: number
+    ) {
+      ctx!.fillStyle = '#00f0ff';
+      ctx!.font = 'bold 10px monospace';
+      ctx!.fillText(`BASEBAND EYE DIAGRAM // ISI & NOISE MARGIN`, px + 10, py + 16);
+
+      const padX = 20;
+      const padY = 28;
+      const gw = Math.max(20, pw - padX * 2);
+      const gh = Math.max(20, ph - padY * 2);
+      const midY = py + padY + gh / 2;
+
+      // Grid & Decision Threshold lines
+      ctx!.strokeStyle = 'rgba(0, 240, 255, 0.16)';
+      ctx!.lineWidth = 1;
+      ctx!.strokeRect(px + padX, py + padY, gw, gh);
+      ctx!.beginPath();
+      ctx!.moveTo(px + padX, midY);
+      ctx!.lineTo(px + padX + gw, midY);
+      ctx!.stroke();
+
+      // Vertical optimal sampling strobe lines
+      ctx!.strokeStyle = 'rgba(255, 230, 0, 0.25)';
+      ctx!.beginPath();
+      ctx!.moveTo(px + padX + gw * 0.25, py + padY);
+      ctx!.lineTo(px + padX + gw * 0.25, py + padY + gh);
+      ctx!.moveTo(px + padX + gw * 0.75, py + padY);
+      ctx!.lineTo(px + padX + gw * 0.75, py + padY + gh);
+      ctx!.stroke();
+
+      // Overlay 6 persistence sweeps of 2-symbol spans (64 samples each)
+      const effSnr = getEffectiveSnrDb();
+      const span = 64;
+      ctx!.lineWidth = 1.3;
+      ctx!.strokeStyle = isConnected ? 'rgba(163, 230, 53, 0.62)' : 'rgba(0, 240, 255, 0.62)';
+
+      for (let trace = 0; trace < 6; trace++) {
+        samplePassbandAndEyeBuffer(
+          activeMod,
+          effSnr,
+          nowMs * 0.002 + trace * 3.7,
+          carrierWaveBuf,
+          eyeTraceI,
+          eyeTraceQ
+        );
+        ctx!.beginPath();
+        for (let i = 0; i < span; i++) {
+          const x = px + padX + (i / (span - 1)) * gw;
+          const y = midY - eyeTraceI[i] * (gh * 0.38);
+          if (i === 0) ctx!.moveTo(x, y);
+          else ctx!.lineTo(x, y);
+        }
+        ctx!.stroke();
+      }
+    }
+
+    // Sub-renderer 3: Time-Domain Modulated Passband Carrier Wave s(t)
+    function drawCarrierWavePane(
+      px: number,
+      py: number,
+      pw: number,
+      ph: number,
+      nowMs: number
+    ) {
+      ctx!.fillStyle = '#00f0ff';
+      ctx!.font = 'bold 10px monospace';
+      ctx!.fillText(`PASSBAND CARRIER s(t) = I·cos(ωt) - Q·sin(ωt)`, px + 10, py + 16);
+
+      const padX = 20;
+      const padY = 28;
+      const gw = Math.max(20, pw - padX * 2);
+      const gh = Math.max(20, ph - padY * 2);
+      const midY = py + padY + gh / 2;
+
+      ctx!.strokeStyle = 'rgba(255, 255, 255, 0.14)';
+      ctx!.lineWidth = 1;
+      ctx!.beginPath();
+      ctx!.moveTo(px + padX, midY);
+      ctx!.lineTo(px + padX + gw, midY);
+      ctx!.stroke();
+
+      const effSnr = getEffectiveSnrDb();
+      samplePassbandAndEyeBuffer(
+        activeMod,
+        effSnr,
+        nowMs * 0.004,
+        carrierWaveBuf,
+        eyeTraceI,
+        eyeTraceQ
+      );
+
+      // Draw passband carrier wave
+      ctx!.strokeStyle = '#ffe600';
+      ctx!.lineWidth = 1.5;
+      ctx!.beginPath();
+      for (let i = 0; i < WAVE_SAMPLES; i++) {
+        const x = px + padX + (i / (WAVE_SAMPLES - 1)) * gw;
+        const y = midY - carrierWaveBuf[i] * (gh * 0.38);
+        if (i === 0) ctx!.moveTo(x, y);
+        else ctx!.lineTo(x, y);
+      }
+      ctx!.stroke();
+
+      // Draw baseband I(t) envelope overlay
+      ctx!.strokeStyle = '#ff2a85';
+      ctx!.lineWidth = 1.2;
+      ctx!.beginPath();
+      for (let i = 0; i < WAVE_SAMPLES; i++) {
+        const x = px + padX + (i / (WAVE_SAMPLES - 1)) * gw;
+        const y = midY - eyeTraceI[i] * (gh * 0.36);
+        if (i === 0) ctx!.moveTo(x, y);
+        else ctx!.lineTo(x, y);
+      }
+      ctx!.stroke();
+    }
+
+    // Sub-renderer 4: Voiceband PSD Curve + Waterfall Spectrogram (0 - 4000 Hz)
+    function drawWaterfallPane(
+      px: number,
+      py: number,
+      pw: number,
+      ph: number,
+      nowMs: number
+    ) {
+      ctx!.fillStyle = '#00f0ff';
+      ctx!.font = 'bold 10px monospace';
+      ctx!.fillText(`VOICEBAND PSD & WATERFALL (0 - 4000 Hz)`, px + 10, py + 16);
+
+      const padX = 20;
+      const topY = py + 26;
+      const gw = Math.max(20, pw - padX * 2);
+      const gh = Math.max(30, ph - 44);
+      const psdHeight = gh * 0.38;
+      const wfTop = topY + psdHeight + 6;
+      const wfHeight = gh - psdHeight - 6;
+
+      // Shift waterfall rows down by 1 row and insert newest spectrum row at row 0
+      waterfallHistory.copyWithin(SPEC_BINS, 0, SPEC_BINS * (SPEC_ROWS - 1));
+      computeVoicebandSpectrumRow(
+        activeMod,
+        getEffectiveSnrDb(),
+        isConnected,
+        isTransmitting,
+        nowMs * 0.001,
+        spectrumRowBuf
+      );
+      waterfallHistory.set(spectrumRowBuf, 0);
+
+      // Draw Live PSD Curve
+      ctx!.strokeStyle = 'rgba(0, 240, 255, 0.2)';
+      ctx!.strokeRect(px + padX, topY, gw, psdHeight);
+      ctx!.strokeStyle = '#00f0ff';
+      ctx!.lineWidth = 1.5;
+      ctx!.beginPath();
+      for (let b = 0; b < SPEC_BINS; b++) {
+        const x = px + padX + (b / (SPEC_BINS - 1)) * gw;
+        const y = topY + psdHeight - spectrumRowBuf[b] * (psdHeight - 4);
+        if (b === 0) ctx!.moveTo(x, y);
+        else ctx!.lineTo(x, y);
+      }
+      ctx!.stroke();
+
+      // Draw Waterfall Heatmap Cells
+      const cellW = gw / SPEC_BINS;
+      const cellH = wfHeight / SPEC_ROWS;
+      for (let r = 0; r < SPEC_ROWS; r++) {
+        const rowOffset = r * SPEC_BINS;
+        const ry = wfTop + r * cellH;
+        for (let b = 0; b < SPEC_BINS; b++) {
+          const val = waterfallHistory[rowOffset + b];
+          const hue = Math.max(0, 220 - val * 200);
+          const light = Math.min(65, 8 + val * 58);
+          ctx!.fillStyle = `hsl(${hue}, 95%, ${light}%)`;
+          ctx!.fillRect(px + padX + b * cellW, ry, Math.ceil(cellW), Math.ceil(cellH));
+        }
+      }
+
+      // Frequency Axis Labels
+      ctx!.fillStyle = 'rgba(255, 255, 255, 0.65)';
+      ctx!.font = '9px monospace';
+      ctx!.fillText('0 Hz', px + padX, py + ph - 4);
+      ctx!.fillText('1800 Hz (Fc)', px + padX + gw * 0.42, py + ph - 4);
+      ctx!.fillText('4000 Hz', px + padX + gw - 42, py + ph - 4);
+    }
+
+    // Main Render Loop
+    function render(nowMs: number) {
+      const w = canvas!.clientWidth || canvas!.width;
+      const h = canvas!.clientHeight || canvas!.height;
       if (!w || !h) {
         rafId = requestAnimationFrame(render);
         return;
@@ -435,67 +1022,30 @@ const labels = {
       ctx!.fillStyle = '#050608';
       ctx!.fillRect(0, 0, w, h);
 
-      const cx = w / 2;
-      const cy = h / 2;
-      const R = Math.min(w, h);
-
-      if (activeMod === 'FSK') {
-        // FSK 2-Tone Rails
-        ctx!.strokeStyle = 'rgba(0, 240, 255, 0.25)';
-        ctx!.lineWidth = 1;
-        ctx!.fillStyle = '#00f0ff';
-        ctx!.font = '10px monospace';
-        ctx!.beginPath(); ctx!.moveTo(cx - R * 0.44, cy - R * 0.18); ctx!.lineTo(cx + R * 0.44, cy - R * 0.18); ctx!.stroke();
-        ctx!.fillText('MARK 1200 Hz', cx - R * 0.44, cy - R * 0.18 - 6);
-        ctx!.beginPath(); ctx!.moveTo(cx - R * 0.44, cy + R * 0.18); ctx!.lineTo(cx + R * 0.44, cy + R * 0.18); ctx!.stroke();
-        ctx!.fillText('SPACE 2200 Hz', cx - R * 0.44, cy + R * 0.18 + 14);
-
-        const sweep = ((performance.now() / 900) % 1) * R * 0.88 - R * 0.44;
-        const railY = (Math.floor(performance.now() / 300) % 2 === 0) ? cy - R * 0.18 : cy + R * 0.18;
-        ctx!.fillStyle = isConnected ? '#a3e635' : '#ffe600';
-        ctx!.shadowColor = ctx!.fillStyle;
-        ctx!.shadowBlur = 8;
-        ctx!.beginPath(); ctx!.arc(cx + sweep, railY, 3, 0, Math.PI * 2); ctx!.fill();
-        ctx!.shadowBlur = 0;
+      if (activeView === 'constellation') {
+        drawConstellationPane(0, 0, w, h, nowMs);
+      } else if (activeView === 'eye') {
+        drawEyeDiagramPane(0, 0, w, h, nowMs);
+      } else if (activeView === 'carrier') {
+        drawCarrierWavePane(0, 0, w, h, nowMs);
+      } else if (activeView === 'waterfall') {
+        drawWaterfallPane(0, 0, w, h, nowMs);
       } else {
-        // Scope Circles
-        ctx!.strokeStyle = 'rgba(0, 240, 255, 0.15)';
+        // 4-Quadrant Telecom Analyzer (Plus Mode / Quad View)
+        const hw = w / 2;
+        const hh = h / 2;
+        drawConstellationPane(0, 0, hw, hh, nowMs);
+        drawEyeDiagramPane(hw, 0, hw, hh, nowMs);
+        drawCarrierWavePane(0, hh, hw, hh, nowMs);
+        drawWaterfallPane(hw, hh, hw, hh, nowMs);
+
+        // Quadrant Divider Crosshair
+        ctx!.strokeStyle = 'rgba(0, 240, 255, 0.28)';
         ctx!.lineWidth = 1;
-        ctx!.beginPath(); ctx!.arc(cx, cy, R * 0.42, 0, Math.PI * 2); ctx!.stroke();
-        ctx!.beginPath(); ctx!.arc(cx, cy, R * 0.28, 0, Math.PI * 2); ctx!.stroke();
-        ctx!.beginPath(); ctx!.arc(cx, cy, R * 0.14, 0, Math.PI * 2); ctx!.stroke();
-
-        // Quadrature Axes
-        ctx!.strokeStyle = 'rgba(255, 255, 255, 0.2)';
-        ctx!.beginPath(); ctx!.moveTo(cx - R * 0.5, cy); ctx!.lineTo(cx + R * 0.5, cy); ctx!.stroke();
-        ctx!.beginPath(); ctx!.moveTo(cx, cy - R * 0.5); ctx!.lineTo(cx, cy + R * 0.5); ctx!.stroke();
-
-        ctx!.fillStyle = '#00f0ff';
-        ctx!.font = '10px monospace';
-        ctx!.fillText('+I (IN-PHASE)', cx + R * 0.34, cy - 8);
-        ctx!.fillText('+Q (QUADRATURE)', cx + 8, cy - R * 0.44);
-
-        // Constellation cloud computed via transmitThroughAwgn
-        const alphabet = getAlphabetSize(activeMod);
-        const snr = isConnected ? 22 : 10;
-        const scale = R * 0.38;
-
-        const dotColor = isConnected ? '#a3e635' : '#ffe600';
-        ctx!.fillStyle = dotColor;
-        ctx!.shadowColor = dotColor;
-        ctx!.shadowBlur = 6;
-
-        for (let s = 0; s < alphabet; s++) {
-          for (let sample = 0; sample < 4; sample++) {
-            const rx = transmitThroughAwgn(activeMod, s, snr, Math.random(), Math.random());
-            const px = cx + rx.rxI * scale;
-            const py = cy - rx.rxQ * scale;
-            ctx!.beginPath();
-            ctx!.arc(px, py, 2.5, 0, Math.PI * 2);
-            ctx!.fill();
-          }
-        }
-        ctx!.shadowBlur = 0;
+        ctx!.beginPath();
+        ctx!.moveTo(hw, 0); ctx!.lineTo(hw, h);
+        ctx!.moveTo(0, hh); ctx!.lineTo(w, hh);
+        ctx!.stroke();
       }
 
       rafId = requestAnimationFrame(render);
@@ -545,8 +1095,15 @@ const labels = {
     const cleanup = () => {
       if (rafId !== null) cancelAnimationFrame(rafId);
       window.removeEventListener('keydown', onKeyDown);
+      container.removeEventListener('sandbox:plus-toggle', onPlusToggle);
+      window.removeEventListener('sandbox:plus-toggle', onPlusToggle);
       if (dialTimer) { clearTimeout(dialTimer); dialTimer = null; }
       if (txTimer) { clearTimeout(txTimer); txTimer = null; }
+      if (activeTxSource) {
+        try { activeTxSource.stop(); } catch {}
+        try { activeTxSource.disconnect(); } catch {}
+        activeTxSource = null;
+      }
       if (masterGain) { try { masterGain.disconnect(); } catch {} masterGain = null; }
       if (masterLimiter) { try { masterLimiter.disconnect(); } catch {} masterLimiter = null; }
       if (audioCtx) {

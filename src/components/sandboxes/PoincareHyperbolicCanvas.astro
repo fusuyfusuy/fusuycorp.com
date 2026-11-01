@@ -9,25 +9,39 @@ const { lang = 'tr' } = Astro.props;
 const labels = {
   tr: {
     title: "POINCARÉ HİPERBOLİK DİSK",
-    presets: "// DÜZENLİ HİPERBOLİK KAPLAMALAR",
+    presets: "// DÜZENLİ {p, q} SCHLÄFLI KAPLAMALARI",
+    projections: "// HİPERBOLİK MODEL PROJEKSİYONLARI (PLUS)",
+    tools: "// İZOMETRİ & GEODEZİK CETVEL / PERGEL",
     audioOn: "🔊 SES: AÇIK",
     audioOff: "🔇 SES: KAPALI",
-    renderDepth: "ÖZİNYİLEME DERİNLİĞİ",
-    colorPalette: "RENK PALETİ",
-    invert: "🌓 RENKLERİ TERS ÇEVİR",
+    renderDepth: "ÖZYİNELEME DERİNLİĞİ",
+    colorPalette: "PALET",
+    invert: "🌓 PALET DEĞİŞTİR",
     resetOrigin: "🎯 MERKEZE DÖN",
-    tip: "💡 İPUCU: Sonsuz hiperbolik uzayda izometrik olarak gezinmek için diski fareyle sürükleyin."
+    laserBeam: "⚡ LAZER GEODEZİK",
+    clearDraw: "🧹 ÇİZİMLERİ SİL",
+    toolPan: "🖐️ MÖBIUS SÜRÜKLE",
+    toolRuler: "📏 GEODEZİK CETVEL",
+    toolCompass: "🧭 HİPERBOLİK PERGEL",
+    tip: "💡 İPUCU: Sonsuz hiperbolik uzayda izometrik olarak gezinmek için diski fareyle sürükleyin veya cetvel/pergel ile geodezik çizin."
   },
   en: {
     title: "POINCARÉ HYPERBOLIC DISK",
-    presets: "// REGULAR HYPERBOLIC TILINGS",
+    presets: "// REGULAR {p, q} SCHLÄFLI TILINGS",
+    projections: "// HYPERBOLIC MODEL PROJECTIONS (PLUS)",
+    tools: "// ISOMETRY & GEODESIC RULER / COMPASS",
     audioOn: "🔊 AUDIO: ON",
     audioOff: "🔇 AUDIO: OFF",
-    renderDepth: "RECURSION DEPTH",
-    colorPalette: "COLOR PALETTE",
-    invert: "🌓 INVERT PALETTE",
+    renderDepth: "RECURSIVE TILING DEPTH",
+    colorPalette: "PALETTE",
+    invert: "🌓 CYCLE PALETTE",
     resetOrigin: "🎯 RECENTER ORIGIN",
-    tip: "💡 TIP: Drag inside disk to apply Mobius transformations and explore non-Euclidean geometry."
+    laserBeam: "⚡ LASER BEAM",
+    clearDraw: "🧹 CLEAR GEODESICS",
+    toolPan: "🖐️ MÖBIUS PAN",
+    toolRuler: "📏 GEODESIC RULER",
+    toolCompass: "🧭 HYPERBOLIC COMPASS",
+    tip: "💡 TIP: Drag inside disk to apply Möbius transformations, or switch to Ruler/Compass to construct non-Euclidean geodesics."
   }
 }[lang === 'en' ? 'en' : 'tr'];
 ---
@@ -45,6 +59,7 @@ const labels = {
       <div class="font-black text-sm uppercase flex items-center space-x-1.5 truncate">
         <span class="w-2.5 h-2.5 bg-[#a3e635] inline-block border border-black animate-pulse"></span>
         <span>POINCARÉ DISK H²</span>
+        <span id="poincare-plus-badge" class="hidden px-1 py-0.2 bg-[#ff2a85] text-white text-[9px] font-black border border-black">PLUS</span>
       </div>
       <div class="flex items-center space-x-1.5 flex-shrink-0 ml-2">
         <button 
@@ -66,36 +81,105 @@ const labels = {
     </div>
 
     <!-- Collapsible Controls Body -->
-    <div id="poincare-hud-body" class="space-y-3">
+    <div id="poincare-hud-body" class="space-y-2.5">
       <!-- Regular {p, q} Schläfli Presets -->
       <div>
         <label class="block font-bold uppercase text-[10px] text-neutral-600 mb-1">
-          // REGULAR &#123;p, q&#125; SCHLÄFLI TILINGS
+          {labels.presets}
         </label>
-        <div class="grid grid-cols-2 gap-1 text-[10px]">
+        <div class="grid grid-cols-3 gap-1 text-[10px]">
           <button class="poincare-preset brutal-btn py-1 px-1.5 text-left bg-[#ffe600] text-black font-bold" data-p="7" data-q="3">
-            01. 🌌 &#123;7, 3&#125; Heptagonal
-          </button>
-          <button class="poincare-preset brutal-btn py-1 px-1.5 text-left bg-white text-black" data-p="5" data-q="4">
-            02. 🔷 &#123;5, 4&#125; Pentagonal
+            01. &#123;7,3&#125; Hepta
           </button>
           <button class="poincare-preset brutal-btn py-1 px-1.5 text-left bg-white text-black" data-p="3" data-q="7">
-            03. 🔺 &#123;3, 7&#125; Triangular
+            02. &#123;3,7&#125; Tri
+          </button>
+          <button class="poincare-preset brutal-btn py-1 px-1.5 text-left bg-white text-black" data-p="5" data-q="4">
+            03. &#123;5,4&#125; Penta
+          </button>
+          <button class="poincare-preset brutal-btn py-1 px-1.5 text-left bg-white text-black" data-p="4" data-q="5">
+            04. &#123;4,5&#125; Quad
           </button>
           <button class="poincare-preset brutal-btn py-1 px-1.5 text-left bg-white text-black" data-p="8" data-q="3">
-            04. 🛑 &#123;8, 3&#125; Octagonal
+            05. &#123;8,3&#125; Octa
+          </button>
+          <button class="poincare-preset brutal-btn py-1 px-1.5 text-left bg-white text-black" data-p="6" data-q="4">
+            06. &#123;6,4&#125; Hexa
           </button>
         </div>
       </div>
 
-      <!-- Geometry Parameters -->
+      <!-- Model Projections (Poincaré / Escher / Klein-Beltrami / Upper Half-Plane / Weierstrass) -->
+      <div class="pt-1 border-t border-neutral-200">
+        <label class="block font-bold uppercase text-[10px] text-neutral-600 mb-1">
+          {labels.projections}
+        </label>
+        <div class="grid grid-cols-3 gap-1 text-[10px]">
+          <button class="poincare-proj-btn brutal-btn py-1 px-1 text-center bg-[#00f0ff] text-black font-bold" data-proj="poincare">
+            POINCARÉ
+          </button>
+          <button class="poincare-proj-btn brutal-btn py-1 px-1 text-center bg-white text-black" data-proj="escher">
+            ESCHER
+          </button>
+          <button class="poincare-proj-btn brutal-btn py-1 px-1 text-center bg-white text-black" data-proj="klein">
+            KLEIN
+          </button>
+          <button class="poincare-proj-btn brutal-btn py-1 px-1 text-center bg-white text-black" data-proj="uhp">
+            UPPER H²
+          </button>
+          <button class="poincare-proj-btn brutal-btn py-1 px-1 text-center bg-white text-black col-span-2" data-proj="weierstrass">
+            WEIERSTRASS 3D
+          </button>
+        </div>
+      </div>
+
+      <!-- Interactive Tool Mode (Möbius Pan / Geodesic Ruler / Hyperbolic Compass) -->
+      <div class="pt-1 border-t border-neutral-200">
+        <label class="block font-bold uppercase text-[10px] text-neutral-600 mb-1">
+          {labels.tools}
+        </label>
+        <div class="grid grid-cols-3 gap-1 text-[10px]">
+          <button class="poincare-tool-btn brutal-btn py-1 px-1 text-center bg-[#a3e635] text-black font-bold" data-tool="pan">
+            {labels.toolPan}
+          </button>
+          <button class="poincare-tool-btn brutal-btn py-1 px-1 text-center bg-white text-black" data-tool="ruler">
+            {labels.toolRuler}
+          </button>
+          <button class="poincare-tool-btn brutal-btn py-1 px-1 text-center bg-white text-black" data-tool="compass">
+            {labels.toolCompass}
+          </button>
+        </div>
+      </div>
+
+      <!-- Sliders & Geodesic Ray Controls -->
       <div class="space-y-2 pt-1 border-t border-neutral-200">
+        <div class="grid grid-cols-2 gap-2">
+          <div>
+            <div class="flex justify-between text-[10px] font-bold mb-1">
+              <span>POLYGON p</span>
+              <span id="p-val" class="text-black font-bold">7</span>
+            </div>
+            <input type="range" id="p-slider" min="3" max="10" step="1" value="7" class="w-full accent-black cursor-pointer" />
+          </div>
+          <div>
+            <div class="flex justify-between text-[10px] font-bold mb-1">
+              <span>VERTEX q</span>
+              <span id="q-val" class="text-black font-bold">3</span>
+            </div>
+            <input type="range" id="q-slider" min="3" max="10" step="1" value="3" class="w-full accent-black cursor-pointer" />
+          </div>
+        </div>
+
         <div>
           <div class="flex justify-between text-[10px] font-bold mb-1">
             <span>{labels.renderDepth}</span>
             <span id="depth-val" class="text-black font-bold">4</span>
           </div>
-          <input type="range" id="depth-slider" min="2" max="5" step="1" value="4" class="w-full accent-black cursor-pointer" />
+          <input type="range" id="depth-slider" min="1" max="5" step="1" value="4" class="w-full accent-black cursor-pointer" />
+        </div>
+
+        <div id="poincare-hyperbolic-notice" class="hidden p-2 bg-[#ff2a85] text-white font-mono text-[10px] font-bold border border-black">
+          ⚠ NON-HYPERBOLIC (p,q): 1/p+1/q ≥ 1/2 — EUCLIDEAN/SPHERICAL LIMIT FALLBACK
         </div>
 
         <div class="bg-black text-[#a3e635] p-2 font-mono text-[10px] space-y-0.5 border border-black">
@@ -111,46 +195,63 @@ const labels = {
             <span class="text-neutral-500">ORIGIN DRIFT:</span>
             <span id="drift-val" class="text-[#ffe600] font-bold">0.000 + 0.000i</span>
           </div>
+          <div class="flex justify-between">
+            <span class="text-neutral-500">METRIC d(z₁,z₂):</span>
+            <span id="metric-val" class="text-[#ff2a85] font-bold">0.000 rad_H</span>
+          </div>
         </div>
       </div>
 
       <!-- Actions -->
-      <div class="grid grid-cols-2 gap-2 pt-1">
-        <button 
-          id="recenter-origin-btn"
-          class="py-1 px-2 bg-neutral-200 text-black font-bold uppercase border-2 border-black shadow-[2px_2px_0px_0px_#000] hover:bg-[#ffe600] cursor-pointer"
-        >
+      <div class="grid grid-cols-2 gap-1.5 pt-1.5 border-t-2 border-black text-[10px]">
+        <button id="poincare-recenter-btn" class="brutal-btn py-1 px-2 bg-neutral-100 hover:bg-[#00f0ff] font-bold text-center cursor-pointer">
           {labels.resetOrigin}
         </button>
-        <button 
-          id="color-cycle-btn"
-          class="py-1 px-2 bg-[#00f0ff] text-black font-bold uppercase border-2 border-black shadow-[2px_2px_0px_0px_#000] hover:bg-[#ff2a85] hover:text-white cursor-pointer"
-        >
-          PALETTE
+        <button id="poincare-geodesic-btn" class="brutal-btn py-1 px-2 bg-neutral-100 hover:bg-[#ff2a85] hover:text-white font-bold text-center cursor-pointer">
+          {labels.laserBeam}
+        </button>
+        <button id="color-cycle-btn" class="brutal-btn py-1 px-2 bg-[#00f0ff] text-black hover:bg-[#ff2a85] hover:text-white font-bold text-center cursor-pointer">
+          {labels.invert}
+        </button>
+        <button id="poincare-clear-draw-btn" class="brutal-btn py-1 px-2 bg-neutral-100 hover:bg-[#ffe600] text-black font-bold text-center cursor-pointer">
+          {labels.clearDraw}
         </button>
       </div>
 
-      <div class="text-[10px] text-neutral-500 pt-1">
+      <div class="text-[10px] text-neutral-500 pt-0.5">
         {labels.tip}
       </div>
     </div>
+  </div>
+
+  <!-- Instruction Footer -->
+  <div class="absolute bottom-3 right-4 z-10 hidden sm:flex items-center space-x-2 bg-black/80 text-white font-mono text-[11px] px-3 py-1.5 border border-neutral-700 pointer-events-none">
+    <span class="text-[#a3e635]">MOUSE DRAG</span>: Hyperbolic Möbius Translation | 
+    <span class="text-[#00f0ff]">1/p + 1/q &lt; 1/2</span>: Hyperbolic Invariant | 
+    <span class="text-[#ffe600]">BOUNDARY</span>: Infinite Horizon
   </div>
 </div>
 
 <script>
   import {
     mobiusTransform,
+    mobiusScalar,
     isHyperbolicTilingValid,
-    computePoincareFundamentalRadius,
+    computePolygonRadius,
+    hyperbolicDistance,
+    computeGeodesicArc,
+    projectHyperbolicPoint,
+    type HyperbolicProjectionMode,
+    type HyperbolicToolMode,
   } from '../../utils/sandboxes/poincareCore.ts';
 
   let rafId: number | null = null;
   let audioCtx: AudioContext | null = null;
-  let onMouseMove: ((e: MouseEvent) => void) | null = null;
   let onMouseUp: (() => void) | null = null;
+  let onMouseMove: ((e: PointerEvent) => void) | null = null;
   let onResize: (() => void) | null = null;
 
-  function initPoincare() {
+  function initPoincareDisk() {
     const container = document.getElementById('poincare-container');
     const canvas = document.getElementById('poincare-canvas') as HTMLCanvasElement;
     if (!container || !canvas) return;
@@ -159,13 +260,11 @@ const labels = {
 
     if (rafId !== null) cancelAnimationFrame(rafId);
     if (onMouseUp) {
-      window.removeEventListener('mouseup', onMouseUp);
       window.removeEventListener('pointerup', onMouseUp);
       window.removeEventListener('pointercancel', onMouseUp);
       onMouseUp = null;
     }
     if (onMouseMove) {
-      window.removeEventListener('mousemove', onMouseMove);
       window.removeEventListener('pointermove', onMouseMove);
       onMouseMove = null;
     }
@@ -178,12 +277,765 @@ const labels = {
     if (!ctx) return;
     canvas.style.touchAction = 'none';
 
-    // HUD Collapse toggle
+    let p = 7;
+    let q = 3;
+    let maxDepth = 4;
+    let colorPalette = 0;
+    let projectionMode: HyperbolicProjectionMode = 'poincare';
+    let toolMode: HyperbolicToolMode = 'pan';
+    let isPlusActive = false;
+
+    let centerOffsetX = 0;
+    let centerOffsetY = 0;
+    let isDragging = false;
+    let lastMouseX = 0;
+    let lastMouseY = 0;
+    let showLaser = true;
+    let laserAngle = 0;
+
+    // Interactive Geodesic Ruler & Compass user constructions (stored in intrinsic disk coords)
+    interface UserGeodesic {
+      kind: 'ruler' | 'compass';
+      x1: number;
+      y1: number;
+      x2: number;
+      y2: number;
+      dist: number;
+    }
+    const userGeodesics: UserGeodesic[] = [];
+    let activeDraft: UserGeodesic | null = null;
+
+    // WebAudio Harmonic Hyperbolic Synth with DynamicsCompressorNode limiter
+    let osc: OscillatorNode | null = null;
+    let subOsc: OscillatorNode | null = null;
+    let gainNode: GainNode | null = null;
+    let compressor: DynamicsCompressorNode | null = null;
+    let isAudioOn = false;
+
+    function toggleAudio() {
+      if (!audioCtx) {
+        const AudioContextClass = window.AudioContext || (window as any).webkitAudioContext;
+        audioCtx = new AudioContextClass();
+
+        compressor = audioCtx.createDynamicsCompressor();
+        compressor.threshold.setValueAtTime(-18, audioCtx.currentTime);
+        compressor.ratio.setValueAtTime(6, audioCtx.currentTime);
+        compressor.connect(audioCtx.destination);
+
+        gainNode = audioCtx.createGain();
+        gainNode.gain.setValueAtTime(0.05, audioCtx.currentTime);
+        gainNode.connect(compressor);
+
+        osc = audioCtx.createOscillator();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(220, audioCtx.currentTime);
+        osc.connect(gainNode);
+        osc.start();
+
+        subOsc = audioCtx.createOscillator();
+        subOsc.type = 'triangle';
+        subOsc.frequency.setValueAtTime(110, audioCtx.currentTime);
+        const subGain = audioCtx.createGain();
+        subGain.gain.setValueAtTime(0.35, audioCtx.currentTime);
+        subOsc.connect(subGain);
+        subGain.connect(gainNode);
+        subOsc.start();
+      }
+      if (audioCtx.state === 'suspended') audioCtx.resume();
+      isAudioOn = !isAudioOn;
+      if (gainNode) {
+        gainNode.gain.setTargetAtTime(isAudioOn ? 0.06 : 0, audioCtx.currentTime, 0.05);
+      }
+
+      const btn = document.getElementById('poincare-audio-btn');
+      if (btn) {
+        btn.textContent = isAudioOn ? '🔊 AUDIO: ON' : '🔇 AUDIO: OFF';
+        btn.className = isAudioOn
+          ? 'px-2 py-0.5 bg-[#ff2a85] text-white font-black uppercase border border-black text-[10px] cursor-pointer'
+          : 'px-2 py-0.5 bg-[#ffe600] text-black font-black uppercase border border-black text-[10px] cursor-pointer';
+      }
+    }
+
+    // Complex Number Utilities for Tiling Generation
+    interface Complex {
+      re: number;
+      im: number;
+    }
+    const cAbsSq = (a: Complex): number => a.re * a.re + a.im * a.im;
+
+    function mobiusComplex(z: Complex, w: Complex): Complex {
+      const res = mobiusTransform(z.re, z.im, w.re, w.im);
+      return { re: res.x, im: res.y };
+    }
+
+    // Compute Hyperbolic Incircle Radius: Math.sin(Math.PI / pVal) vs Math.cos(Math.PI / qVal)
+    function computeBaseRadius(pVal: number, qVal: number): number {
+      const sinPiP = Math.sin(Math.PI / pVal);
+      const cosPiQ = Math.cos(Math.PI / qVal);
+      if (!isHyperbolicTilingValid(pVal, qVal) || cosPiQ <= sinPiP + 1e-9) return 0.45;
+      return computePolygonRadius(pVal, qVal);
+    }
+
+    function generateBasePolygon(pVal: number, qVal: number): Complex[] {
+      const r = computeBaseRadius(pVal, qVal);
+      const vertices: Complex[] = [];
+      for (let i = 0; i < pVal; i++) {
+        const theta = (i * 2 * Math.PI) / pVal;
+        vertices.push({ re: r * Math.cos(theta), im: r * Math.sin(theta) });
+      }
+      return vertices;
+    }
+
+    // Preallocated Float32Array Tile Cache (zero per-frame allocations)
+    const MAX_TOTAL_TILES = 320;
+    const MAX_P = 12;
+    const tileVertices = new Float32Array(MAX_TOTAL_TILES * MAX_P * 2);
+    const tileCenters = new Float32Array(MAX_TOTAL_TILES * 2);
+    const tileDepths = new Uint8Array(MAX_TOTAL_TILES);
+    const tileParity = new Uint8Array(MAX_TOTAL_TILES);
+    const warpedVerts = new Float32Array(MAX_P * 2);
+    const laserVerts = new Float32Array(4);
+    let cachedTileCount = 0;
+
+    function rebuildTilingCache() {
+      const baseVerts = generateBasePolygon(p, q);
+      cachedTileCount = 0;
+
+      function buildTileRecursive(center: Complex, depth: number, parity: number) {
+        if (depth > maxDepth || cachedTileCount >= MAX_TOTAL_TILES) return;
+        // Deduplicate tiles with close centers
+        for (let k = 0; k < cachedTileCount; k++) {
+          const dx = tileCenters[k * 2] - center.re;
+          const dy = tileCenters[k * 2 + 1] - center.im;
+          if (dx * dx + dy * dy < 0.0025) return;
+        }
+
+        const tileIdx = cachedTileCount++;
+        tileDepths[tileIdx] = depth;
+        tileParity[tileIdx] = parity & 1;
+        tileCenters[tileIdx * 2] = center.re;
+        tileCenters[tileIdx * 2 + 1] = center.im;
+
+        const negCenter: Complex = { re: -center.re, im: -center.im };
+        const baseOffset = tileIdx * MAX_P * 2;
+        for (let i = 0; i < p; i++) {
+          const placed = mobiusComplex(baseVerts[i], negCenter);
+          tileVertices[baseOffset + i * 2] = placed.re;
+          tileVertices[baseOffset + i * 2 + 1] = placed.im;
+        }
+
+        if (depth < maxDepth && cachedTileCount < MAX_TOTAL_TILES) {
+          for (let i = 0; i < p; i++) {
+            if (cachedTileCount >= MAX_TOTAL_TILES) break;
+            const nextI = (i + 1) % p;
+            const edgeMid: Complex = {
+              re: (baseVerts[i].re + baseVerts[nextI].re) * 0.5,
+              im: (baseVerts[i].im + baseVerts[nextI].im) * 0.5,
+            };
+            const stepVec: Complex = { re: -edgeMid.re * 1.35, im: -edgeMid.im * 1.35 };
+            const branch = mobiusComplex(center, stepVec);
+            if (cAbsSq(branch) < 0.91) {
+              buildTileRecursive(branch, depth + 1, parity + i + 1);
+            }
+          }
+        }
+      }
+
+      buildTileRecursive({ re: 0, im: 0 }, 1, 0);
+    }
+
+    // Draw Geodesic Arc Between Two Points (supports all 5 projection modes)
+    function drawGeodesicXY(
+      ctx2d: CanvasRenderingContext2D,
+      x1: number,
+      y1: number,
+      x2: number,
+      y2: number,
+      diskR: number,
+      cx: number,
+      cy: number,
+    ) {
+      if (projectionMode === 'klein') {
+        // In Beltrami-Klein model, hyperbolic geodesics are straight Euclidean chords!
+        const p1 = projectHyperbolicPoint(x1, y1, 'klein');
+        const p2 = projectHyperbolicPoint(x2, y2, 'klein');
+        ctx2d.beginPath();
+        ctx2d.moveTo(cx + p1.x * diskR, cy + p1.y * diskR);
+        ctx2d.lineTo(cx + p2.x * diskR, cy + p2.y * diskR);
+        ctx2d.stroke();
+        return;
+      }
+
+      if (projectionMode === 'uhp' || projectionMode === 'weierstrass') {
+        // Sample along the intrinsic geodesic arc and project into Upper Half-Plane or Weierstrass 3D
+        const arc = computeGeodesicArc(x1, y1, x2, y2);
+        const steps = 10;
+        ctx2d.beginPath();
+        for (let s = 0; s <= steps; s++) {
+          const t = s / steps;
+          let gx: number;
+          let gy: number;
+          if (arc.isLine) {
+            gx = x1 + (x2 - x1) * t;
+            gy = y1 + (y2 - y1) * t;
+          } else {
+            const ang = arc.angle1 + arc.diff * t;
+            gx = arc.cx + arc.r * Math.cos(ang);
+            gy = arc.cy + arc.r * Math.sin(ang);
+          }
+          const proj = projectHyperbolicPoint(gx, gy, projectionMode);
+          const sx = cx + proj.x * diskR;
+          const sy = cy + proj.y * diskR;
+          if (s === 0) ctx2d.moveTo(sx, sy);
+          else ctx2d.lineTo(sx, sy);
+        }
+        ctx2d.stroke();
+        return;
+      }
+
+      // Conformal Poincaré Disk & Escher mode: exact orthogonal Euclidean circle arc
+      const arc = computeGeodesicArc(x1, y1, x2, y2);
+      if (arc.isLine) {
+        ctx2d.beginPath();
+        ctx2d.moveTo(cx + x1 * diskR, cy + y1 * diskR);
+        ctx2d.lineTo(cx + x2 * diskR, cy + y2 * diskR);
+        ctx2d.stroke();
+        return;
+      }
+
+      ctx2d.beginPath();
+      ctx2d.arc(
+        cx + arc.cx * diskR,
+        cy + arc.cy * diskR,
+        arc.r * diskR,
+        arc.angle1,
+        arc.angle1 + arc.diff,
+        arc.diff < 0,
+      );
+      ctx2d.stroke();
+    }
+
+    // Escher Circle Limit filled geodesic polygon with dual Coxeter motif
+    function drawEscherTile(
+      ctx2d: CanvasRenderingContext2D,
+      verts: Float32Array,
+      pCount: number,
+      depth: number,
+      parity: number,
+      diskR: number,
+      cx: number,
+      cy: number,
+    ) {
+      let meanX = 0;
+      let meanY = 0;
+      ctx2d.beginPath();
+      for (let i = 0; i < pCount; i++) {
+        const x1 = verts[i * 2];
+        const y1 = verts[i * 2 + 1];
+        meanX += x1;
+        meanY += y1;
+        const nextI = (i + 1) % pCount;
+        const x2 = verts[nextI * 2];
+        const y2 = verts[nextI * 2 + 1];
+        const sx1 = cx + x1 * diskR;
+        const sy1 = cy + y1 * diskR;
+        if (i === 0) ctx2d.moveTo(sx1, sy1);
+
+        const arc = computeGeodesicArc(x1, y1, x2, y2);
+        if (arc.isLine) {
+          ctx2d.lineTo(cx + x2 * diskR, cy + y2 * diskR);
+        } else {
+          ctx2d.arc(
+            cx + arc.cx * diskR,
+            cy + arc.cy * diskR,
+            arc.r * diskR,
+            arc.angle1,
+            arc.angle1 + arc.diff,
+            arc.diff < 0,
+          );
+        }
+      }
+      ctx2d.closePath();
+
+      const isEven = (depth + parity) % 2 === 0;
+      if (colorPalette === 0) {
+        ctx2d.fillStyle = isEven ? 'rgba(255, 230, 0, 0.22)' : 'rgba(0, 240, 255, 0.16)';
+      } else if (colorPalette === 1) {
+        ctx2d.fillStyle = isEven ? 'rgba(255, 42, 133, 0.24)' : 'rgba(163, 230, 53, 0.18)';
+      } else {
+        ctx2d.fillStyle = isEven ? 'rgba(255, 255, 255, 0.20)' : 'rgba(15, 23, 42, 0.65)';
+      }
+      ctx2d.fill();
+
+      // Coxeter Escher ribs from hyperbolic centroid to vertices
+      meanX /= pCount;
+      meanY /= pCount;
+      if (meanX * meanX + meanY * meanY < 0.92) {
+        ctx2d.strokeStyle = isEven ? 'rgba(255, 230, 0, 0.45)' : 'rgba(0, 240, 255, 0.45)';
+        ctx2d.lineWidth = Math.max(0.5, 1.4 / depth);
+        for (let i = 0; i < pCount; i++) {
+          drawGeodesicXY(ctx2d, meanX, meanY, verts[i * 2], verts[i * 2 + 1], diskR, cx, cy);
+        }
+      }
+    }
+
+    // Screen to unit-disk coordinates helper
+    function screenToDisk(clientX: number, clientY: number): { x: number; y: number } {
+      const rect = canvas.getBoundingClientRect();
+      const cx = rect.width / 2;
+      const cy = rect.height / 2;
+      const diskR = Math.min(rect.width, rect.height) * 0.45;
+      let dx = (clientX - rect.left - cx) / (diskR || 1);
+      let dy = (clientY - rect.top - cy) / (diskR || 1);
+      const r = Math.hypot(dx, dy);
+      if (r > 0.96) {
+        dx = (dx / r) * 0.96;
+        dy = (dy / r) * 0.96;
+      }
+      return { x: dx, y: dy };
+    }
+
+    // Pointer Navigation (Möbius Drag Isometry OR Geodesic Ruler/Compass Construction)
+    canvas.addEventListener('pointerdown', (e) => {
+      isDragging = true;
+      lastMouseX = e.clientX;
+      lastMouseY = e.clientY;
+      canvas.setPointerCapture?.(e.pointerId);
+
+      if (toolMode === 'ruler' || toolMode === 'compass') {
+        const pt = screenToDisk(e.clientX, e.clientY);
+        // Map from view space back to intrinsic disk coordinate via inverse Möbius (-centerOffset)
+        const intrinsic = mobiusTransform(pt.x, pt.y, -centerOffsetX, -centerOffsetY);
+        activeDraft = {
+          kind: toolMode,
+          x1: intrinsic.x,
+          y1: intrinsic.y,
+          x2: intrinsic.x,
+          y2: intrinsic.y,
+          dist: 0,
+        };
+      }
+    });
+
+    onMouseUp = () => {
+      if (isDragging && activeDraft) {
+        if (activeDraft.dist > 0.03) {
+          userGeodesics.push(activeDraft);
+          if (userGeodesics.length > 24) userGeodesics.shift();
+        }
+        activeDraft = null;
+      }
+      isDragging = false;
+    };
+    window.addEventListener('pointerup', onMouseUp);
+    window.addEventListener('pointercancel', onMouseUp);
+
+    onMouseMove = (e: PointerEvent) => {
+      if (!isDragging) return;
+
+      if (toolMode === 'ruler' || toolMode === 'compass') {
+        if (!activeDraft) return;
+        const pt = screenToDisk(e.clientX, e.clientY);
+        const intrinsic = mobiusTransform(pt.x, pt.y, -centerOffsetX, -centerOffsetY);
+        activeDraft.x2 = intrinsic.x;
+        activeDraft.y2 = intrinsic.y;
+        activeDraft.dist = hyperbolicDistance(
+          activeDraft.x1,
+          activeDraft.y1,
+          activeDraft.x2,
+          activeDraft.y2,
+        );
+        const metricEl = document.getElementById('metric-val');
+        if (metricEl) {
+          metricEl.textContent = `${activeDraft.dist.toFixed(3)} rad_H`;
+        }
+        if (isAudioOn && audioCtx && osc) {
+          const freq = 220 * Math.pow(2, Math.min(2.5, activeDraft.dist * 0.45));
+          osc.frequency.setTargetAtTime(freq, audioCtx.currentTime, 0.04);
+        }
+        return;
+      }
+
+      // Möbius Isometry Drag
+      const rect = canvas.getBoundingClientRect();
+      const diskR = Math.min(rect.width, rect.height) * 0.45 || 200;
+      const dx = -(e.clientX - lastMouseX) / diskR;
+      const dy = -(e.clientY - lastMouseY) / diskR;
+      lastMouseX = e.clientX;
+      lastMouseY = e.clientY;
+
+      const updated = mobiusTransform(centerOffsetX, centerOffsetY, dx, dy);
+      const dist = Math.hypot(updated.x, updated.y);
+      const maxR = 0.88;
+      if (dist > maxR) {
+        centerOffsetX = (updated.x / dist) * maxR;
+        centerOffsetY = (updated.y / dist) * maxR;
+      } else {
+        centerOffsetX = updated.x;
+        centerOffsetY = updated.y;
+      }
+
+      const driftVal = document.getElementById('drift-val');
+      if (driftVal) {
+        const sign = centerOffsetY >= 0 ? '+' : '-';
+        driftVal.textContent = `${centerOffsetX.toFixed(3)} ${sign} ${Math.abs(centerOffsetY).toFixed(3)}i`;
+      }
+      const metricEl = document.getElementById('metric-val');
+      const originDist = hyperbolicDistance(0, 0, centerOffsetX, centerOffsetY);
+      if (metricEl) {
+        metricEl.textContent = `${originDist.toFixed(3)} rad_H`;
+      }
+
+      if (isAudioOn && audioCtx && osc && subOsc) {
+        const audioDist = Math.min(dist, maxR);
+        osc.frequency.setTargetAtTime(180 + audioDist * 320, audioCtx.currentTime, 0.05);
+        subOsc.frequency.setTargetAtTime(90 + audioDist * 160, audioCtx.currentTime, 0.05);
+      }
+    };
+    window.addEventListener('pointermove', onMouseMove);
+
+    // UI Hookups
+    function updateHyperbolicNotice() {
+      const notice = document.getElementById('poincare-hyperbolic-notice');
+      const hyperbolic = isHyperbolicTilingValid(p, q);
+      if (notice) {
+        notice.classList.toggle('hidden', hyperbolic);
+      }
+      const schlafli = document.getElementById('schlafli-val');
+      const criterion = document.getElementById('criterion-val');
+      if (schlafli) {
+        schlafli.textContent = hyperbolic
+          ? `{${p}, ${q}} HYPERBOLIC`
+          : `{${p}, ${q}} EUCLIDEAN/SPHERICAL`;
+      }
+      if (criterion) {
+        const prod = (p - 2) * (q - 2);
+        criterion.textContent = `(p-2)(q-2) = ${prod} ${prod > 4 ? '> 4' : '≤ 4'}`;
+      }
+      rebuildTilingCache();
+    }
+
+    document.querySelectorAll('.poincare-preset').forEach((btn) => {
+      btn.addEventListener('click', (e) => {
+        const target = e.currentTarget as HTMLElement;
+        const pRaw = parseInt(target.getAttribute('data-p') || '7', 10);
+        const qRaw = parseInt(target.getAttribute('data-q') || '3', 10);
+        p = Number.isFinite(pRaw) ? Math.max(3, Math.min(12, pRaw)) : 7;
+        q = Number.isFinite(qRaw) ? Math.max(3, Math.min(12, qRaw)) : 3;
+        document.querySelectorAll('.poincare-preset').forEach((b) => {
+          b.className = 'poincare-preset brutal-btn py-1 px-1.5 text-left bg-white text-black';
+        });
+        target.className = 'poincare-preset brutal-btn py-1 px-1.5 text-left bg-[#ffe600] text-black font-bold';
+        const pSlider = document.getElementById('p-slider') as HTMLInputElement;
+        const qSlider = document.getElementById('q-slider') as HTMLInputElement;
+        if (pSlider) pSlider.value = String(p);
+        if (qSlider) qSlider.value = String(q);
+        const pValEl = document.getElementById('p-val');
+        const qValEl = document.getElementById('q-val');
+        if (pValEl) pValEl.textContent = String(p);
+        if (qValEl) qValEl.textContent = String(q);
+        updateHyperbolicNotice();
+      });
+    });
+
+    function setProjectionMode(mode: HyperbolicProjectionMode) {
+      projectionMode = mode;
+      document.querySelectorAll('.poincare-proj-btn').forEach((b) => {
+        const btnEl = b as HTMLElement;
+        const isCurrent = btnEl.getAttribute('data-proj') === mode;
+        const spanClass = btnEl.getAttribute('data-proj') === 'weierstrass' ? ' col-span-2' : '';
+        btnEl.className = isCurrent
+          ? `poincare-proj-btn brutal-btn py-1 px-1 text-center bg-[#00f0ff] text-black font-bold${spanClass}`
+          : `poincare-proj-btn brutal-btn py-1 px-1 text-center bg-white text-black${spanClass}`;
+      });
+    }
+
+    document.querySelectorAll('.poincare-proj-btn').forEach((btn) => {
+      btn.addEventListener('click', (e) => {
+        const target = e.currentTarget as HTMLElement;
+        const mode = (target.getAttribute('data-proj') || 'poincare') as HyperbolicProjectionMode;
+        setProjectionMode(mode);
+      });
+    });
+
+    document.querySelectorAll('.poincare-tool-btn').forEach((btn) => {
+      btn.addEventListener('click', (e) => {
+        const target = e.currentTarget as HTMLElement;
+        toolMode = (target.getAttribute('data-tool') || 'pan') as HyperbolicToolMode;
+        document.querySelectorAll('.poincare-tool-btn').forEach((b) => {
+          b.className = 'poincare-tool-btn brutal-btn py-1 px-1 text-center bg-white text-black';
+        });
+        target.className = 'poincare-tool-btn brutal-btn py-1 px-1 text-center bg-[#a3e635] text-black font-bold';
+        canvas.style.cursor = toolMode === 'pan' ? 'grab' : 'crosshair';
+      });
+    });
+
+    // Plus Mode Listener (sandbox:plus-toggle)
+    const onPlusToggle = (e: Event) => {
+      const detail = (e as CustomEvent)?.detail;
+      isPlusActive = Boolean(detail?.active ?? !isPlusActive);
+      const badge = document.getElementById('poincare-plus-badge');
+      if (badge) badge.classList.toggle('hidden', !isPlusActive);
+      if (isPlusActive) {
+        maxDepth = 5;
+        const depthSliderEl = document.getElementById('depth-slider') as HTMLInputElement;
+        const depthValEl = document.getElementById('depth-val');
+        if (depthSliderEl) depthSliderEl.value = '5';
+        if (depthValEl) depthValEl.textContent = '5';
+        setProjectionMode('escher');
+        rebuildTilingCache();
+      } else {
+        setProjectionMode('poincare');
+      }
+    };
+    container.addEventListener('sandbox:plus-toggle', onPlusToggle);
+    window.addEventListener('sandbox:plus-toggle', onPlusToggle);
+
+    const pSlider = document.getElementById('p-slider') as HTMLInputElement;
+    pSlider?.addEventListener('input', (e) => {
+      const pv = parseInt((e.target as HTMLInputElement).value, 10);
+      if (!Number.isFinite(pv)) return;
+      p = Math.max(3, Math.min(12, pv));
+      const val = document.getElementById('p-val');
+      if (val) val.textContent = String(p);
+      updateHyperbolicNotice();
+    });
+
+    const qSlider = document.getElementById('q-slider') as HTMLInputElement;
+    qSlider?.addEventListener('input', (e) => {
+      const qv = parseInt((e.target as HTMLInputElement).value, 10);
+      if (!Number.isFinite(qv)) return;
+      q = Math.max(3, Math.min(12, qv));
+      const val = document.getElementById('q-val');
+      if (val) val.textContent = String(q);
+      updateHyperbolicNotice();
+    });
+
+    const depthSlider = document.getElementById('depth-slider') as HTMLInputElement;
+    depthSlider?.addEventListener('input', (e) => {
+      const dv = parseInt((e.target as HTMLInputElement).value, 10);
+      if (!Number.isFinite(dv)) return;
+      maxDepth = Math.max(1, Math.min(5, dv));
+      const val = document.getElementById('depth-val');
+      if (val) val.textContent = String(maxDepth);
+      rebuildTilingCache();
+    });
+    updateHyperbolicNotice();
+
+    document.getElementById('poincare-recenter-btn')?.addEventListener('click', () => {
+      centerOffsetX = 0;
+      centerOffsetY = 0;
+      const driftVal = document.getElementById('drift-val');
+      if (driftVal) driftVal.textContent = '0.000 + 0.000i';
+      const metricEl = document.getElementById('metric-val');
+      if (metricEl) metricEl.textContent = '0.000 rad_H';
+    });
+
+    document.getElementById('poincare-geodesic-btn')?.addEventListener('click', () => {
+      showLaser = !showLaser;
+    });
+
+    document.getElementById('color-cycle-btn')?.addEventListener('click', () => {
+      colorPalette = (colorPalette + 1) % 3;
+    });
+
+    document.getElementById('poincare-clear-draw-btn')?.addEventListener('click', () => {
+      userGeodesics.length = 0;
+      activeDraft = null;
+    });
+
+    document.getElementById('poincare-audio-btn')?.addEventListener('click', toggleAudio);
+
+    // Resize (wrapper rect + DPR)
+    function resize() {
+      const host = canvas.parentElement || container;
+      const rect = host?.getBoundingClientRect();
+      if (!rect) return;
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      canvas.width = Math.max(1, Math.round(rect.width * dpr));
+      canvas.height = Math.max(1, Math.round(rect.height * dpr));
+      ctx?.setTransform(dpr, 0, 0, dpr, 0, 0);
+    }
+    resize();
+    onResize = resize;
+    window.addEventListener('resize', onResize);
+
+    const paletteColors = [
+      ['#a3e635', '#00f0ff', '#ff2a85'],
+      ['#ffe600', '#ff2a85', '#a3e635'],
+      ['#ffffff', '#00f0ff', '#a3e635'],
+    ];
+
+    function renderUserGeodesic(
+      ctx2d: CanvasRenderingContext2D,
+      item: UserGeodesic,
+      diskR: number,
+      cx: number,
+      cy: number,
+      isDraft: boolean,
+    ) {
+      const p1 = mobiusTransform(item.x1, item.y1, centerOffsetX, centerOffsetY);
+      const p2 = mobiusTransform(item.x2, item.y2, centerOffsetX, centerOffsetY);
+
+      ctx2d.save();
+      ctx2d.strokeStyle = isDraft ? '#ffe600' : '#a3e635';
+      ctx2d.lineWidth = isDraft ? 2.5 : 2.0;
+      if (isDraft) ctx2d.setLineDash([5, 4]);
+
+      if (item.kind === 'ruler') {
+        drawGeodesicXY(ctx2d, p1.x, p1.y, p2.x, p2.y, diskR, cx, cy);
+      } else {
+        // Hyperbolic Compass circle sampled around intrinsic center (item.x1, item.y1)
+        const rEuc = Math.min(0.92, Math.tanh(item.dist * 0.5));
+        const segs = 36;
+        ctx2d.beginPath();
+        for (let s = 0; s <= segs; s++) {
+          const theta = (s * 2 * Math.PI) / segs;
+          const localX = rEuc * Math.cos(theta);
+          const localY = rEuc * Math.sin(theta);
+          const intrinsicPt = mobiusTransform(localX, localY, -item.x1, -item.y1);
+          const viewPt = mobiusTransform(intrinsicPt.x, intrinsicPt.y, centerOffsetX, centerOffsetY);
+          const proj = projectHyperbolicPoint(viewPt.x, viewPt.y, projectionMode);
+          const sx = cx + proj.x * diskR;
+          const sy = cy + proj.y * diskR;
+          if (s === 0) ctx2d.moveTo(sx, sy);
+          else ctx2d.lineTo(sx, sy);
+        }
+        ctx2d.stroke();
+      }
+      ctx2d.restore();
+    }
+
+    function render() {
+      rafId = requestAnimationFrame(render);
+      if (!ctx) return;
+      const viewW = canvas.clientWidth || 0;
+      const viewH = canvas.clientHeight || 0;
+      if (!viewW || !viewH) return;
+
+      const cx = viewW / 2;
+      const cy = viewH / 2;
+      const diskR = Math.min(viewW, viewH) * 0.45;
+
+      // Dark background
+      ctx.fillStyle = '#030408';
+      ctx.fillRect(0, 0, viewW, viewH);
+
+      // Model Boundary Horizon
+      if (projectionMode === 'uhp') {
+        // Real Axis Horizon Im(w) = 0 at y = cy + 0.85 * diskR
+        const horizonY = cy + 0.85 * diskR;
+        ctx.fillStyle = '#080a14';
+        ctx.fillRect(cx - diskR * 1.4, cy - diskR * 1.1, diskR * 2.8, diskR * 1.95);
+        ctx.strokeStyle = '#00f0ff';
+        ctx.lineWidth = 2.5;
+        ctx.beginPath();
+        ctx.moveTo(cx - diskR * 1.4, horizonY);
+        ctx.lineTo(cx + diskR * 1.4, horizonY);
+        ctx.stroke();
+      } else if (projectionMode === 'weierstrass') {
+        // Minkowski Light Cone Reference Asymptotes
+        ctx.strokeStyle = 'rgba(0, 240, 255, 0.35)';
+        ctx.lineWidth = 1.5;
+        ctx.beginPath();
+        ctx.ellipse(cx, cy - diskR * 0.35, diskR * 0.95, diskR * 0.42, 0, 0, Math.PI * 2);
+        ctx.stroke();
+      } else {
+        // Unit Disk Boundary |z| = 1
+        ctx.beginPath();
+        ctx.arc(cx, cy, diskR, 0, Math.PI * 2);
+        ctx.fillStyle = '#080a14';
+        ctx.fill();
+        ctx.strokeStyle = projectionMode === 'klein' ? '#ffe600' : '#00f0ff';
+        ctx.lineWidth = 2.5;
+        ctx.stroke();
+      }
+
+      const pal = paletteColors[colorPalette] || paletteColors[0];
+
+      for (let t = 0; t < cachedTileCount; t++) {
+        const depth = tileDepths[t];
+        const parity = tileParity[t];
+        const baseOffset = t * MAX_P * 2;
+        for (let i = 0; i < p; i++) {
+          const zRe = tileVertices[baseOffset + i * 2];
+          const zIm = tileVertices[baseOffset + i * 2 + 1];
+          mobiusScalar(zRe, zIm, centerOffsetX, centerOffsetY, warpedVerts, i * 2);
+        }
+
+        if (projectionMode === 'escher') {
+          drawEscherTile(ctx, warpedVerts, p, depth, parity, diskR, cx, cy);
+        }
+
+        ctx.strokeStyle = depth === 1 ? pal[0] : depth % 2 === 0 ? pal[1] : pal[2];
+        ctx.lineWidth = Math.max(0.7, 2.0 / depth);
+
+        for (let i = 0; i < p; i++) {
+          const nextI = (i + 1) % p;
+          const x1 = warpedVerts[i * 2];
+          const y1 = warpedVerts[i * 2 + 1];
+          const x2 = warpedVerts[nextI * 2];
+          const y2 = warpedVerts[nextI * 2 + 1];
+          if (x1 * x1 + y1 * y1 < 0.99 && x2 * x2 + y2 * y2 < 0.99) {
+            drawGeodesicXY(ctx, x1, y1, x2, y2, diskR, cx, cy);
+          }
+        }
+      }
+
+      // Render User Geodesic Ruler & Compass Constructions
+      for (let i = 0; i < userGeodesics.length; i++) {
+        renderUserGeodesic(ctx, userGeodesics[i], diskR, cx, cy, false);
+      }
+      if (activeDraft) {
+        renderUserGeodesic(ctx, activeDraft, diskR, cx, cy, true);
+      }
+
+      // Laser Geodesic Beam
+      if (showLaser) {
+        laserAngle += 0.015;
+        mobiusScalar(
+          0.8 * Math.cos(laserAngle),
+          0.8 * Math.sin(laserAngle),
+          centerOffsetX,
+          centerOffsetY,
+          laserVerts,
+          0,
+        );
+        mobiusScalar(
+          0.8 * Math.cos(laserAngle + Math.PI * 0.7),
+          0.8 * Math.sin(laserAngle + Math.PI * 0.7),
+          centerOffsetX,
+          centerOffsetY,
+          laserVerts,
+          2,
+        );
+
+        ctx.strokeStyle = '#ffe600';
+        ctx.lineWidth = 3;
+        ctx.shadowColor = '#ffe600';
+        ctx.shadowBlur = 10;
+        drawGeodesicXY(
+          ctx,
+          laserVerts[0],
+          laserVerts[1],
+          laserVerts[2],
+          laserVerts[3],
+          diskR,
+          cx,
+          cy,
+        );
+        ctx.shadowBlur = 0;
+      }
+    }
+
+    rafId = requestAnimationFrame(render);
+
+    // Standardized Option A Responsive HUD Wiring
+    const isMobile = window.matchMedia('(max-width: 767px)').matches;
+    let isHudCollapsed = isMobile;
     const hudHeader = document.getElementById('poincare-hud-header');
     const hudBody = document.getElementById('poincare-hud-body');
     const btnToggleHud = document.getElementById('btn-toggle-hud');
-    const isMobile = window.matchMedia('(max-width: 767px)').matches;
-    let isHudCollapsed = isMobile;
 
     function toggleHud(forceState?: boolean) {
       isHudCollapsed = forceState !== undefined ? forceState : !isHudCollapsed;
@@ -207,246 +1059,16 @@ const labels = {
       toggleHud();
     });
 
-    // Parameters
-    let p = 7;
-    let q = 3;
-    let maxDepth = 4;
-    let colorPalette = 0;
-
-    let originDriftX = 0;
-    let originDriftY = 0;
-    let isDragging = false;
-    let lastMouseX = 0;
-    let lastMouseY = 0;
-
-    // WebAudio Drone
-    let osc: OscillatorNode | null = null;
-    let gainNode: GainNode | null = null;
-    let isAudioOn = false;
-
-    function toggleAudio() {
-      if (!audioCtx) {
-        const AudioContextClass = window.AudioContext || (window as any).webkitAudioContext;
-        audioCtx = new AudioContextClass();
-        gainNode = audioCtx.createGain();
-        gainNode.gain.setValueAtTime(0.05, audioCtx.currentTime);
-        gainNode.connect(audioCtx.destination);
-
-        osc = audioCtx.createOscillator();
-        osc.type = 'sine';
-        osc.frequency.setValueAtTime(220, audioCtx.currentTime);
-        osc.connect(gainNode);
-        osc.start();
-      }
-      if (audioCtx.state === 'suspended') audioCtx.resume();
-      isAudioOn = !isAudioOn;
-      if (gainNode) gainNode.gain.setTargetAtTime(isAudioOn ? 0.05 : 0, audioCtx.currentTime, 0.05);
-
-      const btn = document.getElementById('poincare-audio-btn');
-      if (btn) {
-        btn.textContent = isAudioOn ? '🔊 AUDIO: ON' : '🔈 AUDIO: OFF';
-        btn.className = isAudioOn
-          ? 'px-2 py-0.5 bg-[#ff2a85] text-white font-black uppercase border border-black text-[10px] cursor-pointer'
-          : 'px-2 py-0.5 bg-[#ffe600] text-black font-black uppercase border border-black text-[10px] cursor-pointer';
-      }
-    }
-
-    // UI Hookups
-    function updateHUDLabels() {
-      const schlafli = document.getElementById('schlafli-val');
-      const criterion = document.getElementById('criterion-val');
-      if (schlafli) schlafli.textContent = `{${p}, ${q}} HYPERBOLIC`;
-      if (criterion) criterion.textContent = `(p-2)(q-2) = ${(p - 2) * (q - 2)} > 4`;
-    }
-
-    document.querySelectorAll('.poincare-preset').forEach((btn) => {
-      btn.addEventListener('click', (e) => {
-        const target = e.currentTarget as HTMLElement;
-        const pVal = parseInt(target.getAttribute('data-p') || '7', 10);
-        const qVal = parseInt(target.getAttribute('data-q') || '3', 10);
-        if (Number.isFinite(pVal) && Number.isFinite(qVal)) {
-          p = pVal;
-          q = qVal;
-          document.querySelectorAll('.poincare-preset').forEach((b) => {
-            b.className = 'poincare-preset brutal-btn py-1 px-1.5 text-left bg-white text-black';
-          });
-          target.className = 'poincare-preset brutal-btn py-1 px-1.5 text-left bg-[#ffe600] text-black font-bold';
-          updateHUDLabels();
-        }
-      });
-    });
-
-    const depthSlider = document.getElementById('depth-slider') as HTMLInputElement;
-    depthSlider?.addEventListener('input', (e) => {
-      const parsed = parseInt((e.target as HTMLInputElement).value, 10);
-      if (Number.isFinite(parsed)) {
-        maxDepth = Math.max(2, Math.min(5, parsed));
-        const val = document.getElementById('depth-val');
-        if (val) val.textContent = String(maxDepth);
-      }
-    });
-
-    document.getElementById('recenter-origin-btn')?.addEventListener('click', () => {
-      originDriftX = 0;
-      originDriftY = 0;
-    });
-
-    document.getElementById('poincare-audio-btn')?.addEventListener('click', toggleAudio);
-    document.getElementById('color-cycle-btn')?.addEventListener('click', () => {
-      colorPalette = (colorPalette + 1) % 3;
-    });
-
-    // Navigation Drag via Möbius Automorphism
-    canvas.addEventListener('pointerdown', (e) => {
-      isDragging = true;
-      lastMouseX = e.clientX;
-      lastMouseY = e.clientY;
-      try { canvas.setPointerCapture(e.pointerId); } catch {}
-    });
-
-    onMouseMove = (e: MouseEvent) => {
-      if (!isDragging) return;
-      const rect = canvas.getBoundingClientRect();
-      const diskR = Math.min(rect.width, rect.height) * 0.44;
-      const dx = (e.clientX - lastMouseX) / diskR;
-      const dy = (e.clientY - lastMouseY) / diskR;
-      lastMouseX = e.clientX;
-      lastMouseY = e.clientY;
-
-      // Apply Möbius transformation to shift origin
-      const trans = mobiusTransform(originDriftX, originDriftY, dx, dy);
-      originDriftX = trans.x;
-      originDriftY = trans.y;
-
-      const driftVal = document.getElementById('drift-val');
-      if (driftVal) {
-        driftVal.textContent = `${originDriftX.toFixed(3)} + ${originDriftY.toFixed(3)}i`;
-      }
-
-      if (isAudioOn && audioCtx && osc) {
-        const rSq = originDriftX * originDriftX + originDriftY * originDriftY;
-        const freq = 180 + Math.sqrt(rSq) * 320;
-        osc.frequency.setTargetAtTime(freq, audioCtx.currentTime, 0.05);
-      }
-    };
-    window.addEventListener('mousemove', onMouseMove);
-    window.addEventListener('pointermove', onMouseMove);
-
-    onMouseUp = () => { isDragging = false; };
-    window.addEventListener('mouseup', onMouseUp);
-    window.addEventListener('pointerup', onMouseUp);
-    window.addEventListener('pointercancel', onMouseUp);
-
-    // Canvas Resize (wrapper rect + DPR)
-    let width = 0;
-    let height = 0;
-
-    function resize() {
-      const host = canvas.parentElement || container;
-      const rect = host?.getBoundingClientRect();
-      if (!rect || !rect.width || !rect.height) return;
-      const dpr = Math.min(window.devicePixelRatio || 1, 2);
-      width = Math.max(1, Math.round(rect.width * dpr));
-      height = Math.max(1, Math.round(rect.height * dpr));
-      canvas.width = width;
-      canvas.height = height;
-      ctx?.setTransform(dpr, 0, 0, dpr, 0, 0);
-    }
-    resize();
-    onResize = resize;
-    window.addEventListener('resize', onResize);
-
-    // Recursive Tesselation Generator
-    function render() {
-      rafId = requestAnimationFrame(render);
-      if (!ctx || width === 0 || height === 0) return;
-
-      const rect = canvas.getBoundingClientRect();
-      ctx.fillStyle = '#030408';
-      ctx.fillRect(0, 0, rect.width, rect.height);
-
-      const cx = rect.width / 2;
-      const cy = rect.height / 2;
-      const diskR = Math.min(rect.width, rect.height) * 0.44;
-
-      // Boundary Circle |z| = 1
-      ctx.strokeStyle = '#ffe600';
-      ctx.lineWidth = 2.5;
-      ctx.beginPath();
-      ctx.arc(cx, cy, diskR, 0, Math.PI * 2);
-      ctx.stroke();
-
-      if (!isHyperbolicTilingValid(p, q)) return;
-
-      const r0 = computePoincareFundamentalRadius(p, q) || 0.45;
-      const baseVertices: Array<{ x: number; y: number }> = [];
-
-      for (let i = 0; i < p; i++) {
-        const theta = (i * 2 * Math.PI) / p;
-        baseVertices.push({
-          x: r0 * Math.cos(theta),
-          y: r0 * Math.sin(theta),
-        });
-      }
-
-      function drawTile(centerX: number, centerY: number, depth: number) {
-        if (depth > maxDepth) return;
-
-        // Transform vertices via mobiusTransform
-        const pts: Array<{ x: number; y: number }> = [];
-        for (let i = 0; i < p; i++) {
-          const bv = baseVertices[i];
-          const placed = mobiusTransform(bv.x, bv.y, -centerX, -centerY);
-          const finalPt = mobiusTransform(placed.x, placed.y, originDriftX, originDriftY);
-          pts.push(finalPt);
-        }
-
-        // Draw Polygon Face
-        ctx!.beginPath();
-        ctx!.moveTo(cx + pts[0].x * diskR, cy + pts[0].y * diskR);
-        for (let i = 1; i < p; i++) {
-          ctx!.lineTo(cx + pts[i].x * diskR, cy + pts[i].y * diskR);
-        }
-        ctx!.closePath();
-
-        if (colorPalette === 0) {
-          ctx!.fillStyle = depth % 2 === 0 ? 'rgba(163, 230, 53, 0.15)' : 'rgba(0, 240, 255, 0.12)';
-          ctx!.strokeStyle = 'rgba(163, 230, 53, 0.85)';
-        } else if (colorPalette === 1) {
-          ctx!.fillStyle = depth % 2 === 0 ? 'rgba(255, 42, 133, 0.18)' : 'rgba(255, 230, 0, 0.12)';
-          ctx!.strokeStyle = 'rgba(255, 42, 133, 0.85)';
-        } else {
-          ctx!.fillStyle = 'rgba(0, 240, 255, 0.12)';
-          ctx!.strokeStyle = '#00f0ff';
-        }
-
-        ctx!.lineWidth = Math.max(0.75, 2.5 / depth);
-        ctx!.fill();
-        ctx!.stroke();
-
-        // Branch outward along edges
-        if (depth < maxDepth) {
-          for (let i = 0; i < p; i++) {
-            const nextI = (i + 1) % p;
-            const midX = (baseVertices[i].x + baseVertices[nextI].x) * 0.5;
-            const midY = (baseVertices[i].y + baseVertices[nextI].y) * 0.5;
-
-            const stepVec = mobiusTransform(centerX, centerY, -midX * 1.35, -midY * 1.35);
-            if (stepVec.x * stepVec.x + stepVec.y * stepVec.y < 0.88) {
-              drawTile(stepVec.x, stepVec.y, depth + 1);
-            }
-          }
-        }
-      }
-
-      drawTile(0, 0, 1);
-    }
-    render();
-
     const onKeyDown = (e: KeyboardEvent) => {
       if (e.key === 'Tab') {
         const target = e.target as HTMLElement | null;
-        if (target && (target.tagName === 'INPUT' || target.tagName === 'TEXTAREA' || target.tagName === 'SELECT')) return;
+        if (
+          target &&
+          (target.tagName === 'INPUT' ||
+            target.tagName === 'TEXTAREA' ||
+            target.tagName === 'SELECT')
+        )
+          return;
         e.preventDefault();
         toggleHud();
       }
@@ -456,29 +1078,37 @@ const labels = {
     const cleanup = () => {
       if (rafId !== null) cancelAnimationFrame(rafId);
       window.removeEventListener('keydown', onKeyDown);
+      container.removeEventListener('sandbox:plus-toggle', onPlusToggle);
+      window.removeEventListener('sandbox:plus-toggle', onPlusToggle);
+      try {
+        osc?.stop();
+        osc?.disconnect();
+        subOsc?.stop();
+        subOsc?.disconnect();
+        gainNode?.disconnect();
+        compressor?.disconnect();
+      } catch {}
       if (audioCtx) {
         audioCtx.close().catch(() => {});
         audioCtx = null;
       }
-      if (onResize) {
-        window.removeEventListener('resize', onResize);
-        onResize = null;
-      }
       if (onMouseUp) {
-        window.removeEventListener('mouseup', onMouseUp);
         window.removeEventListener('pointerup', onMouseUp);
         window.removeEventListener('pointercancel', onMouseUp);
         onMouseUp = null;
       }
       if (onMouseMove) {
-        window.removeEventListener('mousemove', onMouseMove);
         window.removeEventListener('pointermove', onMouseMove);
         onMouseMove = null;
+      }
+      if (onResize) {
+        window.removeEventListener('resize', onResize);
+        onResize = null;
       }
     };
     document.addEventListener('astro:before-swap', cleanup, { once: true });
   }
 
-  initPoincare();
-  document.addEventListener('astro:page-load', initPoincare);
+  initPoincareDisk();
+  document.addEventListener('astro:page-load', initPoincareDisk);
 </script>

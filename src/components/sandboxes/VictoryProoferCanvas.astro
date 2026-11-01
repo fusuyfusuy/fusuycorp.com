@@ -13,6 +13,7 @@ const labels = {
     verifyBtn: "KANITI DOĞRULA",
     autofillBtn: "⚡ Kayıtlı Jetonu Doldur",
     clipboardBtn: "📋 Panodan Yapıştır",
+    mintDemoBtn: "🧪 Örnek Jeton Bas",
     copyCertBtn: "📜 Sertifikayı Kopyala",
     copyCertSuccess: "✔ Sertifika Kopyalandı!",
     noStoredAlert: "Tarayıcıda kayıtlı zafer jetonu bulunamadı. Bir jeton basmak için terminaldeki paskalya yumurtasını tamamlayın!",
@@ -24,13 +25,22 @@ const labels = {
     fieldTimestampUtc: "Zaman Damgası (UTC):",
     fieldNonce: "Kuantum Entropi Nonce:",
     fieldEntropy: "Shannon Entropisi:",
+    fieldFnv: "FNV-1a (32-bit) Özeti:",
     fieldSignature: "Kriptografik İmza:",
     fieldClearance: "Doğrulama Kapsamı:",
     clearanceRoot: "YALNIZCA BİÇİM + ÖZET (YETKİ YOK)",
     disclaimer: "Bu doğrulayıcı yalnızca jetonun biçimini ve HMAC-SHA256 özetini denetler. Anahtar sayfa paketinin içinde geldiği için herkes jeton üretebilir: jeton bir hatıradır, kimlik kanıtı değildir.",
     errorTitle: "❌ KRİPTOGRAFİK İMZA UYUŞMAZLIĞI",
     errorReason: "Girdiğiniz jetonun HMAC-SHA256 imzası veya biçimi geçersiz.",
-    hint: "İpucu: Jeton biçimi RABBITHOLE-<ZAMAN>-<NONCE>-<İMZA> şeklinde olmalıdır."
+    hint: "İpucu: Jeton biçimi RABBITHOLE-<ZAMAN>-<NONCE>-<İMZA> şeklinde olmalıdır.",
+    tamperTitle: "KRİPTOGRAFİK KURCALAMA & ÇIĞ ETKİSİ (AVALANCHE) LABORATUVARI",
+    tamperBitflipBtn: "⚡ 1-Bit İmza Çevir",
+    tamperTsBtn: "⏱ Zaman Damgası Sahtele (+1s)",
+    tamperNonceBtn: "🎲 Nonce Değiştir",
+    avalancheExpected: "Beklenen HMAC-SHA256:",
+    avalancheProvided: "Girdi / Hesaplanan Özet:",
+    avalancheHamming: "Hamming Mesafesi / Çığ Etkisi:",
+    avalancheEngine: "Kripto Motoru:"
   },
   en: {
     title: "VICTORY PROOFER // VERIFIER",
@@ -38,6 +48,7 @@ const labels = {
     verifyBtn: "VERIFY PROOF",
     autofillBtn: "⚡ Auto-Fill Stored Token",
     clipboardBtn: "📋 Paste from Clipboard",
+    mintDemoBtn: "🧪 Mint Demo Token",
     copyCertBtn: "📜 Copy Certificate",
     copyCertSuccess: "✔ Certificate Copied!",
     noStoredAlert: "No stored victory token found. Complete the easter egg in the terminal to mint one!",
@@ -49,13 +60,22 @@ const labels = {
     fieldTimestampUtc: "Timestamp (UTC ISO):",
     fieldNonce: "Quantum Entropy Nonce:",
     fieldEntropy: "Shannon Entropy:",
+    fieldFnv: "FNV-1a (32-bit) Digest:",
     fieldSignature: "Cryptographic Signature:",
     fieldClearance: "Verification Scope:",
     clearanceRoot: "FORMAT + CHECKSUM ONLY (NO PRIVILEGE)",
     disclaimer: "This verifier checks the token's format and HMAC-SHA256 checksum only. The signing key is delivered to your browser inside the page bundle, so anyone can mint a token: it is a keepsake, not a proof of identity.",
     errorTitle: "❌ CRYPTOGRAPHIC SIGNATURE MISMATCH",
     errorReason: "The HMAC-SHA256 signature or structure of the entered token is invalid.",
-    hint: "Hint: Token format must be RABBITHOLE-<TIMESTAMP>-<NONCE>-<SIGNATURE>."
+    hint: "Hint: Token format must be RABBITHOLE-<TIMESTAMP>-<NONCE>-<SIGNATURE>.",
+    tamperTitle: "CRYPTOGRAPHIC TAMPER & AVALANCHE SENSITIVITY LAB",
+    tamperBitflipBtn: "⚡ Flip 1 Signature Bit",
+    tamperTsBtn: "⏱ Forge Timestamp (+1h)",
+    tamperNonceBtn: "🎲 Substitute Nonce",
+    avalancheExpected: "Expected HMAC-SHA256:",
+    avalancheProvided: "Provided / Mutated Digest:",
+    avalancheHamming: "Hamming Distance / Avalanche:",
+    avalancheEngine: "Crypto Engine:"
   }
 }[lang];
 ---
@@ -77,61 +97,97 @@ const labels = {
           {labels.title}
         </h2>
       </div>
-      <span class="px-2 py-0.5 bg-black border border-neutral-700 text-[#00f0ff] text-xs font-bold self-start sm:self-auto">
-        HMAC-SHA256
-      </span>
+      <div class="flex items-center gap-2 self-start sm:self-auto">
+        <span id="proofer-plus-badge" class="hidden px-2 py-0.5 bg-[#ff2a85] border border-black text-white text-[10px] font-black uppercase">
+          PLUS // 256-BIT
+        </span>
+        <span class="px-2 py-0.5 bg-black border border-neutral-700 text-[#00f0ff] text-xs font-bold">
+          HMAC-SHA256
+        </span>
+      </div>
     </div>
 
-    <!-- In-Card Notice Banner -->
-    <div id="proofer-notice-banner" class="hidden p-2.5 bg-[#ff2a85] text-white border-2 border-black text-xs font-mono flex items-start justify-between gap-2 shadow-[2px_2px_0px_0px_#000]">
-      <div id="proofer-notice-msg" class="leading-tight font-bold"></div>
-      <button type="button" id="proofer-notice-close" class="font-black px-1.5 py-0.5 bg-black text-white hover:bg-white hover:text-black cursor-pointer">×</button>
-    </div>
-
-    <!-- Token Input Form -->
-    <div class="space-y-4">
+    <!-- Main Token Input & Action Buttons -->
+    <div class="space-y-3">
       <div class="flex flex-col sm:flex-row gap-2">
         <input 
           type="text" 
-          id="token-input"
+          id="token-input" 
           placeholder={labels.placeholder}
-          class="flex-1 px-4 py-3 bg-black border-2 border-neutral-700 focus:border-[#00f0ff] text-[#00f0ff] font-mono text-xs sm:text-sm tracking-wider uppercase outline-none transition-colors"
           spellcheck="false"
           autocomplete="off"
+          class="flex-1 px-4 py-3 bg-black border-2 border-neutral-600 focus:border-[#ffe600] text-[#ffe600] font-mono text-xs sm:text-sm font-bold tracking-wider outline-none transition-all placeholder:text-neutral-600"
         />
         <button 
-          id="btn-verify"
-          class="px-6 py-3 bg-[#ffe600] hover:bg-[#ff2a85] text-black hover:text-white font-black text-xs sm:text-sm uppercase tracking-wider border-2 border-black shadow-[4px_4px_0px_0px_#000] cursor-pointer transition-colors active:translate-x-0.5 active:translate-y-0.5"
-        >
-          {labels.verifyBtn}
+          id="btn-verify" 
+          class="px-6 py-3 bg-[#ffe600] hover:bg-[#ffe600]/80 text-black font-black text-xs sm:text-sm uppercase tracking-wider transition-all flex items-center justify-center space-x-2 cursor-pointer active:scale-95">
+          <span>🔍</span>
+          <span>{labels.verifyBtn}</span>
         </button>
       </div>
 
-      <!-- Quick Action Buttons -->
-      <div class="flex flex-wrap gap-2 text-xs">
+      <!-- Quick Action Utilities -->
+      <div class="flex flex-wrap items-center gap-2 pt-1">
         <button 
-          id="btn-autofill"
-          class="px-3 py-1.5 bg-neutral-900 hover:bg-neutral-800 text-[#00f0ff] border border-neutral-700 hover:border-[#00f0ff] cursor-pointer transition-colors"
-        >
-          {labels.autofillBtn}
+          id="btn-autofill" 
+          class="px-3 py-1.5 bg-neutral-900 hover:bg-neutral-800 border border-neutral-700 text-[#00f0ff] hover:text-white text-xs font-bold uppercase transition-all flex items-center space-x-1.5 cursor-pointer">
+          <span>{labels.autofillBtn}</span>
         </button>
         <button 
-          id="btn-clipboard"
-          class="px-3 py-1.5 bg-neutral-900 hover:bg-neutral-800 text-neutral-300 border border-neutral-700 hover:border-white cursor-pointer transition-colors"
-        >
-          {labels.clipboardBtn}
+          id="btn-clipboard" 
+          class="px-3 py-1.5 bg-neutral-900 hover:bg-neutral-800 border border-neutral-700 text-neutral-300 hover:text-white text-xs font-bold uppercase transition-all flex items-center space-x-1.5 cursor-pointer">
+          <span>{labels.clipboardBtn}</span>
+        </button>
+        <button 
+          id="btn-mint-demo" 
+          class="px-3 py-1.5 bg-neutral-900 hover:bg-neutral-800 border border-neutral-700 text-[#ffe600] hover:text-white text-xs font-bold uppercase transition-all flex items-center space-x-1.5 cursor-pointer">
+          <span>{labels.mintDemoBtn}</span>
         </button>
       </div>
 
-      <!-- Scope disclosure -->
+      <!-- Tamper Forgery Simulator & Avalanche Trigger Bar -->
+      <div class="p-3 bg-black/80 border border-neutral-800 space-y-2">
+        <div class="text-[10px] font-bold text-neutral-400 uppercase tracking-wider flex items-center justify-between">
+          <span>{labels.tamperTitle}</span>
+          <span class="text-[#ff2a85]">RFC 2104</span>
+        </div>
+        <div class="flex flex-wrap gap-1.5">
+          <button
+            id="btn-tamper-bitflip"
+            type="button"
+            class="px-2.5 py-1 bg-neutral-900 hover:bg-[#ff2a85] text-neutral-300 hover:text-white border border-neutral-700 text-[11px] font-bold cursor-pointer transition-colors">
+            {labels.tamperBitflipBtn}
+          </button>
+          <button
+            id="btn-tamper-timestamp"
+            type="button"
+            class="px-2.5 py-1 bg-neutral-900 hover:bg-[#ff2a85] text-neutral-300 hover:text-white border border-neutral-700 text-[11px] font-bold cursor-pointer transition-colors">
+            {labels.tamperTsBtn}
+          </button>
+          <button
+            id="btn-tamper-nonce"
+            type="button"
+            class="px-2.5 py-1 bg-neutral-900 hover:bg-[#ff2a85] text-neutral-300 hover:text-white border border-neutral-700 text-[11px] font-bold cursor-pointer transition-colors">
+            {labels.tamperNonceBtn}
+          </button>
+        </div>
+      </div>
+
+      <!-- In-Card Brutalist Notice / Warning Banner (No blocking alert) -->
+      <div id="proofer-notice-banner" class="hidden p-3 bg-[#ff2a85] text-white border-2 border-black text-xs font-mono flex items-start justify-between gap-2 shadow-[3px_3px_0px_0px_#000]">
+        <div id="proofer-notice-msg" class="leading-snug"></div>
+        <button type="button" id="proofer-notice-close" class="font-black px-1.5 py-0.5 bg-black text-white hover:bg-white hover:text-black cursor-pointer text-[10px]">×</button>
+      </div>
+
+      <!-- Honest scope disclosure: format + checksum only, key ships with the page -->
       <p class="text-[11px] leading-snug text-neutral-400 border-l-2 border-neutral-700 pl-2">
         {labels.disclaimer}
       </p>
     </div>
 
     <!-- Reactive Status Output Container -->
-    <div id="status-container" class="hidden">
-      <!-- Success State -->
+    <div id="status-container" class="hidden space-y-4">
+      <!-- Success State: Token Format + Checksum Accepted -->
       <div id="status-success" class="hidden p-5 bg-gradient-to-b from-green-950/40 via-black to-green-950/40 border-2 border-[#10b981] space-y-4 shadow-[0_0_30px_rgba(16,185,129,0.25)]">
         <div class="border-b border-green-800 pb-2 flex items-center justify-between">
           <span class="text-sm sm:text-base font-black text-green-400 uppercase tracking-tight flex items-center space-x-2">
@@ -181,6 +237,10 @@ const labels = {
               <div id="res-entropy" class="font-bold text-[#ffe600] mt-0.5">--</div>
             </div>
             <div>
+              <span class="text-neutral-400">{labels.fieldFnv}</span>
+              <div id="res-fnv" class="font-bold text-purple-400 mt-0.5">--</div>
+            </div>
+            <div>
               <span class="text-neutral-400">{labels.fieldClearance}</span>
               <div class="font-bold text-green-400 mt-0.5">{labels.clearanceRoot}</div>
             </div>
@@ -193,7 +253,7 @@ const labels = {
         </div>
       </div>
 
-      <!-- Error State -->
+      <!-- Error State: Verification Failure -->
       <div id="status-error" class="hidden p-4 bg-red-950/40 border-2 border-red-500 text-red-400 font-mono text-xs space-y-2">
         <div class="font-bold flex items-center space-x-2 text-sm">
           <span>❌</span>
@@ -206,29 +266,80 @@ const labels = {
           {labels.hint}
         </div>
       </div>
+
+      <!-- Cryptographic Avalanche & Bit-Flip Sensitivity Visualizer -->
+      <div id="avalanche-panel" class="p-3.5 bg-neutral-900/95 border border-neutral-700 text-[11px] font-mono space-y-2">
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+          <div>
+            <span class="text-neutral-400">{labels.avalancheExpected}</span>
+            <div id="avalanche-expected" class="font-bold text-[#10b981] tracking-wider break-all">--</div>
+          </div>
+          <div>
+            <span class="text-neutral-400">{labels.avalancheProvided}</span>
+            <div id="avalanche-provided" class="font-bold text-[#ff2a85] tracking-wider break-all">--</div>
+          </div>
+          <div>
+            <span class="text-neutral-400">{labels.avalancheHamming}</span>
+            <div id="avalanche-hamming" class="font-bold text-[#ffe600]">--</div>
+          </div>
+          <div>
+            <span class="text-neutral-400">{labels.avalancheEngine}</span>
+            <div id="avalanche-engine" class="font-bold text-[#00f0ff]">RFC-2104 SYNC</div>
+          </div>
+        </div>
+        <div id="avalanche-bits" class="grid grid-cols-16 gap-0.5 pt-1" aria-label="Avalanche Bit Difference Matrix"></div>
+      </div>
     </div>
   </div>
 </div>
 
 <script>
-  import { inspectTokenEnvelope } from '../../utils/sandboxes/victoryProoferCore.ts';
-  import { verifyVictoryToken, RABBITHOLE_STORAGE_KEYS } from '../../utils/terminal/rabbithole.ts';
+  import {
+    inspectTokenEnvelope,
+    computeAvalancheDiff,
+    applyTamperMutation,
+    verifyWebCryptoHmacSha256,
+    type TamperMode,
+  } from '../../utils/sandboxes/victoryProoferCore.ts';
+  import {
+    verifyVictoryToken,
+    generateVictoryToken,
+    hmacSha256,
+    SECRET_SALT,
+    RABBITHOLE_STORAGE_KEYS,
+  } from '../../utils/terminal/rabbithole.ts';
   const _SYS_VT_KEY = RABBITHOLE_STORAGE_KEYS.VICTORY_TOKEN;
 
   let confettiRafId: number | null = null;
   let victoryAudioCtx: AudioContext | null = null;
 
-  function playVictorySound() {
+  function ensureAudioCtx(): AudioContext | null {
     try {
       if (!victoryAudioCtx || victoryAudioCtx.state === 'closed') {
         const AudioCtx = window.AudioContext || (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext;
-        if (!AudioCtx) return;
+        if (!AudioCtx) return null;
         victoryAudioCtx = new AudioCtx();
       }
       if (victoryAudioCtx.state === 'suspended') victoryAudioCtx.resume();
-      const ctx = victoryAudioCtx;
+      return victoryAudioCtx;
+    } catch {
+      return null;
+    }
+  }
+
+  // WebAudio Synthesizer Victory Chime with DynamicsCompressorNode limiter
+  function playVictorySound() {
+    try {
+      const ctx = ensureAudioCtx();
+      if (!ctx) return;
       const now = ctx.currentTime;
 
+      const limiter = ctx.createDynamicsCompressor();
+      limiter.threshold.setValueAtTime(-12, now);
+      limiter.ratio.setValueAtTime(8, now);
+      limiter.connect(ctx.destination);
+
+      // Chord frequencies: C5 (523.25), E5 (659.25), G5 (783.99), C6 (1046.5)
       const freqs = [523.25, 659.25, 783.99, 1046.5];
       freqs.forEach((f, i) => {
         const osc = ctx.createOscillator();
@@ -239,14 +350,43 @@ const labels = {
         gain.gain.linearRampToValueAtTime(0.12, now + i * 0.1 + 0.04);
         gain.gain.exponentialRampToValueAtTime(0.0001, now + i * 0.1 + 1.2);
         osc.connect(gain);
-        gain.connect(ctx.destination);
+        gain.connect(limiter);
         osc.onended = () => {
           try { osc.disconnect(); } catch {}
           try { gain.disconnect(); } catch {}
+          if (i === freqs.length - 1) {
+            try { limiter.disconnect(); } catch {}
+          }
         };
         osc.start(now + i * 0.1);
         osc.stop(now + i * 0.1 + 1.3);
       });
+    } catch {
+      // AudioContext unavailable or blocked by autoplay
+    }
+  }
+
+  // WebAudio Tamper / Mismatch Buzzer
+  function playTamperSound() {
+    try {
+      const ctx = ensureAudioCtx();
+      if (!ctx) return;
+      const now = ctx.currentTime;
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = 'sawtooth';
+      osc.frequency.setValueAtTime(160, now);
+      osc.frequency.linearRampToValueAtTime(95, now + 0.22);
+      gain.gain.setValueAtTime(0.08, now);
+      gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.25);
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+      osc.onended = () => {
+        try { osc.disconnect(); } catch {}
+        try { gain.disconnect(); } catch {}
+      };
+      osc.start(now);
+      osc.stop(now + 0.26);
     } catch {}
   }
 
@@ -264,6 +404,12 @@ const labels = {
     const btnVerify = document.getElementById('btn-verify');
     const btnAutofill = document.getElementById('btn-autofill');
     const btnClipboard = document.getElementById('btn-clipboard');
+    const btnMintDemo = document.getElementById('btn-mint-demo');
+    const btnTamperBitflip = document.getElementById('btn-tamper-bitflip');
+    const btnTamperTimestamp = document.getElementById('btn-tamper-timestamp');
+    const btnTamperNonce = document.getElementById('btn-tamper-nonce');
+    const plusBadge = document.getElementById('proofer-plus-badge');
+
     const statusContainer = document.getElementById('status-container');
     const statusSuccess = document.getElementById('status-success');
     const statusError = document.getElementById('status-error');
@@ -273,14 +419,25 @@ const labels = {
     const resSolvedIso = document.getElementById('res-solved-iso');
     const resNonce = document.getElementById('res-nonce');
     const resEntropy = document.getElementById('res-entropy');
+    const resFnv = document.getElementById('res-fnv');
+
+    const avalancheExpected = document.getElementById('avalanche-expected');
+    const avalancheProvided = document.getElementById('avalanche-provided');
+    const avalancheHamming = document.getElementById('avalanche-hamming');
+    const avalancheEngine = document.getElementById('avalanche-engine');
+    const avalancheBits = document.getElementById('avalanche-bits');
 
     const canvas = document.getElementById('proofer-canvas') as HTMLCanvasElement | null;
     if (!input || !btnVerify || !statusContainer || !statusSuccess || !statusError) return;
 
+    // Confetti & Particle System (Float32Array stride-8: x, y, vx, vy, size, rot, rotSpeed, colorIdx)
     const NUM_PARTICLES = 180;
     const particleBuf = new Float32Array(NUM_PARTICLES * 8);
     const colors = ['#ffe600', '#00f0ff', '#ff2a85', '#10b981', '#ffffff', '#a855f7'];
     let copyTimer: number | null = null;
+    let plusModeActive = false;
+    let bitflipStep = 0;
+    let lastValidPayload = '66E1A8C0:475F1F80';
 
     function triggerConfetti() {
       if (!canvas) return;
@@ -290,8 +447,8 @@ const labels = {
       const host = canvas.parentElement || container;
       const rect = host?.getBoundingClientRect();
       const dpr = Math.min(window.devicePixelRatio || 1, 2);
-      canvas.width = Math.max(1, Math.round((rect?.width || window.innerWidth) * dpr));
-      canvas.height = Math.max(1, Math.round((rect?.height || window.innerHeight) * dpr));
+      canvas.width = Math.max(1, Math.round(((rect?.width || window.innerWidth)) * dpr));
+      canvas.height = Math.max(1, Math.round(((rect?.height || window.innerHeight)) * dpr));
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
       const viewW = canvas.clientWidth || rect?.width || window.innerWidth;
       const viewH = canvas.clientHeight || rect?.height || window.innerHeight;
@@ -315,10 +472,7 @@ const labels = {
         if (!ctx || !canvas) return;
         const vw = canvas.clientWidth || viewW;
         const vh = canvas.clientHeight || viewH;
-        if (!vw || !vh) {
-          confettiRafId = requestAnimationFrame(render);
-          return;
-        }
+        if (!vw || !vh) { confettiRafId = requestAnimationFrame(render); return; }
         ctx.clearRect(0, 0, vw, vh);
 
         const opacity = Math.max(0, 1 - elapsed / 4500);
@@ -345,13 +499,16 @@ const labels = {
           confettiRafId = requestAnimationFrame(render);
         } else {
           confettiRafId = null;
-          if (ctx && canvas) ctx.clearRect(0, 0, vw, vh);
+          if (ctx && canvas) {
+            ctx.clearRect(0, 0, vw, vh);
+          }
         }
       }
       if (confettiRafId !== null) cancelAnimationFrame(confettiRafId);
       confettiRafId = requestAnimationFrame(render);
     }
 
+    // In-Card Notice Banner Elements (No blocking alert)
     const noticeBanner = document.getElementById('proofer-notice-banner');
     const noticeMsg = document.getElementById('proofer-notice-msg');
     const noticeClose = document.getElementById('proofer-notice-close');
@@ -367,6 +524,7 @@ const labels = {
       if (noticeBanner) noticeBanner.classList.add('hidden');
     });
 
+    let currentVerifiedToken = '';
     let currentCertData: {
       dateLocal: string;
       dateIso: string;
@@ -374,6 +532,67 @@ const labels = {
       token: string;
       entropy: string;
     } | null = null;
+
+    function renderAvalancheTelemetry(val: string) {
+      const env = inspectTokenEnvelope(val);
+      const currentPayload =
+        env.timestampHex && env.nonceHex
+          ? `${env.timestampHex}:${env.nonceHex}`
+          : lastValidPayload;
+
+      const fullExpectedHmac = hmacSha256(SECRET_SALT, currentPayload);
+      const expectedSig = fullExpectedHmac.slice(0, 8);
+      const providedSig = env.signatureHex || '00000000';
+
+      // Compare either 32-bit signature or 256-bit full HMAC avalanche when payload was mutated
+      const maxBits = plusModeActive ? 64 : 32;
+      const refFullHmac = hmacSha256(SECRET_SALT, lastValidPayload);
+      const isPayloadMutated = currentPayload !== lastValidPayload && providedSig === refFullHmac.slice(0, 8);
+
+      const cmp = isPayloadMutated
+        ? computeAvalancheDiff(refFullHmac, fullExpectedHmac, maxBits)
+        : computeAvalancheDiff(
+            plusModeActive ? fullExpectedHmac.slice(0, 16) : expectedSig,
+            plusModeActive ? (providedSig + fullExpectedHmac.slice(8, 16)) : providedSig,
+            maxBits
+          );
+
+      if (avalancheExpected) {
+        avalancheExpected.textContent = plusModeActive ? fullExpectedHmac.slice(0, 16) : expectedSig;
+      }
+      if (avalancheProvided) {
+        avalancheProvided.textContent = isPayloadMutated
+          ? `${providedSig} (STALE SIG vs ${expectedSig})`
+          : providedSig;
+      }
+      if (avalancheHamming) {
+        const pct = (cmp.hammingRatio * 100).toFixed(1);
+        avalancheHamming.textContent = `${cmp.bitDiffs} / ${cmp.totalBits} bits (${pct}% diff)`;
+      }
+
+      if (avalancheBits) {
+        avalancheBits.innerHTML = '';
+        for (let i = 0; i < cmp.bitFlags.length; i++) {
+          const cell = document.createElement('div');
+          const flipped = cmp.bitFlags[i] === 1;
+          cell.className = flipped
+            ? 'h-2.5 bg-[#ff2a85] border border-black'
+            : 'h-2.5 bg-[#10b981]/60 border border-black';
+          cell.title = `Bit ${i}: ${flipped ? 'FLIPPED (1)' : 'MATCH (0)'}`;
+          avalancheBits.appendChild(cell);
+        }
+      }
+
+      // Async WebCrypto verification check alongside synchronous RFC-2104 engine
+      verifyWebCryptoHmacSha256(SECRET_SALT, currentPayload).then((webHex) => {
+        if (!avalancheEngine) return;
+        if (webHex && webHex === fullExpectedHmac) {
+          avalancheEngine.textContent = 'WEBCRYPTO + RFC-2104 MATCH';
+        } else {
+          avalancheEngine.textContent = 'RFC-2104 SYNC ENGINE';
+        }
+      });
+    }
 
     function handleVerification() {
       const val = input ? input.value.trim() : '';
@@ -388,16 +607,22 @@ const labels = {
         if (statusError) statusError.classList.add('hidden');
         if (statusSuccess) statusSuccess.classList.remove('hidden');
 
+        if (envelope.timestampHex && envelope.nonceHex) {
+          lastValidPayload = `${envelope.timestampHex}:${envelope.nonceHex}`;
+        }
+
         const dateLocal = res.solveDateLocal || 'Verified';
         const dateIso = res.solveDateIso || 'Verified';
-        const nonce = res.nonce || envelope.payloadHex.split('-')[1] || '0x475F1F80';
+        const nonce = res.nonce || '0x475F1F80';
         const entropy = `${envelope.entropyBitsPerByte.toFixed(2)} bits/byte`;
 
         if (resSolvedLocal) resSolvedLocal.textContent = dateLocal;
         if (resSolvedIso) resSolvedIso.textContent = dateIso;
         if (resNonce) resNonce.textContent = nonce;
         if (resEntropy) resEntropy.textContent = entropy;
+        if (resFnv) resFnv.textContent = `0x${envelope.fnv1aHex}`;
 
+        currentVerifiedToken = val;
         currentCertData = {
           dateLocal,
           dateIso,
@@ -406,59 +631,120 @@ const labels = {
           entropy,
         };
 
-        playVictorySound();
+        renderAvalancheTelemetry(val);
         triggerConfetti();
+        playVictorySound();
       } else {
+        currentVerifiedToken = '';
+        currentCertData = null;
         if (statusSuccess) statusSuccess.classList.add('hidden');
         if (statusError) statusError.classList.remove('hidden');
-        if (errorMessage && res.error) errorMessage.textContent = res.error;
+        if (errorMessage) errorMessage.textContent = res.error || 'Invalid cryptographic signature.';
+        renderAvalancheTelemetry(val);
+        playTamperSound();
       }
     }
 
-    btnVerify.addEventListener('click', handleVerification);
-    input.addEventListener('keydown', (e) => {
-      if (e.key === 'Enter') handleVerification();
-    });
+    if (btnVerify) btnVerify.addEventListener('click', handleVerification);
+    if (input) {
+      input.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter') handleVerification();
+      });
+    }
 
-    btnAutofill?.addEventListener('click', () => {
-      let storedToken: string | null = null;
-      try {
-        storedToken = localStorage.getItem(_SYS_VT_KEY);
-      } catch {}
-      if (storedToken) {
-        input.value = storedToken;
-        handleVerification();
-      } else {
-        showNotice('No stored victory token found in browser.');
-      }
-    });
-
-    btnClipboard?.addEventListener('click', async () => {
-      try {
-        const text = await navigator.clipboard.readText();
-        if (text) {
-          input.value = text.trim();
+    // Auto-fill from localStorage if available
+    if (btnAutofill) {
+      btnAutofill.addEventListener('click', () => {
+        let stored: string | null = null;
+        try {
+          stored = localStorage.getItem(_SYS_VT_KEY);
+        } catch {}
+        if (stored) {
+          input.value = stored;
           handleVerification();
+        } else {
+          showNotice('No stored victory token found. Mint one via the rabbithole2 track (fix ~/.zshrc, reload with zsh, run sh rabbithole2.sh) or by clearing interactive Level 3 (rabbithole)!');
         }
-      } catch {
-        showNotice('Unable to read clipboard.');
-      }
+      });
+
+      // Auto-check on mount: if stored token exists, pre-fill it!
+      try {
+        const stored = localStorage.getItem(_SYS_VT_KEY);
+        if (stored && !input.value) {
+          input.value = stored;
+        }
+      } catch {}
+    }
+
+    // Paste from Clipboard
+    if (btnClipboard) {
+      btnClipboard.addEventListener('click', async () => {
+        try {
+          if (navigator.clipboard) {
+            const text = await navigator.clipboard.readText();
+            if (text) {
+              input.value = text.trim();
+              handleVerification();
+            }
+          }
+        } catch {
+          showNotice('Clipboard read access was not granted by browser. Please paste your token directly into the input box.');
+        }
+      });
+    }
+
+    // Mint a self-reported demo token directly for experimentation
+    btnMintDemo?.addEventListener('click', () => {
+      const demoToken = generateVictoryToken();
+      input.value = demoToken;
+      handleVerification();
     });
 
+    // Tamper Forgery Simulator actions
+    function runTamperSimulation(mode: TamperMode) {
+      const baseToken = input && input.value.trim().startsWith('RABBITHOLE-')
+        ? input.value.trim()
+        : (currentVerifiedToken || generateVictoryToken());
+      const env = inspectTokenEnvelope(baseToken);
+      if (env.timestampHex && env.nonceHex) {
+        lastValidPayload = `${env.timestampHex}:${env.nonceHex}`;
+      }
+      const mutated = applyTamperMutation(baseToken, mode, bitflipStep++);
+      if (input) input.value = mutated;
+      handleVerification();
+    }
+
+    btnTamperBitflip?.addEventListener('click', () => runTamperSimulation('bitflip'));
+    btnTamperTimestamp?.addEventListener('click', () => runTamperSimulation('timestamp'));
+    btnTamperNonce?.addEventListener('click', () => runTamperSimulation('nonce'));
+
+    // Plus Mode toggle listener
+    const onPlusToggle = (e: Event) => {
+      const custom = e as CustomEvent<{ slug?: string; active?: boolean }>;
+      if (custom.detail?.slug && custom.detail.slug !== 'victory-proofer') return;
+      plusModeActive = custom.detail?.active ?? !plusModeActive;
+      if (plusBadge) plusBadge.classList.toggle('hidden', !plusModeActive);
+      if (input && input.value.trim()) {
+        renderAvalancheTelemetry(input.value.trim());
+      }
+    };
+    window.addEventListener('sandbox:plus-toggle', onPlusToggle);
+
+    // Copy Certificate Cryptographic Badge
     if (btnCopyCert) {
       btnCopyCert.addEventListener('click', async () => {
         if (!currentCertData) return;
         const certText = [
           '╔════════════════════════════════════════════════════════════╗',
-          '║           VICTORY CERTIFICATE // SELF-REPORTED             ║',
+          '║          YUSUF.OS VICTORY CERTIFICATE (SELF-REPORTED)      ║',
           '╠════════════════════════════════════════════════════════════╣',
-          `║ SOLVED LOCAL:    ${currentCertData.dateLocal.padEnd(41)} ║`,
-          `║ TIMESTAMP (UTC): ${currentCertData.dateIso.padEnd(41)} ║`,
-          `║ ENTROPY NONCE:   ${currentCertData.nonce.padEnd(41)} ║`,
-          `║ SHANNON ENTROPY: ${currentCertData.entropy.padEnd(41)} ║`,
-          `║ TOKEN:           ${currentCertData.token.padEnd(41)} ║`,
-          '║ VALIDATION:      HMAC-SHA256 FORMAT + CHECKSUM (NO AUTH)   ║',
-          '╠════════════════════════════════════════════════════════════╣',
+          `║ SCOPE:      FORMAT + CHECKSUM ONLY (NO PRIVILEGE)          ║`,
+          `║ DATE LOCAL: ${currentCertData.dateLocal.padEnd(46)} ║`,
+          `║ DATE ISO:   ${currentCertData.dateIso.padEnd(46)} ║`,
+          `║ NONCE:      ${currentCertData.nonce.padEnd(46)} ║`,
+          `║ ENTROPY:    ${currentCertData.entropy.padEnd(46)} ║`,
+          `║ TOKEN:      ${currentCertData.token.padEnd(46)} ║`,
+          `║ VALIDATION: HMAC-SHA256 CHECKSUM VERIFIED (EXIT 0)         ║`,
           '║ NOTE: key ships in the page bundle - anyone can mint one.  ║',
           '╚════════════════════════════════════════════════════════════╝',
         ].join('\n');
@@ -474,12 +760,13 @@ const labels = {
             btnCopyCert.textContent = orig;
           }, 1800);
         } catch {
-          showNotice('Clipboard write permission denied.');
+          showNotice('Clipboard write permission denied. Text selection is enabled in the certificate box.');
         }
       });
     }
 
     const cleanup = () => {
+      window.removeEventListener('sandbox:plus-toggle', onPlusToggle);
       if (confettiRafId !== null) {
         cancelAnimationFrame(confettiRafId);
         confettiRafId = null;

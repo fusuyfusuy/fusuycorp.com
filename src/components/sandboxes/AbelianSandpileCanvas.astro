@@ -12,14 +12,26 @@ const labels = {
     clear: "🧹 IZGARAYI TEMİZLE",
     centerDrop: "⏳ MERKEZE DÖK",
     fractalRain: "🌧️ FRAKTAL YAĞMUR",
-    tip: "💡 İPUCU: İmleçte kum yığını bırakmak için tuvale tıklayın, iz bırakmak için sürükleyin."
+    brushSand: "⏳ KUM FIRÇASI",
+    brushWall: "🧱 ENGEL DUVARI",
+    plusHeader: "⚡ PLUS // ABELIAN CEBİR & SOC GÜÇ YASASI",
+    topologyLabel: "// ÖRGÜ TOPOLOJİSİ (KOMŞULUK)",
+    algebraLabel: "// CREUTZ BİRİM ELEMANI & ABELIAN TOPLAMA",
+    histLabel: "SOC GÜÇ YASASI HİSTOGRAMI P(s) ~ s^-τ",
+    tip: "💡 İPUCU: İmleçte kum yığını bırakmak için tuvale tıklayın, iz bırakmak için sürükleyin. Shift+Sürükle ile engel duvarı çizin."
   },
   en: {
     title: "ABELIAN SANDPILE MODEL",
     clear: "🧹 CLEAR GRID",
     centerDrop: "⏳ DROP AT CENTER",
     fractalRain: "🌧️ FRACTAL RAIN",
-    tip: "💡 TIP: Click the canvas to drop sand at the cursor, drag to pour a trail."
+    brushSand: "⏳ POUR SAND",
+    brushWall: "🧱 WALL BARRIER",
+    plusHeader: "⚡ PLUS // ABELIAN ALGEBRA & SOC POWER-LAW",
+    topologyLabel: "// LATTICE TOPOLOGY (NEIGHBORHOOD)",
+    algebraLabel: "// CREUTZ IDENTITY & ABELIAN GROUP ADDITION",
+    histLabel: "SOC POWER-LAW HISTOGRAM P(s) ~ s^-τ",
+    tip: "💡 TIP: Click the canvas to drop sand at the cursor, drag to pour a trail. Shift+Drag to draw wall barriers."
   }
 }[lang === 'en' ? 'en' : 'tr'];
 ---
@@ -54,10 +66,10 @@ const labels = {
 
     <!-- Collapsible Controls Body -->
     <div id="sandpile-hud-body" class="space-y-3">
-      <!-- Preset Injections -->
+      <!-- Mode & Preset Injections -->
       <div>
         <label class="block font-bold uppercase text-[10px] text-neutral-600 mb-1">
-          // CRITICAL PRESETS
+          // GRAIN INJECTION & CRITICAL PRESETS
         </label>
         <div class="grid grid-cols-2 gap-1 text-[10px]">
           <button class="sp-mode brutal-btn py-1 px-1.5 text-left bg-[#ffe600] text-black font-bold" data-mode="center">
@@ -72,6 +84,27 @@ const labels = {
           <button class="sp-preset brutal-btn py-1 px-1.5 text-left bg-white text-black" data-preset="corners">
             🏰 4 CORNERS
           </button>
+          <button class="sp-preset brutal-btn py-1 px-1.5 text-left bg-white text-black" data-preset="diamond">
+            💎 DIAMOND SEED
+          </button>
+          <button class="sp-preset brutal-btn py-1 px-1.5 text-left bg-white text-black" data-preset="identity">
+            🔮 IDENTITY I
+          </button>
+        </div>
+      </div>
+
+      <!-- Interactive Brush Tool (Sand vs Wall Barrier) -->
+      <div>
+        <label class="block font-bold uppercase text-[10px] text-neutral-600 mb-1">
+          // POINTER BRUSH TOOL
+        </label>
+        <div class="grid grid-cols-2 gap-1 text-[10px]">
+          <button class="sp-brush brutal-btn py-1 px-1.5 text-center bg-[#ffe600] text-black font-bold" data-brush="sand">
+            {labels.brushSand}
+          </button>
+          <button class="sp-brush brutal-btn py-1 px-1.5 text-center bg-white text-black font-bold" data-brush="wall">
+            {labels.brushWall}
+          </button>
         </div>
       </div>
 
@@ -81,15 +114,67 @@ const labels = {
           // COLOR PALETTE
         </label>
         <div class="grid grid-cols-3 gap-1 text-[10px]">
-          <button class="sp-pal brutal-btn py-1 text-center bg-[#ffe600] text-black font-bold" data-pal="0">
+          <button class="sp-pal brutal-btn py-1 text-center bg-[#ffe600] text-black font-bold" data-pal="neon" data-pal-id="0">
             NEON
           </button>
-          <button class="sp-pal brutal-btn py-1 text-center bg-white text-black font-bold" data-pal="1">
+          <button class="sp-pal brutal-btn py-1 text-center bg-white text-black font-bold" data-pal="fire" data-pal-id="1">
             FIRE
           </button>
-          <button class="sp-pal brutal-btn py-1 text-center bg-white text-black font-bold" data-pal="2">
+          <button class="sp-pal brutal-btn py-1 text-center bg-white text-black font-bold" data-pal="matrix" data-pal-id="2">
             CYBER
           </button>
+        </div>
+      </div>
+
+      <!-- Plus Mode: Lattice Topologies, Creutz Identity & Abelian Group Addition, SOC Power-Law Histogram -->
+      <div id="sandpile-plus-panel" class="space-y-2.5 pt-2 border-t-2 border-black bg-neutral-100 p-2">
+        <div class="flex items-center justify-between">
+          <span class="font-black text-[10px] uppercase bg-black text-[#ffe600] px-1.5 py-0.5">
+            {labels.plusHeader}
+          </span>
+          <span id="sandpile-plus-badge" class="text-[9px] font-bold text-[#ff2a85]">ACTIVE</span>
+        </div>
+
+        <!-- Lattice Topologies -->
+        <div>
+          <label class="block font-bold uppercase text-[9px] text-neutral-600 mb-1">
+            {labels.topologyLabel}
+          </label>
+          <div class="grid grid-cols-3 gap-1 text-[9px]">
+            <button class="sp-topo brutal-btn py-1 px-1 text-center bg-[#ffe600] text-black font-bold" data-topology="vonNeumann">
+              VON NEUMANN (4)
+            </button>
+            <button class="sp-topo brutal-btn py-1 px-1 text-center bg-white text-black font-bold" data-topology="hexagonal">
+              HEXAGONAL (6)
+            </button>
+            <button class="sp-topo brutal-btn py-1 px-1 text-center bg-white text-black font-bold" data-topology="moore">
+              MOORE (8)
+            </button>
+          </div>
+        </div>
+
+        <!-- Creutz Identity I = (6 - (6)_stable)_stable & Abelian Group Addition A (+) B -->
+        <div>
+          <label class="block font-bold uppercase text-[9px] text-neutral-600 mb-1">
+            {labels.algebraLabel}
+          </label>
+          <div class="grid grid-cols-2 gap-1 text-[9px]">
+            <button id="btn-creutz-identity" class="brutal-btn py-1 px-1.5 bg-[#00f0ff] text-black font-bold text-left">
+              I = (6 - (6)_stable)_stable
+            </button>
+            <button id="btn-abelian-add" class="brutal-btn py-1 px-1.5 bg-white text-black font-bold text-left hover:bg-[#ffe600]">
+              ⊕ GROUP ADD: A (+) B
+            </button>
+          </div>
+        </div>
+
+        <!-- SOC Power-Law Log-Log Histogram P(s) ~ s^-tau -->
+        <div>
+          <div class="flex items-center justify-between text-[9px] font-bold mb-1">
+            <span>{labels.histLabel}</span>
+            <span id="sandpile-tau-readout" class="bg-black text-[#00f0ff] px-1 py-0.2 font-mono">τ ≈ 1.22</span>
+          </div>
+          <canvas id="sandpile-hist-canvas" width="240" height="58" class="w-full h-[58px] block bg-[#050608] border border-black"></canvas>
         </div>
       </div>
 
@@ -119,7 +204,7 @@ const labels = {
           id="burst-sand-btn"
           class="py-1 px-2 bg-[#ff2a85] text-white font-bold uppercase border-2 border-black shadow-[2px_2px_0px_0px_#000] hover:bg-[#ffe600] hover:text-black cursor-pointer"
         >
-          💥 +15K GRAINS
+          💥 +10K GRAINS
         </button>
         <button 
           id="clear-sand-btn"
@@ -138,7 +223,13 @@ const labels = {
 
 <script>
   import {
+    type LatticeTopology,
+    WALL_CELL,
     stepSandpileTopple,
+    computeIdentitySandpile,
+    addSandpilesAbelian,
+    recordCascadeSize,
+    estimatePowerLawTau,
     seedSandpilePreset,
     renderSandpileToRgba
   } from '../../utils/sandboxes/sandpileCore';
@@ -146,6 +237,7 @@ const labels = {
   let rafId: number | null = null;
   let onResize: (() => void) | null = null;
   let onKeyDown: ((e: KeyboardEvent) => void) | null = null;
+  let onPlusToggle: ((e: Event) => void) | null = null;
 
   function initSandpile() {
     const container = document.getElementById('sandpile-container');
@@ -163,9 +255,19 @@ const labels = {
       window.removeEventListener('keydown', onKeyDown);
       onKeyDown = null;
     }
+    if (onPlusToggle) {
+      window.removeEventListener('sandbox:plus-toggle', onPlusToggle);
+      onPlusToggle = null;
+    }
 
     const ctx = canvas.getContext('2d');
     if (!ctx) return;
+
+    const histCanvas = document.getElementById('sandpile-hist-canvas') as HTMLCanvasElement | null;
+    const histCtx = histCanvas?.getContext('2d') || null;
+    const tauReadout = document.getElementById('sandpile-tau-readout');
+    const plusBadge = document.getElementById('sandpile-plus-badge');
+    const statusBadge = document.getElementById('sandpile-status');
 
     const speedSlider = document.getElementById('speed-slider') as HTMLInputElement;
     const speedVal = document.getElementById('speed-val');
@@ -173,21 +275,39 @@ const labels = {
     const dissipatedCounter = document.getElementById('dissipated-counter');
     const burstBtn = document.getElementById('burst-sand-btn');
     const clearBtn = document.getElementById('clear-sand-btn');
+    const creutzBtn = document.getElementById('btn-creutz-identity');
+    const abelianAddBtn = document.getElementById('btn-abelian-add');
     const modeBtns = document.querySelectorAll('.sp-mode');
     const presetBtns = document.querySelectorAll('.sp-preset');
+    const brushBtns = document.querySelectorAll('.sp-brush');
     const palBtns = document.querySelectorAll('.sp-pal');
+    const topoBtns = document.querySelectorAll('.sp-topo');
 
     const GRID_SIZE = 180;
     let grid = new Int32Array(GRID_SIZE * GRID_SIZE);
     let nextGrid = new Int32Array(GRID_SIZE * GRID_SIZE);
+    const savedGridA = new Int32Array(GRID_SIZE * GRID_SIZE);
+    const histogramBins = new Float32Array(24);
 
     let mode: 'center' | 'rain' = 'center';
+    let brushMode: 'sand' | 'wall' = 'sand';
+    let topology: LatticeTopology = 'vonNeumann';
     let paletteId = 0;
     let subSteps = 25;
     let totalTopples = 0;
     let totalDissipated = 0;
+    let activeCascadeSize = 0;
+    let plusActive = false;
 
-    seedSandpilePreset(grid, GRID_SIZE, GRID_SIZE, 'tower');
+    function resetStats() {
+      totalTopples = 0;
+      totalDissipated = 0;
+      activeCascadeSize = 0;
+      histogramBins.fill(0);
+    }
+
+    seedSandpilePreset(grid, GRID_SIZE, GRID_SIZE, 'tower', topology);
+    savedGridA.set(grid);
 
     modeBtns.forEach((btn) => {
       btn.addEventListener('click', () => {
@@ -195,23 +315,33 @@ const labels = {
         btn.className = 'sp-mode brutal-btn py-1 px-1.5 text-left bg-[#ffe600] text-black font-bold';
         mode = (btn.getAttribute('data-mode') || 'center') as 'center' | 'rain';
         if (mode === 'center') {
-          seedSandpilePreset(grid, GRID_SIZE, GRID_SIZE, 'tower');
-          totalTopples = 0;
-          totalDissipated = 0;
+          seedSandpilePreset(grid, GRID_SIZE, GRID_SIZE, 'tower', topology);
+          resetStats();
         } else {
           grid.fill(0);
+          resetStats();
         }
       });
     });
 
     presetBtns.forEach((btn) => {
       btn.addEventListener('click', () => {
-        const p = btn.getAttribute('data-preset') as 'maxStable' | 'corners';
+        const p = btn.getAttribute('data-preset') as 'maxStable' | 'corners' | 'diamond' | 'identity';
         if (p) {
-          seedSandpilePreset(grid, GRID_SIZE, GRID_SIZE, p);
+          seedSandpilePreset(grid, GRID_SIZE, GRID_SIZE, p, topology);
+          savedGridA.set(grid);
           totalTopples = 0;
           totalDissipated = 0;
+          activeCascadeSize = 0;
         }
+      });
+    });
+
+    brushBtns.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        brushBtns.forEach((b) => (b.className = 'sp-brush brutal-btn py-1 px-1.5 text-center bg-white text-black font-bold'));
+        btn.className = 'sp-brush brutal-btn py-1 px-1.5 text-center bg-[#ffe600] text-black font-bold';
+        brushMode = (btn.getAttribute('data-brush') || 'sand') as 'sand' | 'wall';
       });
     });
 
@@ -219,9 +349,49 @@ const labels = {
       btn.addEventListener('click', () => {
         palBtns.forEach((b) => (b.className = 'sp-pal brutal-btn py-1 text-center bg-white text-black font-bold'));
         btn.className = 'sp-pal brutal-btn py-1 text-center bg-[#ffe600] text-black font-bold';
-        paletteId = parseInt(btn.getAttribute('data-pal') || '0', 10) || 0;
+        paletteId = parseInt(btn.getAttribute('data-pal-id') || '0', 10) || 0;
       });
     });
+
+    topoBtns.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        topoBtns.forEach((b) => (b.className = 'sp-topo brutal-btn py-1 px-1 text-center bg-white text-black font-bold'));
+        btn.className = 'sp-topo brutal-btn py-1 px-1 text-center bg-[#ffe600] text-black font-bold';
+        topology = (btn.getAttribute('data-topology') || 'vonNeumann') as LatticeTopology;
+        seedSandpilePreset(grid, GRID_SIZE, GRID_SIZE, 'tower', topology);
+        resetStats();
+      });
+    });
+
+    creutzBtn?.addEventListener('click', () => {
+      if (statusBadge) statusBadge.textContent = 'IDENTITY I';
+      computeIdentitySandpile(grid, GRID_SIZE, GRID_SIZE, topology);
+      savedGridA.set(grid);
+      activeCascadeSize = 0;
+    });
+
+    abelianAddBtn?.addEventListener('click', () => {
+      if (statusBadge) statusBadge.textContent = 'A (+) B';
+      // Snapshot current grid as A and add a second sandpile B (central diamond/identity) into unrelaxed sum so user sees relaxation
+      savedGridA.set(grid);
+      const gridB = new Int32Array(GRID_SIZE * GRID_SIZE);
+      seedSandpilePreset(gridB, GRID_SIZE, GRID_SIZE, 'diamond', topology);
+      addSandpilesAbelian(savedGridA, gridB, grid, GRID_SIZE, GRID_SIZE, topology, false);
+    });
+
+    onPlusToggle = (e: Event) => {
+      const detail = (e as CustomEvent)?.detail;
+      if (detail?.slug && detail.slug !== 'sandpile' && detail.slug !== 'abelian-sandpile') return;
+      plusActive = typeof detail?.active === 'boolean' ? detail.active : !plusActive;
+      if (plusBadge) {
+        plusBadge.textContent = plusActive ? 'PLUS UNLOCKED' : 'ACTIVE';
+      }
+      if (plusActive) {
+        computeIdentitySandpile(grid, GRID_SIZE, GRID_SIZE, topology);
+        savedGridA.set(grid);
+      }
+    };
+    window.addEventListener('sandbox:plus-toggle', onPlusToggle);
 
     speedSlider?.addEventListener('input', () => {
       const sv = parseInt(speedSlider.value, 10);
@@ -232,39 +402,91 @@ const labels = {
 
     burstBtn?.addEventListener('click', () => {
       const mid = Math.floor(GRID_SIZE / 2);
-      grid[mid * GRID_SIZE + mid] += 15000;
+      const centerIdx = mid * GRID_SIZE + mid;
+      if (grid[centerIdx] === WALL_CELL) grid[centerIdx] = 0;
+      grid[centerIdx] += 15000;
     });
 
     clearBtn?.addEventListener('click', () => {
       grid.fill(0);
-      totalTopples = 0;
-      totalDissipated = 0;
+      resetStats();
     });
 
-    // Pointer Interaction: click/drag drops sand
+    // Step Simulation (ping-pong buffers: scatter into a zeroed grid, then
+    // swap references — one pass instead of copy+sweep+copy. Open/dissipative
+    // boundary is INTENTIONAL: off-edge grains fall off the pile, which is
+    // required for SOC stationarity. Do not "fix" into conservation.)
+    function step() {
+      nextGrid.fill(0);
+      const res = stepSandpileTopple(grid, nextGrid, GRID_SIZE, GRID_SIZE, true, topology);
+      totalTopples += res.toppledSites;
+      totalDissipated += res.boundaryDissipated;
+
+      if (res.toppledSites > 0) {
+        activeCascadeSize += res.toppledSites;
+      } else if (activeCascadeSize > 0) {
+        recordCascadeSize(histogramBins, activeCascadeSize);
+        activeCascadeSize = 0;
+      }
+
+      const tmp = grid;
+      grid = nextGrid;
+      nextGrid = tmp;
+
+      if (mode === 'rain' && Math.random() < 0.3) {
+        const rx = Math.floor(Math.random() * (GRID_SIZE - 20) + 10);
+        const ry = Math.floor(Math.random() * (GRID_SIZE - 20) + 10);
+        const rIdx = ry * GRID_SIZE + rx;
+        if (grid[rIdx] !== WALL_CELL) {
+          grid[rIdx] += 16;
+          if (activeCascadeSize > 100) {
+            recordCascadeSize(histogramBins, activeCascadeSize);
+            activeCascadeSize = 0;
+          }
+        }
+      }
+    }
+
+    // Pointer Interaction: click/tap pours sand or draws barrier walls
     canvas.style.touchAction = 'none';
     let isPouring = false;
 
-    function pourAt(clientX: number, clientY: number, amount = 800) {
+    function applyBrushAt(clientX: number, clientY: number, amount: number, forceWall = false) {
       const rect = canvas.getBoundingClientRect();
-      const x = Math.floor(((clientX - rect.left) / rect.width) * GRID_SIZE);
-      const y = Math.floor(((clientY - rect.top) / rect.height) * GRID_SIZE);
-      if (x >= 0 && x < GRID_SIZE && y >= 0 && y < GRID_SIZE) {
-        grid[y * GRID_SIZE + x] += amount;
+      const cx = Math.floor(((clientX - rect.left) / rect.width) * GRID_SIZE);
+      const cy = Math.floor(((clientY - rect.top) / rect.height) * GRID_SIZE);
+      if (cx < 0 || cx >= GRID_SIZE || cy < 0 || cy >= GRID_SIZE) return;
+
+      if (forceWall || brushMode === 'wall') {
+        for (let dy = -1; dy <= 1; dy++) {
+          for (let dx = -1; dx <= 1; dx++) {
+            const wx = cx + dx;
+            const wy = cy + dy;
+            if (wx >= 0 && wx < GRID_SIZE && wy >= 0 && wy < GRID_SIZE) {
+              grid[wy * GRID_SIZE + wx] = WALL_CELL;
+            }
+          }
+        }
+      } else {
+        const idx = cy * GRID_SIZE + cx;
+        if (grid[idx] === WALL_CELL) grid[idx] = 0;
+        grid[idx] += amount;
       }
     }
 
     canvas.addEventListener('pointerdown', (e) => {
       isPouring = true;
       canvas.setPointerCapture?.(e.pointerId);
-      pourAt(e.clientX, e.clientY, 1500);
+      applyBrushAt(e.clientX, e.clientY, 4000, e.shiftKey || e.button === 2);
     });
 
     canvas.addEventListener('pointermove', (e) => {
       if (isPouring) {
-        pourAt(e.clientX, e.clientY, 400);
+        applyBrushAt(e.clientX, e.clientY, 1500, e.shiftKey || (e.buttons & 2) !== 0);
       }
     });
+
+    canvas.addEventListener('contextmenu', (e) => e.preventDefault());
 
     const stopPouring = () => {
       isPouring = false;
@@ -280,7 +502,46 @@ const labels = {
     const imgData = offCtx!.createImageData(GRID_SIZE, GRID_SIZE);
     const pixels = imgData.data;
 
-    // Resize Handler
+    function drawHistogram() {
+      if (!histCtx || !histCanvas) return;
+      const w = histCanvas.width;
+      const h = histCanvas.height;
+      histCtx.fillStyle = '#050608';
+      histCtx.fillRect(0, 0, w, h);
+
+      let maxLog = 1;
+      for (let i = 0; i < histogramBins.length; i++) {
+        if (histogramBins[i] > 0) {
+          const l = Math.log10(histogramBins[i] + 1);
+          if (l > maxLog) maxLog = l;
+        }
+      }
+
+      const barW = w / histogramBins.length;
+      for (let i = 0; i < histogramBins.length; i++) {
+        const c = histogramBins[i];
+        if (c <= 0) continue;
+        const logVal = Math.log10(c + 1);
+        const bh = Math.max(2, (logVal / maxLog) * (h - 10));
+        histCtx.fillStyle = '#00f0ff';
+        histCtx.fillRect(i * barW + 1, h - bh, Math.max(2, barW - 2), bh);
+      }
+
+      const tau = estimatePowerLawTau(histogramBins);
+      if (tauReadout) {
+        tauReadout.textContent = `τ ≈ ${tau.toFixed(2)}`;
+      }
+
+      // Draw theoretical/fitted power-law slope line P(s) ~ s^-tau
+      histCtx.strokeStyle = '#ff2a85';
+      histCtx.lineWidth = 1.5;
+      histCtx.beginPath();
+      histCtx.moveTo(4, 8);
+      histCtx.lineTo(w - 4, Math.min(h - 4, 8 + (h - 14) * Math.min(1, tau / 1.8)));
+      histCtx.stroke();
+    }
+
+    // Resize Handler (wrapper rect + DPR; grid itself is fixed 180x180)
     function resize() {
       const host = canvas.parentElement || container;
       const rect = host?.getBoundingClientRect();
@@ -294,43 +555,30 @@ const labels = {
     onResize = resize;
     window.addEventListener('resize', onResize);
 
-    // Animation Loop
-    const FRAME_MS = 1000 / 60;
-    let acc = 0;
-    let lastTime = performance.now();
+    // Fixed-step accumulator: identical relaxation speed on 60/120 Hz displays
+    const PILE_FRAME_MS = 1000 / 60;
+    let pileAcc = 0;
+    let lastPileStep = performance.now();
 
     function render(now = performance.now()) {
-      let delta = now - lastTime;
-      lastTime = now;
-      if (!Number.isFinite(delta) || delta < 0) delta = FRAME_MS;
-      if (delta > 250) delta = 250;
-      acc += delta;
+      let frameMs = now - lastPileStep;
+      lastPileStep = now;
+      if (!Number.isFinite(frameMs) || frameMs < 0) frameMs = PILE_FRAME_MS;
+      if (frameMs > 250) frameMs = 250;
+      pileAcc += frameMs;
 
-      let steps = 0;
-      while (acc >= FRAME_MS && steps < 4) {
+      let n = 0;
+      while (pileAcc >= PILE_FRAME_MS && n < 4) {
         for (let s = 0; s < subSteps; s++) {
-          const res = stepSandpileTopple(grid, nextGrid, GRID_SIZE, GRID_SIZE, true);
-          totalTopples += res.toppledSites;
-          totalDissipated += res.boundaryDissipated;
-
-          // Swap ping-pong buffers
-          const tmp = grid;
-          grid = nextGrid;
-          nextGrid = tmp;
-
-          if (mode === 'rain' && Math.random() < 0.25) {
-            const rx = Math.floor(Math.random() * (GRID_SIZE - 20) + 10);
-            const ry = Math.floor(Math.random() * (GRID_SIZE - 20) + 10);
-            grid[ry * GRID_SIZE + rx] += 16;
-          }
+          step();
         }
-        acc -= FRAME_MS;
-        steps++;
+        pileAcc -= PILE_FRAME_MS;
+        n++;
       }
-      if (steps === 4) acc = 0;
+      if (n === 4) pileAcc = 0;
 
       // Render to pixels
-      renderSandpileToRgba(grid, pixels, paletteId);
+      renderSandpileToRgba(grid, pixels, paletteId, topology);
       offCtx!.putImageData(imgData, 0, 0);
 
       const renderW = canvas.clientWidth || canvas.width;
@@ -340,6 +588,7 @@ const labels = {
 
       if (toppleCounter) toppleCounter.textContent = totalTopples.toLocaleString();
       if (dissipatedCounter) dissipatedCounter.textContent = totalDissipated.toLocaleString();
+      drawHistogram();
 
       rafId = requestAnimationFrame(render);
     }
@@ -386,10 +635,17 @@ const labels = {
 
     const cleanup = () => {
       if (rafId !== null) cancelAnimationFrame(rafId);
-      if (onKeyDown) window.removeEventListener('keydown', onKeyDown);
+      if (onKeyDown) {
+        window.removeEventListener('keydown', onKeyDown);
+        onKeyDown = null;
+      }
       if (onResize) {
         window.removeEventListener('resize', onResize);
         onResize = null;
+      }
+      if (onPlusToggle) {
+        window.removeEventListener('sandbox:plus-toggle', onPlusToggle);
+        onPlusToggle = null;
       }
     };
     document.addEventListener('astro:before-swap', cleanup, { once: true });

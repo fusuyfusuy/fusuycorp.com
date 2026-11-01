@@ -583,25 +583,41 @@ const labels = {
     }
 
     function createLFSRBuffer(ctx: AudioContext): AudioBuffer {
-      const length = ctx.sampleRate * 1.5;
+      const length = Math.floor(ctx.sampleRate * 1.5);
       const buffer = ctx.createBuffer(1, length, ctx.sampleRate);
       const data = buffer.getChannelData(0);
+      // NES 2A03 APU clocks LFSR at discrete hardware period (~12 kHz for crisp percussion)
+      const holdSamples = Math.max(1, Math.round(ctx.sampleRate / 12000));
       let reg = 0x0001;
+      let currentSample = -0.35;
       for (let i = 0; i < length; i++) {
-        const stepRes = stepLfsr15(reg, false);
-        reg = stepRes.nextState;
-        data[i] = stepRes.out === 1 ? 0.35 : -0.35;
+        if (i % holdSamples === 0) {
+          const stepRes = stepLfsr15(reg, false);
+          reg = stepRes.nextState;
+          currentSample = stepRes.out === 1 ? 0.35 : -0.35;
+        }
+        data[i] = currentSample;
       }
       return buffer;
     }
 
     function updateBitcrusherCurve(bits: number) {
       if (!bitcrusherNode) return;
+      if (bits >= 8) {
+        // Bypass waveshaper staircase at full 8-bit setting so decaying tails stay noise-free
+        bitcrusherNode.curve = null;
+        return;
+      }
+      // Odd table size guarantees an exact 0.0 midpoint and symmetric bipolar quantization
+      const N = 8193;
+      const half = (N - 1) / 2;
       const steps = Math.pow(2, bits);
-      const curve = new Float32Array(4096);
-      for (let i = 0; i < 4096; i++) {
-        const x = (i / 2048) - 1;
-        curve[i] = Math.round(x * steps) / steps;
+      const curve = new Float32Array(N);
+      for (let i = 0; i < N; i++) {
+        const x = (i - half) / half;
+        // Scale to nominal mix ceiling (0.5) so low-bit crushing engages across normal voice levels
+        const norm = Math.max(-1, Math.min(1, x / 0.5));
+        curve[i] = (Math.round(norm * steps) / steps) * 0.5;
       }
       bitcrusherNode.curve = curve;
     }
@@ -625,11 +641,14 @@ const labels = {
     function rebuildDutyWave() {
       const ctx = ensureAudioContext();
       if (!ctx) return;
-      const HARM = 24;
+      const HARM = 32;
       const real = new Float32Array(HARM + 1);
       const imag = new Float32Array(HARM + 1);
+      // True zero-DC Fourier series of a rectangular pulse wave with duty cycle D in (0, 1)
       for (let n = 1; n <= HARM; n++) {
-        imag[n] = (2 / (n * Math.PI)) * Math.sin(n * Math.PI * pulseDuty);
+        const angle = 2 * Math.PI * n * pulseDuty;
+        real[n] = (2 / (n * Math.PI)) * Math.sin(angle);
+        imag[n] = (2 / (n * Math.PI)) * (1 - Math.cos(angle));
       }
       dutyWave = ctx.createPeriodicWave(real, imag);
     }
@@ -637,7 +656,8 @@ const labels = {
     function playPulseVoice(freq: number, duration: number, gainLevel: number, when?: number) {
       const ctx = ensureAudioContext();
       if (!masterFilter) return;
-      const t0 = when !== undefined ? when : ctx.currentTime;
+      const t0 = Math.max(ctx.currentTime, when !== undefined ? when : ctx.currentTime);
+      const attackEnd = t0 + Math.min(0.004, duration * 0.25);
 
       const osc = ctx.createOscillator();
       const gain = ctx.createGain();
@@ -674,7 +694,7 @@ const labels = {
         fmMod.connect(fmModGain);
         fmModGain.connect(osc.frequency);
         fmMod.start(t0);
-        fmMod.stop(t0 + duration);
+        fmMod.stop(t0 + duration + 0.01);
       } else if (currentChip === 'amiga') {
         // Amiga 8-bit periodic stepped sawtooth wave
         osc.type = 'sawtooth';
@@ -696,8 +716,10 @@ const labels = {
         }
       }
 
-      gain.gain.setValueAtTime(gainLevel, t0);
-      gain.gain.exponentialRampToValueAtTime(0.001, t0 + duration);
+      gain.gain.setValueAtTime(0.0001, t0);
+      gain.gain.linearRampToValueAtTime(gainLevel, attackEnd);
+      gain.gain.exponentialRampToValueAtTime(0.0001, t0 + duration);
+      gain.gain.linearRampToValueAtTime(0, t0 + duration + 0.005);
 
       osc.connect(gain);
       gain.connect(masterFilter);
@@ -714,13 +736,14 @@ const labels = {
       updateVoiceDisplay();
 
       osc.start(t0);
-      osc.stop(t0 + duration);
+      osc.stop(t0 + duration + 0.01);
     }
 
     function playBassVoice(freq: number, duration: number, gainLevel: number, when?: number) {
       const ctx = ensureAudioContext();
       if (!masterFilter) return;
-      const t0 = when !== undefined ? when : ctx.currentTime;
+      const t0 = Math.max(ctx.currentTime, when !== undefined ? when : ctx.currentTime);
+      const attackEnd = t0 + Math.min(0.004, duration * 0.25);
 
       const osc = ctx.createOscillator();
       const gain = ctx.createGain();
@@ -743,14 +766,16 @@ const labels = {
         fmMod.connect(fmModGain);
         fmModGain.connect(osc.frequency);
         fmMod.start(t0);
-        fmMod.stop(t0 + duration);
+        fmMod.stop(t0 + duration + 0.01);
       } else {
         osc.type = 'triangle';
       }
 
       osc.frequency.setValueAtTime(freq, t0);
-      gain.gain.setValueAtTime(gainLevel, t0);
-      gain.gain.exponentialRampToValueAtTime(0.001, t0 + duration);
+      gain.gain.setValueAtTime(0.0001, t0);
+      gain.gain.linearRampToValueAtTime(gainLevel, attackEnd);
+      gain.gain.exponentialRampToValueAtTime(0.0001, t0 + duration);
+      gain.gain.linearRampToValueAtTime(0, t0 + duration + 0.005);
 
       osc.connect(gain);
       gain.connect(masterFilter);
@@ -767,13 +792,13 @@ const labels = {
       updateVoiceDisplay();
 
       osc.start(t0);
-      osc.stop(t0 + duration);
+      osc.stop(t0 + duration + 0.01);
     }
 
     function playKickDrum(when?: number) {
       const ctx = ensureAudioContext();
       if (!masterFilter) return;
-      const t0 = when !== undefined ? when : ctx.currentTime;
+      const t0 = Math.max(ctx.currentTime, when !== undefined ? when : ctx.currentTime);
 
       const osc = ctx.createOscillator();
       const gain = ctx.createGain();
@@ -781,8 +806,10 @@ const labels = {
       osc.frequency.setValueAtTime(150, t0);
       osc.frequency.exponentialRampToValueAtTime(32, t0 + 0.1);
 
-      gain.gain.setValueAtTime(0.35, t0);
-      gain.gain.exponentialRampToValueAtTime(0.001, t0 + 0.12);
+      gain.gain.setValueAtTime(0.0001, t0);
+      gain.gain.linearRampToValueAtTime(0.32, t0 + 0.003);
+      gain.gain.exponentialRampToValueAtTime(0.0001, t0 + 0.12);
+      gain.gain.linearRampToValueAtTime(0, t0 + 0.125);
 
       osc.connect(gain);
       gain.connect(masterFilter);
@@ -797,24 +824,27 @@ const labels = {
       updateVoiceDisplay();
 
       osc.start(t0);
-      osc.stop(t0 + 0.12);
+      osc.stop(t0 + 0.13);
     }
 
     function playNoiseSnare(when?: number) {
       const ctx = ensureAudioContext();
       if (!masterFilter || !lfsrNoiseBuffer) return;
-      const t0 = when !== undefined ? when : ctx.currentTime;
+      const t0 = Math.max(ctx.currentTime, when !== undefined ? when : ctx.currentTime);
 
       const src = ctx.createBufferSource();
       src.buffer = lfsrNoiseBuffer;
 
       const filter = ctx.createBiquadFilter();
-      filter.type = 'highpass';
-      filter.frequency.setValueAtTime(currentChip === 'gameboy' ? 2400 : 1200, t0);
+      filter.type = 'bandpass';
+      filter.frequency.setValueAtTime(currentChip === 'gameboy' ? 2800 : 1800, t0);
+      filter.Q.setValueAtTime(0.9, t0);
 
       const gain = ctx.createGain();
-      gain.gain.setValueAtTime(0.25, t0);
-      gain.gain.exponentialRampToValueAtTime(0.001, t0 + 0.09);
+      gain.gain.setValueAtTime(0.0001, t0);
+      gain.gain.linearRampToValueAtTime(0.18, t0 + 0.002);
+      gain.gain.exponentialRampToValueAtTime(0.0001, t0 + 0.075);
+      gain.gain.linearRampToValueAtTime(0, t0 + 0.08);
 
       src.connect(filter);
       filter.connect(gain);
@@ -831,7 +861,7 @@ const labels = {
       updateVoiceDisplay();
 
       src.start(t0);
-      src.stop(t0 + 0.09);
+      src.stop(t0 + 0.085);
     }
 
     function updateVoiceDisplay() {
@@ -1072,7 +1102,8 @@ const labels = {
         return;
       }
 
-      // QWERTY Piano Key Trigger
+      // QWERTY Piano Key Trigger (ignore auto-repeat to prevent 30Hz voice stacking)
+      if (e.repeat) return;
       const key = e.key.toLowerCase();
       const match = document.querySelector(`.piano-key[data-key="${key}"]`);
       if (match) {

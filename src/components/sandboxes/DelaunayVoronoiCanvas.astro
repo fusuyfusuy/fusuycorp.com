@@ -10,20 +10,52 @@ const labels = {
   tr: {
     title: "DELAUNAY // VORONOİ AĞI",
     pointCount: "NOKTA SAYISI",
-    viewMode: "GÖRÜNÜM MODU",
-    animate: "HAREKETLİ NOKTALAR",
-    clear: "🗑 TEMİZLE",
-    random: "🎲 YENİDEN DAĞIT",
-    tip: "💡 İPUCU: Yeni noktalar eklemek için tıklayın veya dinamik Voronoi hücrelerini izleyin."
+    viewMode: "// GEOMETRİK İKİL KATMANLAR",
+    presetsTitle: "// TOHUM DİZİLİMLERİ",
+    presetRandom: "🎲 Rastgele",
+    presetHex: "🐝 Altıgen Petek",
+    presetSpiral: "🌻 Fibonacci",
+    presetRing: "⭕ Çift Halka",
+    presetGrid: "🏁 Izgara",
+    plusTitle: "// PLUS: YAKINLIK GRAFLARI & BOŞ ÇEMBER",
+    emstToggle: "🌲 Öklid MST (EMST)",
+    gabrielToggle: "💎 Gabriel Grafı",
+    urquhartToggle: "🕸️ Urquhart Grafı",
+    circleToggle: "🎯 Boş Çember Denetçisi",
+    autoLloydToggle: "🔄 OTO-LLOYD",
+    animate: "KİNETİK SÜRÜKLENME HIZI",
+    lloydLabel: "SENTROİD GEVŞEME:",
+    lloydStep: "LLOYD ADIMI",
+    addSites: "➕ +10 NOKTA",
+    clear: "🧹 SIFIRLA",
+    inspectorTitle: "BOŞ ÇEMBER (EMPTY-CIRCLE) DENETÇİSİ",
+    inspectorIdle: "Üçgen çevrel çemberini incelemek için tuval üzerinde gezinin",
+    tip: "💡 İPUCU: Noktaları sürükleyin, boş alana tıklayarak yeni tohum ekleyin veya Boş Çember teoremini inceleyin."
   },
   en: {
     title: "DELAUNAY // VORONOI MESH",
     pointCount: "POINT DENSITY",
-    viewMode: "DUAL VIEW MODE",
-    animate: "ANIMATED PARTICLES",
-    clear: "🗑 CLEAR",
-    random: "🎲 RANDOM RESEED",
-    tip: "💡 TIP: Click to insert new geometry points or watch dynamic Bowyer-Watson mesh triangulation."
+    viewMode: "// GEOMETRIC DUAL LAYERS",
+    presetsTitle: "// SPATIAL SEED PRESETS",
+    presetRandom: "🎲 Random",
+    presetHex: "🐝 Honeycomb",
+    presetSpiral: "🌻 Phyllotaxis",
+    presetRing: "⭕ Dual Ring",
+    presetGrid: "🏁Jitter Grid",
+    plusTitle: "// PLUS: PROXIMITY SUBGRAPHS & INSPECTOR",
+    emstToggle: "🌲 Euclidean MST",
+    gabrielToggle: "💎 Gabriel Graph",
+    urquhartToggle: "🕸️ Urquhart Graph",
+    circleToggle: "🎯 Empty-Circle Hover",
+    autoLloydToggle: "🔄 AUTO-LLOYD",
+    animate: "KINETIC DRIFT SPEED",
+    lloydLabel: "CENTROID RELAXATION:",
+    lloydStep: "LLOYD STEP",
+    addSites: "➕ +10 SITES",
+    clear: "🧹 RESET",
+    inspectorTitle: "EMPTY CIRCUMCIRCLE INSPECTOR",
+    inspectorIdle: "Hover over the mesh to inspect triangle circumcircle & angles",
+    tip: "💡 TIP: Drag generator seeds, click empty space to inject new sites, or inspect Bowyer-Watson empty circumcircles."
   }
 }[lang === 'en' ? 'en' : 'tr'];
 ---
@@ -41,6 +73,7 @@ const labels = {
       <div class="font-black text-sm uppercase flex items-center space-x-1.5 truncate">
         <span class="w-2.5 h-2.5 bg-[#ffe600] inline-block border border-black animate-pulse"></span>
         <span>DELAUNAY & VORONOI</span>
+        <span id="voronoi-plus-badge" class="hidden px-1 py-0.5 bg-[#ff2a85] text-white text-[9px] font-black border border-black">PLUS</span>
       </div>
       <div class="flex items-center space-x-1.5 flex-shrink-0 ml-2">
         <span class="px-1.5 py-0.5 bg-black text-[#00f0ff] font-bold text-[10px]" id="site-count">45 SITES</span>
@@ -61,14 +94,62 @@ const labels = {
       <!-- Toggle Modes -->
       <div>
         <label class="block font-bold uppercase text-[10px] text-neutral-600 mb-1">
-          // GEOMETRIC DUAL LAYERS
+          {labels.viewMode}
         </label>
         <div class="grid grid-cols-2 gap-1 text-[10px]">
-          <button id="toggle-voronoi-btn" class="brutal-btn py-1 px-1.5 text-left bg-[#ffe600] text-black font-bold">
+          <button type="button" id="toggle-voronoi-btn" class="brutal-btn py-1 px-1.5 text-left bg-[#ffe600] text-black font-bold">
             🔷 VORONOI CELLS
           </button>
-          <button id="toggle-delaunay-btn" class="brutal-btn py-1 px-1.5 text-left bg-white text-black">
+          <button type="button" id="toggle-delaunay-btn" class="brutal-btn py-1 px-1.5 text-left bg-white text-black">
             🔺 DELAUNAY MESH
+          </button>
+        </div>
+      </div>
+
+      <!-- Spatial Seed Presets -->
+      <div>
+        <label class="block font-bold uppercase text-[10px] text-neutral-600 mb-1">
+          {labels.presetsTitle}
+        </label>
+        <div class="grid grid-cols-3 gap-1 text-[10px]">
+          <button type="button" class="voronoi-preset-btn brutal-btn py-1 px-1.5 text-left bg-[#ffe600] text-black font-bold" data-preset="random">
+            {labels.presetRandom}
+          </button>
+          <button type="button" class="voronoi-preset-btn brutal-btn py-1 px-1.5 text-left bg-white text-black" data-preset="hex">
+            {labels.presetHex}
+          </button>
+          <button type="button" class="voronoi-preset-btn brutal-btn py-1 px-1.5 text-left bg-white text-black" data-preset="spiral">
+            {labels.presetSpiral}
+          </button>
+          <button type="button" class="voronoi-preset-btn brutal-btn py-1 px-1.5 text-left bg-white text-black" data-preset="ring">
+            {labels.presetRing}
+          </button>
+          <button type="button" class="voronoi-preset-btn brutal-btn py-1 px-1.5 text-left bg-white text-black" data-preset="grid">
+            {labels.presetGrid}
+          </button>
+          <button type="button" id="auto-lloyd-btn" class="brutal-btn py-1 px-1.5 text-left bg-white text-black">
+            {labels.autoLloydToggle}
+          </button>
+        </div>
+      </div>
+
+      <!-- Plus Mode: Proximity Subgraphs & Circumcircle Inspector -->
+      <div id="voronoi-plus-panel" class="p-2 border-2 border-black bg-neutral-100 space-y-1.5 transition-colors">
+        <label class="block font-bold uppercase text-[10px] text-neutral-700">
+          {labels.plusTitle}
+        </label>
+        <div class="grid grid-cols-2 gap-1 text-[10px]">
+          <button type="button" id="toggle-circle-btn" class="brutal-btn py-1 px-1.5 text-left bg-[#ff2a85] text-white font-bold">
+            {labels.circleToggle}
+          </button>
+          <button type="button" id="toggle-emst-btn" class="brutal-btn py-1 px-1.5 text-left bg-white text-black">
+            {labels.emstToggle}
+          </button>
+          <button type="button" id="toggle-gabriel-btn" class="brutal-btn py-1 px-1.5 text-left bg-white text-black">
+            {labels.gabrielToggle}
+          </button>
+          <button type="button" id="toggle-urquhart-btn" class="brutal-btn py-1 px-1.5 text-left bg-white text-black">
+            {labels.urquhartToggle}
           </button>
         </div>
       </div>
@@ -77,33 +158,51 @@ const labels = {
       <div class="space-y-2 pt-1 border-t border-neutral-200">
         <div>
           <div class="flex justify-between text-[10px] font-bold mb-1">
-            <span>KINETIC DRIFT SPEED</span>
+            <span>{labels.animate}</span>
             <span id="drift-val" class="text-black font-bold">1.0x</span>
           </div>
           <input type="range" id="drift-slider" min="0" max="3.0" step="0.2" value="1.0" class="w-full accent-black cursor-pointer" />
         </div>
 
         <div class="flex items-center justify-between text-[10px]">
-          <span>CENTROID RELAXATION:</span>
-          <button id="lloyd-btn" class="px-2 py-0.5 bg-black text-[#ffe600] font-bold border border-black hover:bg-[#ff2a85] hover:text-white cursor-pointer">
-            LLOYD STEP
+          <span>{labels.lloydLabel}</span>
+          <button type="button" id="lloyd-btn" class="px-2 py-0.5 bg-black text-[#ffe600] font-bold border border-black hover:bg-[#ff2a85] hover:text-white cursor-pointer">
+            {labels.lloydStep}
           </button>
+        </div>
+      </div>
+
+      <!-- Live Telemetry & Empty-Circle Readout -->
+      <div class="p-2 bg-black text-[#00f0ff] border border-neutral-800 font-mono text-[10px] space-y-1">
+        <div class="flex justify-between border-b border-neutral-800 pb-1">
+          <span>TRIANGLES: <strong id="mesh-tri-count" class="text-[#ffe600]">0</strong></span>
+          <span>DUAL EDGES: <strong id="mesh-voronoi-count" class="text-[#a3e635]">0</strong></span>
+        </div>
+        <div class="flex justify-between text-[9px] text-neutral-300 pt-0.5">
+          <span>EMST: <strong id="mesh-emst-stat" class="text-[#a3e635]">0</strong></span>
+          <span>GABRIEL: <strong id="mesh-gabriel-stat" class="text-[#00f0ff]">0</strong></span>
+          <span>URQUHART: <strong id="mesh-urquhart-stat" class="text-[#f97316]">0</strong></span>
+        </div>
+        <div id="circumcircle-readout" class="text-[9px] text-neutral-400 border-t border-neutral-900 pt-1 truncate">
+          {labels.inspectorIdle}
         </div>
       </div>
 
       <!-- Actions -->
       <div class="grid grid-cols-2 gap-2 pt-1">
         <button 
+          type="button"
           id="add-sites-btn"
           class="py-1 px-2 bg-[#00f0ff] text-black font-bold uppercase border-2 border-black shadow-[2px_2px_0px_0px_#000] hover:bg-[#ffe600] cursor-pointer"
         >
-          ➕ +10 SITES
+          {labels.addSites}
         </button>
         <button 
+          type="button"
           id="clear-sites-btn"
           class="py-1 px-2 bg-neutral-200 text-black font-bold uppercase border-2 border-black shadow-[2px_2px_0px_0px_#000] hover:bg-[#ff2a85] hover:text-white cursor-pointer"
         >
-          🧹 RESET
+          {labels.clear}
         </button>
       </div>
 
@@ -117,7 +216,11 @@ const labels = {
 <script>
   import {
     computeDelaunayTriangulation,
+    computeProximitySubgraphs,
+    generateSeedPreset,
+    inspectHoveredTriangle,
     stepLloydRelaxation,
+    type SeedPreset,
   } from '../../utils/sandboxes/delaunayCore.ts';
 
   let rafId: number | null = null;
@@ -130,7 +233,10 @@ const labels = {
     if ((container as any).__sandboxBooted) return;
     (container as any).__sandboxBooted = true;
 
-    if (rafId !== null) cancelAnimationFrame(rafId);
+    if (rafId !== null) {
+      cancelAnimationFrame(rafId);
+      rafId = null;
+    }
     if (onResize) {
       window.removeEventListener('resize', onResize);
       onResize = null;
@@ -140,7 +246,7 @@ const labels = {
     if (!ctx) return;
     canvas.style.touchAction = 'none';
 
-    // HUD Collapse toggle
+    // Standardized Option A Responsive HUD Wiring
     const hudHeader = document.getElementById('voronoi-hud-header');
     const hudBody = document.getElementById('voronoi-hud-body');
     const btnToggleHud = document.getElementById('btn-toggle-hud');
@@ -172,21 +278,43 @@ const labels = {
     const siteCountDisplay = document.getElementById('site-count');
     const toggleVoronoiBtn = document.getElementById('toggle-voronoi-btn');
     const toggleDelaunayBtn = document.getElementById('toggle-delaunay-btn');
+    const toggleCircleBtn = document.getElementById('toggle-circle-btn');
+    const toggleEmstBtn = document.getElementById('toggle-emst-btn');
+    const toggleGabrielBtn = document.getElementById('toggle-gabriel-btn');
+    const toggleUrquhartBtn = document.getElementById('toggle-urquhart-btn');
+    const autoLloydBtn = document.getElementById('auto-lloyd-btn');
+    const plusBadge = document.getElementById('voronoi-plus-badge');
+    const plusPanel = document.getElementById('voronoi-plus-panel');
+
     const driftSlider = document.getElementById('drift-slider') as HTMLInputElement;
     const driftVal = document.getElementById('drift-val');
     const lloydBtn = document.getElementById('lloyd-btn');
     const addSitesBtn = document.getElementById('add-sites-btn');
     const clearSitesBtn = document.getElementById('clear-sites-btn');
 
+    const triCountEl = document.getElementById('mesh-tri-count');
+    const voronoiCountEl = document.getElementById('mesh-voronoi-count');
+    const emstStatEl = document.getElementById('mesh-emst-stat');
+    const gabrielStatEl = document.getElementById('mesh-gabriel-stat');
+    const urquhartStatEl = document.getElementById('mesh-urquhart-stat');
+    const circumcircleReadout = document.getElementById('circumcircle-readout');
+
     let showVoronoi = true;
     let showDelaunay = false;
+    let showCircumcircle = true;
+    let showEmst = false;
+    let showGabriel = false;
+    let showUrquhart = false;
+    let autoLloyd = false;
+    let currentPreset: SeedPreset = 'random';
     let driftSpeed = 1.0;
 
-    const MAX_SITES = 256;
+    const MAX_SITES = 512;
     const px = new Float32Array(MAX_SITES);
     const py = new Float32Array(MAX_SITES);
     const vx = new Float32Array(MAX_SITES);
     const vy = new Float32Array(MAX_SITES);
+    const siteCoords = new Float32Array(MAX_SITES * 4);
     let count = 0;
 
     const colors = [
@@ -194,41 +322,183 @@ const labels = {
       '#f97316', '#38bdf8', '#ec4899', '#84cc16', '#eab308',
     ];
 
+    function refreshSiteCount() {
+      if (siteCountDisplay) siteCountDisplay.textContent = `${count} SITES`;
+    }
+
+    function syncButtonStates() {
+      if (toggleVoronoiBtn) {
+        toggleVoronoiBtn.className = showVoronoi
+          ? 'brutal-btn py-1 px-1.5 text-left bg-[#ffe600] text-black font-bold'
+          : 'brutal-btn py-1 px-1.5 text-left bg-white text-black';
+      }
+      if (toggleDelaunayBtn) {
+        toggleDelaunayBtn.className = showDelaunay
+          ? 'brutal-btn py-1 px-1.5 text-left bg-[#00f0ff] text-black font-bold'
+          : 'brutal-btn py-1 px-1.5 text-left bg-white text-black';
+      }
+      if (toggleCircleBtn) {
+        toggleCircleBtn.className = showCircumcircle
+          ? 'brutal-btn py-1 px-1.5 text-left bg-[#ff2a85] text-white font-bold'
+          : 'brutal-btn py-1 px-1.5 text-left bg-white text-black';
+      }
+      if (toggleEmstBtn) {
+        toggleEmstBtn.className = showEmst
+          ? 'brutal-btn py-1 px-1.5 text-left bg-[#a3e635] text-black font-bold'
+          : 'brutal-btn py-1 px-1.5 text-left bg-white text-black';
+      }
+      if (toggleGabrielBtn) {
+        toggleGabrielBtn.className = showGabriel
+          ? 'brutal-btn py-1 px-1.5 text-left bg-[#00f0ff] text-black font-bold'
+          : 'brutal-btn py-1 px-1.5 text-left bg-white text-black';
+      }
+      if (toggleUrquhartBtn) {
+        toggleUrquhartBtn.className = showUrquhart
+          ? 'brutal-btn py-1 px-1.5 text-left bg-[#f97316] text-black font-bold'
+          : 'brutal-btn py-1 px-1.5 text-left bg-white text-black';
+      }
+      if (autoLloydBtn) {
+        autoLloydBtn.className = autoLloyd
+          ? 'brutal-btn py-1 px-1.5 text-left bg-[#a855f7] text-white font-bold'
+          : 'brutal-btn py-1 px-1.5 text-left bg-white text-black';
+      }
+    }
+
+    const MIN_SITE_DIST = 2;
+    const MIN_SITE_DIST_SQ = MIN_SITE_DIST * MIN_SITE_DIST;
+
     function tryAddSite(x: number, y: number): boolean {
       if (!Number.isFinite(x) || !Number.isFinite(y) || count >= MAX_SITES) return false;
+      for (let i = 0; i < count; i++) {
+        const dx = px[i] - x;
+        const dy = py[i] - y;
+        if (dx * dx + dy * dy < MIN_SITE_DIST_SQ) {
+          px[i] += (Math.random() - 0.5) * MIN_SITE_DIST * 2;
+          py[i] += (Math.random() - 0.5) * MIN_SITE_DIST * 2;
+          return false;
+        }
+      }
       px[count] = x;
       py[count] = y;
       vx[count] = (Math.random() - 0.5) * 1.5;
       vy[count] = (Math.random() - 0.5) * 1.5;
+      const base = count * 4;
+      siteCoords[base] = x;
+      siteCoords[base + 1] = y;
+      siteCoords[base + 2] = vx[count];
+      siteCoords[base + 3] = vy[count];
       count++;
-      if (siteCountDisplay) siteCountDisplay.textContent = `${count} SITES`;
+      refreshSiteCount();
       return true;
     }
 
-    function initRandomSites(num = 45) {
-      count = 0;
-      const rect = canvas.getBoundingClientRect();
-      const w = rect.width || 800;
-      const h = rect.height || 600;
-      for (let i = 0; i < num; i++) {
-        tryAddSite(Math.random() * (w - 40) + 20, Math.random() * (h - 40) + 20);
-      }
-    }
-    initRandomSites();
+    let cssW = 800;
+    let cssH = 600;
 
+    function applySeedPreset(preset: SeedPreset, targetCount = 45) {
+      currentPreset = preset;
+      const w = cssW || canvas.clientWidth || 800;
+      const h = cssH || canvas.clientHeight || 600;
+      count = generateSeedPreset(preset, targetCount, w, h, px, py, vx, vy, MAX_SITES);
+      for (let i = 0; i < count; i++) {
+        const base = i * 4;
+        siteCoords[base] = px[i];
+        siteCoords[base + 1] = py[i];
+        siteCoords[base + 2] = vx[i];
+        siteCoords[base + 3] = vy[i];
+      }
+      refreshSiteCount();
+      document.querySelectorAll('.voronoi-preset-btn').forEach((btn) => {
+        const p = btn.getAttribute('data-preset');
+        btn.className = p === preset
+          ? 'voronoi-preset-btn brutal-btn py-1 px-1.5 text-left bg-[#ffe600] text-black font-bold'
+          : 'voronoi-preset-btn brutal-btn py-1 px-1.5 text-left bg-white text-black';
+      });
+    }
+
+    // Resize (wrapper rect + DPR)
+    function resize() {
+      const host = canvas.parentElement || container;
+      const rect = host?.getBoundingClientRect();
+      if (!rect || !rect.width || !rect.height) return;
+      cssW = rect.width;
+      cssH = rect.height;
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      canvas.width = Math.max(1, Math.round(rect.width * dpr));
+      canvas.height = Math.max(1, Math.round(rect.height * dpr));
+      ctx?.setTransform(dpr, 0, 0, dpr, 0, 0);
+      if (count === 0) applySeedPreset(currentPreset, 45);
+    }
+    resize();
+    if (count === 0) applySeedPreset('random', 45);
+    onResize = resize;
+    window.addEventListener('resize', onResize);
+
+    // Layer & Subgraph Controls
     toggleVoronoiBtn?.addEventListener('click', () => {
       showVoronoi = !showVoronoi;
-      toggleVoronoiBtn.className = showVoronoi
-        ? 'brutal-btn py-1 px-1.5 text-left bg-[#ffe600] text-black font-bold'
-        : 'brutal-btn py-1 px-1.5 text-left bg-white text-black';
+      syncButtonStates();
     });
 
     toggleDelaunayBtn?.addEventListener('click', () => {
       showDelaunay = !showDelaunay;
-      toggleDelaunayBtn.className = showDelaunay
-        ? 'brutal-btn py-1 px-1.5 text-left bg-[#00f0ff] text-black font-bold'
-        : 'brutal-btn py-1 px-1.5 text-left bg-white text-black';
+      syncButtonStates();
     });
+
+    toggleCircleBtn?.addEventListener('click', () => {
+      showCircumcircle = !showCircumcircle;
+      syncButtonStates();
+    });
+
+    toggleEmstBtn?.addEventListener('click', () => {
+      showEmst = !showEmst;
+      syncButtonStates();
+    });
+
+    toggleGabrielBtn?.addEventListener('click', () => {
+      showGabriel = !showGabriel;
+      syncButtonStates();
+    });
+
+    toggleUrquhartBtn?.addEventListener('click', () => {
+      showUrquhart = !showUrquhart;
+      syncButtonStates();
+    });
+
+    autoLloydBtn?.addEventListener('click', () => {
+      autoLloyd = !autoLloyd;
+      syncButtonStates();
+    });
+
+    document.querySelectorAll('.voronoi-preset-btn').forEach((btn) => {
+      btn.addEventListener('click', (e) => {
+        const target = e.currentTarget as HTMLElement;
+        const preset = (target.getAttribute('data-preset') || 'random') as SeedPreset;
+        applySeedPreset(preset, Math.max(25, count || 45));
+      });
+    });
+
+    // Plus Mode Custom Event Listener
+    const onPlusToggle = (e: Event) => {
+      const customEvt = e as CustomEvent<{ active?: boolean }>;
+      const active = customEvt.detail?.active ?? (container.getAttribute('data-plus-active') === 'true');
+      plusBadge?.classList.toggle('hidden', !active);
+      if (plusPanel) {
+        plusPanel.classList.toggle('bg-[#fff0f6]', active);
+        plusPanel.classList.toggle('border-[#ff2a85]', active);
+      }
+      if (active) {
+        showDelaunay = true;
+        showEmst = true;
+        showCircumcircle = true;
+      } else {
+        showEmst = false;
+        showGabriel = false;
+        showUrquhart = false;
+      }
+      syncButtonStates();
+    };
+    container.addEventListener('sandbox:plus-toggle', onPlusToggle);
 
     driftSlider?.addEventListener('input', () => {
       const parsed = parseFloat(driftSlider.value);
@@ -238,75 +508,153 @@ const labels = {
       }
     });
 
+    function runLloydStep(alpha = 0.75) {
+      const w = cssW || canvas.clientWidth || 800;
+      const h = cssH || canvas.clientHeight || 600;
+      const res = computeDelaunayTriangulation(px, py, count, w, h);
+      stepLloydRelaxation(px, py, count, res.triangles, res.circumcenters, res.triCount, w, h, alpha, vx, vy);
+    }
+
     lloydBtn?.addEventListener('click', () => {
-      const rect = canvas.getBoundingClientRect();
-      const res = computeDelaunayTriangulation(px, py, count, rect.width, rect.height);
-      stepLloydRelaxation(px, py, count, res.triangles, res.circumcenters, res.triCount, rect.width, rect.height, 0.6);
+      runLloydStep(0.75);
     });
 
     addSitesBtn?.addEventListener('click', () => {
-      const rect = canvas.getBoundingClientRect();
-      const w = rect.width || 800;
-      const h = rect.height || 600;
+      const w = cssW || canvas.clientWidth || 800;
+      const h = cssH || canvas.clientHeight || 600;
       for (let i = 0; i < 10; i++) {
         tryAddSite(Math.random() * (w - 40) + 20, Math.random() * (h - 40) + 20);
       }
     });
 
-    clearSitesBtn?.addEventListener('click', () => initRandomSites(45));
-
-    canvas.addEventListener('pointerdown', (e) => {
-      const rect = canvas.getBoundingClientRect();
-      tryAddSite(e.clientX - rect.left, e.clientY - rect.top);
+    clearSitesBtn?.addEventListener('click', () => {
+      autoLloyd = false;
+      syncButtonStates();
+      applySeedPreset(currentPreset, 45);
     });
 
-    // Resize (wrapper rect + DPR)
-    let width = 0;
-    let height = 0;
+    // Interactive Pointer: Drag existing site or click to inject new site, plus hover circumcircle inspection
+    let draggedSiteIdx = -1;
+    let hoverX = Number.NaN;
+    let hoverY = Number.NaN;
 
-    function resize() {
-      const host = canvas.parentElement || container;
-      const rect = host?.getBoundingClientRect();
-      if (!rect || !rect.width || !rect.height) return;
-      const dpr = Math.min(window.devicePixelRatio || 1, 2);
-      width = Math.max(1, Math.round(rect.width * dpr));
-      height = Math.max(1, Math.round(rect.height * dpr));
-      canvas.width = width;
-      canvas.height = height;
-      ctx?.setTransform(dpr, 0, 0, dpr, 0, 0);
-      if (count === 0) initRandomSites(45);
-    }
-    resize();
-    onResize = resize;
-    window.addEventListener('resize', onResize);
-
-    function loop() {
-      rafId = requestAnimationFrame(loop);
-      if (!ctx || width === 0 || height === 0) return;
-
+    const onPointerDown = (e: PointerEvent) => {
       const rect = canvas.getBoundingClientRect();
-      ctx.fillStyle = '#050608';
-      ctx.fillRect(0, 0, rect.width, rect.height);
+      const mx = e.clientX - rect.left;
+      const my = e.clientY - rect.top;
+      hoverX = mx;
+      hoverY = my;
 
-      // Kinetic drift with boundary reflections
-      if (driftSpeed > 0) {
-        for (let i = 0; i < count; i++) {
-          px[i] += vx[i] * driftSpeed;
-          py[i] += vy[i] * driftSpeed;
-
-          if (px[i] < 10) { px[i] = 10; vx[i] *= -1; }
-          else if (px[i] > rect.width - 10) { px[i] = rect.width - 10; vx[i] *= -1; }
-          if (py[i] < 10) { py[i] = 10; vy[i] *= -1; }
-          else if (py[i] > rect.height - 10) { py[i] = rect.height - 10; vy[i] *= -1; }
+      // Check if grabbing an existing generator seed within 14px radius
+      let closestIdx = -1;
+      let closestDistSq = 14 * 14;
+      for (let i = 0; i < count; i++) {
+        const dx = px[i] - mx;
+        const dy = py[i] - my;
+        const dSq = dx * dx + dy * dy;
+        if (dSq < closestDistSq) {
+          closestDistSq = dSq;
+          closestIdx = i;
         }
       }
 
-      // Compute Delaunay triangulation and circumcenters via pure core
-      const triData = computeDelaunayTriangulation(px, py, count, rect.width, rect.height);
+      if (closestIdx >= 0) {
+        draggedSiteIdx = closestIdx;
+        px[draggedSiteIdx] = mx;
+        py[draggedSiteIdx] = my;
+        vx[draggedSiteIdx] = 0;
+        vy[draggedSiteIdx] = 0;
+      } else {
+        tryAddSite(mx, my);
+        draggedSiteIdx = count - 1;
+      }
+    };
 
-      // Draw Voronoi Cells (Dual Graph)
+    const onPointerMove = (e: PointerEvent) => {
+      const rect = canvas.getBoundingClientRect();
+      const mx = e.clientX - rect.left;
+      const my = e.clientY - rect.top;
+      if (mx >= 0 && mx <= rect.width && my >= 0 && my <= rect.height) {
+        hoverX = mx;
+        hoverY = my;
+      } else {
+        hoverX = Number.NaN;
+        hoverY = Number.NaN;
+      }
+
+      if (draggedSiteIdx >= 0 && draggedSiteIdx < count) {
+        px[draggedSiteIdx] = Math.max(10, Math.min((rect.width || cssW) - 10, mx));
+        py[draggedSiteIdx] = Math.max(10, Math.min((rect.height || cssH) - 10, my));
+        vx[draggedSiteIdx] = 0;
+        vy[draggedSiteIdx] = 0;
+      }
+    };
+
+    const onPointerUp = () => {
+      if (draggedSiteIdx >= 0 && draggedSiteIdx < count) {
+        vx[draggedSiteIdx] = (Math.random() - 0.5) * 1.2;
+        vy[draggedSiteIdx] = (Math.random() - 0.5) * 1.2;
+      }
+      draggedSiteIdx = -1;
+    };
+
+    const onPointerLeave = () => {
+      hoverX = Number.NaN;
+      hoverY = Number.NaN;
+    };
+
+    canvas.addEventListener('pointerdown', onPointerDown);
+    window.addEventListener('pointermove', onPointerMove);
+    window.addEventListener('pointerup', onPointerUp);
+    window.addEventListener('pointercancel', onPointerUp);
+    canvas.addEventListener('pointerleave', onPointerLeave);
+
+    function render() {
+      rafId = requestAnimationFrame(render);
+      const w = cssW || canvas.clientWidth || canvas.width;
+      const h = cssH || canvas.clientHeight || canvas.height;
+      if (!ctx || !w || !h) return;
+
+      // Update positions via kinetic drift
+      if (driftSpeed > 0) {
+        for (let i = 0; i < count; i++) {
+          if (i === draggedSiteIdx) continue;
+          px[i] += vx[i] * driftSpeed;
+          py[i] += vy[i] * driftSpeed;
+
+          if (px[i] < 15) { px[i] = 15; vx[i] *= -1; }
+          else if (px[i] > w - 15) { px[i] = w - 15; vx[i] *= -1; }
+          if (py[i] < 15) { py[i] = 15; vy[i] *= -1; }
+          else if (py[i] > h - 15) { py[i] = h - 15; vy[i] *= -1; }
+
+          const base = i * 4;
+          siteCoords[base] = px[i];
+          siteCoords[base + 1] = py[i];
+          siteCoords[base + 2] = vx[i];
+          siteCoords[base + 3] = vy[i];
+        }
+      }
+
+      ctx.fillStyle = '#050608';
+      ctx.fillRect(0, 0, w, h);
+
+      // Compute Delaunay triangulation, circumcenters, and dual Voronoi edges via pure core
+      const triData = computeDelaunayTriangulation(px, py, count, w, h);
+
+      if (autoLloyd && triData.triCount > 0) {
+        stepLloydRelaxation(px, py, count, triData.triangles, triData.circumcenters, triData.triCount, w, h, 0.18, vx, vy);
+      }
+
+      const subgraphs = computeProximitySubgraphs(px, py, count, triData.triangles, triData.triCount);
+
+      if (triCountEl) triCountEl.textContent = String(triData.triCount);
+      if (voronoiCountEl) voronoiCountEl.textContent = String(triData.voronoiEdgeCount);
+      if (emstStatEl) emstStatEl.textContent = `${subgraphs.emstCount} (${Math.round(subgraphs.emstTotalLength)}px)`;
+      if (gabrielStatEl) gabrielStatEl.textContent = String(subgraphs.gabrielCount);
+      if (urquhartStatEl) urquhartStatEl.textContent = String(subgraphs.urquhartCount);
+
+      // 1. Draw Voronoi Cells (filled translucent regions + crisp dual graph edges)
       if (showVoronoi && triData.triCount > 0) {
-        // Build polygons by grouping triangle circumcenters around each generator site
         const sitePolys: Array<Array<{ x: number; y: number }>> = Array.from(
           { length: count },
           () => [],
@@ -338,18 +686,25 @@ const labels = {
             ctx.lineTo(pts[j].x, pts[j].y);
           }
           ctx.closePath();
-
-          ctx.fillStyle = colors[i % colors.length] + '22';
+          ctx.fillStyle = colors[i % colors.length] + '18';
           ctx.fill();
-          ctx.strokeStyle = colors[i % colors.length] + '88';
-          ctx.lineWidth = 1;
-          ctx.stroke();
         }
+
+        // Batched Dual Voronoi Edges from shared triangle circumcenters
+        ctx.strokeStyle = 'rgba(255, 230, 0, 0.48)';
+        ctx.lineWidth = 1.5;
+        ctx.beginPath();
+        for (let e = 0; e < triData.voronoiEdgeCount; e++) {
+          const base = e * 4;
+          ctx.moveTo(triData.voronoiEdges[base], triData.voronoiEdges[base + 1]);
+          ctx.lineTo(triData.voronoiEdges[base + 2], triData.voronoiEdges[base + 3]);
+        }
+        ctx.stroke();
       }
 
-      // Draw Delaunay Triangle Edges
+      // 2. Draw Delaunay Triangles (single batched path)
       if (showDelaunay && triData.triCount > 0) {
-        ctx.strokeStyle = '#00f0ff';
+        ctx.strokeStyle = 'rgba(0, 240, 255, 0.45)';
         ctx.lineWidth = 1;
         ctx.beginPath();
         for (let t = 0; t < triData.triCount; t++) {
@@ -365,18 +720,113 @@ const labels = {
         ctx.stroke();
       }
 
-      // Draw Generator Sites
-      for (let i = 0; i < count; i++) {
-        ctx.fillStyle = colors[i % colors.length];
+      // 3. Draw Urquhart Graph Overlay
+      if (showUrquhart && subgraphs.urquhartCount > 0) {
+        ctx.strokeStyle = 'rgba(249, 115, 22, 0.8)';
+        ctx.lineWidth = 1.6;
         ctx.beginPath();
-        ctx.arc(px[i], py[i], 3.5, 0, Math.PI * 2);
-        ctx.fill();
-        ctx.strokeStyle = '#000000';
-        ctx.lineWidth = 1;
+        for (let i = 0; i < subgraphs.urquhartCount; i++) {
+          const u = subgraphs.urquhartEdges[i * 2];
+          const v = subgraphs.urquhartEdges[i * 2 + 1];
+          ctx.moveTo(px[u], py[u]);
+          ctx.lineTo(px[v], py[v]);
+        }
         ctx.stroke();
       }
+
+      // 4. Draw Gabriel Graph Overlay
+      if (showGabriel && subgraphs.gabrielCount > 0) {
+        ctx.strokeStyle = 'rgba(0, 240, 255, 0.85)';
+        ctx.lineWidth = 1.8;
+        ctx.beginPath();
+        for (let i = 0; i < subgraphs.gabrielCount; i++) {
+          const u = subgraphs.gabrielEdges[i * 2];
+          const v = subgraphs.gabrielEdges[i * 2 + 1];
+          ctx.moveTo(px[u], py[u]);
+          ctx.lineTo(px[v], py[v]);
+        }
+        ctx.stroke();
+      }
+
+      // 5. Draw Euclidean Minimum Spanning Tree (EMST) Overlay
+      if (showEmst && subgraphs.emstCount > 0) {
+        ctx.strokeStyle = '#a3e635';
+        ctx.lineWidth = 2.6;
+        ctx.shadowColor = '#a3e635';
+        ctx.shadowBlur = 6;
+        ctx.beginPath();
+        for (let i = 0; i < subgraphs.emstCount; i++) {
+          const u = subgraphs.emstEdges[i * 2];
+          const v = subgraphs.emstEdges[i * 2 + 1];
+          ctx.moveTo(px[u], py[u]);
+          ctx.lineTo(px[v], py[v]);
+        }
+        ctx.stroke();
+        ctx.shadowBlur = 0;
+      }
+
+      // 6. Draw Empty-Circle Circumcircle Inspector on Hover
+      if (showCircumcircle && Number.isFinite(hoverX) && Number.isFinite(hoverY)) {
+        const inspected = inspectHoveredTriangle(
+          px,
+          py,
+          count,
+          triData.triangles,
+          triData.circumcenters,
+          triData.circumradiiSq,
+          triData.triCount,
+          hoverX,
+          hoverY,
+        );
+        if (inspected && inspected.radius < Math.max(w, h) * 1.5) {
+          // Highlight triangle
+          ctx.fillStyle = 'rgba(255, 42, 133, 0.16)';
+          ctx.strokeStyle = '#ff2a85';
+          ctx.lineWidth = 1.8;
+          ctx.beginPath();
+          ctx.moveTo(px[inspected.p1], py[inspected.p1]);
+          ctx.lineTo(px[inspected.p2], py[inspected.p2]);
+          ctx.lineTo(px[inspected.p3], py[inspected.p3]);
+          ctx.closePath();
+          ctx.fill();
+          ctx.stroke();
+
+          // Draw Empty Circumcircle
+          ctx.save();
+          ctx.strokeStyle = 'rgba(255, 42, 133, 0.9)';
+          ctx.lineWidth = 1.5;
+          ctx.setLineDash([5, 4]);
+          ctx.beginPath();
+          ctx.arc(inspected.cx, inspected.cy, inspected.radius, 0, Math.PI * 2);
+          ctx.stroke();
+          ctx.restore();
+
+          // Draw Circumcenter crosshair
+          ctx.fillStyle = '#ff2a85';
+          ctx.beginPath();
+          ctx.arc(inspected.cx, inspected.cy, 3.5, 0, Math.PI * 2);
+          ctx.fill();
+
+          if (circumcircleReadout) {
+            circumcircleReadout.textContent = `△#${inspected.triIndex} | C:(${Math.round(inspected.cx)},${Math.round(inspected.cy)}) R:${inspected.radius.toFixed(1)}px | θmin:${inspected.minAngleDeg.toFixed(1)}°`;
+          }
+        }
+      }
+
+      // 7. Draw Site Nodes
+      for (let i = 0; i < count; i++) {
+        const col = colors[i % colors.length];
+        ctx.fillStyle = col;
+        ctx.shadowColor = col;
+        ctx.shadowBlur = i === draggedSiteIdx ? 14 : 8;
+        ctx.beginPath();
+        ctx.arc(px[i], py[i], i === draggedSiteIdx ? 6 : 4, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.shadowBlur = 0;
+      }
     }
-    loop();
+
+    rafId = requestAnimationFrame(render);
 
     const onKeyDown = (e: KeyboardEvent) => {
       if (e.key === 'Tab') {
@@ -389,8 +839,18 @@ const labels = {
     window.addEventListener('keydown', onKeyDown);
 
     const cleanup = () => {
-      if (rafId !== null) cancelAnimationFrame(rafId);
+      (container as any).__sandboxBooted = false;
+      if (rafId !== null) {
+        cancelAnimationFrame(rafId);
+        rafId = null;
+      }
       window.removeEventListener('keydown', onKeyDown);
+      container.removeEventListener('sandbox:plus-toggle', onPlusToggle);
+      canvas.removeEventListener('pointerdown', onPointerDown);
+      window.removeEventListener('pointermove', onPointerMove);
+      window.removeEventListener('pointerup', onPointerUp);
+      window.removeEventListener('pointercancel', onPointerUp);
+      canvas.removeEventListener('pointerleave', onPointerLeave);
       if (onResize) {
         window.removeEventListener('resize', onResize);
         onResize = null;
@@ -402,3 +862,4 @@ const labels = {
   initDelaunayVoronoi();
   document.addEventListener('astro:page-load', initDelaunayVoronoi);
 </script>
+

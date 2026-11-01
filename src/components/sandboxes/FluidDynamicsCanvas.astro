@@ -11,19 +11,51 @@ const labels = {
     title: "AKIŞKAN DİNAMİĞİ HUD",
     viscosity: "AKIŞKAN VİSKOZİTESİ",
     decay: "RENK SÖNÜMLEME (DAĞILMA)",
-    dyeColor: "BOYA RENK PALETİ",
+    vorticity: "GİRDAP SINIRLAMA (CURL)",
+    dyeColor: "// BOYA RENK PALETİ",
+    viewMode: "// GÖRSELLEŞTİRME ALANI",
+    toolMode: "// FIRÇA & ENGEL ARACI",
+    plusRegime: "// ⚡ PLUS AKIŞ REJİMİ (128×128)",
+    fountains: "01. ⛲ 4-Köşe Fıskiye",
+    karman: "02. 🌬️ Kármán Tüneli",
+    jets: "03. 🚀 İkiz Duman Jeti",
+    viewDye: "BOYA (ρ)",
+    viewCurl: "GİRDAP (∇×u)",
+    viewVel: "HIZ (|u|)",
+    viewPress: "BASINÇ (p)",
+    toolSplat: "💧 BOYA SÜR",
+    toolWall: "🧱 ENGEL ÇİZ",
+    toolErase: "🧽 ENGEL SİL",
     clear: "🗑 TEMİZLE",
-    burst: "💥 GİRDAP PATLAMASI",
-    tip: "💡 İPUCU: Boya ve hız vektörleri enjekte etmek için tuval üzerinde sürükleyin."
+    burst: "💥 GİRDAP EKLE",
+    karmanPreset: "🌬️ RÜZGAR TÜNELİ",
+    jetsPreset: "🚀 İKİZ JET",
+    tip: "💡 İPUCU: Boya/momentum enjekte etmek veya Kármán engeli çizmek için tuvalde sürükleyin."
   },
   en: {
     title: "FLUID DYNAMICS HUD",
     viscosity: "FLUID VISCOSITY",
     decay: "DYE DISSIPATION",
-    dyeColor: "DYE COLOR PALETTE",
+    vorticity: "VORTICITY CONFINEMENT",
+    dyeColor: "// FLUID DYE PALETTE",
+    viewMode: "// FIELD VISUALIZATION",
+    toolMode: "// BRUSH & OBSTACLE TOOL",
+    plusRegime: "// ⚡ PLUS FLOW REGIME (128×128)",
+    fountains: "01. ⛲ 4-Corner Fountains",
+    karman: "02. 🌬️ Kármán Tunnel",
+    jets: "03. 🚀 Twin Smoke Jets",
+    viewDye: "DYE (ρ)",
+    viewCurl: "CURL (∇×u)",
+    viewVel: "VELOCITY (|u|)",
+    viewPress: "PRESSURE (p)",
+    toolSplat: "💧 SPLAT DYE",
+    toolWall: "🧱 DRAW WALL",
+    toolErase: "🧽 ERASE WALL",
     clear: "🗑 FLUSH TANK",
     burst: "💥 INJECT BURST",
-    tip: "💡 TIP: Drag inside canvas to inject momentum and vivid fluid dye."
+    karmanPreset: "🌬️ KÁRMÁN TUNNEL",
+    jetsPreset: "🚀 TWIN JETS",
+    tip: "💡 TIP: Click & drag inside canvas to inject vivid dye momentum or paint solid obstacles."
   }
 }[lang === 'en' ? 'en' : 'tr'];
 ---
@@ -41,8 +73,10 @@ const labels = {
       <div class="font-black text-sm uppercase flex items-center space-x-1.5 truncate">
         <span class="w-2.5 h-2.5 bg-[#00f0ff] inline-block border border-black animate-pulse"></span>
         <span>{labels.title}</span>
+        <span id="fluid-plus-badge" class="hidden px-1.5 py-0.5 bg-[#ff2a85] text-white font-black text-[9px] uppercase border border-black animate-pulse">⚡ PLUS</span>
       </div>
       <div class="flex items-center space-x-1.5 flex-shrink-0 ml-2">
+        <span class="px-1.5 py-0.5 bg-neutral-900 text-[#00f0ff] font-bold text-[10px]" id="fluid-grid-badge">72×72</span>
         <span class="px-1.5 py-0.5 bg-black text-[#10b981] font-bold text-[10px]" id="fluid-fps">60 FPS</span>
         <button 
           type="button" 
@@ -58,57 +92,141 @@ const labels = {
 
     <!-- Collapsible Controls Body -->
     <div id="fluid-hud-body" class="space-y-3">
+      <!-- Plus Mode Regime Selector (Revealed on Plus Toggle) -->
+      <div id="fluid-plus-panel" class="hidden p-2 bg-[#fff0f7] border-2 border-[#ff2a85] space-y-1.5">
+        <div class="flex items-center justify-between">
+          <label class="block font-black uppercase text-[10px] text-[#ff2a85]">
+            {labels.plusRegime}
+          </label>
+          <span class="text-[9px] font-bold px-1 bg-[#ff2a85] text-white">128×128 ULTRA</span>
+        </div>
+        <div class="grid grid-cols-3 gap-1 text-[10px]">
+          <button type="button" class="fluid-plus-regime brutal-btn py-1 px-1 text-center bg-[#ffe600] text-black font-bold" data-regime="fountains">
+            {labels.fountains}
+          </button>
+          <button type="button" class="fluid-plus-regime brutal-btn py-1 px-1 text-center bg-white text-black font-bold" data-regime="karman">
+            {labels.karman}
+          </button>
+          <button type="button" class="fluid-plus-regime brutal-btn py-1 px-1 text-center bg-white text-black font-bold" data-regime="jets">
+            {labels.jets}
+          </button>
+        </div>
+      </div>
+
       <!-- Color Palette Selection -->
       <div>
         <label class="block font-bold uppercase text-[10px] text-neutral-600 mb-1">
-          // FLUID DYE PALETTE
+          {labels.dyeColor}
         </label>
         <div class="grid grid-cols-2 gap-1 text-[10px]">
-          <button class="fluid-pal brutal-btn py-1 px-1.5 text-left bg-[#ffe600] text-black font-bold" data-pal="0">
+          <button type="button" class="fluid-pal brutal-btn py-1 px-1.5 text-left bg-[#ffe600] text-black font-bold" data-pal="neon" data-pal-idx="0">
             01. ⚡ Acid Neon
           </button>
-          <button class="fluid-pal brutal-btn py-1 px-1.5 text-left bg-white text-black font-bold" data-pal="1">
+          <button type="button" class="fluid-pal brutal-btn py-1 px-1.5 text-left bg-white text-black font-bold" data-pal="inferno" data-pal-idx="1">
             02. 🔥 Thermal Fire
           </button>
-          <button class="fluid-pal brutal-btn py-1 px-1.5 text-left bg-white text-black font-bold" data-pal="2">
+          <button type="button" class="fluid-pal brutal-btn py-1 px-1.5 text-left bg-white text-black font-bold" data-pal="superfluid" data-pal-idx="2">
             03. 🪐 Deep Space
           </button>
-          <button class="fluid-pal brutal-btn py-1 px-1.5 text-left bg-white text-black font-bold" data-pal="3">
+          <button type="button" class="fluid-pal brutal-btn py-1 px-1.5 text-left bg-white text-black font-bold" data-pal="matrix" data-pal-idx="3">
             04. 🧪 Schlieren Optics
           </button>
         </div>
       </div>
 
-      <!-- Sliders: Viscosity & Vorticity Confinement -->
+      <!-- Field Visualization Mode -->
+      <div>
+        <label class="block font-bold uppercase text-[10px] text-neutral-600 mb-1">
+          {labels.viewMode}
+        </label>
+        <div class="grid grid-cols-4 gap-1 text-[9px]">
+          <button type="button" class="fluid-view brutal-btn py-1 px-1 text-center bg-[#ffe600] text-black font-bold" data-view="dye">
+            {labels.viewDye}
+          </button>
+          <button type="button" class="fluid-view brutal-btn py-1 px-1 text-center bg-white text-black font-bold" data-view="curl">
+            {labels.viewCurl}
+          </button>
+          <button type="button" class="fluid-view brutal-btn py-1 px-1 text-center bg-white text-black font-bold" data-view="velocity">
+            {labels.viewVel}
+          </button>
+          <button type="button" class="fluid-view brutal-btn py-1 px-1 text-center bg-white text-black font-bold" data-view="pressure">
+            {labels.viewPress}
+          </button>
+        </div>
+      </div>
+
+      <!-- Brush & Obstacle Tool Mode -->
+      <div>
+        <label class="block font-bold uppercase text-[10px] text-neutral-600 mb-1">
+          {labels.toolMode}
+        </label>
+        <div class="grid grid-cols-3 gap-1 text-[9px]">
+          <button type="button" class="fluid-tool brutal-btn py-1 px-1 text-center bg-[#ffe600] text-black font-bold" data-tool="splat">
+            {labels.toolSplat}
+          </button>
+          <button type="button" class="fluid-tool brutal-btn py-1 px-1 text-center bg-white text-black font-bold" data-tool="obstacle">
+            {labels.toolWall}
+          </button>
+          <button type="button" class="fluid-tool brutal-btn py-1 px-1 text-center bg-white text-black font-bold" data-tool="erase">
+            {labels.toolErase}
+          </button>
+        </div>
+      </div>
+
+      <!-- Sliders: Viscosity, Dye Dissipation & Vorticity Confinement -->
       <div class="space-y-2 pt-1 border-t border-neutral-200">
         <div>
           <div class="flex justify-between text-[10px] font-bold mb-1">
             <span>{labels.viscosity}</span>
-            <span id="visc-val" class="text-black font-bold">NORMAL</span>
+            <span id="visc-val" class="text-black font-bold">WATER</span>
           </div>
-          <input type="range" id="visc-slider" min="0.00001" max="0.002" step="0.0001" value="0.0001" class="w-full accent-black cursor-pointer" />
+          <input type="range" id="visc-slider" min="0.00001" max="0.005" step="0.0002" value="0.0001" class="w-full accent-black cursor-pointer" />
         </div>
 
         <div>
           <div class="flex justify-between text-[10px] font-bold mb-1">
-            <span>VORTICITY CONFINEMENT</span>
+            <span>{labels.decay}</span>
+            <span id="diss-val" class="text-black font-bold">MEDIUM</span>
+          </div>
+          <input type="range" id="diss-slider" min="0.95" max="0.999" step="0.005" value="0.985" class="w-full accent-black cursor-pointer" />
+        </div>
+
+        <div>
+          <div class="flex justify-between text-[10px] font-bold mb-1">
+            <span>{labels.vorticity}</span>
             <span id="vort-val" class="text-black font-bold">2.5 ε</span>
           </div>
           <input type="range" id="vort-slider" min="0.0" max="6.0" step="0.5" value="2.5" class="w-full accent-black cursor-pointer" />
         </div>
       </div>
 
-      <!-- Action Buttons -->
-      <div class="grid grid-cols-2 gap-2 pt-1">
+      <!-- Action & Preset Buttons -->
+      <div class="grid grid-cols-2 gap-1.5 pt-1">
         <button 
+          type="button"
           id="burst-btn"
-          class="py-1 px-2 bg-[#ffe600] text-black font-bold uppercase border-2 border-black shadow-[2px_2px_0px_0px_#000] hover:bg-[#ff2a85] hover:text-white cursor-pointer"
+          class="py-1 px-2 bg-[#ffe600] text-black font-bold uppercase border-2 border-black shadow-[2px_2px_0px_0px_#000] hover:bg-[#ff2a85] hover:text-white cursor-pointer text-[10px]"
         >
           {labels.burst}
         </button>
         <button 
+          type="button"
+          id="karman-preset-btn"
+          class="py-1 px-2 bg-white text-black font-bold uppercase border-2 border-black shadow-[2px_2px_0px_0px_#000] hover:bg-[#00f0ff] hover:text-black cursor-pointer text-[10px]"
+        >
+          {labels.karmanPreset}
+        </button>
+        <button 
+          type="button"
+          id="jets-preset-btn"
+          class="py-1 px-2 bg-white text-black font-bold uppercase border-2 border-black shadow-[2px_2px_0px_0px_#000] hover:bg-[#00f0ff] hover:text-black cursor-pointer text-[10px]"
+        >
+          {labels.jetsPreset}
+        </button>
+        <button 
+          type="button"
           id="clear-fluid-btn"
-          class="py-1 px-2 bg-neutral-200 text-black font-bold uppercase border-2 border-black shadow-[2px_2px_0px_0px_#000] hover:bg-[#ff2a85] hover:text-white cursor-pointer"
+          class="py-1 px-2 bg-neutral-200 text-black font-bold uppercase border-2 border-black shadow-[2px_2px_0px_0px_#000] hover:bg-[#ff2a85] hover:text-white cursor-pointer text-[10px]"
         >
           {labels.clear}
         </button>
@@ -124,129 +242,439 @@ const labels = {
 <script>
   import {
     createFluidGrid,
+    clearFluidGrid,
     stepFluidGrid,
     injectFluidImpulse,
-    renderFluidToRgba
+    injectPlusRegimeStep,
+    setSolidCircleObstacle,
+    paintFluidObstacle,
+    renderFluidToRgba,
+    PALETTE_LUTS,
+    type FluidViewMode,
+    type FluidPlusRegime
   } from '../../utils/sandboxes/fluidCore';
 
   let rafId: number | null = null;
-  let onPointerMove: ((e: PointerEvent) => void) | null = null;
-  let onPointerUp: (() => void) | null = null;
+  let onMouseMove: ((e: PointerEvent) => void) | null = null;
+  let onMouseUp: (() => void) | null = null;
   let onResize: (() => void) | null = null;
   let onKeyDown: ((e: KeyboardEvent) => void) | null = null;
 
   function initFluidDynamics() {
     const container = document.getElementById('fluid-container');
-    const canvas = document.getElementById('fluid-canvas') as HTMLCanvasElement;
+    const canvas = document.getElementById('fluid-canvas') as HTMLCanvasElement | null;
     if (!container || !canvas) return;
+    if ((container as any).__sandboxBooted) return;
+    (container as any).__sandboxBooted = true;
 
     if (rafId !== null) cancelAnimationFrame(rafId);
-    if (onPointerMove) window.removeEventListener('pointermove', onPointerMove);
-    if (onPointerUp) {
-      window.removeEventListener('pointerup', onPointerUp);
-      window.removeEventListener('pointercancel', onPointerUp);
+    if (onMouseMove) {
+      window.removeEventListener('pointermove', onMouseMove);
+      onMouseMove = null;
     }
-    if (onResize) window.removeEventListener('resize', onResize);
-    if (onKeyDown) window.removeEventListener('keydown', onKeyDown);
+    if (onMouseUp) {
+      window.removeEventListener('pointerup', onMouseUp);
+      window.removeEventListener('pointercancel', onMouseUp);
+      onMouseUp = null;
+    }
+    if (onResize) {
+      window.removeEventListener('resize', onResize);
+      onResize = null;
+    }
+    if (onKeyDown) {
+      window.removeEventListener('keydown', onKeyDown);
+      onKeyDown = null;
+    }
 
     canvas.style.touchAction = 'none';
-    const ctx = canvas.getContext('2d')!;
+
+    const ctx = canvas.getContext('2d');
     if (!ctx) return;
 
-    const N = 72; // Resolution of Eulerian grid
-    const fluidState = createFluidGrid(N);
+    const fpsDisplay = document.getElementById('fluid-fps');
+    const gridBadge = document.getElementById('fluid-grid-badge');
+    const plusBadge = document.getElementById('fluid-plus-badge');
+    const plusPanel = document.getElementById('fluid-plus-panel');
+    const viscSlider = document.getElementById('visc-slider') as HTMLInputElement | null;
+    const viscVal = document.getElementById('visc-val');
+    const dissSlider = document.getElementById('diss-slider') as HTMLInputElement | null;
+    const dissVal = document.getElementById('diss-val');
+    const vortSlider = document.getElementById('vort-slider') as HTMLInputElement | null;
+    const vortVal = document.getElementById('vort-val');
+    const burstBtn = document.getElementById('burst-btn');
+    const karmanPresetBtn = document.getElementById('karman-preset-btn');
+    const jetsPresetBtn = document.getElementById('jets-preset-btn');
+    const clearBtn = document.getElementById('clear-fluid-btn');
+    const palBtns = document.querySelectorAll('.fluid-pal');
+    const viewBtns = document.querySelectorAll('.fluid-view');
+    const toolBtns = document.querySelectorAll('.fluid-tool');
+    const regimeBtns = document.querySelectorAll('.fluid-plus-regime');
 
-    // Offscreen rendering buffer
-    const offscreenCanvas = document.createElement('canvas');
-    offscreenCanvas.width = N;
-    offscreenCanvas.height = N;
-    const offscreenCtx = offscreenCanvas.getContext('2d')!;
-    if (!offscreenCtx) return;
-    const offscreenData = offscreenCtx.createImageData(N, N);
+    // 2D Eulerian Grid Solver (72x72 Standard, 128x128 in Plus Mode)
+    let isPlusMode = container.getAttribute('data-plus-active') === 'true';
+    let N = isPlusMode ? 128 : 72;
+    let fluidState = createFluidGrid(N);
 
-    let activePalIdx = 0;
-    let viscosity = 0.0001;
-    let vorticityStrength = 2.5;
+    const fluidCanvas = document.createElement('canvas');
+    fluidCanvas.width = N;
+    fluidCanvas.height = N;
+    const fluidCtx = fluidCanvas.getContext('2d');
+    let fluidFrame = fluidCtx ? fluidCtx.createImageData(N, N) : null;
 
-    // Responsive Canvas Resizing with DPR scaling
-    function resizeCanvas() {
-      if (!canvas) return;
-      const dpr = Math.min(window.devicePixelRatio || 1, 2);
-      const rect = canvas.getBoundingClientRect();
-      const w = Math.floor(rect.width * dpr);
-      const h = Math.floor(rect.height * dpr);
-      if (canvas.width !== w || canvas.height !== h) {
-        canvas.width = w;
-        canvas.height = h;
+    function rebuildGrid(newSize: number) {
+      if (newSize === N) return;
+      N = newSize;
+      fluidState = createFluidGrid(N);
+      fluidCanvas.width = N;
+      fluidCanvas.height = N;
+      if (fluidCtx) {
+        fluidFrame = fluidCtx.createImageData(N, N);
+      }
+      if (gridBadge) {
+        gridBadge.textContent = `${N}×${N}`;
+      }
+      if (activeRegime === 'karman' && (isPlusMode || activeAmbientPreset === 'karman')) {
+        setSolidCircleObstacle(fluidState, 0.28, 0.5, 0.075, true);
       }
     }
-    resizeCanvas();
-    onResize = resizeCanvas;
-    window.addEventListener('resize', onResize);
 
-    // Initial fluid swirl
-    injectFluidImpulse(fluidState, 0.45, 0.5, 8, -6, 250, 4);
-    injectFluidImpulse(fluidState, 0.55, 0.5, -8, 6, 250, 4);
+    let visc = 0.0001;
+    let diss = 0.985;
+    let vorticityStrength = 2.5;
+    let activePalIdx = 0;
+    let activeViewMode: FluidViewMode = 'dye';
+    let activeTool: 'splat' | 'obstacle' | 'erase' = 'splat';
+    let activeRegime: FluidPlusRegime = 'fountains';
+    let activeAmbientPreset: 'none' | 'karman' | 'jets' = 'none';
 
-    // Interaction tracking
-    let isDragging = false;
-    let lastX = 0;
-    let lastY = 0;
+    // CFL-stable injection cap: |u|,|v| <= N/dt0 keeps advection near 1 cell/step
+    const V_CAP = 10;
+    function addVelocity(idx: number, du: number, dv: number) {
+      if (!Number.isFinite(du + dv) || fluidState.obstacles[idx]) return;
+      fluidState.u[idx] = Math.max(-V_CAP, Math.min(V_CAP, fluidState.u[idx] + du));
+      fluidState.v[idx] = Math.max(-V_CAP, Math.min(V_CAP, fluidState.v[idx] + dv));
+    }
 
-    canvas.addEventListener('pointerdown', (e) => {
-      isDragging = true;
-      const rect = canvas.getBoundingClientRect();
-      lastX = e.clientX - rect.left;
-      lastY = e.clientY - rect.top;
+    function seedInitialBurst() {
+      injectFluidImpulse(fluidState, 0.42, 0.5, 8, -6, 220, 3.5);
+      injectFluidImpulse(fluidState, 0.58, 0.5, -8, 6, 220, 3.5);
+      for (let k = 0; k < 4; k++) {
+        const cx = Math.floor(N / 2 + (Math.random() - 0.5) * 20);
+        const cy = Math.floor(N / 2 + (Math.random() - 0.5) * 20);
+        const idx = cx + fluidState.stride * cy;
+        fluidState.dens[idx] = 160;
+        addVelocity(idx, (Math.random() - 0.5) * 9, (Math.random() - 0.5) * 9);
+      }
+    }
+
+    // Palette Buttons
+    palBtns.forEach(btn => {
+      btn.addEventListener('click', () => {
+        palBtns.forEach(b => {
+          b.classList.remove('bg-[#ffe600]');
+          b.classList.add('bg-white');
+        });
+        btn.classList.add('bg-[#ffe600]');
+        btn.classList.remove('bg-white');
+        const idx = parseInt(btn.getAttribute('data-pal-idx') || '0', 10);
+        activePalIdx = Number.isFinite(idx) ? idx % PALETTE_LUTS.length : 0;
+      });
     });
 
-    onPointerMove = (e: PointerEvent) => {
-      if (!isDragging) return;
+    // Visualization Mode Buttons
+    viewBtns.forEach(btn => {
+      btn.addEventListener('click', () => {
+        viewBtns.forEach(b => {
+          b.classList.remove('bg-[#ffe600]');
+          b.classList.add('bg-white');
+        });
+        btn.classList.add('bg-[#ffe600]');
+        btn.classList.remove('bg-white');
+        const v = btn.getAttribute('data-view') as FluidViewMode | null;
+        if (v === 'dye' || v === 'curl' || v === 'velocity' || v === 'pressure') {
+          activeViewMode = v;
+        }
+      });
+    });
+
+    // Tool Mode Buttons
+    toolBtns.forEach(btn => {
+      btn.addEventListener('click', () => {
+        toolBtns.forEach(b => {
+          b.classList.remove('bg-[#ffe600]');
+          b.classList.add('bg-white');
+        });
+        btn.classList.add('bg-[#ffe600]');
+        btn.classList.remove('bg-white');
+        const t = btn.getAttribute('data-tool');
+        if (t === 'splat' || t === 'obstacle' || t === 'erase') {
+          activeTool = t;
+        }
+      });
+    });
+
+    // Plus Mode Regime Buttons
+    function setPlusRegime(regime: FluidPlusRegime) {
+      activeRegime = regime;
+      regimeBtns.forEach(b => {
+        const match = b.getAttribute('data-regime') === regime;
+        b.classList.toggle('bg-[#ffe600]', match);
+        b.classList.toggle('bg-white', !match);
+      });
+      clearFluidGrid(fluidState, false);
+      if (regime === 'karman') {
+        setSolidCircleObstacle(fluidState, 0.28, 0.5, 0.075, true);
+      }
+    }
+
+    regimeBtns.forEach(btn => {
+      btn.addEventListener('click', () => {
+        const r = btn.getAttribute('data-regime') as FluidPlusRegime | null;
+        if (r === 'fountains' || r === 'karman' || r === 'jets') {
+          setPlusRegime(r);
+        }
+      });
+    });
+
+    // Sliders with strict Number.isFinite guards
+    viscSlider?.addEventListener('input', () => {
+      const vv = parseFloat(viscSlider.value);
+      if (!Number.isFinite(vv)) return;
+      visc = Math.max(0.00001, Math.min(0.01, vv));
+      if (viscVal) viscVal.textContent = visc < 0.0005 ? 'WATER' : (visc < 0.002 ? 'HONEY' : 'GEL');
+    });
+
+    dissSlider?.addEventListener('input', () => {
+      const dv = parseFloat(dissSlider.value);
+      if (!Number.isFinite(dv)) return;
+      diss = Math.max(0.9, Math.min(0.999, dv));
+      if (dissVal) dissVal.textContent = diss < 0.97 ? 'FAST' : (diss < 0.99 ? 'MEDIUM' : 'INFINITE');
+    });
+
+    vortSlider?.addEventListener('input', () => {
+      const vr = parseFloat(vortSlider.value);
+      if (!Number.isFinite(vr)) return;
+      vorticityStrength = Math.max(0, Math.min(10, vr));
+      if (vortVal) vortVal.textContent = `${vorticityStrength.toFixed(1)} ε`;
+    });
+
+    // Presets & Action Buttons
+    burstBtn?.addEventListener('click', () => {
+      for (let a = 0; a < Math.PI * 2; a += Math.PI / 3) {
+        const r = 0.18;
+        const nx = 0.5 + Math.cos(a) * r;
+        const ny = 0.5 + Math.sin(a) * r;
+        const vx = -Math.sin(a) * 9;
+        const vy = Math.cos(a) * 9;
+        injectFluidImpulse(fluidState, nx, ny, vx, vy, 240, 3.2);
+      }
+    });
+
+    karmanPresetBtn?.addEventListener('click', () => {
+      activeAmbientPreset = activeAmbientPreset === 'karman' ? 'none' : 'karman';
+      karmanPresetBtn.classList.toggle('bg-[#00f0ff]', activeAmbientPreset === 'karman');
+      karmanPresetBtn.classList.toggle('bg-white', activeAmbientPreset !== 'karman');
+      jetsPresetBtn?.classList.remove('bg-[#00f0ff]');
+      jetsPresetBtn?.classList.add('bg-white');
+      clearFluidGrid(fluidState, false);
+      if (activeAmbientPreset === 'karman') {
+        setSolidCircleObstacle(fluidState, 0.28, 0.5, 0.075, true);
+      } else {
+        seedInitialBurst();
+      }
+    });
+
+    jetsPresetBtn?.addEventListener('click', () => {
+      activeAmbientPreset = activeAmbientPreset === 'jets' ? 'none' : 'jets';
+      jetsPresetBtn.classList.toggle('bg-[#00f0ff]', activeAmbientPreset === 'jets');
+      jetsPresetBtn.classList.toggle('bg-white', activeAmbientPreset !== 'jets');
+      karmanPresetBtn?.classList.remove('bg-[#00f0ff]');
+      karmanPresetBtn?.classList.add('bg-white');
+      clearFluidGrid(fluidState, false);
+      if (activeAmbientPreset === 'none') {
+        seedInitialBurst();
+      }
+    });
+
+    clearBtn?.addEventListener('click', () => {
+      activeAmbientPreset = 'none';
+      karmanPresetBtn?.classList.remove('bg-[#00f0ff]');
+      karmanPresetBtn?.classList.add('bg-white');
+      jetsPresetBtn?.classList.remove('bg-[#00f0ff]');
+      jetsPresetBtn?.classList.add('bg-white');
+      clearFluidGrid(fluidState, false);
+    });
+
+    // Pointer Interaction (Immediate splat on pointerdown + momentum on pointermove)
+    let isMouseDown = false;
+    let prevMouseX = 0;
+    let prevMouseY = 0;
+
+    function handlePointer(x: number, y: number, isMove = false) {
+      if (!canvas) return;
       const rect = canvas.getBoundingClientRect();
-      const currX = e.clientX - rect.left;
-      const currY = e.clientY - rect.top;
-      const dx = currX - lastX;
-      const dy = currY - lastY;
-      lastX = currX;
-      lastY = currY;
+      if (!rect.width || !rect.height) return;
+      const normX = Math.max(0.01, Math.min(0.99, (x - rect.left) / rect.width));
+      const normY = Math.max(0.01, Math.min(0.99, (y - rect.top) / rect.height));
 
-      const normX = Math.max(0.01, Math.min(0.99, currX / rect.width));
-      const normY = Math.max(0.01, Math.min(0.99, currY / rect.height));
-      injectFluidImpulse(fluidState, normX, normY, dx * 0.4, dy * 0.4, 180, 2.8);
+      if (activeTool === 'obstacle' || activeTool === 'erase') {
+        paintFluidObstacle(fluidState, normX, normY, Math.max(2, Math.round(N * 0.035)), activeTool === 'erase');
+      } else {
+        const dx = isMove ? (x - prevMouseX) : (Math.random() - 0.5) * 6;
+        const dy = isMove ? (y - prevMouseY) : (Math.random() - 0.5) * 6;
+        injectFluidImpulse(fluidState, normX, normY, dx * 0.35, dy * 0.35, 190, Math.max(2.5, N * 0.035));
+      }
+      prevMouseX = x;
+      prevMouseY = y;
+    }
+
+    canvas.addEventListener('pointerdown', (e) => {
+      isMouseDown = true;
+      prevMouseX = e.clientX;
+      prevMouseY = e.clientY;
+      handlePointer(e.clientX, e.clientY, false);
+    });
+
+    onMouseMove = (e: PointerEvent) => {
+      if (!isMouseDown) return;
+      handlePointer(e.clientX, e.clientY, true);
     };
-    window.addEventListener('pointermove', onPointerMove);
+    window.addEventListener('pointermove', onMouseMove);
 
-    onPointerUp = () => { isDragging = false; };
-    window.addEventListener('pointerup', onPointerUp);
-    window.addEventListener('pointercancel', onPointerUp);
+    onMouseUp = () => {
+      isMouseDown = false;
+    };
+    window.addEventListener('pointerup', onMouseUp);
+    window.addEventListener('pointercancel', onMouseUp);
 
-    // UI Controls
-    const hud = document.getElementById('fluid-hud');
-    const hudBody = document.getElementById('fluid-hud-body');
-    const btnToggle = document.getElementById('btn-toggle-hud');
+    // Plus Mode Sync & Listener
+    function syncPlusState(active: boolean) {
+      isPlusMode = active;
+      if (plusBadge) plusBadge.classList.toggle('hidden', !isPlusMode);
+      if (plusPanel) plusPanel.classList.toggle('hidden', !isPlusMode);
+      rebuildGrid(isPlusMode ? 128 : 72);
+      if (isPlusMode && activeRegime === 'karman') {
+        setSolidCircleObstacle(fluidState, 0.28, 0.5, 0.075, true);
+      } else if (!isPlusMode) {
+        seedInitialBurst();
+      }
+    }
+
+    if (isPlusMode) {
+      syncPlusState(true);
+    } else {
+      seedInitialBurst();
+    }
+
+    container.addEventListener('sandbox:plus-toggle', (e: any) => {
+      syncPlusState(Boolean(e.detail?.active));
+    });
+
+    // DPR-aware wrapper sizing
+    function resize() {
+      if (!canvas) return;
+      const host = canvas.parentElement || container;
+      const rect = host?.getBoundingClientRect();
+      if (!rect) return;
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      canvas.width = Math.max(1, Math.round(rect.width * dpr));
+      canvas.height = Math.max(1, Math.round(rect.height * dpr));
+      ctx?.setTransform(dpr, 0, 0, dpr, 0, 0);
+    }
+    resize();
+    onResize = resize;
+    window.addEventListener('resize', onResize);
+
+    // Fixed-step Animation Loop
+    let lastTime = performance.now();
+    let frameCount = 0;
+    let fpsTimer = 0;
+    const FLUID_STEP_MS = 1000 / 60;
+    let fluidAcc = 0;
+    let lastFluidStep = performance.now();
+
+    function render(now: number) {
+      const dtMs = now - lastTime;
+      lastTime = now;
+      frameCount++;
+      fpsTimer += dtMs;
+      if (fpsTimer >= 1000) {
+        if (fpsDisplay) fpsDisplay.textContent = `${frameCount} FPS`;
+        frameCount = 0;
+        fpsTimer = 0;
+      }
+
+      const timeSec = now * 0.002;
+      if (isPlusMode) {
+        injectPlusRegimeStep(fluidState, activeRegime, timeSec);
+      } else if (activeAmbientPreset === 'karman') {
+        injectPlusRegimeStep(fluidState, 'karman', timeSec);
+      } else if (activeAmbientPreset === 'jets') {
+        injectPlusRegimeStep(fluidState, 'jets', timeSec);
+      }
+
+      // Fixed-step accumulator: identical flow speed on 60/120 Hz displays
+      let fluidFrameMs = now - lastFluidStep;
+      lastFluidStep = now;
+      if (!Number.isFinite(fluidFrameMs) || fluidFrameMs < 0) fluidFrameMs = FLUID_STEP_MS;
+      if (fluidFrameMs > 250) fluidFrameMs = 250;
+      fluidAcc += fluidFrameMs;
+      let fluidSteps = 0;
+      const solverIters = isPlusMode ? 4 : 6;
+      while (fluidAcc >= FLUID_STEP_MS && fluidSteps < 4) {
+        stepFluidGrid(fluidState, 1 / 60, visc, 0.0001, vorticityStrength, solverIters, diss);
+        fluidAcc -= FLUID_STEP_MS;
+        fluidSteps++;
+      }
+      if (fluidSteps === 4) fluidAcc = 0;
+
+      const w = canvas!.clientWidth || canvas!.width;
+      const h = canvas!.clientHeight || canvas!.height;
+      if (!w || !h) return;
+
+      ctx!.fillStyle = '#050608';
+      ctx!.fillRect(0, 0, w, h);
+
+      if (fluidCtx && fluidFrame) {
+        renderFluidToRgba(fluidState, fluidFrame.data, activePalIdx, activeViewMode);
+        fluidCtx.putImageData(fluidFrame, 0, 0);
+        ctx!.imageSmoothingEnabled = true;
+        ctx!.drawImage(fluidCanvas, 0, 0, w, h);
+      }
+
+      rafId = requestAnimationFrame(render);
+    }
+
+    rafId = requestAnimationFrame(render);
+
+    // Standardized Option A Responsive HUD Wiring
+    const isMobile = window.matchMedia('(max-width: 767px)').matches;
+    let isHudCollapsed = isMobile;
     const hudHeader = document.getElementById('fluid-hud-header');
-    const fpsDisplay = document.getElementById('fluid-fps');
+    const hudBody = document.getElementById('fluid-hud-body');
+    const btnToggleHud = document.getElementById('btn-toggle-hud');
 
-    let isCollapsed = false;
-    const toggleHud = () => {
-      isCollapsed = !isCollapsed;
-      if (hudBody) hudBody.style.display = isCollapsed ? 'none' : 'block';
-      if (btnToggle) btnToggle.textContent = isCollapsed ? '[ + ]' : '[ − ]';
-    };
-
-    if (btnToggle) {
-      btnToggle.addEventListener('click', (e) => {
-        e.stopPropagation();
-        toggleHud();
-      });
+    function toggleHud(forceState?: boolean) {
+      isHudCollapsed = forceState !== undefined ? forceState : !isHudCollapsed;
+      if (hudBody) hudBody.classList.toggle('hidden', isHudCollapsed);
+      if (btnToggleHud) btnToggleHud.textContent = isHudCollapsed ? '[ ＋ ]' : '[ − ]';
+      if (hudHeader) {
+        hudHeader.classList.toggle('mb-3', !isHudCollapsed);
+        hudHeader.classList.toggle('pb-2', !isHudCollapsed);
+        hudHeader.classList.toggle('border-b-2', !isHudCollapsed);
+      }
     }
+    toggleHud(isHudCollapsed);
 
-    if (hudHeader) {
-      hudHeader.addEventListener('click', (e) => {
-        if ((e.target as HTMLElement)?.closest('button')) return;
-        toggleHud();
-      });
-    }
+    btnToggleHud?.addEventListener('click', (e) => {
+      e.stopPropagation();
+      toggleHud();
+    });
+
+    hudHeader?.addEventListener('click', (e) => {
+      if ((e.target as HTMLElement)?.closest('button, input, select, textarea, a')) return;
+      toggleHud();
+    });
 
     onKeyDown = (e: KeyboardEvent) => {
       if (e.key === 'Tab') {
@@ -258,114 +686,26 @@ const labels = {
     };
     window.addEventListener('keydown', onKeyDown);
 
-    // Palettes
-    const palBtns = document.querySelectorAll('.fluid-pal');
-    palBtns.forEach(btn => {
-      btn.addEventListener('click', () => {
-        palBtns.forEach(b => {
-          b.classList.remove('bg-[#ffe600]');
-          b.classList.add('bg-white');
-        });
-        btn.classList.add('bg-[#ffe600]');
-        btn.classList.remove('bg-white');
-        activePalIdx = parseInt(btn.getAttribute('data-pal') || '0', 10);
-      });
-    });
-
-    // Sliders
-    const viscSlider = document.getElementById('visc-slider') as HTMLInputElement | null;
-    const viscVal = document.getElementById('visc-val');
-    if (viscSlider && viscVal) {
-      viscSlider.addEventListener('input', () => {
-        viscosity = parseFloat(viscSlider.value);
-        viscVal.textContent = viscosity > 0.001 ? 'THICK' : (viscosity < 0.00005 ? 'LIGHT' : 'NORMAL');
-      });
-    }
-
-    const vortSlider = document.getElementById('vort-slider') as HTMLInputElement | null;
-    const vortVal = document.getElementById('vort-val');
-    if (vortSlider && vortVal) {
-      vortSlider.addEventListener('input', () => {
-        vorticityStrength = parseFloat(vortSlider.value);
-        vortVal.textContent = `${vorticityStrength.toFixed(1)} ε`;
-      });
-    }
-
-    // Burst button
-    const burstBtn = document.getElementById('burst-btn');
-    if (burstBtn) {
-      burstBtn.addEventListener('click', () => {
-        for (let a = 0; a < Math.PI * 2; a += Math.PI / 3) {
-          const r = 0.18;
-          const nx = 0.5 + Math.cos(a) * r;
-          const ny = 0.5 + Math.sin(a) * r;
-          const vx = -Math.sin(a) * 9;
-          const vy = Math.cos(a) * 9;
-          injectFluidImpulse(fluidState, nx, ny, vx, vy, 240, 3.2);
-        }
-      });
-    }
-
-    // Flush button
-    const clearBtn = document.getElementById('clear-fluid-btn');
-    if (clearBtn) {
-      clearBtn.addEventListener('click', () => {
-        fluidState.u.fill(0);
-        fluidState.v.fill(0);
-        fluidState.u0.fill(0);
-        fluidState.v0.fill(0);
-        fluidState.dens.fill(0);
-        fluidState.dens0.fill(0);
-        fluidState.curl.fill(0);
-      });
-    }
-
-    // Fixed-timestep simulation loop clamped at 250ms
-    let lastTime = performance.now();
-    let accumulator = 0;
-    const FIXED_DT = 1 / 60;
-    let frameCount = 0;
-    let fpsTime = lastTime;
-
-    function loop(now: number) {
-      const delta = Math.min(0.25, (now - lastTime) / 1000);
-      lastTime = now;
-      accumulator += delta;
-
-      while (accumulator >= FIXED_DT) {
-        stepFluidGrid(fluidState, FIXED_DT, viscosity, 0.0001, vorticityStrength, 6);
-        accumulator -= FIXED_DT;
-      }
-
-      // Render to offscreen canvas
-      renderFluidToRgba(fluidState, offscreenData.data, activePalIdx);
-      offscreenCtx.putImageData(offscreenData, 0, 0);
-
-      // Blit scaled to display canvas
-      ctx.imageSmoothingEnabled = true;
-      ctx.drawImage(offscreenCanvas, 0, 0, canvas.width, canvas.height);
-
-      frameCount++;
-      if (now - fpsTime >= 1000) {
-        if (fpsDisplay) fpsDisplay.textContent = `${frameCount} FPS`;
-        frameCount = 0;
-        fpsTime = now;
-      }
-
-      rafId = requestAnimationFrame(loop);
-    }
-    rafId = requestAnimationFrame(loop);
-
-    // Teardown listener on astro page transition
     const cleanup = () => {
+      (container as any).__sandboxBooted = false;
       if (rafId !== null) cancelAnimationFrame(rafId);
-      if (onPointerMove) window.removeEventListener('pointermove', onPointerMove);
-      if (onPointerUp) {
-        window.removeEventListener('pointerup', onPointerUp);
-        window.removeEventListener('pointercancel', onPointerUp);
+      if (onKeyDown) {
+        window.removeEventListener('keydown', onKeyDown);
+        onKeyDown = null;
       }
-      if (onResize) window.removeEventListener('resize', onResize);
-      if (onKeyDown) window.removeEventListener('keydown', onKeyDown);
+      if (onMouseMove) {
+        window.removeEventListener('pointermove', onMouseMove);
+        onMouseMove = null;
+      }
+      if (onMouseUp) {
+        window.removeEventListener('pointerup', onMouseUp);
+        window.removeEventListener('pointercancel', onMouseUp);
+        onMouseUp = null;
+      }
+      if (onResize) {
+        window.removeEventListener('resize', onResize);
+        onResize = null;
+      }
     };
     document.addEventListener('astro:before-swap', cleanup, { once: true });
   }

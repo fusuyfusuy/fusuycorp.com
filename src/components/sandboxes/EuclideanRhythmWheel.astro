@@ -12,6 +12,8 @@ const labels = {
     tempo: "TEMPO (BPM)",
     play: "▶ ÇAL",
     stop: "⏹ DURDUR",
+    random: "🎲 RASTGELE POLİRİTİM",
+    muteAll: "🔇 TÜMÜNÜ SUSTUR",
     kits: "// SES SENTEZ KİTİ (DSP MOTORU)",
     presets: "// HAZIR ÖKLİD DÜNYA RİTİMLERİ",
     tip: "💡 İPUCU: Adım noktalarına tıklayarak vuruşları açıp kapatın; E(k, n, φ) poligonlarını döndürün."
@@ -21,6 +23,8 @@ const labels = {
     tempo: "TEMPO (BPM)",
     play: "▶ PLAY",
     stop: "⏹ STOP",
+    random: "🎲 RANDOM POLYRHYTHM",
+    muteAll: "🔇 MUTE ALL",
     kits: "// SYNTHESIS KIT (DSP ENGINE)",
     presets: "// PRESET WORLD POLYRHYTHMS",
     tip: "💡 TIP: Tap step nodes on the wheel to toggle hits; rotate E(k, n, φ) polygons across rings."
@@ -204,6 +208,16 @@ const labels = {
         </div>
       </div>
 
+      <!-- Quick Utility Actions -->
+      <div class="grid grid-cols-2 gap-1.5 pt-1 border-t border-neutral-200 text-[10px]">
+        <button type="button" id="euc-random-btn" class="brutal-btn py-1 px-1.5 bg-neutral-100 hover:bg-[#ffe600] font-bold truncate">
+          {labels.random}
+        </button>
+        <button type="button" id="euc-mute-all-btn" class="brutal-btn py-1 px-1.5 bg-neutral-100 hover:bg-[#ff2a85] hover:text-white font-bold truncate">
+          {labels.muteAll}
+        </button>
+      </div>
+
       <div class="text-[10px] text-neutral-500 pt-1 border-t border-neutral-200">
         {labels.tip}
       </div>
@@ -383,9 +397,45 @@ const labels = {
           tracks[idx].rotation = tCfg.rotation;
           tracks[idx].schedStep = tracks[idx].schedStep % tCfg.steps;
         });
+        bpm = cfg.bpm;
+        if (bpmSlider) bpmSlider.value = String(bpm);
+        if (bpmVal) bpmVal.textContent = String(bpm);
         setKitUI(cfg.kit);
         updatePatterns();
         syncControlReadouts();
+      });
+    });
+
+    // Random Polyrhythm & Mute All utility buttons
+    const randomBtn = document.getElementById('euc-random-btn');
+    const muteAllBtn = document.getElementById('euc-mute-all-btn');
+    const muteBtns = document.querySelectorAll('.euc-mute-btn');
+
+    randomBtn?.addEventListener('click', () => {
+      const stepChoices = [7, 8, 9, 11, 12, 13, 16];
+      tracks.forEach((t) => {
+        const st = stepChoices[Math.floor(Math.random() * stepChoices.length)];
+        const ht = Math.max(1, Math.min(st - 1, Math.floor(Math.random() * (st * 0.65)) + 1));
+        t.steps = st;
+        t.hits = ht;
+        t.rotation = Math.floor(Math.random() * st);
+        t.schedStep = t.schedStep % st;
+      });
+      updatePatterns();
+      syncControlReadouts();
+    });
+
+    muteAllBtn?.addEventListener('click', () => {
+      const anyUnmuted = tracks.some((t) => !t.muted);
+      tracks.forEach((t) => {
+        t.muted = anyUnmuted;
+      });
+      muteBtns.forEach((btn) => {
+        const idx = parseInt(btn.getAttribute('data-track') || '0', 10);
+        if (!Number.isFinite(idx) || !tracks[idx]) return;
+        btn.className = tracks[idx].muted
+          ? 'euc-mute-btn px-1.5 border border-black bg-[#ff2a85] text-white font-black'
+          : 'euc-mute-btn px-1.5 border border-black bg-white hover:bg-black hover:text-white font-black';
       });
     });
 
@@ -410,12 +460,13 @@ const labels = {
       }
     });
 
-    function getVoiceBuffer(ctxAudio: AudioContext, type: EuclideanVoiceType, kit: EuclideanKitId, stepIdx = 0): AudioBuffer {
-      const slot = type === 'BASS' || kit === 'synth' || kit === 'marimba' ? Math.abs(stepIdx) % 6 : 0;
-      const key = `${kit}:${type}:${slot}:${ctxAudio.sampleRate}`;
+    function getVoiceBuffer(ctxAudio: AudioContext, voiceType: EuclideanVoiceType, kit: EuclideanKitId, stepIdx = 0): AudioBuffer {
+      const isPitchedVoice = voiceType !== 'KICK' && voiceType !== 'SNARE' && voiceType !== 'HIHAT';
+      const slot = isPitchedVoice || kit === 'synth' || kit === 'marimba' ? Math.abs(stepIdx) % 6 : 0;
+      const key = `${kit}:${voiceType}:${slot}:${ctxAudio.sampleRate}`;
       let cached = voiceBankCache.get(key);
       if (!cached) {
-        const pcm = synthesizeEuclideanVoice(type, kit, ctxAudio.sampleRate, slot);
+        const pcm = synthesizeEuclideanVoice(voiceType, kit, ctxAudio.sampleRate, slot);
         cached = ctxAudio.createBuffer(1, pcm.length, ctxAudio.sampleRate);
         cached.getChannelData(0).set(pcm);
         voiceBankCache.set(key, cached);
@@ -474,25 +525,32 @@ const labels = {
       const t = Math.max(now, time);
 
       const src = audioCtx.createBufferSource();
-      src.buffer = getVoiceBuffer(audioCtx, type, activeKit, stepIdx);
+      const buf = getVoiceBuffer(audioCtx, type, activeKit, stepIdx);
+      src.buffer = buf;
+      const dur = Math.max(0.04, buf.duration);
       const gain = audioCtx.createGain();
 
-      // Headroom-staged per-voice mix gains (4-ring sum <= 1.18 linear before limiter)
+      // Headroom-staged per-voice mix gains with anti-click tail ramp (4-ring sum <= 1.18 linear before limiter)
       if (type === 'KICK') {
         gain.gain.setValueAtTime(0.35, t);
+        gain.gain.exponentialRampToValueAtTime(0.001, t + dur);
       } else if (type === 'SNARE') {
         const oscGain = gain;
         const noiseGain = gain;
         oscGain.gain.setValueAtTime(0.20, t);
         noiseGain.gain.setValueAtTime(0.22, t);
+        noiseGain.gain.exponentialRampToValueAtTime(0.001, t + dur);
       } else if (type === 'HIHAT') {
         gain.gain.setValueAtTime(0.18, t);
+        gain.gain.exponentialRampToValueAtTime(0.001, t + dur);
       } else if (type === 'BASS') {
         const filter = audioCtx.createBiquadFilter();
         filter.type = 'lowpass';
         filter.frequency.setValueAtTime(2400, t);
+        filter.frequency.exponentialRampToValueAtTime(380, t + Math.min(0.16, dur));
         filter.Q.setValueAtTime(2.2, t);
         gain.gain.setValueAtTime(0.22, t);
+        gain.gain.exponentialRampToValueAtTime(0.001, t + dur);
         src.connect(filter);
         filter.connect(gain);
         gain.connect(masterGain);

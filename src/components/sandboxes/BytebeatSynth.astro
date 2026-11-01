@@ -297,18 +297,23 @@ const labels = {
   let cleanupFns: (() => void)[] = [];
 
   function cleanupBytebeat() {
+    document.removeEventListener('astro:before-swap', cleanupBytebeat);
     if (rafId !== null) {
       cancelAnimationFrame(rafId);
       rafId = null;
-    }
-    if (audioCtx) {
-      audioCtx.close().catch(() => {});
-      audioCtx = null;
     }
     cleanupFns.forEach((fn) => {
       try { fn(); } catch {}
     });
     cleanupFns = [];
+    if (audioCtx) {
+      audioCtx.close().catch(() => {});
+      audioCtx = null;
+    }
+    const container = document.getElementById('bytebeat-container');
+    if (container) {
+      (container as any).__sandboxBooted = false;
+    }
   }
 
   function initBytebeat() {
@@ -316,9 +321,9 @@ const labels = {
     const canvas = document.getElementById('bytebeat-canvas') as HTMLCanvasElement;
     if (!container || !canvas) return;
     if ((container as any).__sandboxBooted) return;
-    (container as any).__sandboxBooted = true;
 
     cleanupBytebeat();
+    (container as any).__sandboxBooted = true;
 
     const ctx = canvas.getContext('2d', { alpha: false });
     if (!ctx) return;
@@ -398,8 +403,44 @@ const labels = {
     // Audio DSP State
     let gainNode: GainNode | null = null;
     let scriptNode: ScriptProcessorNode | null = null;
+    let splitterNode: ChannelSplitterNode | null = null;
+    let highpassNode: BiquadFilterNode | null = null;
+    let compressorNode: DynamicsCompressorNode | null = null;
     let analyserL: AnalyserNode | null = null;
     let analyserR: AnalyserNode | null = null;
+
+    function teardownAudioNodes() {
+      if (scriptNode) {
+        scriptNode.onaudioprocess = null;
+        try { scriptNode.disconnect(); } catch {}
+        scriptNode = null;
+      }
+      if (splitterNode) {
+        try { splitterNode.disconnect(); } catch {}
+        splitterNode = null;
+      }
+      if (analyserL) {
+        try { analyserL.disconnect(); } catch {}
+        analyserL = null;
+      }
+      if (analyserR) {
+        try { analyserR.disconnect(); } catch {}
+        analyserR = null;
+      }
+      if (gainNode) {
+        try { gainNode.disconnect(); } catch {}
+        gainNode = null;
+      }
+      if (highpassNode) {
+        try { highpassNode.disconnect(); } catch {}
+        highpassNode = null;
+      }
+      if (compressorNode) {
+        try { compressorNode.disconnect(); } catch {}
+        compressorNode = null;
+      }
+    }
+    cleanupFns.push(teardownAudioNodes);
 
     let isPlaying = false;
     let visualizerMode: 'wave' | 'raster' | 'lissajous' = 'wave';
@@ -438,7 +479,8 @@ const labels = {
 
     function createSafeEvaluator(expr: string): { fn: FormulaFn; isFloat: boolean; usesSpatial: boolean } {
       const isFloat = /sin|cos|tan|exp|pow|Math\./i.test(expr);
-      const usesSpatial = /\b[xy]\b/.test(expr);
+      const usesNormalizedXY = /floor\s*\(\s*[xy]\s*\*/.test(expr);
+      const usesSpatial = /\b[xy]\b/.test(expr) && !usesNormalizedXY;
       if (!isFormulaAllowed(expr)) {
         return {
           fn: (t, x, y) => ((t * (t >> 12 | t >> 8)) & 63 & (t >> 4)),
@@ -621,6 +663,7 @@ const labels = {
     // Audio Engine
     function startAudio() {
       if (isPlaying) return;
+      teardownAudioNodes();
       if (!audioCtx) {
         const AudioCtxClass = window.AudioContext || (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext;
         audioCtx = new AudioCtxClass();
@@ -633,7 +676,7 @@ const labels = {
       scriptNode = audioCtx.createScriptProcessor(bufferSize, 0, 2);
       gainNode = audioCtx.createGain();
 
-      const splitter = audioCtx.createChannelSplitter(2);
+      splitterNode = audioCtx.createChannelSplitter(2);
       analyserL = audioCtx.createAnalyser();
       analyserR = audioCtx.createAnalyser();
       analyserL.fftSize = 512;
@@ -642,7 +685,9 @@ const labels = {
       analyserR.smoothingTimeConstant = 0.6;
 
       const vol = volumeSlider ? parseFloat(volumeSlider.value) : 0.3;
-      gainNode.gain.setValueAtTime(vol * 0.4, audioCtx.currentTime);
+      const safeVol = Number.isFinite(vol) ? Math.max(0, Math.min(1, vol)) : 0.3;
+      gainNode.gain.setValueAtTime(0.0001, audioCtx.currentTime);
+      gainNode.gain.linearRampToValueAtTime(safeVol * 0.4, audioCtx.currentTime + 0.015);
 
       let localT = virtualT;
       let prevXL = 0, prevYL = 0;
@@ -706,19 +751,24 @@ const labels = {
         t = Math.floor(localT);
       };
 
-      const highpass = audioCtx.createBiquadFilter();
-      highpass.type = 'highpass';
-      highpass.frequency.setValueAtTime(40, audioCtx.currentTime);
+      highpassNode = audioCtx.createBiquadFilter();
+      highpassNode.type = 'highpass';
+      highpassNode.frequency.setValueAtTime(40, audioCtx.currentTime);
 
-      const compressor = audioCtx.createDynamicsCompressor();
+      compressorNode = audioCtx.createDynamicsCompressor();
+      compressorNode.threshold.setValueAtTime(-6, audioCtx.currentTime);
+      compressorNode.knee.setValueAtTime(4, audioCtx.currentTime);
+      compressorNode.ratio.setValueAtTime(12, audioCtx.currentTime);
+      compressorNode.attack.setValueAtTime(0.003, audioCtx.currentTime);
+      compressorNode.release.setValueAtTime(0.15, audioCtx.currentTime);
 
-      scriptNode.connect(splitter);
-      splitter.connect(analyserL, 0);
-      splitter.connect(analyserR, 1);
+      scriptNode.connect(splitterNode);
+      splitterNode.connect(analyserL, 0);
+      splitterNode.connect(analyserR, 1);
       scriptNode.connect(gainNode);
-      gainNode.connect(highpass);
-      highpass.connect(compressor);
-      compressor.connect(audioCtx.destination);
+      gainNode.connect(highpassNode);
+      highpassNode.connect(compressorNode);
+      compressorNode.connect(audioCtx.destination);
 
       isPlaying = true;
       if (statusLabel) {
@@ -732,10 +782,7 @@ const labels = {
     }
 
     function stopAudio() {
-      if (scriptNode) {
-        scriptNode.disconnect();
-        scriptNode = null;
-      }
+      teardownAudioNodes();
       isPlaying = false;
       if (statusLabel) {
         statusLabel.textContent = 'PAUSED';
@@ -760,26 +807,42 @@ const labels = {
       const samplesR = isStereoActive ? new Float32Array(totalSamples) : null;
       const curX = mouseNormX;
       const curY = mouseNormY;
+      const fadeSamples = Math.min(256, Math.max(1, Math.floor(sampleRate * 0.005)));
+      let prevXL = 0, prevYL = 0;
+      let prevXR = 0, prevYR = 0;
 
       for (let i = 0; i < totalSamples; i++) {
         const curTick = Math.floor(i * speedMultiplier);
         const audioX = formulaUsesSpatialL ? (curTick & 127) : curX;
         const audioY = formulaUsesSpatialL ? ((curTick >> 7) & 127) : curY;
+        const envIn = i < fadeSamples ? (i / fadeSamples) : 1.0;
+        const envOut = i >= totalSamples - fadeSamples ? ((totalSamples - 1 - i) / fadeSamples) : 1.0;
+        const env = envIn * envOut;
 
+        let rawSampleL = 0;
         try {
           const rawL = fnL(curTick, audioX, audioY);
-          samplesL[i] = isFloatbeatL ? Math.max(-1, Math.min(1, rawL)) : ((rawL & 255) / 128.0) - 1.0;
+          rawSampleL = isFloatbeatL ? Math.max(-1, Math.min(1, rawL)) : ((rawL & 255) / 128.0) - 1.0;
         } catch {
-          samplesL[i] = 0;
+          rawSampleL = 0;
         }
+        const dcL = applyDcBlocker(rawSampleL, prevXL, prevYL, 0.995);
+        prevXL = dcL.nextX;
+        prevYL = dcL.nextY;
+        samplesL[i] = Math.max(-1, Math.min(1, dcL.y * env));
 
         if (samplesR) {
+          let rawSampleR = rawSampleL;
           try {
             const rawR = fnR(curTick, audioX, audioY);
-            samplesR[i] = isFloatbeatR ? Math.max(-1, Math.min(1, rawR)) : ((rawR & 255) / 128.0) - 1.0;
+            rawSampleR = isFloatbeatR ? Math.max(-1, Math.min(1, rawR)) : ((rawR & 255) / 128.0) - 1.0;
           } catch {
-            samplesR[i] = samplesL[i];
+            rawSampleR = rawSampleL;
           }
+          const dcR = applyDcBlocker(rawSampleR, prevXR, prevYR, 0.995);
+          prevXR = dcR.nextX;
+          prevYR = dcR.nextY;
+          samplesR[i] = Math.max(-1, Math.min(1, dcR.y * env));
         }
       }
 
@@ -850,6 +913,10 @@ const labels = {
       isPointerActive = true;
       handlePointer(e.clientX, e.clientY);
       if (!isPlaying) startAudio();
+    });
+
+    canvas.addEventListener('pointermove', (e) => {
+      handlePointer(e.clientX, e.clientY);
     });
 
     const onPointerMove = (e: PointerEvent) => {

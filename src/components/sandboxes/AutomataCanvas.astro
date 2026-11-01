@@ -348,6 +348,8 @@ const labels = {
 
 <script>
   import {
+    LENIA_TAPS,
+    LENIA_WEIGHT_SUM,
     parseLifeRuleString,
     stepDiscreteAutomata,
     stepLeniaContinuous,
@@ -359,6 +361,7 @@ const labels = {
 
   let rafId: number | null = null;
   let audioCtx: AudioContext | null = null;
+  let masterLimiter: DynamicsCompressorNode | null = null;
   let audioMuted = true;
 
   function initAutomata() {
@@ -416,6 +419,13 @@ const labels = {
         const AudioClass = window.AudioContext || (window as any).webkitAudioContext;
         if (AudioClass) {
           audioCtx = new AudioClass();
+          masterLimiter = audioCtx.createDynamicsCompressor();
+          masterLimiter.threshold.setValueAtTime(-12, audioCtx.currentTime);
+          masterLimiter.knee.setValueAtTime(12, audioCtx.currentTime);
+          masterLimiter.ratio.setValueAtTime(12, audioCtx.currentTime);
+          masterLimiter.attack.setValueAtTime(0.003, audioCtx.currentTime);
+          masterLimiter.release.setValueAtTime(0.15, audioCtx.currentTime);
+          masterLimiter.connect(audioCtx.destination);
         }
       }
       if (audioCtx && audioCtx.state === 'suspended') {
@@ -444,7 +454,7 @@ const labels = {
         gain.gain.exponentialRampToValueAtTime(0.0001, actx.currentTime + dur);
 
         osc.connect(gain);
-        gain.connect(actx.destination);
+        gain.connect(masterLimiter || actx.destination);
 
         osc.start();
         osc.stop(actx.currentTime + dur);
@@ -540,7 +550,7 @@ const labels = {
 
     // Step Brian's Brain via automataCore
     function stepBriansBrain() {
-      const { population } = stepDiscreteAutomata(grid, nextGrid, cellAge, cols, rows, 1 << 2, 0, 3);
+      const { activeStates } = stepDiscreteAutomata(grid, nextGrid, cellAge, cols, rows, 1 << 2, 0, 3);
       for (let i = 0; i < grid.length; i++) {
         if (nextGrid[i] === 1) {
           trailField[i] = 1.0;
@@ -555,11 +565,11 @@ const labels = {
       grid = nextGrid;
       nextGrid = temp;
 
-      if (population > 0 && Math.random() < 0.25) {
+      if (activeStates > 0 && Math.random() < 0.25) {
         const f = PENTATONIC_FREQS[(generation % PENTATONIC_FREQS.length)];
         playTone(f * 1.5, 0.08, 0.02);
       }
-      updateStats(population);
+      updateStats(activeStates);
     }
 
     // Step Wireworld via automataCore
@@ -583,20 +593,17 @@ const labels = {
 
     // Step Turmites via automataCore
     function stepTurmites() {
-      stepTurmiteAgents(grid, cols, rows, turmites);
-      for (let i = 0; i < turmites.length; i++) {
-        trailField[turmites[i].y * cols + turmites[i].x] = 1.0;
-      }
+      stepTurmiteAgents(grid, cols, rows, turmites, trailField);
       if (Math.random() < 0.15) {
         playTone(523.25 + Math.random() * 200, 0.05, 0.015);
       }
       updateStats(turmites.length);
     }
 
-    // Step Continuous Lenia via automataCore
+    // Step Continuous Lenia via automataCore (using precomputed LENIA_TAPS / LENIA_WEIGHT_SUM)
     function stepLenia() {
       const { meanMass } = stepLeniaContinuous(leniaField, nextLeniaField, cols, rows, LENIA_MU, LENIA_SIGMA, LENIA_DT);
-      const totalEnergy = meanMass * (cols * rows);
+      const totalEnergy = LENIA_TAPS.length > 0 && LENIA_WEIGHT_SUM > 0 ? meanMass * (cols * rows) : 0;
       if (totalEnergy > 10 && Math.random() < 0.2) {
         playTone(329.63 + (totalEnergy % 200), 0.15, 0.02);
       }
@@ -1435,6 +1442,12 @@ const labels = {
       window.removeEventListener('touchcancel', onTouchEnd);
       canvas.removeEventListener('touchmove', onTouchMove);
       container.removeEventListener('sandbox:plus-toggle', onPlusToggle);
+      if (masterLimiter) {
+        try {
+          masterLimiter.disconnect();
+        } catch {}
+        masterLimiter = null;
+      }
       if (audioCtx) {
         try {
           audioCtx.close().catch(() => {});

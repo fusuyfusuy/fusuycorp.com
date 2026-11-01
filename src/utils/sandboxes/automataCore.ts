@@ -79,9 +79,10 @@ export function stepDiscreteAutomata(
   birthMask: number,
   surviveMask: number,
   numStates = 2
-): { population: number; births: number } {
+): { population: number; births: number; activeStates: number } {
   let population = 0;
   let births = 0;
+  let activeStates = 0;
 
   for (let y = 0; y < rows; y++) {
     const ym = (y - 1 + rows) % rows;
@@ -114,6 +115,7 @@ export function stepDiscreteAutomata(
           nextGrid[idx] = 1;
           births++;
           population++;
+          activeStates++;
           ageGrid[idx] = 1;
         } else {
           nextGrid[idx] = 0;
@@ -124,11 +126,13 @@ export function stepDiscreteAutomata(
         if ((surviveMask & (1 << neighbors)) !== 0) {
           nextGrid[idx] = 1;
           population++;
-          ageGrid[idx] = Math.min(65535, ageGrid[idx] + 1);
+          activeStates++;
+          ageGrid[idx] = Math.min(65500, ageGrid[idx] + 1);
         } else {
           if (numStates > 2) {
             // Transitions to dying / refractory state
             nextGrid[idx] = 2;
+            activeStates++;
             ageGrid[idx] = 0;
           } else {
             nextGrid[idx] = 0;
@@ -140,6 +144,9 @@ export function stepDiscreteAutomata(
         const nextState = (current + 1) % numStates;
         nextGrid[idx] = nextState;
         ageGrid[idx] = 0;
+        if (nextState > 0) {
+          activeStates++;
+        }
         if (nextState === 1) {
           population++;
         }
@@ -147,32 +154,48 @@ export function stepDiscreteAutomata(
     }
   }
 
-  return { population, births };
+  return { population, births, activeStates };
 }
 
 /**
  * Precomputed radial annular convolution kernel for continuous Lenia.
  */
-interface LeniaTap {
+export interface LeniaTap {
   dx: number;
   dy: number;
   weight: number;
 }
 
-let cachedLeniaRadius = -1;
-let cachedLeniaTaps: LeniaTap[] = [];
-let cachedLeniaWeightSum = 1.0;
+export const LENIA_R = 10;
+export const LENIA_TAPS: LeniaTap[] = [];
+export let LENIA_WEIGHT_SUM = 0;
 
-function getLeniaTaps(radius = 10): { taps: LeniaTap[]; weightSum: number } {
+for (let tdr = -LENIA_R; tdr <= LENIA_R; tdr += 2) {
+  for (let tdc = -LENIA_R; tdc <= LENIA_R; tdc += 2) {
+    const tdist = Math.sqrt(tdr * tdr + tdc * tdc);
+    if (tdist <= LENIA_R) {
+      const tw = Math.exp(-Math.pow((tdist / LENIA_R - 0.5) / 0.15, 2));
+      LENIA_TAPS.push({ dx: tdc, dy: tdr, weight: tw });
+      LENIA_WEIGHT_SUM += tw;
+    }
+  }
+}
+
+let cachedLeniaRadius = LENIA_R;
+let cachedLeniaTaps: LeniaTap[] = LENIA_TAPS;
+let cachedLeniaWeightSum = Math.max(1e-6, LENIA_WEIGHT_SUM);
+
+export function getLeniaTaps(radius = LENIA_R): { taps: LeniaTap[]; weightSum: number } {
   if (cachedLeniaRadius === radius && cachedLeniaTaps.length > 0) {
     return { taps: cachedLeniaTaps, weightSum: cachedLeniaWeightSum };
   }
 
   const taps: LeniaTap[] = [];
   let sum = 0;
+  const stride = radius >= 10 ? 2 : 1;
 
-  for (let dy = -radius; dy <= radius; dy++) {
-    for (let dx = -radius; dx <= radius; dx++) {
+  for (let dy = -radius; dy <= radius; dy += stride) {
+    for (let dx = -radius; dx <= radius; dx += stride) {
       const dist = Math.sqrt(dx * dx + dy * dy);
       if (dist <= radius) {
         // Annular ring profile: peak at 0.5 * radius
@@ -364,7 +387,8 @@ export function stepTurmiteAgents(
   grid: Uint8Array,
   cols: number,
   rows: number,
-  turmites: TurmiteAgent[]
+  turmites: TurmiteAgent[],
+  trailField?: Float32Array
 ): void {
   const DIRS = [
     [0, -1], // Up
@@ -375,7 +399,9 @@ export function stepTurmiteAgents(
 
   for (let i = 0; i < turmites.length; i++) {
     const ant = turmites[i];
-    const idx = ant.y * cols + ant.x;
+    const x = ((ant.x % cols) + cols) % cols;
+    const y = ((ant.y % rows) + rows) % rows;
+    const idx = y * cols + x;
     const state = grid[idx];
     const ruleChar = ant.rules[state % ant.rules.length] || 'R';
 
@@ -388,9 +414,12 @@ export function stepTurmiteAgents(
     }
 
     grid[idx] = (state + 1) % 8;
+    if (trailField) {
+      trailField[idx] = 1.0;
+    }
 
     const [dx, dy] = DIRS[ant.dir];
-    ant.x = (ant.x + dx + cols) % cols;
-    ant.y = (ant.y + dy + rows) % rows;
+    ant.x = (x + dx + cols) % cols;
+    ant.y = (y + dy + rows) % rows;
   }
 }

@@ -31,14 +31,34 @@ export interface MusicalScale {
   intervals: readonly number[];
 }
 
+export interface VowelFormantResult {
+  f1: number;
+  f2: number;
+  q1: number;
+  q2: number;
+  vowelLabel: string;
+}
+
+export interface HeterodyneBeatResult {
+  primaryHz: number;
+  secondaryHz: number;
+  beatHz: number;
+  subOctaveHz: number;
+}
+
 export const THEREMIN_SCALES: readonly MusicalScale[] = [
   { id: 'free', name: 'Continuous (Free / Clara)', intervals: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11] },
+  { id: 'micro', name: 'Microtonal Free', intervals: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11] },
   { id: 'chromatic', name: 'Chromatic (12-TET)', intervals: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11] },
+  { id: 'hirajoshi', name: 'Hirajoshi (Japan)', intervals: [0, 2, 3, 7, 8] },
+  { id: 'pentatonic', name: 'Minor Pentatonic', intervals: [0, 3, 5, 7, 10] },
+  { id: 'penta', name: 'Minor Pentatonic', intervals: [0, 3, 5, 7, 10] },
+  { id: 'blues', name: 'Blues Hexatonic', intervals: [0, 3, 5, 6, 7, 10] },
+  { id: 'harmonic_minor', name: 'Harmonic Minor', intervals: [0, 2, 3, 5, 7, 8, 11] },
+  { id: 'cyber', name: 'Cyber Dorian', intervals: [0, 2, 3, 5, 7, 9, 10] },
+  { id: 'dorian', name: 'Dorian Modal', intervals: [0, 2, 3, 5, 7, 9, 10] },
   { id: 'major', name: 'Major (Ionian)', intervals: [0, 2, 4, 5, 7, 9, 11] },
   { id: 'minor', name: 'Natural Minor (Aeolian)', intervals: [0, 2, 3, 5, 7, 8, 10] },
-  { id: 'pentatonic', name: 'Minor Pentatonic', intervals: [0, 3, 5, 7, 10] },
-  { id: 'blues', name: 'Blues Hexatonic', intervals: [0, 3, 5, 6, 7, 10] },
-  { id: 'dorian', name: 'Dorian Modal', intervals: [0, 2, 3, 5, 7, 9, 10] },
 ];
 
 const NOTE_NAMES = ['C', 'C#', 'D', 'D#', 'E', 'F', 'F#', 'G', 'G#', 'A', 'A#', 'B'] as const;
@@ -179,3 +199,53 @@ export function computeThereminFormantHarmonics(timbreNorm: number): Float32Arra
 
   return harmonics;
 }
+
+const VOWEL_TABLE = [
+  { label: '/u/', f1: 310, f2: 870, q1: 6.5, q2: 8.0 },
+  { label: '/o/', f1: 450, f2: 850, q1: 6.0, q2: 7.5 },
+  { label: '/a/', f1: 730, f2: 1090, q1: 5.5, q2: 7.0 },
+  { label: '/e/', f1: 530, f2: 1840, q1: 6.0, q2: 8.5 },
+  { label: '/i/', f1: 270, f2: 2290, q1: 7.0, q2: 9.5 },
+] as const;
+
+/**
+ * Computes continuous vocal-tract formant filter frequencies (F1, F2) across [0..1] morph axis.
+ */
+export function computeVowelFormant(morphNorm: number): VowelFormantResult {
+  const m = Math.max(0.0, Math.min(1.0, Number.isFinite(morphNorm) ? morphNorm : 0.5));
+  const scaled = m * (VOWEL_TABLE.length - 1);
+  const idx0 = Math.min(VOWEL_TABLE.length - 1, Math.floor(scaled));
+  const idx1 = Math.min(VOWEL_TABLE.length - 1, idx0 + 1);
+  const frac = scaled - idx0;
+
+  const v0 = VOWEL_TABLE[idx0];
+  const v1 = VOWEL_TABLE[idx1];
+
+  return {
+    f1: v0.f1 + (v1.f1 - v0.f1) * frac,
+    f2: v0.f2 + (v1.f2 - v0.f2) * frac,
+    q1: v0.q1 + (v1.q1 - v0.q1) * frac,
+    q2: v0.q2 + (v1.q2 - v0.q2) * frac,
+    vowelLabel: frac < 0.5 ? v0.label : v1.label,
+  };
+}
+
+/**
+ * Computes dual-oscillator heterodyne beat frequencies and sub-harmonic tracking.
+ */
+export function computeHeterodyneBeat(
+  baseFreqHz: number,
+  detuneCents: number
+): HeterodyneBeatResult {
+  const f1 = Math.max(20, Math.min(4000, Number.isFinite(baseFreqHz) ? baseFreqHz : 220));
+  const cents = Math.max(-100, Math.min(100, Number.isFinite(detuneCents) ? detuneCents : 12));
+  const f2 = f1 * Math.pow(2.0, cents / 1200.0);
+  const beatHz = Math.abs(f2 - f1);
+  return {
+    primaryHz: f1,
+    secondaryHz: f2,
+    beatHz,
+    subOctaveHz: f1 * 0.5,
+  };
+}
+

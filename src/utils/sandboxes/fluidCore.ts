@@ -1,14 +1,18 @@
 /**
  * Pure Functional Core for Jos Stam Stable Fluids Eulerian Grid Solver.
  * Implements:
- * - Contiguous Float32Array fields (u, v, u0, v0, dens, dens0, curl)
+ * - Contiguous Float32Array fields (u, v, u0, v0, dens, dens0, curl, pressure, divergence)
+ * - Solid obstacle mask (Uint8Array) with no-slip boundary reflection for Kármán vortex streets
  * - Gauss-Seidel diffuse & Helmholtz-Hodge divergence-free Poisson projection
  * - Semi-Lagrangian backtrace advection with bilinear interpolation
  * - Vorticity Confinement force (f_conf = eps * h * (N x omega))
- * - Fast LUT-based RGBA rasterization into Uint8ClampedArray
+ * - Fast LUT-based RGBA rasterization into Uint8ClampedArray across 4 field modes (dye, curl, velocity, pressure)
  *
  * Zero DOM / Zero Window dependencies. Fully Node-erasable TypeScript.
  */
+
+export type FluidViewMode = 'dye' | 'curl' | 'velocity' | 'pressure';
+export type FluidPlusRegime = 'fountains' | 'karman' | 'jets';
 
 export interface FluidGridState {
   size: number;
@@ -20,7 +24,12 @@ export interface FluidGridState {
   dens: Float32Array;
   dens0: Float32Array;
   curl: Float32Array;
+  pressure: Float32Array;
+  divergence: Float32Array;
+  obstacles: Uint8Array;
 }
+
+export const V_CAP = 10;
 
 export function IX(i: number, j: number, stride: number): number {
   return i + j * stride;
@@ -38,8 +47,101 @@ export function createFluidGrid(size: number): FluidGridState {
     v0: new Float32Array(count),
     dens: new Float32Array(count),
     dens0: new Float32Array(count),
-    curl: new Float32Array(count)
+    curl: new Float32Array(count),
+    pressure: new Float32Array(count),
+    divergence: new Float32Array(count),
+    obstacles: new Uint8Array(count)
   };
+}
+
+export function clearFluidGrid(state: FluidGridState, keepObstacles = false): void {
+  state.u.fill(0);
+  state.v.fill(0);
+  state.u0.fill(0);
+  state.v0.fill(0);
+  state.dens.fill(0);
+  state.dens0.fill(0);
+  state.curl.fill(0);
+  state.pressure.fill(0);
+  state.divergence.fill(0);
+  if (!keepObstacles) {
+    state.obstacles.fill(0);
+  }
+}
+
+export function setSolidCircleObstacle(
+  state: FluidGridState,
+  normX: number,
+  normY: number,
+  normRadius: number,
+  clearExisting = false
+): void {
+  const { size: N, stride, obstacles, u, v, dens } = state;
+  if (clearExisting) obstacles.fill(0);
+  const cx = normX * N;
+  const cy = normY * N;
+  const r = Math.max(1.5, normRadius * N);
+  const r2 = r * r;
+
+  for (let j = 1; j <= N; j++) {
+    const dy = j - cy;
+    for (let i = 1; i <= N; i++) {
+      const dx = i - cx;
+      if (dx * dx + dy * dy <= r2) {
+        const idx = IX(i, j, stride);
+        obstacles[idx] = 1;
+        u[idx] = 0;
+        v[idx] = 0;
+        dens[idx] = 0;
+      }
+    }
+  }
+}
+
+export function paintFluidObstacle(
+  state: FluidGridState,
+  normX: number,
+  normY: number,
+  radiusCells = 2,
+  erase = false
+): void {
+  const { size: N, stride, obstacles, u, v, dens } = state;
+  const cx = Math.max(2, Math.min(N - 1, Math.round(normX * N)));
+  const cy = Math.max(2, Math.min(N - 1, Math.round(normY * N)));
+  const r = Math.max(1, Math.round(radiusCells));
+  const r2 = r * r;
+
+  for (let dj = -r; dj <= r; dj++) {
+    const j = cy + dj;
+    if (j < 2 || j > N - 1) continue;
+    for (let di = -r; di <= r; di++) {
+      const i = cx + di;
+      if (i < 2 || i > N - 1) continue;
+      if (di * di + dj * dj <= r2) {
+        const idx = IX(i, j, stride);
+        obstacles[idx] = erase ? 0 : 1;
+        if (!erase) {
+          u[idx] = 0;
+          v[idx] = 0;
+          dens[idx] = 0;
+        }
+      }
+    }
+  }
+}
+
+export function enforceObstacles(state: FluidGridState): void {
+  const { size: N, stride, u, v, dens, obstacles } = state;
+  for (let j = 1; j <= N; j++) {
+    for (let i = 1; i <= N; i++) {
+      const idx = IX(i, j, stride);
+      if (obstacles[idx]) {
+        u[idx] = 0;
+        v[idx] = 0;
+        dens[idx] = 0;
+      }
+    }
+  }
 }
 
 export function setBnd(b: number, x: Float32Array, N: number, stride: number): void {
@@ -55,12 +157,27 @@ export function setBnd(b: number, x: Float32Array, N: number, stride: number): v
   x[IX(N + 1, N + 1, stride)] = 0.5 * (x[IX(N, N + 1, stride)] + x[IX(N + 1, N, stride)]);
 }
 
-export function linSolve(b: number, x: Float32Array, x0: Float32Array, a: number, c: number, N: number, stride: number, iters: number): void {
+export function linSolve(
+  b: number,
+  x: Float32Array,
+  x0: Float32Array,
+  a: number,
+  c: number,
+  N: number,
+  stride: number,
+  iters: number,
+  obstacles?: Uint8Array
+): void {
   const cRecip = 1.0 / c;
   for (let k = 0; k < iters; k++) {
     for (let j = 1; j <= N; j++) {
       for (let i = 1; i <= N; i++) {
-        x[IX(i, j, stride)] = (x0[IX(i, j, stride)] + a * (
+        const idx = IX(i, j, stride);
+        if (obstacles && obstacles[idx]) {
+          x[idx] = 0;
+          continue;
+        }
+        x[idx] = (x0[idx] + a * (
           x[IX(i - 1, j, stride)] + x[IX(i + 1, j, stride)] +
           x[IX(i, j - 1, stride)] + x[IX(i, j + 1, stride)]
         )) * cRecip;
@@ -70,17 +187,42 @@ export function linSolve(b: number, x: Float32Array, x0: Float32Array, a: number
   }
 }
 
-export function diffuse(b: number, x: Float32Array, x0: Float32Array, diff: number, dt: number, N: number, stride: number, iters: number): void {
+export function diffuse(
+  b: number,
+  x: Float32Array,
+  x0: Float32Array,
+  diff: number,
+  dt: number,
+  N: number,
+  stride: number,
+  iters: number,
+  obstacles?: Uint8Array
+): void {
   const a = dt * diff * N * N;
-  linSolve(b, x, x0, a, 1 + 4 * a, N, stride, iters);
+  linSolve(b, x, x0, a, 1 + 4 * a, N, stride, iters, obstacles);
 }
 
-export function advect(b: number, d: Float32Array, d0: Float32Array, u: Float32Array, v: Float32Array, dt: number, N: number, stride: number): void {
+export function advect(
+  b: number,
+  d: Float32Array,
+  d0: Float32Array,
+  u: Float32Array,
+  v: Float32Array,
+  dt: number,
+  N: number,
+  stride: number,
+  obstacles?: Uint8Array
+): void {
   const dt0 = dt * N;
   for (let j = 1; j <= N; j++) {
     for (let i = 1; i <= N; i++) {
-      let x = i - dt0 * u[IX(i, j, stride)];
-      let y = j - dt0 * v[IX(i, j, stride)];
+      const idx = IX(i, j, stride);
+      if (obstacles && obstacles[idx]) {
+        d[idx] = 0;
+        continue;
+      }
+      let x = i - dt0 * u[idx];
+      let y = j - dt0 * v[idx];
       if (x < 0.5) x = 0.5;
       if (x > N + 0.5) x = N + 0.5;
       const i0 = Math.floor(x);
@@ -93,7 +235,7 @@ export function advect(b: number, d: Float32Array, d0: Float32Array, u: Float32A
       const s0 = 1 - s1;
       const t1 = y - j0;
       const t0 = 1 - t1;
-      d[IX(i, j, stride)] =
+      d[idx] =
         s0 * (t0 * d0[IX(i0, j0, stride)] + t1 * d0[IX(i0, j1, stride)]) +
         s1 * (t0 * d0[IX(i1, j0, stride)] + t1 * d0[IX(i1, j1, stride)]);
     }
@@ -101,24 +243,45 @@ export function advect(b: number, d: Float32Array, d0: Float32Array, u: Float32A
   setBnd(b, d, N, stride);
 }
 
-export function project(u: Float32Array, v: Float32Array, p: Float32Array, div: Float32Array, N: number, stride: number, iters: number): void {
+export function project(
+  u: Float32Array,
+  v: Float32Array,
+  p: Float32Array,
+  div: Float32Array,
+  N: number,
+  stride: number,
+  iters: number,
+  obstacles?: Uint8Array
+): void {
   for (let j = 1; j <= N; j++) {
     for (let i = 1; i <= N; i++) {
-      div[IX(i, j, stride)] = -0.5 * (
+      const idx = IX(i, j, stride);
+      if (obstacles && obstacles[idx]) {
+        div[idx] = 0;
+        p[idx] = 0;
+        continue;
+      }
+      div[idx] = -0.5 * (
         u[IX(i + 1, j, stride)] - u[IX(i - 1, j, stride)] +
         v[IX(i, j + 1, stride)] - v[IX(i, j - 1, stride)]
       ) / N;
-      p[IX(i, j, stride)] = 0;
+      p[idx] = 0;
     }
   }
   setBnd(0, div, N, stride);
   setBnd(0, p, N, stride);
-  linSolve(0, p, div, 1, 4, N, stride, iters);
+  linSolve(0, p, div, 1, 4, N, stride, iters, obstacles);
 
   for (let j = 1; j <= N; j++) {
     for (let i = 1; i <= N; i++) {
-      u[IX(i, j, stride)] -= 0.5 * N * (p[IX(i + 1, j, stride)] - p[IX(i - 1, j, stride)]);
-      v[IX(i, j, stride)] -= 0.5 * N * (p[IX(i, j + 1, stride)] - p[IX(i, j - 1, stride)]);
+      const idx = IX(i, j, stride);
+      if (obstacles && obstacles[idx]) {
+        u[idx] = 0;
+        v[idx] = 0;
+        continue;
+      }
+      u[idx] -= 0.5 * N * (p[IX(i + 1, j, stride)] - p[IX(i - 1, j, stride)]);
+      v[idx] -= 0.5 * N * (p[IX(i, j + 1, stride)] - p[IX(i, j - 1, stride)]);
     }
   }
   setBnd(1, u, N, stride);
@@ -126,12 +289,16 @@ export function project(u: Float32Array, v: Float32Array, p: Float32Array, div: 
 }
 
 export function applyVorticityConfinement(state: FluidGridState, dt: number, strength: number): void {
-  const { size: N, stride, u, v, curl } = state;
-  if (strength <= 0) return;
+  const { size: N, stride, u, v, curl, obstacles } = state;
 
   for (let j = 1; j <= N; j++) {
     for (let i = 1; i <= N; i++) {
-      curl[IX(i, j, stride)] = 0.5 * (
+      const idx = IX(i, j, stride);
+      if (obstacles[idx]) {
+        curl[idx] = 0;
+        continue;
+      }
+      curl[idx] = 0.5 * (
         (v[IX(i + 1, j, stride)] - v[IX(i - 1, j, stride)]) -
         (u[IX(i, j + 1, stride)] - u[IX(i, j - 1, stride)])
       );
@@ -139,22 +306,32 @@ export function applyVorticityConfinement(state: FluidGridState, dt: number, str
   }
   setBnd(0, curl, N, stride);
 
-  for (let j = 1; j <= N; j++) {
-    for (let i = 1; i <= N; i++) {
+  if (strength <= 0) return;
+
+  for (let j = 2; j < N; j++) {
+    for (let i = 2; i < N; i++) {
+      const idx = IX(i, j, stride);
+      if (obstacles[idx]) continue;
       const dx = 0.5 * (Math.abs(curl[IX(i + 1, j, stride)]) - Math.abs(curl[IX(i - 1, j, stride)]));
       const dy = 0.5 * (Math.abs(curl[IX(i, j + 1, stride)]) - Math.abs(curl[IX(i, j - 1, stride)]));
       const len = Math.hypot(dx, dy) + 1e-6;
       const Nx = dx / len;
       const Ny = dy / len;
-      const c = curl[IX(i, j, stride)];
+      const c = curl[idx];
       const fx = strength * Ny * c;
       const fy = -strength * Nx * c;
-      u[IX(i, j, stride)] += fx * dt;
-      v[IX(i, j, stride)] += fy * dt;
+      u[idx] += fx * dt;
+      v[idx] += fy * dt;
     }
   }
   setBnd(1, u, N, stride);
   setBnd(2, v, N, stride);
+}
+
+export function addFluidVelocity(state: FluidGridState, idx: number, du: number, dv: number): void {
+  if (!Number.isFinite(du + dv) || state.obstacles[idx]) return;
+  state.u[idx] = Math.max(-V_CAP, Math.min(V_CAP, state.u[idx] + du));
+  state.v[idx] = Math.max(-V_CAP, Math.min(V_CAP, state.v[idx] + dv));
 }
 
 export function injectFluidImpulse(
@@ -166,9 +343,9 @@ export function injectFluidImpulse(
   dyeAmount: number,
   radius = 2.5
 ): void {
-  const { size: N, stride, u, v, dens } = state;
+  if (!Number.isFinite(normX + normY + vx + vy + dyeAmount)) return;
+  const { size: N, stride, dens, obstacles } = state;
   const speed = Math.hypot(vx, vy);
-  const V_CAP = 10;
   if (speed > V_CAP) {
     const s = V_CAP / speed;
     vx *= s;
@@ -186,16 +363,46 @@ export function injectFluidImpulse(
       if (i < 1 || i > N) continue;
       const d2 = di * di + dj * dj;
       if (d2 > r * r) continue;
-      const weight = Math.exp(-d2 / (0.5 * r * r));
       const idx = IX(i, j, stride);
-      u[idx] = Math.max(-V_CAP, Math.min(V_CAP, u[idx] + vx * weight));
-      v[idx] = Math.max(-V_CAP, Math.min(V_CAP, v[idx] + vy * weight));
+      if (obstacles[idx]) continue;
+      const weight = Math.exp(-d2 / (0.5 * r * r));
+      addFluidVelocity(state, idx, vx * weight, vy * weight);
       dens[idx] = Math.min(500, dens[idx] + dyeAmount * weight);
     }
   }
-  setBnd(1, u, N, stride);
-  setBnd(2, v, N, stride);
+  setBnd(1, state.u, N, stride);
+  setBnd(2, state.v, N, stride);
   setBnd(0, dens, N, stride);
+}
+
+export function injectPlusRegimeStep(
+  state: FluidGridState,
+  regime: FluidPlusRegime,
+  timeSec: number
+): void {
+  if (regime === 'fountains') {
+    const pts = [
+      { x: 0.25, y: 0.25, a: timeSec },
+      { x: 0.75, y: 0.25, a: -timeSec },
+      { x: 0.25, y: 0.75, a: -timeSec * 1.2 },
+      { x: 0.75, y: 0.75, a: timeSec * 1.2 }
+    ];
+    for (const pt of pts) {
+      injectFluidImpulse(state, pt.x, pt.y, Math.cos(pt.a) * 4.5, Math.sin(pt.a) * 4.5, 110, 2.2);
+    }
+  } else if (regime === 'karman') {
+    // Wind-tunnel stream from left boundary with slight vertical perturbation to trigger vortex shedding
+    const wobble = Math.sin(timeSec * 3.5) * 0.6;
+    for (let k = -2; k <= 2; k++) {
+      const ny = 0.5 + k * 0.065;
+      injectFluidImpulse(state, 0.06, ny, 7.5, wobble, 95, 1.8);
+    }
+  } else if (regime === 'jets') {
+    // Opposing twin smoke jets colliding in the center with counter-oscillation
+    const sway = Math.sin(timeSec * 2.2) * 1.8;
+    injectFluidImpulse(state, 0.12, 0.5, 8.2, sway, 135, 2.5);
+    injectFluidImpulse(state, 0.88, 0.5, -8.2, -sway, 135, 2.5);
+  }
 }
 
 export function stepFluidGrid(
@@ -204,24 +411,33 @@ export function stepFluidGrid(
   viscosity: number,
   diffusion: number,
   vorticityStrength: number,
-  solverIterations: number
+  solverIterations: number,
+  dissipation = 0.985
 ): void {
-  const { size: N, stride, u, v, u0, v0, dens, dens0 } = state;
+  const { size: N, stride, u, v, u0, v0, dens, dens0, pressure, divergence, obstacles } = state;
   const iters = Math.max(1, solverIterations);
 
+  enforceObstacles(state);
   applyVorticityConfinement(state, dt, vorticityStrength);
 
   // Velocity step
-  diffuse(1, u0, u, viscosity, dt, N, stride, iters);
-  diffuse(2, v0, v, viscosity, dt, N, stride, iters);
-  project(u0, v0, u, v, N, stride, iters);
-  advect(1, u, u0, u0, v0, dt, N, stride);
-  advect(2, v, v0, u0, v0, dt, N, stride);
-  project(u, v, u0, v0, N, stride, iters);
+  diffuse(1, u0, u, viscosity, dt, N, stride, iters, obstacles);
+  diffuse(2, v0, v, viscosity, dt, N, stride, iters, obstacles);
+  project(u0, v0, pressure, divergence, N, stride, iters, obstacles);
+  advect(1, u, u0, u0, v0, dt, N, stride, obstacles);
+  advect(2, v, v0, u0, v0, dt, N, stride, obstacles);
+  project(u, v, pressure, divergence, N, stride, iters, obstacles);
 
-  // Velocity capping for CFL stability & invariant bounds
-  const V_CAP = 12;
+  // Velocity capping & damping for CFL stability
+  const decay = Number.isFinite(dissipation) ? Math.max(0.9, Math.min(0.9995, dissipation)) : 0.985;
   for (let i = 0; i < u.length; i++) {
+    if (obstacles[i]) {
+      u[i] = 0;
+      v[i] = 0;
+      continue;
+    }
+    u[i] *= 0.997;
+    v[i] *= 0.997;
     if (u[i] > V_CAP) u[i] = V_CAP;
     else if (u[i] < -V_CAP) u[i] = -V_CAP;
     if (v[i] > V_CAP) v[i] = V_CAP;
@@ -229,13 +445,12 @@ export function stepFluidGrid(
   }
 
   // Density step
-  diffuse(0, dens0, dens, diffusion, dt, N, stride, iters);
-  advect(0, dens, dens0, u, v, dt, N, stride);
+  diffuse(0, dens0, dens, diffusion, dt, N, stride, iters, obstacles);
+  advect(0, dens, dens0, u, v, dt, N, stride, obstacles);
 
-  // Dissipation
-  const decay = 0.994;
+  // Dissipation decay
   for (let i = 0; i < dens.length; i++) {
-    dens[i] *= decay;
+    dens[i] = obstacles[i] ? 0 : dens[i] * decay;
   }
 }
 
@@ -243,10 +458,10 @@ export function stepFluidGrid(
  * Precomputed color palettes for high-speed rasterization (256 entries each).
  * 0: Cyan-Neon (Electric cyber cyan / magenta)
  * 1: Magma / Thermal Fire (Dark violet -> red -> yellow -> white)
- * 2: Viridis (Deep purple -> teal -> green -> yellow)
- * 3: Schlieren Vorticity (Vivid contrast optic schlieren)
+ * 2: Superfluid Deep Space (Indigo -> violet -> electric blue -> starlight)
+ * 3: Schlieren Matrix Optics (High-contrast interference schlieren / toxic emerald)
  */
-const PALETTE_LUTS: Uint8Array[] = (() => {
+export const PALETTE_LUTS: Uint8Array[] = (() => {
   const luts: Uint8Array[] = [];
 
   // 0: Cyan-Neon
@@ -259,7 +474,7 @@ const PALETTE_LUTS: Uint8Array[] = (() => {
   }
   luts.push(p0);
 
-  // 1: Magma
+  // 1: Magma / Thermal Fire
   const p1 = new Uint8Array(256 * 3);
   for (let i = 0; i < 256; i++) {
     const t = i / 255;
@@ -269,7 +484,7 @@ const PALETTE_LUTS: Uint8Array[] = (() => {
   }
   luts.push(p1);
 
-  // 2: Viridis
+  // 2: Superfluid Deep Space
   const p2 = new Uint8Array(256 * 3);
   for (let i = 0; i < 256; i++) {
     const t = i / 255;
@@ -279,7 +494,7 @@ const PALETTE_LUTS: Uint8Array[] = (() => {
   }
   luts.push(p2);
 
-  // 3: Schlieren
+  // 3: Schlieren Cyber
   const p3 = new Uint8Array(256 * 3);
   for (let i = 0; i < 256; i++) {
     const t = i / 255;
@@ -296,31 +511,75 @@ export function renderFluidToRgba(
   state: FluidGridState,
   rgbaOut: Uint8ClampedArray,
   paletteIndex: number,
-  showVelocityField = false
+  viewMode: FluidViewMode | boolean = 'dye'
 ): void {
-  const { size: N, stride, dens, curl } = state;
+  const { size: N, stride, u, v, dens, curl, pressure, obstacles } = state;
   const lut = PALETTE_LUTS[paletteIndex % PALETTE_LUTS.length] || PALETTE_LUTS[0];
+  const mode: FluidViewMode = typeof viewMode === 'boolean'
+    ? (viewMode ? 'velocity' : 'dye')
+    : viewMode;
 
   let outIdx = 0;
   for (let j = 1; j <= N; j++) {
     for (let i = 1; i <= N; i++) {
       const idx = IX(i, j, stride);
-      let intensity = dens[idx];
-      if (paletteIndex === 3) {
-        // Schlieren contrast mixes curl and density
-        intensity = Math.abs(curl[idx]) * 35 + dens[idx] * 0.5;
+
+      if (obstacles[idx]) {
+        // Brutalist hazard-striped solid obstacle cell
+        const stripe = ((i + j) & 2) !== 0;
+        rgbaOut[outIdx + 0] = stripe ? 255 : 42;
+        rgbaOut[outIdx + 1] = stripe ? 230 : 46;
+        rgbaOut[outIdx + 2] = stripe ? 0 : 54;
+        rgbaOut[outIdx + 3] = 255;
+        outIdx += 4;
+        continue;
       }
-      const val = Math.max(0, Math.min(255, Math.floor(intensity)));
 
-      const r = lut[val * 3 + 0];
-      const g = lut[val * 3 + 1];
-      const b = lut[val * 3 + 2];
-      const a = val > 2 ? 255 : Math.floor(val * 127);
-
-      rgbaOut[outIdx + 0] = r;
-      rgbaOut[outIdx + 1] = g;
-      rgbaOut[outIdx + 2] = b;
-      rgbaOut[outIdx + 3] = a;
+      if (mode === 'curl') {
+        const c = curl[idx] * 42;
+        const mag = Math.min(255, Math.floor(Math.abs(c)));
+        if (c >= 0) {
+          rgbaOut[outIdx + 0] = mag;
+          rgbaOut[outIdx + 1] = Math.floor(mag * 0.45);
+          rgbaOut[outIdx + 2] = Math.floor(mag * 0.15);
+        } else {
+          rgbaOut[outIdx + 0] = Math.floor(mag * 0.1);
+          rgbaOut[outIdx + 1] = Math.floor(mag * 0.75);
+          rgbaOut[outIdx + 2] = mag;
+        }
+        rgbaOut[outIdx + 3] = mag > 2 ? 255 : Math.floor(mag * 110);
+      } else if (mode === 'velocity') {
+        const speed = Math.hypot(u[idx], v[idx]);
+        const val = Math.max(0, Math.min(255, Math.floor(speed * 38)));
+        const angle = (Math.atan2(v[idx], u[idx]) + Math.PI) / (2 * Math.PI);
+        rgbaOut[outIdx + 0] = Math.min(255, Math.floor(val * (0.4 + 0.6 * Math.sin(angle * 6.28))));
+        rgbaOut[outIdx + 1] = Math.min(255, Math.floor(val * (0.4 + 0.6 * Math.cos(angle * 6.28))));
+        rgbaOut[outIdx + 2] = lut[val * 3 + 2];
+        rgbaOut[outIdx + 3] = val > 2 ? 255 : Math.floor(val * 110);
+      } else if (mode === 'pressure') {
+        const pVal = pressure[idx] * 900;
+        const mag = Math.min(255, Math.floor(Math.abs(pVal)));
+        if (pVal >= 0) {
+          rgbaOut[outIdx + 0] = mag;
+          rgbaOut[outIdx + 1] = Math.floor(mag * 0.85);
+          rgbaOut[outIdx + 2] = Math.floor(mag * 0.2);
+        } else {
+          rgbaOut[outIdx + 0] = Math.floor(mag * 0.35);
+          rgbaOut[outIdx + 1] = Math.floor(mag * 0.2);
+          rgbaOut[outIdx + 2] = mag;
+        }
+        rgbaOut[outIdx + 3] = mag > 2 ? 255 : Math.floor(mag * 110);
+      } else {
+        let intensity = dens[idx];
+        if (paletteIndex === 3) {
+          intensity = Math.abs(curl[idx]) * 35 + dens[idx] * 0.5;
+        }
+        const val = Math.max(0, Math.min(255, Math.floor(intensity)));
+        rgbaOut[outIdx + 0] = lut[val * 3 + 0];
+        rgbaOut[outIdx + 1] = lut[val * 3 + 1];
+        rgbaOut[outIdx + 2] = lut[val * 3 + 2];
+        rgbaOut[outIdx + 3] = val > 2 ? 255 : Math.floor(val * 127);
+      }
 
       outIdx += 4;
     }

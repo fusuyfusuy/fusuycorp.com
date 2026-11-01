@@ -1,14 +1,16 @@
 /**
  * Pure Functional Core for the Acoustic Modem & Telecom DSP Sandbox.
- * - Normalized unit-average-power IQ constellation mappings (FSK, QPSK, 16-QAM)
+ * - Normalized unit-average-power IQ constellation mappings (FSK, BPSK, QPSK, 16-QAM, 64-QAM)
  * - AWGN channel simulation via Box-Muller transform + Maximum-Likelihood minimum-distance slicer
  * - Exact Shannon-Hartley capacity and analytical erfc-based theoretical BER calculation
+ * - End-to-end ASCII packet modulation, AWGN channel corruption, and bit-level demodulation
+ * - Time-domain passband carrier, raised-cosine Eye Diagram, and voiceband PSD spectrum generators
  * - Sample-accurate passband modulated audio PCM synthesis
- * 
+ *
  * Zero DOM dependencies; 100% pure TypeScript operating on typed buffers.
  */
 
-export type ModemScheme = 'FSK' | 'QPSK' | 'QAM16';
+export type ModemScheme = 'FSK' | 'BPSK' | 'QPSK' | 'QAM16' | 'QAM64';
 
 export interface ConstellationPoint {
   i: number;
@@ -30,6 +32,30 @@ export interface ShannonMetrics {
   theoreticalBer: number;
 }
 
+export interface PacketTransmissionSummary {
+  txText: string;
+  rxText: string;
+  totalBits: number;
+  bitErrors: number;
+  empiricalBer: number;
+  rxI: Float32Array;
+  rxQ: Float32Array;
+  txSymbols: Uint8Array;
+  rxSymbols: Uint8Array;
+}
+
+/**
+ * Normalizes case-insensitive scheme identifiers into strict ModemScheme.
+ */
+export function normalizeModemScheme(raw: string | null | undefined): ModemScheme {
+  const upper = (raw || '').toUpperCase();
+  if (upper === 'FSK') return 'FSK';
+  if (upper === 'BPSK') return 'BPSK';
+  if (upper === 'QPSK') return 'QPSK';
+  if (upper === 'QAM64' || upper === '64QAM' || upper === '64-QAM') return 'QAM64';
+  return 'QAM16';
+}
+
 /**
  * Abramowitz & Stegun (7.1.26) rational Chebyshev approximation for complementary error function.
  * Max error < 1.5e-7 across full domain.
@@ -37,7 +63,10 @@ export interface ShannonMetrics {
 export function erfc(x: number): number {
   const z = Math.abs(x);
   const t = 1.0 / (1.0 + 0.3275911 * z);
-  const poly = t * (0.254829592 + t * (-0.284496736 + t * (1.421413741 + t * (-1.453152027 + t * 1.061405429))));
+  const poly =
+    t *
+    (0.254829592 +
+      t * (-0.284496736 + t * (1.421413741 + t * (-1.453152027 + t * 1.061405429))));
   const ans = poly * Math.exp(-z * z);
   return x >= 0 ? ans : 2.0 - ans;
 }
@@ -45,10 +74,13 @@ export function erfc(x: number): number {
 /**
  * Normalizes IQ constellation points so expected average power E[I^2 + Q^2] = 1.0.
  */
-export function mapConstellationSymbol(scheme: ModemScheme, symbolIndex: number): ConstellationPoint {
-  if (scheme === 'FSK') {
-    // 2-point unit-power constellation on I axis
-    const bit = (symbolIndex & 1);
+export function mapConstellationSymbol(
+  scheme: ModemScheme,
+  symbolIndex: number
+): ConstellationPoint {
+  if (scheme === 'FSK' || scheme === 'BPSK') {
+    // 2-point unit-power antipodal constellation on I axis
+    const bit = symbolIndex & 1;
     return {
       i: bit === 0 ? -1.0 : 1.0,
       q: 0.0,
@@ -56,15 +88,34 @@ export function mapConstellationSymbol(scheme: ModemScheme, symbolIndex: number)
   }
 
   if (scheme === 'QPSK') {
-    // 4-point unit-power Gray constellation: points at (+- 1/sqrt(2), +- 1/sqrt(2))
+    // 4-point unit-power constellation: points at (+- 1/sqrt(2), +- 1/sqrt(2))
     const s = ((symbolIndex % 4) + 4) % 4;
     const invSqrt2 = 1.0 / Math.SQRT2;
     switch (s) {
-      case 0: return { i: invSqrt2, q: invSqrt2 };
-      case 1: return { i: -invSqrt2, q: invSqrt2 };
-      case 2: return { i: -invSqrt2, q: -invSqrt2 };
-      default: return { i: invSqrt2, q: -invSqrt2 };
+      case 0:
+        return { i: invSqrt2, q: invSqrt2 };
+      case 1:
+        return { i: -invSqrt2, q: invSqrt2 };
+      case 2:
+        return { i: -invSqrt2, q: -invSqrt2 };
+      default:
+        return { i: invSqrt2, q: -invSqrt2 };
     }
+  }
+
+  if (scheme === 'QAM64') {
+    // 64-QAM: 64 points on 8x8 grid {-7, -5, -3, -1, 1, 3, 5, 7}^2
+    // Average power E[i^2 + q^2] = 42 -> normalized by 1 / sqrt(42)
+    const norm64 = 1.0 / Math.sqrt(42);
+    const s = ((symbolIndex % 64) + 64) % 64;
+    const col = s % 8;
+    const row = Math.floor(s / 8);
+    const iLevel = -7 + col * 2;
+    const qLevel = -7 + row * 2;
+    return {
+      i: iLevel * norm64,
+      q: qLevel * norm64,
+    };
   }
 
   // 16-QAM: 16 points on grid {-3, -1, 1, 3} x {-3, -1, 1, 3}
@@ -85,9 +136,32 @@ export function mapConstellationSymbol(scheme: ModemScheme, symbolIndex: number)
  */
 export function getAlphabetSize(scheme: ModemScheme): number {
   switch (scheme) {
-    case 'FSK': return 2;
-    case 'QPSK': return 4;
-    case 'QAM16': return 16;
+    case 'FSK':
+    case 'BPSK':
+      return 2;
+    case 'QPSK':
+      return 4;
+    case 'QAM16':
+      return 16;
+    case 'QAM64':
+      return 64;
+  }
+}
+
+/**
+ * Returns number of bits carried per symbol for a modulation scheme.
+ */
+export function getBitsPerSymbol(scheme: ModemScheme): number {
+  switch (scheme) {
+    case 'FSK':
+    case 'BPSK':
+      return 1;
+    case 'QPSK':
+      return 2;
+    case 'QAM16':
+      return 4;
+    case 'QAM64':
+      return 6;
   }
 }
 
@@ -104,7 +178,7 @@ export function transmitThroughAwgn(
   u2: number
 ): AwgnTransmissionResult {
   const tx = mapConstellationSymbol(scheme, symbolIndex);
-  
+
   // Guard against zero / non-positive logarithms
   const safeU1 = Math.max(1e-12, Math.min(0.9999999, u1));
   const safeU2 = Math.max(0, Math.min(0.9999999, u2));
@@ -163,14 +237,16 @@ export function computeShannonMetrics(
   const spectralEfficiency = Math.log2(1.0 + snrLinear);
 
   let theoreticalBer: number;
-  if (scheme === 'QAM16') {
-    // 16-QAM theoretical BER approximation
+  if (scheme === 'QAM64') {
+    theoreticalBer = (7.0 / 24.0) * erfc(Math.sqrt(snrLinear / 42.0));
+  } else if (scheme === 'QAM16') {
     theoreticalBer = 0.375 * erfc(Math.sqrt(snrLinear / 10.0));
   } else if (scheme === 'QPSK') {
-    // QPSK theoretical BER
     theoreticalBer = 0.5 * erfc(Math.sqrt(snrLinear / 2.0));
+  } else if (scheme === 'BPSK') {
+    theoreticalBer = 0.5 * erfc(Math.sqrt(snrLinear));
   } else {
-    // FSK theoretical coherent/orthogonal BER
+    // Coherent orthogonal binary FSK
     theoreticalBer = 0.5 * erfc(Math.sqrt(snrLinear / 4.0));
   }
 
@@ -199,18 +275,17 @@ export function synthesizeModemFramePcm(
   const twoPi = Math.PI * 2;
 
   if (scheme === 'FSK') {
-    // Continuous Phase Frequency Shift Keying (CPFSK)
-    const f0 = carrierHz - baud * 0.5; // space
-    const f1 = carrierHz + baud * 0.5; // mark
+    // Bell 202 Continuous Phase Frequency Shift Keying (Mark = 1200 Hz, Space = 2200 Hz)
+    const fSpace = 2200;
+    const fMark = 1200;
     let phase = 0;
     for (let s = 0; s < symbols.length; s++) {
       const bit = symbols[s] & 1;
-      const freq = bit === 0 ? f0 : f1;
+      const freq = bit === 1 ? fMark : fSpace;
       const phaseInc = (twoPi * freq) / sr;
       const offset = s * samplesPerSymbol;
       for (let i = 0; i < samplesPerSymbol; i++) {
         phase += phaseInc;
-        // Window edges to prevent click
         const win = Math.sin((Math.PI * i) / samplesPerSymbol);
         pcm[offset + i] = Math.sin(phase) * 0.65 * Math.min(1, win + 0.15);
       }
@@ -218,7 +293,7 @@ export function synthesizeModemFramePcm(
     return pcm;
   }
 
-  // QPSK & 16-QAM IQ Passband Modulation: s(t) = I*cos(wc*t) - Q*sin(wc*t)
+  // BPSK, QPSK, 16-QAM & 64-QAM IQ Passband Modulation: s(t) = I*cos(wc*t) - Q*sin(wc*t)
   const carrierInc = (twoPi * carrierHz) / sr;
   let phase = 0;
   for (let s = 0; s < symbols.length; s++) {
@@ -226,7 +301,6 @@ export function synthesizeModemFramePcm(
     const offset = s * samplesPerSymbol;
     for (let i = 0; i < samplesPerSymbol; i++) {
       phase += carrierInc;
-      // Raised cosine pulse shape
       const env = 0.5 * (1.0 - Math.cos((twoPi * i) / samplesPerSymbol));
       const sT = pt.i * Math.cos(phase) - pt.q * Math.sin(phase);
       pcm[offset + i] = sT * env * 0.75;
@@ -251,10 +325,27 @@ export function encodeAsciiToBits(text: string): Uint8Array {
 }
 
 /**
- * Groups bits into constellation symbols according to scheme (1, 2, or 4 bits per symbol).
+ * Decodes an array of bits (0 or 1) back into printable ASCII text.
+ */
+export function decodeBitsToAscii(bits: Uint8Array): string {
+  const numChars = Math.floor(bits.length / 8);
+  let out = '';
+  for (let c = 0; c < numChars; c++) {
+    let code = 0;
+    for (let b = 0; b < 8; b++) {
+      code = (code << 1) | (bits[c * 8 + b] & 1);
+    }
+    // Clamp non-printable control chars to '?' so corrupted bits visibly show errors
+    out += code >= 32 && code <= 126 ? String.fromCharCode(code) : '?';
+  }
+  return out;
+}
+
+/**
+ * Groups bits into constellation symbols according to scheme (1, 2, 4, or 6 bits per symbol).
  */
 export function packBitsToSymbols(bits: Uint8Array, scheme: ModemScheme): Uint8Array {
-  const bitsPerSymbol = scheme === 'FSK' ? 1 : scheme === 'QPSK' ? 2 : 4;
+  const bitsPerSymbol = getBitsPerSymbol(scheme);
   const numSymbols = Math.ceil(bits.length / bitsPerSymbol);
   const symbols = new Uint8Array(numSymbols);
 
@@ -269,4 +360,173 @@ export function packBitsToSymbols(bits: Uint8Array, scheme: ModemScheme): Uint8A
   }
 
   return symbols;
+}
+
+/**
+ * Unpacks constellation symbol indices back into a bit array of length totalBits.
+ */
+export function unpackSymbolsToBits(
+  symbols: Uint8Array,
+  scheme: ModemScheme,
+  totalBits: number
+): Uint8Array {
+  const bitsPerSymbol = getBitsPerSymbol(scheme);
+  const out = new Uint8Array(totalBits);
+  let bitIdx = 0;
+
+  for (let s = 0; s < symbols.length && bitIdx < totalBits; s++) {
+    const sym = symbols[s];
+    for (let b = bitsPerSymbol - 1; b >= 0 && bitIdx < totalBits; b--) {
+      out[bitIdx++] = (sym >> b) & 1;
+    }
+  }
+  return out;
+}
+
+/**
+ * Runs an entire ASCII frame through pack -> AWGN channel -> ML slicer -> bit unpack -> ASCII decode.
+ */
+export function transmitPacketThroughAwgn(
+  text: string,
+  scheme: ModemScheme,
+  snrDb: number,
+  rng: () => number = Math.random
+): PacketTransmissionSummary {
+  const txBits = encodeAsciiToBits(text);
+  const txSymbols = packBitsToSymbols(txBits, scheme);
+  const rxSymbols = new Uint8Array(txSymbols.length);
+  const rxI = new Float32Array(txSymbols.length);
+  const rxQ = new Float32Array(txSymbols.length);
+
+  for (let s = 0; s < txSymbols.length; s++) {
+    const res = transmitThroughAwgn(scheme, txSymbols[s], snrDb, rng(), rng());
+    rxSymbols[s] = res.decodedSymbol;
+    rxI[s] = res.rxI;
+    rxQ[s] = res.rxQ;
+  }
+
+  const rxBits = unpackSymbolsToBits(rxSymbols, scheme, txBits.length);
+  let bitErrors = 0;
+  for (let i = 0; i < txBits.length; i++) {
+    if (txBits[i] !== rxBits[i]) bitErrors++;
+  }
+
+  return {
+    txText: text,
+    rxText: decodeBitsToAscii(rxBits),
+    totalBits: txBits.length,
+    bitErrors,
+    empiricalBer: txBits.length > 0 ? bitErrors / txBits.length : 0,
+    rxI,
+    rxQ,
+    txSymbols,
+    rxSymbols,
+  };
+}
+
+/**
+ * Fills preallocated Float32Array buffers with raised-cosine interpolated I/Q baseband
+ * and passband carrier wave samples s(t) for Eye Diagram & Oscilloscope visualization.
+ */
+export function samplePassbandAndEyeBuffer(
+  scheme: ModemScheme,
+  snrDb: number,
+  phaseOffset: number,
+  outCarrier: Float32Array,
+  outEyeI: Float32Array,
+  outEyeQ: Float32Array
+): void {
+  const n = outCarrier.length;
+  const alphabet = getAlphabetSize(scheme);
+  const snrLinear = Math.pow(10, snrDb / 10);
+  const sigma = 1.0 / Math.sqrt(2.0 * Math.max(1e-9, snrLinear));
+  const samplesPerSym = 32;
+  const numSyms = Math.ceil(n / samplesPerSym) + 2;
+
+  let prevPt = mapConstellationSymbol(scheme, Math.floor(phaseOffset) % alphabet);
+  let currPt = mapConstellationSymbol(scheme, (Math.floor(phaseOffset) + 1) % alphabet);
+
+  for (let i = 0; i < n; i++) {
+    const symPos = i / samplesPerSym;
+    const symIdx = Math.floor(symPos);
+    const frac = symPos - symIdx;
+    if (i % samplesPerSym === 0) {
+      prevPt = currPt;
+      const deterministicSym = (symIdx * 7 + Math.floor(phaseOffset * 3)) % alphabet;
+      currPt = mapConstellationSymbol(scheme, deterministicSym);
+    }
+
+    // Raised-cosine smooth symbol transition
+    const mu = 0.5 * (1.0 - Math.cos(Math.PI * frac));
+    const deterministicNoise1 = Math.sin(i * 12.9898 + phaseOffset * 78.233) * sigma * 0.85;
+    const deterministicNoise2 = Math.cos(i * 4.1414 - phaseOffset * 31.71) * sigma * 0.85;
+
+    const baseI = prevPt.i * (1 - mu) + currPt.i * mu + deterministicNoise1;
+    const baseQ = prevPt.q * (1 - mu) + currPt.q * mu + deterministicNoise2;
+
+    outEyeI[i] = baseI;
+    outEyeQ[i] = baseQ;
+
+    if (scheme === 'FSK') {
+      const freqMult = baseI >= 0 ? 2.2 : 1.2;
+      outCarrier[i] = Math.sin((i * 0.35 * freqMult) + phaseOffset * 2.0) * 0.8 + deterministicNoise1 * 0.5;
+    } else {
+      const carrierPhase = i * 0.55 + phaseOffset * 3.0;
+      outCarrier[i] = baseI * Math.cos(carrierPhase) - baseQ * Math.sin(carrierPhase);
+    }
+  }
+  void numSyms;
+}
+
+/**
+ * Computes a normalized [0, 1] power spectral density (PSD) row across 0..4000 Hz voiceband
+ * into `outBins` for real-time spectral waterfall rendering.
+ */
+export function computeVoicebandSpectrumRow(
+  scheme: ModemScheme,
+  snrDb: number,
+  isConnected: boolean,
+  isTransmitting: boolean,
+  timeSec: number,
+  outBins: Float32Array
+): void {
+  const numBins = outBins.length;
+  // Noise floor rises as SNR drops
+  const noiseFloor = Math.max(0.03, Math.min(0.65, 0.48 - snrDb * 0.013));
+  const activityBoost = isTransmitting ? 1.0 : isConnected ? 0.82 : 0.45;
+
+  for (let b = 0; b < numBins; b++) {
+    const freqHz = (b / Math.max(1, numBins - 1)) * 4000;
+    const jitter =
+      (Math.sin(b * 19.31 + timeSec * 17.7) * 0.5 + 0.5) * noiseFloor * 0.75 +
+      noiseFloor * 0.5;
+    let signalPower = 0;
+
+    if (scheme === 'FSK') {
+      // Bell 202 dual peaks at 1200 Hz (Mark) and 2200 Hz (Space)
+      const d1200 = (freqHz - 1200) / 140;
+      const d2200 = (freqHz - 2200) / 140;
+      const alt = 0.5 + 0.5 * Math.sin(timeSec * 9.0);
+      signalPower =
+        (Math.exp(-0.5 * d1200 * d1200) * (0.4 + 0.6 * alt) +
+          Math.exp(-0.5 * d2200 * d2200) * (1.0 - 0.6 * alt)) *
+        activityBoost;
+    } else {
+      // QAM / PSK raised-cosine passband centered at 1800 Hz (bandwidth ~2400 Hz: 600..3000 Hz)
+      const dist = Math.abs(freqHz - 1800);
+      const halfBw = scheme === 'QAM64' ? 1350 : scheme === 'QAM16' ? 1200 : 950;
+      if (dist < halfBw) {
+        const roll = dist < halfBw * 0.65 ? 1.0 : 0.5 * (1 + Math.cos((Math.PI * (dist - halfBw * 0.65)) / (halfBw * 0.35)));
+        const ripple = 0.85 + 0.15 * Math.sin(b * 1.7 + timeSec * 11.0);
+        signalPower = roll * ripple * activityBoost;
+      }
+      // V.90 2100 Hz / 3000 Hz pilot carrier spike when connected
+      if (isConnected) {
+        const dPilot = (freqHz - 3000) / 55;
+        signalPower += Math.exp(-0.5 * dPilot * dPilot) * 0.45;
+      }
+    }
+
+    outBins[b] = Math.max(0, Math.min(1, signalPower + jitter));
+  }
 }

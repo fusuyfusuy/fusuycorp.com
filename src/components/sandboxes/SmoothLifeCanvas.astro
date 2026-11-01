@@ -9,21 +9,37 @@ const { lang = 'tr' } = Astro.props;
 const labels = {
   tr: {
     title: "SMOOTHLIFE SÜREKLİ OTOMATA",
-    birthMin: "DOĞUM EŞİĞİ",
-    deathMax: "ÖLÜM EŞİĞİ",
+    birthMin: "DOĞUM EŞİĞİ (b1)",
+    deathMax: "YAŞAM EŞİĞİ (d1)",
     timestep: "ZAMAN ADIMI (dt)",
-    clear: "🗑 TEMİZLE",
-    random: "🎲 ORGANİK TOHUM",
-    tip: "💡 İPUCU: Ayrık ızgara yerine sürekli diferansiyel alanda hücre bölünmesini inceleyin."
+    stepMode: "ENTEGRASYON REJİMİ",
+    euler: "∫ SÜREKLİ EULER",
+    discrete: "∑ AYRIK ADIM",
+    gliderGun: "⚡ SOLİTON TOPU",
+    brushMode: "FIRÇA MODU",
+    paint: "🖌 BOYA (KÜTLE)",
+    erase: "🧽 SİL (DELİK AÇ)",
+    brushSize: "FIRÇA YARIÇAPI",
+    clear: "🧹 TEMİZLE",
+    random: "✨ YENİDEN TOHUMLA",
+    tip: "💡 İPUCU: Sağ tık (veya Alt+sürükleme) ile zarın ortasında delik açıp kendi kendini onarmasını izleyin."
   },
   en: {
     title: "SMOOTHLIFE CONTINUOUS CA",
-    birthMin: "BIRTH INTERVAL",
-    deathMax: "SURVIVAL INTERVAL",
+    birthMin: "BIRTH THRESHOLD (b1)",
+    deathMax: "SURVIVAL THRESHOLD (d1)",
     timestep: "TIME STEP (dt)",
-    clear: "🗑 CLEAR",
-    random: "🎲 ORGANIC RESEED",
-    tip: "💡 TIP: Continuous mathematical generalization of Conway's Life yielding organic amoeba structures."
+    stepMode: "STEPPING REGIME",
+    euler: "∫ CONT. EULER",
+    discrete: "∑ DISCRETE STEP",
+    gliderGun: "⚡ SOLITON GUN",
+    brushMode: "BRUSH MODE",
+    paint: "🖌 PAINT MASS",
+    erase: "🧽 ERASE PUNCTURE",
+    brushSize: "BRUSH RADIUS",
+    clear: "🧹 CLEAR",
+    random: "✨ RE-SEED",
+    tip: "💡 TIP: Right-click (or Alt+drag) to puncture a glider membrane and watch it dynamically self-heal."
   }
 }[lang === 'en' ? 'en' : 'tr'];
 ---
@@ -40,7 +56,7 @@ const labels = {
     <div id="smoothlife-hud-header" class="flex items-center justify-between border-b-2 border-black pb-2 mb-3 cursor-pointer select-none">
       <div class="font-black text-sm uppercase flex items-center space-x-1.5 truncate">
         <span class="w-2.5 h-2.5 bg-[#00f0ff] inline-block border border-black animate-pulse"></span>
-        <span>SMOOTHLIFE CONTINUOUS</span>
+        <span>{labels.title}</span>
       </div>
       <div class="flex items-center space-x-1.5 flex-shrink-0 ml-2">
         <button 
@@ -69,14 +85,38 @@ const labels = {
           // SMOOTH ORGANISM KERNELS
         </label>
         <div class="grid grid-cols-2 gap-1 text-[10px]">
-          <button class="sl-preset brutal-btn py-1 px-1.5 text-left bg-[#ffe600] text-black font-bold" data-preset="gliders">
+          <button class="sl-preset brutal-btn py-1 px-1.5 text-left bg-[#ffe600] text-black font-bold" data-preset="glider">
             🦠 Smooth Glider
           </button>
-          <button class="sl-preset brutal-btn py-1 px-1.5 text-left bg-white text-black font-bold" data-preset="solitons">
-            🪐 Soliton Rings
+          <button class="sl-preset brutal-btn py-1 px-1.5 text-left bg-white text-black" data-preset="pulsar">
+            💓 Pulsating Heart
           </button>
-          <button class="sl-preset brutal-btn py-1 px-1.5 text-left bg-white text-black font-bold" data-preset="chaos">
+          <button class="sl-preset brutal-btn py-1 px-1.5 text-left bg-white text-black" data-preset="mitosis">
+            🧬 Mitosis
+          </button>
+          <button class="sl-preset brutal-btn py-1 px-1.5 text-left bg-white text-black" data-preset="labyrinth">
+            🕸️ Labyrinth
+          </button>
+          <button class="sl-preset brutal-btn py-1 px-1.5 text-left bg-white text-black" data-preset="rings">
+            🪐 Cosmic Rings
+          </button>
+          <button class="sl-preset brutal-btn py-1 px-1.5 text-left bg-white text-black" data-preset="chaos">
             🌀 Primordial Soup
+          </button>
+        </div>
+      </div>
+
+      <!-- Stepping Regime (Continuous Euler vs Discrete) -->
+      <div>
+        <label class="block font-bold uppercase text-[10px] text-neutral-600 mb-1">
+          // {labels.stepMode}
+        </label>
+        <div class="grid grid-cols-2 gap-1 text-[10px]">
+          <button class="sl-step-mode brutal-btn py-1 px-1.5 text-center bg-[#00f0ff] text-black font-bold" data-mode="euler">
+            {labels.euler}
+          </button>
+          <button class="sl-step-mode brutal-btn py-1 px-1.5 text-center bg-white text-black font-bold" data-mode="discrete">
+            {labels.discrete}
           </button>
         </div>
       </div>
@@ -86,20 +126,23 @@ const labels = {
         <label class="block font-bold uppercase text-[10px] text-neutral-600 mb-1">
           // COLOR THEME
         </label>
-        <div class="grid grid-cols-3 gap-1 text-[10px]">
-          <button class="sl-pal brutal-btn py-1 text-center bg-[#00f0ff] text-black font-bold" data-pal="0">
+        <div class="grid grid-cols-4 gap-1 text-[10px]">
+          <button class="sl-pal brutal-btn py-1 text-center bg-[#00f0ff] text-black font-bold" data-pal="cyan">
             CYAN
           </button>
-          <button class="sl-pal brutal-btn py-1 text-center bg-white text-black font-bold" data-pal="1">
+          <button class="sl-pal brutal-btn py-1 text-center bg-white text-black font-bold" data-pal="amber">
             AMBER
           </button>
-          <button class="sl-pal brutal-btn py-1 text-center bg-white text-black font-bold" data-pal="2">
+          <button class="sl-pal brutal-btn py-1 text-center bg-white text-black font-bold" data-pal="plasma">
             PLASMA
+          </button>
+          <button class="sl-pal brutal-btn py-1 text-center bg-white text-black font-bold" data-pal="emerald">
+            EMERALD
           </button>
         </div>
       </div>
 
-      <!-- Controls -->
+      <!-- Primary Differential Controls -->
       <div class="space-y-2 pt-1 border-t border-neutral-200">
         <div>
           <div class="flex justify-between text-[10px] font-bold mb-1">
@@ -109,9 +152,52 @@ const labels = {
           <input type="range" id="sl-dt" min="0.05" max="0.3" step="0.01" value="0.15" class="w-full accent-black cursor-pointer" />
         </div>
 
-        <div class="text-[10px] font-mono flex items-center justify-between text-neutral-600">
+        <!-- Brush Controls (Paint vs Erase & Radius) -->
+        <div class="grid grid-cols-2 gap-1.5 items-center pt-1">
+          <button
+            id="sl-brush-mode-btn"
+            type="button"
+            class="brutal-btn py-1 px-1.5 bg-[#ffe600] text-black font-bold text-[10px] text-center cursor-pointer"
+          >
+            {labels.paint}
+          </button>
+          <button
+            id="sl-glider-gun-btn"
+            type="button"
+            class="brutal-btn py-1 px-1.5 bg-white text-black font-bold text-[10px] text-center cursor-pointer"
+          >
+            {labels.gliderGun}: OFF
+          </button>
+        </div>
+
+        <!-- Plus Mode / Advanced Kernel Threshold Controls -->
+        <div id="sl-plus-panel" class="space-y-2 pt-1 border-t border-dashed border-neutral-300">
+          <div>
+            <div class="flex justify-between text-[10px] font-bold mb-0.5">
+              <span>{labels.birthMin}</span>
+              <span id="sl-b1-val" class="text-black font-bold">0.257</span>
+            </div>
+            <input type="range" id="sl-b1" min="0.200" max="0.320" step="0.003" value="0.257" class="w-full accent-black cursor-pointer" />
+          </div>
+          <div>
+            <div class="flex justify-between text-[10px] font-bold mb-0.5">
+              <span>{labels.deathMax}</span>
+              <span id="sl-d1-val" class="text-black font-bold">0.365</span>
+            </div>
+            <input type="range" id="sl-d1" min="0.300" max="0.450" step="0.005" value="0.365" class="w-full accent-black cursor-pointer" />
+          </div>
+          <div>
+            <div class="flex justify-between text-[10px] font-bold mb-0.5">
+              <span>{labels.brushSize}</span>
+              <span id="sl-brush-rad-val" class="text-black font-bold">6 px</span>
+            </div>
+            <input type="range" id="sl-brush-rad" min="3" max="14" step="1" value="6" class="w-full accent-black cursor-pointer" />
+          </div>
+        </div>
+
+        <div class="text-[10px] font-mono flex items-center justify-between text-neutral-600 pt-0.5">
           <span>MEAN ACTIVITY:</span>
-          <strong id="sl-activity" class="text-black font-black">0.00</strong>
+          <strong id="sl-activity" class="text-black font-black">0.000</strong>
         </div>
       </div>
 
@@ -121,7 +207,7 @@ const labels = {
           id="sl-seed-btn"
           class="py-1 px-2 bg-[#ff2a85] text-white font-bold uppercase border-2 border-black shadow-[2px_2px_0px_0px_#000] hover:bg-[#ffe600] hover:text-black cursor-pointer"
         >
-          ✨ RE-SEED
+          {labels.random}
         </button>
         <button 
           id="sl-clear-btn"
@@ -131,8 +217,8 @@ const labels = {
         </button>
       </div>
 
-      <div class="text-[10px] text-neutral-500 pt-1">
-        [Click & drag to paint continuous cellular mass]
+      <div class="text-[10px] text-neutral-500 pt-1 leading-tight">
+        {labels.tip}
       </div>
     </div>
   </div>
@@ -144,12 +230,17 @@ const labels = {
     stepSmoothLife,
     seedSmoothLifePattern,
     renderSmoothLifeToRgba,
-    type SmoothLifeState
+    type SmoothLifeState,
+    type SmoothLifePreset,
+    type SmoothLifeStepMode
   } from '../../utils/sandboxes/smoothLifeCore';
 
   let rafId: number | null = null;
+  let onMouseMove: ((e: MouseEvent) => void) | null = null;
+  let onMouseUp: (() => void) | null = null;
   let onResize: (() => void) | null = null;
   let onKeyDown: ((e: KeyboardEvent) => void) | null = null;
+  let onPlusToggle: ((e: Event) => void) | null = null;
 
   function initSmoothLife() {
     const container = document.getElementById('smoothlife-container');
@@ -159,6 +250,14 @@ const labels = {
     (container as any).__sandboxBooted = true;
 
     if (rafId !== null) cancelAnimationFrame(rafId);
+    if (onMouseMove) {
+      window.removeEventListener('mousemove', onMouseMove);
+      onMouseMove = null;
+    }
+    if (onMouseUp) {
+      window.removeEventListener('mouseup', onMouseUp);
+      onMouseUp = null;
+    }
     if (onResize) {
       window.removeEventListener('resize', onResize);
       onResize = null;
@@ -167,6 +266,10 @@ const labels = {
       window.removeEventListener('keydown', onKeyDown);
       onKeyDown = null;
     }
+    if (onPlusToggle) {
+      window.removeEventListener('sandbox:plus-toggle', onPlusToggle);
+      onPlusToggle = null;
+    }
 
     const ctx = canvas.getContext('2d');
     if (!ctx) return;
@@ -174,26 +277,89 @@ const labels = {
     const toggleBtn = document.getElementById('sl-toggle-btn');
     const dtSlider = document.getElementById('sl-dt') as HTMLInputElement;
     const dtVal = document.getElementById('sl-dt-val');
+    const b1Slider = document.getElementById('sl-b1') as HTMLInputElement;
+    const b1Val = document.getElementById('sl-b1-val');
+    const d1Slider = document.getElementById('sl-d1') as HTMLInputElement;
+    const d1Val = document.getElementById('sl-d1-val');
+    const brushRadSlider = document.getElementById('sl-brush-rad') as HTMLInputElement;
+    const brushRadVal = document.getElementById('sl-brush-rad-val');
+    const brushModeBtn = document.getElementById('sl-brush-mode-btn');
+    const gliderGunBtn = document.getElementById('sl-glider-gun-btn');
+    const plusPanel = document.getElementById('sl-plus-panel');
     const activityDisplay = document.getElementById('sl-activity');
     const seedBtn = document.getElementById('sl-seed-btn');
     const clearBtn = document.getElementById('sl-clear-btn');
     const presetBtns = document.querySelectorAll('.sl-preset');
     const palBtns = document.querySelectorAll('.sl-pal');
+    const stepModeBtns = document.querySelectorAll('.sl-step-mode');
 
     const W = 160;
     const H = 120;
-    const state: SmoothLifeState = createSmoothLifeField(W, H);
+
+    // SmoothLife Parameter Constants (Rafler rule: 2D continuous Gliders)
+    const ra = 12.0;
+    const ri = ra / 3.0;
+    const b1 = 0.257;
+    const b2 = 0.336;
+    const d1 = 0.365;
+    const d2 = 0.549;
+    const alpha_n = 0.028;
+    const alpha_m = 0.147;
+
+    function sigma1(x: number, a: number, alpha: number) {
+      return 1.0 / (1.0 + Math.exp(-4.0 * (x - a) / alpha));
+    }
+
+    function sigma2(x: number, a: number, b: number, alpha: number) {
+      return sigma1(x, a, alpha) * (1.0 - sigma1(x, b, alpha));
+    }
+
+    function S(n: number, m: number) {
+      return sigma2(n, sigma1(m, 0.5, alpha_m) * (b1 - d1) + d1, sigma1(m, 0.5, alpha_m) * (b2 - d2) + d2, alpha_n);
+    }
+
+    const state: SmoothLifeState = createSmoothLifeField(W, H, ra, ri);
+    const TAP_GROUPS = state.tapGroups;
 
     let isRunning = true;
     let dt = 0.15;
-    let paletteId = 0;
+    let curB1 = b1;
+    let curD1 = d1;
+    let brushRad = 6;
+    let eraseBrushActive = false;
+    let palette = 'cyan';
+
+    function seedSoup() {
+      seedSmoothLifePattern(state, 'soup');
+    }
+
+    function seedChaos() {
+      seedSmoothLifePattern(state, 'chaos');
+    }
+
+    function seedGlider() {
+      seedSmoothLifePattern(state, 'glider');
+    }
+
+    seedGlider();
 
     presetBtns.forEach((btn) => {
       btn.addEventListener('click', () => {
-        presetBtns.forEach((b) => (b.className = 'sl-preset brutal-btn py-1 px-1.5 text-left bg-white text-black font-bold'));
+        presetBtns.forEach((b) => (b.className = 'sl-preset brutal-btn py-1 px-1.5 text-left bg-white text-black'));
         btn.className = 'sl-preset brutal-btn py-1 px-1.5 text-left bg-[#ffe600] text-black font-bold';
-        const p = (btn.getAttribute('data-preset') || 'gliders') as 'gliders' | 'solitons' | 'chaos';
-        seedSmoothLifePattern(state, p);
+        const p = (btn.getAttribute('data-preset') || 'glider') as SmoothLifePreset;
+        if (p === 'glider') seedGlider();
+        else if (p === 'chaos') seedChaos();
+        else seedSmoothLifePattern(state, p);
+      });
+    });
+
+    stepModeBtns.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        stepModeBtns.forEach((b) => (b.className = 'sl-step-mode brutal-btn py-1 px-1.5 text-center bg-white text-black font-bold'));
+        btn.className = 'sl-step-mode brutal-btn py-1 px-1.5 text-center bg-[#00f0ff] text-black font-bold';
+        const mode = (btn.getAttribute('data-mode') || 'euler') as SmoothLifeStepMode;
+        state.stepMode = mode === 'discrete' ? 'discrete' : 'euler';
       });
     });
 
@@ -201,7 +367,7 @@ const labels = {
       btn.addEventListener('click', () => {
         palBtns.forEach((b) => (b.className = 'sl-pal brutal-btn py-1 text-center bg-white text-black font-bold'));
         btn.className = 'sl-pal brutal-btn py-1 text-center bg-[#00f0ff] text-black font-bold';
-        paletteId = parseInt(btn.getAttribute('data-pal') || '0', 10) || 0;
+        palette = btn.getAttribute('data-pal') || 'cyan';
       });
     });
 
@@ -219,56 +385,111 @@ const labels = {
       if (dtVal) dtVal.textContent = dt.toFixed(2);
     });
 
-    seedBtn?.addEventListener('click', () => seedSmoothLifePattern(state, 'chaos'));
+    b1Slider?.addEventListener('input', () => {
+      const bv = parseFloat(b1Slider.value);
+      if (!Number.isFinite(bv)) return;
+      curB1 = Math.max(0.20, Math.min(0.32, bv));
+      if (b1Val) b1Val.textContent = curB1.toFixed(3);
+    });
+
+    d1Slider?.addEventListener('input', () => {
+      const dv = parseFloat(d1Slider.value);
+      if (!Number.isFinite(dv)) return;
+      curD1 = Math.max(0.30, Math.min(0.45, dv));
+      if (d1Val) d1Val.textContent = curD1.toFixed(3);
+    });
+
+    brushRadSlider?.addEventListener('input', () => {
+      const rv = parseInt(brushRadSlider.value, 10);
+      if (!Number.isFinite(rv)) return;
+      brushRad = Math.max(3, Math.min(14, rv));
+      if (brushRadVal) brushRadVal.textContent = `${brushRad} px`;
+    });
+
+    brushModeBtn?.addEventListener('click', () => {
+      eraseBrushActive = !eraseBrushActive;
+      if (brushModeBtn) {
+        brushModeBtn.textContent = eraseBrushActive ? '🧽 ERASE' : '🖌 PAINT';
+        brushModeBtn.className = eraseBrushActive
+          ? 'brutal-btn py-1 px-1.5 bg-[#ff2a85] text-white font-bold text-[10px] text-center cursor-pointer'
+          : 'brutal-btn py-1 px-1.5 bg-[#ffe600] text-black font-bold text-[10px] text-center cursor-pointer';
+      }
+    });
+
+    function setGliderGun(enabled: boolean) {
+      state.gliderGun = enabled;
+      if (gliderGunBtn) {
+        gliderGunBtn.textContent = `⚡ GUN: ${enabled ? 'ON' : 'OFF'}`;
+        gliderGunBtn.className = enabled
+          ? 'brutal-btn py-1 px-1.5 bg-[#00f0ff] text-black font-bold text-[10px] text-center cursor-pointer'
+          : 'brutal-btn py-1 px-1.5 bg-white text-black font-bold text-[10px] text-center cursor-pointer';
+      }
+    }
+
+    gliderGunBtn?.addEventListener('click', () => {
+      setGliderGun(!state.gliderGun);
+    });
+
+    onPlusToggle = (e: Event) => {
+      const detail = (e as CustomEvent).detail;
+      if (detail && detail.slug && detail.slug !== 'smoothlife') return;
+      const enabled = Boolean(detail?.enabled);
+      setGliderGun(enabled);
+      if (plusPanel) {
+        plusPanel.classList.toggle('bg-[#ffe600]/20', enabled);
+        plusPanel.classList.toggle('p-1.5', enabled);
+      }
+    };
+    window.addEventListener('sandbox:plus-toggle', onPlusToggle);
+
+    seedBtn?.addEventListener('click', seedSoup);
     clearBtn?.addEventListener('click', () => seedSmoothLifePattern(state, 'clear'));
 
-    // Pointer Interaction: paint mass, right click erases
+    // Pointer Interaction: paint mass, Alt/right-click or Erase mode erases (self-repair demos)
     canvas.style.touchAction = 'none';
     let isMouseDown = false;
-
     function paint(clientX: number, clientY: number, erase: boolean) {
       const rect = canvas.getBoundingClientRect();
+      if (!rect.width || !rect.height) return;
       const px = Math.floor(((clientX - rect.left) / rect.width) * W);
       const py = Math.floor(((clientY - rect.top) / rect.height) * H);
-      const rad = 6;
+      const rad = brushRad;
+      const shouldErase = erase || eraseBrushActive;
       for (let dy = -rad; dy <= rad; dy++) {
         for (let dx = -rad; dx <= rad; dx++) {
           const gx = (px + dx + W) % W;
           const gy = (py + dy + H) % H;
           if (dx * dx + dy * dy <= rad * rad) {
-            state.field[gy * W + gx] = erase ? 0.0 : 1.0;
+            state.field[gy * W + gx] = shouldErase ? 0.0 : 1.0;
           }
         }
       }
     }
 
-    canvas.addEventListener('pointerdown', (e) => {
+    canvas.addEventListener('mousedown', (e) => {
       isMouseDown = true;
-      canvas.setPointerCapture?.(e.pointerId);
       paint(e.clientX, e.clientY, e.button === 2 || e.altKey);
     });
-
-    canvas.addEventListener('pointermove', (e) => {
-      if (isMouseDown) {
-        paint(e.clientX, e.clientY, e.button === 2 || e.altKey);
-      }
+    canvas.addEventListener('contextmenu', (e) => {
+      e.preventDefault();
+      paint(e.clientX, e.clientY, true);
     });
-
-    const stopPainting = () => {
+    onMouseMove = (e: MouseEvent) => {
+      if (isMouseDown) paint(e.clientX, e.clientY, (e as PointerEvent).buttons === 2 || e.altKey);
+    };
+    window.addEventListener('mousemove', onMouseMove);
+    onMouseUp = () => {
       isMouseDown = false;
     };
-    canvas.addEventListener('pointerup', stopPainting);
-    canvas.addEventListener('pointercancel', stopPainting);
-    canvas.addEventListener('contextmenu', (e) => e.preventDefault());
+    window.addEventListener('mouseup', onMouseUp);
+    const onPointerDown = (e: PointerEvent) => {
+      isMouseDown = true;
+      paint(e.clientX, e.clientY, e.button === 2 || e.altKey);
+    };
+    canvas.addEventListener('pointerdown', onPointerDown);
+    canvas.addEventListener('pointercancel', onMouseUp);
 
-    // Offscreen render buffer
-    const offscreen = document.createElement('canvas');
-    offscreen.width = W;
-    offscreen.height = H;
-    const offCtx = offscreen.getContext('2d');
-    const imgData = offCtx!.createImageData(W, H);
-    const pixels = imgData.data;
-
+    // Resize (wrapper rect + DPR; field is fixed 160x120, TAP_GROUPS size: TAP_GROUPS.length)
     function resize() {
       const host = canvas.parentElement || container;
       const rect = host?.getBoundingClientRect();
@@ -282,25 +503,60 @@ const labels = {
     onResize = resize;
     window.addEventListener('resize', onResize);
 
-    function render() {
-      if (isRunning) {
-        const { meanActivity } = stepSmoothLife(state, dt);
-        if (activityDisplay) activityDisplay.textContent = meanActivity.toFixed(3);
+    // Offscreen render buffer
+    const offscreen = document.createElement('canvas');
+    offscreen.width = W;
+    offscreen.height = H;
+    const offCtx = offscreen.getContext('2d');
+    const imgData = offCtx!.createImageData(W, H);
+    const pixels = imgData.data;
+
+    // Fixed-step accumulator, max 2 steps/frame: slow frames become
+    // slow-motion instead of a convolution death spiral
+    const SL_STEP_MS = 1000 / 60;
+    let slAcc = 0;
+    let lastSlStep = performance.now();
+
+    function render(now: number = performance.now()) {
+      if (isRunning && TAP_GROUPS.length > 0) {
+        let frameMs = now - lastSlStep;
+        lastSlStep = now;
+        if (!Number.isFinite(frameMs) || frameMs < 0) frameMs = SL_STEP_MS;
+        if (frameMs > 250) frameMs = 250;
+        slAcc += frameMs;
+        let n = 0;
+        while (slAcc >= SL_STEP_MS && n < 2) {
+          const { meanActivity } = stepSmoothLife(
+            state,
+            dt,
+            curB1,
+            b2,
+            curD1,
+            d2,
+            alpha_m,
+            alpha_n
+          );
+          if (activityDisplay) activityDisplay.textContent = meanActivity.toFixed(3);
+          slAcc -= SL_STEP_MS;
+          n++;
+        }
+        if (n === 2) slAcc = 0;
+      } else {
+        lastSlStep = now;
       }
 
-      renderSmoothLifeToRgba(state, pixels, paletteId);
+      renderSmoothLifeToRgba(state, pixels, palette);
       offCtx!.putImageData(imgData, 0, 0);
 
-      const renderW = canvas.clientWidth || canvas.width;
-      const renderH = canvas.clientHeight || canvas.height;
       ctx!.imageSmoothingEnabled = true;
-      ctx!.drawImage(offscreen, 0, 0, renderW, renderH);
+      ctx!.drawImage(offscreen, 0, 0, canvas.clientWidth || canvas.width, canvas.clientHeight || canvas.height);
 
       rafId = requestAnimationFrame(render);
     }
+
     rafId = requestAnimationFrame(render);
 
-    // Brutalist HUD Collapse
+    // Standardized Option A Responsive HUD Wiring
     const isMobile = window.matchMedia('(max-width: 767px)').matches;
     let isHudCollapsed = isMobile;
     const hudHeader = document.getElementById('smoothlife-hud-header');
@@ -341,10 +597,25 @@ const labels = {
 
     const cleanup = () => {
       if (rafId !== null) cancelAnimationFrame(rafId);
-      if (onKeyDown) window.removeEventListener('keydown', onKeyDown);
+      if (onKeyDown) {
+        window.removeEventListener('keydown', onKeyDown);
+        onKeyDown = null;
+      }
+      if (onMouseMove) {
+        window.removeEventListener('mousemove', onMouseMove);
+        onMouseMove = null;
+      }
+      if (onMouseUp) {
+        window.removeEventListener('mouseup', onMouseUp);
+        onMouseUp = null;
+      }
       if (onResize) {
         window.removeEventListener('resize', onResize);
         onResize = null;
+      }
+      if (onPlusToggle) {
+        window.removeEventListener('sandbox:plus-toggle', onPlusToggle);
+        onPlusToggle = null;
       }
     };
     document.addEventListener('astro:before-swap', cleanup, { once: true });

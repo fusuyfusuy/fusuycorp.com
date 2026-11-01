@@ -203,6 +203,8 @@ export function synthesizeChiptuneVoicePcm(
   const duty = waveType === 'pulse12' ? 0.125 : waveType === 'pulse25' ? 0.25 : 0.50;
   const steps = (bitcrushBits >= 1 && bitcrushBits <= 15) ? Math.pow(2, bitcrushBits - 1) : 0;
   const attackSamples = Math.max(1, Math.floor(sr * 0.002));
+  const noiseHoldSamples = Math.max(1, Math.round(sr / 12000));
+  let heldNoise = -0.75;
 
   for (let i = 0; i < length; i++) {
     const t = i / sr;
@@ -230,9 +232,12 @@ export function synthesizeChiptuneVoicePcm(
       }
 
       case 'noise': {
-        const stepRes = stepLfsr15(lfsrState, false);
-        lfsrState = stepRes.nextState;
-        s = stepRes.out === 1 ? 0.75 : -0.75;
+        if (i % noiseHoldSamples === 0) {
+          const stepRes = stepLfsr15(lfsrState, false);
+          lfsrState = stepRes.nextState;
+          heldNoise = stepRes.out === 1 ? 0.75 : -0.75;
+        }
+        s = heldNoise;
         break;
       }
 

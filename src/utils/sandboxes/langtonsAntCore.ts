@@ -1,7 +1,8 @@
 /**
  * Pure Functional Core for Langton's Ant & Multi-Color Turmite Automata.
  * - Simulates 2D discrete grid navigation with emergent highways and order-out-of-chaos.
- * - Supports arbitrary multi-color rulesets ('RL', 'RLR', 'LLRR', 'RRLLLRLLLRRR').
+ * - Supports arbitrary multi-color rulesets ('RL', 'RLR', 'LLRR', 'LRRRRRLLR', 'RRLLLRLLLRRR', 'LLRRRLRLRLLR').
+ * - Supports multi-ant colony formations and 10,400-step emergent highway phase detection.
  * - Zero DOM / zero window dependencies. Pure Node-erasable TypeScript.
  */
 
@@ -11,6 +12,9 @@ export interface AntAgent {
   dir: number; // 0=Up, 1=Right, 2=Down, 3=Left
   color?: string;
 }
+
+export type ColonyFormation = 'single' | 'quad-collision' | 'ring-8';
+export type EmergentPhase = 'SYMMETRY' | 'CHAOS' | 'HIGHWAY' | 'COLONY';
 
 /**
  * Parses a string of 'L' and 'R' instructions into a Uint8Array of turns.
@@ -44,13 +48,13 @@ export function stepLangtonsAnts(
   stepsPerBatch: number
 ): number {
   const numRules = ruleTurns.length;
-  if (numRules === 0 || ants.length === 0 || stepsPerBatch <= 0) return 0;
+  const numAnts = ants.length;
+  if (numRules === 0 || numAnts === 0 || stepsPerBatch <= 0) return 0;
 
-  const antCount = ants.length;
   let totalSteps = 0;
 
   for (let s = 0; s < stepsPerBatch; s++) {
-    for (let a = 0; a < antCount; a++) {
+    for (let a = 0; a < numAnts; a++) {
       const ant = ants[a];
       const idx = ant.y * cols + ant.x;
       const state = grid[idx];
@@ -66,7 +70,7 @@ export function stepLangtonsAnts(
       // Cycle cell state
       grid[idx] = (state + 1) % numRules;
 
-      // Advance ant with toroidal wrap
+      // Advance ant with toroidal topology wrap
       if (ant.dir === 0) {
         ant.y = (ant.y - 1 + rows) % rows;
       } else if (ant.dir === 1) {
@@ -85,17 +89,90 @@ export function stepLangtonsAnts(
 }
 
 /**
- * Curated 8-color palette for multi-color turmites.
+ * Generates deterministic multi-ant colony formations on the grid.
+ */
+export function spawnColonyFormation(
+  cols: number,
+  rows: number,
+  formation: ColonyFormation = 'single'
+): AntAgent[] {
+  const cx = Math.floor(cols / 2);
+  const cy = Math.floor(rows / 2);
+
+  if (formation === 'quad-collision') {
+    const offset = Math.max(8, Math.floor(Math.min(cols, rows) * 0.12));
+    return [
+      { x: cx - offset, y: cy - offset, dir: 1, color: '#ffe600' },
+      { x: cx + offset, y: cy - offset, dir: 2, color: '#00f0ff' },
+      { x: cx + offset, y: cy + offset, dir: 3, color: '#ff2a85' },
+      { x: cx - offset, y: cy + offset, dir: 0, color: '#10b981' }
+    ];
+  }
+
+  if (formation === 'ring-8') {
+    const radius = Math.max(14, Math.floor(Math.min(cols, rows) * 0.2));
+    const colors = ['#ffe600', '#00f0ff', '#ff2a85', '#10b981', '#a855f7', '#f97316', '#ffffff', '#38bdf8'];
+    const ring: AntAgent[] = [];
+    for (let i = 0; i < 8; i++) {
+      const angle = (i * Math.PI) / 4;
+      const x = Math.max(0, Math.min(cols - 1, Math.round(cx + Math.cos(angle) * radius)));
+      const y = Math.max(0, Math.min(rows - 1, Math.round(cy + Math.sin(angle) * radius)));
+      ring.push({ x, y, dir: (i + 2) & 3, color: colors[i] });
+    }
+    return ring;
+  }
+
+  return [{ x: cx, y: cy, dir: 0, color: '#ffffff' }];
+}
+
+/**
+ * Classifies the current dynamical phase of the Turmite simulation.
+ * Classic 'RL' Langton's Ant transitions from early symmetry (<500) to chaos (500..10,399)
+ * and locks into a 104-step periodic diagonal highway at ~10,400 steps.
+ */
+export function detectHighwayPhase(
+  ruleStr: string,
+  totalSteps: number,
+  numAnts: number
+): EmergentPhase {
+  if (numAnts > 1) return 'COLONY';
+  const clean = (ruleStr || 'RL').toUpperCase().replace(/[^LR]/g, '');
+  if (clean === 'RL' || clean === 'LR') {
+    if (totalSteps < 500) return 'SYMMETRY';
+    if (totalSteps >= 10400) return 'HIGHWAY';
+    return 'CHAOS';
+  }
+  if (clean === 'LLRR' || clean === 'RRLLLRLLLRRR') {
+    return 'SYMMETRY';
+  }
+  if (clean === 'LLRRRLRLRLLR' || clean === 'LRRRRRLLR') {
+    return totalSteps >= 10400 ? 'HIGHWAY' : 'CHAOS';
+  }
+  return 'CHAOS';
+}
+
+/**
+ * Curated 16-color palette for multi-color turmites.
+ * Index 0 is reserved for unvisited background cells; states >= 1 cycle through 1..15
+ * so active cells in 9- to 12-state rules never vanish into the background.
  */
 export const TURMITE_PALETTE: number[][] = [
-  [5, 6, 8],        // State 0: Void black
-  [255, 230, 0],    // State 1: Yellow
-  [0, 240, 255],    // State 2: Cyan
-  [255, 42, 133],   // State 3: Pink
-  [16, 185, 129],   // State 4: Emerald green
-  [168, 85, 247],   // State 5: Violet purple
-  [249, 115, 22],   // State 6: Amber orange
-  [255, 255, 255]   // State 7: Saturated white
+  [5, 6, 8],        // State 0: Void black (unvisited)
+  [255, 230, 0],    // State 1: Brutal Yellow
+  [0, 240, 255],    // State 2: Electric Cyan
+  [255, 42, 133],   // State 3: Neon Magenta
+  [16, 185, 129],   // State 4: Emerald Green
+  [168, 85, 247],   // State 5: Violet Purple
+  [249, 115, 22],   // State 6: Amber Orange
+  [255, 255, 255],  // State 7: Pure White
+  [59, 130, 246],   // State 8: Cobalt Blue
+  [236, 72, 153],   // State 9: Hot Rose
+  [132, 204, 22],   // State 10: Acid Lime
+  [20, 184, 166],   // State 11: Teal
+  [244, 63, 94],    // State 12: Crimson
+  [234, 179, 8],    // State 13: Gold
+  [139, 92, 246],   // State 14: Indigo
+  [217, 70, 239]    // State 15: Fuchsia
 ];
 
 /**
@@ -107,10 +184,11 @@ export function renderLangtonsAntToRgba(
   palette = TURMITE_PALETTE
 ): void {
   const len = grid.length;
-  const numColors = palette.length;
+  const activeColors = Math.max(1, palette.length - 1);
 
   for (let i = 0; i < len; i++) {
-    const color = palette[grid[i] % numColors];
+    const state = grid[i];
+    const color = state === 0 ? palette[0] : palette[1 + ((state - 1) % activeColors)];
     const pIdx = i * 4;
     rgbaOut[pIdx] = color[0];
     rgbaOut[pIdx + 1] = color[1];

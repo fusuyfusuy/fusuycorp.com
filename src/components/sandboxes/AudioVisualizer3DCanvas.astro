@@ -70,32 +70,38 @@ const labels = {
           // SYNTHESIS GENERATOR
         </label>
         <div class="grid grid-cols-2 gap-1 text-[10px]">
-          <button type="button" class="vis-track brutal-btn py-1 px-1.5 text-left bg-[#ffe600] text-black font-bold" data-track="acid">
-            ⚡ 303 Acid Bass
-          </button>
-          <button type="button" class="vis-track brutal-btn py-1 px-1.5 text-left bg-white text-black font-bold" data-track="synthwave">
+          <button type="button" class="vis-track brutal-btn py-1 px-1.5 text-left bg-[#ffe600] text-black font-bold" data-track="synthwave">
             🌆 Synthwave Arp
           </button>
           <button type="button" class="vis-track brutal-btn py-1 px-1.5 text-left bg-white text-black font-bold" data-track="subbass">
-            🔊 808 Sub Bass
+            ⚡ 808 Sub Bass
           </button>
           <button type="button" class="vis-track brutal-btn py-1 px-1.5 text-left bg-white text-black font-bold" data-track="chords">
             🎹 Cyber Chords
           </button>
+          <button type="button" class="vis-track brutal-btn py-1 px-1.5 text-left bg-white text-black font-bold" data-track="sweep">
+            🌀 Filter Sweep
+          </button>
+          <button type="button" class="vis-track brutal-btn py-1 px-1.5 text-left bg-white text-black font-bold col-span-2" data-track="acid">
+            🧪 303 Acid Bass (SVF Stereo)
+          </button>
         </div>
       </div>
 
-      <!-- Visualizer Mode: 3D Waterfall vs Lissajous -->
+      <!-- Visualizer Mode: 3D Waterfall vs Lissajous vs Radial Polar -->
       <div>
         <label class="block font-bold uppercase text-[10px] text-neutral-600 mb-1">
           // VISUALIZER PROJECTION
         </label>
-        <div class="grid grid-cols-2 gap-1 text-[10px]">
-          <button type="button" id="mode-waterfall-btn" class="brutal-btn py-1 px-1.5 text-left bg-[#ffe600] text-black font-bold">
-            🌊 3D WATERFALL
+        <div class="grid grid-cols-3 gap-1 text-[10px]">
+          <button type="button" id="mode-waterfall-btn" class="brutal-btn py-1 px-1 text-center bg-[#ffe600] text-black font-bold">
+            🌊 WATERFALL
           </button>
-          <button type="button" id="mode-lissajous-btn" class="brutal-btn py-1 px-1.5 text-left bg-white text-black font-bold">
+          <button type="button" id="mode-lissajous-btn" class="brutal-btn py-1 px-1 text-center bg-white text-black font-bold">
             🌀 LISSAJOUS
+          </button>
+          <button type="button" id="mode-radial-btn" class="brutal-btn py-1 px-1 text-center bg-white text-black font-bold">
+            🎯 RADIAL
           </button>
         </div>
       </div>
@@ -180,6 +186,7 @@ const labels = {
     const toggleBtn = document.getElementById('vis-toggle-btn');
     const waterfallBtn = document.getElementById('mode-waterfall-btn');
     const lissajousBtn = document.getElementById('mode-lissajous-btn');
+    const radialBtn = document.getElementById('mode-radial-btn');
     const smoothSlider = document.getElementById('smooth-slider') as HTMLInputElement | null;
     const smoothVal = document.getElementById('smooth-val');
     const gainSlider = document.getElementById('gain-slider') as HTMLInputElement | null;
@@ -192,8 +199,8 @@ const labels = {
     let masterGain: GainNode | null = null;
     let masterLimiter: DynamicsCompressorNode | null = null;
     let isPlaying = false;
-    let activeTrack = 'acid';
-    let visMode: 'waterfall' | 'lissajous' = 'waterfall';
+    let activeTrack = 'synthwave';
+    let visMode: 'waterfall' | 'lissajous' | 'radial' = 'waterfall';
     let ampMultiplier = 1.5;
 
     let rotX = 0.55;
@@ -203,12 +210,11 @@ const labels = {
       if (!audioCtx || !analyser || !masterGain || !isPlaying) return;
 
       if (activeTrack === 'acid') {
-        const stepRes = synthesizeAcidDemoStep(step, audioCtx.sampleRate, 0.14, 0.55, 0.72);
+        const stepRes = synthesizeAcidDemoStep(step, audioCtx.sampleRate, 0.155, 0.55, 0.72);
         const buffer = audioCtx.createBuffer(2, stepRes.left.length, audioCtx.sampleRate);
         buffer.getChannelData(0).set(stepRes.left);
         buffer.getChannelData(1).set(stepRes.right);
 
-        // Update stereo metrics
         const metrics = computeStereoMetrics(stepRes.left, stepRes.right);
         if (stereoCorr) stereoCorr.textContent = `${metrics.correlation >= 0 ? '+' : ''}${metrics.correlation.toFixed(2)}`;
         if (rmsDbElem) rmsDbElem.textContent = `${metrics.rmsDb.toFixed(0)} dB`;
@@ -216,12 +222,18 @@ const labels = {
         const src = audioCtx.createBufferSource();
         src.buffer = buffer;
         src.connect(analyser);
+        src.onended = () => {
+          try {
+            src.disconnect();
+          } catch {}
+        };
         src.start();
         return;
       }
 
-      // Classic oscillator tracks
+      // Classic oscillator tracks with click-free envelope & track-authentic voicing
       const now = audioCtx.currentTime;
+      const dur = 0.155;
       const osc = audioCtx.createOscillator();
       const oscSub = audioCtx.createOscillator();
       const noteGain = audioCtx.createGain();
@@ -229,28 +241,60 @@ const labels = {
 
       const melodies: Record<string, number[]> = {
         synthwave: [220, 261.63, 329.63, 392, 440, 523.25, 392, 329.63],
-        subbass: [110, 110, 130.81, 146.83, 110, 110, 164.81, 146.83],
+        subbass: [55, 55, 65.41, 73.42, 55, 55, 82.41, 73.42],
         chords: [130.81, 164.81, 196, 246.94, 146.83, 174.61, 220, 261.63],
+        sweep: [110, 146.83, 174.61, 220, 293.66, 349.23, 440, 587.33],
       };
       const notes = melodies[activeTrack] || melodies.synthwave;
       const freq = notes[step % notes.length];
 
-      osc.type = activeTrack === 'subbass' ? 'sawtooth' : 'triangle';
-      oscSub.type = 'square';
-      osc.frequency.setValueAtTime(freq, now);
-      oscSub.frequency.setValueAtTime(freq * 1.5, now);
+      if (activeTrack === 'subbass') {
+        osc.type = 'sine';
+        oscSub.type = 'triangle';
+        osc.frequency.setValueAtTime(freq, now);
+        oscSub.frequency.setValueAtTime(freq * 2.0, now);
+        filter.type = 'lowpass';
+        filter.frequency.setValueAtTime(420, now);
+        filter.frequency.exponentialRampToValueAtTime(140, now + dur);
+        filter.Q.setValueAtTime(1.8, now);
+      } else if (activeTrack === 'chords') {
+        osc.type = 'sawtooth';
+        oscSub.type = 'triangle';
+        osc.frequency.setValueAtTime(freq, now);
+        oscSub.frequency.setValueAtTime(freq * 1.25, now);
+        filter.type = 'lowpass';
+        filter.frequency.setValueAtTime(2400, now);
+        filter.frequency.exponentialRampToValueAtTime(550, now + dur);
+        filter.Q.setValueAtTime(2.0, now);
+      } else if (activeTrack === 'sweep') {
+        osc.type = 'sawtooth';
+        oscSub.type = 'triangle';
+        osc.frequency.setValueAtTime(freq, now);
+        oscSub.frequency.setValueAtTime(freq * 0.5, now);
+        const sweepCutoff = 320 + 2800 * (0.5 + 0.5 * Math.sin(step * 0.45));
+        filter.type = 'lowpass';
+        filter.frequency.setValueAtTime(sweepCutoff, now);
+        filter.frequency.exponentialRampToValueAtTime(Math.max(220, sweepCutoff * 0.45), now + dur);
+        filter.Q.setValueAtTime(5.5, now);
+      } else {
+        // synthwave
+        osc.type = 'triangle';
+        oscSub.type = 'sawtooth';
+        osc.frequency.setValueAtTime(freq, now);
+        oscSub.frequency.setValueAtTime(freq * 1.004, now);
+        filter.type = 'lowpass';
+        filter.frequency.setValueAtTime(2800, now);
+        filter.frequency.exponentialRampToValueAtTime(600, now + dur);
+        filter.Q.setValueAtTime(2.2, now);
+      }
 
-      filter.type = 'lowpass';
-      filter.frequency.setValueAtTime(3200, now);
-      filter.frequency.exponentialRampToValueAtTime(400, now + 0.18);
-      filter.Q.setValueAtTime(2.0, now);
-
-      noteGain.gain.setValueAtTime(0.001, now);
-      noteGain.gain.linearRampToValueAtTime(0.20, now + 0.01);
-      noteGain.gain.exponentialRampToValueAtTime(0.001, now + 0.18);
+      noteGain.gain.setValueAtTime(0.0001, now);
+      noteGain.gain.linearRampToValueAtTime(0.22, now + 0.012);
+      noteGain.gain.exponentialRampToValueAtTime(0.0001, now + dur - 0.008);
+      noteGain.gain.linearRampToValueAtTime(0.0, now + dur);
 
       const subMix = audioCtx.createGain();
-      subMix.gain.setValueAtTime(0.3, now);
+      subMix.gain.setValueAtTime(activeTrack === 'subbass' ? 0.22 : 0.30, now);
 
       osc.connect(filter);
       oscSub.connect(subMix);
@@ -269,18 +313,19 @@ const labels = {
       };
       osc.start(now);
       oscSub.start(now);
-      osc.stop(now + 0.18);
-      oscSub.stop(now + 0.18);
+      osc.stop(now + dur + 0.002);
+      oscSub.stop(now + dur + 0.002);
     }
 
     function startSequence() {
       if (synthTimer) clearInterval(synthTimer);
       let step = 0;
+      playSynthStep(step++);
       synthTimer = setInterval(() => {
         if (!isPlaying) return;
         playSynthStep(step);
         step++;
-      }, 140);
+      }, 160);
     }
 
     let pendingSmoothing = 0.8;
@@ -293,7 +338,7 @@ const labels = {
         analyser.smoothingTimeConstant = pendingSmoothing;
 
         masterGain = audioCtx.createGain();
-        masterGain.gain.setValueAtTime(0.40, audioCtx.currentTime);
+        masterGain.gain.setValueAtTime(0.42, audioCtx.currentTime);
 
         masterLimiter = audioCtx.createDynamicsCompressor();
         masterLimiter.threshold.setValueAtTime(-6, audioCtx.currentTime);
@@ -320,24 +365,39 @@ const labels = {
 
     trackBtns.forEach(btn => {
       btn.addEventListener('click', () => {
-        trackBtns.forEach(b => b.className = 'vis-track brutal-btn py-1 px-1.5 text-left bg-white text-black font-bold');
-        btn.className = 'vis-track brutal-btn py-1 px-1.5 text-left bg-[#ffe600] text-black font-bold';
-        activeTrack = btn.getAttribute('data-track') || 'acid';
+        trackBtns.forEach(b => {
+          const isSpan = b.getAttribute('data-track') === 'acid';
+          b.className = `vis-track brutal-btn py-1 px-1.5 text-left bg-white text-black font-bold${isSpan ? ' col-span-2' : ''}`;
+        });
+        const isAcid = btn.getAttribute('data-track') === 'acid';
+        btn.className = `vis-track brutal-btn py-1 px-1.5 text-left bg-[#ffe600] text-black font-bold${isAcid ? ' col-span-2' : ''}`;
+        activeTrack = btn.getAttribute('data-track') || 'synthwave';
         if (isPlaying) startSequence();
       });
     });
 
-    waterfallBtn?.addEventListener('click', () => {
-      visMode = 'waterfall';
-      waterfallBtn.className = 'brutal-btn py-1 px-1.5 text-left bg-[#ffe600] text-black font-bold';
-      if (lissajousBtn) lissajousBtn.className = 'brutal-btn py-1 px-1.5 text-left bg-white text-black font-bold';
-    });
+    function setModeUI(mode: 'waterfall' | 'lissajous' | 'radial') {
+      visMode = mode;
+      if (waterfallBtn) {
+        waterfallBtn.className = mode === 'waterfall'
+          ? 'brutal-btn py-1 px-1 text-center bg-[#ffe600] text-black font-bold'
+          : 'brutal-btn py-1 px-1 text-center bg-white text-black font-bold';
+      }
+      if (lissajousBtn) {
+        lissajousBtn.className = mode === 'lissajous'
+          ? 'brutal-btn py-1 px-1 text-center bg-[#00f0ff] text-black font-bold'
+          : 'brutal-btn py-1 px-1 text-center bg-white text-black font-bold';
+      }
+      if (radialBtn) {
+        radialBtn.className = mode === 'radial'
+          ? 'brutal-btn py-1 px-1 text-center bg-[#ff2a85] text-white font-bold'
+          : 'brutal-btn py-1 px-1 text-center bg-white text-black font-bold';
+      }
+    }
 
-    lissajousBtn?.addEventListener('click', () => {
-      visMode = 'lissajous';
-      lissajousBtn.className = 'brutal-btn py-1 px-1.5 text-left bg-[#00f0ff] text-black font-bold';
-      if (waterfallBtn) waterfallBtn.className = 'brutal-btn py-1 px-1.5 text-left bg-white text-black font-bold';
-    });
+    waterfallBtn?.addEventListener('click', () => setModeUI('waterfall'));
+    lissajousBtn?.addEventListener('click', () => setModeUI('lissajous'));
+    radialBtn?.addEventListener('click', () => setModeUI('radial'));
 
     smoothSlider?.addEventListener('input', () => {
       const v = parseFloat(smoothSlider.value);
@@ -350,7 +410,7 @@ const labels = {
     gainSlider?.addEventListener('input', () => {
       const gv = parseFloat(gainSlider.value);
       if (!Number.isFinite(gv)) return;
-      ampMultiplier = Math.max(0.1, Math.min(2.5, gv));
+      ampMultiplier = Math.max(0.5, Math.min(3.0, gv));
       if (gainVal) gainVal.textContent = `${ampMultiplier.toFixed(1)}x`;
     });
 
@@ -366,11 +426,26 @@ const labels = {
       const alpha = 1.0 - zDepth * 0.75;
       const hue = 180 + zDepth * 140;
       rowStrokeStyles.push(`hsla(${hue}, 100%, 60%, ${alpha})`);
-      rowFillStyles.push(`hsla(${hue}, 100%, 40%, ${alpha * 0.2})`);
+      rowFillStyles.push(`hsla(${hue}, 100%, 28%, ${alpha * 0.35})`);
     }
 
     const freqData = new Uint8Array(128);
     const timeData = new Uint8Array(128);
+    timeData.fill(128);
+    const stereoLeftBuf = new Float32Array(64);
+    const stereoRightBuf = new Float32Array(64);
+
+    // Seed initial historyBuffer with harmonic landscape so initial frame is rich
+    for (let r = 0; r < HISTORY_ROWS; r++) {
+      const tSeed = r * 0.12;
+      for (let i = 0; i < FFT_BINS; i++) {
+        const binNorm = i / (FFT_BINS - 1);
+        const carrier = Math.exp(-Math.pow((binNorm - 0.22 - 0.12 * Math.sin(tSeed)) * 6.5, 2));
+        const overtone = 0.55 * Math.exp(-Math.pow((binNorm - 0.52 - 0.15 * Math.cos(tSeed * 0.8)) * 8.0, 2));
+        const shimmer = 0.25 * Math.exp(-Math.pow((binNorm - 0.78) * 10.0, 2)) * (0.5 + 0.5 * Math.sin(tSeed * 2.0));
+        historyBuffer[r][i] = (carrier + overtone + shimmer) * 0.55 * ampMultiplier;
+      }
+    }
 
     // Pointer Orbit
     let isDragging = false;
@@ -415,6 +490,8 @@ const labels = {
     onResize = resize;
     window.addEventListener('resize', onResize);
 
+    let frameTick = 0;
+
     // Render Loop
     function render() {
       const w = canvas.clientWidth || canvas.width;
@@ -423,8 +500,9 @@ const labels = {
         rafId = requestAnimationFrame(render);
         return;
       }
+      frameTick++;
 
-      if (analyser) {
+      if (analyser && isPlaying) {
         analyser.getByteFrequencyData(freqData);
         analyser.getByteTimeDomainData(timeData);
 
@@ -433,6 +511,36 @@ const labels = {
           slice[i] = (freqData[i] / 255) * ampMultiplier;
         }
         historyBuffer.unshift(slice);
+
+        if (activeTrack !== 'acid' && frameTick % 6 === 0) {
+          for (let i = 0; i < 64; i++) {
+            stereoLeftBuf[i] = (timeData[i] - 128) / 128;
+            stereoRightBuf[i] = (timeData[(i + 16) % 128] - 128) / 128;
+          }
+          const metrics = computeStereoMetrics(stereoLeftBuf, stereoRightBuf);
+          if (stereoCorr) stereoCorr.textContent = `${metrics.correlation >= 0 ? '+' : ''}${metrics.correlation.toFixed(2)}`;
+          if (rmsDbElem) rmsDbElem.textContent = `${metrics.rmsDb.toFixed(0)} dB`;
+        }
+      } else {
+        // Procedural idle harmonic wave so 3D Waterfall & Lissajous animate smoothly on initial load
+        const t = performance.now() * 0.0022;
+        const slice = historyBuffer.pop()!;
+        for (let i = 0; i < FFT_BINS; i++) {
+          const binNorm = i / (FFT_BINS - 1);
+          const f1 = Math.exp(-Math.pow((binNorm - (0.20 + 0.10 * Math.sin(t))) * 7.0, 2));
+          const f2 = 0.65 * Math.exp(-Math.pow((binNorm - (0.48 + 0.14 * Math.cos(t * 0.85))) * 8.5, 2));
+          const f3 = 0.35 * Math.exp(-Math.pow((binNorm - (0.76 + 0.08 * Math.sin(t * 1.4))) * 10.0, 2));
+          const rawVal = Math.min(1.0, (f1 + f2 + f3) * (0.42 + 0.12 * Math.sin(t * 2.5 + i * 0.15)));
+          freqData[i] = Math.round(rawVal * 255);
+          slice[i] = rawVal * ampMultiplier;
+        }
+        historyBuffer.unshift(slice);
+
+        for (let i = 0; i < timeData.length; i++) {
+          const phase = (i / timeData.length) * Math.PI * 4.0;
+          const wave = 0.45 * Math.sin(phase + t * 1.8) + 0.22 * Math.cos(phase * 1.5 - t * 1.2);
+          timeData[i] = Math.max(0, Math.min(255, Math.round(128 + wave * 96)));
+        }
       }
 
       ctx!.fillStyle = '#050608';
@@ -447,12 +555,28 @@ const labels = {
           ctx!.fillStyle = rowFillStyles[r];
           ctx!.lineWidth = 2;
 
+          const baseLeft = projectWaterfallVertex(0, 0, depthNorm, w, h, rotX);
+          const baseRight = projectWaterfallVertex(1, 0, depthNorm, w, h, rotX);
+          const panX = rotY * 80;
+
+          ctx!.beginPath();
+          ctx!.moveTo(baseLeft.x + panX, baseLeft.y);
+          for (let i = 0; i < FFT_BINS; i++) {
+            const binNorm = i / (FFT_BINS - 1);
+            const ampNorm = slice[i];
+            const vertex = projectWaterfallVertex(binNorm, ampNorm, depthNorm, w, h, rotX);
+            ctx!.lineTo(vertex.x + panX, vertex.y);
+          }
+          ctx!.lineTo(baseRight.x + panX, baseRight.y);
+          ctx!.closePath();
+          ctx!.fill();
+
           ctx!.beginPath();
           for (let i = 0; i < FFT_BINS; i++) {
             const binNorm = i / (FFT_BINS - 1);
             const ampNorm = slice[i];
             const vertex = projectWaterfallVertex(binNorm, ampNorm, depthNorm, w, h, rotX);
-            const x = vertex.x + rotY * 80;
+            const x = vertex.x + panX;
             const y = vertex.y;
 
             if (i === 0) ctx!.moveTo(x, y);
@@ -460,11 +584,11 @@ const labels = {
           }
           ctx!.stroke();
         }
-      } else {
+      } else if (visMode === 'lissajous') {
         // Lissajous Phase Circle Scope
         const cx = w / 2;
         const cy = h / 2;
-        const radius = Math.min(w, h) * 0.35;
+        const radius = Math.min(w, h) * 0.28;
 
         ctx!.strokeStyle = '#00f0ff';
         ctx!.lineWidth = 2.5;
@@ -475,14 +599,35 @@ const labels = {
         for (let i = 0; i < timeData.length; i++) {
           const sample1 = (timeData[i] / 128) - 1.0;
           const sample2 = (timeData[(i + 32) % timeData.length] / 128) - 1.0;
-          const x = cx + sample1 * radius;
-          const y = cy + sample2 * radius;
+          const x = cx + sample1 * radius * ampMultiplier;
+          const y = cy + sample2 * radius * ampMultiplier;
           if (i === 0) ctx!.moveTo(x, y);
           else ctx!.lineTo(x, y);
         }
         ctx!.closePath();
         ctx!.stroke();
         ctx!.shadowBlur = 0;
+      } else {
+        // Radial Polar Spectrum Scope
+        const cx = w / 2;
+        const cy = h / 2;
+        const baseRadius = Math.min(w, h) * 0.18;
+        const maxBar = Math.min(w, h) * 0.22;
+        const frontSlice = historyBuffer[0];
+
+        ctx!.lineWidth = 2.5;
+        for (let i = 0; i < FFT_BINS; i++) {
+          const angle = (i / FFT_BINS) * Math.PI * 2 - Math.PI / 2 + rotY;
+          const amp = Math.min(1.8, frontSlice[i]);
+          const r0 = baseRadius;
+          const r1 = baseRadius + amp * maxBar;
+          const hue = 180 + (i / FFT_BINS) * 160;
+          ctx!.strokeStyle = `hsla(${hue}, 100%, 60%, 0.9)`;
+          ctx!.beginPath();
+          ctx!.moveTo(cx + Math.cos(angle) * r0, cy + Math.sin(angle) * r0);
+          ctx!.lineTo(cx + Math.cos(angle) * r1, cy + Math.sin(angle) * r1);
+          ctx!.stroke();
+        }
       }
 
       rafId = requestAnimationFrame(render);

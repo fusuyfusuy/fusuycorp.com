@@ -8,27 +8,55 @@ const { lang = 'tr' } = Astro.props;
 
 const labels = {
   tr: {
-    title: "GRAY-SCOTT KİMYASAL TEPKİME",
+    title: "GRAY-SCOTT TURING HUD",
     feedRate: "BESLEME ORANI (F)",
-    killRate: "TÜKETİM ORANI (K)",
-    palette: "RENK PALETİ",
+    killRate: "TÜKETİM ORANI (k)",
+    palette: "// RENK PALETİ (LUT)",
     presets: "// MORFOGENEZ REJİMLERİ (PEARSON)",
-    clear: "🗑 TEMİZLE",
-    tip: "💡 İPUCU: Kimyasal B reaktifi eklemek için tuvalde sürükleyin ve Turing morfogenezini izleyin."
+    brushSize: "FIRÇA YARIÇAPI",
+    brushSeed: "🧪 KİMYASAL EK",
+    brushErase: "🧽 TEMİZLEYİCİ",
+    plusLab: "⚡ PLUS: ÇOK BOYUTLU FAZ LABORATUVARI",
+    phaseMap: "🗺️ (F,k) 2D FAZ HARİTASI",
+    autoMutate: "🧬 OTO-MUTASYON",
+    anisotropy: "ANİZOTROPİK DİFÜZYON",
+    reseed: "✨ YENİDEN EK",
+    clear: "🧹 TEMİZLE",
+    pause: "DURAKLAT",
+    resume: "DEVAM ET",
+    tip: "💡 İPUCU: Kimyasal B reaktifi eklemek için sürükleyin (sağ tık veya Alt+sürükle ile silin)."
   },
   en: {
-    title: "GRAY-SCOTT MORPHOGENESIS",
+    title: "GRAY-SCOTT TURING HUD",
     feedRate: "FEED RATE (F)",
-    killRate: "KILL RATE (K)",
-    palette: "COLOR PALETTE",
+    killRate: "KILL RATE (k)",
+    palette: "// COLOR PALETTE (LUT)",
     presets: "// MORPHOGENESIS REGIMES (PEARSON)",
-    clear: "🗑 CLEAR",
-    tip: "💡 TIP: Click and drag to seed Chemical B reactant and trigger Turing morphogenesis patterns."
+    brushSize: "BRUSH RADIUS",
+    brushSeed: "🧪 SEED REACTANT",
+    brushErase: "🧽 ERASE BRUSH",
+    plusLab: "⚡ PLUS: MULTISCALE PHASE LAB",
+    phaseMap: "🗺️ (F,k) 2D PHASE MAP",
+    autoMutate: "🧬 AUTO-MUTATION",
+    anisotropy: "ANISOTROPIC DIFFUSION",
+    reseed: "✨ RE-SEED",
+    clear: "🧹 CLEAR",
+    pause: "PAUSE",
+    resume: "RESUME",
+    tip: "💡 TIP: Click & drag to seed Chemical B reactant (right-click or Alt+drag to erase)."
   }
 }[lang === 'en' ? 'en' : 'tr'];
 ---
 
-<div class="relative w-full brutal-border-thick bg-[#050608] select-none flex flex-col md:block" id="rd-container" data-sandbox-container="reaction-diffusion">
+<div
+  class="relative w-full brutal-border-thick bg-[#050608] select-none flex flex-col md:block"
+  id="rd-container"
+  data-sandbox-container="reaction-diffusion"
+  data-pause-label={labels.pause}
+  data-resume-label={labels.resume}
+  data-seed-label={labels.brushSeed}
+  data-erase-label={labels.brushErase}
+>
   <!-- Interactive 2D Canvas Wrapper -->
   <div class="sandbox-canvas-wrapper relative w-full h-[450px] sm:h-[550px] md:h-[650px] overflow-hidden flex-1">
     <canvas id="rd-canvas" class="w-full h-full block cursor-crosshair"></canvas>
@@ -40,7 +68,7 @@ const labels = {
     <div id="rd-hud-header" class="flex items-center justify-between border-b-2 border-black pb-2 mb-3 cursor-pointer select-none">
       <div class="font-black text-sm uppercase flex items-center space-x-1.5 truncate">
         <span class="w-2.5 h-2.5 bg-[#ff2a85] inline-block border border-black animate-pulse"></span>
-        <span>GRAY-SCOTT TURING HUD</span>
+        <span>{labels.title}</span>
         <span id="rd-plus-badge" class="hidden px-1.5 py-0.5 bg-[#ffe600] text-black font-black text-[9px] uppercase border border-black animate-pulse">⚡ PLUS</span>
       </div>
       <div class="flex items-center space-x-1.5 flex-shrink-0 ml-2">
@@ -48,7 +76,7 @@ const labels = {
           id="rd-toggle-btn"
           class="px-2 py-0.5 bg-[#ffe600] text-black font-black uppercase border border-black text-[10px] hover:bg-[#ff2a85] hover:text-white cursor-pointer"
         >
-          PAUSE
+          {labels.pause}
         </button>
         <button 
           type="button" 
@@ -64,46 +92,126 @@ const labels = {
 
     <!-- Collapsible Controls Body -->
     <div id="rd-hud-body" class="space-y-3">
-      <!-- Turing Pattern Presets -->
+      <!-- 8 Turing Morphogenesis Presets -->
       <div>
         <label class="block font-bold uppercase text-[10px] text-neutral-600 mb-1">
           {labels.presets}
         </label>
         <div class="grid grid-cols-2 gap-1 text-[10px]">
-          <button class="rd-preset brutal-btn py-1 px-1.5 text-left bg-[#ffe600] text-black font-bold" data-regime="coral">
+          <button class="rd-preset brutal-btn py-1 px-1.5 text-left bg-[#ffe600] text-black font-bold" data-regime="coral" data-f="0.0545" data-k="0.0620">
             🪸 Coral Growth
           </button>
-          <button class="rd-preset brutal-btn py-1 px-1.5 text-left bg-white text-black" data-regime="mitosis">
-            🦠 Mitosis Cells
+          <button class="rd-preset brutal-btn py-1 px-1.5 text-left bg-white text-black" data-regime="mitosis" data-f="0.0367" data-k="0.0649">
+            🦠 Mitosis Division
           </button>
-          <button class="rd-preset brutal-btn py-1 px-1.5 text-left bg-white text-black" data-regime="fingerprint">
-            🌀 Fingerprint
+          <button class="rd-preset brutal-btn py-1 px-1.5 text-left bg-white text-black" data-regime="spots" data-f="0.0350" data-k="0.0650">
+            🐆 Leopard Spots
           </button>
-          <button class="rd-preset brutal-btn py-1 px-1.5 text-left bg-white text-black" data-regime="solitons">
-            💫 Solitons
+          <button class="rd-preset brutal-btn py-1 px-1.5 text-left bg-white text-black" data-regime="stripes" data-f="0.0420" data-k="0.0600">
+            🦓 Zebra Stripes
           </button>
-          <button class="rd-preset brutal-btn py-1 px-1.5 text-left bg-white text-black col-span-2" data-regime="worms">
-            🐛 Worms & Chaos
+          <button class="rd-preset brutal-btn py-1 px-1.5 text-left bg-white text-black" data-regime="fingerprint" data-f="0.0370" data-k="0.0600">
+            🌀 Fingerprint Maze
+          </button>
+          <button class="rd-preset brutal-btn py-1 px-1.5 text-left bg-white text-black" data-regime="solitons" data-f="0.0300" data-k="0.0620">
+            💫 Soliton Waves
+          </button>
+          <button class="rd-preset brutal-btn py-1 px-1.5 text-left bg-white text-black" data-regime="worms" data-f="0.0580" data-k="0.0630">
+            🐛 Worms & Loops
+          </button>
+          <button class="rd-preset brutal-btn py-1 px-1.5 text-left bg-white text-black" data-regime="chaos" data-f="0.0260" data-k="0.0510">
+            💥 Spiral Chaos
           </button>
         </div>
       </div>
 
-      <!-- Feed & Kill Sliders -->
+      <!-- Color Palette LUT Selector -->
+      <div class="pt-1 border-t border-neutral-200">
+        <label class="block font-bold uppercase text-[10px] text-neutral-600 mb-1">
+          {labels.palette}
+        </label>
+        <div class="grid grid-cols-5 gap-1 text-[9px]">
+          <button class="rd-palette brutal-btn py-1 px-1 text-center bg-[#ffe600] text-black font-bold" data-palette="acid">
+            ACID
+          </button>
+          <button class="rd-palette brutal-btn py-1 px-1 text-center bg-white text-black" data-palette="cyber">
+            CYBER
+          </button>
+          <button class="rd-palette brutal-btn py-1 px-1 text-center bg-white text-black" data-palette="thermal">
+            THERM
+          </button>
+          <button class="rd-palette brutal-btn py-1 px-1 text-center bg-white text-black" data-palette="emerald">
+            BIO
+          </button>
+          <button class="rd-palette brutal-btn py-1 px-1 text-center bg-white text-black" data-palette="monochrome">
+            MONO
+          </button>
+        </div>
+      </div>
+
+      <!-- Feed, Kill & Brush Sliders -->
       <div class="space-y-2 pt-1 border-t border-neutral-200">
         <div>
           <div class="flex justify-between text-[10px] font-bold mb-1">
             <span>{labels.feedRate}</span>
             <span id="f-val" class="text-black font-bold">0.0545</span>
           </div>
-          <input type="range" id="f-slider" min="0.01" max="0.09" step="0.001" value="0.0545" class="w-full accent-black cursor-pointer" />
+          <input type="range" id="f-slider" min="0.01" max="0.09" step="0.0005" value="0.0545" class="w-full accent-black cursor-pointer" />
         </div>
 
         <div>
           <div class="flex justify-between text-[10px] font-bold mb-1">
-            <span>KILL RATE (k)</span>
+            <span>{labels.killRate}</span>
             <span id="k-val" class="text-black font-bold">0.0620</span>
           </div>
-          <input type="range" id="k-slider" min="0.04" max="0.07" step="0.001" value="0.062" class="w-full accent-black cursor-pointer" />
+          <input type="range" id="k-slider" min="0.04" max="0.07" step="0.0005" value="0.0620" class="w-full accent-black cursor-pointer" />
+        </div>
+
+        <div class="grid grid-cols-2 gap-2 items-end pt-0.5">
+          <div>
+            <div class="flex justify-between text-[10px] font-bold mb-1">
+              <span>{labels.brushSize}</span>
+              <span id="brush-val" class="text-black font-bold">8px</span>
+            </div>
+            <input type="range" id="brush-slider" min="2" max="16" step="1" value="8" class="w-full accent-black cursor-pointer" />
+          </div>
+          <button
+            id="rd-brush-mode-btn"
+            type="button"
+            class="py-1 px-1.5 bg-[#00f0ff] text-black font-bold uppercase border-2 border-black shadow-[2px_2px_0px_0px_#000] text-[10px] hover:bg-[#ffe600] cursor-pointer"
+          >
+            {labels.brushSeed}
+          </button>
+        </div>
+      </div>
+
+      <!-- Plus Mode Multiscale Lab Panel -->
+      <div id="rd-plus-panel" class="hidden space-y-2 pt-2 border-t-2 border-black bg-[#ffe600]/20 p-2">
+        <div class="font-black text-[10px] uppercase text-black flex items-center justify-between">
+          <span>{labels.plusLab}</span>
+        </div>
+        <div class="grid grid-cols-2 gap-1.5 text-[10px]">
+          <button
+            id="rd-phase-map-btn"
+            type="button"
+            class="py-1 px-1.5 bg-white text-black font-bold uppercase border-2 border-black shadow-[2px_2px_0px_0px_#000] hover:bg-[#ffe600] cursor-pointer"
+          >
+            {labels.phaseMap}
+          </button>
+          <button
+            id="rd-mutate-btn"
+            type="button"
+            class="py-1 px-1.5 bg-white text-black font-bold uppercase border-2 border-black shadow-[2px_2px_0px_0px_#000] hover:bg-[#ffe600] cursor-pointer"
+          >
+            {labels.autoMutate}
+          </button>
+        </div>
+        <div>
+          <div class="flex justify-between text-[10px] font-bold mb-1">
+            <span>{labels.anisotropy}</span>
+            <span id="aniso-val" class="text-black font-bold">0.00</span>
+          </div>
+          <input type="range" id="aniso-slider" min="-0.15" max="0.15" step="0.01" value="0" class="w-full accent-black cursor-pointer" />
         </div>
       </div>
 
@@ -113,13 +221,13 @@ const labels = {
           id="rd-reseed-btn"
           class="py-1 px-2 bg-[#00f0ff] text-black font-bold uppercase border-2 border-black shadow-[2px_2px_0px_0px_#000] hover:bg-[#ffe600] cursor-pointer"
         >
-          ✨ RE-SEED
+          {labels.reseed}
         </button>
         <button 
           id="rd-clear-btn"
           class="py-1 px-2 bg-neutral-200 text-black font-bold uppercase border-2 border-black shadow-[2px_2px_0px_0px_#000] hover:bg-[#ff2a85] hover:text-white cursor-pointer"
         >
-          🧹 CLEAR
+          {labels.clear}
         </button>
       </div>
 
@@ -135,11 +243,13 @@ const labels = {
     PEARSON_REGIMES,
     stepGrayScott,
     seedChemicalReactant,
+    buildPaletteLut,
     type PearsonRegimeName,
+    type PaletteName,
   } from '../../utils/sandboxes/reactionDiffusionCore.ts';
 
   let rafId: number | null = null;
-  let onMouseMove: ((e: MouseEvent) => void) | null = null;
+  let onMouseMove: ((e: MouseEvent | PointerEvent) => void) | null = null;
   let onMouseUp: (() => void) | null = null;
   let onResize: (() => void) | null = null;
 
@@ -171,7 +281,12 @@ const labels = {
     if (!ctx) return;
     canvas.style.touchAction = 'none';
 
-    // HUD Collapse toggle
+    const pauseLabel = container.getAttribute('data-pause-label') || 'PAUSE';
+    const resumeLabel = container.getAttribute('data-resume-label') || 'RESUME';
+    const seedLabel = container.getAttribute('data-seed-label') || '🧪 SEED REACTANT';
+    const eraseLabel = container.getAttribute('data-erase-label') || '🧽 ERASE BRUSH';
+
+    // Standardized Option A Responsive HUD Wiring
     const hudHeader = document.getElementById('rd-hud-header');
     const hudBody = document.getElementById('rd-hud-body');
     const btnToggleHud = document.getElementById('btn-toggle-hud');
@@ -210,7 +325,7 @@ const labels = {
     };
     window.addEventListener('keydown', onKeyDown);
 
-    // Simulation Grid Dimensions (Compact resolution for 60fps isotropic PDE)
+    // Simulation Grid Dimensions (160x120 for 60fps 8-substep PDE integration)
     const W = 160;
     const H = 120;
     const size = W * H;
@@ -220,67 +335,197 @@ const labels = {
     let nextU = new Float32Array(size);
     let nextV = new Float32Array(size);
 
-    const Du = 0.2097;
-    const Dv = 0.105;
+    // Diffusion rates scaled by 4.0 for the 9-point isotropic stencil (center weight -1.0)
+    const Du = 0.2097 * 4.0;
+    const Dv = 0.105 * 4.0;
     let F = PEARSON_REGIMES.coral.f;
     let k = PEARSON_REGIMES.coral.k;
+    let brushRadius = 8;
+    let brushEraseMode = false;
+    let anisotropy = 0;
+    let spatialPhaseMap = false;
+    let autoMutate = false;
+    let mutateTick = 0;
     let isRunning = true;
+
+    // Precompute all 5 256-entry Uint32Array color LUTs once
+    const paletteLuts: Record<PaletteName, Uint32Array> = {
+      acid: buildPaletteLut('acid'),
+      cyber: buildPaletteLut('cyber'),
+      thermal: buildPaletteLut('thermal'),
+      emerald: buildPaletteLut('emerald'),
+      monochrome: buildPaletteLut('monochrome'),
+    };
+    let activePalette: PaletteName = 'acid';
+    let currentLut = paletteLuts.acid;
 
     const fSlider = document.getElementById('f-slider') as HTMLInputElement;
     const kSlider = document.getElementById('k-slider') as HTMLInputElement;
     const fVal = document.getElementById('f-val');
     const kVal = document.getElementById('k-val');
+    const brushSlider = document.getElementById('brush-slider') as HTMLInputElement;
+    const brushVal = document.getElementById('brush-val');
+    const brushModeBtn = document.getElementById('rd-brush-mode-btn');
+    const anisoSlider = document.getElementById('aniso-slider') as HTMLInputElement;
+    const anisoVal = document.getElementById('aniso-val');
+    const phaseMapBtn = document.getElementById('rd-phase-map-btn');
+    const mutateBtn = document.getElementById('rd-mutate-btn');
     const toggleBtn = document.getElementById('rd-toggle-btn');
     const reseedBtn = document.getElementById('rd-reseed-btn');
     const clearBtn = document.getElementById('rd-clear-btn');
     const presetBtns = document.querySelectorAll('.rd-preset');
+    const paletteBtns = document.querySelectorAll('.rd-palette');
+    const plusBadge = document.getElementById('rd-plus-badge');
+    const plusPanel = document.getElementById('rd-plus-panel');
+
+    function setPalette(pal: PaletteName) {
+      activePalette = pal;
+      currentLut = paletteLuts[pal] || paletteLuts.acid;
+      paletteBtns.forEach((b) => {
+        const isMatch = b.getAttribute('data-palette') === pal;
+        b.className = isMatch
+          ? 'rd-palette brutal-btn py-1 px-1 text-center bg-[#ffe600] text-black font-bold'
+          : 'rd-palette brutal-btn py-1 px-1 text-center bg-white text-black';
+      });
+    }
 
     function resetGrid() {
       u.fill(1.0);
       v.fill(0.0);
-      // Seed initial clusters in center
-      seedChemicalReactant(u, v, W, H, W / 2, H / 2, 8);
-      seedChemicalReactant(u, v, W, H, W / 2 - 15, H / 2 - 10, 5);
-      seedChemicalReactant(u, v, W, H, W / 2 + 15, H / 2 + 10, 5);
+      if (spatialPhaseMap) {
+        // Seed a grid of nucleation sites across the (F, k) phase plane
+        for (let gy = 20; gy <= H - 20; gy += 25) {
+          for (let gx = 20; gx <= W - 20; gx += 30) {
+            seedChemicalReactant(u, v, W, H, gx, gy, 6, false);
+          }
+        }
+      } else {
+        seedChemicalReactant(u, v, W, H, W / 2, H / 2, 10, false);
+        seedChemicalReactant(u, v, W, H, W / 2 - 22, H / 2 - 14, 7, false);
+        seedChemicalReactant(u, v, W, H, W / 2 + 22, H / 2 + 14, 7, false);
+        seedChemicalReactant(u, v, W, H, W / 2 - 18, H / 2 + 16, 6, false);
+        seedChemicalReactant(u, v, W, H, W / 2 + 18, H / 2 - 16, 6, false);
+      }
     }
     resetGrid();
+
+    // Plus Mode Wiring
+    let isPlusMode = container.getAttribute('data-plus-active') === 'true';
+    function syncPlusUi() {
+      if (plusBadge) plusBadge.classList.toggle('hidden', !isPlusMode);
+      if (plusPanel) plusPanel.classList.toggle('hidden', !isPlusMode);
+      if (isPlusMode && activePalette === 'acid') {
+        setPalette('thermal');
+      }
+    }
+    syncPlusUi();
+
+    const onPlusToggle = (e: Event) => {
+      const custom = e as CustomEvent<{ active?: boolean }>;
+      isPlusMode = Boolean(custom.detail?.active);
+      if (!isPlusMode) {
+        spatialPhaseMap = false;
+        autoMutate = false;
+        anisotropy = 0;
+        if (anisoSlider) anisoSlider.value = '0';
+        if (anisoVal) anisoVal.textContent = '0.00';
+        phaseMapBtn?.classList.remove('bg-[#ffe600]');
+        phaseMapBtn?.classList.add('bg-white');
+        mutateBtn?.classList.remove('bg-[#ffe600]');
+        mutateBtn?.classList.add('bg-white');
+      }
+      syncPlusUi();
+    };
+    container.addEventListener('sandbox:plus-toggle', onPlusToggle);
 
     presetBtns.forEach((btn) => {
       btn.addEventListener('click', () => {
         presetBtns.forEach((b) => (b.className = 'rd-preset brutal-btn py-1 px-1.5 text-left bg-white text-black'));
         btn.className = 'rd-preset brutal-btn py-1 px-1.5 text-left bg-[#ffe600] text-black font-bold';
-        const reg = btn.getAttribute('data-regime') as PearsonRegimeName;
-        if (PEARSON_REGIMES[reg]) {
+        const reg = btn.getAttribute('data-regime') as PearsonRegimeName | null;
+        if (reg && PEARSON_REGIMES[reg]) {
           F = PEARSON_REGIMES[reg].f;
           k = PEARSON_REGIMES[reg].k;
-          if (fSlider) fSlider.value = F.toString();
-          if (kSlider) kSlider.value = k.toString();
-          if (fVal) fVal.textContent = F.toFixed(4);
-          if (kVal) kVal.textContent = k.toFixed(4);
-          resetGrid();
+        } else {
+          const pf = parseFloat(btn.getAttribute('data-f') || '0.0545');
+          const pk = parseFloat(btn.getAttribute('data-k') || '0.0620');
+          if (Number.isFinite(pf) && Number.isFinite(pk)) {
+            F = Math.max(0.01, Math.min(0.09, pf));
+            k = Math.max(0.04, Math.min(0.07, pk));
+          }
+        }
+        if (fSlider) fSlider.value = F.toString();
+        if (kSlider) kSlider.value = k.toString();
+        if (fVal) fVal.textContent = F.toFixed(4);
+        if (kVal) kVal.textContent = k.toFixed(4);
+        resetGrid();
+      });
+    });
+
+    paletteBtns.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const pal = btn.getAttribute('data-palette') as PaletteName | null;
+        if (pal && paletteLuts[pal]) {
+          setPalette(pal);
         }
       });
     });
 
     toggleBtn?.addEventListener('click', () => {
       isRunning = !isRunning;
-      if (toggleBtn) toggleBtn.textContent = isRunning ? 'PAUSE' : 'RESUME';
+      if (toggleBtn) toggleBtn.textContent = isRunning ? pauseLabel : resumeLabel;
     });
 
     fSlider?.addEventListener('input', () => {
-      const p = parseFloat(fSlider.value);
-      if (Number.isFinite(p)) {
-        F = p;
-        if (fVal) fVal.textContent = F.toFixed(4);
-      }
+      const parsed = parseFloat(fSlider.value);
+      if (!Number.isFinite(parsed)) return;
+      F = Math.max(0.01, Math.min(0.09, parsed));
+      if (fVal) fVal.textContent = F.toFixed(4);
     });
 
     kSlider?.addEventListener('input', () => {
-      const p = parseFloat(kSlider.value);
-      if (Number.isFinite(p)) {
-        k = p;
-        if (kVal) kVal.textContent = k.toFixed(4);
+      const parsed = parseFloat(kSlider.value);
+      if (!Number.isFinite(parsed)) return;
+      k = Math.max(0.04, Math.min(0.07, parsed));
+      if (kVal) kVal.textContent = k.toFixed(4);
+    });
+
+    brushSlider?.addEventListener('input', () => {
+      const parsed = parseInt(brushSlider.value, 10);
+      if (!Number.isFinite(parsed)) return;
+      brushRadius = Math.max(2, Math.min(16, parsed));
+      if (brushVal) brushVal.textContent = `${brushRadius}px`;
+    });
+
+    brushModeBtn?.addEventListener('click', () => {
+      brushEraseMode = !brushEraseMode;
+      if (brushModeBtn) {
+        brushModeBtn.textContent = brushEraseMode ? eraseLabel : seedLabel;
+        brushModeBtn.classList.toggle('bg-[#ff2a85]', brushEraseMode);
+        brushModeBtn.classList.toggle('text-white', brushEraseMode);
+        brushModeBtn.classList.toggle('bg-[#00f0ff]', !brushEraseMode);
+        brushModeBtn.classList.toggle('text-black', !brushEraseMode);
       }
+    });
+
+    anisoSlider?.addEventListener('input', () => {
+      const parsed = parseFloat(anisoSlider.value);
+      if (!Number.isFinite(parsed)) return;
+      anisotropy = Math.max(-0.15, Math.min(0.15, parsed));
+      if (anisoVal) anisoVal.textContent = anisotropy.toFixed(2);
+    });
+
+    phaseMapBtn?.addEventListener('click', () => {
+      spatialPhaseMap = !spatialPhaseMap;
+      phaseMapBtn.classList.toggle('bg-[#ffe600]', spatialPhaseMap);
+      phaseMapBtn.classList.toggle('bg-white', !spatialPhaseMap);
+      resetGrid();
+    });
+
+    mutateBtn?.addEventListener('click', () => {
+      autoMutate = !autoMutate;
+      mutateBtn.classList.toggle('bg-[#ffe600]', autoMutate);
+      mutateBtn.classList.toggle('bg-white', !autoMutate);
     });
 
     reseedBtn?.addEventListener('click', resetGrid);
@@ -289,95 +534,129 @@ const labels = {
       v.fill(0.0);
     });
 
-    // Pointer Painting
+    // Pointer Painting (supports both seeding and erasing via button/Alt/right-click)
     let isMouseDown = false;
-    function paint(clientX: number, clientY: number) {
+    let activeStrokeErase = false;
+
+    function paint(clientX: number, clientY: number, eraseOverride: boolean) {
       const rect = canvas.getBoundingClientRect();
       if (!rect.width || !rect.height) return;
-      const px = Math.floor(((clientX - rect.left) / rect.width) * W);
-      const py = Math.floor(((clientY - rect.top) / rect.height) * H);
-      seedChemicalReactant(u, v, W, H, px, py, 6);
+      const normX = (clientX - rect.left) / rect.width;
+      const normY = (clientY - rect.top) / rect.height;
+      if (normX < 0 || normX > 1 || normY < 0 || normY > 1) return;
+      const px = Math.floor(normX * W);
+      const py = Math.floor(normY * H);
+      seedChemicalReactant(u, v, W, H, px, py, brushRadius, eraseOverride);
     }
 
+    canvas.addEventListener('contextmenu', (e) => e.preventDefault());
     canvas.addEventListener('pointerdown', (e) => {
       isMouseDown = true;
-      paint(e.clientX, e.clientY);
-      try { canvas.setPointerCapture(e.pointerId); } catch {}
+      activeStrokeErase = brushEraseMode || e.button === 2 || e.buttons === 2 || e.altKey;
+      paint(e.clientX, e.clientY, activeStrokeErase);
+      try {
+        canvas.setPointerCapture(e.pointerId);
+      } catch {}
     });
-    onMouseMove = (e: MouseEvent) => {
-      if (isMouseDown) paint(e.clientX, e.clientY);
+
+    onMouseMove = (e: MouseEvent | PointerEvent) => {
+      if (!isMouseDown) return;
+      const shouldErase = activeStrokeErase || brushEraseMode || e.altKey || e.buttons === 2;
+      paint(e.clientX, e.clientY, shouldErase);
     };
     window.addEventListener('mousemove', onMouseMove);
     window.addEventListener('pointermove', onMouseMove);
-    onMouseUp = () => { isMouseDown = false; };
+
+    onMouseUp = () => {
+      isMouseDown = false;
+      activeStrokeErase = false;
+    };
     window.addEventListener('mouseup', onMouseUp);
     window.addEventListener('pointerup', onMouseUp);
     window.addEventListener('pointercancel', onMouseUp);
 
-    // Canvas Image Buffer
-    const imgData = ctx.createImageData(W, H);
+    // Offscreen render buffer at native 160x120 resolution
+    const offscreen = document.createElement('canvas');
+    offscreen.width = W;
+    offscreen.height = H;
+    const offCtx = offscreen.getContext('2d');
+    const imgData = offCtx ? offCtx.createImageData(W, H) : ctx.createImageData(W, H);
     const data32 = new Uint32Array(imgData.data.buffer);
 
-    // Canvas Resize (wrapper rect + DPR)
+    let cssW = 0;
+    let cssH = 0;
+
     function resize() {
       const host = canvas.parentElement || container;
       const rect = host?.getBoundingClientRect();
       if (!rect || !rect.width || !rect.height) return;
+      cssW = rect.width;
+      cssH = rect.height;
       const dpr = Math.min(window.devicePixelRatio || 1, 2);
-      canvas.width = Math.max(1, Math.round(rect.width * dpr));
-      canvas.height = Math.max(1, Math.round(rect.height * dpr));
+      canvas.width = Math.max(1, Math.round(cssW * dpr));
+      canvas.height = Math.max(1, Math.round(cssH * dpr));
       ctx?.setTransform(dpr, 0, 0, dpr, 0, 0);
     }
     resize();
     onResize = resize;
     window.addEventListener('resize', onResize);
 
-    // Offscreen render canvas to stretch W x H cleanly
-    const offCanvas = document.createElement('canvas');
-    offCanvas.width = W;
-    offCanvas.height = H;
-    const offCtx = offCanvas.getContext('2d');
+    function step() {
+      if (isPlusMode && (anisotropy !== 0 || spatialPhaseMap)) {
+        stepGrayScott(u, v, nextU, nextV, W, H, Du, Dv, F, k, 1.0, {
+          anisotropy,
+          spatialPhaseMap,
+        });
+      } else {
+        stepGrayScott(u, v, nextU, nextV, W, H, Du, Dv, F, k, 1.0);
+      }
+      // Pointer-swap buffers instead of bulk copy (avoids 2x19200-float copy per step)
+      const swapU = u; u = nextU; nextU = swapU;
+      const swapV = v; v = nextV; nextV = swapV;
+    }
 
-    // Main animation loop
-    function loop() {
+    function render() {
+      rafId = requestAnimationFrame(render);
+      const w = cssW || canvas.clientWidth || canvas.width;
+      const h = cssH || canvas.clientHeight || canvas.height;
+      if (!w || !h) return;
+
       if (isRunning) {
-        // Run 8 substeps per frame for smooth pattern evolution
+        if (isPlusMode && autoMutate && !spatialPhaseMap) {
+          mutateTick += 0.012;
+          F = Math.max(0.018, Math.min(0.078, 0.042 + Math.sin(mutateTick) * 0.016));
+          k = Math.max(0.052, Math.min(0.066, 0.061 + Math.cos(mutateTick * 0.73) * 0.004));
+          if (fSlider) fSlider.value = F.toFixed(4);
+          if (kSlider) kSlider.value = k.toFixed(4);
+          if (fVal) fVal.textContent = F.toFixed(4);
+          if (kVal) kVal.textContent = k.toFixed(4);
+        }
+
         for (let s = 0; s < 8; s++) {
-          stepGrayScott(u, v, nextU, nextV, W, H, Du, Dv, F, k, 1.0);
-          const tmpU = u; u = nextU; nextU = tmpU;
-          const tmpV = v; v = nextV; nextV = tmpV;
-        }
-
-        // Colorize to data32
-        for (let i = 0; i < size; i++) {
-          const valU = u[i];
-          const valV = v[i];
-          const diff = Math.max(0, Math.min(1, valU - valV));
-
-          // Cyberpunk brutalist phosphor palette (deep navy -> bright cyan / magenta)
-          const r = Math.floor((1.0 - diff) * 255);
-          const g = Math.floor(diff * 220 + (1.0 - diff) * 30);
-          const b = Math.floor((1.0 - diff * 0.5) * 255);
-
-          // Little-endian ABGR: 0xAABBGGRR
-          data32[i] = 0xff000000 | (b << 16) | (g << 8) | r;
-        }
-
-        if (offCtx && ctx) {
-          offCtx.putImageData(imgData, 0, 0);
-          const rect = canvas.getBoundingClientRect();
-          ctx.imageSmoothingEnabled = false;
-          ctx.drawImage(offCanvas, 0, 0, rect.width, rect.height);
+          step();
         }
       }
 
-      rafId = requestAnimationFrame(loop);
+      const lut = currentLut;
+      for (let i = 0; i < size; i++) {
+        const diff = u[i] - v[i];
+        const clamped = diff <= 0 ? 0 : diff >= 1 ? 255 : (diff * 255) | 0;
+        data32[i] = lut[clamped];
+      }
+
+      if (offCtx && ctx) {
+        offCtx.putImageData(imgData, 0, 0);
+        ctx.imageSmoothingEnabled = true;
+        ctx.drawImage(offscreen, 0, 0, w, h);
+      }
     }
-    loop();
+
+    rafId = requestAnimationFrame(render);
 
     const cleanup = () => {
       if (rafId !== null) cancelAnimationFrame(rafId);
       window.removeEventListener('keydown', onKeyDown);
+      container.removeEventListener('sandbox:plus-toggle', onPlusToggle);
       if (onMouseMove) {
         window.removeEventListener('mousemove', onMouseMove);
         window.removeEventListener('pointermove', onMouseMove);

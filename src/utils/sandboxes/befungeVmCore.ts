@@ -1,35 +1,106 @@
 /**
- * Befunge-93 2D Self-Modifying Grid Virtual Machine Pure Functional Core.
+ * Befunge-93 / Funge-98 2D Self-Modifying Grid Virtual Machine Pure Functional Core.
  * - 80x25 Toroidal byte grid playfield (Uint8Array)
- * - Fixed-capacity data stack (Int32Array)
- * - Self-modifying code execution (p and g opcodes)
+ * - Fixed-capacity data stack (Int32Array) + Concurrent Funge-98 multi-IP threads ('t' split)
+ * - Self-modifying code execution ('p' and 'g' opcodes) with read/write/exec Float32Array heatmaps
  * - Deterministic stepper for unit testing
  */
+
+export interface BefungeThread {
+  id: number;
+  x: number;
+  y: number;
+  dx: number;
+  dy: number;
+  stringMode: boolean;
+  stack: Int32Array;
+  stackTop: number;
+}
 
 export interface BefungeVmState {
   grid: Uint8Array; // 80 * 25 = 2000 cells
   cols: number; // 80
   rows: number; // 25
-  stack: Int32Array; // LIFO data stack
-  stackTop: number; // current stack pointer
-  x: number; // IP column [0..79]
-  y: number; // IP row [0..24]
-  dx: number; // delta X [-1, 0, 1]
-  dy: number; // delta Y [-1, 0, 1]
+  stack: Int32Array; // Primary thread LIFO data stack
+  stackTop: number; // Primary thread stack pointer
+  x: number; // Primary IP column [0..79]
+  y: number; // Primary IP row [0..24]
+  dx: number; // Primary delta X [-1, 0, 1]
+  dy: number; // Primary delta Y [-1, 0, 1]
   stringMode: boolean;
   halted: boolean;
   stdout: string;
   inputQueue: string;
+  // Plus Mode: Concurrent Funge-98 Threads & Self-Modifying Memory Heatmaps
+  concurrentMode: boolean;
+  threads: BefungeThread[];
+  nextThreadId: number;
+  maxThreads: number;
+  execHeat: Float32Array;
+  readHeat: Float32Array;
+  writeHeat: Float32Array;
+  stepCount: number;
+  putCount: number;
+  getCount: number;
+  lastOpcode: number;
+  lastFreq: number;
 }
 
 export const BEFUNGE_COLS = 80;
 export const BEFUNGE_ROWS = 25;
-const STACK_CAPACITY = 2048;
+export const STACK_CAPACITY = 2048;
+export const MAX_CONCURRENT_THREADS = 16;
+
+export const BEFUNGE_PROGRAMS: Record<string, string[]> = {
+  primes: [
+    '2>:3g" "-!v\\g" "*::*v',
+    ' /p3" ":-1  <        >',
+    '>  #v:#_>#:\\1+:99+*4+g*1+v',
+    ':  p                 v   <',
+    '>  ^           <     <    ',
+    '                     >   ^',
+    '2 3 5 7 11 13 17 19 23 29 ',
+    '31 37 41 43 47 53 59 61 67',
+    '71 73 79 83 89 97 101 103 ',
+  ],
+  quine: [
+    ':0g,:93+`#@_1+',
+    '>00g:1+00p:80`#@_00g,1+v',
+    '^                      <',
+  ],
+  dna: [
+    '>?v?v?v?v?v?v?v?v?v?v?v',
+    '>/\\/\\/\\/\\/\\/\\/\\/\\/\\/\\/v',
+    '^                      <',
+  ],
+  factorial: [
+    '&>:1-:v v *_$.@',
+    ' ^    _$>\\:^    ',
+    '6               ',
+  ],
+  selfmod: [
+    '0>:99+`#@_:"*"\\4p:4g,1+v',
+    ' ^                     <',
+    '                        ',
+    '                        ',
+    '........................',
+  ],
+  forkbomb: [
+    '>1+::.t9`#@_v',
+    '^           <',
+    ' >2+:.9`#@_v ',
+    ' ^         < ',
+  ],
+};
 
 /**
- * Creates and initializes a Befunge-93 VM with the given source code program.
+ * Creates and initializes a Befunge-93 / Funge-98 VM with the given source code program.
  */
-export function createBefungeVm(source: string, inputQueue = ''): BefungeVmState {
+export function createBefungeVm(
+  source: string,
+  inputQueue = '',
+  concurrentMode = true,
+): BefungeVmState {
   const grid = new Uint8Array(BEFUNGE_COLS * BEFUNGE_ROWS);
   grid.fill(32); // Space ASCII = 32
 
@@ -41,11 +112,23 @@ export function createBefungeVm(source: string, inputQueue = ''): BefungeVmState
     }
   }
 
+  const primaryStack = new Int32Array(STACK_CAPACITY);
+  const primaryThread: BefungeThread = {
+    id: 1,
+    x: 0,
+    y: 0,
+    dx: 1,
+    dy: 0,
+    stringMode: false,
+    stack: primaryStack,
+    stackTop: 0,
+  };
+
   return {
     grid,
     cols: BEFUNGE_COLS,
     rows: BEFUNGE_ROWS,
-    stack: new Int32Array(STACK_CAPACITY),
+    stack: primaryStack,
     stackTop: 0,
     x: 0,
     y: 0,
@@ -55,24 +138,78 @@ export function createBefungeVm(source: string, inputQueue = ''): BefungeVmState
     halted: false,
     stdout: '',
     inputQueue,
+    concurrentMode,
+    threads: [primaryThread],
+    nextThreadId: 2,
+    maxThreads: MAX_CONCURRENT_THREADS,
+    execHeat: new Float32Array(BEFUNGE_COLS * BEFUNGE_ROWS),
+    readHeat: new Float32Array(BEFUNGE_COLS * BEFUNGE_ROWS),
+    writeHeat: new Float32Array(BEFUNGE_COLS * BEFUNGE_ROWS),
+    stepCount: 0,
+    putCount: 0,
+    getCount: 0,
+    lastOpcode: 32,
+    lastFreq: 0,
   };
 }
 
-function pushStack(vm: BefungeVmState, val: number): void {
-  if (vm.stackTop < STACK_CAPACITY) {
-    vm.stack[vm.stackTop++] = val | 0;
+function syncFromPrimaryToThread(vm: BefungeVmState, t: BefungeThread): void {
+  t.x = vm.x;
+  t.y = vm.y;
+  t.dx = vm.dx;
+  t.dy = vm.dy;
+  t.stringMode = vm.stringMode;
+  t.stack = vm.stack;
+  t.stackTop = vm.stackTop;
+}
+
+function syncFromThreadToPrimary(vm: BefungeVmState, t: BefungeThread): void {
+  vm.x = t.x;
+  vm.y = t.y;
+  vm.dx = t.dx;
+  vm.dy = t.dy;
+  vm.stringMode = t.stringMode;
+  vm.stack = t.stack;
+  vm.stackTop = t.stackTop;
+}
+
+function pushThreadStack(t: BefungeThread, val: number): void {
+  if (t.stackTop < STACK_CAPACITY) {
+    t.stack[t.stackTop++] = val | 0;
   }
 }
 
-function popStack(vm: BefungeVmState): number {
-  if (vm.stackTop > 0) {
-    return vm.stack[--vm.stackTop];
+function popThreadStack(t: BefungeThread): number {
+  if (t.stackTop > 0) {
+    return t.stack[--t.stackTop];
   }
   return 0;
 }
 
+function appendStdout(vm: BefungeVmState, s: string): void {
+  vm.stdout += s;
+  if (vm.stdout.length > 2000) {
+    vm.stdout = vm.stdout.slice(-2000);
+  }
+}
+
 /**
- * Executes a single instruction cycle of the Befunge-93 VM.
+ * Decays the execution, read, and write heatmaps by one frame tick.
+ */
+export function decayBefungeHeatmaps(vm: BefungeVmState, factor = 0.92): void {
+  const len = vm.cols * vm.rows;
+  for (let i = 0; i < len; i++) {
+    if (vm.execHeat[i] > 0.01) vm.execHeat[i] *= factor;
+    else vm.execHeat[i] = 0;
+    if (vm.readHeat[i] > 0.01) vm.readHeat[i] *= factor;
+    else vm.readHeat[i] = 0;
+    if (vm.writeHeat[i] > 0.01) vm.writeHeat[i] *= factor;
+    else vm.writeHeat[i] = 0;
+  }
+}
+
+/**
+ * Executes a single instruction cycle across active VM thread(s).
  * Returns 'running', 'halted', or 'waiting_input'.
  */
 export function stepBefungeVm(
@@ -81,200 +218,284 @@ export function stepBefungeVm(
 ): 'running' | 'halted' | 'waiting_input' {
   if (vm.halted) return 'halted';
 
-  const cellIdx = vm.y * vm.cols + vm.x;
-  const opcode = vm.grid[cellIdx];
-  const char = String.fromCharCode(opcode);
+  if (vm.threads.length === 0) {
+    vm.halted = true;
+    return 'halted';
+  }
 
-  if (vm.stringMode) {
-    if (char === '"') {
-      vm.stringMode = false;
-    } else {
-      pushStack(vm, opcode);
-    }
-  } else {
-    if (opcode >= 48 && opcode <= 57) {
-      // Numbers '0' - '9'
-      pushStack(vm, opcode - 48);
-    } else {
-      switch (char) {
-        case '>':
-          vm.dx = 1;
-          vm.dy = 0;
-          break;
-        case '<':
-          vm.dx = -1;
-          vm.dy = 0;
-          break;
-        case '^':
-          vm.dx = 0;
-          vm.dy = -1;
-          break;
-        case 'v':
-          vm.dx = 0;
-          vm.dy = 1;
-          break;
-        case '?': {
-          const r = rngByte !== undefined ? rngByte % 4 : Math.floor(Math.random() * 4);
-          if (r === 0) {
-            vm.dx = 1;
-            vm.dy = 0;
-          } else if (r === 1) {
-            vm.dx = -1;
-            vm.dy = 0;
-          } else if (r === 2) {
-            vm.dx = 0;
-            vm.dy = 1;
-          } else {
-            vm.dx = 0;
-            vm.dy = -1;
-          }
-          break;
-        }
-        case '_': {
-          const v = popStack(vm);
-          vm.dx = v === 0 ? 1 : -1;
-          vm.dy = 0;
-          break;
-        }
-        case '|': {
-          const v = popStack(vm);
-          vm.dx = 0;
-          vm.dy = v === 0 ? 1 : -1;
-          break;
-        }
-        case '"':
-          vm.stringMode = true;
-          break;
-        case '+': {
-          const a = popStack(vm);
-          const b = popStack(vm);
-          pushStack(vm, b + a);
-          break;
-        }
-        case '-': {
-          const a = popStack(vm);
-          const b = popStack(vm);
-          pushStack(vm, b - a);
-          break;
-        }
-        case '*': {
-          const a = popStack(vm);
-          const b = popStack(vm);
-          pushStack(vm, Math.imul(b, a));
-          break;
-        }
-        case '/': {
-          const a = popStack(vm);
-          const b = popStack(vm);
-          pushStack(vm, a !== 0 ? Math.trunc(b / a) : 0);
-          break;
-        }
-        case '%': {
-          const a = popStack(vm);
-          const b = popStack(vm);
-          pushStack(vm, a !== 0 ? b % a : 0);
-          break;
-        }
-        case '!': {
-          const v = popStack(vm);
-          pushStack(vm, v === 0 ? 1 : 0);
-          break;
-        }
-        case '`': {
-          const a = popStack(vm);
-          const b = popStack(vm);
-          pushStack(vm, b > a ? 1 : 0);
-          break;
-        }
-        case ':': {
-          const top = vm.stackTop > 0 ? vm.stack[vm.stackTop - 1] : 0;
-          pushStack(vm, top);
-          break;
-        }
-        case '\\': {
-          const a = popStack(vm);
-          const b = popStack(vm);
-          pushStack(vm, a);
-          pushStack(vm, b);
-          break;
-        }
-        case '$':
-          popStack(vm);
-          break;
-        case '.': {
-          const v = popStack(vm);
-          vm.stdout += `${v} `;
-          if (vm.stdout.length > 2000) {
-            vm.stdout = vm.stdout.slice(-2000);
-          }
-          break;
-        }
-        case ',': {
-          const v = popStack(vm);
-          vm.stdout += String.fromCharCode(v & 0xff);
-          if (vm.stdout.length > 2000) {
-            vm.stdout = vm.stdout.slice(-2000);
-          }
-          break;
-        }
-        case '#': {
-          // Trampoline skip
-          vm.x = (vm.x + vm.dx + vm.cols) % vm.cols;
-          vm.y = (vm.y + vm.dy + vm.rows) % vm.rows;
-          break;
-        }
-        case 'g': {
-          const y = popStack(vm);
-          const x = popStack(vm);
-          if (x >= 0 && x < vm.cols && y >= 0 && y < vm.rows) {
-            pushStack(vm, vm.grid[y * vm.cols + x]);
-          } else {
-            pushStack(vm, 0);
-          }
-          break;
-        }
-        case 'p': {
-          const y = popStack(vm);
-          const x = popStack(vm);
-          const v = popStack(vm);
-          if (x >= 0 && x < vm.cols && y >= 0 && y < vm.rows) {
-            vm.grid[y * vm.cols + x] = v & 0xff;
-          }
-          break;
-        }
-        case '&': {
-          // Input integer
-          if (!vm.inputQueue || vm.inputQueue.trim().length === 0) {
-            return 'waiting_input';
-          }
-          const match = vm.inputQueue.match(/^\s*(-?\d+)/);
-          if (match) {
-            pushStack(vm, parseInt(match[1], 10));
-            vm.inputQueue = vm.inputQueue.slice(match[0].length);
-          } else {
-            pushStack(vm, 0);
-          }
-          break;
-        }
-        case '~': {
-          // Input character
-          if (!vm.inputQueue || vm.inputQueue.length === 0) {
-            return 'waiting_input';
-          }
-          pushStack(vm, vm.inputQueue.charCodeAt(0));
-          vm.inputQueue = vm.inputQueue.slice(1);
-          break;
-        }
-        case '@':
-          vm.halted = true;
-          return 'halted';
+  // Keep primary thread synchronized if external code mutated vm.x/vm.y/vm.stackTop
+  syncFromPrimaryToThread(vm, vm.threads[0]);
+
+  const spawnedThreads: BefungeThread[] = [];
+  const survivingThreads: BefungeThread[] = [];
+  let waitingInput = false;
+
+  const threadLimit = vm.concurrentMode ? vm.threads.length : 1;
+
+  for (let ti = 0; ti < threadLimit; ti++) {
+    const t = vm.threads[ti];
+    const cellIdx = t.y * vm.cols + t.x;
+    const opcode = vm.grid[cellIdx];
+    const char = String.fromCharCode(opcode);
+
+    vm.execHeat[cellIdx] = 1.0;
+    vm.lastOpcode = opcode;
+    vm.lastFreq = 0;
+    let threadHalted = false;
+
+    if (t.stringMode) {
+      if (char === '"') {
+        t.stringMode = false;
+      } else {
+        pushThreadStack(t, opcode);
       }
+    } else {
+      if (opcode >= 48 && opcode <= 57) {
+        const digit = opcode - 48;
+        pushThreadStack(t, digit);
+        vm.lastFreq = 300 + digit * 40;
+      } else {
+        switch (char) {
+          case '>':
+            t.dx = 1;
+            t.dy = 0;
+            break;
+          case '<':
+            t.dx = -1;
+            t.dy = 0;
+            break;
+          case '^':
+            t.dx = 0;
+            t.dy = -1;
+            break;
+          case 'v':
+            t.dx = 0;
+            t.dy = 1;
+            break;
+          case '?': {
+            const r = rngByte !== undefined ? rngByte % 4 : Math.floor(Math.random() * 4);
+            if (r === 0) {
+              t.dx = 1;
+              t.dy = 0;
+            } else if (r === 1) {
+              t.dx = -1;
+              t.dy = 0;
+            } else if (r === 2) {
+              t.dx = 0;
+              t.dy = 1;
+            } else {
+              t.dx = 0;
+              t.dy = -1;
+            }
+            break;
+          }
+          case '_': {
+            const v = popThreadStack(t);
+            t.dx = v === 0 ? 1 : -1;
+            t.dy = 0;
+            vm.lastFreq = 440;
+            break;
+          }
+          case '|': {
+            const v = popThreadStack(t);
+            t.dx = 0;
+            t.dy = v === 0 ? 1 : -1;
+            vm.lastFreq = 440;
+            break;
+          }
+          case '"':
+            t.stringMode = true;
+            break;
+          case '+': {
+            const a = popThreadStack(t);
+            const b = popThreadStack(t);
+            pushThreadStack(t, b + a);
+            vm.lastFreq = 520;
+            break;
+          }
+          case '-': {
+            const a = popThreadStack(t);
+            const b = popThreadStack(t);
+            pushThreadStack(t, b - a);
+            vm.lastFreq = 480;
+            break;
+          }
+          case '*': {
+            const a = popThreadStack(t);
+            const b = popThreadStack(t);
+            pushThreadStack(t, Math.imul(b, a));
+            vm.lastFreq = 600;
+            break;
+          }
+          case '/': {
+            const a = popThreadStack(t);
+            const b = popThreadStack(t);
+            pushThreadStack(t, a !== 0 ? Math.trunc(b / a) : 0);
+            vm.lastFreq = 400;
+            break;
+          }
+          case '%': {
+            const a = popThreadStack(t);
+            const b = popThreadStack(t);
+            pushThreadStack(t, a !== 0 ? b % a : 0);
+            break;
+          }
+          case '!': {
+            const v = popThreadStack(t);
+            pushThreadStack(t, v === 0 ? 1 : 0);
+            break;
+          }
+          case '`': {
+            const a = popThreadStack(t);
+            const b = popThreadStack(t);
+            pushThreadStack(t, b > a ? 1 : 0);
+            break;
+          }
+          case ':': {
+            const top = t.stackTop > 0 ? t.stack[t.stackTop - 1] : 0;
+            pushThreadStack(t, top);
+            break;
+          }
+          case '\\': {
+            const a = popThreadStack(t);
+            const b = popThreadStack(t);
+            pushThreadStack(t, a);
+            pushThreadStack(t, b);
+            break;
+          }
+          case '$':
+            popThreadStack(t);
+            break;
+          case '.': {
+            const v = popThreadStack(t);
+            appendStdout(vm, `${v} `);
+            vm.lastFreq = 880;
+            break;
+          }
+          case ',': {
+            const v = popThreadStack(t);
+            appendStdout(vm, String.fromCharCode(v & 0xff));
+            vm.lastFreq = 700;
+            break;
+          }
+          case '#': {
+            t.x = (t.x + t.dx + vm.cols) % vm.cols;
+            t.y = (t.y + t.dy + vm.rows) % vm.rows;
+            break;
+          }
+          case 'g': {
+            const y = popThreadStack(t);
+            const x = popThreadStack(t);
+            if (x >= 0 && x < vm.cols && y >= 0 && y < vm.rows) {
+              const targetIdx = y * vm.cols + x;
+              vm.readHeat[targetIdx] = 1.0;
+              vm.getCount++;
+              pushThreadStack(t, vm.grid[targetIdx]);
+            } else {
+              pushThreadStack(t, 0);
+            }
+            vm.lastFreq = 650;
+            break;
+          }
+          case 'p': {
+            const y = popThreadStack(t);
+            const x = popThreadStack(t);
+            const v = popThreadStack(t);
+            if (x >= 0 && x < vm.cols && y >= 0 && y < vm.rows) {
+              const targetIdx = y * vm.cols + x;
+              vm.grid[targetIdx] = v & 0xff;
+              vm.writeHeat[targetIdx] = 1.0;
+              vm.putCount++;
+            }
+            vm.lastFreq = 900;
+            break;
+          }
+          case 't': {
+            // Funge-98 Concurrent Thread Split
+            if (
+              vm.concurrentMode &&
+              vm.threads.length + spawnedThreads.length < vm.maxThreads
+            ) {
+              const clonedStack = new Int32Array(STACK_CAPACITY);
+              clonedStack.set(t.stack.subarray(0, t.stackTop));
+              const childDx = -t.dx;
+              const childDy = -t.dy;
+              const child: BefungeThread = {
+                id: vm.nextThreadId++,
+                x: (t.x + childDx + vm.cols) % vm.cols,
+                y: (t.y + childDy + vm.rows) % vm.rows,
+                dx: childDx,
+                dy: childDy,
+                stringMode: t.stringMode,
+                stack: clonedStack,
+                stackTop: t.stackTop,
+              };
+              spawnedThreads.push(child);
+              vm.lastFreq = 760;
+            }
+            break;
+          }
+          case '&': {
+            if (!vm.inputQueue || vm.inputQueue.trim().length === 0) {
+              waitingInput = true;
+              survivingThreads.push(t);
+              continue;
+            }
+            const match = vm.inputQueue.match(/^\s*(-?\d+)/);
+            if (match) {
+              pushThreadStack(t, parseInt(match[1], 10));
+              vm.inputQueue = vm.inputQueue.slice(match[0].length);
+            } else {
+              pushThreadStack(t, 0);
+              vm.inputQueue = '';
+            }
+            vm.lastFreq = 550;
+            break;
+          }
+          case '~': {
+            if (!vm.inputQueue || vm.inputQueue.length === 0) {
+              waitingInput = true;
+              survivingThreads.push(t);
+              continue;
+            }
+            pushThreadStack(t, vm.inputQueue.charCodeAt(0));
+            vm.inputQueue = vm.inputQueue.slice(1);
+            vm.lastFreq = 550;
+            break;
+          }
+          case '@': {
+            threadHalted = true;
+            vm.lastFreq = 200;
+            break;
+          }
+        }
+      }
+    }
+
+    if (!threadHalted) {
+      t.x = (t.x + t.dx + vm.cols) % vm.cols;
+      t.y = (t.y + t.dy + vm.rows) % vm.rows;
+      survivingThreads.push(t);
     }
   }
 
-  // Advance Instruction Pointer with toroidal wrapping
-  vm.x = (vm.x + vm.dx + vm.cols) % vm.cols;
-  vm.y = (vm.y + vm.dy + vm.rows) % vm.rows;
+  if (!vm.concurrentMode && vm.threads.length > 1) {
+    survivingThreads.push(...vm.threads.slice(1));
+  }
+
+  vm.threads = [...survivingThreads, ...spawnedThreads];
+  vm.stepCount++;
+
+  if (vm.threads.length > 0) {
+    syncFromThreadToPrimary(vm, vm.threads[0]);
+  } else {
+    vm.halted = true;
+    return 'halted';
+  }
+
+  if (waitingInput) {
+    return 'waiting_input';
+  }
 
   return vm.halted ? 'halted' : 'running';
 }

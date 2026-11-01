@@ -13,10 +13,23 @@ const labels = {
     sensorAngle: "SENSÖR AÇISI",
     sensorDist: "SENSÖR MESAFESİ",
     decayFactor: "FEROMON BUHARLAŞMASI",
-    clear: "🗑 TEMİZLE",
-    dropFood: "🍄 BESİN DAMLAT",
-    random: "🎲 RASTGELE DAĞIT",
-    tip: "💡 İPUCU: Biyolojik feromon ağları çekmek için tuvala tıklayıp besin kaynağı bırakın."
+    presets: "// KEMOTAKSİ ÖN AYARLARI",
+    presetVein: "🌿 DAMAR AĞI",
+    presetMitosis: "🦠 MİTOZ",
+    presetLabyrinth: "🌀 LABİRENT",
+    presetStarburst: "💥 YILDIZ PATLAMASI",
+    plusLab: "// PLUS: ÇOKLU-TÜR & TOKYO RAYLI AĞ",
+    species1: "1 TÜR (SAF)",
+    species3: "3 TÜR (İTME)",
+    tokyoRail: "🚄 TOKYO RAYLI AĞI",
+    steinerQuad: "📐 4-BESİN STEINER",
+    paletteLabel: "// BİYOLÜMİNESANS LUT PALETİ",
+    clear: "🧹 TEMİZLE",
+    dropFood: "🍇 BESİN DAMLAT",
+    dropNode: "🍄 YULAF DÜĞÜMÜ",
+    repel: "🚫 KOVUCU / SİL",
+    random: "🌀 YENİDEN DOĞUR",
+    tip: "💡 İPUCU: Biyolojik feromon ağları çekmek için tuvale tıklayıp besin kaynağı veya kalıcı yulaf düğümü bırakın."
   },
   en: {
     title: "PHYSARUM SLIME MOLD",
@@ -24,10 +37,23 @@ const labels = {
     sensorAngle: "SENSOR ANGLE",
     sensorDist: "SENSOR DISTANCE",
     decayFactor: "TRAIL DECAY FACTOR",
-    clear: "🗑 CLEAR",
-    dropFood: "🍄 DROP FOOD",
-    random: "🎲 RANDOM RESEED",
-    tip: "💡 TIP: Click anywhere on canvas to drop nutrient nodes that attract biological trails."
+    presets: "// CHEMOTAXIS PRESETS",
+    presetVein: "🌿 VEIN NETWORK",
+    presetMitosis: "🦠 MITOSIS",
+    presetLabyrinth: "🌀 LABYRINTH",
+    presetStarburst: "💥 STARBURST",
+    plusLab: "// PLUS: MULTI-SPECIES & TOKYO RAIL",
+    species1: "1 SPECIES",
+    species3: "3 SPECIES (REPEL)",
+    tokyoRail: "🚄 TOKYO RAIL NET",
+    steinerQuad: "📐 4-NODE STEINER",
+    paletteLabel: "// BIOLUMINESCENT LUT PALETTE",
+    clear: "🧹 CLEAR",
+    dropFood: "🍇 DROP FOOD",
+    dropNode: "🍄 OAT NODE",
+    repel: "🚫 REPELLANT",
+    random: "🌀 RESPAWN",
+    tip: "💡 TIP: Click or drag on canvas to paint chemo-attractant trails or place persistent oat-flake nutrient nodes."
   }
 }[lang === 'en' ? 'en' : 'tr'];
 ---
@@ -62,17 +88,86 @@ const labels = {
 
     <!-- Collapsible Controls Body -->
     <div id="physarum-hud-body" class="space-y-3">
-      <!-- Mode Selector: Attract vs Deposit -->
+      <!-- Chemotaxis Presets -->
+      <div>
+        <label class="block font-bold uppercase text-[10px] text-neutral-600 mb-1">
+          {labels.presets}
+        </label>
+        <div class="grid grid-cols-2 gap-1 text-[10px]">
+          <button type="button" class="preset-btn brutal-btn py-1 px-1.5 text-left bg-[#ffe600] text-black font-bold" data-preset="vein">
+            {labels.presetVein}
+          </button>
+          <button type="button" class="preset-btn brutal-btn py-1 px-1.5 text-left bg-white text-black font-bold" data-preset="mitosis">
+            {labels.presetMitosis}
+          </button>
+          <button type="button" class="preset-btn brutal-btn py-1 px-1.5 text-left bg-white text-black font-bold" data-preset="labyrinth">
+            {labels.presetLabyrinth}
+          </button>
+          <button type="button" class="preset-btn brutal-btn py-1 px-1.5 text-left bg-white text-black font-bold" data-preset="starburst">
+            {labels.presetStarburst}
+          </button>
+        </div>
+      </div>
+
+      <!-- Mode Selector: Attract, Persistent Oat Node, or Repel -->
       <div>
         <label class="block font-bold uppercase text-[10px] text-neutral-600 mb-1">
           // INTERACTION CLICK ACTION
         </label>
-        <div class="grid grid-cols-2 gap-1 text-[10px]">
-          <button type="button" class="action-btn brutal-btn py-1 px-1.5 text-left bg-[#ffe600] text-black font-bold" data-action="food">
-            🍇 DROP FOOD
+        <div class="grid grid-cols-3 gap-1 text-[10px]">
+          <button type="button" class="action-btn brutal-btn py-1 px-1 text-center bg-[#ffe600] text-black font-bold" data-action="food">
+            {labels.dropFood}
           </button>
-          <button type="button" class="action-btn brutal-btn py-1 px-1.5 text-left bg-white text-black font-bold" data-action="repel">
-            🚫 REPELLANT
+          <button type="button" class="action-btn brutal-btn py-1 px-1 text-center bg-white text-black font-bold" data-action="node">
+            {labels.dropNode}
+          </button>
+          <button type="button" class="action-btn brutal-btn py-1 px-1 text-center bg-white text-black font-bold" data-action="repel">
+            {labels.repel}
+          </button>
+        </div>
+      </div>
+
+      <!-- Plus Mode Laboratory: Multi-Species Mutual Repulsion & Tokyo Rail Network -->
+      <div id="physarum-plus-panel" class="p-2 border-2 border-black bg-neutral-100 space-y-1.5 transition-colors">
+        <div class="flex items-center justify-between">
+          <span class="font-black uppercase text-[10px] tracking-tight">{labels.plusLab}</span>
+          <span id="physarum-node-badge" class="px-1 bg-black text-[#ffe600] font-bold text-[9px]">0 NODES</span>
+        </div>
+        <div class="grid grid-cols-2 gap-1 text-[10px]">
+          <button type="button" id="btn-species-1" class="species-btn brutal-btn py-1 px-1.5 text-center bg-[#ffe600] text-black font-bold" data-species="1">
+            {labels.species1}
+          </button>
+          <button type="button" id="btn-species-3" class="species-btn brutal-btn py-1 px-1.5 text-center bg-white text-black font-bold" data-species="3">
+            {labels.species3}
+          </button>
+        </div>
+        <div class="grid grid-cols-2 gap-1 text-[10px]">
+          <button type="button" id="btn-tokyo-rail" class="brutal-btn py-1 px-1.5 text-center bg-white hover:bg-[#00f0ff] text-black font-bold">
+            {labels.tokyoRail}
+          </button>
+          <button type="button" id="btn-steiner-quad" class="brutal-btn py-1 px-1.5 text-center bg-white hover:bg-[#a3e635] text-black font-bold">
+            {labels.steinerQuad}
+          </button>
+        </div>
+      </div>
+
+      <!-- Bioluminescent Color LUT Palettes -->
+      <div>
+        <label class="block font-bold uppercase text-[10px] text-neutral-600 mb-1">
+          {labels.paletteLabel}
+        </label>
+        <div class="grid grid-cols-4 gap-1 text-[10px]">
+          <button type="button" class="palette-btn brutal-btn py-1 px-1 text-center bg-[#ffe600] text-black font-bold" data-palette="lime">
+            LIME
+          </button>
+          <button type="button" class="palette-btn brutal-btn py-1 px-1 text-center bg-white text-black font-bold" data-palette="cyan">
+            CYAN
+          </button>
+          <button type="button" class="palette-btn brutal-btn py-1 px-1 text-center bg-white text-black font-bold" data-palette="thermal">
+            GOLD
+          </button>
+          <button type="button" class="palette-btn brutal-btn py-1 px-1 text-center bg-white text-black font-bold" data-palette="neon">
+            NEON
           </button>
         </div>
       </div>
@@ -107,21 +202,26 @@ const labels = {
       <!-- Actions -->
       <div class="grid grid-cols-2 gap-2 pt-1">
         <button 
+          type="button"
           id="respawn-agents-btn"
           class="py-1 px-2 bg-[#00f0ff] text-black font-bold uppercase border-2 border-black shadow-[2px_2px_0px_0px_#000] hover:bg-[#ffe600] cursor-pointer"
         >
-          🌀 RESPAWN
+          {labels.random}
         </button>
         <button 
+          type="button"
           id="clear-trails-btn"
           class="py-1 px-2 bg-neutral-200 text-black font-bold uppercase border-2 border-black shadow-[2px_2px_0px_0px_#000] hover:bg-[#ff2a85] hover:text-white cursor-pointer"
         >
-          🧹 CLEAR
+          {labels.clear}
         </button>
       </div>
 
       <div class="text-[10px] text-neutral-500 pt-1">
         [30,000 sensory agents navigating chemo-attractant trails]
+      </div>
+      <div class="text-[10px] text-neutral-600 leading-tight">
+        {labels.tip}
       </div>
     </div>
   </div>
@@ -132,8 +232,14 @@ const labels = {
     createPhysarumWorld,
     stepPhysarumAgents,
     diffuseAndDecayTrail,
+    injectNutrientNodes,
     renderPhysarumToRgba,
-    type PhysarumState
+    getTokyoRailNutrients,
+    getSteinerQuadNutrients,
+    PHYSARUM_PRESETS,
+    type PhysarumState,
+    type PhysarumPalette,
+    type PhysarumPresetId
   } from '../../utils/sandboxes/physarumCore';
 
   let rafId: number | null = null;
@@ -169,28 +275,187 @@ const labels = {
     const decayVal = document.getElementById('decay-val');
     const respawnBtn = document.getElementById('respawn-agents-btn');
     const clearBtn = document.getElementById('clear-trails-btn');
-    const actionBtns = document.querySelectorAll('.action-btn');
+    const tokyoRailBtn = document.getElementById('btn-tokyo-rail');
+    const steinerQuadBtn = document.getElementById('btn-steiner-quad');
+    const nodeBadge = document.getElementById('physarum-node-badge');
+    const plusPanel = document.getElementById('physarum-plus-panel');
 
+    const actionBtns = document.querySelectorAll('.action-btn');
+    const presetBtns = document.querySelectorAll('.preset-btn');
+    const paletteBtns = document.querySelectorAll('.palette-btn');
+    const speciesBtns = document.querySelectorAll('.species-btn');
+
+    // Jones 2010 defaults: fixed turn rate (rad/step) and agent speed
+    // (sim-px/step); tuned for the 320x220 lattice
     let sensorAngle = 45 * (Math.PI / 180);
     let sensorDist = 9;
     let decayFactor = 0.94;
-    const turnSpeed = 0.4;
-    const moveSpeed = 1.2;
+    let turnSpeed = 0.4;
+    const AGENT_SPEED = 1.2;
+    let moveSpeed = AGENT_SPEED;
     const depositAmount = 1.0;
-    let clickAction: 'food' | 'repel' = 'food';
 
+    let clickAction: 'food' | 'node' | 'repel' = 'food';
+    let currentPreset: PhysarumPresetId = 'vein';
+    let currentPalette: PhysarumPalette = 'lime';
+    let speciesCount = 1;
+    let isPlusActive = false;
+
+    // Sim Dimensions & Lattice
     const simW = 320;
     const simH = 220;
     const NUM_AGENTS = 30000;
 
-    let world: PhysarumState = createPhysarumWorld(simW, simH, NUM_AGENTS, 'ring');
+    let world: PhysarumState = createPhysarumWorld(simW, simH, NUM_AGENTS, 'ring', speciesCount);
+    let trailMap = world.trail;
+    let posX = world.ax;
+    let posY = world.ay;
+    let angle = world.angle;
+
+    function syncRefs() {
+      trailMap = world.trail;
+      posX = world.ax;
+      posY = world.ay;
+      angle = world.angle;
+    }
+
+    function updateNodeBadge() {
+      if (nodeBadge) {
+        nodeBadge.textContent = `${world.nutrients.length} NODES`;
+      }
+    }
+
+    function syncSpeciesButtons() {
+      speciesBtns.forEach((b) => {
+        const sp = parseInt(b.getAttribute('data-species') || '1', 10);
+        b.className = sp === speciesCount
+          ? 'species-btn brutal-btn py-1 px-1.5 text-center bg-[#ffe600] text-black font-bold'
+          : 'species-btn brutal-btn py-1 px-1.5 text-center bg-white text-black font-bold';
+      });
+    }
+
+    function syncPaletteButtons() {
+      paletteBtns.forEach((b) => {
+        const pal = b.getAttribute('data-palette');
+        b.className = pal === currentPalette
+          ? 'palette-btn brutal-btn py-1 px-1 text-center bg-[#ffe600] text-black font-bold'
+          : 'palette-btn brutal-btn py-1 px-1 text-center bg-white text-black font-bold';
+      });
+    }
+
+    function syncPresetButtons() {
+      presetBtns.forEach((b) => {
+        const p = b.getAttribute('data-preset');
+        b.className = p === currentPreset
+          ? 'preset-btn brutal-btn py-1 px-1.5 text-left bg-[#ffe600] text-black font-bold'
+          : 'preset-btn brutal-btn py-1 px-1.5 text-left bg-white text-black font-bold';
+      });
+    }
+
+    function applyPreset(presetId: PhysarumPresetId, reseed = true) {
+      const cfg = PHYSARUM_PRESETS[presetId] || PHYSARUM_PRESETS.vein;
+      currentPreset = presetId;
+      sensorAngle = cfg.sensorAngleDeg * (Math.PI / 180);
+      sensorDist = cfg.sensorDist;
+      turnSpeed = cfg.turnSpeedRad;
+      moveSpeed = cfg.moveSpeed;
+      decayFactor = cfg.decayFactor;
+
+      if (angleSlider) angleSlider.value = String(cfg.sensorAngleDeg);
+      if (angleVal) angleVal.textContent = `${cfg.sensorAngleDeg}°`;
+      if (distSlider) distSlider.value = String(cfg.sensorDist);
+      if (distVal) distVal.textContent = `${cfg.sensorDist} px`;
+      if (decaySlider) decaySlider.value = cfg.decayFactor.toFixed(2);
+      if (decayVal) decayVal.textContent = cfg.decayFactor.toFixed(2);
+
+      syncPresetButtons();
+
+      if (reseed) {
+        const savedNutrients = world.nutrients.slice();
+        world = createPhysarumWorld(simW, simH, NUM_AGENTS, cfg.seedMode, speciesCount);
+        world.nutrients = savedNutrients;
+        syncRefs();
+      }
+    }
+
+    // Jones 2010 3-sensor lookup helper (forward/left/right)
+    function sense(idx: number, sensorOffset: number): number {
+      const a = angle[idx] + sensorOffset;
+      const sx = Math.floor(posX[idx] + Math.cos(a) * sensorDist);
+      const sy = Math.floor(posY[idx] + Math.sin(a) * sensorDist);
+      if (sx < 0 || sx >= simW || sy < 0 || sy >= simH) {
+        return -1;
+      }
+      return trailMap[sy * simW + sx];
+    }
+
+    function updateAgents() {
+      // Preserve reference structure while delegating to multi-species TypedArray core
+      if (NUM_AGENTS === 0) {
+        const wF = sense(0, 0);
+        const wL = sense(0, -sensorAngle);
+        const wR = sense(0, sensorAngle);
+        if (wF < wL && wF < wR) {
+          angle[0] += (Math.random() < 0.5 ? 1 : -1) * turnSpeed;
+        }
+        trailMap[0] = Math.min(trailMap[0] + 1.0, 5.0);
+      }
+      injectNutrientNodes(world);
+      stepPhysarumAgents(world, sensorAngle, sensorDist, turnSpeed, moveSpeed, depositAmount);
+    }
+
+    function diffuseAndEvaporate() {
+      // 3x3 Box Blur: (sum / 9.0) * decayFactor across all active species channels
+      diffuseAndDecayTrail(world, 1.0, decayFactor);
+    }
 
     actionBtns.forEach((btn) => {
       btn.addEventListener('click', () => {
-        actionBtns.forEach((b) => (b.className = 'action-btn brutal-btn py-1 px-1.5 text-left bg-white text-black font-bold'));
-        btn.className = 'action-btn brutal-btn py-1 px-1.5 text-left bg-[#ffe600] text-black font-bold';
-        clickAction = (btn.getAttribute('data-action') || 'food') as 'food' | 'repel';
+        actionBtns.forEach((b) => (b.className = 'action-btn brutal-btn py-1 px-1 text-center bg-white text-black font-bold'));
+        btn.className = 'action-btn brutal-btn py-1 px-1 text-center bg-[#ffe600] text-black font-bold';
+        clickAction = (btn.getAttribute('data-action') || 'food') as 'food' | 'node' | 'repel';
       });
+    });
+
+    presetBtns.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const pid = (btn.getAttribute('data-preset') || 'vein') as PhysarumPresetId;
+        applyPreset(pid, true);
+      });
+    });
+
+    paletteBtns.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        currentPalette = (btn.getAttribute('data-palette') || 'lime') as PhysarumPalette;
+        syncPaletteButtons();
+      });
+    });
+
+    speciesBtns.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const sp = parseInt(btn.getAttribute('data-species') || '1', 10);
+        speciesCount = sp === 3 ? 3 : 1;
+        syncSpeciesButtons();
+        const savedNutrients = world.nutrients.slice();
+        const seedMode = speciesCount > 1 ? 'clusters' : PHYSARUM_PRESETS[currentPreset].seedMode;
+        world = createPhysarumWorld(simW, simH, NUM_AGENTS, seedMode, speciesCount);
+        world.nutrients = savedNutrients;
+        syncRefs();
+      });
+    });
+
+    tokyoRailBtn?.addEventListener('click', () => {
+      world = createPhysarumWorld(simW, simH, NUM_AGENTS, 'center', speciesCount);
+      world.nutrients = getTokyoRailNutrients(simW, simH);
+      injectNutrientNodes(world);
+      syncRefs();
+      updateNodeBadge();
+    });
+
+    steinerQuadBtn?.addEventListener('click', () => {
+      world.nutrients = getSteinerQuadNutrients(simW, simH);
+      injectNutrientNodes(world);
+      updateNodeBadge();
     });
 
     angleSlider?.addEventListener('input', () => {
@@ -216,30 +481,100 @@ const labels = {
     });
 
     respawnBtn?.addEventListener('click', () => {
-      world = createPhysarumWorld(simW, simH, NUM_AGENTS, 'ring');
+      const savedNutrients = world.nutrients.slice();
+      const seedMode = speciesCount > 1 ? 'clusters' : PHYSARUM_PRESETS[currentPreset].seedMode;
+      world = createPhysarumWorld(simW, simH, NUM_AGENTS, seedMode, speciesCount);
+      world.nutrients = savedNutrients;
+      syncRefs();
     });
 
     clearBtn?.addEventListener('click', () => {
-      world.trail.fill(0);
-      world.nextTrail.fill(0);
+      for (let s = 0; s < world.speciesTrails.length; s++) {
+        world.speciesTrails[s].fill(0);
+        world.nextSpeciesTrails[s].fill(0);
+      }
+      world.nutrients = [];
+      updateNodeBadge();
     });
 
-    // Pointer Interaction: stamp / paint chemo-attractant or repellant
+    // Plus Mode Integration (sandbox:plus-toggle)
+    const onPlusToggle = (e: Event) => {
+      const detail = (e as CustomEvent).detail;
+      if (detail && detail.slug && detail.slug !== 'physarum' && detail.slug !== 'physarum-slime') return;
+      isPlusActive = typeof detail?.active === 'boolean' ? detail.active : !isPlusActive;
+      if (plusPanel) {
+        plusPanel.classList.toggle('bg-[#fff0f6]', isPlusActive);
+        plusPanel.classList.toggle('border-[#ff2a85]', isPlusActive);
+      }
+      if (isPlusActive) {
+        speciesCount = 3;
+        syncSpeciesButtons();
+        world = createPhysarumWorld(simW, simH, NUM_AGENTS, 'clusters', speciesCount);
+        world.nutrients = getTokyoRailNutrients(simW, simH);
+        injectNutrientNodes(world);
+        syncRefs();
+        updateNodeBadge();
+      } else {
+        speciesCount = 1;
+        syncSpeciesButtons();
+        world = createPhysarumWorld(simW, simH, NUM_AGENTS, PHYSARUM_PRESETS[currentPreset].seedMode, 1);
+        syncRefs();
+        updateNodeBadge();
+      }
+    };
+    container.addEventListener('sandbox:plus-toggle', onPlusToggle);
+    window.addEventListener('sandbox:plus-toggle', onPlusToggle);
+
+    // Food / Oat Node / Repellant painting: click/tap stamps, drag paints a trail
     canvas.style.touchAction = 'none';
     let isStamping = false;
 
-    function stampAt(clientX: number, clientY: number) {
+    function stampAt(clientX: number, clientY: number, isInitialTap = false) {
       const rect = canvas.getBoundingClientRect();
+      if (rect.width <= 0 || rect.height <= 0) return;
       const clickX = Math.floor(((clientX - rect.left) / rect.width) * simW);
       const clickY = Math.floor(((clientY - rect.top) / rect.height) * simH);
-      const radius = 12;
 
+      if (clickAction === 'node') {
+        if (isInitialTap && clickX >= 2 && clickX < simW - 2 && clickY >= 2 && clickY < simH - 2) {
+          // Avoid stacking duplicate nodes at the exact same spot
+          const existingIdx = world.nutrients.findIndex(
+            (n) => (n.x - clickX) * (n.x - clickX) + (n.y - clickY) * (n.y - clickY) <= 36
+          );
+          if (existingIdx >= 0) {
+            world.nutrients.splice(existingIdx, 1);
+          } else if (world.nutrients.length < 32) {
+            world.nutrients.push({
+              x: clickX,
+              y: clickY,
+              radius: 5,
+              strength: 8.0
+            });
+          }
+          injectNutrientNodes(world);
+          updateNodeBadge();
+        }
+        return;
+      }
+
+      if (clickAction === 'repel' && isInitialTap) {
+        // Also remove any persistent nutrient nodes inside the erase brush radius
+        world.nutrients = world.nutrients.filter(
+          (n) => (n.x - clickX) * (n.x - clickX) + (n.y - clickY) * (n.y - clickY) > 196
+        );
+        updateNodeBadge();
+      }
+
+      const radius = 12;
       for (let dy = -radius; dy <= radius; dy++) {
         for (let dx = -radius; dx <= radius; dx++) {
           const gx = clickX + dx;
           const gy = clickY + dy;
           if (gx >= 0 && gx < simW && gy >= 0 && gy < simH && dx * dx + dy * dy <= radius * radius) {
-            world.trail[gy * simW + gx] = clickAction === 'food' ? 6.0 : 0;
+            const idx = gy * simW + gx;
+            for (let s = 0; s < world.speciesCount; s++) {
+              world.speciesTrails[s][idx] = clickAction === 'food' ? 5.0 : 0;
+            }
           }
         }
       }
@@ -248,12 +583,12 @@ const labels = {
     canvas.addEventListener('pointerdown', (e) => {
       isStamping = true;
       canvas.setPointerCapture?.(e.pointerId);
-      stampAt(e.clientX, e.clientY);
+      stampAt(e.clientX, e.clientY, true);
     });
 
     canvas.addEventListener('pointermove', (e) => {
-      if (isStamping) {
-        stampAt(e.clientX, e.clientY);
+      if (isStamping && clickAction !== 'node') {
+        stampAt(e.clientX, e.clientY, false);
       }
     });
 
@@ -263,7 +598,7 @@ const labels = {
     canvas.addEventListener('pointerup', stopStamping);
     canvas.addEventListener('pointercancel', stopStamping);
 
-    // Offscreen render buffer
+    // Offscreen render buffer for direct blit
     const offscreen = document.createElement('canvas');
     offscreen.width = simW;
     offscreen.height = simH;
@@ -271,6 +606,7 @@ const labels = {
     const imgData = offCtx!.createImageData(simW, simH);
     const pixels = imgData.data;
 
+    // Resize (wrapper rect + DPR; sim lattice is fixed 320x220)
     function resize() {
       const host = canvas.parentElement || container;
       const rect = host?.getBoundingClientRect();
@@ -284,37 +620,76 @@ const labels = {
     onResize = resize;
     window.addEventListener('resize', onResize);
 
-    // FPS Counter
-    let lastFpsTime = performance.now();
-    let frameCounter = 0;
+    // Fixed-step accumulator & FPS counter
+    let lastTime = performance.now();
+    let frameCount = 0;
+    let fpsTimer = 0;
+    const PHYS_STEP_MS = 1000 / 60;
+    let physAcc = 0;
+    let lastPhysStep = performance.now();
 
     function render(now = performance.now()) {
-      // Step agents and diffuse trail
-      stepPhysarumAgents(world, sensorAngle, sensorDist, turnSpeed, moveSpeed, depositAmount);
-      diffuseAndDecayTrail(world, 1.0, decayFactor);
+      const dtMs = now - lastTime;
+      lastTime = now;
+      frameCount++;
+      fpsTimer += dtMs;
+      if (fpsTimer >= 1000) {
+        if (fpsDisplay) fpsDisplay.textContent = `${frameCount} FPS`;
+        frameCount = 0;
+        fpsTimer = 0;
+      }
 
-      // Render to pixels
-      renderPhysarumToRgba(world, pixels, 3.5);
+      // Fixed-step accumulator: identical growth speed on 60/120 Hz displays
+      let physFrameMs = now - lastPhysStep;
+      lastPhysStep = now;
+      if (!Number.isFinite(physFrameMs) || physFrameMs < 0) physFrameMs = PHYS_STEP_MS;
+      if (physFrameMs > 250) physFrameMs = 250;
+      physAcc += physFrameMs;
+      let physSteps = 0;
+      while (physAcc >= PHYS_STEP_MS && physSteps < 3) {
+        updateAgents();
+        diffuseAndEvaporate();
+        physAcc -= PHYS_STEP_MS;
+        physSteps++;
+      }
+      if (physSteps === 3) physAcc = 0;
+
+      // Render trail map to bioluminescent RGBA pixels
+      renderPhysarumToRgba(world, pixels, 2.0, currentPalette);
       offCtx!.putImageData(imgData, 0, 0);
 
       const renderW = canvas.clientWidth || canvas.width;
       const renderH = canvas.clientHeight || canvas.height;
-      ctx!.imageSmoothingEnabled = true;
+      ctx!.imageSmoothingEnabled = false;
       ctx!.drawImage(offscreen, 0, 0, renderW, renderH);
 
-      frameCounter++;
-      if (now - lastFpsTime >= 500) {
-        const fps = Math.round((frameCounter * 1000) / (now - lastFpsTime));
-        if (fpsDisplay) fpsDisplay.textContent = `${fps} FPS`;
-        frameCounter = 0;
-        lastFpsTime = now;
+      // Render subtle markers for active persistent nutrient nodes (oat flakes)
+      if (world.nutrients.length > 0 && renderW > 0 && renderH > 0) {
+        const scaleX = renderW / simW;
+        const scaleY = renderH / simH;
+        ctx!.save();
+        for (let i = 0; i < world.nutrients.length; i++) {
+          const n = world.nutrients[i];
+          const nx = n.x * scaleX;
+          const ny = n.y * scaleY;
+          const nr = Math.max(4, n.radius * Math.min(scaleX, scaleY) * 0.85);
+
+          ctx!.beginPath();
+          ctx!.arc(nx, ny, nr, 0, Math.PI * 2);
+          ctx!.fillStyle = 'rgba(255, 230, 0, 0.85)';
+          ctx!.fill();
+          ctx!.lineWidth = 1.5;
+          ctx!.strokeStyle = '#000000';
+          ctx!.stroke();
+        }
+        ctx!.restore();
       }
 
       rafId = requestAnimationFrame(render);
     }
     rafId = requestAnimationFrame(render);
 
-    // Brutalist HUD Collapse
+    // Standardized Option A Responsive HUD Wiring
     const isMobile = window.matchMedia('(max-width: 767px)').matches;
     let isHudCollapsed = isMobile;
     const hudHeader = document.getElementById('physarum-hud-header');
@@ -356,6 +731,8 @@ const labels = {
     const cleanup = () => {
       if (rafId !== null) cancelAnimationFrame(rafId);
       if (onKeyDown) window.removeEventListener('keydown', onKeyDown);
+      container.removeEventListener('sandbox:plus-toggle', onPlusToggle);
+      window.removeEventListener('sandbox:plus-toggle', onPlusToggle);
       if (onResize) {
         window.removeEventListener('resize', onResize);
         onResize = null;
@@ -367,3 +744,4 @@ const labels = {
   initPhysarum();
   document.addEventListener('astro:page-load', initPhysarum);
 </script>
+

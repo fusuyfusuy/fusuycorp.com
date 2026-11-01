@@ -11,23 +11,37 @@ const labels = {
     title: "CHLADNİ REZONANS PLAKASI",
     modeM: "M MODU (NODAL ÇİZGİLER)",
     modeN: "N MODU (NODAL ÇİZGİLER)",
+    coupling: "FAZ KUPLAJI (B/A)",
+    geometry: "// PLAKA GEOMETRİSİ",
     particleCount: "PARÇACIK SAYISI",
+    settled: "NODAL YERLEŞİM",
+    freq: "REZONANS",
     audioOn: "🔊 SES: AÇIK",
     audioOff: "🔇 SES: KAPALI",
-    clear: "🗑 DAĞIT",
+    clear: "✨ KUMU DAĞIT",
+    nodal: "👁️ NODAL HARİTA",
+    sweep: "🌊 HARMONİK SÜPÜRME",
     random: "🎲 RASTGELE FREKANS",
-    tip: "💡 İPUCU: Akustik plaka frekanslarını değiştirerek kum tanelerinin düğüm çizgilerinde toplanmasını izleyin."
+    plusBadge: "⚡ PLUS: BESSEL & KAOS PLAKALARI AKTİF",
+    tip: "💡 İPUCU: Plaka üzerine tıklayıp sürükleyerek kum tanelerini dağıtabilir, nodal ısı haritasını açabilirsiniz."
   },
   en: {
     title: "CHLADNI RESONANT PLATES",
     modeM: "M MODAL PARAMETER",
     modeN: "N MODAL PARAMETER",
+    coupling: "PHASE COUPLING (B/A)",
+    geometry: "// PLATE BOUNDARY GEOMETRY",
     particleCount: "SAND GRAIN COUNT",
+    settled: "NODAL SETTLED",
+    freq: "RESONANCE",
     audioOn: "🔊 AUDIO: ON",
     audioOff: "🔇 AUDIO: OFF",
-    clear: "🗑 SCATTER",
+    clear: "✨ SCATTER SAND",
+    nodal: "👁️ NODAL HEATMAP",
+    sweep: "🌊 HARMONIC SWEEP",
     random: "🎲 RANDOM FREQUENCY",
-    tip: "💡 TIP: Modulate 2D acoustic resonant plate modes and observe sand grains accumulate at nodal lines."
+    plusBadge: "⚡ PLUS: BESSEL & STADIUM PLATES ACTIVE",
+    tip: "💡 TIP: Click or drag across the resonant plate to scatter sand grains and inspect 2D nodal contours."
   }
 }[lang === 'en' ? 'en' : 'tr'];
 ---
@@ -67,32 +81,80 @@ const labels = {
     </div>
 
     <!-- Collapsible Controls Body -->
-    <div id="chladni-hud-body" class="space-y-3">
+    <div id="chladni-hud-body" class="space-y-2.5">
+      <!-- Plus Mode Banner -->
+      <div id="chladni-plus-banner" class="hidden px-2 py-1 bg-[#ff2a85] text-white font-black text-[10px] uppercase border border-black shadow-[2px_2px_0px_0px_#000]">
+        {labels.plusBadge}
+      </div>
+
+      <!-- Telemetry Strip -->
+      <div class="grid grid-cols-3 gap-1 bg-black text-white p-1.5 border border-black text-[10px]">
+        <div>
+          <div class="text-neutral-400 text-[8px] uppercase">{labels.particleCount}</div>
+          <div id="chladni-grain-count" class="font-black text-[#ffe600]">10,000</div>
+        </div>
+        <div>
+          <div class="text-neutral-400 text-[8px] uppercase">{labels.settled}</div>
+          <div id="chladni-settled-val" class="font-black text-[#00f0ff]">0%</div>
+        </div>
+        <div>
+          <div class="text-neutral-400 text-[8px] uppercase">{labels.freq}</div>
+          <div id="chladni-freq-val" class="font-black text-[#a3e635]">240 Hz</div>
+        </div>
+      </div>
+
+      <!-- Plate Boundary Geometry Selector -->
+      <div>
+        <label class="block font-bold uppercase text-[10px] text-neutral-600 mb-1">
+          {labels.geometry}
+        </label>
+        <div class="grid grid-cols-4 gap-1 text-[10px]">
+          <button type="button" class="chladni-geom-btn brutal-btn py-1 px-1 text-center bg-[#ffe600] text-black font-bold" data-geom="square">
+            ◼ SQUARE
+          </button>
+          <button type="button" class="chladni-geom-btn brutal-btn py-1 px-1 text-center bg-white text-black font-bold" data-geom="circular">
+            ● BESSEL
+          </button>
+          <button type="button" class="chladni-geom-btn brutal-btn py-1 px-1 text-center bg-white text-black font-bold" data-geom="stadium">
+            ⬭ STADIUM
+          </button>
+          <button type="button" class="chladni-geom-btn brutal-btn py-1 px-1 text-center bg-white text-black font-bold" data-geom="triangle">
+            ▲ TRIANGLE
+          </button>
+        </div>
+      </div>
+
       <!-- Mode Presets (Nodal Eigenmodes) -->
       <div>
         <label class="block font-bold uppercase text-[10px] text-neutral-600 mb-1">
           // RESONANT HARMONIC EIGENMODES
         </label>
         <div class="grid grid-cols-2 gap-1 text-[10px]">
-          <button class="chladni-preset brutal-btn py-1 px-1.5 text-left bg-[#ffe600] text-black font-bold" data-n="3" data-m="5">
+          <button type="button" class="chladni-preset brutal-btn py-1 px-1.5 text-left bg-[#ffe600] text-black font-bold" data-n="3" data-m="5" data-b="-1.0" data-geom="square">
             01. 🌸 N=3, M=5 (Rose)
           </button>
-          <button class="chladni-preset brutal-btn py-1 px-1.5 text-left bg-white text-black font-bold" data-n="2" data-m="4">
-            02. 🍀 N=2, M=4 (Clover)
+          <button type="button" class="chladni-preset brutal-btn py-1 px-1.5 text-left bg-white text-black font-bold" data-n="2" data-m="6" data-b="1.0" data-geom="square">
+            02. ⚔️ N=2, M=6 (Cross)
           </button>
-          <button class="chladni-preset brutal-btn py-1 px-1.5 text-left bg-white text-black font-bold" data-n="1" data-m="3">
-            03. 💎 N=1, M=3 (Diamond)
+          <button type="button" class="chladni-preset brutal-btn py-1 px-1.5 text-left bg-white text-black font-bold" data-n="4" data-m="4" data-b="1.0" data-geom="square">
+            03. 🎴 N=4, M=4 (Lattice)
           </button>
-          <button class="chladni-preset brutal-btn py-1 px-1.5 text-left bg-white text-black font-bold" data-n="5" data-m="7">
-            04. ☸️ N=5, M=7 (Mandala)
+          <button type="button" class="chladni-preset brutal-btn py-1 px-1.5 text-left bg-white text-black font-bold" data-n="1" data-m="7" data-b="-1.0" data-geom="square">
+            04. 💎 N=1, M=7 (Star)
+          </button>
+          <button type="button" class="chladni-preset brutal-btn py-1 px-1.5 text-left bg-white text-black font-bold" data-n="2" data-m="4" data-b="-1.0" data-geom="square">
+            05. 🍀 N=2, M=4 (Clover)
+          </button>
+          <button type="button" class="chladni-preset brutal-btn py-1 px-1.5 text-left bg-white text-black font-bold" data-n="5" data-m="7" data-b="-1.0" data-geom="circular">
+            06. ☸️ N=5, M=7 (Mandala)
           </button>
         </div>
       </div>
 
-      <!-- Sliders: N, M harmonics & Vibration Intensity -->
-      <div class="space-y-2 pt-1 border-t border-neutral-200">
+      <!-- Sliders: N, M harmonics, Coupling & Vibration Intensity -->
+      <div class="space-y-1.5 pt-1 border-t border-neutral-200">
         <div>
-          <div class="flex justify-between text-[10px] font-bold mb-1">
+          <div class="flex justify-between text-[10px] font-bold mb-0.5">
             <span>{labels.modeN}</span>
             <span id="n-val" class="text-black font-bold">3</span>
           </div>
@@ -100,7 +162,7 @@ const labels = {
         </div>
 
         <div>
-          <div class="flex justify-between text-[10px] font-bold mb-1">
+          <div class="flex justify-between text-[10px] font-bold mb-0.5">
             <span>{labels.modeM}</span>
             <span id="m-val" class="text-black font-bold">5</span>
           </div>
@@ -108,7 +170,15 @@ const labels = {
         </div>
 
         <div>
-          <div class="flex justify-between text-[10px] font-bold mb-1">
+          <div class="flex justify-between text-[10px] font-bold mb-0.5">
+            <span>{labels.coupling}</span>
+            <span id="coupling-val" class="text-black font-bold">-1.0</span>
+          </div>
+          <input type="range" id="coupling-slider" min="-1.0" max="1.0" step="0.1" value="-1.0" class="w-full accent-black cursor-pointer" />
+        </div>
+
+        <div>
+          <div class="flex justify-between text-[10px] font-bold mb-0.5">
             <span>VIBRATION POWER</span>
             <span id="vib-val" class="text-black font-bold">1.2x</span>
           </div>
@@ -117,20 +187,34 @@ const labels = {
       </div>
 
       <!-- Actions -->
-      <div class="grid grid-cols-2 gap-2 pt-1">
+      <div class="grid grid-cols-2 gap-1.5 pt-1">
         <button 
           type="button"
           id="chladni-scatter-btn"
-          class="py-1 px-2 bg-[#ff2a85] text-white font-bold uppercase border-2 border-black shadow-[2px_2px_0px_0px_#000] hover:bg-[#ffe600] hover:text-black cursor-pointer"
+          class="py-1 px-2 bg-[#ff2a85] text-white font-bold uppercase border-2 border-black shadow-[2px_2px_0px_0px_#000] hover:bg-[#ffe600] hover:text-black cursor-pointer text-[10px]"
         >
           {labels.clear}
         </button>
         <button 
           type="button"
           id="chladni-nodal-btn"
-          class="py-1 px-2 bg-neutral-200 text-black font-bold uppercase border-2 border-black shadow-[2px_2px_0px_0px_#000] hover:bg-[#00f0ff] cursor-pointer"
+          class="py-1 px-2 bg-neutral-200 text-black font-bold uppercase border-2 border-black shadow-[2px_2px_0px_0px_#000] hover:bg-[#00f0ff] cursor-pointer text-[10px]"
         >
-          👁️ NODAL LINES
+          {labels.nodal}
+        </button>
+        <button 
+          type="button"
+          id="chladni-sweep-btn"
+          class="py-1 px-2 bg-white text-black font-bold uppercase border-2 border-black shadow-[2px_2px_0px_0px_#000] hover:bg-[#a3e635] cursor-pointer text-[10px]"
+        >
+          {labels.sweep}
+        </button>
+        <button 
+          type="button"
+          id="chladni-random-btn"
+          class="py-1 px-2 bg-[#ffe600] text-black font-bold uppercase border-2 border-black shadow-[2px_2px_0px_0px_#000] hover:bg-black hover:text-[#ffe600] cursor-pointer text-[10px]"
+        >
+          {labels.random}
         </button>
       </div>
 
@@ -143,8 +227,12 @@ const labels = {
 
 <script>
   import {
+    type PlateGeometry,
+    computeChladniEigenmode,
     computeChladniModalFreqs,
     initChladniParticleBuffers,
+    isInsidePlateGeometry,
+    scatterChladniParticles,
     stepChladniParticles
   } from '../../utils/sandboxes/chladniCore';
 
@@ -154,7 +242,7 @@ const labels = {
 
   function initChladniPlates() {
     const container = document.getElementById('chladni-container');
-    const canvas = document.getElementById('chladni-canvas') as HTMLCanvasElement;
+    const canvas = document.getElementById('chladni-canvas') as HTMLCanvasElement | null;
     if (!container || !canvas) return;
     if ((container as any).__sandboxBooted) return;
     (container as any).__sandboxBooted = true;
@@ -174,14 +262,23 @@ const labels = {
     const nVal = document.getElementById('n-val');
     const mSlider = document.getElementById('m-slider') as HTMLInputElement | null;
     const mVal = document.getElementById('m-val');
+    const couplingSlider = document.getElementById('coupling-slider') as HTMLInputElement | null;
+    const couplingVal = document.getElementById('coupling-val');
     const vibSlider = document.getElementById('vib-slider') as HTMLInputElement | null;
     const vibVal = document.getElementById('vib-val');
     const scatterBtn = document.getElementById('chladni-scatter-btn');
     const nodalBtn = document.getElementById('chladni-nodal-btn');
+    const sweepBtn = document.getElementById('chladni-sweep-btn');
+    const randomBtn = document.getElementById('chladni-random-btn');
+    const settledVal = document.getElementById('chladni-settled-val');
+    const freqVal = document.getElementById('chladni-freq-val');
+    const plusBanner = document.getElementById('chladni-plus-banner');
     const presetBtns = document.querySelectorAll('.chladni-preset');
+    const geomBtns = document.querySelectorAll('.chladni-geom-btn');
 
     let osc: OscillatorNode | null = null;
     let oscHarmonic: OscillatorNode | null = null;
+    let harmGain: GainNode | null = null;
     let plateFilter: BiquadFilterNode | null = null;
     let audioGain: GainNode | null = null;
     let plateLimiter: DynamicsCompressorNode | null = null;
@@ -189,51 +286,98 @@ const labels = {
 
     let N = 3;
     let M = 5;
+    let couplingB = -1.0;
     let vibPower = 1.2;
+    let plateGeometry: PlateGeometry = 'square';
     let showNodalField = false;
+    let isHarmonicSweep = false;
+    let sweepPhase = 0;
 
-    const NUM_GRAINS = 8000;
-    const { px, py, vx, vy } = initChladniParticleBuffers(NUM_GRAINS);
+    // 10,000 sand grains + preallocated nodal heatmap buffer
+    const NUM_GRAINS = 10000;
+    const { px, py, vx, vy } = initChladniParticleBuffers(NUM_GRAINS, plateGeometry);
+    const FIELD_RES = 72;
+    const nodalFieldBuf = new Float32Array(FIELD_RES * FIELD_RES);
+    let fieldDirty = true;
+
+    // Interactive pointer state
+    let pointerX = -1;
+    let pointerY = -1;
+    let pointerActive = false;
+    let lastPlateLeft = 0;
+    let lastPlateTop = 0;
+    let lastPlateSize = 1;
+
+    function rebuildNodalField() {
+      for (let gy = 0; gy < FIELD_RES; gy++) {
+        const v = (gy + 0.5) / FIELD_RES;
+        for (let gx = 0; gx < FIELD_RES; gx++) {
+          const u = (gx + 0.5) / FIELD_RES;
+          if (!isInsidePlateGeometry(u, v, plateGeometry)) {
+            nodalFieldBuf[gy * FIELD_RES + gx] = NaN;
+            continue;
+          }
+          const { z } = computeChladniEigenmode(u, v, N, M, 1.0, couplingB, plateGeometry);
+          nodalFieldBuf[gy * FIELD_RES + gx] = z;
+        }
+      }
+      fieldDirty = false;
+    }
 
     function scatterGrains() {
-      for (let i = 0; i < NUM_GRAINS; i++) {
-        px[i] = Math.random();
-        py[i] = Math.random();
-        vx[i] = (Math.random() - 0.5) * 0.002;
-        vy[i] = (Math.random() - 0.5) * 0.002;
-      }
+      scatterChladniParticles(px, py, vx, vy, NUM_GRAINS, plateGeometry);
     }
 
     function updateAudioFreq() {
+      const freqs = computeChladniModalFreqs(N, M, plateGeometry);
+      if (freqVal) {
+        freqVal.textContent = `${freqs.fundamentalHz} Hz`;
+      }
       if (!osc || !audioCtx) return;
-      const freqs = computeChladniModalFreqs(N, M);
       osc.frequency.setTargetAtTime(freqs.fundamentalHz, audioCtx.currentTime, 0.05);
       if (oscHarmonic) {
         oscHarmonic.frequency.setTargetAtTime(freqs.overtoneHz, audioCtx.currentTime, 0.05);
       }
       if (plateFilter) {
-        plateFilter.frequency.setTargetAtTime(Math.min(1800, freqs.overtoneHz * 1.8), audioCtx.currentTime, 0.05);
+        const bowBoost = pointerActive ? 1.45 : 1.0;
+        plateFilter.frequency.setTargetAtTime(
+          Math.min(1800, freqs.overtoneHz * 1.8 * bowBoost),
+          audioCtx.currentTime,
+          0.05
+        );
       }
+    }
+    updateAudioFreq();
+
+    function syncGeometryUI() {
+      geomBtns.forEach((b) => {
+        const g = b.getAttribute('data-geom');
+        b.className =
+          g === plateGeometry
+            ? 'chladni-geom-btn brutal-btn py-1 px-1 text-center bg-[#ffe600] text-black font-bold'
+            : 'chladni-geom-btn brutal-btn py-1 px-1 text-center bg-white text-black font-bold';
+      });
     }
 
     audioBtn?.addEventListener('click', () => {
       if (!audioCtx) {
-        const AudioCtxClass = window.AudioContext || (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext;
+        const AudioCtxClass =
+          window.AudioContext || (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext;
         audioCtx = new AudioCtxClass();
         osc = audioCtx.createOscillator();
         oscHarmonic = audioCtx.createOscillator();
+        harmGain = audioCtx.createGain();
         plateFilter = audioCtx.createBiquadFilter();
         audioGain = audioCtx.createGain();
         plateLimiter = audioCtx.createDynamicsCompressor();
 
         osc.type = 'triangle';
         oscHarmonic.type = 'sine';
-        const harmGain = audioCtx.createGain();
         harmGain.gain.setValueAtTime(0.22, audioCtx.currentTime);
 
         plateFilter.type = 'lowpass';
         plateFilter.frequency.setValueAtTime(680, audioCtx.currentTime);
-        plateFilter.Q.setValueAtTime(1.8, audioCtx.currentTime);
+        plateFilter.Q.setValueAtTime(2.2, audioCtx.currentTime);
 
         plateLimiter.threshold.setValueAtTime(-12, audioCtx.currentTime);
         plateLimiter.ratio.setValueAtTime(12, audioCtx.currentTime);
@@ -261,20 +405,51 @@ const labels = {
           ? 'px-2 py-0.5 bg-[#a3e635] text-black font-black uppercase border border-black text-[10px] cursor-pointer'
           : 'px-2 py-0.5 bg-[#ffe600] text-black font-black uppercase border border-black text-[10px] cursor-pointer';
       }
+      updateAudioFreq();
     });
 
-    presetBtns.forEach(btn => {
+    geomBtns.forEach((btn) => {
       btn.addEventListener('click', () => {
-        presetBtns.forEach(b => b.className = 'chladni-preset brutal-btn py-1 px-1.5 text-left bg-white text-black font-bold');
+        const g = (btn.getAttribute('data-geom') || 'square') as PlateGeometry;
+        if (g === 'square' || g === 'circular' || g === 'stadium' || g === 'triangle') {
+          plateGeometry = g;
+          fieldDirty = true;
+          syncGeometryUI();
+          scatterGrains();
+          updateAudioFreq();
+        }
+      });
+    });
+
+    presetBtns.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        presetBtns.forEach(
+          (b) => (b.className = 'chladni-preset brutal-btn py-1 px-1.5 text-left bg-white text-black font-bold')
+        );
         btn.className = 'chladni-preset brutal-btn py-1 px-1.5 text-left bg-[#ffe600] text-black font-bold';
         const nv = parseInt(btn.getAttribute('data-n') || '3', 10);
         const mv = parseInt(btn.getAttribute('data-m') || '5', 10);
+        const bv = parseFloat(btn.getAttribute('data-b') || '-1.0');
+        const gv = (btn.getAttribute('data-geom') || 'square') as PlateGeometry;
+
         N = Number.isFinite(nv) ? Math.max(1, Math.min(10, nv)) : 3;
         M = Number.isFinite(mv) ? Math.max(1, Math.min(10, mv)) : 5;
+        couplingB = Number.isFinite(bv) ? Math.max(-1.0, Math.min(1.0, bv)) : -1.0;
+        if (gv === 'square' || gv === 'circular' || gv === 'stadium' || gv === 'triangle') {
+          if (plateGeometry !== gv) {
+            plateGeometry = gv;
+            syncGeometryUI();
+            scatterGrains();
+          }
+        }
+
         if (nSlider) nSlider.value = N.toString();
         if (mSlider) mSlider.value = M.toString();
+        if (couplingSlider) couplingSlider.value = couplingB.toFixed(1);
         if (nVal) nVal.textContent = N.toString();
         if (mVal) mVal.textContent = M.toString();
+        if (couplingVal) couplingVal.textContent = couplingB.toFixed(1);
+        fieldDirty = true;
         updateAudioFreq();
       });
     });
@@ -284,6 +459,7 @@ const labels = {
       if (!Number.isFinite(nv)) return;
       N = Math.max(1, Math.min(10, nv));
       if (nVal) nVal.textContent = String(N);
+      fieldDirty = true;
       updateAudioFreq();
     });
 
@@ -292,7 +468,16 @@ const labels = {
       if (!Number.isFinite(mv)) return;
       M = Math.max(1, Math.min(10, mv));
       if (mVal) mVal.textContent = String(M);
+      fieldDirty = true;
       updateAudioFreq();
+    });
+
+    couplingSlider?.addEventListener('input', () => {
+      const cv = parseFloat(couplingSlider.value);
+      if (!Number.isFinite(cv)) return;
+      couplingB = Math.max(-1.0, Math.min(1.0, cv));
+      if (couplingVal) couplingVal.textContent = couplingB.toFixed(1);
+      fieldDirty = true;
     });
 
     vibSlider?.addEventListener('input', () => {
@@ -303,69 +488,273 @@ const labels = {
     });
 
     scatterBtn?.addEventListener('click', scatterGrains);
+
     nodalBtn?.addEventListener('click', () => {
       showNodalField = !showNodalField;
+      fieldDirty = true;
+      if (nodalBtn) {
+        nodalBtn.className = showNodalField
+          ? 'py-1 px-2 bg-[#00f0ff] text-black font-bold uppercase border-2 border-black shadow-[2px_2px_0px_0px_#000] cursor-pointer text-[10px]'
+          : 'py-1 px-2 bg-neutral-200 text-black font-bold uppercase border-2 border-black shadow-[2px_2px_0px_0px_#000] hover:bg-[#00f0ff] cursor-pointer text-[10px]';
+      }
     });
+
+    sweepBtn?.addEventListener('click', () => {
+      isHarmonicSweep = !isHarmonicSweep;
+      if (sweepBtn) {
+        sweepBtn.className = isHarmonicSweep
+          ? 'py-1 px-2 bg-[#a3e635] text-black font-bold uppercase border-2 border-black shadow-[2px_2px_0px_0px_#000] cursor-pointer text-[10px]'
+          : 'py-1 px-2 bg-white text-black font-bold uppercase border-2 border-black shadow-[2px_2px_0px_0px_#000] hover:bg-[#a3e635] cursor-pointer text-[10px]';
+      }
+    });
+
+    randomBtn?.addEventListener('click', () => {
+      N = 1 + Math.floor(Math.random() * 9);
+      M = 1 + Math.floor(Math.random() * 9);
+      if (M === N && Math.random() < 0.7) {
+        M = ((M % 9) + 1);
+      }
+      couplingB = Math.round((Math.random() * 2 - 1) * 10) / 10;
+      if (Math.abs(couplingB) < 0.3) couplingB = couplingB >= 0 ? 0.8 : -0.8;
+      if (nSlider) nSlider.value = String(N);
+      if (mSlider) mSlider.value = String(M);
+      if (couplingSlider) couplingSlider.value = couplingB.toFixed(1);
+      if (nVal) nVal.textContent = String(N);
+      if (mVal) mVal.textContent = String(M);
+      if (couplingVal) couplingVal.textContent = couplingB.toFixed(1);
+      fieldDirty = true;
+      updateAudioFreq();
+    });
+
+    // Interactive Pointer Scattering / Bowing on Plate
+    function updatePointerFromEvent(e: PointerEvent) {
+      const rect = canvas!.getBoundingClientRect();
+      const cx = e.clientX - rect.left;
+      const cy = e.clientY - rect.top;
+      if (lastPlateSize <= 0) return;
+      const u = (cx - lastPlateLeft) / lastPlateSize;
+      const v = (cy - lastPlateTop) / lastPlateSize;
+      if (u >= 0 && u <= 1 && v >= 0 && v <= 1) {
+        pointerX = u;
+        pointerY = v;
+      } else {
+        pointerX = -1;
+        pointerY = -1;
+      }
+    }
+
+    canvas.addEventListener('pointerdown', (e: PointerEvent) => {
+      pointerActive = true;
+      updatePointerFromEvent(e);
+      updateAudioFreq();
+    });
+
+    canvas.addEventListener('pointermove', (e: PointerEvent) => {
+      if (!pointerActive) return;
+      updatePointerFromEvent(e);
+    });
+
+    const endPointer = () => {
+      if (!pointerActive) return;
+      pointerActive = false;
+      pointerX = -1;
+      pointerY = -1;
+      updateAudioFreq();
+    };
+    canvas.addEventListener('pointerup', endPointer);
+    canvas.addEventListener('pointercancel', endPointer);
+    canvas.addEventListener('pointerleave', endPointer);
+
+    // Plus Mode Integration (`sandbox:plus-toggle`)
+    const onPlusToggle = (e: Event) => {
+      const customEvt = e as CustomEvent<{ slug?: string; active?: boolean }>;
+      if (customEvt.detail?.slug && customEvt.detail.slug !== 'chladni-plates') return;
+      const active = Boolean(customEvt.detail?.active);
+      plusBanner?.classList.toggle('hidden', !active);
+      if (active) {
+        plateGeometry = 'circular';
+        showNodalField = true;
+        isHarmonicSweep = true;
+        syncGeometryUI();
+        if (nodalBtn) {
+          nodalBtn.className =
+            'py-1 px-2 bg-[#00f0ff] text-black font-bold uppercase border-2 border-black shadow-[2px_2px_0px_0px_#000] cursor-pointer text-[10px]';
+        }
+        if (sweepBtn) {
+          sweepBtn.className =
+            'py-1 px-2 bg-[#a3e635] text-black font-bold uppercase border-2 border-black shadow-[2px_2px_0px_0px_#000] cursor-pointer text-[10px]';
+        }
+        fieldDirty = true;
+        scatterGrains();
+        updateAudioFreq();
+      }
+    };
+    window.addEventListener('sandbox:plus-toggle', onPlusToggle);
 
     // Resize (wrapper rect + DPR)
     function resize() {
-      const host = canvas.parentElement || container;
+      const host = canvas!.parentElement || container;
       const rect = host?.getBoundingClientRect();
       if (!rect) return;
       const dpr = Math.min(window.devicePixelRatio || 1, 2);
-      canvas.width = Math.max(1, Math.round(rect.width * dpr));
-      canvas.height = Math.max(1, Math.round(rect.height * dpr));
+      canvas!.width = Math.max(1, Math.round(rect.width * dpr));
+      canvas!.height = Math.max(1, Math.round(rect.height * dpr));
       ctx?.setTransform(dpr, 0, 0, dpr, 0, 0);
     }
     resize();
     onResize = resize;
     window.addEventListener('resize', onResize);
 
+    function tracePlatePath(left: number, top: number, size: number) {
+      ctx!.beginPath();
+      if (plateGeometry === 'circular') {
+        ctx!.arc(left + size * 0.5, top + size * 0.5, size * 0.48, 0, Math.PI * 2);
+      } else if (plateGeometry === 'stadium') {
+        const cy = top + size * 0.5;
+        const r = size * 0.32;
+        const xLeft = left + size * 0.34;
+        const xRight = left + size * 0.66;
+        ctx!.arc(xLeft, cy, r, Math.PI * 0.5, Math.PI * 1.5);
+        ctx!.arc(xRight, cy, r, -Math.PI * 0.5, Math.PI * 0.5);
+        ctx!.closePath();
+      } else if (plateGeometry === 'triangle') {
+        ctx!.moveTo(left + size * 0.5, top + size * 0.06);
+        ctx!.lineTo(left + size * 0.96, top + size * 0.94);
+        ctx!.lineTo(left + size * 0.04, top + size * 0.94);
+        ctx!.closePath();
+      } else {
+        ctx!.rect(left, top, size, size);
+      }
+    }
+
+    let frameCounter = 0;
+
     // Render Loop
     function render() {
-      stepChladniParticles(px, py, vx, vy, NUM_GRAINS, N, M, 1.0, -1.0, vibPower * 0.012, 0.88);
+      frameCounter++;
 
-      const w = canvas.clientWidth || 0;
-      const h = canvas.clientHeight || 0;
+      if (isHarmonicSweep) {
+        sweepPhase += 0.0045;
+        N = Number((3.5 + 2.5 * Math.sin(sweepPhase * 0.7)).toFixed(2));
+        M = Number((5.0 + 3.0 * Math.cos(sweepPhase * 0.5)).toFixed(2));
+        couplingB = Number(Math.cos(sweepPhase * 1.1).toFixed(2));
+        if (frameCounter % 6 === 0) {
+          if (nVal) nVal.textContent = N.toFixed(1);
+          if (mVal) mVal.textContent = M.toFixed(1);
+          if (couplingVal) couplingVal.textContent = couplingB.toFixed(1);
+          fieldDirty = true;
+          updateAudioFreq();
+        }
+      }
+
+      const settledRatio = stepChladniParticles(
+        px,
+        py,
+        vx,
+        vy,
+        NUM_GRAINS,
+        N,
+        M,
+        1.0,
+        couplingB,
+        vibPower * 0.012,
+        0.86,
+        plateGeometry,
+        pointerX,
+        pointerY,
+        pointerActive
+      );
+
+      if (settledVal && frameCounter % 10 === 0) {
+        settledVal.textContent = `${Math.round(settledRatio * 100)}%`;
+      }
+
+      const w = canvas!.clientWidth || 0;
+      const h = canvas!.clientHeight || 0;
       if (!w || !h) {
         rafId = requestAnimationFrame(render);
         return;
       }
 
-      const plateSize = Math.min(w, h) * 0.76;
+      const plateSize = Math.min(w, h) * 0.78;
       const cx = w / 2;
       const cy = h / 2;
       const left = cx - plateSize / 2;
       const top = cy - plateSize / 2;
+      lastPlateLeft = left;
+      lastPlateTop = top;
+      lastPlateSize = plateSize;
 
       ctx!.fillStyle = '#050608';
       ctx!.fillRect(0, 0, w, h);
 
-      // Draw Metal Plate
+      // Draw Metal Plate Silhouette
+      ctx!.save();
+      tracePlatePath(left, top, plateSize);
       ctx!.fillStyle = '#101216';
-      ctx!.strokeStyle = '#ffffff';
-      ctx!.lineWidth = 3;
-      ctx!.fillRect(left, top, plateSize, plateSize);
-      ctx!.strokeRect(left, top, plateSize, plateSize);
+      ctx!.fill();
+      ctx!.clip();
 
-      // Optional Nodal Lines Overlay
+      // 2D Nodal Heatmap & Zero-Crossing Contour Overlay
       if (showNodalField) {
-        ctx!.strokeStyle = 'rgba(0, 240, 255, 0.25)';
-        ctx!.lineWidth = 1;
-        ctx!.strokeRect(left + plateSize * 0.1, top + plateSize * 0.1, plateSize * 0.8, plateSize * 0.8);
+        if (fieldDirty) rebuildNodalField();
+        const cellSz = plateSize / FIELD_RES;
+        for (let gy = 0; gy < FIELD_RES; gy++) {
+          const rowOffset = gy * FIELD_RES;
+          const cellY = top + gy * cellSz;
+          for (let gx = 0; gx < FIELD_RES; gx++) {
+            const z = nodalFieldBuf[rowOffset + gx];
+            if (Number.isNaN(z)) continue;
+            const absZ = Math.abs(z);
+            const cellX = left + gx * cellSz;
+            if (absZ < 0.085) {
+              // Zero-displacement nodal line contour highlight
+              const intensity = 1 - absZ / 0.085;
+              ctx!.fillStyle = `rgba(0, 240, 255, ${(0.18 + intensity * 0.45).toFixed(2)})`;
+              ctx!.fillRect(cellX, cellY, cellSz + 0.6, cellSz + 0.6);
+            } else if (z > 0) {
+              const alpha = Math.min(0.22, absZ * 0.11);
+              ctx!.fillStyle = `rgba(0, 240, 255, ${alpha.toFixed(2)})`;
+              ctx!.fillRect(cellX, cellY, cellSz + 0.5, cellSz + 0.5);
+            } else {
+              const alpha = Math.min(0.22, absZ * 0.11);
+              ctx!.fillStyle = `rgba(255, 42, 133, ${alpha.toFixed(2)})`;
+              ctx!.fillRect(cellX, cellY, cellSz + 0.5, cellSz + 0.5);
+            }
+          }
+        }
       }
+
+      // Central Chladni Mounting Clamp Bolt
+      ctx!.fillStyle = '#262932';
+      ctx!.beginPath();
+      ctx!.arc(cx, cy, 4.5, 0, Math.PI * 2);
+      ctx!.fill();
 
       // Draw Sand Grains
       ctx!.fillStyle = '#ffe600';
-      ctx!.shadowColor = '#ffe600';
-      ctx!.shadowBlur = 3;
-
       for (let i = 0; i < NUM_GRAINS; i++) {
         const xPos = left + px[i] * plateSize;
         const yPos = top + py[i] * plateSize;
-        ctx!.fillRect(xPos, yPos, 1.8, 1.8);
+        ctx!.fillRect(xPos, yPos, 1.7, 1.7);
       }
-      ctx!.shadowBlur = 0;
+
+      // Interactive Pointer Bow / Scatter Ring
+      if (pointerActive && pointerX >= 0 && pointerY >= 0) {
+        ctx!.strokeStyle = '#ff2a85';
+        ctx!.lineWidth = 2;
+        ctx!.beginPath();
+        ctx!.arc(left + pointerX * plateSize, top + pointerY * plateSize, plateSize * 0.08, 0, Math.PI * 2);
+        ctx!.stroke();
+      }
+
+      ctx!.restore();
+
+      // Crisp Plate Border Stroke
+      tracePlatePath(left, top, plateSize);
+      ctx!.strokeStyle = '#ffffff';
+      ctx!.lineWidth = 3;
+      ctx!.stroke();
 
       rafId = requestAnimationFrame(render);
     }
@@ -414,8 +803,10 @@ const labels = {
     const cleanup = () => {
       if (rafId !== null) cancelAnimationFrame(rafId);
       window.removeEventListener('keydown', onKeyDown);
+      window.removeEventListener('sandbox:plus-toggle', onPlusToggle);
       if (osc) { try { osc.disconnect(); } catch {} osc = null; }
       if (oscHarmonic) { try { oscHarmonic.disconnect(); } catch {} oscHarmonic = null; }
+      if (harmGain) { try { harmGain.disconnect(); } catch {} harmGain = null; }
       if (plateFilter) { try { plateFilter.disconnect(); } catch {} plateFilter = null; }
       if (audioGain) { try { audioGain.disconnect(); } catch {} audioGain = null; }
       if (plateLimiter) { try { plateLimiter.disconnect(); } catch {} plateLimiter = null; }
