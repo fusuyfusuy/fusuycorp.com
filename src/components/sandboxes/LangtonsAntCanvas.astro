@@ -27,15 +27,14 @@ const labels = {
 ---
 
 <div class="relative w-full brutal-border-thick bg-[#050608] select-none flex flex-col md:block" id="ant-container" data-sandbox-container="langtons-ant">
-    <!-- Interactive 2D Canvas Wrapper -->
+  <!-- Interactive 2D Canvas Wrapper -->
   <div class="sandbox-canvas-wrapper relative w-full h-[450px] sm:h-[550px] md:h-[650px] overflow-hidden flex-1">
     <canvas id="ant-canvas" class="w-full h-full block cursor-crosshair"></canvas>
   </div>
 
   <!-- Brutalist Floating HUD Control Panel -->
-    <!-- Brutalist Floating HUD Control Panel -->
   <div id="ant-hud" class="sandbox-hud w-full border-t-2 border-black bg-white/95 text-black p-3 sm:p-4 font-mono text-xs z-20 md:absolute md:top-4 md:left-4 md:w-auto md:max-w-sm md:max-h-[85%] md:overflow-y-auto no-scrollbar md:border-2 md:shadow-[4px_4px_0px_0px_#000] md:backdrop-blur transition-all">
-        <!-- Header (Always visible) -->
+    <!-- Header (Always visible) -->
     <div id="ant-hud-header" class="flex items-center justify-between border-b-2 border-black pb-2 mb-3 cursor-pointer select-none">
       <div class="font-black text-sm uppercase flex items-center space-x-1.5 truncate">
         <span class="w-2.5 h-2.5 bg-[#ff2a85] inline-block border border-black animate-pulse"></span>
@@ -43,11 +42,11 @@ const labels = {
       </div>
       <div class="flex items-center space-x-1.5 flex-shrink-0 ml-2">
         <button 
-        id="ant-toggle-btn"
-        class="px-3 py-0.5 bg-[#ffe600] text-black font-black uppercase border border-black text-[10px] hover:bg-[#ff2a85] hover:text-white cursor-pointer"
-      >
-        PAUSE
-      </button>
+          id="ant-toggle-btn"
+          class="px-3 py-0.5 bg-[#ffe600] text-black font-black uppercase border border-black text-[10px] hover:bg-[#ff2a85] hover:text-white cursor-pointer"
+        >
+          PAUSE
+        </button>
         <button 
           type="button" 
           id="btn-toggle-hud" 
@@ -62,87 +61,100 @@ const labels = {
 
     <!-- Collapsible Controls Body -->
     <div id="ant-hud-body" class="space-y-3">
-
-    <!-- Rule String Input -->
-    <div>
-      <label class="block font-bold uppercase text-[10px] text-neutral-600 mb-1">
-        // {labels.ruleString} (L = Left, R = Right)
-      </label>
-      <input 
-        type="text" 
-        id="ant-rule-input" 
-        value="RL" 
-        class="w-full px-2 py-1 text-xs font-mono font-bold bg-neutral-900 text-[#00f0ff] border-2 border-black focus:outline-none"
-      />
-    </div>
-
-    <!-- Presets -->
-    <div>
-      <label class="block font-bold uppercase text-[10px] text-neutral-600 mb-1">
-        // CURATED RULE VAULT
-      </label>
-      <div class="grid grid-cols-2 gap-1 text-[10px]">
-        <button class="ant-preset brutal-btn py-1 px-1.5 text-left bg-[#ffe600] text-black font-bold" data-rule="RL">
-          01. 🚗 RL (Highway)
-        </button>
-        <button class="ant-preset brutal-btn py-1 px-1.5 text-left bg-white text-black" data-rule="RLR">
-          02. 📐 RLR (Chaos)
-        </button>
-        <button class="ant-preset brutal-btn py-1 px-1.5 text-left bg-white text-black" data-rule="LLRR">
-          03. 🎴 LLRR (Card)
-        </button>
-        <button class="ant-preset brutal-btn py-1 px-1.5 text-left bg-white text-black" data-rule="LRRL">
-          04. 🌀 LRRL (Spiral)
-        </button>
-        <button class="ant-preset brutal-btn py-1 px-1.5 text-left bg-white text-black" data-rule="RRLLLRLLLRRR">
-          05. 🏰 Castle Wall
-        </button>
-        <button class="ant-preset brutal-btn py-1 px-1.5 text-left bg-white text-black" data-rule="LLRRRLRLRLL">
-          06. 🧬 Labyrinth
-        </button>
-      </div>
-    </div>
-
-    <!-- Speed Slider & Ant Count -->
-    <div class="space-y-2 pt-1 border-t border-neutral-200">
+      <!-- Rule String Input -->
       <div>
-        <div class="flex justify-between text-[10px] font-bold mb-1">
-          <span>{labels.speed}</span>
-          <span id="ant-speed-val" class="text-black font-bold">100x</span>
+        <label class="block font-bold uppercase text-[10px] text-neutral-600 mb-1">
+          // {labels.ruleString} (L = Left, R = Right)
+        </label>
+        <input 
+          type="text" 
+          id="ant-rule-input" 
+          value="RL" 
+          class="w-full px-2 py-1 text-xs font-mono font-bold bg-neutral-900 text-[#00f0ff] border-2 border-black focus:outline-none"
+        />
+      </div>
+
+      <!-- Presets -->
+      <div>
+        <label class="block font-bold uppercase text-[10px] text-neutral-600 mb-1">
+          // CURATED RULE VAULT
+        </label>
+        <div class="grid grid-cols-2 gap-1 text-[10px]">
+          <button class="ant-preset brutal-btn py-1 px-1.5 text-left bg-[#ffe600] text-black font-bold" data-rule="RL">
+            01. 🚗 RL (Highway)
+          </button>
+          <button class="ant-preset brutal-btn py-1 px-1.5 text-left bg-white text-black" data-rule="RLR">
+            02. 📐 RLR (Chaos)
+          </button>
+          <button class="ant-preset brutal-btn py-1 px-1.5 text-left bg-white text-black" data-rule="LLRR">
+            03. 🎴 LLRR (Card)
+          </button>
+          <button class="ant-preset brutal-btn py-1 px-1.5 text-left bg-white text-black" data-rule="LRRL">
+            04. 🌀 LRRL (Spiral)
+          </button>
+          <button class="ant-preset brutal-btn py-1 px-1.5 text-left bg-white text-black" data-rule="RRLLLRLLLRRR">
+            05. 🏰 Castle Wall
+          </button>
+          <button class="ant-preset brutal-btn py-1 px-1.5 text-left bg-white text-black" data-rule="LLRRRLRLRLL">
+            06. 🧬 Labyrinth
+          </button>
         </div>
-        <input type="range" id="ant-speed" min="5" max="500" step="10" value="100" class="w-full accent-black cursor-pointer" />
       </div>
 
-      <div class="text-[10px] font-mono flex items-center justify-between text-neutral-600">
-        <span>STEP TICKS:</span>
-        <strong id="ant-step-counter" class="text-black font-black">0</strong>
+      <!-- Speed Slider & Ant Count -->
+      <div class="space-y-2 pt-1 border-t border-neutral-200">
+        <div>
+          <div class="flex justify-between text-[10px] font-bold mb-1">
+            <span>{labels.speed}</span>
+            <span id="ant-speed-val" class="text-black font-bold">100x</span>
+          </div>
+          <input type="range" id="ant-speed" min="5" max="500" step="10" value="100" class="w-full accent-black cursor-pointer" />
+        </div>
+
+        <div class="text-[10px] font-mono flex items-center justify-between text-neutral-600">
+          <span>STEP TICKS:</span>
+          <strong id="ant-step-counter" class="text-black font-black">0</strong>
+        </div>
+        <div class="text-[10px] font-mono flex items-center justify-between text-neutral-600">
+          <span>ACTIVE ANTS:</span>
+          <strong id="ant-active-counter" class="text-black font-black">1</strong>
+        </div>
+      </div>
+
+      <!-- Actions -->
+      <div class="grid grid-cols-2 gap-2 pt-1">
+        <button 
+          id="add-ant-btn"
+          class="py-1 px-2 bg-[#00f0ff] text-black font-bold uppercase border-2 border-black shadow-[2px_2px_0px_0px_#000] hover:bg-[#ffe600] cursor-pointer"
+        >
+          {labels.spawnAnt}
+        </button>
+        <button 
+          id="reset-ant-btn"
+          class="py-1 px-2 bg-neutral-200 text-black font-bold uppercase border-2 border-black shadow-[2px_2px_0px_0px_#000] hover:bg-[#ff2a85] hover:text-white cursor-pointer"
+        >
+          {labels.clear}
+        </button>
+      </div>
+
+      <div class="text-[10px] text-neutral-500 pt-1">
+        {labels.tip}
       </div>
     </div>
-
-    <!-- Actions -->
-    <div class="grid grid-cols-2 gap-2 pt-1">
-      <button 
-        id="add-ant-btn"
-        class="py-1 px-2 bg-[#00f0ff] text-black font-bold uppercase border-2 border-black shadow-[2px_2px_0px_0px_#000] hover:bg-[#ffe600] cursor-pointer"
-      >
-        {labels.spawnAnt}
-      </button>
-      <button 
-        id="reset-ant-btn"
-        class="py-1 px-2 bg-neutral-200 text-black font-bold uppercase border-2 border-black shadow-[2px_2px_0px_0px_#000] hover:bg-[#ff2a85] hover:text-white cursor-pointer"
-      >
-        {labels.clear}
-      </button>
-    </div>
-
-    <div class="text-[10px] text-neutral-500 pt-1">
-      {labels.tip}
-    </div>
-      </div>
   </div>
-</div><script>
+</div>
+
+<script>
+  import {
+    parseTurmiteRule,
+    stepLangtonsAnts,
+    renderLangtonsAntToRgba,
+    type AntAgent
+  } from '../../utils/sandboxes/langtonsAntCore';
+
   let rafId: number | null = null;
   let onResize: (() => void) | null = null;
+  let onKeyDown: ((e: KeyboardEvent) => void) | null = null;
 
   function initLangtonsAnt() {
     const container = document.getElementById('ant-container');
@@ -156,6 +168,10 @@ const labels = {
       window.removeEventListener('resize', onResize);
       onResize = null;
     }
+    if (onKeyDown) {
+      window.removeEventListener('keydown', onKeyDown);
+      onKeyDown = null;
+    }
 
     const ctx = canvas.getContext('2d');
     if (!ctx) return;
@@ -165,36 +181,19 @@ const labels = {
     const speedSlider = document.getElementById('ant-speed') as HTMLInputElement;
     const speedVal = document.getElementById('ant-speed-val');
     const stepCounter = document.getElementById('ant-step-counter');
+    const activeCounter = document.getElementById('ant-active-counter');
     const addAntBtn = document.getElementById('add-ant-btn');
     const resetBtn = document.getElementById('reset-ant-btn');
     const presetBtns = document.querySelectorAll('.ant-preset');
 
     const GRID_SIZE = 240;
-    let grid = new Uint8Array(GRID_SIZE * GRID_SIZE);
+    const grid = new Uint8Array(GRID_SIZE * GRID_SIZE);
 
-    interface Ant {
-      x: number;
-      y: number;
-      dir: number; // 0=Up, 1=Right, 2=Down, 3=Left
-      color: string;
-    }
-
-    let ants: Ant[] = [];
+    let ants: AntAgent[] = [];
     let isRunning = true;
     let stepsPerFrame = 100;
     let totalSteps = 0;
-    let currentRule = 'RL';
-
-    const stateColors = [
-      [5, 6, 8],        // State 0: background black
-      [255, 230, 0],    // State 1: Yellow
-      [0, 240, 255],    // State 2: Cyan
-      [255, 42, 133],   // State 3: Pink
-      [16, 185, 129],   // State 4: Green
-      [168, 85, 247],   // State 5: Purple
-      [249, 115, 22],   // State 6: Orange
-      [255, 255, 255]   // State 7: White
-    ];
+    let ruleTurns = parseTurmiteRule('RL');
 
     function resetGrid() {
       grid.fill(0);
@@ -205,6 +204,7 @@ const labels = {
         color: '#ffffff'
       }];
       totalSteps = 0;
+      if (activeCounter) activeCounter.textContent = '1';
     }
 
     resetGrid();
@@ -212,18 +212,18 @@ const labels = {
     ruleInput?.addEventListener('input', () => {
       const clean = ruleInput.value.toUpperCase().replace(/[^LR]/g, '');
       if (clean.length >= 2) {
-        currentRule = clean;
+        ruleTurns = parseTurmiteRule(clean);
         resetGrid();
       }
     });
 
-    presetBtns.forEach(btn => {
+    presetBtns.forEach((btn) => {
       btn.addEventListener('click', () => {
-        presetBtns.forEach(b => b.className = 'ant-preset brutal-btn py-1 px-1.5 text-left bg-white text-black');
+        presetBtns.forEach((b) => (b.className = 'ant-preset brutal-btn py-1 px-1.5 text-left bg-white text-black'));
         btn.className = 'ant-preset brutal-btn py-1 px-1.5 text-left bg-[#ffe600] text-black font-bold';
         const r = btn.getAttribute('data-rule') || 'RL';
         if (ruleInput) ruleInput.value = r;
-        currentRule = r;
+        ruleTurns = parseTurmiteRule(r);
         resetGrid();
       });
     });
@@ -254,7 +254,9 @@ const labels = {
         color
       });
       while (ants.length > MAX_ANTS) ants.shift();
+      if (activeCounter) activeCounter.textContent = String(ants.length);
     }
+
     addAntBtn?.addEventListener('click', () => {
       const colors = ['#ffe600', '#00f0ff', '#ff2a85', '#10b981', '#ffffff'];
       addAnt(
@@ -266,7 +268,7 @@ const labels = {
 
     resetBtn?.addEventListener('click', resetGrid);
 
-    // Pointer: click/tap spawns an ant (capped at MAX_ANTS)
+    // Click canvas to drop an ant
     canvas.style.touchAction = 'none';
     function spawnAntAt(clientX: number, clientY: number) {
       const rect = canvas.getBoundingClientRect();
@@ -276,46 +278,17 @@ const labels = {
         addAnt(clickX, clickY, '#ff2a85');
       }
     }
-    canvas.addEventListener('click', (e) => {
-      spawnAntAt(e.clientX, e.clientY);
-    });
-    canvas.addEventListener('touchstart', (e) => {
-      e.preventDefault();
-      if (e.touches.length > 0) spawnAntAt(e.touches[0].clientX, e.touches[0].clientY);
-    }, { passive: false });
 
-    // Step Ant Rule
-    function step() {
-      const ruleLen = currentRule.length;
+    canvas.addEventListener('click', (e) => spawnAntAt(e.clientX, e.clientY));
 
-      for (let a = 0; a < ants.length; a++) {
-        const ant = ants[a];
-        const idx = ant.y * GRID_SIZE + ant.x;
-        const state = grid[idx];
+    // Offscreen render buffer
+    const offscreen = document.createElement('canvas');
+    offscreen.width = GRID_SIZE;
+    offscreen.height = GRID_SIZE;
+    const offCtx = offscreen.getContext('2d');
+    const imgData = offCtx!.createImageData(GRID_SIZE, GRID_SIZE);
+    const pixels = imgData.data;
 
-        // Turn based on rule char at state
-        const turn = currentRule[state % ruleLen];
-        if (turn === 'R') {
-          ant.dir = (ant.dir + 1) % 4;
-        } else {
-          ant.dir = (ant.dir + 3) % 4; // Left
-        }
-
-        // Advance state
-        grid[idx] = (state + 1) % ruleLen;
-
-        // Move ant (toroidal topology: the 104-step highway wraps and
-        // self-collides instead of extending to infinity — intended)
-        if (ant.dir === 0) ant.y = (ant.y - 1 + GRID_SIZE) % GRID_SIZE;
-        else if (ant.dir === 1) ant.x = (ant.x + 1) % GRID_SIZE;
-        else if (ant.dir === 2) ant.y = (ant.y + 1) % GRID_SIZE;
-        else ant.x = (ant.x - 1 + GRID_SIZE) % GRID_SIZE;
-
-        totalSteps++;
-      }
-    }
-
-    // Resize (wrapper rect + DPR; grid itself is fixed 240x240)
     function resize() {
       const host = canvas.parentElement || container;
       const rect = host?.getBoundingClientRect();
@@ -329,77 +302,53 @@ const labels = {
     onResize = resize;
     window.addEventListener('resize', onResize);
 
-    // Offscreen render buffer
-    const offscreen = document.createElement('canvas');
-    offscreen.width = GRID_SIZE;
-    offscreen.height = GRID_SIZE;
-    const offCtx = offscreen.getContext('2d');
-    const imgData = offCtx!.createImageData(GRID_SIZE, GRID_SIZE);
-    const pixels = imgData.data;
+    const FRAME_MS = 1000 / 60;
+    let acc = 0;
+    let lastTime = performance.now();
 
-    // Fixed-step accumulator: identical ant speed on 60/120 Hz displays
-    const ANT_FRAME_MS = 1000 / 60;
-    let antAcc = 0;
-    let lastAntStep = performance.now();
-    function render(now: number = performance.now()) {
+    function render(now = performance.now()) {
       if (isRunning) {
-        let frameMs = now - lastAntStep;
-        lastAntStep = now;
-        if (!Number.isFinite(frameMs) || frameMs < 0) frameMs = ANT_FRAME_MS;
-        if (frameMs > 250) frameMs = 250;
-        antAcc += frameMs;
-        let n = 0;
-        while (antAcc >= ANT_FRAME_MS && n < 4) {
-          for (let s = 0; s < stepsPerFrame; s++) {
-            step();
-          }
-          antAcc -= ANT_FRAME_MS;
-          n++;
+        let delta = now - lastTime;
+        lastTime = now;
+        if (!Number.isFinite(delta) || delta < 0) delta = FRAME_MS;
+        if (delta > 250) delta = 250;
+        acc += delta;
+
+        let steps = 0;
+        while (acc >= FRAME_MS && steps < 4) {
+          totalSteps += stepLangtonsAnts(grid, GRID_SIZE, GRID_SIZE, ants, ruleTurns, stepsPerFrame);
+          acc -= FRAME_MS;
+          steps++;
         }
-        if (n === 4) antAcc = 0;
+        if (steps === 4) acc = 0;
       } else {
-        lastAntStep = now;
+        lastTime = now;
       }
 
-      for (let i = 0; i < grid.length; i++) {
-        const state = grid[i];
-        const pIdx = i * 4;
-        const color = stateColors[state % stateColors.length];
-
-        pixels[pIdx] = color[0];
-        pixels[pIdx + 1] = color[1];
-        pixels[pIdx + 2] = color[2];
-        pixels[pIdx + 3] = 255;
-      }
-
+      renderLangtonsAntToRgba(grid, pixels);
       offCtx!.putImageData(imgData, 0, 0);
 
+      const renderW = canvas.clientWidth || canvas.width;
+      const renderH = canvas.clientHeight || canvas.height;
       ctx!.imageSmoothingEnabled = false;
-      const viewW = canvas.clientWidth || canvas.width;
-      const viewH = canvas.clientHeight || canvas.height;
-      ctx!.drawImage(offscreen, 0, 0, viewW, viewH);
+      ctx!.drawImage(offscreen, 0, 0, renderW, renderH);
 
-      // Draw Ant Pointers on Top
-      const scaleX = viewW / GRID_SIZE;
-      const scaleY = viewH / GRID_SIZE;
-      ants.forEach(ant => {
-        ctx!.fillStyle = ant.color;
-        ctx!.beginPath();
-        ctx!.arc((ant.x + 0.5) * scaleX, (ant.y + 0.5) * scaleY, scaleX * 1.5, 0, Math.PI * 2);
-        ctx!.fill();
-      });
-
-      if (stepCounter) {
-        stepCounter.textContent = totalSteps.toLocaleString();
+      // Render Ant Heads
+      const cellW = renderW / GRID_SIZE;
+      const cellH = renderH / GRID_SIZE;
+      for (let i = 0; i < ants.length; i++) {
+        const a = ants[i];
+        ctx!.fillStyle = a.color || '#ff2a85';
+        ctx!.fillRect(a.x * cellW - 1, a.y * cellH - 1, Math.max(3, cellW + 2), Math.max(3, cellH + 2));
       }
+
+      if (stepCounter) stepCounter.textContent = totalSteps.toLocaleString();
 
       rafId = requestAnimationFrame(render);
     }
-
     rafId = requestAnimationFrame(render);
 
-    
-    // Standardized Option A Responsive HUD Wiring
+    // Brutalist HUD Collapse
     const isMobile = window.matchMedia('(max-width: 767px)').matches;
     let isHudCollapsed = isMobile;
     const hudHeader = document.getElementById('ant-hud-header');
@@ -428,7 +377,7 @@ const labels = {
       toggleHud();
     });
 
-    const onKeyDown = (e: KeyboardEvent) => {
+    onKeyDown = (e: KeyboardEvent) => {
       if (e.key === 'Tab') {
         const target = e.target as HTMLElement | null;
         if (target && (target.tagName === 'INPUT' || target.tagName === 'TEXTAREA' || target.tagName === 'SELECT')) return;
@@ -440,7 +389,7 @@ const labels = {
 
     const cleanup = () => {
       if (rafId !== null) cancelAnimationFrame(rafId);
-      window.removeEventListener('keydown', onKeyDown);
+      if (onKeyDown) window.removeEventListener('keydown', onKeyDown);
       if (onResize) {
         window.removeEventListener('resize', onResize);
         onResize = null;

@@ -29,27 +29,27 @@ const labels = {
 ---
 
 <div class="relative w-full brutal-border-thick bg-[#050608] select-none flex flex-col md:block" id="vis3d-container" data-sandbox-container="audio-visualizer-3d">
-    <!-- Interactive 2D Canvas Wrapper -->
+  <!-- Interactive 2D Canvas Wrapper -->
   <div class="sandbox-canvas-wrapper relative w-full h-[450px] sm:h-[550px] md:h-[650px] overflow-hidden flex-1">
     <canvas id="vis3d-canvas" class="w-full h-full block cursor-grab active:cursor-grabbing"></canvas>
   </div>
 
   <!-- Brutalist Floating HUD Control Panel -->
-    <!-- Brutalist Floating HUD Control Panel -->
   <div id="vis3d-hud" class="sandbox-hud w-full border-t-2 border-black bg-white/95 text-black p-3 sm:p-4 font-mono text-xs z-20 md:absolute md:top-4 md:left-4 md:w-auto md:max-w-sm md:max-h-[85%] md:overflow-y-auto no-scrollbar md:border-2 md:shadow-[4px_4px_0px_0px_#000] md:backdrop-blur transition-all">
-        <!-- Header (Always visible) -->
+    <!-- Header (Always visible) -->
     <div id="vis3d-hud-header" class="flex items-center justify-between border-b-2 border-black pb-2 mb-3 cursor-pointer select-none">
       <div class="font-black text-sm uppercase flex items-center space-x-1.5 truncate">
         <span class="w-2.5 h-2.5 bg-[#00f0ff] inline-block border border-black animate-pulse"></span>
-        <span>3D AUDIO SPECTRUM HUD</span>
+        <span>{labels.title}</span>
       </div>
       <div class="flex items-center space-x-1.5 flex-shrink-0 ml-2">
         <button 
-        id="vis-toggle-btn"
-        class="px-2 py-0.5 bg-[#ffe600] text-black font-black uppercase border border-black text-[10px] hover:bg-[#ff2a85] hover:text-white cursor-pointer"
-      >
-        PLAY SYNTH
-      </button>
+          type="button"
+          id="vis-toggle-btn"
+          class="px-2 py-0.5 bg-[#ffe600] text-black font-black uppercase border border-black text-[10px] hover:bg-[#ff2a85] hover:text-white cursor-pointer"
+        >
+          {labels.audioOff}
+        </button>
         <button 
           type="button" 
           id="btn-toggle-hud" 
@@ -64,68 +64,83 @@ const labels = {
 
     <!-- Collapsible Controls Body -->
     <div id="vis3d-hud-body" class="space-y-3">
-
-    <!-- Audio Track Presets -->
-    <div>
-      <label class="block font-bold uppercase text-[10px] text-neutral-600 mb-1">
-        // SYNTHESIS GENERATOR
-      </label>
-      <div class="grid grid-cols-2 gap-1 text-[10px]">
-        <button class="vis-track brutal-btn py-1 px-1.5 text-left bg-[#ffe600] text-black font-bold" data-track="synthwave">
-          🌆 Synthwave Arp
-        </button>
-        <button class="vis-track brutal-btn py-1 px-1.5 text-left bg-white text-black" data-track="subbass">
-          ⚡ 808 Sub Bass
-        </button>
-        <button class="vis-track brutal-btn py-1 px-1.5 text-left bg-white text-black" data-track="chords">
-          🎹 Cyber Chords
-        </button>
-        <button class="vis-track brutal-btn py-1 px-1.5 text-left bg-white text-black" data-track="sweep">
-          🌀 Filter Sweep
-        </button>
-      </div>
-    </div>
-
-    <!-- Visualizer Mode: 3D Waterfall vs Lissajous -->
-    <div>
-      <label class="block font-bold uppercase text-[10px] text-neutral-600 mb-1">
-        // VISUALIZER PROJECTION
-      </label>
-      <div class="grid grid-cols-2 gap-1 text-[10px]">
-        <button id="mode-waterfall-btn" class="brutal-btn py-1 px-1.5 text-left bg-[#ffe600] text-black font-bold">
-          🌊 3D WATERFALL
-        </button>
-        <button id="mode-lissajous-btn" class="brutal-btn py-1 px-1.5 text-left bg-white text-black font-bold">
-          🌀 LISSAJOUS
-        </button>
-      </div>
-    </div>
-
-    <!-- FFT Sensitivity & Smoothing -->
-    <div class="space-y-2 pt-1 border-t border-neutral-200">
+      <!-- Audio Track Presets -->
       <div>
-        <div class="flex justify-between text-[10px] font-bold mb-1">
-          <span>{labels.fftSmoothing}</span>
-          <span id="smooth-val" class="text-black font-bold">0.80</span>
+        <label class="block font-bold uppercase text-[10px] text-neutral-600 mb-1">
+          // SYNTHESIS GENERATOR
+        </label>
+        <div class="grid grid-cols-2 gap-1 text-[10px]">
+          <button type="button" class="vis-track brutal-btn py-1 px-1.5 text-left bg-[#ffe600] text-black font-bold" data-track="acid">
+            ⚡ 303 Acid Bass
+          </button>
+          <button type="button" class="vis-track brutal-btn py-1 px-1.5 text-left bg-white text-black font-bold" data-track="synthwave">
+            🌆 Synthwave Arp
+          </button>
+          <button type="button" class="vis-track brutal-btn py-1 px-1.5 text-left bg-white text-black font-bold" data-track="subbass">
+            🔊 808 Sub Bass
+          </button>
+          <button type="button" class="vis-track brutal-btn py-1 px-1.5 text-left bg-white text-black font-bold" data-track="chords">
+            🎹 Cyber Chords
+          </button>
         </div>
-        <input type="range" id="smooth-slider" min="0.3" max="0.95" step="0.05" value="0.80" class="w-full accent-black cursor-pointer" />
       </div>
 
+      <!-- Visualizer Mode: 3D Waterfall vs Lissajous -->
       <div>
-        <div class="flex justify-between text-[10px] font-bold mb-1">
-          <span>AMPLITUDE GAIN</span>
-          <span id="gain-val" class="text-black font-bold">1.5x</span>
+        <label class="block font-bold uppercase text-[10px] text-neutral-600 mb-1">
+          // VISUALIZER PROJECTION
+        </label>
+        <div class="grid grid-cols-2 gap-1 text-[10px]">
+          <button type="button" id="mode-waterfall-btn" class="brutal-btn py-1 px-1.5 text-left bg-[#ffe600] text-black font-bold">
+            🌊 3D WATERFALL
+          </button>
+          <button type="button" id="mode-lissajous-btn" class="brutal-btn py-1 px-1.5 text-left bg-white text-black font-bold">
+            🌀 LISSAJOUS
+          </button>
         </div>
-        <input type="range" id="gain-slider" min="0.5" max="3.0" step="0.1" value="1.5" class="w-full accent-black cursor-pointer" />
       </div>
-    </div>
 
-    <div class="text-[10px] text-neutral-500 pt-1">
-      [Drag mouse to rotate 3D perspective terrain]
-    </div>
+      <!-- Stereo Metering Readout -->
+      <div class="border-t border-neutral-200 pt-1.5">
+        <div class="flex justify-between text-[10px] font-mono">
+          <span>CORRELATION: <strong id="stereo-corr" class="text-black font-bold">+1.00</strong></span>
+          <span>RMS: <strong id="rms-db" class="text-[#ff2a85] font-bold">-18 dB</strong></span>
+        </div>
       </div>
+
+      <!-- FFT Sensitivity & Smoothing -->
+      <div class="space-y-2 pt-1 border-t border-neutral-200">
+        <div>
+          <div class="flex justify-between text-[10px] font-bold mb-1">
+            <span>{labels.fftSmoothing}</span>
+            <span id="smooth-val" class="text-black font-bold">0.80</span>
+          </div>
+          <input type="range" id="smooth-slider" min="0.3" max="0.95" step="0.05" value="0.80" class="w-full accent-black cursor-pointer" />
+        </div>
+
+        <div>
+          <div class="flex justify-between text-[10px] font-bold mb-1">
+            <span>AMPLITUDE GAIN</span>
+            <span id="gain-val" class="text-black font-bold">1.5x</span>
+          </div>
+          <input type="range" id="gain-slider" min="0.5" max="3.0" step="0.1" value="1.5" class="w-full accent-black cursor-pointer" />
+        </div>
+      </div>
+
+      <div class="text-[10px] text-neutral-500 pt-1">
+        {labels.tip}
+      </div>
+    </div>
   </div>
-</div><script>
+</div>
+
+<script>
+  import {
+    computeStereoMetrics,
+    projectWaterfallVertex,
+    synthesizeAcidDemoStep
+  } from '../../utils/sandboxes/visualizer3dCore';
+
   let rafId: number | null = null;
   let audioCtx: AudioContext | null = null;
   let synthTimer: any = null;
@@ -165,53 +180,77 @@ const labels = {
     const toggleBtn = document.getElementById('vis-toggle-btn');
     const waterfallBtn = document.getElementById('mode-waterfall-btn');
     const lissajousBtn = document.getElementById('mode-lissajous-btn');
-    const smoothSlider = document.getElementById('smooth-slider') as HTMLInputElement;
+    const smoothSlider = document.getElementById('smooth-slider') as HTMLInputElement | null;
     const smoothVal = document.getElementById('smooth-val');
-    const gainSlider = document.getElementById('gain-slider') as HTMLInputElement;
+    const gainSlider = document.getElementById('gain-slider') as HTMLInputElement | null;
     const gainVal = document.getElementById('gain-val');
     const trackBtns = document.querySelectorAll('.vis-track');
+    const stereoCorr = document.getElementById('stereo-corr');
+    const rmsDbElem = document.getElementById('rms-db');
 
     let analyser: AnalyserNode | null = null;
     let masterGain: GainNode | null = null;
     let masterLimiter: DynamicsCompressorNode | null = null;
     let isPlaying = false;
-    let activeTrack = 'synthwave';
+    let activeTrack = 'acid';
     let visMode: 'waterfall' | 'lissajous' = 'waterfall';
     let ampMultiplier = 1.5;
 
     let rotX = 0.55;
     let rotY = 0.0;
 
-    // Track Generators
-
-    function playSynthNote(freq: number, dur: number, step = 0) {
+    function playSynthStep(step: number) {
       if (!audioCtx || !analyser || !masterGain || !isPlaying) return;
+
+      if (activeTrack === 'acid') {
+        const stepRes = synthesizeAcidDemoStep(step, audioCtx.sampleRate, 0.14, 0.55, 0.72);
+        const buffer = audioCtx.createBuffer(2, stepRes.left.length, audioCtx.sampleRate);
+        buffer.getChannelData(0).set(stepRes.left);
+        buffer.getChannelData(1).set(stepRes.right);
+
+        // Update stereo metrics
+        const metrics = computeStereoMetrics(stepRes.left, stepRes.right);
+        if (stereoCorr) stereoCorr.textContent = `${metrics.correlation >= 0 ? '+' : ''}${metrics.correlation.toFixed(2)}`;
+        if (rmsDbElem) rmsDbElem.textContent = `${metrics.rmsDb.toFixed(0)} dB`;
+
+        const src = audioCtx.createBufferSource();
+        src.buffer = buffer;
+        src.connect(analyser);
+        src.start();
+        return;
+      }
+
+      // Classic oscillator tracks
       const now = audioCtx.currentTime;
       const osc = audioCtx.createOscillator();
       const oscSub = audioCtx.createOscillator();
       const noteGain = audioCtx.createGain();
       const filter = audioCtx.createBiquadFilter();
 
-      // Rich harmonic oscillators so FFT bins across 60 Hz - 6 kHz light up in 3D waterfall
-      osc.type = activeTrack === 'subbass' ? 'sawtooth' : activeTrack === 'chords' ? 'sawtooth' : 'triangle';
-      oscSub.type = activeTrack === 'chords' ? 'triangle' : 'square';
+      const melodies: Record<string, number[]> = {
+        synthwave: [220, 261.63, 329.63, 392, 440, 523.25, 392, 329.63],
+        subbass: [110, 110, 130.81, 146.83, 110, 110, 164.81, 146.83],
+        chords: [130.81, 164.81, 196, 246.94, 146.83, 174.61, 220, 261.63],
+      };
+      const notes = melodies[activeTrack] || melodies.synthwave;
+      const freq = notes[step % notes.length];
+
+      osc.type = activeTrack === 'subbass' ? 'sawtooth' : 'triangle';
+      oscSub.type = 'square';
       osc.frequency.setValueAtTime(freq, now);
-      oscSub.frequency.setValueAtTime(activeTrack === 'subbass' ? freq * 2.0 : freq * 1.498, now);
+      oscSub.frequency.setValueAtTime(freq * 1.5, now);
 
       filter.type = 'lowpass';
-      const startCut = activeTrack === 'subbass' ? 950 : 3400;
-      const endCut = activeTrack === 'subbass' ? 220 : 680;
-      filter.frequency.setValueAtTime(startCut, now);
-      filter.frequency.exponentialRampToValueAtTime(endCut, now + dur);
+      filter.frequency.setValueAtTime(3200, now);
+      filter.frequency.exponentialRampToValueAtTime(400, now + 0.18);
       filter.Q.setValueAtTime(2.0, now);
 
       noteGain.gain.setValueAtTime(0.001, now);
-      noteGain.gain.linearRampToValueAtTime(0.22, now + 0.012);
-      noteGain.gain.setValueAtTime(0.18, now + Math.min(0.06, dur * 0.4));
-      noteGain.gain.exponentialRampToValueAtTime(0.001, now + dur);
+      noteGain.gain.linearRampToValueAtTime(0.20, now + 0.01);
+      noteGain.gain.exponentialRampToValueAtTime(0.001, now + 0.18);
 
       const subMix = audioCtx.createGain();
-      subMix.gain.setValueAtTime(0.35, now);
+      subMix.gain.setValueAtTime(0.3, now);
 
       osc.connect(filter);
       oscSub.connect(subMix);
@@ -230,39 +269,31 @@ const labels = {
       };
       osc.start(now);
       oscSub.start(now);
-      osc.stop(now + dur);
-      oscSub.stop(now + dur);
+      osc.stop(now + 0.18);
+      oscSub.stop(now + 0.18);
     }
 
     function startSequence() {
       if (synthTimer) clearInterval(synthTimer);
       let step = 0;
-      const melodies = {
-        synthwave: [220, 261.63, 329.63, 392, 440, 523.25, 392, 329.63],
-        subbass: [110, 110, 130.81, 146.83, 110, 110, 164.81, 146.83],
-        chords: [130.81, 164.81, 196, 246.94, 146.83, 174.61, 220, 261.63],
-        sweep: [110, 146.83, 196, 220, 293.66, 392, 440, 587.33]
-      };
-
       synthTimer = setInterval(() => {
         if (!isPlaying) return;
-        const notes = melodies[activeTrack as keyof typeof melodies] || melodies.synthwave;
-        playSynthNote(notes[step % notes.length], 0.2, step);
+        playSynthStep(step);
         step++;
-      }, 160);
+      }, 140);
     }
 
-    // Pre-play slider values survive ctx creation (no silent reset to defaults)
     let pendingSmoothing = 0.8;
     toggleBtn?.addEventListener('click', () => {
       if (!audioCtx) {
-        audioCtx = new (window.AudioContext || (window as any).webkitAudioContext)();
+        const AudioCtxClass = window.AudioContext || (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext;
+        audioCtx = new AudioCtxClass();
         analyser = audioCtx.createAnalyser();
         analyser.fftSize = 256;
         analyser.smoothingTimeConstant = pendingSmoothing;
 
         masterGain = audioCtx.createGain();
-        masterGain.gain.setValueAtTime(0.45, audioCtx.currentTime);
+        masterGain.gain.setValueAtTime(0.40, audioCtx.currentTime);
 
         masterLimiter = audioCtx.createDynamicsCompressor();
         masterLimiter.threshold.setValueAtTime(-6, audioCtx.currentTime);
@@ -289,9 +320,9 @@ const labels = {
 
     trackBtns.forEach(btn => {
       btn.addEventListener('click', () => {
-        trackBtns.forEach(b => b.className = 'vis-track brutal-btn py-1 px-1.5 text-left bg-white text-black');
+        trackBtns.forEach(b => b.className = 'vis-track brutal-btn py-1 px-1.5 text-left bg-white text-black font-bold');
         btn.className = 'vis-track brutal-btn py-1 px-1.5 text-left bg-[#ffe600] text-black font-bold';
-        activeTrack = btn.getAttribute('data-track') || 'synthwave';
+        activeTrack = btn.getAttribute('data-track') || 'acid';
         if (isPlaying) startSequence();
       });
     });
@@ -319,7 +350,7 @@ const labels = {
     gainSlider?.addEventListener('input', () => {
       const gv = parseFloat(gainSlider.value);
       if (!Number.isFinite(gv)) return;
-      ampMultiplier = Math.max(0.1, Math.min(2.0, gv));
+      ampMultiplier = Math.max(0.1, Math.min(2.5, gv));
       if (gainVal) gainVal.textContent = `${ampMultiplier.toFixed(1)}x`;
     });
 
@@ -360,7 +391,7 @@ const labels = {
       const dx = e.clientX - prevX;
       const dy = e.clientY - prevY;
       rotY += dx * 0.005;
-      rotX = Math.max(0.1, Math.min(1.2, rotX + dy * 0.005));
+      rotX = Math.max(0.2, Math.min(1.2, rotX + dy * 0.005));
       prevX = e.clientX;
       prevY = e.clientY;
     };
@@ -381,7 +412,6 @@ const labels = {
       ctx?.setTransform(dpr, 0, 0, dpr, 0, 0);
     }
     resize();
-    render();
     onResize = resize;
     window.addEventListener('resize', onResize);
 
@@ -389,13 +419,15 @@ const labels = {
     function render() {
       const w = canvas.clientWidth || canvas.width;
       const h = canvas.clientHeight || canvas.height;
-      if (!w || !h) { rafId = requestAnimationFrame(render); return; }
+      if (!w || !h) {
+        rafId = requestAnimationFrame(render);
+        return;
+      }
 
       if (analyser) {
         analyser.getByteFrequencyData(freqData);
         analyser.getByteTimeDomainData(timeData);
 
-        // Push new frequency slice to top of waterfall history (Zero-GC ring buffer)
         const slice = historyBuffer.pop()!;
         for (let i = 0; i < FFT_BINS; i++) {
           slice[i] = (freqData[i] / 255) * ampMultiplier;
@@ -407,16 +439,9 @@ const labels = {
       ctx!.fillRect(0, 0, w, h);
 
       if (visMode === 'waterfall') {
-        // 3D Waterfall Perspective Rendering
-        const cx = w / 2;
-        const cy = h * 0.45;
-        const widthScale = w * 0.7;
-
         for (let r = HISTORY_ROWS - 1; r >= 0; r--) {
           const slice = historyBuffer[r];
-          const zDepth = r / HISTORY_ROWS; // 0 (front) to 1 (back)
-          const rowY = cy + (1.0 - zDepth) * (h * 0.4) * rotX;
-          const rowW = widthScale * (1.0 - zDepth * 0.45);
+          const depthNorm = r / HISTORY_ROWS;
 
           ctx!.strokeStyle = rowStrokeStyles[r];
           ctx!.fillStyle = rowFillStyles[r];
@@ -424,10 +449,11 @@ const labels = {
 
           ctx!.beginPath();
           for (let i = 0; i < FFT_BINS; i++) {
-            const xNorm = (i / (FFT_BINS - 1)) - 0.5;
-            const x = cx + xNorm * rowW + (rotY * 100);
-            const peakHeight = slice[i] * 90 * (1.0 - zDepth * 0.4);
-            const y = rowY - peakHeight;
+            const binNorm = i / (FFT_BINS - 1);
+            const ampNorm = slice[i];
+            const vertex = projectWaterfallVertex(binNorm, ampNorm, depthNorm, w, h, rotX);
+            const x = vertex.x + rotY * 80;
+            const y = vertex.y;
 
             if (i === 0) ctx!.moveTo(x, y);
             else ctx!.lineTo(x, y);
@@ -449,10 +475,8 @@ const labels = {
         for (let i = 0; i < timeData.length; i++) {
           const sample1 = (timeData[i] / 128) - 1.0;
           const sample2 = (timeData[(i + 32) % timeData.length] / 128) - 1.0;
-
-          const x = cx + sample1 * radius * ampMultiplier;
-          const y = cy + sample2 * radius * ampMultiplier;
-
+          const x = cx + sample1 * radius;
+          const y = cy + sample2 * radius;
           if (i === 0) ctx!.moveTo(x, y);
           else ctx!.lineTo(x, y);
         }
@@ -464,7 +488,8 @@ const labels = {
       rafId = requestAnimationFrame(render);
     }
 
-    
+    rafId = requestAnimationFrame(render);
+
     // Standardized Option A Responsive HUD Wiring
     const isMobile = window.matchMedia('(max-width: 767px)').matches;
     let isHudCollapsed = isMobile;
@@ -506,32 +531,19 @@ const labels = {
 
     const cleanup = () => {
       if (rafId !== null) cancelAnimationFrame(rafId);
-      window.removeEventListener('keydown', onKeyDown);
       if (synthTimer !== null) clearInterval(synthTimer);
-      if (analyser) {
-        try { analyser.disconnect(); } catch (_) {}
-        analyser = null;
-      }
-      if (masterGain) {
-        try { masterGain.disconnect(); } catch (_) {}
-        masterGain = null;
-      }
-      if (masterLimiter) {
-        try { masterLimiter.disconnect(); } catch (_) {}
-        masterLimiter = null;
-      }
-      if (audioCtx) {
-        audioCtx.close().catch(() => {});
-        audioCtx = null;
-      }
-      if (onMouseMove) {
-        window.removeEventListener('pointermove', onMouseMove);
-        onMouseMove = null;
-      }
+      window.removeEventListener('keydown', onKeyDown);
+      if (onMouseMove) window.removeEventListener('pointermove', onMouseMove);
       if (onMouseUp) {
         window.removeEventListener('pointerup', onMouseUp);
         window.removeEventListener('pointercancel', onMouseUp);
-        onMouseUp = null;
+      }
+      if (analyser) { try { analyser.disconnect(); } catch {} analyser = null; }
+      if (masterGain) { try { masterGain.disconnect(); } catch {} masterGain = null; }
+      if (masterLimiter) { try { masterLimiter.disconnect(); } catch {} masterLimiter = null; }
+      if (audioCtx) {
+        audioCtx.close().catch(() => {});
+        audioCtx = null;
       }
       if (onResize) {
         window.removeEventListener('resize', onResize);

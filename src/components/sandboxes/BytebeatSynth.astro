@@ -286,6 +286,12 @@ const labels = {
 </div>
 
 <script>
+  import {
+    applyDcBlocker,
+    evaluateBytebeatSample,
+    BYTEBEAT_FORMULAS
+  } from '../../utils/sandboxes/bytebeatChiptuneCore';
+
   let rafId: number | null = null;
   let audioCtx: AudioContext | null = null;
   let cleanupFns: (() => void)[] = [];
@@ -639,6 +645,8 @@ const labels = {
       gainNode.gain.setValueAtTime(vol * 0.4, audioCtx.currentTime);
 
       let localT = virtualT;
+      let prevXL = 0, prevYL = 0;
+      let prevXR = 0, prevYR = 0;
 
       scriptNode.onaudioprocess = (e) => {
         const outL = e.outputBuffer.getChannelData(0);
@@ -666,7 +674,12 @@ const labels = {
           } catch {
             sampleL = 0;
           }
-          outL[i] = sampleL;
+
+          // DC Blocker filter on left channel
+          const dcL = applyDcBlocker(sampleL, prevXL, prevYL, 0.995);
+          prevXL = dcL.nextX;
+          prevYL = dcL.nextY;
+          outL[i] = Math.max(-1.0, Math.min(1.0, dcL.y));
 
           // Right Channel
           if (isStereoActive) {
@@ -681,9 +694,12 @@ const labels = {
             } catch {
               sampleR = sampleL;
             }
-            outR[i] = sampleR;
+            const dcR = applyDcBlocker(sampleR, prevXR, prevYR, 0.995);
+            prevXR = dcR.nextX;
+            prevYR = dcR.nextY;
+            outR[i] = Math.max(-1.0, Math.min(1.0, dcR.y));
           } else {
-            outR[i] = sampleL;
+            outR[i] = outL[i];
           }
         }
         virtualT = localT;

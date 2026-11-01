@@ -10,38 +10,35 @@ const labels = {
   tr: {
     title: "3D SDF RAYMARCHER (WEBGL)",
     geometry: "// MATEMATİKSEL GEOMETRİ SEÇİCİ",
-    fractal: "MANDELBULB FRAKTAL",
-    torus: "BÜKÜLMÜŞ TORUS",
+    mandelbulb: "MANDELBULB FRAKTAL",
     menger: "MENGER SÜNGERİ",
-    sphere: "DİNAMİK KÜRE KÜMESİ",
-    camSpeed: "KAMERA DÖNÜŞ HIZI",
-    glow: "VOLÜMETRİK IŞIMA (GLOW)",
+    torus: "BÜKÜLMÜŞ TORUS",
+    metaballs: "METABALL DAMLALARI",
+    distance: "KAMERA MESAFESİ",
     tip: "💡 İPUCU: 3D raymarching sahnesinde kamera açısını döndürmek için fareyle sürükleyin."
   },
   en: {
     title: "3D SDF RAYMARCHER (WEBGL)",
     geometry: "// PROCEDURAL GEOMETRY FORMULA",
-    fractal: "MANDELBULB FRACTAL",
-    torus: "TWISTED TORUS",
+    mandelbulb: "MANDELBULB FRACTAL",
     menger: "MENGER SPONGE",
-    sphere: "DYNAMIC SPHERES",
-    camSpeed: "CAMERA ORBIT SPEED",
-    glow: "VOLUMETRIC GLOW",
+    torus: "TWIST TORUS",
+    metaballs: "SMOOTH METABALLS",
+    distance: "CAMERA DISTANCE",
     tip: "💡 TIP: Click and drag on canvas to rotate the real-time raymarching perspective."
   }
 }[lang === 'en' ? 'en' : 'tr'];
 ---
 
 <div class="relative w-full brutal-border-thick bg-[#050608] select-none flex flex-col md:block" id="sdf-container" data-sandbox-container="sdf-raymarcher">
-    <!-- Interactive 2D Canvas Wrapper -->
+  <!-- Interactive 2D Canvas Wrapper -->
   <div class="sandbox-canvas-wrapper relative w-full h-[450px] sm:h-[550px] md:h-[650px] overflow-hidden flex-1">
     <canvas id="sdf-canvas" class="w-full h-full block cursor-grab active:cursor-grabbing"></canvas>
   </div>
 
   <!-- Brutalist Floating HUD Control Panel -->
-    <!-- Brutalist Floating HUD Control Panel -->
   <div id="sdf-hud" class="sandbox-hud w-full border-t-2 border-black bg-white/95 text-black p-3 sm:p-4 font-mono text-xs z-20 md:absolute md:top-4 md:left-4 md:w-auto md:max-w-sm md:max-h-[85%] md:overflow-y-auto no-scrollbar md:border-2 md:shadow-[4px_4px_0px_0px_#000] md:backdrop-blur transition-all">
-        <!-- Header (Always visible) -->
+    <!-- Header (Always visible) -->
     <div id="sdf-hud-header" class="flex items-center justify-between border-b-2 border-black pb-2 mb-3 cursor-pointer select-none">
       <div class="font-black text-sm uppercase flex items-center space-x-1.5 truncate">
         <span class="w-2.5 h-2.5 bg-[#ff2a85] inline-block border border-black animate-pulse"></span>
@@ -63,71 +60,61 @@ const labels = {
 
     <!-- Collapsible Controls Body -->
     <div id="sdf-hud-body" class="space-y-3">
-
-    <!-- Procedural Object Selection -->
-    <div>
-      <label class="block font-bold uppercase text-[10px] text-neutral-600 mb-1">
-        // 3D PROCEDURAL FORMULA
-      </label>
-      <div class="grid grid-cols-2 gap-1 text-[10px]">
-        <button class="sdf-shape brutal-btn py-1 px-1.5 text-left bg-[#ffe600] text-black font-bold" data-shape="0">
-          🪐 Torus Knot
-        </button>
-        <button class="sdf-shape brutal-btn py-1 px-1.5 text-left bg-white text-black" data-shape="1">
-          🏛️ Infinite Pillars
-        </button>
-        <button class="sdf-shape brutal-btn py-1 px-1.5 text-left bg-white text-black" data-shape="2">
-          💎 Cyber Octahedron
-        </button>
-        <button class="sdf-shape brutal-btn py-1 px-1.5 text-left bg-white text-black" data-shape="3">
-          🦠 Morphing Blob
-        </button>
-      </div>
-    </div>
-
-    <!-- Color Palette Selection -->
-    <div>
-      <label class="block font-bold uppercase text-[10px] text-neutral-600 mb-1">
-        // SHADER GLOW PALETTE
-      </label>
-      <div class="grid grid-cols-3 gap-1 text-[10px]">
-        <button class="sdf-color brutal-btn py-1 text-center bg-[#00f0ff] text-black font-bold" data-color="0">
-          CYAN
-        </button>
-        <button class="sdf-color brutal-btn py-1 text-center bg-white text-black font-bold" data-color="1">
-          AMBER
-        </button>
-        <button class="sdf-color brutal-btn py-1 text-center bg-white text-black font-bold" data-color="2">
-          MAGENTA
-        </button>
-      </div>
-    </div>
-
-    <!-- Sliders: Raymarch Steps & Focal Zoom -->
-    <div class="space-y-2 pt-1 border-t border-neutral-200">
+      <!-- Procedural Object Selection -->
       <div>
-        <div class="flex justify-between text-[10px] font-bold mb-1">
-          <span>MAX RAY STEPS</span>
-          <span id="steps-val" class="text-black font-bold">64 steps</span>
+        <label class="block font-bold uppercase text-[10px] text-neutral-600 mb-1">
+          {labels.geometry}
+        </label>
+        <div class="grid grid-cols-2 gap-1 text-[10px]">
+          <button class="sdf-shape brutal-btn py-1 px-1.5 text-left bg-[#ffe600] text-black font-bold" data-shape="0">
+            🌌 {labels.mandelbulb}
+          </button>
+          <button class="sdf-shape brutal-btn py-1 px-1.5 text-left bg-white text-black" data-shape="1">
+            🏛️ {labels.menger}
+          </button>
+          <button class="sdf-shape brutal-btn py-1 px-1.5 text-left bg-white text-black" data-shape="2">
+            🪐 {labels.torus}
+          </button>
+          <button class="sdf-shape brutal-btn py-1 px-1.5 text-left bg-white text-black" data-shape="3">
+            🦠 {labels.metaballs}
+          </button>
         </div>
-        <input type="range" id="sdf-steps" min="32" max="128" step="16" value="64" class="w-full accent-black cursor-pointer" />
       </div>
 
-      <div>
-        <div class="flex justify-between text-[10px] font-bold mb-1">
-          <span>CAMERA DISTANCE</span>
-          <span id="zoom-val" class="text-black font-bold">3.5</span>
+      <!-- Controls -->
+      <div class="space-y-2 pt-1 border-t border-neutral-200">
+        <div>
+          <div class="flex justify-between text-[10px] font-bold mb-1">
+            <span>{labels.distance}</span>
+            <span id="zoom-val" class="text-black font-bold">3.5</span>
+          </div>
+          <input type="range" id="sdf-zoom" min="2.0" max="6.0" step="0.1" value="3.5" class="w-full accent-black cursor-pointer" />
         </div>
-        <input type="range" id="sdf-zoom" min="2.0" max="6.0" step="0.1" value="3.5" class="w-full accent-black cursor-pointer" />
       </div>
-    </div>
 
-    <div class="text-[10px] text-neutral-500 pt-1">
-      [Click & drag to orbit camera around the procedural scene]
-    </div>
+      <!-- Actions -->
+      <div class="grid grid-cols-2 gap-2 pt-1">
+        <button 
+          id="sdf-reset-btn"
+          class="col-span-2 py-1 px-2 bg-neutral-200 text-black font-bold uppercase border-2 border-black shadow-[2px_2px_0px_0px_#000] hover:bg-[#ffe600] cursor-pointer"
+        >
+          🎯 RECENTER CAMERA
+        </button>
       </div>
+
+      <div class="text-[10px] text-neutral-500 pt-1">
+        {labels.tip}
+      </div>
+    </div>
   </div>
-</div><script>
+</div>
+
+<script>
+  import {
+    SDF_FRAGMENT_SHADER_GLSL,
+    computeOrbitCameraBasis,
+  } from '../../utils/sandboxes/sdfRaymarchCore.ts';
+
   let rafId: number | null = null;
   let onPointerMove: ((e: PointerEvent) => void) | null = null;
   let onPointerUp: ((e: PointerEvent) => void) | null = null;
@@ -146,6 +133,7 @@ const labels = {
       onPointerMove = null;
     }
     if (onPointerUp) {
+      window.removeEventListener('pointerup', onPointerUp);
       canvas.removeEventListener('pointerup', onPointerUp);
       canvas.removeEventListener('pointercancel', onPointerUp);
       onPointerUp = null;
@@ -161,322 +149,19 @@ const labels = {
       if (host) {
         const msg = document.createElement('div');
         msg.className = 'p-2 bg-[#ff2a85] text-white font-mono text-[10px] font-bold border border-black';
-        msg.textContent = '⚠ WEBGL UNAVAILABLE — SDF RAYMARCHER DISABLED ON THIS DEVICE';
+        msg.textContent = '⚠ WEBGL UNAVAILABLE — SDF RAYMARCHER DISABLED';
         host.prepend(msg);
       }
       return;
     }
     canvas.style.touchAction = 'none';
 
-    const fpsDisplay = document.getElementById('sdf-fps');
-    const stepsSlider = document.getElementById('sdf-steps') as HTMLInputElement;
-    const stepsVal = document.getElementById('steps-val');
-    const zoomSlider = document.getElementById('sdf-zoom') as HTMLInputElement;
-    const zoomVal = document.getElementById('zoom-val');
-    const shapeBtns = document.querySelectorAll('.sdf-shape');
-    const colorBtns = document.querySelectorAll('.sdf-color');
-
-    let shapeType = 0;
-    let colorType = 0;
-    let maxSteps = 64;
-    let camDistance = 3.5;
-    let rotX = 0.4;
-    let rotY = 0.6;
-
-    // Vertex Shader
-    const vsSource = `
-      attribute vec2 a_pos;
-      void main() {
-        gl_Position = vec4(a_pos, 0.0, 1.0);
-      }
-    `;
-
-    // Fragment Shader (Signed Distance Field Raymarcher)
-    const fsSource = `
-      precision highp float;
-      uniform vec2 u_res;
-      uniform float u_time;
-      uniform vec2 u_mouse;
-      uniform int u_shape;
-      uniform int u_color;
-      uniform int u_max_steps;
-      uniform float u_zoom;
-
-      mat2 rot(float a) {
-        float s = sin(a), c = cos(a);
-        return mat2(c, -s, s, c);
-      }
-
-      float sdSphere(vec3 p, float s) {
-        return length(p) - s;
-      }
-
-      float sdBox(vec3 p, vec3 b) {
-        vec3 q = abs(p) - b;
-        return length(max(q, 0.0)) + min(max(q.x, max(q.y, q.z)), 0.0);
-      }
-
-      float sdTorus(vec3 p, vec2 t) {
-        vec2 q = vec2(length(p.xz) - t.x, p.y);
-        return length(q) - t.y;
-      }
-
-      float sdOctahedron(vec3 p, float s) {
-        p = abs(p);
-        return (p.x + p.y + p.z - s) * 0.57735027;
-      }
-
-      float map(vec3 p) {
-        if (u_shape == 0) {
-          // Torus Knot with rotation
-          p.xy *= rot(u_time * 0.4);
-          p.xz *= rot(u_time * 0.3);
-          return sdTorus(p, vec2(1.1, 0.35 + 0.1 * sin(p.x * 4.0 + u_time * 2.0)));
-        } else if (u_shape == 1) {
-          // Infinite repetition pillars
-          vec3 q = p;
-          q.xz = mod(q.xz + 1.5, 3.0) - 1.5;
-          return min(sdBox(q, vec3(0.35, 1.8, 0.35)), p.y + 1.2);
-        } else if (u_shape == 2) {
-          // Cyber Octahedron
-          p.yz *= rot(u_time * 0.5);
-          p.xz *= rot(u_time * 0.6);
-          return sdOctahedron(p, 1.3 + 0.2 * sin(u_time * 3.0));
-        } else {
-          // Morphing Blob
-          float d = sdSphere(p, 1.2);
-          d += 0.2 * sin(4.0 * p.x + u_time * 2.0) * sin(4.0 * p.y + u_time * 2.0) * sin(4.0 * p.z + u_time * 2.0);
-          return d;
-        }
-      }
-
-      vec3 calcNormal(vec3 p) {
-        const float h = 0.001;
-        const vec2 k = vec2(1, -1);
-        return normalize(
-          k.xyy * map(p + k.xyy * h) +
-          k.yyx * map(p + k.yyx * h) +
-          k.yxy * map(p + k.yxy * h) +
-          k.xxx * map(p + k.xxx * h)
-        );
-      }
-
-      void main() {
-        vec2 uv = (gl_FragCoord.xy - 0.5 * u_res) / u_res.y;
-
-        // Camera setup
-        vec3 ro = vec3(0.0, 0.0, -u_zoom);
-        ro.yz *= rot(u_mouse.y);
-        ro.xz *= rot(u_mouse.x);
-
-        vec3 ta = vec3(0.0, 0.0, 0.0);
-        vec3 ww = normalize(ta - ro);
-        vec3 uu = normalize(cross(ww, vec3(0.0, 1.0, 0.0)));
-        vec3 vv = normalize(cross(uu, ww));
-        vec3 rd = normalize(uv.x * uu + uv.y * vv + 1.5 * ww);
-
-        // Raymarching Loop
-        float t = 0.0;
-        float d = 0.0;
-        for (int i = 0; i < 128; i++) {
-          if (i >= u_max_steps) break;
-          vec3 p = ro + rd * t;
-          d = map(p);
-          if (d < 0.001 || t > 20.0) break;
-          t += d;
-        }
-
-        vec3 col = vec3(0.02, 0.02, 0.03); // Deep space background
-
-        if (t < 20.0) {
-          vec3 p = ro + rd * t;
-          vec3 n = calcNormal(p);
-          vec3 light = normalize(vec3(1.0, 2.0, -1.0));
-          float diff = max(dot(n, light), 0.0);
-          float amb = 0.15;
-          float fresnel = pow(1.0 + dot(rd, n), 3.0);
-
-          vec3 baseCol = vec3(0.0, 0.94, 1.0); // Cyan
-          if (u_color == 1) baseCol = vec3(1.0, 0.9, 0.0); // Amber
-          if (u_color == 2) baseCol = vec3(1.0, 0.16, 0.52); // Magenta
-
-          col = baseCol * (diff + amb) + vec3(1.0) * fresnel * 0.6;
-        }
-
-        gl_FragColor = vec4(col, 1.0);
-      }
-    `;
-
-    function createShader(glCtx: WebGLRenderingContext, type: number, src: string) {
-      const shader = glCtx.createShader(type)!;
-      glCtx.shaderSource(shader, src);
-      glCtx.compileShader(shader);
-      if (!glCtx.getShaderParameter(shader, glCtx.COMPILE_STATUS)) {
-        showGlError('⚠ SHADER COMPILE FAILED: ' + (glCtx.getShaderInfoLog(shader) || 'unknown error'));
-        glCtx.deleteShader(shader);
-        throw new Error('SDF shader compile failed');
-      }
-      return shader;
-    }
-
-    function showGlError(msg: string) {
-      const host = document.getElementById('sdf-hud-body');
-      if (!host || host.querySelector('[data-sdf-gl-error]')) return;
-      const el = document.createElement('div');
-      el.setAttribute('data-sdf-gl-error', '1');
-      el.className = 'p-2 bg-[#ff2a85] text-white font-mono text-[10px] font-bold border border-black';
-      el.textContent = msg;
-      host.prepend(el);
-    }
-
-    const vs = createShader(gl, gl.VERTEX_SHADER, vsSource);
-    const fs = createShader(gl, gl.FRAGMENT_SHADER, fsSource);
-    const prog = gl.createProgram()!;
-    gl.attachShader(prog, vs);
-    gl.attachShader(prog, fs);
-    gl.linkProgram(prog);
-    if (!gl.getProgramParameter(prog, gl.LINK_STATUS)) {
-      showGlError('⚠ SHADER LINK FAILED: ' + (gl.getProgramInfoLog(prog) || 'unknown error'));
-      throw new Error('SDF program link failed');
-    }
-    gl.useProgram(prog);
-
-    // Fullscreen Quad
-    const quad = new Float32Array([-1, -1, 1, -1, -1, 1, -1, 1, 1, -1, 1, 1]);
-    const buf = gl.createBuffer();
-    gl.bindBuffer(gl.ARRAY_BUFFER, buf);
-    gl.bufferData(gl.ARRAY_BUFFER, quad, gl.STATIC_DRAW);
-
-    const aPos = gl.getAttribLocation(prog, 'a_pos');
-    gl.enableVertexAttribArray(aPos);
-    gl.vertexAttribPointer(aPos, 2, gl.FLOAT, false, 0, 0);
-
-    const uRes = gl.getUniformLocation(prog, 'u_res');
-    const uTime = gl.getUniformLocation(prog, 'u_time');
-    const uMouse = gl.getUniformLocation(prog, 'u_mouse');
-    const uShape = gl.getUniformLocation(prog, 'u_shape');
-    const uColor = gl.getUniformLocation(prog, 'u_color');
-    const uMaxSteps = gl.getUniformLocation(prog, 'u_max_steps');
-    const uZoom = gl.getUniformLocation(prog, 'u_zoom');
-
-    shapeBtns.forEach(btn => {
-      btn.addEventListener('click', () => {
-        shapeBtns.forEach(b => b.className = 'sdf-shape brutal-btn py-1 px-1.5 text-left bg-white text-black');
-        btn.className = 'sdf-shape brutal-btn py-1 px-1.5 text-left bg-[#ffe600] text-black font-bold';
-        const sv = parseInt(btn.getAttribute('data-shape') || '0', 10);
-        if (!Number.isFinite(sv)) return;
-        shapeType = Math.max(0, Math.min(3, sv));
-      });
-    });
-
-    colorBtns.forEach(btn => {
-      btn.addEventListener('click', () => {
-        colorBtns.forEach(b => b.className = 'sdf-color brutal-btn py-1 text-center bg-white text-black font-bold');
-        btn.className = 'sdf-color brutal-btn py-1 text-center bg-[#00f0ff] text-black font-bold';
-        const cv = parseInt(btn.getAttribute('data-color') || '0', 10);
-        if (!Number.isFinite(cv)) return;
-        colorType = Math.max(0, Math.min(2, cv));
-      });
-    });
-
-    stepsSlider?.addEventListener('input', () => {
-      const mv = parseInt(stepsSlider.value, 10);
-      if (!Number.isFinite(mv)) return;
-      maxSteps = Math.max(32, Math.min(128, mv));
-      if (stepsVal) stepsVal.textContent = `${maxSteps} steps`;
-    });
-
-    zoomSlider?.addEventListener('input', () => {
-      const zv = parseFloat(zoomSlider.value);
-      if (!Number.isFinite(zv)) return;
-      camDistance = Math.max(2.0, Math.min(6.0, zv));
-      if (zoomVal) zoomVal.textContent = String(camDistance);
-    });
-
-    // Mouse Orbit (pointer events: mouse + touch)
-    let isDragging = false;
-    let prevX = 0;
-    let prevY = 0;
-
-    canvas.addEventListener('pointerdown', (e) => {
-      isDragging = true;
-      prevX = e.clientX;
-      prevY = e.clientY;
-      canvas.setPointerCapture?.(e.pointerId);
-    });
-
-    onPointerMove = (e: PointerEvent) => {
-      if (!isDragging) return;
-      const dx = e.clientX - prevX;
-      const dy = e.clientY - prevY;
-      rotX += dx * 0.01;
-      rotY = Math.max(-1.4, Math.min(1.4, rotY + dy * 0.01));
-      prevX = e.clientX;
-      prevY = e.clientY;
-    };
-    canvas.addEventListener('pointermove', onPointerMove);
-
-    onPointerUp = (e: PointerEvent) => {
-      isDragging = false;
-      if (canvas.hasPointerCapture?.(e.pointerId)) {
-        canvas.releasePointerCapture?.(e.pointerId);
-      }
-    };
-    canvas.addEventListener('pointerup', onPointerUp);
-    canvas.addEventListener('pointercancel', onPointerUp);
-
-    // Resize (wrapper rect + DPR capped at 1.5 for GPU thermal; keep viewport sync)
-    function resize() {
-      const host = canvas.parentElement || container;
-      const rect = host?.getBoundingClientRect();
-      if (!rect) return;
-      const dpr = Math.min(window.devicePixelRatio || 1, 1.5);
-      canvas.width = Math.max(1, Math.round(rect.width * dpr));
-      canvas.height = Math.max(1, Math.round(rect.height * dpr));
-      gl!.viewport(0, 0, canvas.width, canvas.height);
-    }
-    resize();
-    onResize = resize;
-    window.addEventListener('resize', onResize);
-
-    // Render Loop
-    let lastTime = performance.now();
-    let frameCount = 0;
-    let fpsTimer = 0;
-
-    function render(now: number) {
-      if (!canvas.width || !canvas.height) { rafId = requestAnimationFrame(render); return; }
-      const dtMs = now - lastTime;
-      lastTime = now;
-      frameCount++;
-      fpsTimer += dtMs;
-      if (fpsTimer >= 1000) {
-        if (fpsDisplay) fpsDisplay.textContent = `${frameCount} FPS`;
-        frameCount = 0;
-        fpsTimer = 0;
-      }
-      gl!.uniform2f(uRes, canvas.width, canvas.height);
-      gl!.uniform1f(uTime, now * 0.001);
-      gl!.uniform2f(uMouse, rotX, rotY);
-      gl!.uniform1i(uShape, shapeType);
-      gl!.uniform1i(uColor, colorType);
-      gl!.uniform1i(uMaxSteps, maxSteps);
-      gl!.uniform1f(uZoom, camDistance);
-
-      gl!.drawArrays(gl!.TRIANGLES, 0, 6);
-
-      rafId = requestAnimationFrame(render);
-    }
-
-    rafId = requestAnimationFrame(render);
-
-    
-    // Standardized Option A Responsive HUD Wiring
-    const isMobile = window.matchMedia('(max-width: 767px)').matches;
-    let isHudCollapsed = isMobile;
+    // HUD Collapse toggle
     const hudHeader = document.getElementById('sdf-hud-header');
     const hudBody = document.getElementById('sdf-hud-body');
     const btnToggleHud = document.getElementById('btn-toggle-hud');
+    const isMobile = window.matchMedia('(max-width: 767px)').matches;
+    let isHudCollapsed = isMobile;
 
     function toggleHud(forceState?: boolean) {
       isHudCollapsed = forceState !== undefined ? forceState : !isHudCollapsed;
@@ -500,6 +185,173 @@ const labels = {
       toggleHud();
     });
 
+    const fpsDisplay = document.getElementById('sdf-fps');
+    const zoomSlider = document.getElementById('sdf-zoom') as HTMLInputElement;
+    const zoomVal = document.getElementById('zoom-val');
+    const shapeBtns = document.querySelectorAll('.sdf-shape');
+    const resetBtn = document.getElementById('sdf-reset-btn');
+
+    let shapeType = 0;
+    let camDistance = 3.5;
+    let yaw = 0.6;
+    let pitch = 0.3;
+
+    // Vertex Shader
+    const vsSource = `
+      attribute vec2 a_pos;
+      void main() {
+        gl_Position = vec4(a_pos, 0.0, 1.0);
+      }
+    `;
+
+    function compileShader(type: number, src: string) {
+      const shader = gl!.createShader(type)!;
+      gl!.shaderSource(shader, src);
+      gl!.compileShader(shader);
+      if (!gl!.getShaderParameter(shader, gl!.COMPILE_STATUS)) {
+        console.error('Shader error:', gl!.getShaderInfoLog(shader));
+        gl!.deleteShader(shader);
+        throw new Error('SDF Shader compilation failed');
+      }
+      return shader;
+    }
+
+    const vs = compileShader(gl.VERTEX_SHADER, vsSource);
+    const fs = compileShader(gl.FRAGMENT_SHADER, SDF_FRAGMENT_SHADER_GLSL);
+    const prog = gl.createProgram()!;
+    gl.attachShader(prog, vs);
+    gl.attachShader(prog, fs);
+    gl.linkProgram(prog);
+
+    if (!gl.getProgramParameter(prog, gl.LINK_STATUS)) {
+      console.error('Program link error:', gl.getProgramInfoLog(prog));
+      throw new Error('SDF program link failed');
+    }
+    gl.useProgram(prog);
+
+    // Fullscreen Quad Buffer
+    const quad = new Float32Array([-1, -1, 1, -1, -1, 1, -1, 1, 1, -1, 1, 1]);
+    const quadBuf = gl.createBuffer();
+    gl.bindBuffer(gl.ARRAY_BUFFER, quadBuf);
+    gl.bufferData(gl.ARRAY_BUFFER, quad, gl.STATIC_DRAW);
+
+    const aPos = gl.getAttribLocation(prog, 'a_pos');
+    gl.enableVertexAttribArray(aPos);
+    gl.vertexAttribPointer(aPos, 2, gl.FLOAT, false, 0, 0);
+
+    const uRes = gl.getUniformLocation(prog, 'u_res');
+    const uTime = gl.getUniformLocation(prog, 'u_time');
+    const uShape = gl.getUniformLocation(prog, 'u_shape');
+    const uCamEye = gl.getUniformLocation(prog, 'u_cam_eye');
+    const uCamForward = gl.getUniformLocation(prog, 'u_cam_forward');
+    const uCamRight = gl.getUniformLocation(prog, 'u_cam_right');
+    const uCamUp = gl.getUniformLocation(prog, 'u_cam_up');
+
+    shapeBtns.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        shapeBtns.forEach((b) => (b.className = 'sdf-shape brutal-btn py-1 px-1.5 text-left bg-white text-black'));
+        btn.className = 'sdf-shape brutal-btn py-1 px-1.5 text-left bg-[#ffe600] text-black font-bold';
+        const sv = parseInt(btn.getAttribute('data-shape') || '0', 10);
+        if (Number.isFinite(sv)) shapeType = sv;
+      });
+    });
+
+    zoomSlider?.addEventListener('input', () => {
+      const zv = parseFloat(zoomSlider.value);
+      if (Number.isFinite(zv)) {
+        camDistance = zv;
+        if (zoomVal) zoomVal.textContent = camDistance.toFixed(1);
+      }
+    });
+
+    resetBtn?.addEventListener('click', () => {
+      yaw = 0.6;
+      pitch = 0.3;
+      camDistance = 3.5;
+      if (zoomSlider) zoomSlider.value = '3.5';
+      if (zoomVal) zoomVal.textContent = '3.5';
+    });
+
+    // Pointer Orbit Controls
+    let isDragging = false;
+    let lastX = 0;
+    let lastY = 0;
+
+    canvas.addEventListener('pointerdown', (e) => {
+      isDragging = true;
+      lastX = e.clientX;
+      lastY = e.clientY;
+      try { canvas.setPointerCapture(e.pointerId); } catch {}
+    });
+
+    onPointerMove = (e: PointerEvent) => {
+      if (!isDragging) return;
+      const dx = e.clientX - lastX;
+      const dy = e.clientY - lastY;
+      yaw += dx * 0.008;
+      pitch = Math.max(-1.4, Math.min(1.4, pitch + dy * 0.008));
+      lastX = e.clientX;
+      lastY = e.clientY;
+    };
+    canvas.addEventListener('pointermove', onPointerMove);
+
+    onPointerUp = () => { isDragging = false; };
+    window.addEventListener('pointerup', onPointerUp);
+    canvas.addEventListener('pointerup', onPointerUp);
+    canvas.addEventListener('pointercancel', onPointerUp);
+
+    // Canvas Resize (wrapper rect + DPR)
+    let width = 0;
+    let height = 0;
+
+    function resize() {
+      const host = canvas.parentElement || container;
+      const rect = host?.getBoundingClientRect();
+      if (!rect || !rect.width || !rect.height) return;
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      width = Math.max(1, Math.round(rect.width * dpr));
+      height = Math.max(1, Math.round(rect.height * dpr));
+      canvas.width = width;
+      canvas.height = height;
+      gl?.viewport(0, 0, width, height);
+    }
+    resize();
+    onResize = resize;
+    window.addEventListener('resize', onResize);
+
+    const startTime = performance.now();
+    let frameCount = 0;
+    let lastFpsTime = startTime;
+
+    function render(now: number) {
+      rafId = requestAnimationFrame(render);
+      if (!gl || width === 0 || height === 0) return;
+
+      // FPS Calculation
+      frameCount++;
+      if (now - lastFpsTime >= 1000) {
+        if (fpsDisplay) fpsDisplay.textContent = `${frameCount} FPS`;
+        frameCount = 0;
+        lastFpsTime = now;
+      }
+
+      const elapsedSec = (now - startTime) * 0.001;
+      const basis = computeOrbitCameraBasis(yaw, pitch, camDistance);
+
+      gl.useProgram(prog);
+      gl.uniform2f(uRes, width, height);
+      gl.uniform1f(uTime, elapsedSec);
+      gl.uniform1i(uShape, shapeType);
+
+      gl.uniform3fv(uCamEye, basis.eye);
+      gl.uniform3fv(uCamForward, basis.forward);
+      gl.uniform3fv(uCamRight, basis.right);
+      gl.uniform3fv(uCamUp, basis.up);
+
+      gl.drawArrays(gl.TRIANGLES, 0, 6);
+    }
+    render(performance.now());
+
     const onKeyDown = (e: KeyboardEvent) => {
       if (e.key === 'Tab') {
         const target = e.target as HTMLElement | null;
@@ -513,32 +365,18 @@ const labels = {
     const cleanup = () => {
       if (rafId !== null) cancelAnimationFrame(rafId);
       window.removeEventListener('keydown', onKeyDown);
+      if (onResize) {
+        window.removeEventListener('resize', onResize);
+        onResize = null;
+      }
       if (onPointerMove) {
         canvas.removeEventListener('pointermove', onPointerMove);
         onPointerMove = null;
       }
       if (onPointerUp) {
+        window.removeEventListener('pointerup', onPointerUp);
         canvas.removeEventListener('pointerup', onPointerUp);
-        canvas.removeEventListener('pointercancel', onPointerUp);
         onPointerUp = null;
-      }
-      if (onResize) {
-        window.removeEventListener('resize', onResize);
-        onResize = null;
-      }
-      if (gl) {
-        if (buf) gl.deleteBuffer(buf);
-        if (prog) {
-          if (vs) {
-            gl.detachShader(prog, vs);
-            gl.deleteShader(vs);
-          }
-          if (fs) {
-            gl.detachShader(prog, fs);
-            gl.deleteShader(fs);
-          }
-          gl.deleteProgram(prog);
-        }
       }
     };
     document.addEventListener('astro:before-swap', cleanup, { once: true });

@@ -458,6 +458,11 @@ const labels = {
 </div>
 
 <script>
+  import {
+    stepLfsr15,
+    synthesizeChiptuneVoicePcm
+  } from '../../utils/sandboxes/bytebeatChiptuneCore';
+
   let audioCtx: AudioContext | null = null;
   let masterGain: GainNode | null = null;
   let masterLimiter: DynamicsCompressorNode | null = null;
@@ -583,9 +588,9 @@ const labels = {
       const data = buffer.getChannelData(0);
       let reg = 0x0001;
       for (let i = 0; i < length; i++) {
-        const bit = ((reg >> 0) ^ (reg >> 1)) & 1;
-        reg = (reg >> 1) | (bit << 14);
-        data[i] = (reg & 1) ? 0.35 : -0.35;
+        const stepRes = stepLfsr15(reg, false);
+        reg = stepRes.nextState;
+        data[i] = stepRes.out === 1 ? 0.35 : -0.35;
       }
       return buffer;
     }

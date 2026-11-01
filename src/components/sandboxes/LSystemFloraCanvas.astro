@@ -33,15 +33,14 @@ const labels = {
 ---
 
 <div class="relative w-full brutal-border-thick bg-[#030604] select-none flex flex-col md:block" id="lsystem-container" data-sandbox-container="lsystem-flora">
-    <!-- Interactive 2D Canvas Wrapper -->
+  <!-- Interactive 2D Canvas Wrapper -->
   <div class="sandbox-canvas-wrapper relative w-full h-[450px] sm:h-[550px] md:h-[650px] overflow-hidden flex-1">
     <canvas id="lsystem-canvas" class="w-full h-full block cursor-grab active:cursor-grabbing"></canvas>
   </div>
 
   <!-- Brutalist Floating HUD Control Panel -->
-    <!-- Brutalist Floating HUD Control Panel -->
   <div id="lsystem-hud" class="sandbox-hud w-full border-t-2 border-black bg-white/95 text-black p-3 sm:p-4 font-mono text-xs z-20 md:absolute md:top-4 md:left-4 md:w-auto md:max-w-sm md:max-h-[85%] md:overflow-y-auto no-scrollbar md:border-2 md:shadow-[4px_4px_0px_0px_#000] md:backdrop-blur transition-all">
-        <!-- Header (Always visible) -->
+    <!-- Header (Always visible) -->
     <div id="lsystem-hud-header" class="flex items-center justify-between border-b-2 border-black pb-2 mb-3 cursor-pointer select-none">
       <div class="font-black text-sm uppercase flex items-center space-x-1.5 truncate">
         <span class="w-2.5 h-2.5 bg-[#a3e635] inline-block border border-black animate-pulse"></span>
@@ -49,11 +48,11 @@ const labels = {
       </div>
       <div class="flex items-center space-x-1.5 flex-shrink-0 ml-2">
         <button 
-        id="lsystem-audio-btn"
-        class="px-2 py-0.5 bg-[#ffe600] text-black font-black uppercase border border-black text-[10px] hover:bg-[#ff2a85] hover:text-white cursor-pointer transition-colors"
-      >
-        🔊 CHIMES: OFF
-      </button>
+          id="lsystem-audio-btn"
+          class="px-2 py-0.5 bg-[#ffe600] text-black font-black uppercase border border-black text-[10px] hover:bg-[#ff2a85] hover:text-white cursor-pointer transition-colors"
+        >
+          🔊 CHIMES: OFF
+        </button>
         <button 
           type="button" 
           id="btn-toggle-hud" 
@@ -68,87 +67,107 @@ const labels = {
 
     <!-- Collapsible Controls Body -->
     <div id="lsystem-hud-body" class="space-y-3">
-
-    <!-- Generative Presets -->
-    <div>
-      <label class="block font-bold uppercase text-[10px] text-neutral-600 mb-1">
-        // L-SYSTEM GRAMMAR CARTRIDGES
-      </label>
-      <div class="grid grid-cols-2 gap-1 text-[10px]">
-        <button class="lsystem-preset brutal-btn py-1 px-1.5 text-left bg-[#ffe600] text-black font-bold" data-preset="plant">
-          01. 🌿 Organic Plant
-        </button>
-        <button class="lsystem-preset brutal-btn py-1 px-1.5 text-left bg-white text-black" data-preset="tree">
-          02. 🌳 Fractal Bush
-        </button>
-        <button class="lsystem-preset brutal-btn py-1 px-1.5 text-left bg-white text-black" data-preset="dragon">
-          03. 🐉 Dragon Curve
-        </button>
-        <button class="lsystem-preset brutal-btn py-1 px-1.5 text-left bg-white text-black" data-preset="hilbert">
-          04. 🌌 Hilbert Curve
-        </button>
+      <!-- Generative Presets -->
+      <div>
+        <label class="block font-bold uppercase text-[10px] text-neutral-600 mb-1">
+          // L-SYSTEM GRAMMAR CARTRIDGES
+        </label>
+        <div class="grid grid-cols-2 gap-1 text-[10px]">
+          <button class="lsystem-preset brutal-btn py-1 px-1.5 text-left bg-[#ffe600] text-black font-bold" data-preset="plant">
+            01. 🌿 Organic Plant
+          </button>
+          <button class="lsystem-preset brutal-btn py-1 px-1.5 text-left bg-white text-black" data-preset="tree">
+            02. 🌲 Fractal Canopy
+          </button>
+          <button class="lsystem-preset brutal-btn py-1 px-1.5 text-left bg-white text-black" data-preset="dragon">
+            03. 🐉 Heighway Dragon
+          </button>
+          <button class="lsystem-preset brutal-btn py-1 px-1.5 text-left bg-white text-black" data-preset="hilbert">
+            04. 🧩 Hilbert Curve
+          </button>
+        </div>
       </div>
-    </div>
 
-    <!-- Sliders: Iterations, Angle, Wind -->
-    <div class="space-y-2 pt-1 border-t border-neutral-200">
-      <div class="grid grid-cols-2 gap-2">
+      <!-- Formal Grammar Readout -->
+      <div class="p-2 bg-black text-[#a3e635] border border-black font-mono text-[10px] space-y-1">
+        <div><span class="text-neutral-500">AXIOM:</span> <span id="axiom-display" class="font-bold text-white">X</span></div>
+        <div><span class="text-neutral-500">RULES:</span> <span id="rules-display" class="font-bold text-[#ffe600]">X -> F+[[X]-X]-F[-FX]+X</span></div>
+      </div>
+
+      <!-- Parameters & Controls -->
+      <div class="space-y-2 pt-1 border-t border-neutral-200">
         <div>
           <div class="flex justify-between text-[10px] font-bold mb-1">
-            <span>ITERATIONS (n)</span>
+            <span>{labels.iteration}</span>
             <span id="iter-val" class="text-black font-bold">5</span>
           </div>
-          <input type="range" id="iter-slider" min="1" max="7" step="1" value="5" class="w-full accent-black cursor-pointer" />
+          <input type="range" id="iter-slider" min="1" max="6" step="1" value="5" class="w-full accent-black cursor-pointer" />
         </div>
+
         <div>
           <div class="flex justify-between text-[10px] font-bold mb-1">
-            <span>BRANCH ANGLE (θ)</span>
+            <span>{labels.branchAngle}</span>
             <span id="angle-val" class="text-black font-bold">25°</span>
           </div>
           <input type="range" id="angle-slider" min="10" max="90" step="1" value="25" class="w-full accent-black cursor-pointer" />
         </div>
-      </div>
 
-      <div>
-        <div class="flex justify-between text-[10px] font-bold mb-1">
-          <span>WIND OSCILLATION INTENSITY</span>
-          <span id="wind-val" class="text-black font-bold">1.2</span>
+        <div>
+          <div class="flex justify-between text-[10px] font-bold mb-1">
+            <span>{labels.windSpeed}</span>
+            <span id="wind-val" class="text-black font-bold">1.2</span>
+          </div>
+          <input type="range" id="wind-slider" min="0" max="4.0" step="0.2" value="1.2" class="w-full accent-black cursor-pointer" />
         </div>
-        <input type="range" id="wind-slider" min="0" max="4.0" step="0.1" value="1.2" class="w-full accent-black cursor-pointer" />
+      </div>
+
+      <!-- Actions -->
+      <div class="grid grid-cols-2 gap-2 pt-1">
+        <button 
+          id="recenter-btn"
+          class="py-1 px-2 bg-neutral-200 text-black font-bold uppercase border-2 border-black shadow-[2px_2px_0px_0px_#000] hover:bg-[#ffe600] cursor-pointer"
+        >
+          🎯 RECENTER
+        </button>
+        <button 
+          id="color-cycle-btn"
+          class="py-1 px-2 bg-[#a3e635] text-black font-bold uppercase border-2 border-black shadow-[2px_2px_0px_0px_#000] hover:bg-[#ff2a85] hover:text-white cursor-pointer"
+        >
+          🎨 PALETTE
+        </button>
+      </div>
+
+      <div class="text-[10px] text-neutral-500 pt-1">
+        {labels.tip}
       </div>
     </div>
-
-    <!-- Grammar Formula Display -->
-    <div class="p-2 bg-black text-[#a3e635] border border-neutral-800 font-mono text-[10px] space-y-0.5">
-      <div class="text-neutral-400">AXIOM: <span id="axiom-display" class="text-white">X</span></div>
-      <div class="text-neutral-400">RULES: <span id="rules-display" class="text-[#ffe600] truncate block">X -> F+[[X]-X]-F[-FX]+X</span></div>
-    </div>
   </div>
+</div>
 
-  <!-- Instruction Footer -->
-  <div class="absolute bottom-3 right-4 z-10 hidden sm:flex items-center space-x-2 bg-black/80 text-white font-mono text-[11px] px-3 py-1.5 border border-neutral-700 pointer-events-none">
-    <span class="text-[#a3e635]">MOUSE DRAG</span>: Pan View | 
-    <span class="text-[#00f0ff]">WIND DYNAMICS</span>: Modulates Realtime Branch Angles | 
-    <span class="text-[#ffe600]">FIBONACCI</span>: Harmonic Chimes
-      </div>
-  </div>
-</div><script>
+<script>
+  import {
+    expandLSystem,
+    computeTurtleSegments,
+  } from '../../utils/sandboxes/lsystemCore.ts';
+
   let rafId: number | null = null;
   let audioCtx: AudioContext | null = null;
-  let onMouseUp: (() => void) | null = null;
   let onMouseMove: ((e: MouseEvent) => void) | null = null;
+  let onMouseUp: (() => void) | null = null;
   let onResize: (() => void) | null = null;
 
   function initLSystem() {
     const container = document.getElementById('lsystem-container');
     const canvas = document.getElementById('lsystem-canvas') as HTMLCanvasElement;
     if (!container || !canvas) return;
-    if (((container ?? canvas) as any).__sandboxBooted) return;
-    ((container ?? canvas) as any).__sandboxBooted = true;
+    if ((container as any).__sandboxBooted) return;
+    (container as any).__sandboxBooted = true;
+
     if (rafId !== null) cancelAnimationFrame(rafId);
     if (onMouseUp) {
       window.removeEventListener('mouseup', onMouseUp);
       window.removeEventListener('pointerup', onMouseUp);
+      window.removeEventListener('pointercancel', onMouseUp);
       onMouseUp = null;
     }
     if (onMouseMove) {
@@ -160,52 +179,72 @@ const labels = {
       window.removeEventListener('resize', onResize);
       onResize = null;
     }
-    canvas.style.touchAction = 'none';
+
     const ctx = canvas.getContext('2d');
     if (!ctx) return;
+    canvas.style.touchAction = 'none';
 
-    interface Grammar {
+    // HUD Collapse toggle
+    const hudHeader = document.getElementById('lsystem-hud-header');
+    const hudBody = document.getElementById('lsystem-hud-body');
+    const btnToggleHud = document.getElementById('btn-toggle-hud');
+    const isMobile = window.matchMedia('(max-width: 767px)').matches;
+    let isHudCollapsed = isMobile;
+
+    function toggleHud(forceState?: boolean) {
+      isHudCollapsed = forceState !== undefined ? forceState : !isHudCollapsed;
+      if (hudBody) hudBody.classList.toggle('hidden', isHudCollapsed);
+      if (btnToggleHud) btnToggleHud.textContent = isHudCollapsed ? '[ ＋ ]' : '[ − ]';
+      if (hudHeader) {
+        hudHeader.classList.toggle('mb-3', !isHudCollapsed);
+        hudHeader.classList.toggle('pb-2', !isHudCollapsed);
+        hudHeader.classList.toggle('border-b-2', !isHudCollapsed);
+      }
+    }
+    toggleHud(isHudCollapsed);
+
+    btnToggleHud?.addEventListener('click', (e) => {
+      e.stopPropagation();
+      toggleHud();
+    });
+
+    hudHeader?.addEventListener('click', (e) => {
+      if ((e.target as HTMLElement)?.closest('button, input, select, textarea, a')) return;
+      toggleHud();
+    });
+
+    interface GrammarPreset {
       axiom: string;
       rules: Record<string, string>;
       baseAngle: number;
       defaultIterations: number;
-      lengthScale: number;
-      initialAngleOffset: number;
     }
 
-    const PRESETS: Record<string, Grammar> = {
+    const PRESETS: Record<string, GrammarPreset> = {
       plant: {
         axiom: 'X',
-        rules: { 'X': 'F+[[X]-X]-F[-FX]+X', 'F': 'FF' },
+        rules: { X: 'F+[[X]-X]-F[-FX]+X', F: 'FF' },
         baseAngle: 25,
         defaultIterations: 5,
-        lengthScale: 0.5,
-        initialAngleOffset: -Math.PI / 2
       },
       tree: {
         axiom: 'F',
-        rules: { 'F': 'FF+[+F-F-F]-[-F+F+F]' },
+        rules: { F: 'FF+[+F-F-F]-[-F+F+F]' },
         baseAngle: 22.5,
         defaultIterations: 4,
-        lengthScale: 0.5,
-        initialAngleOffset: -Math.PI / 2
       },
       dragon: {
         axiom: 'FX',
-        rules: { 'X': 'X+YF+', 'Y': '-FX-Y' },
+        rules: { X: 'X+YF+', Y: '-FX-Y' },
         baseAngle: 90,
         defaultIterations: 10,
-        lengthScale: 0.7,
-        initialAngleOffset: 0
       },
       hilbert: {
         axiom: 'A',
-        rules: { 'A': '+BF-AFA-FB+', 'B': '-AF+BFB+FA-' },
+        rules: { A: '+BF-AFA-FB+', B: '-AF+BFB+FA-' },
         baseAngle: 90,
         defaultIterations: 5,
-        lengthScale: 0.5,
-        initialAngleOffset: 0
-      }
+      },
     };
 
     let currentPreset = PRESETS.plant;
@@ -217,6 +256,7 @@ const labels = {
     let isDragging = false;
     let lastMouseX = 0;
     let lastMouseY = 0;
+    let colorPalette = 0;
 
     // WebAudio Wind Chimes
     let isAudioOn = false;
@@ -256,39 +296,22 @@ const labels = {
       }
     }
 
-    // Expand L-System String (capped: bail past ~500k chars, keep old sentence)
-    const MAX_SENTENCE_CHARS = 500000;
-    let cachedSentence = '';
-    function generateSentence(): string {
-      const cappedIterations = Math.max(1, Math.min(7, iterations));
-      let sentence = currentPreset.axiom;
-      for (let i = 0; i < cappedIterations; i++) {
-        let next = '';
-        for (let j = 0; j < sentence.length; j++) {
-          const char = sentence[j];
-          next += currentPreset.rules[char] || char;
-          if (next.length + (sentence.length - j - 1) > MAX_SENTENCE_CHARS) return cachedSentence || sentence;
-        }
-        if (next.length > MAX_SENTENCE_CHARS) return cachedSentence || sentence;
-        sentence = next;
-      }
-      return sentence;
-    }
-    cachedSentence = generateSentence();
+    let cachedSentence = expandLSystem(currentPreset.axiom, currentPreset.rules, iterations);
 
-    // UI Hookups
     function updateHUD() {
       const axiomEl = document.getElementById('axiom-display');
       const rulesEl = document.getElementById('rules-display');
       if (axiomEl) axiomEl.textContent = currentPreset.axiom;
       if (rulesEl) {
-        const rStr = Object.entries(currentPreset.rules).map(([k, v]) => `${k} -> ${v}`).join(', ');
+        const rStr = Object.entries(currentPreset.rules)
+          .map(([k, v]) => `${k} -> ${v}`)
+          .join(', ');
         rulesEl.textContent = rStr;
       }
     }
     updateHUD();
 
-    document.querySelectorAll('.lsystem-preset').forEach(btn => {
+    document.querySelectorAll('.lsystem-preset').forEach((btn) => {
       btn.addEventListener('click', (e) => {
         const target = e.currentTarget as HTMLElement;
         const key = target.getAttribute('data-preset');
@@ -297,7 +320,7 @@ const labels = {
           iterations = Math.min(currentPreset.defaultIterations, 6);
           baseAngleDeg = currentPreset.baseAngle;
 
-          document.querySelectorAll('.lsystem-preset').forEach(b => {
+          document.querySelectorAll('.lsystem-preset').forEach((b) => {
             b.className = 'lsystem-preset brutal-btn py-1 px-1.5 text-left bg-white text-black';
           });
           target.className = 'lsystem-preset brutal-btn py-1 px-1.5 text-left bg-[#ffe600] text-black font-bold';
@@ -311,7 +334,9 @@ const labels = {
           if (iterVal) iterVal.textContent = String(iterations);
           if (angleVal) angleVal.textContent = `${baseAngleDeg}°`;
 
-          cachedSentence = generateSentence();
+          cachedSentence = expandLSystem(currentPreset.axiom, currentPreset.rules, iterations);
+          panX = 0;
+          panY = 0;
           updateHUD();
         }
       });
@@ -320,182 +345,145 @@ const labels = {
     const iterSlider = document.getElementById('iter-slider') as HTMLInputElement;
     iterSlider?.addEventListener('input', (e) => {
       const parsed = parseInt((e.target as HTMLInputElement).value, 10);
-      if (!Number.isFinite(parsed)) return;
-      iterations = Math.max(1, Math.min(7, parsed));
-      const val = document.getElementById('iter-val');
-      if (val) val.textContent = String(iterations);
-      cachedSentence = generateSentence();
+      if (Number.isFinite(parsed)) {
+        iterations = Math.max(1, Math.min(7, parsed));
+        const val = document.getElementById('iter-val');
+        if (val) val.textContent = String(iterations);
+        cachedSentence = expandLSystem(currentPreset.axiom, currentPreset.rules, iterations);
+      }
     });
 
     const angleSlider = document.getElementById('angle-slider') as HTMLInputElement;
     angleSlider?.addEventListener('input', (e) => {
       const parsed = parseInt((e.target as HTMLInputElement).value, 10);
-      if (!Number.isFinite(parsed)) return;
-      baseAngleDeg = Math.max(10, Math.min(90, parsed));
-      const val = document.getElementById('angle-val');
-      if (val) val.textContent = `${baseAngleDeg}°`;
+      if (Number.isFinite(parsed)) {
+        baseAngleDeg = Math.max(10, Math.min(90, parsed));
+        const val = document.getElementById('angle-val');
+        if (val) val.textContent = `${baseAngleDeg}°`;
+      }
     });
 
     const windSlider = document.getElementById('wind-slider') as HTMLInputElement;
     windSlider?.addEventListener('input', (e) => {
       const parsed = parseFloat((e.target as HTMLInputElement).value);
-      if (!Number.isFinite(parsed)) return;
-      windStrength = Math.max(0, Math.min(4, parsed));
-      const val = document.getElementById('wind-val');
-      if (val) val.textContent = windStrength.toFixed(1);
+      if (Number.isFinite(parsed)) {
+        windStrength = Math.max(0, Math.min(4, parsed));
+        const val = document.getElementById('wind-val');
+        if (val) val.textContent = windStrength.toFixed(1);
+      }
     });
 
     document.getElementById('lsystem-audio-btn')?.addEventListener('click', toggleAudio);
+    document.getElementById('recenter-btn')?.addEventListener('click', () => {
+      panX = 0;
+      panY = 0;
+    });
+    document.getElementById('color-cycle-btn')?.addEventListener('click', () => {
+      colorPalette = (colorPalette + 1) % 3;
+    });
 
-    // Pan Navigation (pointer events cover mouse + touch)
+    // Pan Navigation
     canvas.addEventListener('pointerdown', (e) => {
       isDragging = true;
       lastMouseX = e.clientX;
       lastMouseY = e.clientY;
       try { canvas.setPointerCapture(e.pointerId); } catch {}
     });
-    onMouseUp = () => { isDragging = false; };
-    window.addEventListener('mouseup', onMouseUp);
-    window.addEventListener('pointerup', onMouseUp);
-    window.addEventListener('pointercancel', onMouseUp);
+
     onMouseMove = (e: MouseEvent) => {
       if (!isDragging) return;
-      panX += (e.clientX - lastMouseX);
-      panY += (e.clientY - lastMouseY);
+      panX += e.clientX - lastMouseX;
+      panY += e.clientY - lastMouseY;
       lastMouseX = e.clientX;
       lastMouseY = e.clientY;
     };
     window.addEventListener('mousemove', onMouseMove);
     window.addEventListener('pointermove', onMouseMove);
+
+    onMouseUp = () => { isDragging = false; };
+    window.addEventListener('mouseup', onMouseUp);
+    window.addEventListener('pointerup', onMouseUp);
+    window.addEventListener('pointercancel', onMouseUp);
+
+    // Canvas Resize (wrapper rect + DPR)
+    let width = 0;
+    let height = 0;
+
     function resize() {
       const host = canvas.parentElement || container;
       const rect = host?.getBoundingClientRect();
       if (!rect || !rect.width || !rect.height) return;
       const dpr = Math.min(window.devicePixelRatio || 1, 2);
-      canvas.width = Math.max(1, Math.round(rect.width * dpr));
-      canvas.height = Math.max(1, Math.round(rect.height * dpr));
+      width = Math.max(1, Math.round(rect.width * dpr));
+      height = Math.max(1, Math.round(rect.height * dpr));
+      canvas.width = width;
+      canvas.height = height;
       ctx?.setTransform(dpr, 0, 0, dpr, 0, 0);
     }
     resize();
     onResize = resize;
     window.addEventListener('resize', onResize);
 
-    // Preallocated turtle stack (cap 1024; overflow pushes ignored) + edge-latch chime
-    const STACK_CAP = 1024;
-    const stackX = new Float32Array(STACK_CAP);
-    const stackY = new Float32Array(STACK_CAP);
-    const stackA = new Float32Array(STACK_CAP);
-    const stackD = new Float32Array(STACK_CAP);
-    let chimeArmed = true;
-    // Render Turtle
-    function render(now: number) {
+    let windTime = 0;
+
+    function render() {
       rafId = requestAnimationFrame(render);
-      if (!ctx) return;
+      if (!ctx || width === 0 || height === 0) return;
 
-      const w = canvas.clientWidth || canvas.width;
-      const h = canvas.clientHeight || canvas.height;
-      if (!w || !h) return;
-
-      // Dark background
+      const rect = canvas.getBoundingClientRect();
       ctx.fillStyle = '#030604';
-      ctx.fillRect(0, 0, w, h);
+      ctx.fillRect(0, 0, rect.width, rect.height);
 
-      // Compute dynamic wind angle
-      const timeSec = now * 0.002;
-      const windOffset = Math.sin(timeSec) * windStrength * 0.05 + Math.cos(timeSec * 2.3) * windStrength * 0.02;
-      const angleRad = (baseAngleDeg * Math.PI / 180) + windOffset;
+      windTime += 0.03 * windStrength;
+      const dynamicAngle = baseAngleDeg + Math.sin(windTime) * 3 * windStrength;
 
-      let stackLen = 0;
-      let startX = w / 2 + panX;
-      let startY = h * 0.9 + panY;
-      let currentAngle = currentPreset.initialAngleOffset;
-      let currentDepth = 0;
+      const { segments, count, minX, maxX, minY, maxY } = computeTurtleSegments(
+        cachedSentence,
+        dynamicAngle,
+        10,
+        50000,
+      );
 
-      const segLen = Math.max(2.5, (h * 0.35) / Math.pow(iterations, 1.4));
+      const spanX = maxX - minX || 1;
+      const spanY = maxY - minY || 1;
+      const scale = Math.min((rect.width * 0.75) / spanX, (rect.height * 0.75) / spanY);
 
-      ctx.strokeStyle = '#a3e635';
-      ctx.lineWidth = Math.max(0.8, 4.0 - iterations * 0.5);
+      const originX = rect.width / 2 - ((minX + maxX) / 2) * scale + panX;
+      const originY = rect.height / 2 - ((minY + maxY) / 2) * scale + panY;
 
-      let x = startX;
-      let y = startY;
+      ctx.save();
+      ctx.translate(originX, originY);
+      ctx.scale(scale, scale);
 
-      ctx.beginPath();
-      for (let i = 0; i < cachedSentence.length; i++) {
-        const char = cachedSentence[i];
+      for (let i = 0; i < count; i++) {
+        const o = i * 5;
+        const x1 = segments[o];
+        const y1 = segments[o + 1];
+        const x2 = segments[o + 2];
+        const y2 = segments[o + 3];
+        const depth = segments[o + 4];
 
-        if (char === 'F' || char === 'A' || char === 'B') {
-          const nextX = x + segLen * Math.cos(currentAngle);
-          const nextY = y + segLen * Math.sin(currentAngle);
-          ctx.moveTo(x, y);
-          ctx.lineTo(nextX, nextY);
-          x = nextX;
-          y = nextY;
-        } else if (char === '+') {
-          currentAngle += angleRad;
-        } else if (char === '-') {
-          currentAngle -= angleRad;
-        } else if (char === '[') {
-          if (stackLen < STACK_CAP) {
-            stackX[stackLen] = x;
-            stackY[stackLen] = y;
-            stackA[stackLen] = currentAngle;
-            stackD[stackLen] = currentDepth;
-            stackLen++;
-          }
-          currentDepth++;
-        } else if (char === ']') {
-          if (stackLen > 0) {
-            stackLen--;
-            x = stackX[stackLen];
-            y = stackY[stackLen];
-            currentAngle = stackA[stackLen];
-            currentDepth = stackD[stackLen];
-          }
+        if (colorPalette === 0) {
+          // Emerald botanical gradient
+          ctx.strokeStyle = `hsl(${100 + depth * 14}, 80%, ${45 + depth * 3}%)`;
+        } else if (colorPalette === 1) {
+          // Cyberpunk neon
+          ctx.strokeStyle = `hsl(${180 + depth * 20}, 100%, 55%)`;
+        } else {
+          // Solar amber
+          ctx.strokeStyle = `hsl(${40 + depth * 10}, 100%, 50%)`;
         }
-      }
-      ctx.stroke();
 
-      // Edge-latch wind-peak chime: fire once per |sin| peak, re-arm below 0.9
-      const windPeak = Math.abs(Math.sin(timeSec * 2.3));
-      if (windPeak > 0.98 && chimeArmed) {
-        chimeArmed = false;
-        playChime(Math.floor(Math.random() * 8));
-      } else if (windPeak < 0.9) {
-        chimeArmed = true;
+        ctx.lineWidth = Math.max(1.0 / scale, 3.5 / (1 + depth * 0.5));
+        ctx.beginPath();
+        ctx.moveTo(x1, y1);
+        ctx.lineTo(x2, y2);
+        ctx.stroke();
       }
+
+      ctx.restore();
     }
-
-    rafId = requestAnimationFrame(render);
-
-    
-    // Standardized Option A Responsive HUD Wiring
-    const isMobile = window.matchMedia('(max-width: 767px)').matches;
-    let isHudCollapsed = isMobile;
-    const hudHeader = document.getElementById('lsystem-hud-header');
-    const hudBody = document.getElementById('lsystem-hud-body');
-    const btnToggleHud = document.getElementById('btn-toggle-hud');
-
-    function toggleHud(forceState?: boolean) {
-      isHudCollapsed = forceState !== undefined ? forceState : !isHudCollapsed;
-      if (hudBody) hudBody.classList.toggle('hidden', isHudCollapsed);
-      if (btnToggleHud) btnToggleHud.textContent = isHudCollapsed ? '[ ＋ ]' : '[ − ]';
-      if (hudHeader) {
-        hudHeader.classList.toggle('mb-3', !isHudCollapsed);
-        hudHeader.classList.toggle('pb-2', !isHudCollapsed);
-        hudHeader.classList.toggle('border-b-2', !isHudCollapsed);
-      }
-    }
-    toggleHud(isHudCollapsed);
-
-    btnToggleHud?.addEventListener('click', (e) => {
-      e.stopPropagation();
-      toggleHud();
-    });
-
-    hudHeader?.addEventListener('click', (e) => {
-      if ((e.target as HTMLElement)?.closest('button, input, select, textarea, a')) return;
-      toggleHud();
-    });
+    render();
 
     const onKeyDown = (e: KeyboardEvent) => {
       if (e.key === 'Tab') {
@@ -514,6 +502,10 @@ const labels = {
         audioCtx.close().catch(() => {});
         audioCtx = null;
       }
+      if (onResize) {
+        window.removeEventListener('resize', onResize);
+        onResize = null;
+      }
       if (onMouseUp) {
         window.removeEventListener('mouseup', onMouseUp);
         window.removeEventListener('pointerup', onMouseUp);
@@ -524,10 +516,6 @@ const labels = {
         window.removeEventListener('mousemove', onMouseMove);
         window.removeEventListener('pointermove', onMouseMove);
         onMouseMove = null;
-      }
-      if (onResize) {
-        window.removeEventListener('resize', onResize);
-        onResize = null;
       }
     };
     document.addEventListener('astro:before-swap', cleanup, { once: true });

@@ -11,25 +11,25 @@ const labels = {
     title: "ASCII KAMERA // RAYCASTER",
     source: "// VİDEO / KAMERA KAYNAĞI",
     webcam: "📹 CANLI KAMERA",
-    demo: "🎬 DEMO MATRIX DÖNGÜSÜ",
+    demo: "🎬 DEMO RAYCASTER",
     charset: "KARAKTER SETİ",
     contrast: "KONTRAST DERECESİ",
     colorMode: "RENK MODU",
     copy: "📋 METİN KOPYALA",
     invert: "🌓 TERS ÇEVİR",
-    tip: "💡 İPUCU: Kameranızı açın veya Matrix demo modunda gerçek zamanlı ASCII rasterizasyonu izleyin."
+    tip: "💡 İPUCU: Kameranızı açın veya Wolfenstein DDA raycasting motorunun ASCII rasterizasyonunu izleyin."
   },
   en: {
     title: "ASCII WEBCAM RAYCASTER",
     source: "// VIDEO / WEBCAM SOURCE",
     webcam: "📹 LIVE WEBCAM",
-    demo: "🎬 DEMO MATRIX LOOP",
+    demo: "🎬 DEMO RAYCASTER",
     charset: "ASCII CHARSET",
     contrast: "CONTRAST LEVEL",
     colorMode: "COLOR MATRIX",
     copy: "📋 COPY ASCII TEXT",
     invert: "🌓 INVERT COLORS",
-    tip: "💡 TIP: Activate webcam or play the Matrix loop to render real-time monospace luminance."
+    tip: "💡 TIP: Activate webcam or observe Wolfenstein DDA raycasting rasterized directly to ASCII."
   }
 }[lang === 'en' ? 'en' : 'tr'];
 ---
@@ -73,53 +73,29 @@ const labels = {
 
     <!-- Collapsible Controls Body -->
     <div id="ascii-hud-body" class="space-y-3">
-      <!-- In-HUD Error Banner (Brutalist Alert Replacement) -->
+      <!-- In-HUD Error Banner -->
       <div id="ascii-error-banner" class="hidden p-2 bg-[#ff2a85] text-white border-2 border-black text-[10px] font-mono flex items-start justify-between gap-1.5 shadow-[2px_2px_0px_0px_#000]">
         <div id="ascii-error-msg" class="leading-tight"></div>
         <button type="button" id="ascii-error-close" class="font-black px-1 bg-black text-white hover:bg-white hover:text-black cursor-pointer">×</button>
       </div>
 
-      <!-- Glyph Character Set Selection -->
+      <!-- Character Sets -->
       <div>
         <label class="block font-bold uppercase text-[10px] text-neutral-600 mb-1">
           {labels.charset}
         </label>
         <div class="grid grid-cols-2 gap-1 text-[10px]">
-          <button class="charset-btn brutal-btn py-1 px-1.5 text-left bg-[#ffe600] text-black" data-set="standard">
-            01. Standard 70-char
-          </button>
-          <button class="charset-btn brutal-btn py-1 px-1.5 text-left bg-white text-black" data-set="braille">
-            02. Unicode Braille ⠟⠿
+          <button class="charset-btn brutal-btn py-1 px-1.5 text-left bg-[#ffe600] text-black font-bold" data-set="standard">
+            Standard 70-char
           </button>
           <button class="charset-btn brutal-btn py-1 px-1.5 text-left bg-white text-black" data-set="blocks">
-            03. Neo Blocks █▓▒░
+            Shaded Blocks
           </button>
           <button class="charset-btn brutal-btn py-1 px-1.5 text-left bg-white text-black" data-set="binary">
-            04. Matrix 010101
+            Binary 0/1
           </button>
-          <button class="charset-btn brutal-btn py-1 px-1.5 text-left bg-white text-black col-span-2" data-set="math">
-            05. Cyber Math ∂∇∫π
-          </button>
-        </div>
-      </div>
-
-      <!-- Color Theme Selector -->
-      <div>
-        <label class="block font-bold uppercase text-[10px] text-neutral-600 mb-1">
-          // PHOSPHOR PALETTE
-        </label>
-        <div class="grid grid-cols-4 gap-1 text-[10px]">
-          <button class="pal-btn brutal-btn py-1 text-center bg-[#10b981] text-black font-bold" data-color="#10b981">
-            CRT
-          </button>
-          <button class="pal-btn brutal-btn py-1 text-center bg-[#00f0ff] text-black font-bold" data-color="#00f0ff">
-            CYAN
-          </button>
-          <button class="pal-btn brutal-btn py-1 text-center bg-[#ffe600] text-black font-bold" data-color="#ffe600">
-            AMBER
-          </button>
-          <button class="pal-btn brutal-btn py-1 text-center bg-[#ffffff] text-black font-bold" data-color="#ffffff">
-            WHITE
+          <button class="charset-btn brutal-btn py-1 px-1.5 text-left bg-white text-black" data-set="braille">
+            Braille Dot Matrix
           </button>
         </div>
       </div>
@@ -131,15 +107,7 @@ const labels = {
             <span>GRID RESOLUTION</span>
             <span id="res-val" class="text-black font-bold">80 cols</span>
           </div>
-          <input type="range" id="res-slider" min="40" max="140" step="5" value="80" class="w-full accent-black cursor-pointer" />
-        </div>
-
-        <div>
-          <div class="flex justify-between text-[10px] font-bold mb-1">
-            <span>{labels.contrast}</span>
-            <span id="contrast-val" class="text-black font-bold">1.0x</span>
-          </div>
-          <input type="range" id="contrast-slider" min="0.5" max="2.5" step="0.1" value="1.0" class="w-full accent-black cursor-pointer" />
+          <input type="range" id="res-slider" min="40" max="120" step="5" value="80" class="w-full accent-black cursor-pointer" />
         </div>
 
         <div class="flex items-center justify-between text-[10px] font-bold">
@@ -155,11 +123,20 @@ const labels = {
       >
         {labels.copy}
       </button>
+
+      <div class="text-[10px] text-neutral-500 pt-1">
+        {labels.tip}
+      </div>
     </div>
   </div>
 </div>
 
 <script>
+  import {
+    castDdaRayFrame,
+    mapLuminanceToAscii,
+  } from '../../utils/sandboxes/asciiCamCore.ts';
+
   let rafId: number | null = null;
   let videoStream: MediaStream | null = null;
   let activeSessionId = 0;
@@ -183,7 +160,7 @@ const labels = {
     const hiddenCtx = hiddenCanvas.getContext('2d', { willReadFrequently: true });
     if (!hiddenCtx) return;
 
-    // Option A HUD Toggle
+    // HUD Collapse toggle
     const hudHeader = document.getElementById('ascii-hud-header');
     const hudBody = document.getElementById('ascii-hud-body');
     const btnToggleHud = document.getElementById('btn-toggle-hud');
@@ -208,21 +185,10 @@ const labels = {
     });
 
     hudHeader?.addEventListener('click', (e) => {
-      if ((e.target as HTMLElement)?.closest('button, input, select, a')) return;
+      if ((e.target as HTMLElement)?.closest('button, input, select, textarea, a')) return;
       toggleHud();
     });
 
-    const onKeyDown = (e: KeyboardEvent) => {
-      if (e.key === 'Tab') {
-        const target = e.target as HTMLElement | null;
-        if (target && (target.tagName === 'INPUT' || target.tagName === 'TEXTAREA' || target.tagName === 'SELECT')) return;
-        e.preventDefault();
-        toggleHud();
-      }
-    };
-    window.addEventListener('keydown', onKeyDown);
-
-    // In-HUD Error Banner Elements
     const errorBanner = document.getElementById('ascii-error-banner');
     const errorMsg = document.getElementById('ascii-error-msg');
     const errorClose = document.getElementById('ascii-error-close');
@@ -240,29 +206,23 @@ const labels = {
     const camBtn = document.getElementById('ascii-cam-toggle');
     const resSlider = document.getElementById('res-slider') as HTMLInputElement;
     const resVal = document.getElementById('res-val');
-    const contrastSlider = document.getElementById('contrast-slider') as HTMLInputElement | null;
-    const contrastVal = document.getElementById('contrast-val');
     const invertCheck = document.getElementById('invert-check') as HTMLInputElement;
     const copyBtn = document.getElementById('copy-ascii-btn');
     const charsetBtns = document.querySelectorAll('.charset-btn');
-    const palBtns = document.querySelectorAll('.pal-btn');
 
     let isCamActive = false;
     let cols = 80;
     let rows = Math.floor(cols * 0.45);
-    let contrast = 1.0;
     let isInverted = false;
-    let currentColor = '#10b981';
     let currentAsciiText = '';
     let copyTimer: number | null = null;
-    let lumGrid = new Float32Array(cols * rows);
+    let lumaBuffer = new Uint8Array(cols * rows);
 
-    // Pre-size hidden canvas to avoid 60fps reallocation thrashing
     function updateDimensions() {
       rows = Math.floor(cols * 0.45);
       if (hiddenCanvas.width !== cols) hiddenCanvas.width = cols;
       if (hiddenCanvas.height !== rows) hiddenCanvas.height = rows;
-      if (lumGrid.length !== cols * rows) lumGrid = new Float32Array(cols * rows);
+      if (lumaBuffer.length !== cols * rows) lumaBuffer = new Uint8Array(cols * rows);
     }
     updateDimensions();
 
@@ -271,46 +231,25 @@ const labels = {
       braille: " ⠀⠁⠂⠃⠄⠅⠆⠇⠈⠉⠊⠋⠌⠍⠎⠏⠐⠑⠒⠓⠔⠕⠖⠗⠘⠙⠚⠛⠜⠝⠞⠟⠠⠡⠢⠣⠤⠥⠦⠧⠨⠩⠪⠫⠬⠭⠮⠯⠰⠱⠲⠳⠴⠵⠶⠷⠸⠹⠺⠻⠼⠽⠾⠿",
       blocks: "████▓▓▓▒▒▒░░░   ",
       binary: "10 ",
-      math: "∂∇∫∮∑√π∆≈≠≡≤≥±∓×÷· "
     };
     let activeCharset = charsets.standard;
 
-    charsetBtns.forEach(btn => {
+    charsetBtns.forEach((btn) => {
       btn.addEventListener('click', () => {
-        charsetBtns.forEach(b => b.className = 'charset-btn brutal-btn py-1 px-1.5 text-left bg-white text-black' + (b.getAttribute('data-set') === 'math' ? ' col-span-2' : ''));
-        btn.className = 'charset-btn brutal-btn py-1 px-1.5 text-left bg-[#ffe600] text-black' + (btn.getAttribute('data-set') === 'math' ? ' col-span-2' : '');
+        charsetBtns.forEach((b) => (b.className = 'charset-btn brutal-btn py-1 px-1.5 text-left bg-white text-black'));
+        btn.className = 'charset-btn brutal-btn py-1 px-1.5 text-left bg-[#ffe600] text-black font-bold';
         const setKey = btn.getAttribute('data-set') as keyof typeof charsets;
         activeCharset = charsets[setKey] || charsets.standard;
       });
     });
 
-    palBtns.forEach(btn => {
-      btn.addEventListener('click', () => {
-        const col = btn.getAttribute('data-color');
-        if (col) {
-          currentColor = col;
-          screen.style.color = currentColor;
-          screen.style.textShadow = `0 0 8px ${currentColor}66`;
-        }
-      });
-    });
-
-    screen.style.color = currentColor;
-    screen.style.textShadow = `0 0 8px ${currentColor}66`;
-
     resSlider?.addEventListener('input', () => {
       const cv = parseInt(resSlider.value, 10);
-      if (!Number.isFinite(cv)) return;
-      cols = Math.max(20, Math.min(160, cv));
-      if (resVal) resVal.textContent = `${cols} cols`;
-      updateDimensions();
-    });
-
-    contrastSlider?.addEventListener('input', () => {
-      const kv = parseFloat(contrastSlider.value);
-      if (!Number.isFinite(kv)) return;
-      contrast = Math.max(0.2, Math.min(3.0, kv));
-      if (contrastVal) contrastVal.textContent = `${contrast.toFixed(1)}x`;
+      if (Number.isFinite(cv)) {
+        cols = Math.max(40, Math.min(120, cv));
+        if (resVal) resVal.textContent = `${cols} cols`;
+        updateDimensions();
+      }
     });
 
     invertCheck?.addEventListener('change', () => {
@@ -323,26 +262,24 @@ const labels = {
         copyBtn.textContent = '✔ COPIED TO CLIPBOARD!';
         if (copyTimer !== null) clearTimeout(copyTimer);
         copyTimer = window.setTimeout(() => {
-          copyBtn.textContent = copyBtn.getAttribute('data-label-original') || '📋 COPY ASCII TEXT';
+          copyBtn.textContent = '📋 COPY ASCII TEXT';
           copyTimer = null;
         }, 1500);
       }).catch(() => {
-        showError('Clipboard write permission denied. Text selection is enabled in the screen view.');
+        showError('Clipboard write permission denied.');
       });
     });
 
-    // Webcam Toggle with Hardware Track Leak Protection
     camBtn?.addEventListener('click', async () => {
       if (!isCamActive) {
         if (errorBanner) errorBanner.classList.add('hidden');
         try {
           const stream = await navigator.mediaDevices.getUserMedia({
-            video: { width: { ideal: 640 }, height: { ideal: 480 }, facingMode: 'user' }
+            video: { width: { ideal: 640 }, height: { ideal: 480 }, facingMode: 'user' },
           });
 
-          // Race Condition Guard: If destroyed or session changed during prompt, abort & close immediately!
           if (isDestroyed || currentSession !== activeSessionId) {
-            stream.getTracks().forEach(t => t.stop());
+            stream.getTracks().forEach((t) => t.stop());
             return;
           }
 
@@ -352,117 +289,94 @@ const labels = {
           isCamActive = true;
           camBtn.textContent = '⏹ STOP WEBCAM';
           camBtn.className = 'px-2 py-0.5 bg-[#ff2a85] text-white font-bold uppercase border border-black text-[10px] cursor-pointer';
-        } catch (err) {
-          showError('Webcam access was not granted or is unavailable on this device. Running synthetic generative demo mode.');
+        } catch {
+          showError('Webcam access was not granted or is unavailable on this device. Running DDA raycaster demo.');
         }
       } else {
         if (videoStream) {
-          videoStream.getTracks().forEach(t => t.stop());
+          videoStream.getTracks().forEach((t) => t.stop());
           videoStream = null;
-        } else {
-          const stream = video.srcObject as MediaStream;
-          if (stream?.getTracks) stream.getTracks().forEach(t => t.stop());
         }
         video.pause();
         video.srcObject = null;
         isCamActive = false;
-        camBtn.textContent = '📷 START WEBCAM';
-        camBtn.className = 'px-2 py-0.5 bg-[#ffe600] text-black font-bold uppercase border border-black text-[10px] cursor-pointer';
+        camBtn.textContent = '📷 WEBCAM';
+        camBtn.className = 'px-2 py-0.5 bg-[#ffe600] text-black font-bold uppercase border border-black text-[10px] hover:bg-[#ff2a85] hover:text-white cursor-pointer';
       }
     });
 
-    // Synthetic Fallback Waveform & Torus Pattern when camera is off
-    let synthTick = 0;
-
-    function renderSynthetic(w: number, h: number) {
-      synthTick += 0.04;
-      hiddenCtx!.fillStyle = '#000000';
-      hiddenCtx!.fillRect(0, 0, w, h);
-
-      // Rotating wireframe geometric circles & waves
-      for (let y = 0; y < h; y += 2) {
-        for (let x = 0; x < w; x += 2) {
-          const dx = x - w / 2;
-          const dy = (y - h / 2) * 1.8; // Aspect ratio adjustment
-          const dist = Math.sqrt(dx * dx + dy * dy);
-          const angle = Math.atan2(dy, dx);
-
-          const wave1 = Math.sin(dist * 0.2 - synthTick * 2);
-          const wave2 = Math.cos(angle * 5 + synthTick);
-          const val = ((wave1 + wave2 + 2) / 4) * 255;
-
-          hiddenCtx!.fillStyle = `rgb(${val}, ${val}, ${val})`;
-          hiddenCtx!.fillRect(x, y, 2, 2);
+    // Procedural Raycaster Map: 16x16 maze
+    const MAP_SIZE = 16;
+    const mapGrid = new Uint8Array(MAP_SIZE * MAP_SIZE);
+    for (let y = 0; y < MAP_SIZE; y++) {
+      for (let x = 0; x < MAP_SIZE; x++) {
+        if (x === 0 || x === MAP_SIZE - 1 || y === 0 || y === MAP_SIZE - 1) {
+          mapGrid[y * MAP_SIZE + x] = 1;
+        } else if ((x % 4 === 0 && y % 4 !== 0) || (y % 4 === 0 && x % 4 !== 0)) {
+          mapGrid[y * MAP_SIZE + x] = 1;
         }
       }
     }
 
-    // Main Processing Loop (Zero-thrash)
+    let posX = 3.5;
+    let posY = 3.5;
+    let dirAngle = 0;
+
     function processFrame() {
-      if (!cols || !rows) { rafId = requestAnimationFrame(processFrame); return; }
+      if (isDestroyed) return;
+
       if (isCamActive && video.readyState === video.HAVE_ENOUGH_DATA) {
         hiddenCtx!.drawImage(video, 0, 0, cols, rows);
-      } else {
-        renderSynthetic(cols, rows);
-      }
-      const imgData = hiddenCtx!.getImageData(0, 0, cols, rows);
-      const pixels = imgData.data;
-      let asciiStr = '';
-
-      for (let y = 0; y < rows; y++) {
-        for (let x = 0; x < cols; x++) {
-          const cellIdx = y * cols + x;
-          const idx = cellIdx * 4;
-          const r = pixels[idx];
-          const g = pixels[idx + 1];
-          const b = pixels[idx + 2];
-
-          // Standard ITU-R BT.601 perceptual luminance formula
-          let lum = (0.299 * r + 0.587 * g + 0.114 * b) / 255;
-
-          // Midpoint contrast expansion: L' = clamp((L - 0.5) * contrast + 0.5, 0, 1)
-          if (contrast !== 1.0) {
-            lum = Math.min(1.0, Math.max(0.0, (lum - 0.5) * contrast + 0.5));
-          }
-
-          if (isInverted) lum = 1.0 - lum;
-          lumGrid[cellIdx] = lum;
-
-          const charIdx = Math.floor(lum * (activeCharset.length - 1));
-          asciiStr += activeCharset[charIdx] || ' ';
+        const imgData = hiddenCtx!.getImageData(0, 0, cols, rows);
+        const data = imgData.data;
+        for (let i = 0; i < cols * rows; i++) {
+          const r = data[i * 4];
+          const g = data[i * 4 + 1];
+          const b = data[i * 4 + 2];
+          lumaBuffer[i] = Math.floor(0.299 * r + 0.587 * g + 0.114 * b);
         }
-        asciiStr += '\n';
+      } else {
+        // Orbit DDA camera inside the maze
+        dirAngle += 0.015;
+        const dirX = Math.cos(dirAngle);
+        const dirY = Math.sin(dirAngle);
+        const planeX = -dirY * 0.66;
+        const planeY = dirX * 0.66;
+
+        posX = 8.0 + Math.cos(dirAngle * 0.5) * 4.5;
+        posY = 8.0 + Math.sin(dirAngle * 0.5) * 4.5;
+
+        castDdaRayFrame(mapGrid, MAP_SIZE, posX, posY, dirX, dirY, planeX, planeY, cols, rows, lumaBuffer);
       }
 
-      currentAsciiText = asciiStr;
-      screen.textContent = asciiStr;
+      currentAsciiText = mapLuminanceToAscii(lumaBuffer, cols, rows, activeCharset, isInverted);
+      screen.textContent = currentAsciiText;
 
       rafId = requestAnimationFrame(processFrame);
     }
-
     rafId = requestAnimationFrame(processFrame);
+
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Tab') {
+        const target = e.target as HTMLElement | null;
+        if (target && (target.tagName === 'INPUT' || target.tagName === 'TEXTAREA' || target.tagName === 'SELECT')) return;
+        e.preventDefault();
+        toggleHud();
+      }
+    };
+    window.addEventListener('keydown', onKeyDown);
 
     const cleanup = () => {
       isDestroyed = true;
       if (rafId !== null) cancelAnimationFrame(rafId);
+      window.removeEventListener('keydown', onKeyDown);
       if (copyTimer !== null) {
         clearTimeout(copyTimer);
         copyTimer = null;
       }
-      window.removeEventListener('keydown', onKeyDown);
       if (videoStream) {
-        videoStream.getTracks().forEach(t => t.stop());
+        videoStream.getTracks().forEach((t) => t.stop());
         videoStream = null;
-      }
-      if (video) {
-        video.pause();
-        if (video.srcObject) {
-          const s = video.srcObject as MediaStream;
-          if (s?.getTracks) {
-            s.getTracks().forEach(t => t.stop());
-          }
-          video.srcObject = null;
-        }
       }
     };
     document.addEventListener('astro:before-swap', cleanup, { once: true });

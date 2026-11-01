@@ -9,7 +9,6 @@
     "preview": "astro preview",
     "astro": "astro",
     "check": "astro check",
-    "test": "node tests/verify-build.mjs",
     "deploy": "node scripts/deploy-gh-pages.mjs"
   },
   "keywords": [

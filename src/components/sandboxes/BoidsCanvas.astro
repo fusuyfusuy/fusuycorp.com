@@ -9,79 +9,41 @@ const { lang = 'tr' } = Astro.props;
 const labels = {
   tr: {
     title: "BOIDS SÜRÜ DİNAMİĞİ HUD",
-    cursorForceTitle: "// İMLEÇ KUVVETİ & ETKİLEŞİM",
-    plusRegimesTitle: "// ÖZEL REJİMLER",
-    starlingsRegime: "🕊️ SIĞIRCIKLAR",
-    hawkHuntRegime: "🦅 AVCI AVI",
-    abyssalRegime: "✨ BİYOLÜMİNESANS",
-    thermalRegime: "🌪️ TERMAL",
-    biomeRegime: "🌲 ÇOKLU-BİYOM",
-    foodBait: "🌿 YEM YAY",
-    predatorHawk: "🦅 AVCI ŞAHİN",
-    scatterBomb: "💥 ŞOK BOMBASI",
-    obstacleWall: "🧱 DUVAR KOY",
-    observeOnly: "👀 SADECE İZLE",
+    interactionTitle: "// ETKİLEŞİM & AVCI",
+    predatorMode: "🦅 AVCI ŞAHİN MODU",
+    flockOnly: "🕊️ SERBEST SÜRÜ",
     population: "SÜRÜ POPÜLASYONU",
     separation: "AYRILMA (SEPARATION)",
     alignment: "YÖNELME (ALIGNMENT)",
     cohesion: "BÜTÜNLEŞME (COHESION)",
     maxSpeed: "AZAMİ HIZ",
     perceptionRadius: "ALGI YARIÇAPI",
-    coherenceLabel: "UYUM (COHERENCE)",
-    audioToggle: "Sesi Aç/Kapat",
-    presetMurmuration: "🕊 SIĞIRCIK SÜRÜSÜ",
+    coherence: "POLARİZASYON (Φ)",
+    presetMurmuration: "🕊 SIĞIRCIK",
+    presetScatter: "💥 PANİK KAÇIŞ",
     presetFishReef: "🐟 BALIK RESİFİ",
-    presetPanicScatter: "💥 PANİK KAÇIŞ",
-    presetVortexRing: "🌀 GİRDAP",
-    presetStarlingTornado: "🌪️ SIĞIRCIK GİRDABI",
-    presetHawkWar: "⚔️ 3-TÜRLÜ SAVAŞ",
-    presetAbyssalBloom: "🌊 DERİN DENİZ ÇİÇEKLENMESİ",
-    presetGliderSpiral: "🌀 PLANÖR SPİRALİ",
-    presetBiomeWar: "🌲 BİYOM REKABETİ",
-    toggleVectors: "📐 VEKTÖRLER",
-    clearObstacles: "🧹 DUVARLARI SİL",
+    presetVortex: "🌀 GİRDAP",
     reset: "🔄 SIFIRLA",
-    pause: "⏸ DURDUR",
-    play: "▶ OYNAT",
-    tip: "💡 İPUCU: İmleçle sürüyü yönlendirin veya şok dalgası yaratın. 'H' tuşu ile HUD'ı gizleyebilirsiniz."
+    tip: "💡 İPUCU: Fareyi hareket ettirerek avcıyı yönetin veya sürüyü yönlendirin."
   },
   en: {
     title: "BOIDS FLOCKING DYNAMICS HUD",
-    cursorForceTitle: "// CURSOR FORCE & INTERACTION",
-    plusRegimesTitle: "// SPECIAL REGIMES",
-    starlingsRegime: "🕊️ STARLINGS",
-    hawkHuntRegime: "🦅 HAWK HUNT",
-    abyssalRegime: "✨ ABYSSAL",
-    thermalRegime: "🌪️ THERMAL",
-    biomeRegime: "🌲 MULTI-BIOME",
-    foodBait: "🌿 FOOD BAIT",
-    predatorHawk: "🦅 PREDATOR HAWK",
-    scatterBomb: "💥 SCATTER BOMB",
-    obstacleWall: "🧱 PLACE WALL",
-    observeOnly: "👀 OBSERVE ONLY",
+    interactionTitle: "// INTERACTION & PREDATOR",
+    predatorMode: "🦅 PREDATOR HAWK",
+    flockOnly: "🕊️ FREE FLOCK",
     population: "FLOCK POPULATION",
-    separation: "SEPARATION FORCE",
-    alignment: "ALIGNMENT FORCE",
-    cohesion: "COHESION FORCE",
+    separation: "SEPARATION",
+    alignment: "ALIGNMENT",
+    cohesion: "COHESION",
     maxSpeed: "MAX SPEED",
     perceptionRadius: "PERCEPTION RADIUS",
-    coherenceLabel: "COHERENCE",
-    audioToggle: "Toggle Audio",
+    coherence: "POLARIZATION (Φ)",
     presetMurmuration: "🕊 MURMURATION",
+    presetScatter: "💥 PANIC SCATTER",
     presetFishReef: "🐟 FISH REEF",
-    presetPanicScatter: "💥 PANIC SCATTER",
-    presetVortexRing: "🌀 VORTEX RING",
-    presetStarlingTornado: "🌪️ STARLING VORTEX",
-    presetHawkWar: "⚔️ 3-SPECIES WAR",
-    presetAbyssalBloom: "🌊 ABYSSAL BLOOM",
-    presetGliderSpiral: "🌀 GLIDER SPIRAL",
-    presetBiomeWar: "🌲 BIOME WAR",
-    toggleVectors: "📐 VECTORS",
-    clearObstacles: "🧹 CLEAR WALLS",
+    presetVortex: "🌀 VORTEX",
     reset: "🔄 RESET",
-    pause: "⏸ PAUSE",
-    play: "▶ PLAY",
-    tip: "💡 TIP: Move mouse to guide the swarm or trigger shockwaves. Press 'H' to toggle HUD."
+    tip: "💡 TIP: Move mouse to guide the predator hawk or herd the autonomous swarm."
   }
 }[lang === 'en' ? 'en' : 'tr'];
 ---
@@ -93,18 +55,14 @@ const labels = {
   </div>
 
   <!-- Brutalist Floating HUD Control Panel -->
-  <div id="boids-hud" class="sandbox-hud w-full border-t-2 border-black bg-white/95 text-black p-3 sm:p-4 font-mono text-xs z-20 md:absolute md:top-4 md:left-4 md:w-auto md:max-w-sm md:max-h-[92%] md:overflow-y-auto no-scrollbar md:border-2 md:shadow-[4px_4px_0px_0px_#000] md:backdrop-blur transition-all">
+  <div id="boids-hud" class="sandbox-hud w-full border-t-2 border-black bg-white/95 text-black p-3 sm:p-4 font-mono text-xs z-20 md:absolute md:top-4 md:left-4 md:w-auto md:max-w-sm md:max-h-[85%] md:overflow-y-auto no-scrollbar md:border-2 md:shadow-[4px_4px_0px_0px_#000] md:backdrop-blur transition-all">
     <!-- Header (Always visible & clickable) -->
     <div id="boids-hud-header" class="flex items-center justify-between border-b-2 border-black pb-2 mb-2.5 cursor-pointer select-none">
       <div class="font-black text-sm uppercase flex items-center space-x-1.5 truncate">
         <span class="w-2.5 h-2.5 bg-[#00f0ff] inline-block border border-black flex-shrink-0 animate-pulse"></span>
         <span class="truncate text-black">{labels.title}</span>
-        <span id="boids-plus-badge" class="hidden px-1.5 py-0.5 bg-[#ff2a85] text-white font-black text-[9px] uppercase border border-black animate-pulse flex-shrink-0">⚡ PLUS</span>
       </div>
       <div class="flex items-center space-x-1.5 flex-shrink-0 ml-2">
-        <button id="btn-audio-toggle" type="button" class="px-1.5 py-0.5 bg-[#ff2a85] text-white font-bold text-[10px] border border-black hover:bg-[#ffe600] hover:text-black cursor-pointer" title={labels.audioToggle}>
-          🔇
-        </button>
         <span class="px-1.5 py-0.5 bg-black text-[#00f0ff] font-bold text-[10px]" id="boids-fps-display">60 FPS</span>
         <button 
           type="button" 
@@ -120,1120 +78,199 @@ const labels = {
 
     <!-- Collapsible Controls Body -->
     <div id="boids-hud-body" class="space-y-3">
-      <!-- Live Metrics Ticker -->
-      <div class="grid grid-cols-2 gap-1.5 p-1.5 bg-black/5 border border-black/20 text-[10px] font-bold">
-        <div class="flex justify-between">
-          <span class="text-neutral-600">{labels.population}:</span>
-          <span id="ticker-boids-count" class="text-[#ff2a85] font-black">160</span>
-        </div>
-        <div class="flex justify-between">
-          <span class="text-neutral-600">{labels.coherenceLabel}:</span>
-          <span id="ticker-coherence" class="text-[#00f0ff] font-black">0.88</span>
-        </div>
-      </div>
-
-      <!-- Plus Mode Regime Selector (Visible in Plus Mode) -->
-      <div id="boids-plus-regimes-panel" class="hidden space-y-1.5 p-2 bg-[#ff2a85]/10 border-2 border-[#ff2a85]">
-        <label class="block font-black uppercase text-[10px] text-[#ff2a85]">
-          {labels.plusRegimesTitle}
+      <!-- Interaction Mode -->
+      <div>
+        <label class="block font-bold uppercase text-[10px] text-neutral-600 mb-1">
+          {labels.interactionTitle}
         </label>
-        <div class="grid grid-cols-2 gap-1">
-          <button type="button" class="boids-regime-btn brutal-btn py-1 px-1.5 text-[9px] bg-[#ff2a85] text-white" data-regime="starlings">
-            {labels.starlingsRegime}
+        <div class="grid grid-cols-2 gap-1 text-[10px]">
+          <button id="btn-predator" class="boids-tool brutal-btn py-1 px-1.5 text-left bg-[#ff2a85] text-white font-bold">
+            {labels.predatorMode}
           </button>
-          <button type="button" class="boids-regime-btn brutal-btn py-1 px-1.5 text-[9px] bg-white text-black" data-regime="hawkhunt">
-            {labels.hawkHuntRegime}
-          </button>
-          <button type="button" class="boids-regime-btn brutal-btn py-1 px-1.5 text-[9px] bg-white text-black" data-regime="abyssal">
-            {labels.abyssalRegime}
-          </button>
-          <button type="button" class="boids-regime-btn brutal-btn py-1 px-1.5 text-[9px] bg-white text-black" data-regime="thermal">
-            {labels.thermalRegime}
-          </button>
-          <button type="button" class="boids-regime-btn brutal-btn py-1 px-1.5 text-[9px] bg-white text-black col-span-2" data-regime="multibiome">
-            {labels.biomeRegime}
+          <button id="btn-free-flock" class="boids-tool brutal-btn py-1 px-1.5 text-left bg-white text-black font-bold">
+            {labels.flockOnly}
           </button>
         </div>
       </div>
 
-      <!-- Mode Selector -->
-      <div class="space-y-1.5">
-        <label class="block font-bold uppercase text-[10px] text-neutral-600">
-          {labels.cursorForceTitle}
-        </label>
-        <div class="grid grid-cols-2 gap-1.5">
-          <button type="button" class="boids-mode-btn brutal-btn py-1 px-1.5 text-[10px] bg-[#a3e635] text-black" data-mode="food">
-            {labels.foodBait}
-          </button>
-          <button type="button" class="boids-mode-btn brutal-btn py-1 px-1.5 text-[10px] bg-white text-black" data-mode="predator">
-            {labels.predatorHawk}
-          </button>
-          <button type="button" class="boids-mode-btn brutal-btn py-1 px-1.5 text-[10px] bg-white text-black" data-mode="scatter">
-            {labels.scatterBomb}
-          </button>
-          <button type="button" class="boids-mode-btn brutal-btn py-1 px-1.5 text-[10px] bg-white text-black" data-mode="obstacle">
-            {labels.obstacleWall}
-          </button>
-          <button type="button" class="boids-mode-btn brutal-btn py-1 px-1.5 text-[10px] bg-white text-black col-span-2" data-mode="none">
-            {labels.observeOnly}
-          </button>
+      <!-- Presets -->
+      <div class="grid grid-cols-2 gap-1 text-[9px]">
+        <button class="boid-preset brutal-btn py-1 text-center bg-[#ffe600] text-black font-bold" data-sep="1.8" data-align="1.4" data-coh="1.0" data-speed="4.5" data-radius="50">
+          {labels.presetMurmuration}
+        </button>
+        <button class="boid-preset brutal-btn py-1 text-center bg-white text-black font-bold" data-sep="3.2" data-align="0.4" data-coh="0.2" data-speed="6.0" data-radius="40">
+          {labels.presetScatter}
+        </button>
+        <button class="boid-preset brutal-btn py-1 text-center bg-white text-black font-bold" data-sep="1.4" data-align="2.2" data-coh="1.6" data-speed="3.5" data-radius="45">
+          {labels.presetFishReef}
+        </button>
+        <button class="boid-preset brutal-btn py-1 text-center bg-white text-black font-bold" data-sep="2.0" data-align="1.0" data-coh="2.4" data-speed="5.0" data-radius="60">
+          {labels.presetVortex}
+        </button>
+      </div>
+
+      <!-- Telemetry Readouts -->
+      <div class="grid grid-cols-2 gap-1.5 bg-black/5 p-2 border border-black/20 text-[10px]">
+        <div>
+          <span class="text-neutral-500 block uppercase">{labels.population}</span>
+          <span id="boids-count-display" class="font-bold text-black text-[11px]">250 BOIDS</span>
+        </div>
+        <div>
+          <span class="text-neutral-500 block uppercase">{labels.coherence}</span>
+          <span id="boids-coherence-display" class="font-bold text-[#ff2a85] text-[11px]">0.0%</span>
         </div>
       </div>
 
       <!-- Sliders -->
-      <div class="space-y-2">
+      <div class="space-y-2 pt-1 border-t border-neutral-200">
         <div>
           <div class="flex justify-between text-[10px] font-bold mb-1">
             <span>{labels.population}</span>
-            <span id="boids-count-val" class="text-[#ff2a85] font-bold">160</span>
+            <span id="pop-val" class="text-black font-bold">250</span>
           </div>
-          <input 
-            type="range" 
-            id="boids-count-slider" 
-            min="40" 
-            max="600" 
-            step="20" 
-            value="160" 
-            class="w-full accent-black cursor-pointer"
-          />
+          <input type="range" id="pop-slider" min="50" max="600" step="25" value="250" class="w-full accent-black cursor-pointer" />
         </div>
 
         <div>
           <div class="flex justify-between text-[10px] font-bold mb-1">
             <span>{labels.separation}</span>
-            <span id="sep-val" class="text-[#00f0ff] font-bold">1.5x</span>
+            <span id="sep-val" class="text-black font-bold">1.8</span>
           </div>
-          <input 
-            type="range" 
-            id="sep-slider" 
-            min="0.2" 
-            max="3.5" 
-            step="0.1" 
-            value="1.5" 
-            class="w-full accent-black cursor-pointer"
-          />
+          <input type="range" id="sep-slider" min="0.2" max="4.0" step="0.2" value="1.8" class="w-full accent-black cursor-pointer" />
         </div>
 
         <div>
           <div class="flex justify-between text-[10px] font-bold mb-1">
             <span>{labels.alignment}</span>
-            <span id="ali-val" class="text-[#a3e635] font-bold">1.2x</span>
+            <span id="align-val" class="text-black font-bold">1.4</span>
           </div>
-          <input 
-            type="range" 
-            id="ali-slider" 
-            min="0.2" 
-            max="3.5" 
-            step="0.1" 
-            value="1.2" 
-            class="w-full accent-black cursor-pointer"
-          />
+          <input type="range" id="align-slider" min="0.2" max="4.0" step="0.2" value="1.4" class="w-full accent-black cursor-pointer" />
         </div>
 
         <div>
           <div class="flex justify-between text-[10px] font-bold mb-1">
             <span>{labels.cohesion}</span>
-            <span id="coh-val" class="text-[#ffe600] font-bold">1.0x</span>
+            <span id="coh-val" class="text-black font-bold">1.0</span>
           </div>
-          <input 
-            type="range" 
-            id="coh-slider" 
-            min="0.1" 
-            max="3.0" 
-            step="0.1" 
-            value="1.0" 
-            class="w-full accent-black cursor-pointer"
-          />
-        </div>
-
-        <div>
-          <div class="flex justify-between text-[10px] font-bold mb-1">
-            <span>{labels.maxSpeed}</span>
-            <span id="speed-val" class="text-neutral-700 font-bold">3.6</span>
-          </div>
-          <input 
-            type="range" 
-            id="speed-slider" 
-            min="1.5" 
-            max="7.0" 
-            step="0.2" 
-            value="3.6" 
-            class="w-full accent-black cursor-pointer"
-          />
+          <input type="range" id="coh-slider" min="0.2" max="4.0" step="0.2" value="1.0" class="w-full accent-black cursor-pointer" />
         </div>
       </div>
 
-      <!-- Presets & Actions -->
-      <div class="pt-2 border-t border-neutral-300 space-y-1.5">
-        <label class="block font-bold uppercase text-[10px] text-neutral-600">
-          // PRESETS & STAMPS
-        </label>
-        
-        <!-- Standard Presets -->
-        <div id="standard-presets" class="grid grid-cols-2 gap-1">
-          <button id="preset-murmuration" class="brutal-btn py-1 px-1.5 text-[9px] bg-[#00f0ff] text-black">
-            {labels.presetMurmuration}
-          </button>
-          <button id="preset-fish" class="brutal-btn py-1 px-1.5 text-[9px] bg-[#ffe600] text-black">
-            {labels.presetFishReef}
-          </button>
-          <button id="preset-scatter" class="brutal-btn py-1 px-1.5 text-[9px] bg-[#ff2a85] text-white">
-            {labels.presetPanicScatter}
-          </button>
-          <button id="preset-vortex" class="brutal-btn py-1 px-1.5 text-[9px] bg-[#a3e635] text-black">
-            {labels.presetVortexRing}
-          </button>
-        </div>
+      <!-- Action -->
+      <div class="pt-1">
+        <button 
+          id="reset-boids-btn"
+          class="w-full py-1.5 px-2 bg-neutral-200 text-black font-bold uppercase border-2 border-black shadow-[2px_2px_0px_0px_#000] hover:bg-[#ff2a85] hover:text-white cursor-pointer"
+        >
+          {labels.reset}
+        </button>
+      </div>
 
-        <!-- Plus Presets (Visible in Plus Mode) -->
-        <div id="plus-presets" class="hidden grid grid-cols-2 gap-1 pt-1 border-t border-dashed border-[#ff2a85]/40">
-          <button id="preset-starling-tornado" class="brutal-btn py-1 px-1.5 text-[9px] bg-[#ff2a85] text-white">
-            {labels.presetStarlingTornado}
-          </button>
-          <button id="preset-hawk-war" class="brutal-btn py-1 px-1.5 text-[9px] bg-[#00f0ff] text-black">
-            {labels.presetHawkWar}
-          </button>
-          <button id="preset-abyssal-bloom" class="brutal-btn py-1 px-1.5 text-[9px] bg-[#a3e635] text-black">
-            {labels.presetAbyssalBloom}
-          </button>
-          <button id="preset-glider-spiral" class="brutal-btn py-1 px-1.5 text-[9px] bg-[#ffe600] text-black">
-            {labels.presetGliderSpiral}
-          </button>
-          <button id="preset-biome-war" class="brutal-btn py-1 px-1.5 text-[9px] bg-white text-black col-span-2">
-            {labels.presetBiomeWar}
-          </button>
-        </div>
-
-        <!-- Controls Toolbar -->
-        <div class="grid grid-cols-2 gap-1 pt-1">
-          <button 
-            id="btn-toggle-play" 
-            class="brutal-btn py-1 px-2 text-[10px] bg-black text-white font-bold"
-            data-play-text={labels.play}
-            data-pause-text={labels.pause}
-          >
-            {labels.pause}
-          </button>
-          <button 
-            id="btn-toggle-vectors" 
-            class="brutal-btn py-1 px-1.5 text-[9px] bg-white text-black"
-            data-label={labels.toggleVectors}
-          >
-            {labels.toggleVectors}: OFF
-          </button>
-          <button id="btn-clear-obstacles" class="brutal-btn py-1 px-1.5 text-[9px] bg-neutral-200 text-black">
-            {labels.clearObstacles}
-          </button>
-          <button id="btn-reset-boids" class="brutal-btn py-1 px-2 text-[10px] bg-[#ff2a85] text-white font-bold">
-            {labels.reset}
-          </button>
-        </div>
+      <div class="text-[10px] text-neutral-500 pt-1">
+        {labels.tip}
       </div>
     </div>
-  </div>
-
-  <!-- Bottom Tip -->
-  <div class="absolute bottom-3 right-4 z-20 hidden sm:flex items-center space-x-2 text-[11px] font-mono bg-black/80 text-white px-3 py-1.5 border border-white/30 backdrop-blur">
-    <span>{labels.tip}</span>
   </div>
 </div>
 
 <script>
+  import {
+    createBoidsFlock,
+    stepBoidsFlock,
+    type BoidsFlockState
+  } from '../../utils/sandboxes/boidsCore';
+
   let rafId: number | null = null;
-  let audioCtx: AudioContext | null = null;
-  let ambientDroneOsc: OscillatorNode | null = null;
-  let ambientDroneGain: GainNode | null = null;
+  let onPointerMove: ((e: PointerEvent) => void) | null = null;
+  let onResize: (() => void) | null = null;
+  let onKeyDown: ((e: KeyboardEvent) => void) | null = null;
 
   function initBoids() {
-    const canvas = document.getElementById('boids-canvas') as HTMLCanvasElement | null;
     const container = document.getElementById('boids-sandbox-container');
-    if (!canvas || !container) return;
-    if ((container as any).__sandboxBooted) return;
-    (container as any).__sandboxBooted = true;
+    const canvas = document.getElementById('boids-canvas') as HTMLCanvasElement | null;
+    if (!container || !canvas) return;
 
-    if (rafId !== null) {
-      cancelAnimationFrame(rafId);
-      rafId = null;
-    }
-    if (ambientDroneOsc) {
-      try {
-        ambientDroneOsc.stop();
-        ambientDroneOsc.disconnect();
-      } catch {}
-      ambientDroneOsc = null;
-      ambientDroneGain = null;
-    }
-    if (audioCtx) {
-      try {
-        audioCtx.close().catch(() => {});
-      } catch {}
-      audioCtx = null;
-    }
+    if (rafId !== null) cancelAnimationFrame(rafId);
+    if (onPointerMove) window.removeEventListener('pointermove', onPointerMove);
+    if (onResize) window.removeEventListener('resize', onResize);
+    if (onKeyDown) window.removeEventListener('keydown', onKeyDown);
 
-    const ctx = canvas.getContext('2d');
+    canvas.style.touchAction = 'none';
+    const ctx = canvas.getContext('2d')!;
     if (!ctx) return;
 
-    // Canvas metrics
-    let width = 0;
-    let height = 0;
-    let isPaused = false;
-    let showVectors = false;
-    let audioMuted = true;
+    let width = canvas.clientWidth || 800;
+    let height = canvas.clientHeight || 600;
 
-    // DOM Elements & Metrics
-    const fpsDisplay = document.getElementById('boids-fps-display');
-    const tickerBoidsCount = document.getElementById('ticker-boids-count');
-    const tickerCoherence = document.getElementById('ticker-coherence');
-    const hudHeader = document.getElementById('boids-hud-header');
-    const hudBody = document.getElementById('boids-hud-body');
-    const btnToggleHud = document.getElementById('btn-toggle-hud');
-    const btnAudioToggle = document.getElementById('btn-audio-toggle');
-    const plusBadge = document.getElementById('boids-plus-badge');
-    const plusRegimesPanel = document.getElementById('boids-plus-regimes-panel');
-    const plusPresets = document.getElementById('plus-presets');
-    const countSlider = document.getElementById('boids-count-slider') as HTMLInputElement | null;
-    const countVal = document.getElementById('boids-count-val');
-    const sepSlider = document.getElementById('sep-slider') as HTMLInputElement | null;
-    const sepVal = document.getElementById('sep-val');
-    const aliSlider = document.getElementById('ali-slider') as HTMLInputElement | null;
-    const aliVal = document.getElementById('ali-val');
-    const cohSlider = document.getElementById('coh-slider') as HTMLInputElement | null;
-    const cohVal = document.getElementById('coh-val');
-    const speedSlider = document.getElementById('speed-slider') as HTMLInputElement | null;
-    const speedVal = document.getElementById('speed-val');
-
-    // Simulation Parameters
-    let boidCount = 160;
-    const MAX_BOIDS = 800;
-    let mode: 'food' | 'predator' | 'scatter' | 'obstacle' | 'none' = 'food';
-    let currentRegime: 'standard' | 'starlings' | 'hawkhunt' | 'abyssal' | 'thermal' | 'multibiome' = 'standard';
-    let isPlusMode = container.getAttribute('data-plus-active') === 'true';
-
-    let separationWeight = 1.5;
-    let alignmentWeight = 1.2;
-    let cohesionWeight = 1.0;
-    let maxSpeed = 3.6;
-    let maxForce = 0.12;
-    let perceptionRadius = 55.0;
-    let desiredSeparation = 24.0;
-
-    // Zero-Jank Float32Array Struct-of-Arrays Buffers
-    const posX = new Float32Array(MAX_BOIDS);
-    const posY = new Float32Array(MAX_BOIDS);
-    const velX = new Float32Array(MAX_BOIDS);
-    const velY = new Float32Array(MAX_BOIDS);
-    const accX = new Float32Array(MAX_BOIDS);
-    const accY = new Float32Array(MAX_BOIDS);
-    const species = new Uint8Array(MAX_BOIDS); // 0=Prey/Starling, 1=Hawk, 2=Guardian Falcon, 3=Abyssal, 4=Biome A, 5=Biome B, 6=Biome C
-    const energy = new Float32Array(MAX_BOIDS); // Altitude/Glow/Luminescence
-    const trailX = new Float32Array(MAX_BOIDS * 4);
-    const trailY = new Float32Array(MAX_BOIDS * 4);
-    const kDist = new Float32Array(7);
-    const kIdx = new Int32Array(7);
-
-    // Obstacles
-    interface Obstacle {
-      x: number;
-      y: number;
-      r: number;
-    }
-    let obstacles: Obstacle[] = [];
-
-    // Spatial Hash Grid for O(N) neighbor searches (CELL_SIZE >= perceptionRadius guarantees 3x3 search coverage)
-    const CELL_SIZE = 60;
-    let gridCols = 1;
-    let gridRows = 1;
-    let maxCells = 1;
-    let gridHead = new Int32Array(1);
-    let gridNext = new Int32Array(MAX_BOIDS);
-
-    function updateGridDimensions() {
-      gridCols = Math.max(1, Math.ceil(width / CELL_SIZE));
-      gridRows = Math.max(1, Math.ceil(height / CELL_SIZE));
-      maxCells = gridCols * gridRows;
-      gridHead = new Int32Array(maxCells);
-    }
-
-    function buildSpatialGrid(count: number) {
-      gridHead.fill(-1);
-      for (let i = 0; i < count; i++) {
-        const cx = Math.floor(posX[i] / CELL_SIZE);
-        const cy = Math.floor(posY[i] / CELL_SIZE);
-        if (cx >= 0 && cx < gridCols && cy >= 0 && cy < gridRows) {
-          const cellIdx = cy * gridCols + cx;
-          gridNext[i] = gridHead[cellIdx];
-          gridHead[cellIdx] = i;
-        } else {
-          gridNext[i] = -1;
-        }
-      }
-    }
-
-    // WebAudio Synthesizer Engine
-    let activeVoices = 0;
-    const MAX_VOICES = 6;
-
-    function getAudioContext(): AudioContext | null {
-      if (audioCtx) return audioCtx;
-      const AudioContextClass = window.AudioContext || (window as any).webkitAudioContext;
-      if (AudioContextClass) {
-        audioCtx = new AudioContextClass();
-      }
-      return audioCtx;
-    }
-
-    function startAmbientDrone() {
-      if (audioMuted) return;
-      const actx = getAudioContext();
-      if (!actx) return;
-      if (actx.state === 'suspended') actx.resume().catch(() => {});
-
-      if (!ambientDroneOsc) {
-        ambientDroneOsc = actx.createOscillator();
-        ambientDroneGain = actx.createGain();
-        ambientDroneOsc.type = 'sine';
-        ambientDroneOsc.frequency.setValueAtTime(130.81, actx.currentTime); // C3
-        ambientDroneGain.gain.setValueAtTime(0.015, actx.currentTime);
-        ambientDroneOsc.connect(ambientDroneGain);
-        ambientDroneGain.connect(actx.destination);
-        ambientDroneOsc.start();
-      }
-    }
-
-    function stopAmbientDrone() {
-      if (ambientDroneOsc) {
-        try {
-          ambientDroneOsc.stop();
-          ambientDroneOsc.disconnect();
-        } catch {}
-        ambientDroneOsc = null;
-        ambientDroneGain = null;
-      }
-    }
-
-    function playBoidPing(freq: number, type: OscillatorType = 'sine', duration = 0.15, vol = 0.04) {
-      if (audioMuted || activeVoices >= MAX_VOICES) return;
-      const actx = getAudioContext();
-      if (!actx) return;
-      if (actx.state === 'suspended') actx.resume().catch(() => {});
-
-      try {
-        activeVoices++;
-        const osc = actx.createOscillator();
-        const gain = actx.createGain();
-        osc.type = type;
-        osc.frequency.setValueAtTime(freq, actx.currentTime);
-        
-        if (type === 'sawtooth') {
-          // Hawk screech frequency dive
-          osc.frequency.exponentialRampToValueAtTime(freq * 0.4, actx.currentTime + duration);
-        }
-
-        gain.gain.setValueAtTime(vol, actx.currentTime);
-        gain.gain.exponentialRampToValueAtTime(0.0001, actx.currentTime + duration);
-
-        osc.connect(gain);
-        gain.connect(actx.destination);
-        osc.start();
-        osc.stop(actx.currentTime + duration);
-        osc.onended = () => {
-          activeVoices = Math.max(0, activeVoices - 1);
-          osc.disconnect();
-          gain.disconnect();
-        };
-      } catch {
-        activeVoices = Math.max(0, activeVoices - 1);
-      }
-    }
-
-    // Mouse & Cursor state
-    let mouse = { x: -1000, y: -1000, isDown: false };
-
-    function resize() {
-      if (!canvas || !container) return;
-      const host = canvas.parentElement || container;
-      const rect = host.getBoundingClientRect();
+    function resizeCanvas() {
+      if (!canvas) return;
       const dpr = Math.min(window.devicePixelRatio || 1, 2);
-      const cssW = Math.max(1, rect.width);
-      const cssH = Math.max(1, rect.height);
-      canvas.width = Math.round(cssW * dpr);
-      canvas.height = Math.round(cssH * dpr);
-      width = cssW;
-      height = cssH;
-      ctx?.setTransform(dpr, 0, 0, dpr, 0, 0);
-      updateGridDimensions();
-    }
-
-    function spawnBoid(i: number, spec = 0, x?: number, y?: number) {
-      posX[i] = x !== undefined ? x : Math.random() * width;
-      posY[i] = y !== undefined ? y : Math.random() * height;
-      const angle = Math.random() * Math.PI * 2;
-      const spd = spec === 1 ? maxSpeed * 1.3 : maxSpeed * (0.7 + Math.random() * 0.6);
-      velX[i] = Math.cos(angle) * spd;
-      velY[i] = Math.sin(angle) * spd;
-      accX[i] = 0;
-      accY[i] = 0;
-      species[i] = spec;
-      energy[i] = Math.random();
-
-      for (let t = 0; t < 4; t++) {
-        trailX[i * 4 + t] = posX[i];
-        trailY[i * 4 + t] = posY[i];
+      const rect = canvas.getBoundingClientRect();
+      width = rect.width;
+      height = rect.height;
+      const w = Math.floor(width * dpr);
+      const h = Math.floor(height * dpr);
+      if (canvas.width !== w || canvas.height !== h) {
+        canvas.width = w;
+        canvas.height = h;
       }
     }
+    resizeCanvas();
+    onResize = resizeCanvas;
+    window.addEventListener('resize', onResize);
 
-    function initFlock(count: number) {
-      boidCount = Math.min(count, MAX_BOIDS);
-      for (let i = 0; i < boidCount; i++) {
-        let spec = 0;
-        if (currentRegime === 'hawkhunt') {
-          spec = (i % 25 === 0) ? 1 : ((i % 12 === 0) ? 2 : 0);
-        } else if (currentRegime === 'abyssal') {
-          spec = 3;
-        } else if (currentRegime === 'multibiome') {
-          spec = 4 + (i % 3);
-        } else if (currentRegime === 'starlings' || currentRegime === 'thermal') {
-          spec = 0;
-        }
-        spawnBoid(i, spec);
-      }
+    const MAX_BOIDS = 800;
+    let flock: BoidsFlockState = createBoidsFlock(MAX_BOIDS, width, height, 48);
+
+    let activeCount = 250;
+    let sepWeight = 1.8;
+    let alignWeight = 1.4;
+    let cohWeight = 1.0;
+    let perceptionRadius = 50;
+    let maxSpeed = 4.5;
+
+    let predatorActive = true;
+    let predatorX = -1000;
+    let predatorY = -1000;
+
+    onPointerMove = (e: PointerEvent) => {
+      const rect = canvas.getBoundingClientRect();
+      predatorX = e.clientX - rect.left;
+      predatorY = e.clientY - rect.top;
+    };
+    window.addEventListener('pointermove', onPointerMove);
+
+    // HUD controls
+    const hud = document.getElementById('boids-hud');
+    const hudBody = document.getElementById('boids-hud-body');
+    const btnToggle = document.getElementById('btn-toggle-hud');
+    const hudHeader = document.getElementById('boids-hud-header');
+    const fpsDisplay = document.getElementById('boids-fps-display');
+    const countDisplay = document.getElementById('boids-count-display');
+    const coherenceDisplay = document.getElementById('boids-coherence-display');
+
+    let isCollapsed = false;
+    const toggleHud = () => {
+      isCollapsed = !isCollapsed;
+      if (hudBody) hudBody.style.display = isCollapsed ? 'none' : 'block';
+      if (btnToggle) btnToggle.textContent = isCollapsed ? '[ + ]' : '[ − ]';
+    };
+
+    if (btnToggle) {
+      btnToggle.addEventListener('click', (e) => {
+        e.stopPropagation();
+        toggleHud();
+      });
     }
 
-    // Reynolds Steering & Flocking Core (Scalar math, Zero Allocations)
-    function applySteeringForces(i: number) {
-      let sepX = 0, sepY = 0, sepCount = 0;
-      let aliX = 0, aliY = 0, aliCount = 0;
-      let cohX = 0, cohY = 0, cohCount = 0;
-
-      const px = posX[i];
-      const py = posY[i];
-      const vx = velX[i];
-      const vy = velY[i];
-      const sp = species[i];
-
-      // Spatial cell lookups (3x3 grid neighborhood)
-      const cx = Math.floor(px / CELL_SIZE);
-      const cy = Math.floor(py / CELL_SIZE);
-
-      if (currentRegime === 'starlings') {
-        // Andrea Cavagna et al. (PNAS 2010 STARFLAG): Topological k=7 nearest neighbors
-        kDist.fill(1e9);
-        kIdx.fill(-1);
-        let kCount = 0;
-
-        for (let dy = -1; dy <= 1; dy++) {
-          for (let dx = -1; dx <= 1; dx++) {
-            const ncx = cx + dx;
-            const ncy = cy + dy;
-            if (ncx < 0 || ncx >= gridCols || ncy < 0 || ncy >= gridRows) continue;
-            let neighbor = gridHead[ncy * gridCols + ncx];
-
-            while (neighbor !== -1) {
-              if (neighbor !== i) {
-                const dxPos = posX[neighbor] - px;
-                const dyPos = posY[neighbor] - py;
-                const distSq = dxPos * dxPos + dyPos * dyPos;
-
-                if (distSq > 0 && distSq < kDist[6]) {
-                  let insertPos = 6;
-                  while (insertPos > 0 && distSq < kDist[insertPos - 1]) {
-                    kDist[insertPos] = kDist[insertPos - 1];
-                    kIdx[insertPos] = kIdx[insertPos - 1];
-                    insertPos--;
-                  }
-                  kDist[insertPos] = distSq;
-                  kIdx[insertPos] = neighbor;
-                  if (kCount < 7) kCount++;
-                }
-              }
-              neighbor = gridNext[neighbor];
-            }
-          }
-        }
-
-        for (let k = 0; k < kCount; k++) {
-          const neighbor = kIdx[k];
-          if (neighbor === -1) break;
-          const dxPos = posX[neighbor] - px;
-          const dyPos = posY[neighbor] - py;
-          const d = Math.sqrt(kDist[k]);
-
-          if (d < desiredSeparation && d > 0) {
-            sepX -= dxPos / d;
-            sepY -= dyPos / d;
-            sepCount++;
-          }
-
-          aliX += velX[neighbor];
-          aliY += velY[neighbor];
-          aliCount++;
-
-          cohX += posX[neighbor];
-          cohY += posY[neighbor];
-          cohCount++;
-        }
-      } else {
-        // Metric Radius Neighborhood Search (Standard, Hawkhunt, Abyssal, Thermal, Multi-biome)
-        for (let dy = -1; dy <= 1; dy++) {
-          for (let dx = -1; dx <= 1; dx++) {
-            const ncx = cx + dx;
-            const ncy = cy + dy;
-            if (ncx < 0 || ncx >= gridCols || ncy < 0 || ncy >= gridRows) continue;
-            let neighbor = gridHead[ncy * gridCols + ncx];
-
-            while (neighbor !== -1) {
-              if (neighbor !== i) {
-                const dxPos = posX[neighbor] - px;
-                const dyPos = posY[neighbor] - py;
-                const distSq = dxPos * dxPos + dyPos * dyPos;
-
-                if (distSq < perceptionRadius * perceptionRadius && distSq > 0) {
-                  const d = Math.sqrt(distSq);
-                  const otherSp = species[neighbor];
-
-                  if (currentRegime === 'hawkhunt') {
-                    // 3-Species Apex Hawk War & Escort Shield
-                    if (sp === 0) { // Swift / Prey
-                      if (otherSp === 1 && d < desiredSeparation * 2.8) {
-                        sepX -= (dxPos / d) * 3.5;
-                        sepY -= (dyPos / d) * 3.5;
-                        sepCount++;
-                      } else if (otherSp === 0) {
-                        if (d < desiredSeparation) {
-                          sepX -= dxPos / d;
-                          sepY -= dyPos / d;
-                          sepCount++;
-                        }
-                        aliX += velX[neighbor];
-                        aliY += velY[neighbor];
-                        aliCount++;
-                        cohX += posX[neighbor];
-                        cohY += posY[neighbor];
-                        cohCount++;
-                      } else if (otherSp === 2) {
-                        cohX += posX[neighbor];
-                        cohY += posY[neighbor];
-                        cohCount++;
-                      }
-                    } else if (sp === 1) { // Hawk / Predator
-                      if (otherSp === 0) {
-                        cohX += posX[neighbor] * 1.8;
-                        cohY += posY[neighbor] * 1.8;
-                        cohCount++;
-                      } else if (otherSp === 2 && d < desiredSeparation * 3.0) {
-                        sepX -= (dxPos / d) * 2.5;
-                        sepY -= (dyPos / d) * 2.5;
-                        sepCount++;
-                      }
-                    } else if (sp === 2) { // Guardian Falcon
-                      if (otherSp === 1) {
-                        cohX += posX[neighbor] * 2.0;
-                        cohY += posY[neighbor] * 2.0;
-                        cohCount++;
-                        aliX += velX[neighbor];
-                        aliY += velY[neighbor];
-                        aliCount++;
-                      } else if (otherSp === 0) {
-                        if (d < desiredSeparation * 1.5) {
-                          sepX -= dxPos / d;
-                          sepY -= dyPos / d;
-                          sepCount++;
-                        }
-                        aliX += velX[neighbor] * 0.8;
-                        aliY += velY[neighbor] * 0.8;
-                        aliCount++;
-                      }
-                    }
-                  } else if (currentRegime === 'multibiome') {
-                    // Multi-Biome Ecological Competition
-                    if (sp === otherSp) {
-                      if (d < desiredSeparation) {
-                        sepX -= dxPos / d;
-                        sepY -= dyPos / d;
-                        sepCount++;
-                      }
-                      aliX += velX[neighbor] * 1.3;
-                      aliY += velY[neighbor] * 1.3;
-                      aliCount++;
-                      cohX += posX[neighbor] * 1.1;
-                      cohY += posY[neighbor] * 1.1;
-                      cohCount++;
-                    } else {
-                      if (d < desiredSeparation * 2.0) {
-                        sepX -= (dxPos / d) * 2.2;
-                        sepY -= (dyPos / d) * 2.2;
-                        sepCount++;
-                      }
-                    }
-                  } else {
-                    // Standard / Abyssal / Thermal
-                    if (d < desiredSeparation) {
-                      sepX -= dxPos / d;
-                      sepY -= dyPos / d;
-                      sepCount++;
-                    }
-                    aliX += velX[neighbor];
-                    aliY += velY[neighbor];
-                    aliCount++;
-                    cohX += posX[neighbor];
-                    cohY += posY[neighbor];
-                    cohCount++;
-                  }
-                }
-              }
-              neighbor = gridNext[neighbor];
-            }
-          }
-        }
-      }
-
-      // 1. Separation Steering
-      if (sepCount > 0) {
-        sepX /= sepCount;
-        sepY /= sepCount;
-        const mag = Math.hypot(sepX, sepY);
-        if (mag > 0) {
-          sepX = (sepX / mag) * maxSpeed - vx;
-          sepY = (sepY / mag) * maxSpeed - vy;
-          const forceMag = Math.hypot(sepX, sepY);
-          if (forceMag > maxForce * 1.5) {
-            sepX = (sepX / forceMag) * (maxForce * 1.5);
-            sepY = (sepY / forceMag) * (maxForce * 1.5);
-          }
-        }
-      }
-
-      // 2. Alignment Steering
-      if (aliCount > 0) {
-        aliX /= aliCount;
-        aliY /= aliCount;
-        const mag = Math.hypot(aliX, aliY);
-        if (mag > 0) {
-          aliX = (aliX / mag) * maxSpeed - vx;
-          aliY = (aliY / mag) * maxSpeed - vy;
-          const forceMag = Math.hypot(aliX, aliY);
-          if (forceMag > maxForce) {
-            aliX = (aliX / forceMag) * maxForce;
-            aliY = (aliY / forceMag) * maxForce;
-          }
-        }
-      }
-
-      // 3. Cohesion Steering
-      if (cohCount > 0) {
-        cohX /= cohCount;
-        cohY /= cohCount;
-        const desiredX = cohX - px;
-        const desiredY = cohY - py;
-        const d = Math.hypot(desiredX, desiredY);
-        if (d > 0) {
-          const steerX = (desiredX / d) * maxSpeed - vx;
-          const steerY = (desiredY / d) * maxSpeed - vy;
-          const forceMag = Math.hypot(steerX, steerY);
-          if (forceMag > maxForce) {
-            cohX = (steerX / forceMag) * maxForce;
-            cohY = (steerY / forceMag) * maxForce;
-          } else {
-            cohX = steerX;
-            cohY = steerY;
-          }
-        }
-      }
-
-      // Combine Reynolds Forces
-      let netAccX = sepX * separationWeight + aliX * alignmentWeight + cohX * cohesionWeight;
-      let netAccY = sepY * separationWeight + aliY * alignmentWeight + cohY * cohesionWeight;
-
-      // Obstacle Repulsion (distSq pre-check, single sqrt on hit)
-      for (let o = 0; o < obstacles.length; o++) {
-        const obs = obstacles[o];
-        const dxObs = px - obs.x;
-        const dyObs = py - obs.y;
-        const rr = obs.r + 40;
-        const dSq = dxObs * dxObs + dyObs * dyObs;
-        if (dSq < rr * rr && dSq > 0) {
-          const distObs = Math.sqrt(dSq);
-          const repel = (1 - distObs / rr) * maxForce * 3.0;
-          netAccX += (dxObs / distObs) * repel;
-          netAccY += (dyObs / distObs) * repel;
-        }
-      }
-
-      // Thermal Updrafts / Atmospheric Wind Field (Thermal Regime)
-      if (currentRegime === 'thermal') {
-        const windAngle = Math.sin(px * 0.004 + frameNow * 0.0008) * Math.PI * 0.6;
-        netAccX += Math.cos(windAngle) * 0.04;
-        netAccY += (Math.sin(windAngle) - 0.12) * 0.04; // Convective rising lift
-
-        const th1X = width * 0.30, th1Y = height * 0.50, thRadius = 95;
-        const th2X = width * 0.72, th2Y = height * 0.42;
-
-        const d1 = Math.hypot(px - th1X, py - th1Y);
-        if (d1 < thRadius) {
-          const factor = (1 - d1 / thRadius);
-          netAccY -= factor * 0.15;
-          const thA = Math.atan2(py - th1Y, px - th1X);
-          netAccX += -Math.sin(thA) * factor * 0.08;
-          netAccY += Math.cos(thA) * factor * 0.08;
-        }
-
-        const d2 = Math.hypot(px - th2X, py - th2Y);
-        if (d2 < thRadius) {
-          const factor = (1 - d2 / thRadius);
-          netAccY -= factor * 0.15;
-          const thA = Math.atan2(py - th2Y, px - th2X);
-          netAccX += -Math.sin(thA) * factor * 0.08;
-          netAccY += Math.cos(thA) * factor * 0.08;
-        }
-      }
-
-      // Mouse Force & Interaction
-      if (mouse.x > 0 && mouse.y > 0) {
-        const dxM = mouse.x - px;
-        const dyM = mouse.y - py;
-        const distM = Math.hypot(dxM, dyM);
-
-        if (mode === 'food' && distM < 320 && distM > 0) {
-          const seekX = (dxM / distM) * maxSpeed - vx;
-          const seekY = (dyM / distM) * maxSpeed - vy;
-          netAccX += seekX * 0.35;
-          netAccY += seekY * 0.35;
-        } else if ((mode === 'predator' || mode === 'scatter') && distM < 220 && distM > 0) {
-          const fleeFactor = mode === 'scatter' ? 4.0 : 2.2;
-          const fleeX = (-dxM / distM) * maxSpeed * (1 - distM / 220) * fleeFactor;
-          const fleeY = (-dyM / distM) * maxSpeed * (1 - distM / 220) * fleeFactor;
-          netAccX += fleeX;
-          netAccY += fleeY;
-        }
-      }
-
-      accX[i] += netAccX;
-      accY[i] += netAccY;
+    if (hudHeader) {
+      hudHeader.addEventListener('click', (e) => {
+        if ((e.target as HTMLElement)?.closest('button')) return;
+        toggleHud();
+      });
     }
 
-    // Step Simulation
-    function stepSimulation() {
-      buildSpatialGrid(boidCount);
-
-      let totalVelX = 0;
-      let totalVelY = 0;
-      let totalSpeed = 0;
-
-      for (let i = 0; i < boidCount; i++) {
-        applySteeringForces(i);
-
-        // Integrate Acceleration to Velocity
-        velX[i] += accX[i];
-        velY[i] += accY[i];
-
-        // Abyssal Viscosity Drag & Luminescent Flare on Turning
-        if (currentRegime === 'abyssal') {
-          velX[i] *= 0.982;
-          velY[i] *= 0.982;
-          const turnAcc = Math.hypot(accX[i], accY[i]);
-          if (turnAcc > 0.04) {
-            energy[i] = Math.min(1.0, energy[i] + turnAcc * 3.0);
-          }
-          energy[i] *= 0.96;
-        }
-
-        // Limit Speed
-        const speed = Math.hypot(velX[i], velY[i]);
-        const spLimit = species[i] === 1 ? maxSpeed * 1.3 : maxSpeed;
-        if (speed > spLimit) {
-          velX[i] = (velX[i] / speed) * spLimit;
-          velY[i] = (velY[i] / speed) * spLimit;
-        }
-
-        // Shift trails
-        trailX[i * 4 + 3] = trailX[i * 4 + 2];
-        trailY[i * 4 + 3] = trailY[i * 4 + 2];
-        trailX[i * 4 + 2] = trailX[i * 4 + 1];
-        trailY[i * 4 + 2] = trailY[i * 4 + 1];
-        trailX[i * 4 + 1] = trailX[i * 4 + 0];
-        trailY[i * 4 + 1] = trailY[i * 4 + 0];
-        trailX[i * 4 + 0] = posX[i];
-        trailY[i * 4 + 0] = posY[i];
-
-        // Position update
-        posX[i] += velX[i];
-        posY[i] += velY[i];
-
-        // Reset Acceleration
-        accX[i] = 0;
-        accY[i] = 0;
-
-        // Toroidal Boundary Wrapping
-        if (posX[i] < -15) posX[i] = width + 15;
-        if (posY[i] < -15) posY[i] = height + 15;
-        if (posX[i] > width + 15) posX[i] = -15;
-        if (posY[i] > height + 15) posY[i] = -15;
-
-        totalVelX += velX[i];
-        totalVelY += velY[i];
-        totalSpeed += speed;
-      }
-
-      // Compute Flock Coherence Index: |Sum(V)| / Sum(|V|)
-      if (totalSpeed > 0) {
-        const netVelocityMag = Math.hypot(totalVelX, totalVelY);
-        const coherence = Math.min(1.0, netVelocityMag / totalSpeed);
-        if (tickerCoherence && Math.random() < 0.1) {
-          tickerCoherence.textContent = coherence.toFixed(2);
-        }
-        if (ambientDroneGain && audioCtx && !audioMuted) {
-          try {
-            ambientDroneGain.gain.setTargetAtTime(0.01 + coherence * 0.025, audioCtx.currentTime, 0.05);
-          } catch {}
-        }
-      }
-    }
-
-    // Render Canvas
-    function render() {
-      if (!ctx || !canvas) return;
-
-      // Motion Trail Persistence
-      ctx.fillStyle = currentRegime === 'abyssal' ? 'rgba(4, 7, 18, 0.28)' : 'rgba(8, 9, 12, 0.24)';
-      ctx.fillRect(0, 0, width, height);
-
-      // Render Obstacles (Walls)
-      for (let o = 0; o < obstacles.length; o++) {
-        const obs = obstacles[o];
-        ctx.fillStyle = '#ff2a85';
-        ctx.strokeStyle = '#000000';
-        ctx.lineWidth = 2;
-        ctx.beginPath();
-        ctx.arc(obs.x, obs.y, obs.r, 0, Math.PI * 2);
-        ctx.fill();
-        ctx.stroke();
-
-        if (obstacles.length <= 4 || o % 4 === 0) {
-          ctx.fillStyle = '#ffffff';
-          ctx.font = 'bold 8px monospace';
-          ctx.textAlign = 'center';
-          ctx.fillText('WALL', obs.x, obs.y + 3);
-        } else {
-          ctx.fillStyle = '#ffffff';
-          ctx.beginPath();
-          ctx.arc(obs.x, obs.y, 2, 0, Math.PI * 2);
-          ctx.fill();
-        }
-      }
-
-      // Render Thermal Chimneys (Thermal Regime)
-      if (currentRegime === 'thermal') {
-        ctx.strokeStyle = 'rgba(0, 240, 255, 0.25)';
-        ctx.lineWidth = 1.5;
-        ctx.setLineDash([4, 4]);
-        ctx.fillStyle = 'rgba(0, 240, 255, 0.45)';
-        ctx.font = 'bold 9px monospace';
-        ctx.textAlign = 'center';
-
-        const th1X = width * 0.30, th1Y = height * 0.50;
-        ctx.beginPath();
-        ctx.arc(th1X, th1Y, 95, 0, Math.PI * 2);
-        ctx.stroke();
-        ctx.fillText('▲ THERMAL UPDRAFT', th1X, th1Y + 3);
-
-        const th2X = width * 0.72, th2Y = height * 0.42;
-        ctx.beginPath();
-        ctx.arc(th2X, th2Y, 95, 0, Math.PI * 2);
-        ctx.stroke();
-        ctx.fillText('▲ THERMAL UPDRAFT', th2X, th2Y + 3);
-
-        ctx.setLineDash([]);
-      }
-
-      // Render Boids
-      for (let i = 0; i < boidCount; i++) {
-        const px = posX[i];
-        const py = posY[i];
-        const vx = velX[i];
-        const vy = velY[i];
-        const sp = species[i];
-        const angle = Math.atan2(vy, vx);
-
-        // Color palette based on species & regime
-        let color = '#00f0ff';
-        let radius = 3.2;
-
-        if (sp === 1) {
-          color = '#ff2a85'; // Hawk
-          radius = 5.5;
-        } else if (sp === 2) {
-          color = '#ffe600'; // Falcon
-          radius = 4.2;
-        } else if (sp === 3) {
-          color = '#00ffcc'; // Abyssal
-          radius = 3.0;
-        } else if (sp === 4) {
-          color = '#a3e635'; // Forest
-        } else if (sp === 5) {
-          color = '#00f0ff'; // Ocean
-        } else if (sp === 6) {
-          color = '#ff9900'; // Savannah
-        }
-
-        if (currentRegime === 'starlings') {
-          radius *= (0.85 + energy[i] * 0.35);
-        }
-
-        // Draw Bioluminescent / Aerodynamic Trail
-        if (currentRegime === 'abyssal' || currentRegime === 'starlings') {
-          ctx.strokeStyle = color;
-          ctx.lineWidth = sp === 1 ? 2.5 : 1.2;
-          ctx.globalAlpha = 0.35;
-          ctx.beginPath();
-          ctx.moveTo(px, py);
-          ctx.lineTo(trailX[i * 4 + 1], trailY[i * 4 + 1]);
-          ctx.lineTo(trailX[i * 4 + 3], trailY[i * 4 + 3]);
-          ctx.stroke();
-          ctx.globalAlpha = 1.0;
-        }
-
-        // Abyssal Bioluminescent Flare Halo
-        if (currentRegime === 'abyssal' && energy[i] > 0.35) {
-          ctx.strokeStyle = `rgba(0, 255, 204, ${energy[i] * 0.5})`;
-          ctx.lineWidth = 1.5;
-          ctx.beginPath();
-          ctx.arc(px, py, radius * 3.2, 0, Math.PI * 2);
-          ctx.stroke();
-        }
-
-        ctx.save();
-        ctx.translate(px, py);
-        ctx.rotate(angle);
-
-        // Sleek Brutalist Chevron Boid
-        ctx.fillStyle = color;
-        ctx.strokeStyle = '#000000';
-        ctx.lineWidth = 1;
-        ctx.beginPath();
-        ctx.moveTo(radius * 2.6, 0);
-        ctx.lineTo(-radius * 1.6, -radius * 1.2);
-        ctx.lineTo(-radius * 0.8, 0);
-        ctx.lineTo(-radius * 1.6, radius * 1.2);
-        ctx.closePath();
-        ctx.fill();
-        ctx.stroke();
-
-        // Optional Vector Heading Overlay
-        if (showVectors) {
-          ctx.strokeStyle = 'rgba(255,255,255,0.45)';
-          ctx.lineWidth = 1;
-          ctx.beginPath();
-          ctx.moveTo(0, 0);
-          ctx.lineTo(vx * 5, vy * 5);
-          ctx.stroke();
-        }
-
-        ctx.restore();
-      }
-
-      // Render Interactive Cursor Beacon
-      if (mouse.x > 0 && mouse.y > 0) {
-        if (mode === 'food') {
-          ctx.fillStyle = '#a3e635';
-          ctx.beginPath();
-          ctx.arc(mouse.x, mouse.y, 6, 0, Math.PI * 2);
-          ctx.fill();
-
-          ctx.strokeStyle = 'rgba(163, 230, 53, 0.4)';
-          ctx.lineWidth = 2;
-          ctx.beginPath();
-          ctx.arc(mouse.x, mouse.y, 35, 0, Math.PI * 2);
-          ctx.stroke();
-        } else if (mode === 'predator') {
-          ctx.fillStyle = '#ff2a85';
-          ctx.beginPath();
-          ctx.arc(mouse.x, mouse.y, 9, 0, Math.PI * 2);
-          ctx.fill();
-
-          ctx.strokeStyle = 'rgba(255, 42, 133, 0.5)';
-          ctx.setLineDash([5, 5]);
-          ctx.beginPath();
-          ctx.arc(mouse.x, mouse.y, 110, 0, Math.PI * 2);
-          ctx.stroke();
-          ctx.setLineDash([]);
-        } else if (mode === 'obstacle') {
-          ctx.strokeStyle = '#ffe600';
-          ctx.lineWidth = 2;
-          ctx.setLineDash([3, 3]);
-          ctx.beginPath();
-          ctx.arc(mouse.x, mouse.y, 25, 0, Math.PI * 2);
-          ctx.stroke();
-          ctx.setLineDash([]);
-        }
-      }
-    }
-
-    // Animation Loop & Performance Metrics
-    let lastTime = performance.now();
-    let frameCount = 0;
-    let frameNow = 0;
-    // Fixed-step accumulator: identical flock speed on 60/120 Hz displays
-    const BOID_STEP_MS = 1000 / 60;
-    let boidAcc = 0;
-    let lastStep = performance.now();
-
-    function animate(now: number) {
-      if (!isPaused) {
-        frameNow = now;
-        let frameMs = now - lastStep;
-        lastStep = now;
-        if (!Number.isFinite(frameMs) || frameMs < 0) frameMs = BOID_STEP_MS;
-        if (frameMs > 250) frameMs = 250;
-        boidAcc += frameMs;
-        let n = 0;
-        while (boidAcc >= BOID_STEP_MS && n < 4) {
-          stepSimulation();
-          boidAcc -= BOID_STEP_MS;
-          n++;
-        }
-        if (n === 4) boidAcc = 0;
-      } else {
-        lastStep = now;
-      }
-      render();
-
-      frameCount++;
-      if (now - lastTime >= 500) {
-        const fps = Math.round((frameCount * 1000) / (now - lastTime));
-        if (fpsDisplay) fpsDisplay.textContent = `${fps} FPS`;
-        frameCount = 0;
-        lastTime = now;
-      }
-
-      rafId = requestAnimationFrame(animate);
-    }
-
-    // Collapsible Brutalist HUD Architecture
-    const isMobile = window.matchMedia('(max-width: 767px)').matches;
-    let isHudCollapsed = isMobile;
-
-    function toggleHud(forceState?: boolean) {
-      isHudCollapsed = forceState !== undefined ? forceState : !isHudCollapsed;
-      if (hudBody) hudBody.classList.toggle('hidden', isHudCollapsed);
-      if (btnToggleHud) btnToggleHud.textContent = isHudCollapsed ? '[ ＋ ]' : '[ − ]';
-      if (hudHeader) {
-        hudHeader.classList.toggle('mb-2.5', !isHudCollapsed);
-        hudHeader.classList.toggle('pb-2', !isHudCollapsed);
-        hudHeader.classList.toggle('border-b-2', !isHudCollapsed);
-      }
-    }
-    toggleHud(isHudCollapsed);
-
-    btnToggleHud?.addEventListener('click', (e) => {
-      e.stopPropagation();
-      toggleHud();
-    });
-
-    hudHeader?.addEventListener('click', () => {
-      toggleHud();
-    });
-
-    const onKeyDown = (e: KeyboardEvent) => {
+    onKeyDown = (e: KeyboardEvent) => {
       if (e.key === 'Tab') {
         const target = e.target as HTMLElement | null;
         if (target && (target.tagName === 'INPUT' || target.tagName === 'TEXTAREA' || target.tagName === 'SELECT')) return;
@@ -1243,422 +280,218 @@ const labels = {
     };
     window.addEventListener('keydown', onKeyDown);
 
-    // Audio Toggle Handler
-    btnAudioToggle?.addEventListener('click', (e) => {
-      e.stopPropagation();
-      audioMuted = !audioMuted;
-      if (btnAudioToggle) {
-        btnAudioToggle.textContent = audioMuted ? '🔇' : '🔊';
-        btnAudioToggle.classList.toggle('bg-[#a3e635]', !audioMuted);
-        btnAudioToggle.classList.toggle('text-black', !audioMuted);
-        btnAudioToggle.classList.toggle('bg-[#ff2a85]', audioMuted);
-        btnAudioToggle.classList.toggle('text-white', audioMuted);
-      }
-      if (!audioMuted) {
-        startAmbientDrone();
-        playBoidPing(523.25, 'sine', 0.2, 0.05);
-      } else {
-        stopAmbientDrone();
-      }
-    });
-
-    // Helpers for Regime & Slider UI Synchronization
-    function setActiveRegime(regime: typeof currentRegime) {
-      currentRegime = regime;
-      const regimeBtns = document.querySelectorAll('.boids-regime-btn');
-      regimeBtns.forEach((btn) => {
-        const isCurrent = (btn as HTMLElement).dataset.regime === regime;
-        btn.classList.toggle('bg-[#ff2a85]', isCurrent);
-        btn.classList.toggle('text-white', isCurrent);
-        btn.classList.toggle('bg-white', !isCurrent);
-        btn.classList.toggle('text-black', !isCurrent);
+    // Predator mode toggle
+    const predBtn = document.getElementById('btn-predator');
+    const freeBtn = document.getElementById('btn-free-flock');
+    if (predBtn && freeBtn) {
+      predBtn.addEventListener('click', () => {
+        predatorActive = true;
+        predBtn.className = 'boids-tool brutal-btn py-1 px-1.5 text-left bg-[#ff2a85] text-white font-bold';
+        freeBtn.className = 'boids-tool brutal-btn py-1 px-1.5 text-left bg-white text-black font-bold';
+      });
+      freeBtn.addEventListener('click', () => {
+        predatorActive = false;
+        freeBtn.className = 'boids-tool brutal-btn py-1 px-1.5 text-left bg-[#ffe600] text-black font-bold';
+        predBtn.className = 'boids-tool brutal-btn py-1 px-1.5 text-left bg-white text-black font-bold';
       });
     }
 
-    function updateSliders(sep: number, ali: number, coh: number, spd?: number) {
-      separationWeight = sep;
-      alignmentWeight = ali;
-      cohesionWeight = coh;
-      if (spd !== undefined) maxSpeed = spd;
-
-      if (sepVal) sepVal.textContent = `${sep.toFixed(1)}x`;
-      if (aliVal) aliVal.textContent = `${ali.toFixed(1)}x`;
-      if (cohVal) cohVal.textContent = `${coh.toFixed(1)}x`;
-      if (spd !== undefined && speedVal) speedVal.textContent = spd.toFixed(1);
-
-      if (sepSlider) sepSlider.value = sep.toFixed(1);
-      if (aliSlider) aliSlider.value = ali.toFixed(1);
-      if (cohSlider) cohSlider.value = coh.toFixed(1);
-      if (spd !== undefined && speedSlider) speedSlider.value = spd.toFixed(1);
-    }
-
-    // Plus Mode Listener & Setup
-    function applyPlusModeState(active: boolean) {
-      isPlusMode = active;
-
-      if (plusBadge) plusBadge.classList.toggle('hidden', !isPlusMode);
-      if (plusRegimesPanel) plusRegimesPanel.classList.toggle('hidden', !isPlusMode);
-      if (plusPresets) plusPresets.classList.toggle('hidden', !isPlusMode);
-
-      if (isPlusMode) {
-        boidCount = 380;
-        if (countSlider) countSlider.value = '380';
-        if (countVal) countVal.textContent = '380';
-        if (tickerBoidsCount) tickerBoidsCount.textContent = '380';
-        setActiveRegime('starlings');
-      } else {
-        boidCount = 160;
-        if (countSlider) countSlider.value = '160';
-        if (countVal) countVal.textContent = '160';
-        if (tickerBoidsCount) tickerBoidsCount.textContent = '160';
-        currentRegime = 'standard';
-      }
-      initFlock(boidCount);
-    }
-
-    container.addEventListener('sandbox:plus-toggle', (e: any) => {
-      applyPlusModeState(Boolean(e.detail?.active));
-    });
-
-    // Wall Painting & Mouse Interaction State
-    let isMouseDown = false;
-    let lastWallPoint: { x: number; y: number } | null = null;
-    let lastWallAudioTime = 0;
-    const MAX_OBSTACLES = 150;
-
-    function addWallPoint(x: number, y: number) {
-      const now = performance.now();
-      const radius = 18;
-
-      if (!lastWallPoint) {
-        if (obstacles.length >= MAX_OBSTACLES) obstacles.shift();
-        obstacles.push({ x, y, r: radius });
-        lastWallPoint = { x, y };
-        if (now - lastWallAudioTime > 70) {
-          playBoidPing(329.63, 'square', 0.09, 0.03);
-          lastWallAudioTime = now;
-        }
-        return;
-      }
-
-      const dx = x - lastWallPoint.x;
-      const dy = y - lastWallPoint.y;
-      const dist = Math.hypot(dx, dy);
-      const SPACING = 20;
-
-      if (dist >= SPACING) {
-        const steps = Math.floor(dist / SPACING);
-        for (let s = 1; s <= steps; s++) {
-          if (obstacles.length >= MAX_OBSTACLES) obstacles.shift();
-          const t = s / steps;
-          const px = lastWallPoint.x + dx * t;
-          const py = lastWallPoint.y + dy * t;
-          obstacles.push({ x: px, y: py, r: radius });
-        }
-        lastWallPoint = { x, y };
-        if (now - lastWallAudioTime > 70) {
-          const pitch = 329.63 + (obstacles.length % 8) * 18;
-          playBoidPing(pitch, 'square', 0.08, 0.025);
-          lastWallAudioTime = now;
-        }
-      }
-    }
-
-    // Mouse Listeners
-    canvas.style.touchAction = 'none';
-    canvas.addEventListener('mousemove', (e) => {
-      const rect = canvas.getBoundingClientRect();
-      mouse.x = e.clientX - rect.left;
-      mouse.y = e.clientY - rect.top;
-
-      if (isMouseDown && mode === 'obstacle') {
-        addWallPoint(mouse.x, mouse.y);
-      }
-    });
-
-    canvas.addEventListener('mousedown', (e) => {
-      const rect = canvas.getBoundingClientRect();
-      const clickX = e.clientX - rect.left;
-      const clickY = e.clientY - rect.top;
-      isMouseDown = true;
-
-      if (mode === 'obstacle') {
-        addWallPoint(clickX, clickY);
-      } else if (mode === 'scatter') {
-        playBoidPing(180, 'sawtooth', 0.25, 0.08);
-      } else if (mode === 'food') {
-        playBoidPing(659.25, 'sine', 0.15, 0.05);
-      }
-    });
-
-    const onMouseUp = () => {
-      isMouseDown = false;
-      lastWallPoint = null;
-    };
-    window.addEventListener('mouseup', onMouseUp);
-
-    canvas.addEventListener('mouseleave', () => {
-      mouse.x = -1000;
-      mouse.y = -1000;
-      isMouseDown = false;
-      lastWallPoint = null;
-    });
-
-    // Touch Support for Mobile Wall Drawing
-    canvas.addEventListener('touchstart', (e) => {
-      if (e.touches.length > 0) {
-        const rect = canvas.getBoundingClientRect();
-        const touch = e.touches[0];
-        mouse.x = touch.clientX - rect.left;
-        mouse.y = touch.clientY - rect.top;
-        isMouseDown = true;
-
-        if (mode === 'obstacle') {
-          e.preventDefault();
-          addWallPoint(mouse.x, mouse.y);
-        } else if (mode === 'scatter') {
-          playBoidPing(180, 'sawtooth', 0.25, 0.08);
-        } else if (mode === 'food') {
-          playBoidPing(659.25, 'sine', 0.15, 0.05);
-        }
-      }
-    }, { passive: false });
-
-    canvas.addEventListener('touchmove', (e) => {
-      if (e.touches.length > 0) {
-        const rect = canvas.getBoundingClientRect();
-        const touch = e.touches[0];
-        mouse.x = touch.clientX - rect.left;
-        mouse.y = touch.clientY - rect.top;
-
-        if (isMouseDown && mode === 'obstacle') {
-          e.preventDefault();
-          addWallPoint(mouse.x, mouse.y);
-        }
-      }
-    }, { passive: false });
-
-    canvas.addEventListener('touchend', () => {
-      isMouseDown = false;
-      lastWallPoint = null;
-      mouse.x = -1000;
-      mouse.y = -1000;
-    });
-
-    // Mode Selector Buttons
-    const modeBtns = document.querySelectorAll('.boids-mode-btn');
-    modeBtns.forEach((btn) => {
-      btn.addEventListener('click', () => {
-        modeBtns.forEach(b => {
-          b.classList.remove('bg-[#a3e635]', 'text-black');
-          b.classList.add('bg-white', 'text-black');
-        });
-        btn.classList.remove('bg-white');
-        btn.classList.add('bg-[#a3e635]', 'text-black');
-        mode = ((btn as HTMLElement).dataset.mode as any) || 'food';
-        playBoidPing(440, 'sine', 0.08, 0.03);
+    // Sliders
+    const popSlider = document.getElementById('pop-slider') as HTMLInputElement | null;
+    const popVal = document.getElementById('pop-val');
+    if (popSlider && popVal) {
+      popSlider.addEventListener('input', () => {
+        activeCount = parseInt(popSlider.value, 10);
+        popVal.textContent = activeCount.toString();
+        if (countDisplay) countDisplay.textContent = `${activeCount} BOIDS`;
       });
-    });
-
-    // Regime Selector Buttons (Plus Mode)
-    const regimeBtns = document.querySelectorAll('.boids-regime-btn');
-    regimeBtns.forEach((btn) => {
-      btn.addEventListener('click', () => {
-        const targetRegime = ((btn as HTMLElement).dataset.regime as any) || 'starlings';
-        setActiveRegime(targetRegime);
-        initFlock(boidCount);
-        playBoidPing(587.33, 'sine', 0.2, 0.05);
-      });
-    });
-
-    // Sliders (finite-guarded + clamped; count respawn debounced)
-    function finiteClamp(raw: number, lo: number, hi: number, fallback: number): number {
-      if (!Number.isFinite(raw)) return fallback;
-      return Math.max(lo, Math.min(hi, raw));
     }
-    let countDebounce: ReturnType<typeof setTimeout> | null = null;
-    countSlider?.addEventListener('input', (e) => {
-      const val = parseInt((e.target as HTMLInputElement).value, 10);
-      if (!Number.isFinite(val)) return;
-      const safe = Math.max(1, Math.min(800, val));
-      const displayStr = safe.toString();
-      if (countVal) countVal.textContent = displayStr;
-      if (tickerBoidsCount) tickerBoidsCount.textContent = displayStr;
-      if (countDebounce) clearTimeout(countDebounce);
-      countDebounce = setTimeout(() => { boidCount = safe; initFlock(safe); }, 120);
-    });
 
-    sepSlider?.addEventListener('input', (e) => {
-      const val = finiteClamp(parseFloat((e.target as HTMLInputElement).value), 0, 5, separationWeight);
-      separationWeight = val;
-      if (sepVal) sepVal.textContent = `${val.toFixed(1)}x`;
-    });
+    const sepSlider = document.getElementById('sep-slider') as HTMLInputElement | null;
+    const sepVal = document.getElementById('sep-val');
+    if (sepSlider && sepVal) {
+      sepSlider.addEventListener('input', () => {
+        sepWeight = parseFloat(sepSlider.value);
+        sepVal.textContent = sepWeight.toFixed(1);
+      });
+    }
 
-    aliSlider?.addEventListener('input', (e) => {
-      const val = finiteClamp(parseFloat((e.target as HTMLInputElement).value), 0, 5, alignmentWeight);
-      alignmentWeight = val;
-      if (aliVal) aliVal.textContent = `${val.toFixed(1)}x`;
-    });
+    const alignSlider = document.getElementById('align-slider') as HTMLInputElement | null;
+    const alignVal = document.getElementById('align-val');
+    if (alignSlider && alignVal) {
+      alignSlider.addEventListener('input', () => {
+        alignWeight = parseFloat(alignSlider.value);
+        alignVal.textContent = alignWeight.toFixed(1);
+      });
+    }
 
-    cohSlider?.addEventListener('input', (e) => {
-      const val = finiteClamp(parseFloat((e.target as HTMLInputElement).value), 0, 5, cohesionWeight);
-      cohesionWeight = val;
-      if (cohVal) cohVal.textContent = `${val.toFixed(1)}x`;
-    });
-
-    speedSlider?.addEventListener('input', (e) => {
-      const val = finiteClamp(parseFloat((e.target as HTMLInputElement).value), 0.5, 12, maxSpeed);
-      maxSpeed = val;
-      if (speedVal) speedVal.textContent = val.toFixed(1);
-    });
+    const cohSlider = document.getElementById('coh-slider') as HTMLInputElement | null;
+    const cohVal = document.getElementById('coh-val');
+    if (cohSlider && cohVal) {
+      cohSlider.addEventListener('input', () => {
+        cohWeight = parseFloat(cohSlider.value);
+        cohVal.textContent = cohWeight.toFixed(1);
+      });
+    }
 
     // Presets
-    document.getElementById('preset-murmuration')?.addEventListener('click', () => {
-      setActiveRegime('standard');
-      updateSliders(1.0, 2.4, 1.8, 4.2);
-      desiredSeparation = 20.0;
-      initFlock(boidCount);
-      playBoidPing(523.25, 'sine', 0.15, 0.04);
+    const presetBtns = document.querySelectorAll('.boid-preset');
+    presetBtns.forEach(btn => {
+      btn.addEventListener('click', () => {
+        presetBtns.forEach(b => {
+          b.classList.remove('bg-[#ffe600]');
+          b.classList.add('bg-white');
+        });
+        btn.classList.add('bg-[#ffe600]');
+        btn.classList.remove('bg-white');
+
+        sepWeight = parseFloat(btn.getAttribute('data-sep') || '1.8');
+        alignWeight = parseFloat(btn.getAttribute('data-align') || '1.4');
+        cohWeight = parseFloat(btn.getAttribute('data-coh') || '1.0');
+        maxSpeed = parseFloat(btn.getAttribute('data-speed') || '4.5');
+        perceptionRadius = parseFloat(btn.getAttribute('data-radius') || '50');
+
+        if (sepSlider) sepSlider.value = sepWeight.toString();
+        if (alignSlider) alignSlider.value = alignWeight.toString();
+        if (cohSlider) cohSlider.value = cohWeight.toString();
+        if (sepVal) sepVal.textContent = sepWeight.toFixed(1);
+        if (alignVal) alignVal.textContent = alignWeight.toFixed(1);
+        if (cohVal) cohVal.textContent = cohWeight.toFixed(1);
+      });
     });
 
-    document.getElementById('preset-fish')?.addEventListener('click', () => {
-      setActiveRegime('standard');
-      updateSliders(2.2, 1.8, 0.8, 2.8);
-      desiredSeparation = 28.0;
-      initFlock(boidCount);
-      playBoidPing(392.00, 'sine', 0.15, 0.04);
-    });
+    // Reset button
+    const resetBtn = document.getElementById('reset-boids-btn');
+    if (resetBtn) {
+      resetBtn.addEventListener('click', () => {
+        flock = createBoidsFlock(MAX_BOIDS, width, height, 48);
+      });
+    }
 
-    document.getElementById('preset-scatter')?.addEventListener('click', () => {
-      setActiveRegime('standard');
-      updateSliders(3.5, 0.2, 0.1, 5.5);
-      initFlock(boidCount);
-      playBoidPing(261.63, 'sawtooth', 0.25, 0.06);
-    });
+    // Fixed-timestep simulation loop clamped at 250ms
+    let lastTime = performance.now();
+    let accumulator = 0;
+    const FIXED_DT = 0.016;
+    let frameCount = 0;
+    let fpsTime = lastTime;
+    let orderParam = 0;
 
-    document.getElementById('preset-vortex')?.addEventListener('click', () => {
-      setActiveRegime('standard');
-      updateSliders(1.2, 2.8, 2.2, 4.5);
-      initFlock(boidCount);
-      for (let i = 0; i < boidCount; i++) {
-        const angle = (i / boidCount) * Math.PI * 2;
-        const r = 120 + Math.random() * 60;
-        posX[i] = width / 2 + Math.cos(angle) * r;
-        posY[i] = height / 2 + Math.sin(angle) * r;
-        velX[i] = -Math.sin(angle) * maxSpeed;
-        velY[i] = Math.cos(angle) * maxSpeed;
+    function loop(now: number) {
+      const delta = Math.min(0.25, (now - lastTime) / 1000);
+      lastTime = now;
+      accumulator += delta;
+
+      while (accumulator >= FIXED_DT) {
+        const metrics = stepBoidsFlock(
+          flock,
+          activeCount,
+          width,
+          height,
+          sepWeight,
+          alignWeight,
+          cohWeight,
+          perceptionRadius,
+          maxSpeed,
+          predatorX,
+          predatorY,
+          predatorActive
+        );
+        orderParam = metrics.orderParameter;
+        accumulator -= FIXED_DT;
       }
-      playBoidPing(659.25, 'sine', 0.2, 0.05);
-    });
 
-    // Plus Presets
-    document.getElementById('preset-starling-tornado')?.addEventListener('click', () => {
-      setActiveRegime('starlings');
-      updateSliders(1.1, 3.0, 2.0, 5.0);
-      desiredSeparation = 20.0;
-      initFlock(boidCount);
-      for (let i = 0; i < boidCount; i++) {
-        const angle = (i / boidCount) * Math.PI * 2;
-        const r = 130 + Math.random() * 60;
-        posX[i] = width / 2 + Math.cos(angle) * r;
-        posY[i] = height / 2 + Math.sin(angle) * r;
-        velX[i] = -Math.sin(angle) * maxSpeed;
-        velY[i] = Math.cos(angle) * maxSpeed;
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      ctx.save();
+      ctx.scale(dpr, dpr);
+
+      // Trailing fade
+      ctx.fillStyle = 'rgba(8, 9, 12, 0.32)';
+      ctx.fillRect(0, 0, width, height);
+
+      // 1. Draw Boids as sharp directional isosceles triangles
+      for (let i = 0; i < activeCount; i++) {
+        const bx = flock.x[i];
+        const by = flock.y[i];
+        const vx = flock.vx[i];
+        const vy = flock.vy[i];
+        const angle = Math.atan2(vy, vx);
+
+        ctx.save();
+        ctx.translate(bx, by);
+        ctx.rotate(angle);
+
+        ctx.beginPath();
+        ctx.moveTo(9, 0);       // Nose
+        ctx.lineTo(-6, -4.5);   // Left wingtip
+        ctx.lineTo(-3, 0);      // Inner notch
+        ctx.lineTo(-6, 4.5);    // Right wingtip
+        ctx.closePath();
+
+        ctx.fillStyle = '#00f0ff';
+        ctx.fill();
+        ctx.lineWidth = 1;
+        ctx.strokeStyle = '#050608';
+        ctx.stroke();
+
+        ctx.restore();
       }
-      playBoidPing(783.99, 'sine', 0.2, 0.05);
-    });
 
-    document.getElementById('preset-hawk-war')?.addEventListener('click', () => {
-      setActiveRegime('hawkhunt');
-      updateSliders(1.6, 1.4, 1.2, 3.6);
-      initFlock(boidCount);
-      playBoidPing(329.63, 'sawtooth', 0.3, 0.07);
-    });
+      // 2. Draw Predator Hawk if active
+      if (predatorActive && predatorX > 0 && predatorY > 0) {
+        ctx.save();
+        ctx.translate(predatorX, predatorY);
 
-    document.getElementById('preset-abyssal-bloom')?.addEventListener('click', () => {
-      setActiveRegime('abyssal');
-      updateSliders(2.0, 1.5, 1.2, 3.0);
-      initFlock(boidCount);
-      playBoidPing(440.00, 'sine', 0.25, 0.05);
-    });
+        ctx.beginPath();
+        ctx.arc(0, 0, 16, 0, Math.PI * 2);
+        ctx.strokeStyle = '#ff2a85';
+        ctx.lineWidth = 2;
+        ctx.stroke();
 
-    document.getElementById('preset-glider-spiral')?.addEventListener('click', () => {
-      setActiveRegime('thermal');
-      updateSliders(1.3, 2.0, 1.5, 4.0);
-      initFlock(boidCount);
-      playBoidPing(587.33, 'triangle', 0.2, 0.05);
-    });
+        ctx.beginPath();
+        ctx.arc(0, 0, perceptionRadius * 2.2, 0, Math.PI * 2);
+        ctx.strokeStyle = 'rgba(255, 42, 133, 0.15)';
+        ctx.lineWidth = 1;
+        ctx.setLineDash([4, 4]);
+        ctx.stroke();
+        ctx.setLineDash([]);
 
-    document.getElementById('preset-biome-war')?.addEventListener('click', () => {
-      setActiveRegime('multibiome');
-      updateSliders(1.8, 1.2, 1.4, 3.6);
-      initFlock(boidCount);
-      playBoidPing(523.25, 'sine', 0.2, 0.05);
-    });
+        ctx.beginPath();
+        ctx.moveTo(14, 0);
+        ctx.lineTo(-10, -9);
+        ctx.lineTo(-5, 0);
+        ctx.lineTo(-10, 9);
+        ctx.closePath();
+        ctx.fillStyle = '#ff2a85';
+        ctx.fill();
 
-    // Action Buttons
-    const btnTogglePlay = document.getElementById('btn-toggle-play');
-    btnTogglePlay?.addEventListener('click', () => {
-      isPaused = !isPaused;
-      if (btnTogglePlay) {
-        const playText = btnTogglePlay.getAttribute('data-play-text') || '▶ PLAY';
-        const pauseText = btnTogglePlay.getAttribute('data-pause-text') || '⏸ PAUSE';
-        btnTogglePlay.textContent = isPaused ? playText : pauseText;
-        btnTogglePlay.classList.toggle('bg-[#ffe600]', isPaused);
-        btnTogglePlay.classList.toggle('text-black', isPaused);
-        btnTogglePlay.classList.toggle('bg-black', !isPaused);
-        btnTogglePlay.classList.toggle('text-white', !isPaused);
+        ctx.restore();
       }
-    });
 
-    const vecBtn = document.getElementById('btn-toggle-vectors');
-    vecBtn?.addEventListener('click', () => {
-      showVectors = !showVectors;
-      if (vecBtn) {
-        const vecLabel = vecBtn.getAttribute('data-label') || '📐 VECTORS';
-        vecBtn.textContent = `${vecLabel}: ${showVectors ? 'ON' : 'OFF'}`;
-        vecBtn.classList.toggle('bg-[#ffe600]', showVectors);
-        vecBtn.classList.toggle('bg-white', !showVectors);
+      ctx.restore();
+
+      // Telemetry update
+      if (coherenceDisplay) {
+        coherenceDisplay.textContent = `${(orderParam * 100).toFixed(1)}%`;
       }
-    });
 
-    document.getElementById('btn-clear-obstacles')?.addEventListener('click', () => {
-      obstacles = [];
-      playBoidPing(261.63, 'sine', 0.1, 0.03);
-    });
-
-    document.getElementById('btn-reset-boids')?.addEventListener('click', () => {
-      obstacles = [];
-      updateSliders(1.5, 1.2, 1.0, 3.6);
-      desiredSeparation = 24.0;
-      initFlock(boidCount);
-      playBoidPing(440, 'sine', 0.15, 0.04);
-    });
-
-    // Initial Setup
-    resize();
-    applyPlusModeState(isPlusMode);
-    window.addEventListener('resize', resize);
-    rafId = requestAnimationFrame(animate);
-
-    // Lifecycle Teardown
-    const teardown = () => {
-      if (rafId !== null) {
-        cancelAnimationFrame(rafId);
-        rafId = null;
+      frameCount++;
+      if (now - fpsTime >= 1000) {
+        if (fpsDisplay) fpsDisplay.textContent = `${frameCount} FPS`;
+        frameCount = 0;
+        fpsTime = now;
       }
-      window.removeEventListener('resize', resize);
-      window.removeEventListener('keydown', onKeyDown);
-      window.removeEventListener('mouseup', onMouseUp);
-      stopAmbientDrone();
-      if (audioCtx) {
-        try {
-          audioCtx.close().catch(() => {});
-        } catch {}
-        audioCtx = null;
-      }
+
+      rafId = requestAnimationFrame(loop);
+    }
+    rafId = requestAnimationFrame(loop);
+
+    const cleanup = () => {
+      if (rafId !== null) cancelAnimationFrame(rafId);
+      if (onPointerMove) window.removeEventListener('pointermove', onPointerMove);
+      if (onResize) window.removeEventListener('resize', onResize);
+      if (onKeyDown) window.removeEventListener('keydown', onKeyDown);
     };
-    document.addEventListener('astro:before-swap', teardown, { once: true });
+    document.addEventListener('astro:before-swap', cleanup, { once: true });
   }
 
   initBoids();

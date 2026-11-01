@@ -12,6 +12,10 @@ const labels = {
     stiffness: "YAY SERTLİĞİ (k)",
     damping: "SÖNÜMLEME ORANI",
     gravity: "YERÇEKİMİ",
+    areaRatio: "HACİM KORUNUMU",
+    energy: "KİNETİK ENERJİ",
+    fling: "⚡ FIRLATMA DARBESİ",
+    reset: "🧹 SIFIRLA",
     tip: "💡 İPUCU: Jöle küpünü fareyle tutup fırlatın veya yay gerilimini canlı ayarlayın."
   },
   en: {
@@ -19,21 +23,24 @@ const labels = {
     stiffness: "SPRING STIFFNESS (k)",
     damping: "DAMPING FACTOR",
     gravity: "GRAVITY FORCE",
+    areaRatio: "VOLUME RATIO",
+    energy: "KINETIC ENERGY",
+    fling: "⚡ FLING BURST",
+    reset: "🧹 RESET",
     tip: "💡 TIP: Grab vertices and fling the deformable spring-mass lattice against boundaries."
   }
 }[lang === 'en' ? 'en' : 'tr'];
 ---
 
 <div class="relative w-full brutal-border-thick bg-[#050608] select-none flex flex-col md:block" id="jelly-container" data-sandbox-container="softbody-jelly">
-    <!-- Interactive 2D Canvas Wrapper -->
+  <!-- Interactive 2D Canvas Wrapper -->
   <div class="sandbox-canvas-wrapper relative w-full h-[450px] sm:h-[550px] md:h-[650px] overflow-hidden flex-1">
     <canvas id="jelly-canvas" class="w-full h-full block cursor-grab active:cursor-grabbing"></canvas>
   </div>
 
   <!-- Brutalist Floating HUD Control Panel -->
-    <!-- Brutalist Floating HUD Control Panel -->
   <div id="jelly-hud" class="sandbox-hud w-full border-t-2 border-black bg-white/95 text-black p-3 sm:p-4 font-mono text-xs z-20 md:absolute md:top-4 md:left-4 md:w-auto md:max-w-sm md:max-h-[85%] md:overflow-y-auto no-scrollbar md:border-2 md:shadow-[4px_4px_0px_0px_#000] md:backdrop-blur transition-all">
-        <!-- Header (Always visible) -->
+    <!-- Header (Always visible) -->
     <div id="jelly-hud-header" class="flex items-center justify-between border-b-2 border-black pb-2 mb-3 cursor-pointer select-none">
       <div class="font-black text-sm uppercase flex items-center space-x-1.5 truncate">
         <span class="w-2.5 h-2.5 bg-[#ffe600] inline-block border border-black animate-pulse"></span>
@@ -55,520 +62,223 @@ const labels = {
 
     <!-- Collapsible Controls Body -->
     <div id="jelly-hud-body" class="space-y-3">
-
-    <!-- Shape Preset Selection -->
-    <div>
-      <label class="block font-bold uppercase text-[10px] text-neutral-600 mb-1">
-        // SPAWN JELLY ENTITY
-      </label>
-      <div class="grid grid-cols-2 gap-1 text-[10px]">
-        <button class="jelly-spawn brutal-btn py-1 px-1.5 text-left bg-[#ffe600] text-black font-bold" data-shape="fusuy">
-          👑 FUSUY Letters
-        </button>
-        <button class="jelly-spawn brutal-btn py-1 px-1.5 text-left bg-white text-black" data-shape="blob">
-          🍮 Mega Jelly Blob
-        </button>
-        <button class="jelly-spawn brutal-btn py-1 px-1.5 text-left bg-white text-black" data-shape="cubes">
-          📦 Stacked Cubes
-        </button>
-        <button class="jelly-spawn brutal-btn py-1 px-1.5 text-left bg-white text-black" data-shape="wheel">
-          🎡 Soft Wheel
-        </button>
-      </div>
-    </div>
-
-    <!-- Sliders: Stiffness, Damping & Gravity -->
-    <div class="space-y-2 pt-1 border-t border-neutral-200">
+      <!-- Shape Preset Selection -->
       <div>
-        <div class="flex justify-between text-[10px] font-bold mb-1">
-          <span>{labels.stiffness}</span>
-          <span id="stiff-val" class="text-black font-bold">MEDIUM</span>
+        <label class="block font-bold uppercase text-[10px] text-neutral-600 mb-1">
+          // SPAWN JELLY ENTITY
+        </label>
+        <div class="grid grid-cols-2 gap-1 text-[10px]">
+          <button class="jelly-spawn brutal-btn py-1 px-1.5 text-left bg-[#ffe600] text-black font-bold" data-cols="5" data-rows="5" data-spacing="24">
+            🍮 5x5 Standard Jelly
+          </button>
+          <button class="jelly-spawn brutal-btn py-1 px-1.5 text-left bg-white text-black font-bold" data-cols="7" data-rows="7" data-spacing="18">
+            📦 7x7 Mega Matrix
+          </button>
+          <button class="jelly-spawn brutal-btn py-1 px-1.5 text-left bg-white text-black font-bold" data-cols="6" data-rows="4" data-spacing="26">
+            🧱 6x4 Brick Block
+          </button>
+          <button class="jelly-spawn brutal-btn py-1 px-1.5 text-left bg-white text-black font-bold" data-cols="4" data-rows="4" data-spacing="30">
+            🎲 4x4 Hyper-Cube
+          </button>
         </div>
-        <input type="range" id="stiff-slider" min="0.1" max="0.9" step="0.05" value="0.4" class="w-full accent-black cursor-pointer" />
       </div>
 
-      <div>
-        <div class="flex justify-between text-[10px] font-bold mb-1">
-          <span>{labels.damping}</span>
-          <span id="damp-val" class="text-black font-bold">0.992</span>
+      <!-- Live Physics Telemetry -->
+      <div class="grid grid-cols-2 gap-1.5 bg-black/5 p-2 border border-black/20 text-[10px]">
+        <div>
+          <span class="text-neutral-500 block uppercase">{labels.areaRatio}</span>
+          <span id="jelly-area-readout" class="font-bold text-[#ff2a85]">100.0%</span>
         </div>
-        <input type="range" id="damp-slider" min="0.9" max="0.999" step="0.001" value="0.992" class="w-full accent-black cursor-pointer" />
+        <div>
+          <span class="text-neutral-500 block uppercase">{labels.energy}</span>
+          <span id="jelly-ke-readout" class="font-bold text-black">0 J</span>
+        </div>
       </div>
 
-      <div>
-        <div class="flex justify-between text-[10px] font-bold mb-1">
-          <span>{labels.gravity}</span>
-          <span id="j-grav-val" class="text-black font-bold">0.4 G</span>
+      <!-- Sliders: Stiffness, Damping & Gravity -->
+      <div class="space-y-2 pt-1 border-t border-neutral-200">
+        <div>
+          <div class="flex justify-between text-[10px] font-bold mb-1">
+            <span>{labels.stiffness}</span>
+            <span id="stiff-val" class="text-black font-bold">180</span>
+          </div>
+          <input type="range" id="stiff-slider" min="60" max="360" step="10" value="180" class="w-full accent-black cursor-pointer" />
         </div>
-        <input type="range" id="j-grav-slider" min="0" max="1.0" step="0.05" value="0.4" class="w-full accent-black cursor-pointer" />
+
+        <div>
+          <div class="flex justify-between text-[10px] font-bold mb-1">
+            <span>{labels.damping}</span>
+            <span id="damp-val" class="text-black font-bold">4.0</span>
+          </div>
+          <input type="range" id="damp-slider" min="1.0" max="10.0" step="0.5" value="4.0" class="w-full accent-black cursor-pointer" />
+        </div>
+
+        <div>
+          <div class="flex justify-between text-[10px] font-bold mb-1">
+            <span>{labels.gravity}</span>
+            <span id="j-grav-val" class="text-black font-bold">400</span>
+          </div>
+          <input type="range" id="j-grav-slider" min="0" max="800" step="50" value="400" class="w-full accent-black cursor-pointer" />
+        </div>
+      </div>
+
+      <!-- Actions -->
+      <div class="grid grid-cols-2 gap-2 pt-1">
+        <button 
+          id="jelly-kick-btn"
+          class="py-1 px-2 bg-[#ff2a85] text-white font-bold uppercase border-2 border-black shadow-[2px_2px_0px_0px_#000] hover:bg-[#ffe600] hover:text-black cursor-pointer"
+        >
+          {labels.fling}
+        </button>
+        <button 
+          id="jelly-reset-btn"
+          class="py-1 px-2 bg-neutral-200 text-black font-bold uppercase border-2 border-black shadow-[2px_2px_0px_0px_#000] hover:bg-[#ff2a85] hover:text-white cursor-pointer"
+        >
+          {labels.reset}
+        </button>
+      </div>
+
+      <div class="text-[10px] text-neutral-500 pt-1">
+        {labels.tip}
       </div>
     </div>
-
-    <!-- Actions -->
-    <div class="grid grid-cols-2 gap-2 pt-1">
-      <button 
-        id="jelly-kick-btn"
-        class="py-1 px-2 bg-[#ff2a85] text-white font-bold uppercase border-2 border-black shadow-[2px_2px_0px_0px_#000] hover:bg-[#ffe600] hover:text-black cursor-pointer"
-      >
-        ⚡ FLING BURST
-      </button>
-      <button 
-        id="jelly-reset-btn"
-        class="py-1 px-2 bg-neutral-200 text-black font-bold uppercase border-2 border-black shadow-[2px_2px_0px_0px_#000] hover:bg-[#ff2a85] hover:text-white cursor-pointer"
-      >
-        🧹 RESET
-      </button>
-    </div>
-
-    <div class="text-[10px] text-neutral-500 pt-1">
-      {labels.tip}
-    </div>
-      </div>
   </div>
-</div><script>
+</div>
+
+<script>
+  import {
+    createSoftbodyMesh,
+    stepSoftbodyPhysics,
+    type SoftbodyState
+  } from '../../utils/sandboxes/softbodyJellyCore';
+
   let rafId: number | null = null;
   let onPointerMove: ((e: PointerEvent) => void) | null = null;
   let onPointerUp: (() => void) | null = null;
   let onResize: (() => void) | null = null;
+  let onKeyDown: ((e: KeyboardEvent) => void) | null = null;
 
   function initSoftbodyJelly() {
     const container = document.getElementById('jelly-container');
-    const canvas = document.getElementById('jelly-canvas') as HTMLCanvasElement;
+    const canvas = document.getElementById('jelly-canvas') as HTMLCanvasElement | null;
     if (!container || !canvas) return;
-    if ((container as any).__sandboxBooted) return;
-    (container as any).__sandboxBooted = true;
 
     if (rafId !== null) cancelAnimationFrame(rafId);
-    if (onPointerMove) {
-      window.removeEventListener('pointermove', onPointerMove);
-      onPointerMove = null;
-    }
+    if (onPointerMove) window.removeEventListener('pointermove', onPointerMove);
     if (onPointerUp) {
       window.removeEventListener('pointerup', onPointerUp);
       window.removeEventListener('pointercancel', onPointerUp);
-      onPointerUp = null;
     }
-    if (onResize) {
-      window.removeEventListener('resize', onResize);
-      onResize = null;
-    }
+    if (onResize) window.removeEventListener('resize', onResize);
+    if (onKeyDown) window.removeEventListener('keydown', onKeyDown);
 
-    const ctx = canvas.getContext('2d');
+    canvas.style.touchAction = 'none';
+    const ctx = canvas.getContext('2d')!;
     if (!ctx) return;
 
-    const fpsDisplay = document.getElementById('jelly-fps');
-    const stiffSlider = document.getElementById('stiff-slider') as HTMLInputElement;
-    const stiffVal = document.getElementById('stiff-val');
-    const gravSlider = document.getElementById('j-grav-slider') as HTMLInputElement;
-    const gravVal = document.getElementById('j-grav-val');
-    const kickBtn = document.getElementById('jelly-kick-btn');
-    const resetBtn = document.getElementById('jelly-reset-btn');
-    const spawnBtns = document.querySelectorAll('.jelly-spawn');
+    let width = canvas.clientWidth || 800;
+    let height = canvas.clientHeight || 600;
 
-    let stiffness = 0.4;
-    let gravity = 0.4;
-    let damping = 0.992;
-
-    class Point {
-      x: number;
-      y: number;
-      oldX: number;
-      oldY: number;
-      pinned = false;
-
-      constructor(x: number, y: number) {
-        this.x = x;
-        this.y = y;
-        this.oldX = x;
-        this.oldY = y;
-      }
-
-      update(grav: number, w: number, h: number) {
-        if (this.pinned) return;
-        if (!Number.isFinite(this.x + this.y + this.oldX + this.oldY)) {
-          this.x = this.oldX = Math.max(4, Math.min(w - 4, w / 2));
-          this.y = this.oldY = Math.max(4, Math.min(h - 4, h / 2));
-          return;
-        }
-        const vx = (this.x - this.oldX) * damping;
-        const vy = (this.y - this.oldY) * damping + grav;
-        this.oldX = this.x;
-        this.oldY = this.y;
-        this.x += vx;
-        this.y += vy;
-
-        // Boundary bounce collisions
-        const radius = 4;
-        if (this.x < radius) { this.x = radius; this.oldX = this.x + vx * 0.5; }
-        if (this.x > w - radius) { this.x = w - radius; this.oldX = this.x + vx * 0.5; }
-        if (this.y < radius) { this.y = radius; this.oldY = this.y + vy * 0.5; }
-        if (this.y > h - radius) { this.y = h - radius; this.oldY = this.y + vy * 0.5; }
-      }
-    }
-
-    class Spring {
-      p1: Point;
-      p2: Point;
-      length: number;
-      stiffness: number;
-
-      constructor(p1: Point, p2: Point, length?: number, stiff = 0.4) {
-        this.p1 = p1;
-        this.p2 = p2;
-        const dx = p1.x - p2.x;
-        const dy = p1.y - p2.y;
-        this.length = length ?? Math.sqrt(dx * dx + dy * dy);
-        this.stiffness = stiff;
-      }
-
-      solve(stiffMult: number) {
-        const dx = this.p2.x - this.p1.x;
-        const dy = this.p2.y - this.p1.y;
-        const dist = Math.sqrt(dx * dx + dy * dy);
-        if (dist === 0) return;
-        const diff = (dist - this.length) / dist;
-        const factor = diff * 0.5 * this.stiffness * stiffMult;
-        const offsetX = dx * factor;
-        const offsetY = dy * factor;
-
-        if (!this.p1.pinned) {
-          this.p1.x += offsetX;
-          this.p1.y += offsetY;
-        }
-        if (!this.p2.pinned) {
-          this.p2.x -= offsetX;
-          this.p2.y -= offsetY;
-        }
-      }
-    }
-
-    interface SoftBody {
-      points: Point[];
-      springs: Spring[];
-      color: string;
-      coords: Float32Array;
-    }
-
-    let bodies: SoftBody[] = [];
-
-    function createBlob(cx: number, cy: number, radius = 70, numPoints = 16, color = '#ffe600'): SoftBody {
-      const pts: Point[] = [];
-      const sps: Spring[] = [];
-      const coords = new Float32Array((numPoints + 1) * 2);
-
-      const center = new Point(cx, cy);
-      pts.push(center);
-      coords[0] = cx;
-      coords[1] = cy;
-
-      for (let i = 0; i < numPoints; i++) {
-        const theta = (i / numPoints) * Math.PI * 2;
-        const px = cx + radius * Math.cos(theta);
-        const py = cy + radius * Math.sin(theta);
-        const p = new Point(px, py);
-        pts.push(p);
-        coords[(i + 1) * 2] = px;
-        coords[(i + 1) * 2 + 1] = py;
-        sps.push(new Spring(center, p, radius, 0.5));
-      }
-
-      // Perimeter springs
-      for (let i = 1; i <= numPoints; i++) {
-        const next = i === numPoints ? 1 : i + 1;
-        sps.push(new Spring(pts[i], pts[next], undefined, 0.8));
-      }
-
-      // Cross springs
-      for (let i = 1; i <= numPoints; i++) {
-        const opp = ((i + Math.floor(numPoints / 2) - 1) % numPoints) + 1;
-        sps.push(new Spring(pts[i], pts[opp], radius * 2, 0.3));
-      }
-
-      return { points: pts, springs: sps, color, coords };
-    }
-
-    function createFusuy() {
-      bodies = [];
-      const w = canvas.clientWidth || canvas.width || 800;
-      const h = canvas.clientHeight || canvas.height || 600;
-      const startX = w * 0.2;
-      const startY = h * 0.35;
-      const colors = ['#ff2a85', '#ffe600', '#00f0ff', '#a3e635', '#a855f7'];
-
-      for (let i = 0; i < 5; i++) {
-        const blob = createBlob(startX + i * 110, startY + (i % 2) * 30, 45, 12, colors[i]);
-        bodies.push(blob);
-      }
-    }
-
-    function spawnShape(type: string) {
-      bodies = [];
-      const w = canvas.clientWidth || canvas.width || 800;
-      const h = canvas.clientHeight || canvas.height || 600;
-
-      if (type === 'fusuy') {
-        createFusuy();
-      } else if (type === 'blob') {
-        bodies.push(createBlob(w / 2, h * 0.35, 110, 24, '#ffe600'));
-      } else if (type === 'cubes') {
-        const colors = ['#ff2a85', '#00f0ff', '#a3e635'];
-        for (let i = 0; i < 3; i++) {
-          bodies.push(createBlob(w / 2, h * 0.2 + i * 120, 50, 8, colors[i]));
-        }
-      } else if (type === 'wheel') {
-        bodies.push(createBlob(w / 2, h * 0.3, 85, 20, '#00f0ff'));
-      }
-    }
-
-    spawnBtns.forEach(btn => {
-      btn.addEventListener('click', () => {
-        spawnBtns.forEach(b => b.className = 'jelly-spawn brutal-btn py-1 px-1.5 text-left bg-white text-black');
-        btn.className = 'jelly-spawn brutal-btn py-1 px-1.5 text-left bg-[#ffe600] text-black font-bold';
-        const s = btn.getAttribute('data-shape') || 'fusuy';
-        spawnShape(s);
-      });
-    });
-
-    stiffSlider?.addEventListener('input', () => {
-      const sv = parseFloat(stiffSlider.value);
-      if (!Number.isFinite(sv)) return;
-      stiffness = Math.max(0.05, Math.min(0.95, sv));
-      if (stiffVal) stiffVal.textContent = stiffness < 0.3 ? 'SOFT' : (stiffness < 0.6 ? 'MEDIUM' : 'FIRM');
-    });
-
-    const dampSlider = document.getElementById('damp-slider') as HTMLInputElement | null;
-    const dampVal = document.getElementById('damp-val');
-    dampSlider?.addEventListener('input', () => {
-      const dv = parseFloat(dampSlider.value);
-      if (!Number.isFinite(dv)) return;
-      damping = Math.max(0.9, Math.min(0.999, dv));
-      if (dampVal) dampVal.textContent = damping.toFixed(3);
-    });
-
-    gravSlider?.addEventListener('input', () => {
-      const gv = parseFloat(gravSlider.value);
-      if (!Number.isFinite(gv)) return;
-      gravity = Math.max(0, Math.min(2, gv));
-      if (gravVal) gravVal.textContent = `${gravity.toFixed(1)} G`;
-    });
-
-    kickBtn?.addEventListener('click', () => {
-      bodies.forEach(b => {
-        b.points.forEach(p => {
-          p.oldX -= (Math.random() - 0.5) * 35;
-          p.oldY -= Math.random() * 35;
-        });
-      });
-    });
-
-    resetBtn?.addEventListener('click', () => spawnShape('fusuy'));
-
-    // Pointer Interaction / Dragging
-    canvas.style.touchAction = 'none';
-    let draggedPoint: Point | null = null;
-    let mouseX = 0;
-    let mouseY = 0;
-
-    const onPointerDown = (e: PointerEvent) => {
+    function resizeCanvas() {
+      if (!canvas) return;
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
       const rect = canvas.getBoundingClientRect();
-      mouseX = e.clientX - rect.left;
-      mouseY = e.clientY - rect.top;
+      width = rect.width;
+      height = rect.height;
+      const w = Math.floor(width * dpr);
+      const h = Math.floor(height * dpr);
+      if (canvas.width !== w || canvas.height !== h) {
+        canvas.width = w;
+        canvas.height = h;
+      }
+    }
+    resizeCanvas();
+    onResize = resizeCanvas;
+    window.addEventListener('resize', onResize);
 
-      let closestDist = 45;
-      draggedPoint = null;
+    // Initial jelly state
+    let curCols = 5;
+    let curRows = 5;
+    let curSpacing = 24;
+    let jellyState: SoftbodyState = createSoftbodyMesh(curCols, curRows, width / 2, height * 0.35, curSpacing);
 
-      bodies.forEach(b => {
-        b.points.forEach(p => {
-          const dx = p.x - mouseX;
-          const dy = p.y - mouseY;
-          const d = Math.sqrt(dx * dx + dy * dy);
-          if (d < closestDist) {
-            closestDist = d;
-            draggedPoint = p;
-          }
-        });
-      });
-    };
-    canvas.addEventListener('pointerdown', onPointerDown);
+    let stiffness = 180;
+    let damping = 4.0;
+    let pressureCoeff = 120;
+    let gravityY = 400;
+
+    let draggedNode = -1;
+    let dragX = 0;
+    let dragY = 0;
+
+    // Interaction handling
+    canvas.addEventListener('pointerdown', (e) => {
+      const rect = canvas.getBoundingClientRect();
+      const px = e.clientX - rect.left;
+      const py = e.clientY - rect.top;
+
+      let closestIdx = -1;
+      let closestDist = 45; // Pick radius
+
+      for (let i = 0; i < jellyState.nodeCount; i++) {
+        const d = Math.hypot(jellyState.x[i] - px, jellyState.y[i] - py);
+        if (d < closestDist) {
+          closestDist = d;
+          closestIdx = i;
+        }
+      }
+
+      if (closestIdx >= 0) {
+        draggedNode = closestIdx;
+        dragX = px;
+        dragY = py;
+      }
+    });
 
     onPointerMove = (e: PointerEvent) => {
-      const rect = canvas.getBoundingClientRect();
-      mouseX = e.clientX - rect.left;
-      mouseY = e.clientY - rect.top;
-      if (draggedPoint) {
-        draggedPoint.oldX = draggedPoint.x;
-        draggedPoint.oldY = draggedPoint.y;
-        draggedPoint.x = mouseX;
-        draggedPoint.y = mouseY;
+      if (draggedNode >= 0) {
+        const rect = canvas.getBoundingClientRect();
+        dragX = Math.max(10, Math.min(width - 10, e.clientX - rect.left));
+        dragY = Math.max(10, Math.min(height - 10, e.clientY - rect.top));
       }
     };
     window.addEventListener('pointermove', onPointerMove);
 
-    onPointerUp = () => {
-      draggedPoint = null;
-    };
+    onPointerUp = () => { draggedNode = -1; };
     window.addEventListener('pointerup', onPointerUp);
     window.addEventListener('pointercancel', onPointerUp);
 
-    // Resize
-    function resize() {
-      const host = canvas.parentElement || container;
-      const rect = host?.getBoundingClientRect();
-      if (!rect) return;
-      const dpr = Math.min(window.devicePixelRatio || 1, 2);
-      canvas.width = Math.max(1, Math.round(rect.width * dpr));
-      canvas.height = Math.max(1, Math.round(rect.height * dpr));
-      ctx?.setTransform(dpr, 0, 0, dpr, 0, 0);
-      if (bodies.length === 0) spawnShape('fusuy');
-    }
-    resize();
-    onResize = resize;
-    window.addEventListener('resize', onResize);
-
-    // Simulation & Render Loop
-    let lastTime = performance.now();
-    let frameCount = 0;
-    let fpsTimer = 0;
-
-    // Fixed-step accumulator: identical jiggle speed on 60/120 Hz displays
-    const JELLY_STEP_MS = 1000 / 60;
-    let jellyAcc = 0;
-    let lastJellyStep = performance.now();
-    function render(now: number) {
-      const dtMs = now - lastTime;
-      lastTime = now;
-      frameCount++;
-      fpsTimer += dtMs;
-      if (fpsTimer >= 1000) {
-        if (fpsDisplay) fpsDisplay.textContent = `${frameCount} FPS`;
-        frameCount = 0;
-        fpsTimer = 0;
-      }
-
-      const w = canvas.clientWidth || canvas.width;
-      const h = canvas.clientHeight || canvas.height;
-
-      // Verlet Integration Sub-Steps
-      const subSteps = 6;
-      let frameMs = now - lastJellyStep;
-      lastJellyStep = now;
-      if (!Number.isFinite(frameMs) || frameMs < 0) frameMs = JELLY_STEP_MS;
-      if (frameMs > 250) frameMs = 250;
-      jellyAcc += frameMs;
-      let n = 0;
-      while (jellyAcc >= JELLY_STEP_MS && n < 4) {
-        for (let s = 0; s < subSteps; s++) {
-          bodies.forEach(b => {
-            b.points.forEach(p => p.update(gravity / subSteps, w, h));
-            b.springs.forEach(sp => sp.solve(stiffness));
-          });
-        }
-        jellyAcc -= JELLY_STEP_MS;
-        n++;
-      }
-      if (n === 4) jellyAcc = 0;
-
-      // Draw
-      ctx!.fillStyle = '#050608';
-      ctx!.fillRect(0, 0, w, h);
-
-      // Floor & Wall Grid
-      ctx!.strokeStyle = 'rgba(255, 255, 255, 0.05)';
-      ctx!.lineWidth = 1;
-      for (let x = 0; x < w; x += 40) {
-        ctx!.beginPath(); ctx!.moveTo(x, 0); ctx!.lineTo(x, h); ctx!.stroke();
-      }
-      for (let y = 0; y < h; y += 40) {
-        ctx!.beginPath(); ctx!.moveTo(0, y); ctx!.lineTo(w, y); ctx!.stroke();
-      }
-
-      // Draw Jelly Bodies
-      bodies.forEach(b => {
-        // Draw Soft Body Mesh Springs
-        ctx!.strokeStyle = 'rgba(255, 255, 255, 0.15)';
-        ctx!.lineWidth = 1;
-        b.springs.forEach(sp => {
-          ctx!.beginPath();
-          ctx!.moveTo(sp.p1.x, sp.p1.y);
-          ctx!.lineTo(sp.p2.x, sp.p2.y);
-          ctx!.stroke();
-        });
-
-        // Draw Soft Contour Polygon
-        if (b.points.length > 2) {
-          ctx!.fillStyle = b.color + '44'; // Semi-transparent fill
-          ctx!.strokeStyle = b.color;
-          ctx!.lineWidth = 3;
-          ctx!.beginPath();
-          // Points 1..N are perimeter
-          for (let i = 1; i < b.points.length; i++) {
-            const p = b.points[i];
-            if (i === 1) ctx!.moveTo(p.x, p.y);
-            else ctx!.lineTo(p.x, p.y);
-          }
-          ctx!.closePath();
-          ctx!.fill();
-          ctx!.stroke();
-        }
-
-        // Draw Nodes
-        ctx!.fillStyle = '#ffffff';
-        b.points.forEach((p, idx) => {
-          if (idx === 0) return; // Skip center
-          ctx!.beginPath();
-          ctx!.arc(p.x, p.y, 3, 0, Math.PI * 2);
-          ctx!.fill();
-        });
-      });
-
-      // Draw Mouse Pull Tether
-      if (draggedPoint) {
-        ctx!.strokeStyle = '#ffe600';
-        ctx!.lineWidth = 2;
-        ctx!.setLineDash([4, 4]);
-        ctx!.beginPath();
-        ctx!.moveTo(draggedPoint.x, draggedPoint.y);
-        ctx!.lineTo(mouseX, mouseY);
-        ctx!.stroke();
-        ctx!.setLineDash([]);
-      }
-
-      rafId = requestAnimationFrame(render);
-    }
-
-    rafId = requestAnimationFrame(render);
-
-    
-    // Standardized Option A Responsive HUD Wiring
-    const isMobile = window.matchMedia('(max-width: 767px)').matches;
-    let isHudCollapsed = isMobile;
-    const hudHeader = document.getElementById('jelly-hud-header');
+    // HUD controls
+    const hud = document.getElementById('jelly-hud');
     const hudBody = document.getElementById('jelly-hud-body');
-    const btnToggleHud = document.getElementById('btn-toggle-hud');
+    const btnToggle = document.getElementById('btn-toggle-hud');
+    const hudHeader = document.getElementById('jelly-hud-header');
+    const fpsDisplay = document.getElementById('jelly-fps');
+    const areaReadout = document.getElementById('jelly-area-readout');
+    const keReadout = document.getElementById('jelly-ke-readout');
 
-    function toggleHud(forceState?: boolean) {
-      isHudCollapsed = forceState !== undefined ? forceState : !isHudCollapsed;
-      if (hudBody) hudBody.classList.toggle('hidden', isHudCollapsed);
-      if (btnToggleHud) btnToggleHud.textContent = isHudCollapsed ? '[ ＋ ]' : '[ − ]';
-      if (hudHeader) {
-        hudHeader.classList.toggle('mb-3', !isHudCollapsed);
-        hudHeader.classList.toggle('pb-2', !isHudCollapsed);
-        hudHeader.classList.toggle('border-b-2', !isHudCollapsed);
-      }
+    let isCollapsed = false;
+    const toggleHud = () => {
+      isCollapsed = !isCollapsed;
+      if (hudBody) hudBody.style.display = isCollapsed ? 'none' : 'block';
+      if (btnToggle) btnToggle.textContent = isCollapsed ? '[ + ]' : '[ − ]';
+    };
+
+    if (btnToggle) {
+      btnToggle.addEventListener('click', (e) => {
+        e.stopPropagation();
+        toggleHud();
+      });
     }
-    toggleHud(isHudCollapsed);
 
-    btnToggleHud?.addEventListener('click', (e) => {
-      e.stopPropagation();
-      toggleHud();
-    });
+    if (hudHeader) {
+      hudHeader.addEventListener('click', (e) => {
+        if ((e.target as HTMLElement)?.closest('button')) return;
+        toggleHud();
+      });
+    }
 
-    hudHeader?.addEventListener('click', (e) => {
-      if ((e.target as HTMLElement)?.closest('button, input, select, textarea, a')) return;
-      toggleHud();
-    });
-
-    const onKeyDown = (e: KeyboardEvent) => {
+    onKeyDown = (e: KeyboardEvent) => {
       if (e.key === 'Tab') {
         const target = e.target as HTMLElement | null;
         if (target && (target.tagName === 'INPUT' || target.tagName === 'TEXTAREA' || target.tagName === 'SELECT')) return;
@@ -578,23 +288,195 @@ const labels = {
     };
     window.addEventListener('keydown', onKeyDown);
 
+    // Spawn presets
+    const spawnBtns = document.querySelectorAll('.jelly-spawn');
+    spawnBtns.forEach(btn => {
+      btn.addEventListener('click', () => {
+        spawnBtns.forEach(b => {
+          b.classList.remove('bg-[#ffe600]');
+          b.classList.add('bg-white');
+        });
+        btn.classList.add('bg-[#ffe600]');
+        btn.classList.remove('bg-white');
+
+        curCols = parseInt(btn.getAttribute('data-cols') || '5', 10);
+        curRows = parseInt(btn.getAttribute('data-rows') || '5', 10);
+        curSpacing = parseInt(btn.getAttribute('data-spacing') || '24', 10);
+        jellyState = createSoftbodyMesh(curCols, curRows, width / 2, height * 0.35, curSpacing);
+      });
+    });
+
+    // Sliders
+    const stiffSlider = document.getElementById('stiff-slider') as HTMLInputElement | null;
+    const stiffVal = document.getElementById('stiff-val');
+    if (stiffSlider && stiffVal) {
+      stiffSlider.addEventListener('input', () => {
+        stiffness = parseFloat(stiffSlider.value);
+        stiffVal.textContent = stiffness.toString();
+      });
+    }
+
+    const dampSlider = document.getElementById('damp-slider') as HTMLInputElement | null;
+    const dampVal = document.getElementById('damp-val');
+    if (dampSlider && dampVal) {
+      dampSlider.addEventListener('input', () => {
+        damping = parseFloat(dampSlider.value);
+        dampVal.textContent = damping.toFixed(1);
+      });
+    }
+
+    const gravSlider = document.getElementById('j-grav-slider') as HTMLInputElement | null;
+    const gravVal = document.getElementById('j-grav-val');
+    if (gravSlider && gravVal) {
+      gravSlider.addEventListener('input', () => {
+        gravityY = parseFloat(gravSlider.value);
+        gravVal.textContent = gravityY.toString();
+      });
+    }
+
+    // Fling button
+    const kickBtn = document.getElementById('jelly-kick-btn');
+    if (kickBtn) {
+      kickBtn.addEventListener('click', () => {
+        for (let i = 0; i < jellyState.nodeCount; i++) {
+          jellyState.vx[i] += (Math.random() - 0.5) * 500;
+          jellyState.vy[i] -= (350 + Math.random() * 250);
+        }
+      });
+    }
+
+    // Reset button
+    const resetBtn = document.getElementById('jelly-reset-btn');
+    if (resetBtn) {
+      resetBtn.addEventListener('click', () => {
+        jellyState = createSoftbodyMesh(curCols, curRows, width / 2, height * 0.35, curSpacing);
+      });
+    }
+
+    // Fixed-timestep simulation loop clamped at 250ms
+    let lastTime = performance.now();
+    let accumulator = 0;
+    const FIXED_DT = 0.008; // 125 Hz physics substepping
+    let frameCount = 0;
+    let fpsTime = lastTime;
+    let lastMetrics = { areaRatio: 1.0, kineticEnergy: 0 };
+
+    function loop(now: number) {
+      const delta = Math.min(0.25, (now - lastTime) / 1000);
+      lastTime = now;
+      accumulator += delta;
+
+      while (accumulator >= FIXED_DT) {
+        lastMetrics = stepSoftbodyPhysics(
+          jellyState,
+          FIXED_DT,
+          stiffness,
+          damping,
+          pressureCoeff,
+          gravityY,
+          width,
+          height,
+          draggedNode,
+          dragX,
+          dragY
+        );
+        accumulator -= FIXED_DT;
+      }
+
+      // Render DPR-scaled scene
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      ctx.save();
+      ctx.scale(dpr, dpr);
+
+      // Clear background
+      ctx.fillStyle = '#050608';
+      ctx.fillRect(0, 0, width, height);
+
+      // Draw Floor & Wall Boundaries
+      ctx.strokeStyle = '#222';
+      ctx.lineWidth = 2;
+      ctx.strokeRect(4, 4, width - 8, height - 8);
+
+      // 1. Draw Jelly Translucent Filled Perimeter (Ideal Gas Balloon)
+      const pLen = jellyState.perimeterIndices.length;
+      if (pLen > 2) {
+        ctx.beginPath();
+        const firstIdx = jellyState.perimeterIndices[0];
+        ctx.moveTo(jellyState.x[firstIdx], jellyState.y[firstIdx]);
+        for (let i = 1; i < pLen; i++) {
+          const idx = jellyState.perimeterIndices[i];
+          ctx.lineTo(jellyState.x[idx], jellyState.y[idx]);
+        }
+        ctx.closePath();
+
+        // Neon Jelly Fill
+        const grad = ctx.createRadialGradient(
+          jellyState.x[0], jellyState.y[0], 10,
+          jellyState.x[0], jellyState.y[0], 160
+        );
+        grad.addColorStop(0, 'rgba(0, 240, 255, 0.45)');
+        grad.addColorStop(1, 'rgba(255, 42, 133, 0.25)');
+        ctx.fillStyle = grad;
+        ctx.fill();
+        ctx.lineWidth = 3;
+        ctx.strokeStyle = '#00f0ff';
+        ctx.stroke();
+      }
+
+      // 2. Draw Interior Springs (Lattice Skeleton)
+      ctx.lineWidth = 1.2;
+      ctx.strokeStyle = 'rgba(255, 230, 0, 0.45)';
+      ctx.beginPath();
+      for (let s = 0; s < jellyState.springCount; s++) {
+        const iA = jellyState.springA[s];
+        const iB = jellyState.springB[s];
+        ctx.moveTo(jellyState.x[iA], jellyState.y[iA]);
+        ctx.lineTo(jellyState.x[iB], jellyState.y[iB]);
+      }
+      ctx.stroke();
+
+      // 3. Draw Nodes (Vertices)
+      for (let i = 0; i < jellyState.nodeCount; i++) {
+        const isDragged = i === draggedNode;
+        ctx.beginPath();
+        ctx.arc(jellyState.x[i], jellyState.y[i], isDragged ? 7 : 4, 0, Math.PI * 2);
+        ctx.fillStyle = isDragged ? '#ffe600' : '#ffffff';
+        ctx.fill();
+        ctx.lineWidth = 1.5;
+        ctx.strokeStyle = '#000000';
+        ctx.stroke();
+      }
+
+      ctx.restore();
+
+      // Telemetry update
+      if (areaReadout) {
+        areaReadout.textContent = `${(lastMetrics.areaRatio * 100).toFixed(1)}%`;
+      }
+      if (keReadout) {
+        keReadout.textContent = `${Math.round(lastMetrics.kineticEnergy / 1000)} kJ`;
+      }
+
+      frameCount++;
+      if (now - fpsTime >= 1000) {
+        if (fpsDisplay) fpsDisplay.textContent = `${frameCount} FPS`;
+        frameCount = 0;
+        fpsTime = now;
+      }
+
+      rafId = requestAnimationFrame(loop);
+    }
+    rafId = requestAnimationFrame(loop);
+
     const cleanup = () => {
       if (rafId !== null) cancelAnimationFrame(rafId);
-      window.removeEventListener('keydown', onKeyDown);
-      canvas.removeEventListener('pointerdown', onPointerDown);
-      if (onPointerMove) {
-        window.removeEventListener('pointermove', onPointerMove);
-        onPointerMove = null;
-      }
+      if (onPointerMove) window.removeEventListener('pointermove', onPointerMove);
       if (onPointerUp) {
         window.removeEventListener('pointerup', onPointerUp);
         window.removeEventListener('pointercancel', onPointerUp);
-        onPointerUp = null;
       }
-      if (onResize) {
-        window.removeEventListener('resize', onResize);
-        onResize = null;
-      }
+      if (onResize) window.removeEventListener('resize', onResize);
+      if (onKeyDown) window.removeEventListener('keydown', onKeyDown);
     };
     document.addEventListener('astro:before-swap', cleanup, { once: true });
   }

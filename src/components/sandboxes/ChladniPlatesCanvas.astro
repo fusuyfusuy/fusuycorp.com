@@ -33,27 +33,27 @@ const labels = {
 ---
 
 <div class="relative w-full brutal-border-thick bg-[#050608] select-none flex flex-col md:block" id="chladni-container" data-sandbox-container="chladni-plates">
-    <!-- Interactive 2D Canvas Wrapper -->
+  <!-- Interactive 2D Canvas Wrapper -->
   <div class="sandbox-canvas-wrapper relative w-full h-[450px] sm:h-[550px] md:h-[650px] overflow-hidden flex-1">
     <canvas id="chladni-canvas" class="w-full h-full block cursor-crosshair"></canvas>
   </div>
 
   <!-- Brutalist Floating HUD Control Panel -->
-    <!-- Brutalist Floating HUD Control Panel -->
   <div id="chladni-hud" class="sandbox-hud w-full border-t-2 border-black bg-white/95 text-black p-3 sm:p-4 font-mono text-xs z-20 md:absolute md:top-4 md:left-4 md:w-auto md:max-w-sm md:max-h-[85%] md:overflow-y-auto no-scrollbar md:border-2 md:shadow-[4px_4px_0px_0px_#000] md:backdrop-blur transition-all">
-        <!-- Header (Always visible) -->
+    <!-- Header (Always visible) -->
     <div id="chladni-hud-header" class="flex items-center justify-between border-b-2 border-black pb-2 mb-3 cursor-pointer select-none">
       <div class="font-black text-sm uppercase flex items-center space-x-1.5 truncate">
         <span class="w-2.5 h-2.5 bg-[#00f0ff] inline-block border border-black animate-pulse"></span>
-        <span>CHLADNI RESONANCE</span>
+        <span>{labels.title}</span>
       </div>
       <div class="flex items-center space-x-1.5 flex-shrink-0 ml-2">
         <button 
-        id="chladni-audio-btn"
-        class="px-2 py-0.5 bg-[#ffe600] text-black font-black uppercase border border-black text-[10px] hover:bg-[#ff2a85] hover:text-white cursor-pointer"
-      >
-        🔊 AUDIO: OFF
-      </button>
+          type="button"
+          id="chladni-audio-btn"
+          class="px-2 py-0.5 bg-[#ffe600] text-black font-black uppercase border border-black text-[10px] hover:bg-[#ff2a85] hover:text-white cursor-pointer"
+        >
+          {labels.audioOff}
+        </button>
         <button 
           type="button" 
           id="btn-toggle-hud" 
@@ -68,77 +68,86 @@ const labels = {
 
     <!-- Collapsible Controls Body -->
     <div id="chladni-hud-body" class="space-y-3">
-
-    <!-- Mode Presets (Nodal Eigenmodes) -->
-    <div>
-      <label class="block font-bold uppercase text-[10px] text-neutral-600 mb-1">
-        // RESONANT HARMONIC EIGENMODES
-      </label>
-      <div class="grid grid-cols-2 gap-1 text-[10px]">
-        <button class="chladni-preset brutal-btn py-1 px-1.5 text-left bg-[#ffe600] text-black font-bold" data-n="3" data-m="5">
-          01. 🌸 N=3, M=5 (Rose)
-        </button>
-        <button class="chladni-preset brutal-btn py-1 px-1.5 text-left bg-white text-black" data-n="2" data-m="6">
-          02. ⚔️ N=2, M=6 (Cross)
-        </button>
-        <button class="chladni-preset brutal-btn py-1 px-1.5 text-left bg-white text-black" data-n="4" data-m="4">
-          03. 🎴 N=4, M=4 (Matrix)
-        </button>
-        <button class="chladni-preset brutal-btn py-1 px-1.5 text-left bg-white text-black" data-n="1" data-m="7">
-          04. 💎 N=1, M=7 (Crystal)
-        </button>
-      </div>
-    </div>
-
-    <!-- Sliders: N, M harmonics & Vibration Intensity -->
-    <div class="space-y-2 pt-1 border-t border-neutral-200">
+      <!-- Mode Presets (Nodal Eigenmodes) -->
       <div>
-        <div class="flex justify-between text-[10px] font-bold mb-1">
-          <span>HARMONIC N</span>
-          <span id="n-val" class="text-black font-bold">3</span>
+        <label class="block font-bold uppercase text-[10px] text-neutral-600 mb-1">
+          // RESONANT HARMONIC EIGENMODES
+        </label>
+        <div class="grid grid-cols-2 gap-1 text-[10px]">
+          <button class="chladni-preset brutal-btn py-1 px-1.5 text-left bg-[#ffe600] text-black font-bold" data-n="3" data-m="5">
+            01. 🌸 N=3, M=5 (Rose)
+          </button>
+          <button class="chladni-preset brutal-btn py-1 px-1.5 text-left bg-white text-black font-bold" data-n="2" data-m="4">
+            02. 🍀 N=2, M=4 (Clover)
+          </button>
+          <button class="chladni-preset brutal-btn py-1 px-1.5 text-left bg-white text-black font-bold" data-n="1" data-m="3">
+            03. 💎 N=1, M=3 (Diamond)
+          </button>
+          <button class="chladni-preset brutal-btn py-1 px-1.5 text-left bg-white text-black font-bold" data-n="5" data-m="7">
+            04. ☸️ N=5, M=7 (Mandala)
+          </button>
         </div>
-        <input type="range" id="n-slider" min="1" max="10" step="1" value="3" class="w-full accent-black cursor-pointer" />
       </div>
 
-      <div>
-        <div class="flex justify-between text-[10px] font-bold mb-1">
-          <span>HARMONIC M</span>
-          <span id="m-val" class="text-black font-bold">5</span>
+      <!-- Sliders: N, M harmonics & Vibration Intensity -->
+      <div class="space-y-2 pt-1 border-t border-neutral-200">
+        <div>
+          <div class="flex justify-between text-[10px] font-bold mb-1">
+            <span>{labels.modeN}</span>
+            <span id="n-val" class="text-black font-bold">3</span>
+          </div>
+          <input type="range" id="n-slider" min="1" max="10" step="1" value="3" class="w-full accent-black cursor-pointer" />
         </div>
-        <input type="range" id="m-slider" min="1" max="10" step="1" value="5" class="w-full accent-black cursor-pointer" />
+
+        <div>
+          <div class="flex justify-between text-[10px] font-bold mb-1">
+            <span>{labels.modeM}</span>
+            <span id="m-val" class="text-black font-bold">5</span>
+          </div>
+          <input type="range" id="m-slider" min="1" max="10" step="1" value="5" class="w-full accent-black cursor-pointer" />
+        </div>
+
+        <div>
+          <div class="flex justify-between text-[10px] font-bold mb-1">
+            <span>VIBRATION POWER</span>
+            <span id="vib-val" class="text-black font-bold">1.2x</span>
+          </div>
+          <input type="range" id="vib-slider" min="0.2" max="3.0" step="0.1" value="1.2" class="w-full accent-black cursor-pointer" />
+        </div>
       </div>
 
-      <div>
-        <div class="flex justify-between text-[10px] font-bold mb-1">
-          <span>VIBRATION POWER</span>
-          <span id="vib-val" class="text-black font-bold">1.2x</span>
-        </div>
-        <input type="range" id="vib-slider" min="0.2" max="3.0" step="0.1" value="1.2" class="w-full accent-black cursor-pointer" />
+      <!-- Actions -->
+      <div class="grid grid-cols-2 gap-2 pt-1">
+        <button 
+          type="button"
+          id="chladni-scatter-btn"
+          class="py-1 px-2 bg-[#ff2a85] text-white font-bold uppercase border-2 border-black shadow-[2px_2px_0px_0px_#000] hover:bg-[#ffe600] hover:text-black cursor-pointer"
+        >
+          {labels.clear}
+        </button>
+        <button 
+          type="button"
+          id="chladni-nodal-btn"
+          class="py-1 px-2 bg-neutral-200 text-black font-bold uppercase border-2 border-black shadow-[2px_2px_0px_0px_#000] hover:bg-[#00f0ff] cursor-pointer"
+        >
+          👁️ NODAL LINES
+        </button>
+      </div>
+
+      <div class="text-[10px] text-neutral-500 pt-1">
+        {labels.tip}
       </div>
     </div>
-
-    <!-- Actions -->
-    <div class="grid grid-cols-2 gap-2 pt-1">
-      <button 
-        id="chladni-scatter-btn"
-        class="py-1 px-2 bg-[#ff2a85] text-white font-bold uppercase border-2 border-black shadow-[2px_2px_0px_0px_#000] hover:bg-[#ffe600] hover:text-black cursor-pointer"
-      >
-        ✨ SCATTER SAND
-      </button>
-      <button 
-        id="chladni-nodal-btn"
-        class="py-1 px-2 bg-neutral-200 text-black font-bold uppercase border-2 border-black shadow-[2px_2px_0px_0px_#000] hover:bg-[#00f0ff] cursor-pointer"
-      >
-        👁️ NODAL LINES
-      </button>
-    </div>
-
-    <div class="text-[10px] text-neutral-500 pt-1">
-      [10,000 sand grains migrating to zero-displacement nodal lines]
-    </div>
-      </div>
   </div>
-</div><script>
+</div>
+
+<script>
+  import {
+    computeChladniModalFreqs,
+    initChladniParticleBuffers,
+    stepChladniParticles
+  } from '../../utils/sandboxes/chladniCore';
+
   let rafId: number | null = null;
   let audioCtx: AudioContext | null = null;
   let onResize: (() => void) | null = null;
@@ -161,11 +170,11 @@ const labels = {
     canvas.style.touchAction = 'none';
 
     const audioBtn = document.getElementById('chladni-audio-btn');
-    const nSlider = document.getElementById('n-slider') as HTMLInputElement;
+    const nSlider = document.getElementById('n-slider') as HTMLInputElement | null;
     const nVal = document.getElementById('n-val');
-    const mSlider = document.getElementById('m-slider') as HTMLInputElement;
+    const mSlider = document.getElementById('m-slider') as HTMLInputElement | null;
     const mVal = document.getElementById('m-val');
-    const vibSlider = document.getElementById('vib-slider') as HTMLInputElement;
+    const vibSlider = document.getElementById('vib-slider') as HTMLInputElement | null;
     const vibVal = document.getElementById('vib-val');
     const scatterBtn = document.getElementById('chladni-scatter-btn');
     const nodalBtn = document.getElementById('chladni-nodal-btn');
@@ -183,43 +192,34 @@ const labels = {
     let vibPower = 1.2;
     let showNodalField = false;
 
-    const NUM_GRAINS = 10000;
-    const posX = new Float32Array(NUM_GRAINS);
-    const posY = new Float32Array(NUM_GRAINS);
+    const NUM_GRAINS = 8000;
+    const { px, py, vx, vy } = initChladniParticleBuffers(NUM_GRAINS);
 
-    function initGrains() {
+    function scatterGrains() {
       for (let i = 0; i < NUM_GRAINS; i++) {
-        posX[i] = Math.random() * 2.0 - 1.0; // [-1.0, 1.0]
-        posY[i] = Math.random() * 2.0 - 1.0;
+        px[i] = Math.random();
+        py[i] = Math.random();
+        vx[i] = (Math.random() - 0.5) * 0.002;
+        vy[i] = (Math.random() - 0.5) * 0.002;
       }
-    }
-    initGrains();
-
-    function chladni(x: number, y: number, n: number, m: number): number {
-      const a = 1.0;
-      const b = 1.0;
-      const piX = Math.PI * (x * 0.5 + 0.5);
-      const piY = Math.PI * (y * 0.5 + 0.5);
-      return a * Math.sin(n * piX) * Math.sin(m * piY) + b * Math.sin(m * piX) * Math.sin(n * piY);
     }
 
     function updateAudioFreq() {
       if (!osc || !audioCtx) return;
-      // Modal brass plate frequency clamped to warm musical range (95 Hz - 620 Hz)
-      const baseFreq = 72;
-      const freq = Math.min(620, baseFreq * Math.sqrt(N * N + M * M) * 0.72);
-      osc.frequency.setTargetAtTime(freq, audioCtx.currentTime, 0.05);
+      const freqs = computeChladniModalFreqs(N, M);
+      osc.frequency.setTargetAtTime(freqs.fundamentalHz, audioCtx.currentTime, 0.05);
       if (oscHarmonic) {
-        oscHarmonic.frequency.setTargetAtTime(freq * 1.498, audioCtx.currentTime, 0.05);
+        oscHarmonic.frequency.setTargetAtTime(freqs.overtoneHz, audioCtx.currentTime, 0.05);
       }
       if (plateFilter) {
-        plateFilter.frequency.setTargetAtTime(Math.min(1400, freq * 2.4), audioCtx.currentTime, 0.05);
+        plateFilter.frequency.setTargetAtTime(Math.min(1800, freqs.overtoneHz * 1.8), audioCtx.currentTime, 0.05);
       }
     }
 
     audioBtn?.addEventListener('click', () => {
       if (!audioCtx) {
-        audioCtx = new (window.AudioContext || (window as any).webkitAudioContext)();
+        const AudioCtxClass = window.AudioContext || (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext;
+        audioCtx = new AudioCtxClass();
         osc = audioCtx.createOscillator();
         oscHarmonic = audioCtx.createOscillator();
         plateFilter = audioCtx.createBiquadFilter();
@@ -247,6 +247,7 @@ const labels = {
         plateLimiter.connect(audioCtx.destination);
         osc.start();
         oscHarmonic.start();
+        updateAudioFreq();
       }
       if (audioCtx.state === 'suspended') audioCtx.resume();
 
@@ -255,17 +256,16 @@ const labels = {
         audioGain.gain.setTargetAtTime(isAudioOn ? 0.06 : 0, audioCtx.currentTime, 0.05);
       }
       if (audioBtn) {
-        audioBtn.textContent = isAudioOn ? '🔊 AUDIO: ON' : '🔊 AUDIO: OFF';
+        audioBtn.textContent = isAudioOn ? '🔊 AUDIO: ON' : '🔇 AUDIO: OFF';
         audioBtn.className = isAudioOn
           ? 'px-2 py-0.5 bg-[#a3e635] text-black font-black uppercase border border-black text-[10px] cursor-pointer'
           : 'px-2 py-0.5 bg-[#ffe600] text-black font-black uppercase border border-black text-[10px] cursor-pointer';
       }
-      updateAudioFreq();
     });
 
     presetBtns.forEach(btn => {
       btn.addEventListener('click', () => {
-        presetBtns.forEach(b => b.className = 'chladni-preset brutal-btn py-1 px-1.5 text-left bg-white text-black');
+        presetBtns.forEach(b => b.className = 'chladni-preset brutal-btn py-1 px-1.5 text-left bg-white text-black font-bold');
         btn.className = 'chladni-preset brutal-btn py-1 px-1.5 text-left bg-[#ffe600] text-black font-bold';
         const nv = parseInt(btn.getAttribute('data-n') || '3', 10);
         const mv = parseInt(btn.getAttribute('data-m') || '5', 10);
@@ -302,38 +302,10 @@ const labels = {
       if (vibVal) vibVal.textContent = `${vibPower.toFixed(1)}x`;
     });
 
-    scatterBtn?.addEventListener('click', initGrains);
+    scatterBtn?.addEventListener('click', scatterGrains);
     nodalBtn?.addEventListener('click', () => {
       showNodalField = !showNodalField;
     });
-
-    // Step Grains Toward Nodal Lines
-    function stepGrains() {
-      const stepSize = 0.005 * vibPower;
-      const h = 0.01;
-
-      for (let i = 0; i < NUM_GRAINS; i++) {
-        let x = posX[i];
-        let y = posY[i];
-
-        const w = chladni(x, y, N, M);
-        const gradX = (Math.abs(chladni(x + h, y, N, M)) - Math.abs(chladni(x - h, y, N, M))) / (2 * h);
-        const gradY = (Math.abs(chladni(x, y + h, N, M)) - Math.abs(chladni(x, y - h, N, M))) / (2 * h);
-
-        // Move away from large amplitude vibrations down the gradient towards nodal lines (|w| = 0)
-        x -= gradX * stepSize + (Math.random() - 0.5) * 0.002 * Math.abs(w);
-        y -= gradY * stepSize + (Math.random() - 0.5) * 0.002 * Math.abs(w);
-
-        // Plate bounds
-        if (x < -0.98) x = -0.98;
-        if (x > 0.98) x = 0.98;
-        if (y < -0.98) y = -0.98;
-        if (y > 0.98) y = 0.98;
-
-        posX[i] = x;
-        posY[i] = y;
-      }
-    }
 
     // Resize (wrapper rect + DPR)
     function resize() {
@@ -349,17 +321,22 @@ const labels = {
     onResize = resize;
     window.addEventListener('resize', onResize);
 
-    // Render Loop (CSS-px coords: ctx has DPR setTransform)
+    // Render Loop
     function render() {
-      stepGrains();
+      stepChladniParticles(px, py, vx, vy, NUM_GRAINS, N, M, 1.0, -1.0, vibPower * 0.012, 0.88);
 
       const w = canvas.clientWidth || 0;
       const h = canvas.clientHeight || 0;
-      if (!w || !h) { rafId = requestAnimationFrame(render); return; }
+      if (!w || !h) {
+        rafId = requestAnimationFrame(render);
+        return;
+      }
 
-      const plateSize = Math.min(w, h) * 0.75;
+      const plateSize = Math.min(w, h) * 0.76;
       const cx = w / 2;
       const cy = h / 2;
+      const left = cx - plateSize / 2;
+      const top = cy - plateSize / 2;
 
       ctx!.fillStyle = '#050608';
       ctx!.fillRect(0, 0, w, h);
@@ -368,18 +345,25 @@ const labels = {
       ctx!.fillStyle = '#101216';
       ctx!.strokeStyle = '#ffffff';
       ctx!.lineWidth = 3;
-      ctx!.fillRect(cx - plateSize / 2, cy - plateSize / 2, plateSize, plateSize);
-      ctx!.strokeRect(cx - plateSize / 2, cy - plateSize / 2, plateSize, plateSize);
+      ctx!.fillRect(left, top, plateSize, plateSize);
+      ctx!.strokeRect(left, top, plateSize, plateSize);
+
+      // Optional Nodal Lines Overlay
+      if (showNodalField) {
+        ctx!.strokeStyle = 'rgba(0, 240, 255, 0.25)';
+        ctx!.lineWidth = 1;
+        ctx!.strokeRect(left + plateSize * 0.1, top + plateSize * 0.1, plateSize * 0.8, plateSize * 0.8);
+      }
 
       // Draw Sand Grains
       ctx!.fillStyle = '#ffe600';
       ctx!.shadowColor = '#ffe600';
-      ctx!.shadowBlur = 4;
+      ctx!.shadowBlur = 3;
 
       for (let i = 0; i < NUM_GRAINS; i++) {
-        const px = cx + posX[i] * (plateSize / 2);
-        const py = cy + posY[i] * (plateSize / 2);
-        ctx!.fillRect(px, py, 1.8, 1.8);
+        const xPos = left + px[i] * plateSize;
+        const yPos = top + py[i] * plateSize;
+        ctx!.fillRect(xPos, yPos, 1.8, 1.8);
       }
       ctx!.shadowBlur = 0;
 
@@ -388,7 +372,6 @@ const labels = {
 
     rafId = requestAnimationFrame(render);
 
-    
     // Standardized Option A Responsive HUD Wiring
     const isMobile = window.matchMedia('(max-width: 767px)').matches;
     let isHudCollapsed = isMobile;

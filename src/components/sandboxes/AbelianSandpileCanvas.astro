@@ -11,27 +11,28 @@ const labels = {
     title: "ABELIAN KUM YIĞINI",
     clear: "🧹 IZGARAYI TEMİZLE",
     centerDrop: "⏳ MERKEZE DÖK",
+    fractalRain: "🌧️ FRAKTAL YAĞMUR",
     tip: "💡 İPUCU: İmleçte kum yığını bırakmak için tuvale tıklayın, iz bırakmak için sürükleyin."
   },
   en: {
     title: "ABELIAN SANDPILE MODEL",
     clear: "🧹 CLEAR GRID",
     centerDrop: "⏳ DROP AT CENTER",
+    fractalRain: "🌧️ FRACTAL RAIN",
     tip: "💡 TIP: Click the canvas to drop sand at the cursor, drag to pour a trail."
   }
 }[lang === 'en' ? 'en' : 'tr'];
 ---
 
 <div class="relative w-full brutal-border-thick bg-[#050608] select-none flex flex-col md:block" id="sandpile-container" data-sandbox-container="sandpile">
-    <!-- Interactive 2D Canvas Wrapper -->
+  <!-- Interactive 2D Canvas Wrapper -->
   <div class="sandbox-canvas-wrapper relative w-full h-[450px] sm:h-[550px] md:h-[650px] overflow-hidden flex-1">
     <canvas id="sandpile-canvas" class="w-full h-full block cursor-crosshair"></canvas>
   </div>
 
   <!-- Brutalist Floating HUD Control Panel -->
-    <!-- Brutalist Floating HUD Control Panel -->
   <div id="sandpile-hud" class="sandbox-hud w-full border-t-2 border-black bg-white/95 text-black p-3 sm:p-4 font-mono text-xs z-20 md:absolute md:top-4 md:left-4 md:w-auto md:max-w-sm md:max-h-[85%] md:overflow-y-auto no-scrollbar md:border-2 md:shadow-[4px_4px_0px_0px_#000] md:backdrop-blur transition-all">
-        <!-- Header (Always visible) -->
+    <!-- Header (Always visible) -->
     <div id="sandpile-hud-header" class="flex items-center justify-between border-b-2 border-black pb-2 mb-3 cursor-pointer select-none">
       <div class="font-black text-sm uppercase flex items-center space-x-1.5 truncate">
         <span class="w-2.5 h-2.5 bg-[#ffe600] inline-block border border-black animate-pulse"></span>
@@ -53,80 +54,98 @@ const labels = {
 
     <!-- Collapsible Controls Body -->
     <div id="sandpile-hud-body" class="space-y-3">
-
-    <!-- Mode Selector -->
-    <div>
-      <label class="block font-bold uppercase text-[10px] text-neutral-600 mb-1">
-        // GRAIN INJECTION MODE
-      </label>
-      <div class="grid grid-cols-2 gap-1 text-[10px]">
-        <button class="sp-mode brutal-btn py-1 px-1.5 text-left bg-[#ffe600] text-black" data-mode="center">
-          {labels.centerDrop}
-        </button>
-        <button class="sp-mode brutal-btn py-1 px-1.5 text-left bg-white text-black" data-mode="rain">
-          🌧️ FRACTAL RAIN
-        </button>
-      </div>
-    </div>
-
-    <!-- Palette Selector -->
-    <div>
-      <label class="block font-bold uppercase text-[10px] text-neutral-600 mb-1">
-        // COLOR PALETTE
-      </label>
-      <div class="grid grid-cols-3 gap-1 text-[10px]">
-        <button class="sp-pal brutal-btn py-1 text-center bg-[#ffe600] text-black font-bold" data-pal="neon">
-          NEON
-        </button>
-        <button class="sp-pal brutal-btn py-1 text-center bg-white text-black font-bold" data-pal="fire">
-          FIRE
-        </button>
-        <button class="sp-pal brutal-btn py-1 text-center bg-white text-black font-bold" data-pal="matrix">
-          CYBER
-        </button>
-      </div>
-    </div>
-
-    <!-- Speed & Burst Controls -->
-    <div class="space-y-2 pt-1 border-t border-neutral-200">
+      <!-- Preset Injections -->
       <div>
-        <div class="flex justify-between text-[10px] font-bold mb-1">
-          <span>SUB-STEPS / FRAME</span>
-          <span id="speed-val" class="text-black font-bold">25x</span>
+        <label class="block font-bold uppercase text-[10px] text-neutral-600 mb-1">
+          // CRITICAL PRESETS
+        </label>
+        <div class="grid grid-cols-2 gap-1 text-[10px]">
+          <button class="sp-mode brutal-btn py-1 px-1.5 text-left bg-[#ffe600] text-black font-bold" data-mode="center">
+            {labels.centerDrop}
+          </button>
+          <button class="sp-mode brutal-btn py-1 px-1.5 text-left bg-white text-black" data-mode="rain">
+            {labels.fractalRain}
+          </button>
+          <button class="sp-preset brutal-btn py-1 px-1.5 text-left bg-white text-black" data-preset="maxStable">
+            ⚡ MAX STABLE (3)
+          </button>
+          <button class="sp-preset brutal-btn py-1 px-1.5 text-left bg-white text-black" data-preset="corners">
+            🏰 4 CORNERS
+          </button>
         </div>
-        <input type="range" id="speed-slider" min="1" max="60" step="2" value="25" class="w-full accent-black cursor-pointer" />
       </div>
 
-      <div class="text-[10px] font-mono flex items-center justify-between text-neutral-600">
-        <span>TOTAL TOPPLES:</span>
-        <strong id="topple-counter" class="text-black font-black">0</strong>
+      <!-- Palette Selector -->
+      <div>
+        <label class="block font-bold uppercase text-[10px] text-neutral-600 mb-1">
+          // COLOR PALETTE
+        </label>
+        <div class="grid grid-cols-3 gap-1 text-[10px]">
+          <button class="sp-pal brutal-btn py-1 text-center bg-[#ffe600] text-black font-bold" data-pal="0">
+            NEON
+          </button>
+          <button class="sp-pal brutal-btn py-1 text-center bg-white text-black font-bold" data-pal="1">
+            FIRE
+          </button>
+          <button class="sp-pal brutal-btn py-1 text-center bg-white text-black font-bold" data-pal="2">
+            CYBER
+          </button>
+        </div>
+      </div>
+
+      <!-- Speed & Stats -->
+      <div class="space-y-2 pt-1 border-t border-neutral-200">
+        <div>
+          <div class="flex justify-between text-[10px] font-bold mb-1">
+            <span>SUB-STEPS / FRAME</span>
+            <span id="speed-val" class="text-black font-bold">25x</span>
+          </div>
+          <input type="range" id="speed-slider" min="1" max="60" step="2" value="25" class="w-full accent-black cursor-pointer" />
+        </div>
+
+        <div class="text-[10px] font-mono flex items-center justify-between text-neutral-600">
+          <span>TOTAL TOPPLES:</span>
+          <strong id="topple-counter" class="text-black font-black">0</strong>
+        </div>
+        <div class="text-[10px] font-mono flex items-center justify-between text-neutral-600">
+          <span>DISSIPATED GRAINS:</span>
+          <strong id="dissipated-counter" class="text-black font-black">0</strong>
+        </div>
+      </div>
+
+      <!-- Actions -->
+      <div class="grid grid-cols-2 gap-2 pt-1">
+        <button 
+          id="burst-sand-btn"
+          class="py-1 px-2 bg-[#ff2a85] text-white font-bold uppercase border-2 border-black shadow-[2px_2px_0px_0px_#000] hover:bg-[#ffe600] hover:text-black cursor-pointer"
+        >
+          💥 +15K GRAINS
+        </button>
+        <button 
+          id="clear-sand-btn"
+          class="py-1 px-2 bg-neutral-200 text-black font-bold uppercase border-2 border-black shadow-[2px_2px_0px_0px_#000] hover:bg-[#ff2a85] hover:text-white cursor-pointer"
+        >
+          {labels.clear}
+        </button>
+      </div>
+
+      <div class="text-[10px] text-neutral-500 pt-1">
+        {labels.tip}
       </div>
     </div>
-
-    <!-- Actions -->
-    <div class="grid grid-cols-2 gap-2 pt-1">
-      <button 
-        id="burst-sand-btn"
-        class="py-1 px-2 bg-[#ff2a85] text-white font-bold uppercase border-2 border-black shadow-[2px_2px_0px_0px_#000] hover:bg-[#ffe600] hover:text-black cursor-pointer"
-      >
-        💥 +10K GRAINS
-      </button>
-      <button 
-        id="clear-sand-btn"
-        class="py-1 px-2 bg-neutral-200 text-black font-bold uppercase border-2 border-black shadow-[2px_2px_0px_0px_#000] hover:bg-[#ff2a85] hover:text-white cursor-pointer"
-      >
-        {labels.clear}
-      </button>
-    </div>
-
-    <div class="text-[10px] text-neutral-500 pt-1">
-      {labels.tip}
-    </div>
-      </div>
   </div>
-</div><script>
+</div>
+
+<script>
+  import {
+    stepSandpileTopple,
+    seedSandpilePreset,
+    renderSandpileToRgba
+  } from '../../utils/sandboxes/sandpileCore';
+
   let rafId: number | null = null;
   let onResize: (() => void) | null = null;
+  let onKeyDown: ((e: KeyboardEvent) => void) | null = null;
 
   function initSandpile() {
     const container = document.getElementById('sandpile-container');
@@ -140,6 +159,10 @@ const labels = {
       window.removeEventListener('resize', onResize);
       onResize = null;
     }
+    if (onKeyDown) {
+      window.removeEventListener('keydown', onKeyDown);
+      onKeyDown = null;
+    }
 
     const ctx = canvas.getContext('2d');
     if (!ctx) return;
@@ -147,9 +170,11 @@ const labels = {
     const speedSlider = document.getElementById('speed-slider') as HTMLInputElement;
     const speedVal = document.getElementById('speed-val');
     const toppleCounter = document.getElementById('topple-counter');
+    const dissipatedCounter = document.getElementById('dissipated-counter');
     const burstBtn = document.getElementById('burst-sand-btn');
     const clearBtn = document.getElementById('clear-sand-btn');
     const modeBtns = document.querySelectorAll('.sp-mode');
+    const presetBtns = document.querySelectorAll('.sp-preset');
     const palBtns = document.querySelectorAll('.sp-pal');
 
     const GRID_SIZE = 180;
@@ -157,38 +182,44 @@ const labels = {
     let nextGrid = new Int32Array(GRID_SIZE * GRID_SIZE);
 
     let mode: 'center' | 'rain' = 'center';
-    let palette = 'neon';
+    let paletteId = 0;
     let subSteps = 25;
     let totalTopples = 0;
+    let totalDissipated = 0;
 
-    function IX(x: number, y: number) {
-      return y * GRID_SIZE + x;
-    }
+    seedSandpilePreset(grid, GRID_SIZE, GRID_SIZE, 'tower');
 
-    function initCenterDrop(grains = 60000) {
-      grid.fill(0);
-      const mid = Math.floor(GRID_SIZE / 2);
-      grid[IX(mid, mid)] = grains;
-      totalTopples = 0;
-    }
-
-    initCenterDrop();
-
-    modeBtns.forEach(btn => {
+    modeBtns.forEach((btn) => {
       btn.addEventListener('click', () => {
-        modeBtns.forEach(b => b.className = 'sp-mode brutal-btn py-1 px-1.5 text-left bg-white text-black');
-        btn.className = 'sp-mode brutal-btn py-1 px-1.5 text-left bg-[#ffe600] text-black';
-        mode = btn.getAttribute('data-mode') as 'center' | 'rain';
-        if (mode === 'center') initCenterDrop();
-        else grid.fill(0);
+        modeBtns.forEach((b) => (b.className = 'sp-mode brutal-btn py-1 px-1.5 text-left bg-white text-black'));
+        btn.className = 'sp-mode brutal-btn py-1 px-1.5 text-left bg-[#ffe600] text-black font-bold';
+        mode = (btn.getAttribute('data-mode') || 'center') as 'center' | 'rain';
+        if (mode === 'center') {
+          seedSandpilePreset(grid, GRID_SIZE, GRID_SIZE, 'tower');
+          totalTopples = 0;
+          totalDissipated = 0;
+        } else {
+          grid.fill(0);
+        }
       });
     });
 
-    palBtns.forEach(btn => {
+    presetBtns.forEach((btn) => {
       btn.addEventListener('click', () => {
-        palBtns.forEach(b => b.className = 'sp-pal brutal-btn py-1 text-center bg-white text-black font-bold');
+        const p = btn.getAttribute('data-preset') as 'maxStable' | 'corners';
+        if (p) {
+          seedSandpilePreset(grid, GRID_SIZE, GRID_SIZE, p);
+          totalTopples = 0;
+          totalDissipated = 0;
+        }
+      });
+    });
+
+    palBtns.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        palBtns.forEach((b) => (b.className = 'sp-pal brutal-btn py-1 text-center bg-white text-black font-bold'));
         btn.className = 'sp-pal brutal-btn py-1 text-center bg-[#ffe600] text-black font-bold';
-        palette = btn.getAttribute('data-pal') || 'neon';
+        paletteId = parseInt(btn.getAttribute('data-pal') || '0', 10) || 0;
       });
     });
 
@@ -201,78 +232,55 @@ const labels = {
 
     burstBtn?.addEventListener('click', () => {
       const mid = Math.floor(GRID_SIZE / 2);
-      grid[IX(mid, mid)] += 15000;
+      grid[mid * GRID_SIZE + mid] += 15000;
     });
 
     clearBtn?.addEventListener('click', () => {
       grid.fill(0);
       totalTopples = 0;
+      totalDissipated = 0;
     });
 
-    // Step Simulation (ping-pong buffers: scatter into a zeroed grid, then
-    // swap references — one pass instead of copy+sweep+copy. Open/dissipative
-    // boundary is INTENTIONAL: off-edge grains fall off the pile, which is
-    // required for SOC stationarity. Do not "fix" into conservation.)
-    function step() {
-      nextGrid.fill(0);
-      let toppled = false;
-
-      for (let y = 0; y < GRID_SIZE; y++) {
-        for (let x = 0; x < GRID_SIZE; x++) {
-          const idx = IX(x, y);
-          const num = grid[idx];
-          const count = num >= 4 ? Math.floor(num / 4) : 0;
-          nextGrid[idx] += num - count * 4;
-
-          if (count > 0) {
-            if (x > 0) nextGrid[IX(x - 1, y)] += count;
-            if (x < GRID_SIZE - 1) nextGrid[IX(x + 1, y)] += count;
-            if (y > 0) nextGrid[IX(x, y - 1)] += count;
-            if (y < GRID_SIZE - 1) nextGrid[IX(x, y + 1)] += count;
-
-            totalTopples += count;
-            toppled = true;
-          }
-        }
-      }
-
-      const tmp = grid;
-      grid = nextGrid;
-      nextGrid = tmp;
-
-      if (mode === 'rain' && Math.random() < 0.3) {
-        const rx = Math.floor(Math.random() * (GRID_SIZE - 20) + 10);
-        const ry = Math.floor(Math.random() * (GRID_SIZE - 20) + 10);
-        grid[IX(rx, ry)] += 16;
-      }
-
-      return toppled;
-    }
-
-    // Pointer Interaction: click/tap pours, drag pours a trail
+    // Pointer Interaction: click/drag drops sand
     canvas.style.touchAction = 'none';
-    function pourAt(clientX: number, clientY: number, amount: number) {
+    let isPouring = false;
+
+    function pourAt(clientX: number, clientY: number, amount = 800) {
       const rect = canvas.getBoundingClientRect();
-      const clickX = Math.floor(((clientX - rect.left) / rect.width) * GRID_SIZE);
-      const clickY = Math.floor(((clientY - rect.top) / rect.height) * GRID_SIZE);
-      if (clickX >= 0 && clickX < GRID_SIZE && clickY >= 0 && clickY < GRID_SIZE) {
-        grid[IX(clickX, clickY)] += amount;
+      const x = Math.floor(((clientX - rect.left) / rect.width) * GRID_SIZE);
+      const y = Math.floor(((clientY - rect.top) / rect.height) * GRID_SIZE);
+      if (x >= 0 && x < GRID_SIZE && y >= 0 && y < GRID_SIZE) {
+        grid[y * GRID_SIZE + x] += amount;
       }
     }
-    let pouring = false;
-    canvas.addEventListener('pointerdown', (e) => {
-      pouring = true;
-      canvas.setPointerCapture?.(e.pointerId);
-      pourAt(e.clientX, e.clientY, 4000);
-    });
-    canvas.addEventListener('pointermove', (e) => {
-      if (pouring) pourAt(e.clientX, e.clientY, 1500);
-    });
-    const stopPour = () => { pouring = false; };
-    canvas.addEventListener('pointerup', stopPour);
-    canvas.addEventListener('pointercancel', stopPour);
 
-    // Resize (wrapper rect + DPR; grid itself is fixed 180x180)
+    canvas.addEventListener('pointerdown', (e) => {
+      isPouring = true;
+      canvas.setPointerCapture?.(e.pointerId);
+      pourAt(e.clientX, e.clientY, 1500);
+    });
+
+    canvas.addEventListener('pointermove', (e) => {
+      if (isPouring) {
+        pourAt(e.clientX, e.clientY, 400);
+      }
+    });
+
+    const stopPouring = () => {
+      isPouring = false;
+    };
+    canvas.addEventListener('pointerup', stopPouring);
+    canvas.addEventListener('pointercancel', stopPouring);
+
+    // Offscreen render buffer
+    const offscreen = document.createElement('canvas');
+    offscreen.width = GRID_SIZE;
+    offscreen.height = GRID_SIZE;
+    const offCtx = offscreen.getContext('2d');
+    const imgData = offCtx!.createImageData(GRID_SIZE, GRID_SIZE);
+    const pixels = imgData.data;
+
+    // Resize Handler
     function resize() {
       const host = canvas.parentElement || container;
       const rect = host?.getBoundingClientRect();
@@ -286,86 +294,58 @@ const labels = {
     onResize = resize;
     window.addEventListener('resize', onResize);
 
-    // Offscreen render buffer
-    const offscreen = document.createElement('canvas');
-    offscreen.width = GRID_SIZE;
-    offscreen.height = GRID_SIZE;
-    const offCtx = offscreen.getContext('2d');
-    const imgData = offCtx!.createImageData(GRID_SIZE, GRID_SIZE);
-    const pixels = imgData.data;
+    // Animation Loop
+    const FRAME_MS = 1000 / 60;
+    let acc = 0;
+    let lastTime = performance.now();
 
-    // Palette Colors: 0, 1, 2, 3 grains
-    const colorMaps = {
-      neon: [
-        [5, 6, 8],       // 0 grains: Black background
-        [0, 240, 255],   // 1 grain: Cyan
-        [255, 42, 133],  // 2 grains: Magenta Pink
-        [255, 230, 0]    // 3 grains: Bright Yellow
-      ],
-      fire: [
-        [5, 6, 8],
-        [180, 20, 0],
-        [255, 120, 0],
-        [255, 230, 100]
-      ],
-      matrix: [
-        [5, 6, 8],
-        [16, 185, 129],
-        [163, 230, 53],
-        [255, 255, 255]
-      ]
-    };
+    function render(now = performance.now()) {
+      let delta = now - lastTime;
+      lastTime = now;
+      if (!Number.isFinite(delta) || delta < 0) delta = FRAME_MS;
+      if (delta > 250) delta = 250;
+      acc += delta;
 
-    // Fixed-step accumulator: identical relaxation speed on 60/120 Hz displays
-    const PILE_FRAME_MS = 1000 / 60;
-    let pileAcc = 0;
-    let lastPileStep = performance.now();
-    function render(now: number = performance.now()) {
-      let frameMs = now - lastPileStep;
-      lastPileStep = now;
-      if (!Number.isFinite(frameMs) || frameMs < 0) frameMs = PILE_FRAME_MS;
-      if (frameMs > 250) frameMs = 250;
-      pileAcc += frameMs;
-      let n = 0;
-      while (pileAcc >= PILE_FRAME_MS && n < 4) {
+      let steps = 0;
+      while (acc >= FRAME_MS && steps < 4) {
         for (let s = 0; s < subSteps; s++) {
-          step();
+          const res = stepSandpileTopple(grid, nextGrid, GRID_SIZE, GRID_SIZE, true);
+          totalTopples += res.toppledSites;
+          totalDissipated += res.boundaryDissipated;
+
+          // Swap ping-pong buffers
+          const tmp = grid;
+          grid = nextGrid;
+          nextGrid = tmp;
+
+          if (mode === 'rain' && Math.random() < 0.25) {
+            const rx = Math.floor(Math.random() * (GRID_SIZE - 20) + 10);
+            const ry = Math.floor(Math.random() * (GRID_SIZE - 20) + 10);
+            grid[ry * GRID_SIZE + rx] += 16;
+          }
         }
-        pileAcc -= PILE_FRAME_MS;
-        n++;
+        acc -= FRAME_MS;
+        steps++;
       }
-      if (n === 4) pileAcc = 0;
+      if (steps === 4) acc = 0;
 
-      const activeColors = colorMaps[palette as keyof typeof colorMaps] || colorMaps.neon;
-
-      for (let i = 0; i < grid.length; i++) {
-        const val = grid[i];
-        const pIdx = i * 4;
-        const colorIdx = Math.min(val, 3);
-        const rgb = activeColors[colorIdx];
-
-        pixels[pIdx] = rgb[0];
-        pixels[pIdx + 1] = rgb[1];
-        pixels[pIdx + 2] = rgb[2];
-        pixels[pIdx + 3] = 255;
-      }
-
+      // Render to pixels
+      renderSandpileToRgba(grid, pixels, paletteId);
       offCtx!.putImageData(imgData, 0, 0);
 
+      const renderW = canvas.clientWidth || canvas.width;
+      const renderH = canvas.clientHeight || canvas.height;
       ctx!.imageSmoothingEnabled = false;
-      ctx!.drawImage(offscreen, 0, 0, canvas.clientWidth || canvas.width, canvas.clientHeight || canvas.height);
+      ctx!.drawImage(offscreen, 0, 0, renderW, renderH);
 
-      if (toppleCounter) {
-        toppleCounter.textContent = totalTopples.toLocaleString();
-      }
+      if (toppleCounter) toppleCounter.textContent = totalTopples.toLocaleString();
+      if (dissipatedCounter) dissipatedCounter.textContent = totalDissipated.toLocaleString();
 
       rafId = requestAnimationFrame(render);
     }
-
     rafId = requestAnimationFrame(render);
 
-    
-    // Standardized Option A Responsive HUD Wiring
+    // Brutalist HUD Collapse Wiring
     const isMobile = window.matchMedia('(max-width: 767px)').matches;
     let isHudCollapsed = isMobile;
     const hudHeader = document.getElementById('sandpile-hud-header');
@@ -394,7 +374,7 @@ const labels = {
       toggleHud();
     });
 
-    const onKeyDown = (e: KeyboardEvent) => {
+    onKeyDown = (e: KeyboardEvent) => {
       if (e.key === 'Tab') {
         const target = e.target as HTMLElement | null;
         if (target && (target.tagName === 'INPUT' || target.tagName === 'TEXTAREA' || target.tagName === 'SELECT')) return;
@@ -406,7 +386,7 @@ const labels = {
 
     const cleanup = () => {
       if (rafId !== null) cancelAnimationFrame(rafId);
-      window.removeEventListener('keydown', onKeyDown);
+      if (onKeyDown) window.removeEventListener('keydown', onKeyDown);
       if (onResize) {
         window.removeEventListener('resize', onResize);
         onResize = null;

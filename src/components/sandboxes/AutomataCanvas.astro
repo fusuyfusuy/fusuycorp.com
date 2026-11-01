@@ -347,6 +347,16 @@ const labels = {
 </div>
 
 <script>
+  import {
+    parseLifeRuleString,
+    stepDiscreteAutomata,
+    stepLeniaContinuous,
+    stepWireworldAutomata,
+    stepCyclicAutomata,
+    stepTurmiteAgents,
+    type TurmiteAgent
+  } from '../../utils/sandboxes/automataCore';
+
   let rafId: number | null = null;
   let audioCtx: AudioContext | null = null;
   let audioMuted = true;
@@ -377,14 +387,7 @@ const labels = {
     let nextLeniaField: Float32Array;
 
     // Turmite state
-    interface Turmite {
-      x: number;
-      y: number;
-      dir: number; // 0=Up, 1=Right, 2=Down, 3=Left
-      color: string;
-      rules: string; // e.g. "RL" or "LLRR"
-    }
-    let turmites: Turmite[] = [];
+    let turmites: TurmiteAgent[] = [];
 
     let generation = 0;
     let isRunning = true;
@@ -393,29 +396,14 @@ const labels = {
     let isPlusMode = container.getAttribute('data-plus-active') === 'true';
     let currentRegime: 'standard' | 'lenia' | 'brians' | 'turmites' | 'wireworld' | 'cyclic' = 'standard';
     let currentRule = 'conway';
-    let customBirth = [3];
-    let customSurvive = [2, 3];
+    let activeRuleConfig = parseLifeRuleString('B3/S23');
     const trailToggleInput = document.getElementById('trail-toggle') as HTMLInputElement | null;
     let showTrails = trailToggleInput ? trailToggleInput.checked : false;
 
     // Lenia Hyperparameters (Orbium Soliton kernel)
-    const LENIA_R = 10;
     const LENIA_MU = 0.15;
     const LENIA_SIGMA = 0.035;
     const LENIA_DT = 0.15;
-    // Precomputed annular kernel taps: weight depends only on (dr,dc)
-    const LENIA_TAPS: { dr: number; dc: number; w: number }[] = [];
-    let LENIA_WEIGHT_SUM = 0;
-    for (let tdr = -LENIA_R; tdr <= LENIA_R; tdr += 2) {
-      for (let tdc = -LENIA_R; tdc <= LENIA_R; tdc += 2) {
-        const tdist = Math.sqrt(tdr * tdr + tdc * tdc);
-        if (tdist <= LENIA_R) {
-          const tw = Math.exp(-Math.pow((tdist / LENIA_R - 0.5) / 0.15, 2));
-          LENIA_TAPS.push({ dr: tdr, dc: tdc, w: tw });
-          LENIA_WEIGHT_SUM += tw;
-        }
-      }
-    }
 
     // WebAudio Harmonic Engine
     const PENTATONIC_FREQS = [261.63, 293.66, 329.63, 392.00, 440.00, 523.25, 587.33, 659.25, 783.99, 880.00, 1046.50];
@@ -468,14 +456,6 @@ const labels = {
       } catch {}
     }
 
-    function parseBsRule(str: string) {
-      const match = str.toUpperCase().match(/B([0-8]*)\/S([0-8]*)/);
-      if (match) {
-        customBirth = match[1].split('').map(Number);
-        customSurvive = match[2].split('').map(Number);
-      }
-    }
-
     function resize() {
       if (!canvas || !container) return;
       const oldCols = cols;
@@ -525,81 +505,27 @@ const labels = {
       return wrappedR * cols + wrappedC;
     }
 
-    function countNeighbors(c: number, r: number): number {
-      let count = 0;
-      for (let dr = -1; dr <= 1; dr++) {
-        for (let dc = -1; dc <= 1; dc++) {
-          if (dr === 0 && dc === 0) continue;
-          if (grid[getIndex(c + dc, r + dr)] > 0) count++;
-        }
-      }
-      return count;
-    }
-
-    // Step Standard Moore Automata
+    // Step Standard Moore Automata via automataCore
     function stepStandard() {
-      let liveCount = 0;
-      let births = 0;
+      const { population, births } = stepDiscreteAutomata(
+        grid,
+        nextGrid,
+        cellAge,
+        cols,
+        rows,
+        activeRuleConfig.birthMask,
+        activeRuleConfig.surviveMask,
+        activeRuleConfig.states
+      );
 
-      for (let r = 0; r < rows; r++) {
-        for (let c = 0; c < cols; c++) {
-          const idx = r * cols + c;
-          const alive = grid[idx] > 0;
-          const n = countNeighbors(c, r);
-          let willLive = 0;
-
-          if (currentRule === 'custom') {
-            if (alive && customSurvive.includes(n)) willLive = 1;
-            else if (!alive && customBirth.includes(n)) willLive = 1;
-          } else {
-            switch (currentRule) {
-              case 'conway':
-                if (alive && (n === 2 || n === 3)) willLive = 1;
-                else if (!alive && n === 3) willLive = 1;
-                break;
-              case 'highlife':
-                if (alive && (n === 2 || n === 3)) willLive = 1;
-                else if (!alive && (n === 3 || n === 6)) willLive = 1;
-                break;
-              case 'seeds':
-                if (!alive && n === 2) willLive = 1;
-                break;
-              case 'daynight':
-                if (alive && [3, 4, 6, 7, 8].includes(n)) willLive = 1;
-                else if (!alive && [3, 6, 7, 8].includes(n)) willLive = 1;
-                break;
-              case 'mazectric':
-                if (alive && [1, 2, 3, 4, 5].includes(n)) willLive = 1;
-                else if (!alive && n === 3) willLive = 1;
-                break;
-              case 'life-without-death':
-                if (alive || n === 3) willLive = 1;
-                break;
-              case 'morley':
-                if (alive && (n === 2 || n === 4 || n === 5)) willLive = 1;
-                else if (!alive && (n === 3 || n === 6 || n === 8)) willLive = 1;
-                break;
-              case 'diamoeba':
-                if (alive && [5, 6, 7, 8].includes(n)) willLive = 1;
-                else if (!alive && [3, 5, 6, 7, 8].includes(n)) willLive = 1;
-                break;
-            }
-          }
-
-          nextGrid[idx] = willLive;
-          if (willLive) {
-            liveCount++;
-            cellAge[idx] = Math.min(65500, (cellAge[idx] || 0) + 1);
-            trailField[idx] = 1.0;
-            if (!alive) births++;
-          } else {
-            cellAge[idx] = 0;
-            trailField[idx] = Math.max(0, trailField[idx] * 0.94);
-          }
+      for (let i = 0; i < grid.length; i++) {
+        if (nextGrid[i] > 0) {
+          trailField[i] = 1.0;
+        } else {
+          trailField[i] = Math.max(0, trailField[i] * 0.94);
         }
       }
 
-      // Buffer Swap
       const temp = grid;
       grid = nextGrid;
       nextGrid = temp;
@@ -609,46 +535,19 @@ const labels = {
         playTone(PENTATONIC_FREQS[toneIdx], 0.1, 0.025);
       }
 
-      updateStats(liveCount);
+      updateStats(population);
     }
 
-    // Step Brian's Brain (3 States: 0=Rest, 1=Firing, 2=Refractory)
+    // Step Brian's Brain via automataCore
     function stepBriansBrain() {
-      let activeCount = 0;
-      for (let r = 0; r < rows; r++) {
-        for (let c = 0; c < cols; c++) {
-          const idx = r * cols + c;
-          const state = grid[idx];
-          let nextState = 0;
-
-          if (state === 0) {
-            // Count firing neighbors (State 1)
-            let firingNeighbors = 0;
-            for (let dr = -1; dr <= 1; dr++) {
-              for (let dc = -1; dc <= 1; dc++) {
-                if (dr === 0 && dc === 0) continue;
-                if (grid[getIndex(c + dc, r + dr)] === 1) firingNeighbors++;
-              }
-            }
-            if (firingNeighbors === 2) {
-              nextState = 1;
-            }
-          } else if (state === 1) {
-            nextState = 2; // Refractory
-          } else if (state === 2) {
-            nextState = 0; // Ready / Rest
-          }
-
-          nextGrid[idx] = nextState;
-          if (nextState === 1) {
-            activeCount++;
-            trailField[idx] = 1.0;
-          } else if (nextState === 2) {
-            activeCount++;
-            trailField[idx] = Math.max(0, trailField[idx] * 0.95);
-          } else {
-            trailField[idx] = Math.max(0, trailField[idx] * 0.9);
-          }
+      const { population } = stepDiscreteAutomata(grid, nextGrid, cellAge, cols, rows, 1 << 2, 0, 3);
+      for (let i = 0; i < grid.length; i++) {
+        if (nextGrid[i] === 1) {
+          trailField[i] = 1.0;
+        } else if (nextGrid[i] === 2) {
+          trailField[i] = Math.max(0, trailField[i] * 0.95);
+        } else {
+          trailField[i] = Math.max(0, trailField[i] * 0.9);
         }
       }
 
@@ -656,163 +555,48 @@ const labels = {
       grid = nextGrid;
       nextGrid = temp;
 
-      if (activeCount > 0 && Math.random() < 0.25) {
+      if (population > 0 && Math.random() < 0.25) {
         const f = PENTATONIC_FREQS[(generation % PENTATONIC_FREQS.length)];
         playTone(f * 1.5, 0.08, 0.02);
       }
-      updateStats(activeCount);
+      updateStats(population);
     }
 
-    // Step Wireworld (4 States: 0=Empty, 1=Head, 2=Tail, 3=Conductor)
+    // Step Wireworld via automataCore
     function stepWireworld() {
-      let activeCount = 0;
-      for (let r = 0; r < rows; r++) {
-        for (let c = 0; c < cols; c++) {
-          const idx = r * cols + c;
-          const state = grid[idx];
-          let nextState = 0;
-
-          if (state === 0) {
-            nextState = 0;
-          } else if (state === 1) {
-            nextState = 2; // Head -> Tail
-            activeCount++;
-          } else if (state === 2) {
-            nextState = 3; // Tail -> Conductor
-          } else if (state === 3) {
-            // Conductor -> Head if 1 or 2 neighbors are heads
-            let heads = 0;
-            for (let dr = -1; dr <= 1; dr++) {
-              for (let dc = -1; dc <= 1; dc++) {
-                if (dr === 0 && dc === 0) continue;
-                if (grid[getIndex(c + dc, r + dr)] === 1) heads++;
-              }
-            }
-            nextState = (heads === 1 || heads === 2) ? 1 : 3;
-            if (nextState === 1) activeCount++;
-          }
-
-          nextGrid[idx] = nextState;
-        }
+      const { activeHeads } = stepWireworldAutomata(grid, nextGrid, cols, rows);
+      if (activeHeads > 0 && Math.random() < 0.3) {
+        playTone(440 + (activeHeads % 5) * 110, 0.06, 0.02);
       }
-
-      const temp = grid;
-      grid = nextGrid;
-      nextGrid = temp;
-
-      if (activeCount > 0 && Math.random() < 0.3) {
-        playTone(440 + (activeCount % 5) * 110, 0.06, 0.02);
-      }
-      updateStats(activeCount);
+      updateStats(activeHeads);
     }
 
-    // Step 5-Species Cyclic Automata
+    // Step 5-Species Cyclic Automata via automataCore
     function stepCyclic() {
-      const THRESHOLD = 1;
-      let changes = 0;
-
-      for (let r = 0; r < rows; r++) {
-        for (let c = 0; c < cols; c++) {
-          const idx = r * cols + c;
-          const current = grid[idx];
-          const target = (current + 1) % 5;
-          let count = 0;
-
-          for (let dr = -1; dr <= 1; dr++) {
-            for (let dc = -1; dc <= 1; dc++) {
-              if (dr === 0 && dc === 0) continue;
-              if (grid[getIndex(c + dc, r + dr)] === target) count++;
-            }
-          }
-
-          if (count >= THRESHOLD) {
-            nextGrid[idx] = target;
-            changes++;
-          } else {
-            nextGrid[idx] = current;
-          }
-        }
-      }
-
-      const temp = grid;
-      grid = nextGrid;
-      nextGrid = temp;
-
-      if (changes > 20 && Math.random() < 0.2) {
+      const { changedCount } = stepCyclicAutomata(grid, nextGrid, cols, rows, 5, 1);
+      if (changedCount > 20 && Math.random() < 0.2) {
         const tone = PENTATONIC_FREQS[generation % PENTATONIC_FREQS.length];
         playTone(tone, 0.12, 0.015);
       }
-      updateStats(changes);
+      updateStats(changedCount);
     }
 
-    // Step Turmites (Multi-Ant Walkers)
+    // Step Turmites via automataCore
     function stepTurmites() {
-      const DIRS = [[0, -1], [1, 0], [0, 1], [-1, 0]]; // Up, Right, Down, Left
-
-      for (const ant of turmites) {
-        const idx = getIndex(ant.x, ant.y);
-        const state = grid[idx];
-        const ruleChar = ant.rules[state % ant.rules.length] || 'R';
-
-        // Turn
-        if (ruleChar === 'R') {
-          ant.dir = (ant.dir + 1) % 4;
-        } else if (ruleChar === 'L') {
-          ant.dir = (ant.dir + 3) % 4;
-        } else if (ruleChar === 'U') {
-          ant.dir = (ant.dir + 2) % 4;
-        }
-
-        // Change color state
-        const nextState = (state + 1) % 8;
-        grid[idx] = nextState;
-        trailField[idx] = 1.0;
-
-        // Move forward
-        const [dx, dy] = DIRS[ant.dir];
-        ant.x = (ant.x + dx + cols) % cols;
-        ant.y = (ant.y + dy + rows) % rows;
+      stepTurmiteAgents(grid, cols, rows, turmites);
+      for (let i = 0; i < turmites.length; i++) {
+        trailField[turmites[i].y * cols + turmites[i].x] = 1.0;
       }
-
       if (Math.random() < 0.15) {
         playTone(523.25 + Math.random() * 200, 0.05, 0.015);
       }
       updateStats(turmites.length);
     }
 
-    // Step Continuous Lenia (Soliton Partial Differential Integration)
+    // Step Continuous Lenia via automataCore
     function stepLenia() {
-      let totalEnergy = 0;
-
-      for (let r = 0; r < rows; r++) {
-        for (let c = 0; c < cols; c++) {
-          const idx = r * cols + c;
-          let sum = 0;
-          let weightSum = 0;
-
-          // Radial Gaussian annular convolution via precomputed taps
-          for (let ti = 0; ti < LENIA_TAPS.length; ti++) {
-            const tap = LENIA_TAPS[ti];
-            const nIdx = getIndex(c + tap.dc, r + tap.dr);
-            sum += leniaField[nIdx] * tap.w;
-          }
-          weightSum = LENIA_WEIGHT_SUM;
-
-          const u = weightSum > 0 ? sum / weightSum : 0;
-          // Growth mapping function G(u)
-          const growth = 2.0 * Math.exp(-Math.pow((u - LENIA_MU) / (Math.SQRT2 * LENIA_SIGMA), 2)) - 1.0;
-          const currentVal = leniaField[idx];
-          const nextVal = Math.min(1.0, Math.max(0.0, currentVal + LENIA_DT * growth));
-
-          nextLeniaField[idx] = nextVal;
-          totalEnergy += nextVal;
-        }
-      }
-
-      const temp = leniaField;
-      leniaField = nextLeniaField;
-      nextLeniaField = temp;
-
+      const { meanMass } = stepLeniaContinuous(leniaField, nextLeniaField, cols, rows, LENIA_MU, LENIA_SIGMA, LENIA_DT);
+      const totalEnergy = meanMass * (cols * rows);
       if (totalEnergy > 10 && Math.random() < 0.2) {
         playTone(329.63 + (totalEnergy % 200), 0.15, 0.02);
       }
@@ -1544,18 +1328,31 @@ const labels = {
     const customInputContainer = document.getElementById('custom-rule-input-container');
     const customInput = document.getElementById('custom-rule-input') as HTMLInputElement | null;
 
+    const RULE_MAP: Record<string, string> = {
+      conway: 'B3/S23',
+      highlife: 'B36/S23',
+      seeds: 'B2/S',
+      daynight: 'B3678/S34678',
+      mazectric: 'B3/S12345',
+      'life-without-death': 'B3/S012345678',
+      morley: 'B368/S245',
+      diamoeba: 'B35678/S5678'
+    };
+
     ruleSelector?.addEventListener('change', (e) => {
       currentRule = (e.target as HTMLSelectElement).value;
       if (customInputContainer) {
         customInputContainer.classList.toggle('hidden', currentRule !== 'custom');
       }
       if (currentRule === 'custom' && customInput) {
-        parseBsRule(customInput.value);
+        activeRuleConfig = parseLifeRuleString(customInput.value);
+      } else {
+        activeRuleConfig = parseLifeRuleString(RULE_MAP[currentRule] || 'B3/S23');
       }
     });
 
     customInput?.addEventListener('input', (e) => {
-      parseBsRule((e.target as HTMLInputElement).value);
+      activeRuleConfig = parseLifeRuleString((e.target as HTMLInputElement).value);
     });
 
     // Stamps delegation

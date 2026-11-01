@@ -33,15 +33,14 @@ const labels = {
 ---
 
 <div class="relative w-full brutal-border-thick bg-[#030408] select-none flex flex-col md:block" id="poincare-container" data-sandbox-container="poincare-hyperbolic">
-    <!-- Interactive 2D Canvas Wrapper -->
+  <!-- Interactive 2D Canvas Wrapper -->
   <div class="sandbox-canvas-wrapper relative w-full h-[450px] sm:h-[550px] md:h-[650px] overflow-hidden flex-1">
     <canvas id="poincare-canvas" class="w-full h-full block cursor-grab active:cursor-grabbing"></canvas>
   </div>
 
   <!-- Brutalist Floating HUD Control Panel -->
-    <!-- Brutalist Floating HUD Control Panel -->
   <div id="poincare-hud" class="sandbox-hud w-full border-t-2 border-black bg-white/95 text-black p-3 sm:p-4 font-mono text-xs z-20 md:absolute md:top-4 md:left-4 md:w-auto md:max-w-sm md:max-h-[85%] md:overflow-y-auto no-scrollbar md:border-2 md:shadow-[4px_4px_0px_0px_#000] md:backdrop-blur transition-all">
-        <!-- Header (Always visible) -->
+    <!-- Header (Always visible) -->
     <div id="poincare-hud-header" class="flex items-center justify-between border-b-2 border-black pb-2 mb-3 cursor-pointer select-none">
       <div class="font-black text-sm uppercase flex items-center space-x-1.5 truncate">
         <span class="w-2.5 h-2.5 bg-[#a3e635] inline-block border border-black animate-pulse"></span>
@@ -49,11 +48,11 @@ const labels = {
       </div>
       <div class="flex items-center space-x-1.5 flex-shrink-0 ml-2">
         <button 
-        id="poincare-audio-btn"
-        class="px-2 py-0.5 bg-[#ffe600] text-black font-black uppercase border border-black text-[10px] hover:bg-[#ff2a85] hover:text-white cursor-pointer transition-colors"
-      >
-        {labels.audioOff}
-      </button>
+          id="poincare-audio-btn"
+          class="px-2 py-0.5 bg-[#ffe600] text-black font-black uppercase border border-black text-[10px] hover:bg-[#ff2a85] hover:text-white cursor-pointer transition-colors"
+        >
+          {labels.audioOff}
+        </button>
         <button 
           type="button" 
           id="btn-toggle-hud" 
@@ -68,95 +67,105 @@ const labels = {
 
     <!-- Collapsible Controls Body -->
     <div id="poincare-hud-body" class="space-y-3">
-
-    <!-- Regular {p, q} Schläfli Presets -->
-    <div>
-      <label class="block font-bold uppercase text-[10px] text-neutral-600 mb-1">
-        // REGULAR &#123;p, q&#125; SCHLÄFLI TILINGS
-      </label>
-      <div class="grid grid-cols-2 gap-1 text-[10px]">
-        <button class="poincare-preset brutal-btn py-1 px-1.5 text-left bg-[#ffe600] text-black font-bold" data-p="7" data-q="3">
-          01. 🌌 &#123;7, 3&#125; Heptagonal
-        </button>
-        <button class="poincare-preset brutal-btn py-1 px-1.5 text-left bg-white text-black" data-p="3" data-q="7">
-          02. 📐 &#123;3, 7&#125; Triangular
-        </button>
-        <button class="poincare-preset brutal-btn py-1 px-1.5 text-left bg-white text-black" data-p="5" data-q="4">
-          03. 💠 &#123;5, 4&#125; Pentagonal
-        </button>
-        <button class="poincare-preset brutal-btn py-1 px-1.5 text-left bg-white text-black" data-p="8" data-q="3">
-          04. 💎 &#123;8, 3&#125; Octagonal
-        </button>
-      </div>
-    </div>
-
-    <!-- Sliders & Geodesic Ray Controls -->
-    <div class="space-y-2 pt-1 border-t border-neutral-200">
-      <div class="grid grid-cols-2 gap-2">
-        <div>
-          <div class="flex justify-between text-[10px] font-bold mb-1">
-            <span>POLYGON p</span>
-            <span id="p-val" class="text-black font-bold">7</span>
-          </div>
-          <input type="range" id="p-slider" min="3" max="10" step="1" value="7" class="w-full accent-black cursor-pointer" />
-        </div>
-        <div>
-          <div class="flex justify-between text-[10px] font-bold mb-1">
-            <span>VERTEX q</span>
-            <span id="q-val" class="text-black font-bold">3</span>
-          </div>
-          <input type="range" id="q-slider" min="3" max="10" step="1" value="3" class="w-full accent-black cursor-pointer" />
-        </div>
-      </div>
-
+      <!-- Regular {p, q} Schläfli Presets -->
       <div>
-        <div class="flex justify-between text-[10px] font-bold mb-1">
-          <span>RECURSIVE TILING DEPTH</span>
-          <span id="depth-val" class="text-black font-bold">4</span>
+        <label class="block font-bold uppercase text-[10px] text-neutral-600 mb-1">
+          // REGULAR &#123;p, q&#125; SCHLÄFLI TILINGS
+        </label>
+        <div class="grid grid-cols-2 gap-1 text-[10px]">
+          <button class="poincare-preset brutal-btn py-1 px-1.5 text-left bg-[#ffe600] text-black font-bold" data-p="7" data-q="3">
+            01. 🌌 &#123;7, 3&#125; Heptagonal
+          </button>
+          <button class="poincare-preset brutal-btn py-1 px-1.5 text-left bg-white text-black" data-p="5" data-q="4">
+            02. 🔷 &#123;5, 4&#125; Pentagonal
+          </button>
+          <button class="poincare-preset brutal-btn py-1 px-1.5 text-left bg-white text-black" data-p="3" data-q="7">
+            03. 🔺 &#123;3, 7&#125; Triangular
+          </button>
+          <button class="poincare-preset brutal-btn py-1 px-1.5 text-left bg-white text-black" data-p="8" data-q="3">
+            04. 🛑 &#123;8, 3&#125; Octagonal
+          </button>
         </div>
-        <input type="range" id="depth-slider" min="1" max="5" step="1" value="4" class="w-full accent-black cursor-pointer" />
       </div>
-      <div id="poincare-hyperbolic-notice" class="hidden p-2 bg-[#ff2a85] text-white font-mono text-[10px] font-bold border border-black">⚠ NON-HYPERBOLIC (p,q): 1/p+1/q ≥ 1/2 — EUCLIDEAN/SPHERICAL LIMIT FALLBACK</div>
 
-    </div>
+      <!-- Geometry Parameters -->
+      <div class="space-y-2 pt-1 border-t border-neutral-200">
+        <div>
+          <div class="flex justify-between text-[10px] font-bold mb-1">
+            <span>{labels.renderDepth}</span>
+            <span id="depth-val" class="text-black font-bold">4</span>
+          </div>
+          <input type="range" id="depth-slider" min="2" max="5" step="1" value="4" class="w-full accent-black cursor-pointer" />
+        </div>
 
-    <div class="flex items-center space-x-2 pt-2 border-t-2 border-black text-[10px]">
-      <button id="poincare-recenter-btn" class="flex-1 brutal-btn py-1 px-2 bg-neutral-100 hover:bg-[#00f0ff] font-bold text-center">
-        🎯 RECENTER ORIGIN
-      </button>
-      <button id="poincare-geodesic-btn" class="flex-1 brutal-btn py-1 px-2 bg-neutral-100 hover:bg-[#ff2a85] hover:text-white font-bold text-center">
-        ⚡ LASER BEAM
-      </button>
+        <div class="bg-black text-[#a3e635] p-2 font-mono text-[10px] space-y-0.5 border border-black">
+          <div class="flex justify-between">
+            <span class="text-neutral-500">SCHLÄFLI:</span>
+            <span id="schlafli-val" class="font-bold text-white">&#123;7, 3&#125; HYPERBOLIC</span>
+          </div>
+          <div class="flex justify-between">
+            <span class="text-neutral-500">CRITERION:</span>
+            <span id="criterion-val" class="text-[#00f0ff] font-bold">(p-2)(q-2) = 5 &gt; 4</span>
+          </div>
+          <div class="flex justify-between">
+            <span class="text-neutral-500">ORIGIN DRIFT:</span>
+            <span id="drift-val" class="text-[#ffe600] font-bold">0.000 + 0.000i</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Actions -->
+      <div class="grid grid-cols-2 gap-2 pt-1">
+        <button 
+          id="recenter-origin-btn"
+          class="py-1 px-2 bg-neutral-200 text-black font-bold uppercase border-2 border-black shadow-[2px_2px_0px_0px_#000] hover:bg-[#ffe600] cursor-pointer"
+        >
+          {labels.resetOrigin}
+        </button>
+        <button 
+          id="color-cycle-btn"
+          class="py-1 px-2 bg-[#00f0ff] text-black font-bold uppercase border-2 border-black shadow-[2px_2px_0px_0px_#000] hover:bg-[#ff2a85] hover:text-white cursor-pointer"
+        >
+          PALETTE
+        </button>
+      </div>
+
+      <div class="text-[10px] text-neutral-500 pt-1">
+        {labels.tip}
+      </div>
     </div>
   </div>
+</div>
 
-  <!-- Instruction Footer -->
-  <div class="absolute bottom-3 right-4 z-10 hidden sm:flex items-center space-x-2 bg-black/80 text-white font-mono text-[11px] px-3 py-1.5 border border-neutral-700 pointer-events-none">
-    <span class="text-[#a3e635]">MOUSE DRAG</span>: Hyperbolic Möbius Translation | 
-    <span class="text-[#00f0ff]">1/p + 1/q &lt; 1/2</span>: Hyperbolic Invariant | 
-    <span class="text-[#ffe600]">BOUNDARY</span>: Infinite Horizon
-      </div>
-  </div>
-</div><script>
+<script>
+  import {
+    mobiusTransform,
+    isHyperbolicTilingValid,
+    computePoincareFundamentalRadius,
+  } from '../../utils/sandboxes/poincareCore.ts';
+
   let rafId: number | null = null;
   let audioCtx: AudioContext | null = null;
+  let onMouseMove: ((e: MouseEvent) => void) | null = null;
   let onMouseUp: (() => void) | null = null;
-  let onMouseMove: ((e: PointerEvent) => void) | null = null;
   let onResize: (() => void) | null = null;
-  function initPoincareDisk() {
+
+  function initPoincare() {
     const container = document.getElementById('poincare-container');
     const canvas = document.getElementById('poincare-canvas') as HTMLCanvasElement;
-    if (!canvas) return;
-    if (((container ?? canvas) as any).__sandboxBooted) return;
-    ((container ?? canvas) as any).__sandboxBooted = true;
+    if (!container || !canvas) return;
+    if ((container as any).__sandboxBooted) return;
+    (container as any).__sandboxBooted = true;
 
     if (rafId !== null) cancelAnimationFrame(rafId);
     if (onMouseUp) {
+      window.removeEventListener('mouseup', onMouseUp);
       window.removeEventListener('pointerup', onMouseUp);
       window.removeEventListener('pointercancel', onMouseUp);
       onMouseUp = null;
     }
     if (onMouseMove) {
+      window.removeEventListener('mousemove', onMouseMove);
       window.removeEventListener('pointermove', onMouseMove);
       onMouseMove = null;
     }
@@ -164,21 +173,53 @@ const labels = {
       window.removeEventListener('resize', onResize);
       onResize = null;
     }
+
     const ctx = canvas.getContext('2d');
     if (!ctx) return;
     canvas.style.touchAction = 'none';
+
+    // HUD Collapse toggle
+    const hudHeader = document.getElementById('poincare-hud-header');
+    const hudBody = document.getElementById('poincare-hud-body');
+    const btnToggleHud = document.getElementById('btn-toggle-hud');
+    const isMobile = window.matchMedia('(max-width: 767px)').matches;
+    let isHudCollapsed = isMobile;
+
+    function toggleHud(forceState?: boolean) {
+      isHudCollapsed = forceState !== undefined ? forceState : !isHudCollapsed;
+      if (hudBody) hudBody.classList.toggle('hidden', isHudCollapsed);
+      if (btnToggleHud) btnToggleHud.textContent = isHudCollapsed ? '[ ＋ ]' : '[ − ]';
+      if (hudHeader) {
+        hudHeader.classList.toggle('mb-3', !isHudCollapsed);
+        hudHeader.classList.toggle('pb-2', !isHudCollapsed);
+        hudHeader.classList.toggle('border-b-2', !isHudCollapsed);
+      }
+    }
+    toggleHud(isHudCollapsed);
+
+    btnToggleHud?.addEventListener('click', (e) => {
+      e.stopPropagation();
+      toggleHud();
+    });
+
+    hudHeader?.addEventListener('click', (e) => {
+      if ((e.target as HTMLElement)?.closest('button, input, select, textarea, a')) return;
+      toggleHud();
+    });
+
+    // Parameters
     let p = 7;
     let q = 3;
     let maxDepth = 4;
-    let centerOffsetX = 0;
-    let centerOffsetY = 0;
+    let colorPalette = 0;
+
+    let originDriftX = 0;
+    let originDriftY = 0;
     let isDragging = false;
     let lastMouseX = 0;
     let lastMouseY = 0;
-    let showLaser = true;
-    let laserAngle = 0;
 
-    // WebAudio
+    // WebAudio Drone
     let osc: OscillatorNode | null = null;
     let gainNode: GainNode | null = null;
     let isAudioOn = false;
@@ -210,379 +251,197 @@ const labels = {
       }
     }
 
-    // Complex Number Utilities
-    interface Complex {
-      re: number;
-      im: number;
-    }
-    const cSub = (a: Complex, b: Complex): Complex => ({ re: a.re - b.re, im: a.im - b.im });
-    const cMul = (a: Complex, b: Complex): Complex => ({ re: a.re * b.re - a.im * b.im, im: a.re * b.im + a.im * b.re });
-    const cConj = (a: Complex): Complex => ({ re: a.re, im: -a.im });
-    const cAbsSq = (a: Complex): number => a.re * a.re + a.im * a.im;
-    const cDiv = (a: Complex, b: Complex): Complex => {
-      const denom = cAbsSq(b);
-      return {
-        re: (a.re * b.re + a.im * b.im) / denom,
-        im: (a.im * b.re - a.re * b.im) / denom
-      };
-    };
-
-    // Möbius Automorphism Translation: z -> (z - w) / (1 - w̄ * z)
-    function mobiusTransform(z: Complex, w: Complex): Complex {
-      const num = cSub(z, w);
-      const denom = cSub({ re: 1, im: 0 }, cMul(cConj(w), z));
-      return cDiv(num, denom);
-    }
-
-    // Zero-allocation scalar Möbius transform into Float32Array out[offset, offset+1]
-    function mobiusScalar(zRe: number, zIm: number, wRe: number, wIm: number, out: Float32Array, offset: number) {
-      const numRe = zRe - wRe;
-      const numIm = zIm - wIm;
-      // 1 - conj(w) * z = 1 - (wRe - i*wIm)*(zRe + i*zIm) = (1 - (wRe*zRe + wIm*zIm)) - i*(wRe*zIm - wIm*zRe)
-      const denRe = 1 - (wRe * zRe + wIm * zIm);
-      const denIm = -(wRe * zIm - wIm * zRe);
-      const denSq = denRe * denRe + denIm * denIm || 1e-12;
-      out[offset] = (numRe * denRe + numIm * denIm) / denSq;
-      out[offset + 1] = (numIm * denRe - numRe * denIm) / denSq;
-    }
-
-    // Compute Hyperbolic Incircle Radius
-    function computePolygonRadius(pVal: number, qVal: number): number {
-      const sinPiP = Math.sin(Math.PI / pVal);
-      const cosPiQ = Math.cos(Math.PI / qVal);
-
-      // Hyperbolic criterion: 1/p + 1/q < 1/2 <=> cos(pi/q) > sin(pi/p)
-      if (cosPiQ <= sinPiP) {
-        return 0.45; // Euclidean/Spherical limit fallback
-      }
-      const dist = Math.sqrt((cosPiQ - sinPiP) / (cosPiQ + sinPiP));
-      return Math.min(0.92, Math.max(0.08, dist));
-    }
-
-    // Generate Base Regular Hyperbolic Polygon Vertices
-    function generateBasePolygon(pVal: number, qVal: number): Complex[] {
-      const r = computePolygonRadius(pVal, qVal);
-      const vertices: Complex[] = [];
-      for (let i = 0; i < pVal; i++) {
-        const theta = (i * 2 * Math.PI) / pVal;
-        vertices.push({ re: r * Math.cos(theta), im: r * Math.sin(theta) });
-      }
-      return vertices;
-    }
-
-    // Preallocated Float32Array Tile Cache (zero per-frame allocations)
-    const MAX_TOTAL_TILES = 250;
-    const MAX_P = 12;
-    const tileVertices = new Float32Array(MAX_TOTAL_TILES * MAX_P * 2);
-    const tileDepths = new Uint8Array(MAX_TOTAL_TILES);
-    const warpedVerts = new Float32Array(MAX_P * 2);
-    const laserVerts = new Float32Array(4);
-    let cachedTileCount = 0;
-
-    function rebuildTilingCache() {
-      const baseVerts = generateBasePolygon(p, q);
-      cachedTileCount = 0;
-
-      function buildTileRecursive(center: Complex, depth: number) {
-        if (depth > maxDepth || cachedTileCount >= MAX_TOTAL_TILES) return;
-        const tileIdx = cachedTileCount++;
-        tileDepths[tileIdx] = depth;
-        const negCenter: Complex = { re: -center.re, im: -center.im };
-        const baseOffset = tileIdx * MAX_P * 2;
-        for (let i = 0; i < p; i++) {
-          const placed = mobiusTransform(baseVerts[i], negCenter);
-          tileVertices[baseOffset + i * 2] = placed.re;
-          tileVertices[baseOffset + i * 2 + 1] = placed.im;
-        }
-
-        if (depth < maxDepth && cachedTileCount < MAX_TOTAL_TILES) {
-          for (let i = 0; i < p; i++) {
-            if (cachedTileCount >= MAX_TOTAL_TILES) break;
-            const nextI = (i + 1) % p;
-            const edgeMid: Complex = {
-              re: (baseVerts[i].re + baseVerts[nextI].re) * 0.5,
-              im: (baseVerts[i].im + baseVerts[nextI].im) * 0.5
-            };
-            const stepVec: Complex = { re: -edgeMid.re * 1.35, im: -edgeMid.im * 1.35 };
-            const branch = mobiusTransform(center, stepVec);
-            if (cAbsSq(branch) < 0.88) {
-              buildTileRecursive(branch, depth + 1);
-            }
-          }
-        }
-      }
-
-      buildTileRecursive({ re: 0, im: 0 }, 1);
-    }
-
-    // Draw Geodesic Arc Between Two Points (scalar coords, zero object allocs)
-    function drawGeodesicXY(ctx: CanvasRenderingContext2D, x1: number, y1: number, x2: number, y2: number, diskR: number, cx: number, cy: number) {
-      // Check if collinear with origin (straight line)
-      const cross = x1 * y2 - y1 * x2;
-      if (Math.abs(cross) < 1e-4) {
-        ctx.beginPath();
-        ctx.moveTo(cx + x1 * diskR, cy + y1 * diskR);
-        ctx.lineTo(cx + x2 * diskR, cy + y2 * diskR);
-        ctx.stroke();
-        return;
-      }
-
-      // Compute Euclidean circle orthogonal to unit disk passing through p1 and p2
-      const d1 = x1 * x1 + y1 * y1;
-      const x3 = x1 / d1;
-      const y3 = y1 / d1;
-
-      const A = x1 * (y2 - y3) - y1 * (x2 - x3) + x2 * y3 - x3 * y2;
-      if (Math.abs(A) < 1e-4) {
-        ctx.beginPath();
-        ctx.moveTo(cx + x1 * diskR, cy + y1 * diskR);
-        ctx.lineTo(cx + x2 * diskR, cy + y2 * diskR);
-        ctx.stroke();
-        return;
-      }
-
-      const d2 = x2 * x2 + y2 * y2;
-      const d3 = x3 * x3 + y3 * y3;
-      const B = d1 * (y3 - y2) + d2 * (y1 - y3) + d3 * (y2 - y1);
-      const C = d1 * (x2 - x3) + d2 * (x3 - x1) + d3 * (x1 - x2);
-
-      const arcCx = -B / (2 * A);
-      const arcCy = -C / (2 * A);
-      const arcR = Math.sqrt((x1 - arcCx)*(x1 - arcCx) + (y1 - arcCy)*(y1 - arcCy));
-
-      const angle1 = Math.atan2(y1 - arcCy, x1 - arcCx);
-      const angle2 = Math.atan2(y2 - arcCy, x2 - arcCx);
-
-      ctx.beginPath();
-      // Choose shorter arc direction
-      let diff = angle2 - angle1;
-      while (diff < -Math.PI) diff += 2 * Math.PI;
-      while (diff > Math.PI) diff -= 2 * Math.PI;
-
-      ctx.arc(cx + arcCx * diskR, cy + arcCy * diskR, arcR * diskR, angle1, angle1 + diff, diff < 0);
-      ctx.stroke();
-    }
-
-    // Pointer Navigation (Möbius Drag: pointer events mouse + touch)
-    canvas.addEventListener('pointerdown', (e) => {
-      isDragging = true;
-      lastMouseX = e.clientX;
-      lastMouseY = e.clientY;
-      canvas.setPointerCapture?.(e.pointerId);
-    });
-
-    onMouseUp = () => { isDragging = false; };
-    window.addEventListener('pointerup', onMouseUp);
-    window.addEventListener('pointercancel', onMouseUp);
-    onMouseMove = (e: PointerEvent) => {
-      if (!isDragging) return;
-      const dx = (e.clientX - lastMouseX) * 0.003;
-      const dy = (e.clientY - lastMouseY) * 0.003;
-
-      const nextX = centerOffsetX + dx;
-      const nextY = centerOffsetY + dy;
-      const dist = Math.hypot(nextX, nextY);
-      const maxR = 0.85;
-      if (dist > maxR) {
-        centerOffsetX = (nextX / dist) * maxR;
-        centerOffsetY = (nextY / dist) * maxR;
-      } else {
-        centerOffsetX = nextX;
-        centerOffsetY = nextY;
-      }
-
-      lastMouseX = e.clientX;
-      lastMouseY = e.clientY;
-
-      if (isAudioOn && audioCtx && osc) {
-        const audioDist = Math.min(dist, maxR);
-        osc.frequency.setTargetAtTime(180 + audioDist * 300, audioCtx.currentTime, 0.05);
-      }
-    };
-    window.addEventListener('pointermove', onMouseMove);
-
     // UI Hookups
-    function updateHyperbolicNotice() {
-      const notice = document.getElementById('poincare-hyperbolic-notice');
-      if (notice) {
-        const hyperbolic = (1 / p + 1 / q) < 0.5;
-        notice.classList.toggle('hidden', hyperbolic);
-      }
-      rebuildTilingCache();
+    function updateHUDLabels() {
+      const schlafli = document.getElementById('schlafli-val');
+      const criterion = document.getElementById('criterion-val');
+      if (schlafli) schlafli.textContent = `{${p}, ${q}} HYPERBOLIC`;
+      if (criterion) criterion.textContent = `(p-2)(q-2) = ${(p - 2) * (q - 2)} > 4`;
     }
-    document.querySelectorAll('.poincare-preset').forEach(btn => {
+
+    document.querySelectorAll('.poincare-preset').forEach((btn) => {
       btn.addEventListener('click', (e) => {
         const target = e.currentTarget as HTMLElement;
-        const pRaw = parseInt(target.getAttribute('data-p') || '7', 10);
-        const qRaw = parseInt(target.getAttribute('data-q') || '3', 10);
-        p = Number.isFinite(pRaw) ? Math.max(3, Math.min(12, pRaw)) : 7;
-        q = Number.isFinite(qRaw) ? Math.max(3, Math.min(12, qRaw)) : 3;
-        document.querySelectorAll('.poincare-preset').forEach(b => {
-          b.className = 'poincare-preset brutal-btn py-1 px-1.5 text-left bg-white text-black';
-        });
-        target.className = 'poincare-preset brutal-btn py-1 px-1.5 text-left bg-[#ffe600] text-black font-bold';
-        const pSlider = document.getElementById('p-slider') as HTMLInputElement;
-        const qSlider = document.getElementById('q-slider') as HTMLInputElement;
-        if (pSlider) pSlider.value = String(p);
-        if (qSlider) qSlider.value = String(q);
-        const pValEl = document.getElementById('p-val');
-        const qValEl = document.getElementById('q-val');
-        if (pValEl) pValEl.textContent = String(p);
-        if (qValEl) qValEl.textContent = String(q);
-        updateHyperbolicNotice();
+        const pVal = parseInt(target.getAttribute('data-p') || '7', 10);
+        const qVal = parseInt(target.getAttribute('data-q') || '3', 10);
+        if (Number.isFinite(pVal) && Number.isFinite(qVal)) {
+          p = pVal;
+          q = qVal;
+          document.querySelectorAll('.poincare-preset').forEach((b) => {
+            b.className = 'poincare-preset brutal-btn py-1 px-1.5 text-left bg-white text-black';
+          });
+          target.className = 'poincare-preset brutal-btn py-1 px-1.5 text-left bg-[#ffe600] text-black font-bold';
+          updateHUDLabels();
+        }
       });
-    });
-
-    const pSlider = document.getElementById('p-slider') as HTMLInputElement;
-    pSlider?.addEventListener('input', (e) => {
-      const pv = parseInt((e.target as HTMLInputElement).value, 10);
-      if (!Number.isFinite(pv)) return;
-      p = Math.max(3, Math.min(12, pv));
-      const val = document.getElementById('p-val');
-      if (val) val.textContent = String(p);
-      updateHyperbolicNotice();
-    });
-
-    const qSlider = document.getElementById('q-slider') as HTMLInputElement;
-    qSlider?.addEventListener('input', (e) => {
-      const qv = parseInt((e.target as HTMLInputElement).value, 10);
-      if (!Number.isFinite(qv)) return;
-      q = Math.max(3, Math.min(12, qv));
-      const val = document.getElementById('q-val');
-      if (val) val.textContent = String(q);
-      updateHyperbolicNotice();
     });
 
     const depthSlider = document.getElementById('depth-slider') as HTMLInputElement;
     depthSlider?.addEventListener('input', (e) => {
-      const dv = parseInt((e.target as HTMLInputElement).value, 10);
-      if (!Number.isFinite(dv)) return;
-      maxDepth = Math.max(1, Math.min(4, dv));
-      const val = document.getElementById('depth-val');
-      if (val) val.textContent = String(maxDepth);
-      rebuildTilingCache();
-    });
-    updateHyperbolicNotice();
-
-    document.getElementById('poincare-recenter-btn')?.addEventListener('click', () => {
-      centerOffsetX = 0;
-      centerOffsetY = 0;
+      const parsed = parseInt((e.target as HTMLInputElement).value, 10);
+      if (Number.isFinite(parsed)) {
+        maxDepth = Math.max(2, Math.min(5, parsed));
+        const val = document.getElementById('depth-val');
+        if (val) val.textContent = String(maxDepth);
+      }
     });
 
-    // Resize (wrapper rect + DPR)
+    document.getElementById('recenter-origin-btn')?.addEventListener('click', () => {
+      originDriftX = 0;
+      originDriftY = 0;
+    });
+
+    document.getElementById('poincare-audio-btn')?.addEventListener('click', toggleAudio);
+    document.getElementById('color-cycle-btn')?.addEventListener('click', () => {
+      colorPalette = (colorPalette + 1) % 3;
+    });
+
+    // Navigation Drag via Möbius Automorphism
+    canvas.addEventListener('pointerdown', (e) => {
+      isDragging = true;
+      lastMouseX = e.clientX;
+      lastMouseY = e.clientY;
+      try { canvas.setPointerCapture(e.pointerId); } catch {}
+    });
+
+    onMouseMove = (e: MouseEvent) => {
+      if (!isDragging) return;
+      const rect = canvas.getBoundingClientRect();
+      const diskR = Math.min(rect.width, rect.height) * 0.44;
+      const dx = (e.clientX - lastMouseX) / diskR;
+      const dy = (e.clientY - lastMouseY) / diskR;
+      lastMouseX = e.clientX;
+      lastMouseY = e.clientY;
+
+      // Apply Möbius transformation to shift origin
+      const trans = mobiusTransform(originDriftX, originDriftY, dx, dy);
+      originDriftX = trans.x;
+      originDriftY = trans.y;
+
+      const driftVal = document.getElementById('drift-val');
+      if (driftVal) {
+        driftVal.textContent = `${originDriftX.toFixed(3)} + ${originDriftY.toFixed(3)}i`;
+      }
+
+      if (isAudioOn && audioCtx && osc) {
+        const rSq = originDriftX * originDriftX + originDriftY * originDriftY;
+        const freq = 180 + Math.sqrt(rSq) * 320;
+        osc.frequency.setTargetAtTime(freq, audioCtx.currentTime, 0.05);
+      }
+    };
+    window.addEventListener('mousemove', onMouseMove);
+    window.addEventListener('pointermove', onMouseMove);
+
+    onMouseUp = () => { isDragging = false; };
+    window.addEventListener('mouseup', onMouseUp);
+    window.addEventListener('pointerup', onMouseUp);
+    window.addEventListener('pointercancel', onMouseUp);
+
+    // Canvas Resize (wrapper rect + DPR)
+    let width = 0;
+    let height = 0;
+
     function resize() {
       const host = canvas.parentElement || container;
       const rect = host?.getBoundingClientRect();
-      if (!rect) return;
+      if (!rect || !rect.width || !rect.height) return;
       const dpr = Math.min(window.devicePixelRatio || 1, 2);
-      canvas.width = Math.max(1, Math.round(rect.width * dpr));
-      canvas.height = Math.max(1, Math.round(rect.height * dpr));
+      width = Math.max(1, Math.round(rect.width * dpr));
+      height = Math.max(1, Math.round(rect.height * dpr));
+      canvas.width = width;
+      canvas.height = height;
       ctx?.setTransform(dpr, 0, 0, dpr, 0, 0);
     }
     resize();
     onResize = resize;
     window.addEventListener('resize', onResize);
 
-    document.getElementById('poincare-geodesic-btn')?.addEventListener('click', () => {
-      showLaser = !showLaser;
-    });
-
-    document.getElementById('poincare-audio-btn')?.addEventListener('click', toggleAudio);
-
+    // Recursive Tesselation Generator
     function render() {
       rafId = requestAnimationFrame(render);
-      if (!ctx) return;
-      const viewW = canvas.clientWidth || 0;
-      const viewH = canvas.clientHeight || 0;
-      if (!viewW || !viewH) return;
+      if (!ctx || width === 0 || height === 0) return;
 
-      const cx = viewW / 2;
-      const cy = viewH / 2;
-      const diskR = Math.min(viewW, viewH) * 0.45;
-
-      // Dark background
+      const rect = canvas.getBoundingClientRect();
       ctx.fillStyle = '#030408';
-      ctx.fillRect(0, 0, viewW, viewH);
+      ctx.fillRect(0, 0, rect.width, rect.height);
 
-      // Outer Glow & Disk boundary
+      const cx = rect.width / 2;
+      const cy = rect.height / 2;
+      const diskR = Math.min(rect.width, rect.height) * 0.44;
+
+      // Boundary Circle |z| = 1
+      ctx.strokeStyle = '#ffe600';
+      ctx.lineWidth = 2.5;
       ctx.beginPath();
       ctx.arc(cx, cy, diskR, 0, Math.PI * 2);
-      ctx.fillStyle = '#080a14';
-      ctx.fill();
-      ctx.strokeStyle = '#00f0ff';
-      ctx.lineWidth = 2.5;
       ctx.stroke();
 
-      for (let t = 0; t < cachedTileCount; t++) {
-        const depth = tileDepths[t];
-        const baseOffset = t * MAX_P * 2;
+      if (!isHyperbolicTilingValid(p, q)) return;
+
+      const r0 = computePoincareFundamentalRadius(p, q) || 0.45;
+      const baseVertices: Array<{ x: number; y: number }> = [];
+
+      for (let i = 0; i < p; i++) {
+        const theta = (i * 2 * Math.PI) / p;
+        baseVertices.push({
+          x: r0 * Math.cos(theta),
+          y: r0 * Math.sin(theta),
+        });
+      }
+
+      function drawTile(centerX: number, centerY: number, depth: number) {
+        if (depth > maxDepth) return;
+
+        // Transform vertices via mobiusTransform
+        const pts: Array<{ x: number; y: number }> = [];
         for (let i = 0; i < p; i++) {
-          const zRe = tileVertices[baseOffset + i * 2];
-          const zIm = tileVertices[baseOffset + i * 2 + 1];
-          mobiusScalar(zRe, zIm, centerOffsetX, centerOffsetY, warpedVerts, i * 2);
+          const bv = baseVertices[i];
+          const placed = mobiusTransform(bv.x, bv.y, -centerX, -centerY);
+          const finalPt = mobiusTransform(placed.x, placed.y, originDriftX, originDriftY);
+          pts.push(finalPt);
         }
 
-        ctx.strokeStyle = depth === 1 ? '#a3e635' : (depth % 2 === 0 ? '#00f0ff' : '#ff2a85');
-        ctx.lineWidth = Math.max(0.7, 2.0 / depth);
+        // Draw Polygon Face
+        ctx!.beginPath();
+        ctx!.moveTo(cx + pts[0].x * diskR, cy + pts[0].y * diskR);
+        for (let i = 1; i < p; i++) {
+          ctx!.lineTo(cx + pts[i].x * diskR, cy + pts[i].y * diskR);
+        }
+        ctx!.closePath();
 
-        for (let i = 0; i < p; i++) {
-          const nextI = (i + 1) % p;
-          const x1 = warpedVerts[i * 2];
-          const y1 = warpedVerts[i * 2 + 1];
-          const x2 = warpedVerts[nextI * 2];
-          const y2 = warpedVerts[nextI * 2 + 1];
-          if (x1 * x1 + y1 * y1 < 0.99 && x2 * x2 + y2 * y2 < 0.99) {
-            drawGeodesicXY(ctx, x1, y1, x2, y2, diskR, cx, cy);
+        if (colorPalette === 0) {
+          ctx!.fillStyle = depth % 2 === 0 ? 'rgba(163, 230, 53, 0.15)' : 'rgba(0, 240, 255, 0.12)';
+          ctx!.strokeStyle = 'rgba(163, 230, 53, 0.85)';
+        } else if (colorPalette === 1) {
+          ctx!.fillStyle = depth % 2 === 0 ? 'rgba(255, 42, 133, 0.18)' : 'rgba(255, 230, 0, 0.12)';
+          ctx!.strokeStyle = 'rgba(255, 42, 133, 0.85)';
+        } else {
+          ctx!.fillStyle = 'rgba(0, 240, 255, 0.12)';
+          ctx!.strokeStyle = '#00f0ff';
+        }
+
+        ctx!.lineWidth = Math.max(0.75, 2.5 / depth);
+        ctx!.fill();
+        ctx!.stroke();
+
+        // Branch outward along edges
+        if (depth < maxDepth) {
+          for (let i = 0; i < p; i++) {
+            const nextI = (i + 1) % p;
+            const midX = (baseVertices[i].x + baseVertices[nextI].x) * 0.5;
+            const midY = (baseVertices[i].y + baseVertices[nextI].y) * 0.5;
+
+            const stepVec = mobiusTransform(centerX, centerY, -midX * 1.35, -midY * 1.35);
+            if (stepVec.x * stepVec.x + stepVec.y * stepVec.y < 0.88) {
+              drawTile(stepVec.x, stepVec.y, depth + 1);
+            }
           }
         }
       }
 
-      // Laser Geodesic Beam
-      if (showLaser) {
-        laserAngle += 0.015;
-        mobiusScalar(0.8 * Math.cos(laserAngle), 0.8 * Math.sin(laserAngle), centerOffsetX, centerOffsetY, laserVerts, 0);
-        mobiusScalar(0.8 * Math.cos(laserAngle + Math.PI * 0.7), 0.8 * Math.sin(laserAngle + Math.PI * 0.7), centerOffsetX, centerOffsetY, laserVerts, 2);
-
-        ctx.strokeStyle = '#ffe600';
-        ctx.lineWidth = 3;
-        ctx.shadowColor = '#ffe600';
-        ctx.shadowBlur = 10;
-        drawGeodesicXY(ctx, laserVerts[0], laserVerts[1], laserVerts[2], laserVerts[3], diskR, cx, cy);
-        ctx.shadowBlur = 0;
-      }
+      drawTile(0, 0, 1);
     }
-
-    rafId = requestAnimationFrame(render);
-
-    
-    // Standardized Option A Responsive HUD Wiring
-    const isMobile = window.matchMedia('(max-width: 767px)').matches;
-    let isHudCollapsed = isMobile;
-    const hudHeader = document.getElementById('poincare-hud-header');
-    const hudBody = document.getElementById('poincare-hud-body');
-    const btnToggleHud = document.getElementById('btn-toggle-hud');
-
-    function toggleHud(forceState?: boolean) {
-      isHudCollapsed = forceState !== undefined ? forceState : !isHudCollapsed;
-      if (hudBody) hudBody.classList.toggle('hidden', isHudCollapsed);
-      if (btnToggleHud) btnToggleHud.textContent = isHudCollapsed ? '[ ＋ ]' : '[ − ]';
-      if (hudHeader) {
-        hudHeader.classList.toggle('mb-3', !isHudCollapsed);
-        hudHeader.classList.toggle('pb-2', !isHudCollapsed);
-        hudHeader.classList.toggle('border-b-2', !isHudCollapsed);
-      }
-    }
-    toggleHud(isHudCollapsed);
-
-    btnToggleHud?.addEventListener('click', (e) => {
-      e.stopPropagation();
-      toggleHud();
-    });
-
-    hudHeader?.addEventListener('click', (e) => {
-      if ((e.target as HTMLElement)?.closest('button, input, select, textarea, a')) return;
-      toggleHud();
-    });
+    render();
 
     const onKeyDown = (e: KeyboardEvent) => {
       if (e.key === 'Tab') {
@@ -601,23 +460,25 @@ const labels = {
         audioCtx.close().catch(() => {});
         audioCtx = null;
       }
+      if (onResize) {
+        window.removeEventListener('resize', onResize);
+        onResize = null;
+      }
       if (onMouseUp) {
+        window.removeEventListener('mouseup', onMouseUp);
         window.removeEventListener('pointerup', onMouseUp);
         window.removeEventListener('pointercancel', onMouseUp);
         onMouseUp = null;
       }
       if (onMouseMove) {
+        window.removeEventListener('mousemove', onMouseMove);
         window.removeEventListener('pointermove', onMouseMove);
         onMouseMove = null;
-      }
-      if (onResize) {
-        window.removeEventListener('resize', onResize);
-        onResize = null;
       }
     };
     document.addEventListener('astro:before-swap', cleanup, { once: true });
   }
 
-  initPoincareDisk();
-  document.addEventListener('astro:page-load', initPoincareDisk);
+  initPoincare();
+  document.addEventListener('astro:page-load', initPoincare);
 </script>

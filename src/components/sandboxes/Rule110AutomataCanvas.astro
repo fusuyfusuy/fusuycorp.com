@@ -12,9 +12,7 @@ const labels = {
     ruleset: "// WOLFRAM KURAL KODU",
     audioOn: "🔊 SES: AÇIK",
     audioOff: "🔇 SES: KAPALI",
-    gridScale: "HÜCRE ÖLÇEĞİ",
     speed: "KAYDIRMA HIZI",
-    seedMode: "BAŞLANGIÇ TOHUMU",
     reset: "🔄 SIFIRLA",
     tip: "💡 İPUCU: Matthew Cook tarafından Turing-tam olduğu kanıtlanan 1D hücresel kuralın evrimini izleyin."
   },
@@ -23,9 +21,7 @@ const labels = {
     ruleset: "// WOLFRAM RULE CODE",
     audioOn: "🔊 AUDIO: ON",
     audioOff: "🔇 AUDIO: OFF",
-    gridScale: "CELL RESOLUTION",
     speed: "SCROLL SPEED",
-    seedMode: "SEED PATTERN",
     reset: "🔄 RESET",
     tip: "💡 TIP: Proven Turing-complete by Matthew Cook; watch localized glider particles transfer information."
   }
@@ -33,15 +29,14 @@ const labels = {
 ---
 
 <div class="relative w-full brutal-border-thick bg-[#05050c] select-none flex flex-col md:block" id="rule110-container" data-sandbox-container="rule110-automata">
-    <!-- Interactive 2D Canvas Wrapper -->
+  <!-- Interactive 2D Canvas Wrapper -->
   <div class="sandbox-canvas-wrapper relative w-full h-[450px] sm:h-[550px] md:h-[650px] overflow-hidden flex-1">
     <canvas id="rule110-canvas" class="w-full h-full block cursor-pointer"></canvas>
   </div>
 
   <!-- Brutalist Floating HUD Control Panel -->
-    <!-- Brutalist Floating HUD Control Panel -->
   <div id="rule110-hud" class="sandbox-hud w-full border-t-2 border-black bg-white/95 text-black p-3 sm:p-4 font-mono text-xs z-20 md:absolute md:top-4 md:left-4 md:w-auto md:max-w-sm md:max-h-[85%] md:overflow-y-auto no-scrollbar md:border-2 md:shadow-[4px_4px_0px_0px_#000] md:backdrop-blur transition-all">
-        <!-- Header (Always visible) -->
+    <!-- Header (Always visible) -->
     <div id="rule110-hud-header" class="flex items-center justify-between border-b-2 border-black pb-2 mb-3 cursor-pointer select-none">
       <div class="font-black text-sm uppercase flex items-center space-x-1.5 truncate">
         <span class="w-2.5 h-2.5 bg-[#ffe600] inline-block border border-black animate-pulse"></span>
@@ -49,11 +44,11 @@ const labels = {
       </div>
       <div class="flex items-center space-x-1.5 flex-shrink-0 ml-2">
         <button 
-        id="rule110-audio-btn"
-        class="px-2 py-0.5 bg-[#ffe600] text-black font-black uppercase border border-black text-[10px] hover:bg-[#ff2a85] hover:text-white cursor-pointer transition-colors"
-      >
-        {labels.audioOff}
-      </button>
+          id="rule110-audio-btn"
+          class="px-2 py-0.5 bg-[#ffe600] text-black font-black uppercase border border-black text-[10px] hover:bg-[#ff2a85] hover:text-white cursor-pointer transition-colors"
+        >
+          {labels.audioOff}
+        </button>
         <button 
           type="button" 
           id="btn-toggle-hud" 
@@ -68,74 +63,86 @@ const labels = {
 
     <!-- Collapsible Controls Body -->
     <div id="rule110-hud-body" class="space-y-3">
-
-    <!-- Wolfram Presets -->
-    <div>
-      <label class="block font-bold uppercase text-[10px] text-neutral-600 mb-1">
-        // ELEMENTARY CELLULAR RULES
-      </label>
-      <div class="grid grid-cols-2 gap-1 text-[10px]">
-        <button class="rule-preset brutal-btn py-1 px-1.5 text-left bg-[#ffe600] text-black font-bold" data-rule="110">
-          01. 🧬 Rule 110 (Turing-Complete)
-        </button>
-        <button class="rule-preset brutal-btn py-1 px-1.5 text-left bg-white text-black" data-rule="30">
-          02. 🎲 Rule 30 (Chaos & PRNG)
-        </button>
-        <button class="rule-preset brutal-btn py-1 px-1.5 text-left bg-white text-black" data-rule="90">
-          03. 📐 Rule 90 (Sierpinski Fractal)
-        </button>
-        <button class="rule-preset brutal-btn py-1 px-1.5 text-left bg-white text-black" data-rule="184">
-          04. 🚦 Rule 184 (Traffic Flow)
-        </button>
-      </div>
-    </div>
-
-    <!-- 8-Bit Rule Bitmask Toggler -->
-    <div>
-      <div class="flex justify-between text-[10px] font-bold mb-1">
-        <span>8-BIT RULE LOOKUP TABLE:</span>
-        <span id="rule-num-display" class="text-black font-black text-xs">RULE 110</span>
-      </div>
-      <div id="bitmask-container" class="grid grid-cols-8 gap-0.5 text-[9px] font-bold text-center">
-        <!-- Generated dynamically via JS -->
-      </div>
-    </div>
-
-    <!-- Controls & Speed -->
-    <div class="space-y-2 pt-1 border-t border-neutral-200">
-      <div class="flex items-center space-x-1.5">
-        <button id="rule-play-btn" class="flex-1 brutal-btn py-1 px-2 bg-[#00f0ff] font-black text-black">
-          ▶ STREAM
-        </button>
-        <button id="rule-ether-btn" class="brutal-btn py-1 px-2.5 bg-neutral-100 font-bold text-black">
-          ✨ ETHER FILTER: OFF
-        </button>
-        <button id="rule-reset-btn" class="brutal-btn py-1 px-2 bg-neutral-100 font-bold text-black">
-          ↺ RESET
-        </button>
+      <!-- Wolfram Presets -->
+      <div>
+        <label class="block font-bold uppercase text-[10px] text-neutral-600 mb-1">
+          // ELEMENTARY CELLULAR RULES
+        </label>
+        <div class="grid grid-cols-2 gap-1 text-[10px]">
+          <button class="rule-preset brutal-btn py-1 px-1.5 text-left bg-[#ffe600] text-black font-bold" data-rule="110">
+            01. 🧬 Rule 110 (Turing-Complete)
+          </button>
+          <button class="rule-preset brutal-btn py-1 px-1.5 text-left bg-white text-black font-bold" data-rule="30">
+            02. 🎲 Rule 30 (Chaos & PRNG)
+          </button>
+          <button class="rule-preset brutal-btn py-1 px-1.5 text-left bg-white text-black font-bold" data-rule="90">
+            03. 📐 Rule 90 (Sierpinski Fractal)
+          </button>
+          <button class="rule-preset brutal-btn py-1 px-1.5 text-left bg-white text-black font-bold" data-rule="184">
+            04. 🚦 Rule 184 (Traffic Flow)
+          </button>
+        </div>
       </div>
 
+      <!-- 8-Bit Rule Bitmask Toggler -->
       <div>
         <div class="flex justify-between text-[10px] font-bold mb-1">
-          <span>GENERATION SPEED</span>
-          <span id="rule-speed-val" class="text-black font-bold">60 rows/s</span>
+          <span>8-BIT RULE LOOKUP TABLE:</span>
+          <span id="rule-num-display" class="text-black font-black text-xs">RULE 110</span>
         </div>
-        <input type="range" id="rule-speed-slider" min="5" max="120" step="5" value="60" class="w-full accent-black cursor-pointer" />
+        <div id="bitmask-container" class="grid grid-cols-8 gap-0.5 text-[9px] font-bold text-center">
+          <!-- Dynamically generated via JS -->
+        </div>
+      </div>
+
+      <!-- Controls & Speed -->
+      <div class="space-y-2 pt-1 border-t border-neutral-200">
+        <div class="flex items-center space-x-1.5">
+          <button id="rule-play-btn" class="flex-1 brutal-btn py-1 px-2 bg-[#00f0ff] font-black text-black">
+            ▶ STREAM
+          </button>
+          <button id="rule-seed-btn" class="brutal-btn py-1 px-2.5 bg-neutral-100 font-bold text-black">
+            ✨ ETHER SEED
+          </button>
+          <button id="rule-reset-btn" class="brutal-btn py-1 px-2 bg-neutral-100 font-bold text-black">
+            {labels.reset}
+          </button>
+        </div>
+
+        <div>
+          <div class="flex justify-between text-[10px] font-bold mb-1">
+            <span>{labels.speed}</span>
+            <span id="rule-speed-val" class="text-black font-bold">60 rows/s</span>
+          </div>
+          <input type="range" id="rule-speed-slider" min="5" max="120" step="5" value="60" class="w-full accent-black cursor-pointer" />
+        </div>
+
+        <div class="text-[10px] font-mono flex items-center justify-between text-neutral-600">
+          <span>SHANNON ENTROPY:</span>
+          <strong id="entropy-display" class="text-black font-black">0.00 bits</strong>
+        </div>
       </div>
     </div>
-  </div>
 
-  <!-- Instruction Footer -->
-  <div class="absolute bottom-3 right-4 z-10 hidden sm:flex items-center space-x-2 bg-black/80 text-white font-mono text-[11px] px-3 py-1.5 border border-neutral-700 pointer-events-none">
-    <span class="text-[#ffe600]">CLICK 8-BIT TILES</span>: Forge Custom Rules | 
-    <span class="text-[#00f0ff]">RULE 110</span>: Universal Computing Gliders | 
-    <span class="text-[#ff2a85]">CLICK CANVAS</span>: Flip Seed Bits
-      </div>
+    <!-- Instruction Footer -->
+    <div class="absolute bottom-3 right-4 z-10 hidden sm:flex items-center space-x-2 bg-black/80 text-white font-mono text-[11px] px-3 py-1.5 border border-neutral-700 pointer-events-none">
+      <span class="text-[#ffe600]">CLICK 8-BIT TILES</span>: Custom Rules | 
+      <span class="text-[#00f0ff]">RULE 110</span>: Universal Computing Gliders | 
+      <span class="text-[#ff2a85]">CLICK CANVAS</span>: Flip Seed Bits
+    </div>
   </div>
-</div><script>
+</div>
+
+<script>
+  import {
+    stepElementaryAutomatonRow,
+    seedRule110Ether
+  } from '../../utils/sandboxes/rule110Core';
+
   let rafId: number | null = null;
   let audioCtx: AudioContext | null = null;
   let onResize: (() => void) | null = null;
+  let onKeyDown: ((e: KeyboardEvent) => void) | null = null;
 
   function initRule110() {
     const canvas = document.getElementById('rule110-canvas') as HTMLCanvasElement;
@@ -148,17 +155,19 @@ const labels = {
       window.removeEventListener('resize', onResize);
       onResize = null;
     }
+    if (onKeyDown) {
+      window.removeEventListener('keydown', onKeyDown);
+      onKeyDown = null;
+    }
+
     const ctx = canvas.getContext('2d', { alpha: false });
     if (!ctx) return;
 
     let ruleNum = 110;
     let running = true;
-    let etherFilter = false;
     let speedRowsPerSec = 60;
     let lastRowTime = 0;
 
-    let width = 0;
-    let height = 0;
     const CELL_SIZE = 3;
     let cols = 0;
     let rows = 0;
@@ -167,20 +176,14 @@ const labels = {
     let currentRow: Uint8Array = new Uint8Array(0);
     let rowPool: Uint8Array[] = [];
 
-    function resize() {
-      const rect = canvas.getBoundingClientRect();
-      const dpr = Math.min(window.devicePixelRatio || 1, 2);
-      const cssW = Math.max(1, rect.width);
-      const cssH = Math.max(1, rect.height);
-      canvas.width = Math.floor(cssW * dpr);
-      canvas.height = Math.floor(cssH * dpr);
-      ctx?.setTransform(dpr, 0, 0, dpr, 0, 0);
-      width = cssW;
-      height = cssH;
-      cols = Math.floor(width / CELL_SIZE);
-      rows = Math.floor(height / CELL_SIZE);
-      reset();
-    }
+    const entropyDisplay = document.getElementById('entropy-display');
+    const playBtn = document.getElementById('rule-play-btn');
+    const resetBtn = document.getElementById('rule-reset-btn');
+    const seedBtn = document.getElementById('rule-seed-btn');
+    const speedSlider = document.getElementById('rule-speed-slider') as HTMLInputElement;
+    const speedVal = document.getElementById('rule-speed-val');
+    const ruleNumDisplay = document.getElementById('rule-num-display');
+    const presetBtns = document.querySelectorAll('.rule-preset');
 
     function reset() {
       rowPool = [];
@@ -190,18 +193,26 @@ const labels = {
       }
       gridHistory = [];
       currentRow = rowPool.pop() || new Uint8Array(cols);
-      currentRow.fill(0);
-      // Single 1 bit on right side for Rule 110, or center for Rule 30/90
-      if (ruleNum === 110) {
-        currentRow[cols - 10] = 1;
-      } else {
-        currentRow[Math.floor(cols / 2)] = 1;
-      }
+      seedRule110Ether(currentRow, ruleNum === 110 ? 'singleRight' : 'random50');
+
       const initialRow = rowPool.pop() || new Uint8Array(cols);
       initialRow.set(currentRow);
       gridHistory.push(initialRow);
     }
 
+    function resize() {
+      const rect = canvas.getBoundingClientRect();
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      const cssW = Math.max(1, rect.width);
+      const cssH = Math.max(1, rect.height);
+      canvas.width = Math.floor(cssW * dpr);
+      canvas.height = Math.floor(cssH * dpr);
+      ctx?.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+      cols = Math.floor(cssW / CELL_SIZE);
+      rows = Math.floor(cssH / CELL_SIZE);
+      reset();
+    }
     resize();
     onResize = resize;
     window.addEventListener('resize', onResize);
@@ -231,14 +242,14 @@ const labels = {
 
       const btn = document.getElementById('rule110-audio-btn');
       if (btn) {
-        btn.textContent = isAudioOn ? '🔊 AUDIO: ON' : '🔈 AUDIO: OFF';
+        btn.textContent = isAudioOn ? '🔊 AUDIO: ON' : '🔇 AUDIO: OFF';
         btn.className = isAudioOn
           ? 'px-2 py-0.5 bg-[#ff2a85] text-white font-black uppercase border border-black text-[10px] cursor-pointer'
           : 'px-2 py-0.5 bg-[#ffe600] text-black font-black uppercase border border-black text-[10px] cursor-pointer';
       }
     }
+    document.getElementById('rule110-audio-btn')?.addEventListener('click', toggleAudio);
 
-    // Next Row Generation
     function generateNextRow() {
       let next: Uint8Array;
       if (gridHistory.length >= rows) {
@@ -246,21 +257,13 @@ const labels = {
       } else {
         next = rowPool.pop() || new Uint8Array(cols);
       }
-      let activeCount = 0;
 
-      for (let i = 0; i < cols; i++) {
-        const left = i > 0 ? currentRow[i - 1] : currentRow[cols - 1];
-        const self = currentRow[i];
-        const right = i < cols - 1 ? currentRow[i + 1] : currentRow[0];
-
-        const neighborhood = (left << 2) | (self << 1) | right;
-        const bit = (ruleNum >> neighborhood) & 1;
-        next[i] = bit;
-        if (bit === 1) activeCount++;
-      }
+      const { activeCount, shannonEntropy } = stepElementaryAutomatonRow(currentRow, next, ruleNum, 'periodic');
 
       currentRow = next;
       gridHistory.push(next);
+
+      if (entropyDisplay) entropyDisplay.textContent = `${shannonEntropy.toFixed(2)} bits`;
 
       if (isAudioOn && audioCtx && osc) {
         const entropyFreq = 120 + (activeCount / cols) * 600;
@@ -270,153 +273,109 @@ const labels = {
 
     // 8-Bit Rule UI Generator
     function renderBitmaskUI() {
-      const container = document.getElementById('bitmask-container');
-      if (!container) return;
-      container.innerHTML = '';
+      const bitmaskContainer = document.getElementById('bitmask-container');
+      if (!bitmaskContainer) return;
+      bitmaskContainer.innerHTML = '';
 
       const patterns = ['111', '110', '101', '100', '011', '010', '001', '000'];
       for (let i = 7; i >= 0; i--) {
         const bit = (ruleNum >> i) & 1;
         const div = document.createElement('button');
-        div.className = `p-1 border border-black cursor-pointer font-bold ${bit ? 'bg-[#ffe600] text-black' : 'bg-black text-white'}`;
-        div.innerHTML = `<div>${patterns[7 - i]}</div><div class="text-[11px] font-black">${bit}</div>`;
+        div.type = 'button';
+        div.className = `p-1 border border-black flex flex-col items-center justify-center cursor-pointer transition-colors ${
+          bit === 1 ? 'bg-[#ff2a85] text-white' : 'bg-neutral-100 text-neutral-400 hover:bg-neutral-200'
+        }`;
+        div.innerHTML = `
+          <div class="text-[7px] leading-tight text-neutral-500">${patterns[7 - i]}</div>
+          <div class="text-[10px] font-black">${bit}</div>
+        `;
         div.addEventListener('click', () => {
-          ruleNum = ruleNum ^ (1 << i);
+          ruleNum ^= (1 << i);
+          if (ruleNumDisplay) ruleNumDisplay.textContent = `RULE ${ruleNum}`;
           renderBitmaskUI();
-          updateRuleHeader();
           reset();
         });
-        container.appendChild(div);
+        bitmaskContainer.appendChild(div);
       }
     }
-
-    function updateRuleHeader() {
-      const disp = document.getElementById('rule-num-display');
-      if (disp) disp.textContent = `RULE ${ruleNum}`;
-    }
     renderBitmaskUI();
-    updateRuleHeader();
 
-    // UI Hookups
-    document.querySelectorAll('.rule-preset').forEach(btn => {
-      btn.addEventListener('click', (e) => {
-        const target = e.currentTarget as HTMLElement;
-        const r = parseInt(target.getAttribute('data-rule') || '110', 10);
-        if (!Number.isFinite(r)) return;
-        ruleNum = Math.max(0, Math.min(255, r));
-        document.querySelectorAll('.rule-preset').forEach(b => {
-          b.className = 'rule-preset brutal-btn py-1 px-1.5 text-left bg-white text-black';
-        });
-        target.className = 'rule-preset brutal-btn py-1 px-1.5 text-left bg-[#ffe600] text-black font-bold';
+    presetBtns.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        presetBtns.forEach((b) => (b.className = 'rule-preset brutal-btn py-1 px-1.5 text-left bg-white text-black font-bold'));
+        btn.className = 'rule-preset brutal-btn py-1 px-1.5 text-left bg-[#ffe600] text-black font-bold';
+        ruleNum = parseInt(btn.getAttribute('data-rule') || '110', 10);
+        if (ruleNumDisplay) ruleNumDisplay.textContent = `RULE ${ruleNum}`;
         renderBitmaskUI();
-        updateRuleHeader();
         reset();
       });
     });
 
-    document.getElementById('rule-play-btn')?.addEventListener('click', () => {
+    playBtn?.addEventListener('click', () => {
       running = !running;
-      const btn = document.getElementById('rule-play-btn');
-      if (btn) {
-        btn.textContent = running ? '⏸ PAUSE' : '▶ STREAM';
-        btn.className = running 
-          ? 'flex-1 brutal-btn py-1 px-2 bg-[#ff2a85] font-black text-white' 
-          : 'flex-1 brutal-btn py-1 px-2 bg-[#00f0ff] font-black text-black';
+      if (playBtn) {
+        playBtn.textContent = running ? '⏸ PAUSE' : '▶ STREAM';
+        playBtn.className = running
+          ? 'flex-1 brutal-btn py-1 px-2 bg-[#00f0ff] font-black text-black'
+          : 'flex-1 brutal-btn py-1 px-2 bg-[#ffe600] font-black text-black';
       }
     });
 
-    document.getElementById('rule-ether-btn')?.addEventListener('click', () => {
-      etherFilter = !etherFilter;
-      const btn = document.getElementById('rule-ether-btn');
-      if (btn) {
-        btn.textContent = etherFilter ? '✨ ETHER FILTER: ON' : '✨ ETHER FILTER: OFF';
-        btn.className = etherFilter
-          ? 'brutal-btn py-1 px-2.5 bg-[#a3e635] font-bold text-black'
-          : 'brutal-btn py-1 px-2.5 bg-neutral-100 font-bold text-black';
-      }
+    seedBtn?.addEventListener('click', () => {
+      seedRule110Ether(currentRow, 'etherGliders');
+      gridHistory = [currentRow];
     });
 
-    document.getElementById('rule-reset-btn')?.addEventListener('click', reset);
-    document.getElementById('rule110-audio-btn')?.addEventListener('click', toggleAudio);
+    resetBtn?.addEventListener('click', reset);
 
-    const speedSlider = document.getElementById('rule-speed-slider') as HTMLInputElement;
-    speedSlider?.addEventListener('input', (e) => {
-      const sv = parseInt((e.target as HTMLInputElement).value, 10);
+    speedSlider?.addEventListener('input', () => {
+      const sv = parseInt(speedSlider.value, 10);
       if (!Number.isFinite(sv)) return;
       speedRowsPerSec = Math.max(5, Math.min(120, sv));
-      const val = document.getElementById('rule-speed-val');
-      if (val) val.textContent = `${speedRowsPerSec} rows/s`;
+      if (speedVal) speedVal.textContent = `${speedRowsPerSec} rows/s`;
     });
 
-    // Flip Seed Bits on Click / Tap
-    canvas.style.touchAction = 'none';
-    function flipSeedAt(clientX: number) {
-      const rect = canvas.getBoundingClientRect();
-      const col = Math.floor((clientX - rect.left) / CELL_SIZE);
-      if (col >= 0 && col < cols) {
-        currentRow[col] = currentRow[col] ? 0 : 1;
-      }
-    }
+    // Flip bits on canvas click
     canvas.addEventListener('click', (e) => {
-      flipSeedAt(e.clientX);
+      const rect = canvas.getBoundingClientRect();
+      const clickX = Math.floor((e.clientX - rect.left) / CELL_SIZE);
+      if (clickX >= 0 && clickX < cols) {
+        currentRow[clickX] ^= 1;
+      }
     });
-    canvas.addEventListener('touchstart', (e) => {
-      e.preventDefault();
-      if (e.touches.length > 0) flipSeedAt(e.touches[0].clientX);
-    }, { passive: false });
 
-    // Main Render Loop
-    function render(now: number) {
-      rafId = requestAnimationFrame(render);
-      if (!ctx || cols === 0 || rows === 0) return;
-
+    // Animation Loop
+    function render(now = performance.now()) {
       if (running) {
         const interval = 1000 / speedRowsPerSec;
-        if (now - lastRowTime > 500) {
-          lastRowTime = now - interval;
-        }
-        let steps = 0;
-        while (now - lastRowTime >= interval && steps < 10) {
+        if (now - lastRowTime >= interval) {
           generateNextRow();
-          lastRowTime += interval;
-          steps++;
-          if (!running) break;
+          lastRowTime = now;
         }
-      } else {
-        lastRowTime = now;
       }
 
-      ctx.fillStyle = '#05050c';
-      ctx.fillRect(0, 0, width, height);
+      ctx!.fillStyle = '#05050c';
+      ctx!.fillRect(0, 0, canvas.width, canvas.height);
 
-      // Render Waterfall History
-      for (let r = 0; r < gridHistory.length; r++) {
-        const rowData = gridHistory[r];
+      ctx!.fillStyle = ruleNum === 110 ? '#00f0ff' : '#ffe600';
+      const historyLen = gridHistory.length;
+
+      for (let r = 0; r < historyLen; r++) {
+        const row = gridHistory[r];
         const y = r * CELL_SIZE;
 
         for (let c = 0; c < cols; c++) {
-          const bit = rowData[c];
-          if (bit === 1) {
-            if (etherFilter) {
-              // Highlight gliders vs periodic background
-              ctx.fillStyle = (c + r) % 4 === 0 ? '#00f0ff' : '#ff2a85';
-            } else if (ruleNum === 110) {
-              ctx.fillStyle = '#ffe600';
-            } else if (ruleNum === 30) {
-              ctx.fillStyle = '#00f0ff';
-            } else {
-              ctx.fillStyle = '#a3e635';
-            }
-            ctx.fillRect(c * CELL_SIZE, y, CELL_SIZE, CELL_SIZE);
+          if (row[c] === 1) {
+            ctx!.fillRect(c * CELL_SIZE, y, CELL_SIZE, CELL_SIZE);
           }
         }
       }
-    }
 
+      rafId = requestAnimationFrame(render);
+    }
     rafId = requestAnimationFrame(render);
 
-    
-    // Standardized Option A Responsive HUD Wiring
+    // Brutalist HUD Collapse
     const isMobile = window.matchMedia('(max-width: 767px)').matches;
     let isHudCollapsed = isMobile;
     const hudHeader = document.getElementById('rule110-hud-header');
@@ -445,7 +404,7 @@ const labels = {
       toggleHud();
     });
 
-    const onKeyDown = (e: KeyboardEvent) => {
+    onKeyDown = (e: KeyboardEvent) => {
       if (e.key === 'Tab') {
         const target = e.target as HTMLElement | null;
         if (target && (target.tagName === 'INPUT' || target.tagName === 'TEXTAREA' || target.tagName === 'SELECT')) return;
@@ -457,14 +416,22 @@ const labels = {
 
     const cleanup = () => {
       if (rafId !== null) cancelAnimationFrame(rafId);
-      window.removeEventListener('keydown', onKeyDown);
-      if (audioCtx) {
-        audioCtx.close().catch(() => {});
-        audioCtx = null;
-      }
+      if (onKeyDown) window.removeEventListener('keydown', onKeyDown);
       if (onResize) {
         window.removeEventListener('resize', onResize);
         onResize = null;
+      }
+      if (osc) {
+        try { osc.stop(); osc.disconnect(); } catch {}
+        osc = null;
+      }
+      if (gainNode) {
+        try { gainNode.disconnect(); } catch {}
+        gainNode = null;
+      }
+      if (audioCtx) {
+        try { audioCtx.close(); } catch {}
+        audioCtx = null;
       }
     };
     document.addEventListener('astro:before-swap', cleanup, { once: true });

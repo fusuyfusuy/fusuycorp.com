@@ -23,6 +23,7 @@ const labels = {
     fieldSolvedLocal: "Çözüm Zamanı (Yerel):",
     fieldTimestampUtc: "Zaman Damgası (UTC):",
     fieldNonce: "Kuantum Entropi Nonce:",
+    fieldEntropy: "Shannon Entropisi:",
     fieldSignature: "Kriptografik İmza:",
     fieldClearance: "Doğrulama Kapsamı:",
     clearanceRoot: "YALNIZCA BİÇİM + ÖZET (YETKİ YOK)",
@@ -47,6 +48,7 @@ const labels = {
     fieldSolvedLocal: "Solved At (Local Time):",
     fieldTimestampUtc: "Timestamp (UTC ISO):",
     fieldNonce: "Quantum Entropy Nonce:",
+    fieldEntropy: "Shannon Entropy:",
     fieldSignature: "Cryptographic Signature:",
     fieldClearance: "Verification Scope:",
     clearanceRoot: "FORMAT + CHECKSUM ONLY (NO PRIVILEGE)",
@@ -80,46 +82,48 @@ const labels = {
       </span>
     </div>
 
-    <!-- Main Token Input & Action Buttons -->
-    <div class="space-y-3">
+    <!-- In-Card Notice Banner -->
+    <div id="proofer-notice-banner" class="hidden p-2.5 bg-[#ff2a85] text-white border-2 border-black text-xs font-mono flex items-start justify-between gap-2 shadow-[2px_2px_0px_0px_#000]">
+      <div id="proofer-notice-msg" class="leading-tight font-bold"></div>
+      <button type="button" id="proofer-notice-close" class="font-black px-1.5 py-0.5 bg-black text-white hover:bg-white hover:text-black cursor-pointer">×</button>
+    </div>
+
+    <!-- Token Input Form -->
+    <div class="space-y-4">
       <div class="flex flex-col sm:flex-row gap-2">
         <input 
           type="text" 
-          id="token-input" 
+          id="token-input"
           placeholder={labels.placeholder}
+          class="flex-1 px-4 py-3 bg-black border-2 border-neutral-700 focus:border-[#00f0ff] text-[#00f0ff] font-mono text-xs sm:text-sm tracking-wider uppercase outline-none transition-colors"
           spellcheck="false"
           autocomplete="off"
-          class="flex-1 px-4 py-3 bg-black border-2 border-neutral-600 focus:border-[#ffe600] text-[#ffe600] font-mono text-xs sm:text-sm font-bold tracking-wider outline-none transition-all placeholder:text-neutral-600"
         />
         <button 
-          id="btn-verify" 
-          class="px-6 py-3 bg-[#ffe600] hover:bg-[#ffe600]/80 text-black font-black text-xs sm:text-sm uppercase tracking-wider transition-all flex items-center justify-center space-x-2 cursor-pointer active:scale-95">
-          <span>🔍</span>
-          <span>{labels.verifyBtn}</span>
+          id="btn-verify"
+          class="px-6 py-3 bg-[#ffe600] hover:bg-[#ff2a85] text-black hover:text-white font-black text-xs sm:text-sm uppercase tracking-wider border-2 border-black shadow-[4px_4px_0px_0px_#000] cursor-pointer transition-colors active:translate-x-0.5 active:translate-y-0.5"
+        >
+          {labels.verifyBtn}
         </button>
       </div>
 
-      <!-- Quick Action Utilities -->
-      <div class="flex flex-wrap items-center gap-2 pt-1">
+      <!-- Quick Action Buttons -->
+      <div class="flex flex-wrap gap-2 text-xs">
         <button 
-          id="btn-autofill" 
-          class="px-3 py-1.5 bg-neutral-900 hover:bg-neutral-800 border border-neutral-700 text-[#00f0ff] hover:text-white text-xs font-bold uppercase transition-all flex items-center space-x-1.5 cursor-pointer">
-          <span>{labels.autofillBtn}</span>
+          id="btn-autofill"
+          class="px-3 py-1.5 bg-neutral-900 hover:bg-neutral-800 text-[#00f0ff] border border-neutral-700 hover:border-[#00f0ff] cursor-pointer transition-colors"
+        >
+          {labels.autofillBtn}
         </button>
         <button 
-          id="btn-clipboard" 
-          class="px-3 py-1.5 bg-neutral-900 hover:bg-neutral-800 border border-neutral-700 text-neutral-300 hover:text-white text-xs font-bold uppercase transition-all flex items-center space-x-1.5 cursor-pointer">
-          <span>{labels.clipboardBtn}</span>
+          id="btn-clipboard"
+          class="px-3 py-1.5 bg-neutral-900 hover:bg-neutral-800 text-neutral-300 border border-neutral-700 hover:border-white cursor-pointer transition-colors"
+        >
+          {labels.clipboardBtn}
         </button>
       </div>
 
-      <!-- In-Card Brutalist Notice / Warning Banner (No blocking alert) -->
-      <div id="proofer-notice-banner" class="hidden p-3 bg-[#ff2a85] text-white border-2 border-black text-xs font-mono flex items-start justify-between gap-2 shadow-[3px_3px_0px_0px_#000]">
-        <div id="proofer-notice-msg" class="leading-snug"></div>
-        <button type="button" id="proofer-notice-close" class="font-black px-1.5 py-0.5 bg-black text-white hover:bg-white hover:text-black cursor-pointer text-[10px]">×</button>
-      </div>
-
-      <!-- Honest scope disclosure: format + checksum only, key ships with the page -->
+      <!-- Scope disclosure -->
       <p class="text-[11px] leading-snug text-neutral-400 border-l-2 border-neutral-700 pl-2">
         {labels.disclaimer}
       </p>
@@ -127,7 +131,7 @@ const labels = {
 
     <!-- Reactive Status Output Container -->
     <div id="status-container" class="hidden">
-      <!-- Success State: Token Format + Checksum Accepted -->
+      <!-- Success State -->
       <div id="status-success" class="hidden p-5 bg-gradient-to-b from-green-950/40 via-black to-green-950/40 border-2 border-[#10b981] space-y-4 shadow-[0_0_30px_rgba(16,185,129,0.25)]">
         <div class="border-b border-green-800 pb-2 flex items-center justify-between">
           <span class="text-sm sm:text-base font-black text-green-400 uppercase tracking-tight flex items-center space-x-2">
@@ -173,6 +177,10 @@ const labels = {
               <div id="res-nonce" class="font-bold text-[#ff2a85] mt-0.5">--</div>
             </div>
             <div>
+              <span class="text-neutral-400">{labels.fieldEntropy}</span>
+              <div id="res-entropy" class="font-bold text-[#ffe600] mt-0.5">--</div>
+            </div>
+            <div>
               <span class="text-neutral-400">{labels.fieldClearance}</span>
               <div class="font-bold text-green-400 mt-0.5">{labels.clearanceRoot}</div>
             </div>
@@ -185,7 +193,7 @@ const labels = {
         </div>
       </div>
 
-      <!-- Error State: Verification Failure -->
+      <!-- Error State -->
       <div id="status-error" class="hidden p-4 bg-red-950/40 border-2 border-red-500 text-red-400 font-mono text-xs space-y-2">
         <div class="font-bold flex items-center space-x-2 text-sm">
           <span>❌</span>
@@ -203,13 +211,13 @@ const labels = {
 </div>
 
 <script>
+  import { inspectTokenEnvelope } from '../../utils/sandboxes/victoryProoferCore.ts';
   import { verifyVictoryToken, RABBITHOLE_STORAGE_KEYS } from '../../utils/terminal/rabbithole.ts';
   const _SYS_VT_KEY = RABBITHOLE_STORAGE_KEYS.VICTORY_TOKEN;
 
   let confettiRafId: number | null = null;
   let victoryAudioCtx: AudioContext | null = null;
 
-  // WebAudio Synthesizer Victory Chime
   function playVictorySound() {
     try {
       if (!victoryAudioCtx || victoryAudioCtx.state === 'closed') {
@@ -221,7 +229,6 @@ const labels = {
       const ctx = victoryAudioCtx;
       const now = ctx.currentTime;
 
-      // Chord frequencies: C5 (523.25), E5 (659.25), G5 (783.99), C6 (1046.5)
       const freqs = [523.25, 659.25, 783.99, 1046.5];
       freqs.forEach((f, i) => {
         const osc = ctx.createOscillator();
@@ -240,9 +247,7 @@ const labels = {
         osc.start(now + i * 0.1);
         osc.stop(now + i * 0.1 + 1.3);
       });
-    } catch {
-      // AudioContext unavailable or blocked by autoplay
-    }
+    } catch {}
   }
 
   function setupVictoryProofer() {
@@ -267,11 +272,11 @@ const labels = {
     const resSolvedLocal = document.getElementById('res-solved-local');
     const resSolvedIso = document.getElementById('res-solved-iso');
     const resNonce = document.getElementById('res-nonce');
+    const resEntropy = document.getElementById('res-entropy');
 
     const canvas = document.getElementById('proofer-canvas') as HTMLCanvasElement | null;
     if (!input || !btnVerify || !statusContainer || !statusSuccess || !statusError) return;
 
-    // Confetti & Particle System (Float32Array stride-8: x, y, vx, vy, size, rot, rotSpeed, colorIdx)
     const NUM_PARTICLES = 180;
     const particleBuf = new Float32Array(NUM_PARTICLES * 8);
     const colors = ['#ffe600', '#00f0ff', '#ff2a85', '#10b981', '#ffffff', '#a855f7'];
@@ -285,8 +290,8 @@ const labels = {
       const host = canvas.parentElement || container;
       const rect = host?.getBoundingClientRect();
       const dpr = Math.min(window.devicePixelRatio || 1, 2);
-      canvas.width = Math.max(1, Math.round(((rect?.width || window.innerWidth)) * dpr));
-      canvas.height = Math.max(1, Math.round(((rect?.height || window.innerHeight)) * dpr));
+      canvas.width = Math.max(1, Math.round((rect?.width || window.innerWidth) * dpr));
+      canvas.height = Math.max(1, Math.round((rect?.height || window.innerHeight) * dpr));
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
       const viewW = canvas.clientWidth || rect?.width || window.innerWidth;
       const viewH = canvas.clientHeight || rect?.height || window.innerHeight;
@@ -304,13 +309,16 @@ const labels = {
         particleBuf[base + 7] = Math.floor(Math.random() * colors.length);
       }
 
-      let start = performance.now();
+      const start = performance.now();
       function render(now: number) {
         const elapsed = now - start;
         if (!ctx || !canvas) return;
         const vw = canvas.clientWidth || viewW;
         const vh = canvas.clientHeight || viewH;
-        if (!vw || !vh) { confettiRafId = requestAnimationFrame(render); return; }
+        if (!vw || !vh) {
+          confettiRafId = requestAnimationFrame(render);
+          return;
+        }
         ctx.clearRect(0, 0, vw, vh);
 
         const opacity = Math.max(0, 1 - elapsed / 4500);
@@ -337,16 +345,13 @@ const labels = {
           confettiRafId = requestAnimationFrame(render);
         } else {
           confettiRafId = null;
-          if (ctx && canvas) {
-            ctx.clearRect(0, 0, vw, vh);
-          }
+          if (ctx && canvas) ctx.clearRect(0, 0, vw, vh);
         }
       }
       if (confettiRafId !== null) cancelAnimationFrame(confettiRafId);
       confettiRafId = requestAnimationFrame(render);
     }
 
-    // In-Card Notice Banner Elements (No blocking alert)
     const noticeBanner = document.getElementById('proofer-notice-banner');
     const noticeMsg = document.getElementById('proofer-notice-msg');
     const noticeClose = document.getElementById('proofer-notice-close');
@@ -362,12 +367,12 @@ const labels = {
       if (noticeBanner) noticeBanner.classList.add('hidden');
     });
 
-    let currentVerifiedToken = '';
     let currentCertData: {
       dateLocal: string;
       dateIso: string;
       nonce: string;
       token: string;
+      entropy: string;
     } | null = null;
 
     function handleVerification() {
@@ -375,6 +380,7 @@ const labels = {
       if (!val) return;
       if (noticeBanner) noticeBanner.classList.add('hidden');
 
+      const envelope = inspectTokenEnvelope(val);
       const res = verifyVictoryToken(val);
       if (statusContainer) statusContainer.classList.remove('hidden');
 
@@ -384,90 +390,77 @@ const labels = {
 
         const dateLocal = res.solveDateLocal || 'Verified';
         const dateIso = res.solveDateIso || 'Verified';
-        const nonce = res.nonce || '0x475F1F80';
+        const nonce = res.nonce || envelope.payloadHex.split('-')[1] || '0x475F1F80';
+        const entropy = `${envelope.entropyBitsPerByte.toFixed(2)} bits/byte`;
 
         if (resSolvedLocal) resSolvedLocal.textContent = dateLocal;
         if (resSolvedIso) resSolvedIso.textContent = dateIso;
         if (resNonce) resNonce.textContent = nonce;
+        if (resEntropy) resEntropy.textContent = entropy;
 
-        currentVerifiedToken = val;
         currentCertData = {
           dateLocal,
           dateIso,
           nonce,
-          token: val
+          token: val,
+          entropy,
         };
 
-        triggerConfetti();
         playVictorySound();
+        triggerConfetti();
       } else {
-        currentVerifiedToken = '';
-        currentCertData = null;
         if (statusSuccess) statusSuccess.classList.add('hidden');
         if (statusError) statusError.classList.remove('hidden');
-        if (errorMessage) errorMessage.textContent = res.error || 'Invalid cryptographic signature.';
+        if (errorMessage && res.error) errorMessage.textContent = res.error;
       }
     }
 
-    if (btnVerify) btnVerify.addEventListener('click', handleVerification);
-    if (input) {
-      input.addEventListener('keydown', (e) => {
-        if (e.key === 'Enter') handleVerification();
-      });
-    }
+    btnVerify.addEventListener('click', handleVerification);
+    input.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') handleVerification();
+    });
 
-    // Auto-fill from localStorage if available
-    if (btnAutofill) {
-      btnAutofill.addEventListener('click', () => {
-        const stored = localStorage.getItem(_SYS_VT_KEY);
-        if (stored) {
-          input.value = stored;
+    btnAutofill?.addEventListener('click', () => {
+      let storedToken: string | null = null;
+      try {
+        storedToken = localStorage.getItem(_SYS_VT_KEY);
+      } catch {}
+      if (storedToken) {
+        input.value = storedToken;
+        handleVerification();
+      } else {
+        showNotice('No stored victory token found in browser.');
+      }
+    });
+
+    btnClipboard?.addEventListener('click', async () => {
+      try {
+        const text = await navigator.clipboard.readText();
+        if (text) {
+          input.value = text.trim();
           handleVerification();
-        } else {
-          showNotice('No stored victory token found. Mint one via the rabbithole2 track (fix ~/.zshrc, reload with zsh, run sh rabbithole2.sh) or by clearing interactive Level 3 (rabbithole)!');
         }
-      });
-
-      // Auto-check on mount: if stored token exists, pre-fill it!
-      const stored = localStorage.getItem(_SYS_VT_KEY);
-      if (stored && !input.value) {
-        input.value = stored;
+      } catch {
+        showNotice('Unable to read clipboard.');
       }
-    }
+    });
 
-    // Paste from Clipboard
-    if (btnClipboard) {
-      btnClipboard.addEventListener('click', async () => {
-        try {
-          if (navigator.clipboard) {
-            const text = await navigator.clipboard.readText();
-            if (text) {
-              input.value = text.trim();
-              handleVerification();
-            }
-          }
-        } catch {
-          showNotice('Clipboard read access was not granted by browser. Please paste your token directly into the input box.');
-        }
-      });
-    }
-
-    // Copy Certificate Cryptographic Badge
     if (btnCopyCert) {
       btnCopyCert.addEventListener('click', async () => {
         if (!currentCertData) return;
         const certText = [
           '╔════════════════════════════════════════════════════════════╗',
-          '║          YUSUF.OS VICTORY CERTIFICATE (SELF-REPORTED)      ║',
+          '║           VICTORY CERTIFICATE // SELF-REPORTED             ║',
           '╠════════════════════════════════════════════════════════════╣',
-          `║ SCOPE:      FORMAT + CHECKSUM ONLY (NO PRIVILEGE)          ║`,
-          `║ DATE LOCAL: ${currentCertData.dateLocal.padEnd(46)} ║`,
-          `║ DATE ISO:   ${currentCertData.dateIso.padEnd(46)} ║`,
-          `║ NONCE:      ${currentCertData.nonce.padEnd(46)} ║`,
-          `║ TOKEN:      ${currentCertData.token.padEnd(46)} ║`,
-          `║ VALIDATION: HMAC-SHA256 CHECKSUM VERIFIED (EXIT 0)         ║`,
+          `║ SOLVED LOCAL:    ${currentCertData.dateLocal.padEnd(41)} ║`,
+          `║ TIMESTAMP (UTC): ${currentCertData.dateIso.padEnd(41)} ║`,
+          `║ ENTROPY NONCE:   ${currentCertData.nonce.padEnd(41)} ║`,
+          `║ SHANNON ENTROPY: ${currentCertData.entropy.padEnd(41)} ║`,
+          `║ TOKEN:           ${currentCertData.token.padEnd(41)} ║`,
+          '║ VALIDATION:      HMAC-SHA256 FORMAT + CHECKSUM (NO AUTH)   ║',
+          '╠════════════════════════════════════════════════════════════╣',
           '║ NOTE: key ships in the page bundle - anyone can mint one.  ║',
-          '╚════════════════════════════════════════════════════════════╝'
+          '╚════════════════════════════════════════════════════════════╝',
         ].join('\n');
 
         try {
@@ -481,7 +474,7 @@ const labels = {
             btnCopyCert.textContent = orig;
           }, 1800);
         } catch {
-          showNotice('Clipboard write permission denied. Text selection is enabled in the certificate box.');
+          showNotice('Clipboard write permission denied.');
         }
       });
     }

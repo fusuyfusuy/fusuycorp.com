@@ -11,89 +11,43 @@ const labels = {
     title: "ÇİFT SARKAÇ KAOS DİNAMİĞİ",
     configTitle: "// SARKAÇ MODU",
     singleMode: "🎯 TEK (RK4)",
-    swarm20Mode: "🦋 20-AYRIŞMA",
-    plusRegimeTitle: "// 4-REJİMLİ PLUS LABORATUVARI",
-    regimeLyapunov: "🦋 100-LYAPUNOV",
-    regimePhase: "🌀 FAZ PORTRESİ",
-    regimeBasin: "🗺️ FRAKTAL HAVZA",
-    regimeAudio: "🔔 HARMONİK SES",
+    swarmMode: "🦋 20-KELEBEK SÜRÜSÜ",
     gravityPreset: "// YERÇEKİMİ ÖN AYARLARI",
     zeroG: "🌌 0-G",
-    moon: "🌙 AY",
-    earth: "🌍 DÜNYA",
-    jupiter: "🪐 JÜPİTER",
+    moon: "🌙 AY (1.62)",
+    earth: "🌍 DÜNYA (9.81)",
+    jupiter: "🪐 JÜPİTER (24.79)",
     gravityAcc: "YERÇEKİMİ İVMESİ (g)",
-    simSpeed: "SİMÜLASYON HIZI (ZAMAN AKIŞI)",
     damping: "SÖNÜMLEME (SÜRTÜNME)",
-    trailPersistence: "İZ KALICILIĞI",
-    trailShort: "KISA",
-    trailMed: "ORTA",
-    trailLong: "UZUN",
-    trailInf: "FOSFOR",
-    colorPalette: "// İZ RENK PALETİ",
-    paletteCyber: "CYBER",
-    paletteMatrix: "MATRIX",
-    paletteThermal: "TERMAL",
-    paletteSolar: "SOLAR",
-    paletteRainbow: "GÖKKUŞAĞI",
-    energyReadout: "TOPLAM MEKANİK ENERJİ",
-    lyapunovMetric: "AYRIŞMA ORANI (λ)",
+    energyReadout: "TOPLAM ENERJİ (H)",
     driftPercent: "ENERJİ SAPMASI",
-    play: "▶️ BAŞLAT",
-    pause: "⏸️ DURDUR",
+    lyapunovMetric: "AYRIŞMA (λ)",
     randomKick: "⚡ DARBE VUR",
-    resetBobs: "🔄 MERKEZE AL",
+    resetBobs: "🔄 SIFIRLA",
     clearTrails: "🧹 İZLERİ SİL",
-    soundMute: "🔇 SESİ KAPAT",
-    soundUnmute: "🔊 SESİ AÇ",
-    basinTitle: "🗺️ BAŞLANGIÇ HAVZASI FRAKTALI (θ₁ vs θ₂)",
-    basinTip: "Tıklayarak sarkacı doğrudan bu faz koordinatından başlatın.",
     phaseTitle: "🌀 CANLI FAZ UZAYI (θ vs ω)",
-    tip: "💡 İPUCU: Sarkaç uçlarını fırlatmak için doğrudan tutup çekin. Plus modda 100-sarkaçlı kelebek şeridini ve faz portresini deneyin!"
+    tip: "💡 İPUCU: Sarkaç uçlarını fırlatmak için tutup çekin. Kelebek modunda kaos ayrışmasını izleyin!"
   },
   en: {
     title: "DOUBLE PENDULUM CHAOS DYNAMICS",
     configTitle: "// PENDULUM MODE",
     singleMode: "🎯 SINGLE (RK4)",
-    swarm20Mode: "🦋 20-SWARM",
-    plusRegimeTitle: "// 4-REGIME PLUS LABORATORY",
-    regimeLyapunov: "🦋 100-LYAPUNOV",
-    regimePhase: "🌀 PHASE PORTRAIT",
-    regimeBasin: "🗺️ FRACTAL BASIN",
-    regimeAudio: "🔔 HARMONIC AUDIO",
+    swarmMode: "🦋 20-BUTTERFLY SWARM",
     gravityPreset: "// GRAVITY PRESETS",
     zeroG: "🌌 ZERO-G",
-    moon: "🌙 MOON",
-    earth: "🌍 EARTH",
-    jupiter: "🪐 JUPITER",
+    moon: "🌙 MOON (1.62)",
+    earth: "🌍 EARTH (9.81)",
+    jupiter: "🪐 JUPITER (24.79)",
     gravityAcc: "GRAVITY ACCELERATION (g)",
-    simSpeed: "SIMULATION SPEED (TIME SCALE)",
     damping: "DAMPING (FRICTION)",
-    trailPersistence: "TRAIL PERSISTENCE",
-    trailShort: "SHORT",
-    trailMed: "MEDIUM",
-    trailLong: "LONG",
-    trailInf: "PHOSPHOR",
-    colorPalette: "// TRAIL COLOR PALETTE",
-    paletteCyber: "CYBER",
-    paletteMatrix: "MATRIX",
-    paletteThermal: "THERMAL",
-    paletteSolar: "SOLAR",
-    paletteRainbow: "RAINBOW",
-    energyReadout: "TOTAL MECHANICAL ENERGY",
-    lyapunovMetric: "DIVERGENCE RATE (λ)",
+    energyReadout: "TOTAL ENERGY (H)",
     driftPercent: "ENERGY DRIFT",
-    play: "▶️ PLAY",
-    pause: "⏸️ PAUSE",
+    lyapunovMetric: "DIVERGENCE (λ)",
     randomKick: "⚡ RANDOM KICK",
-    resetBobs: "🔄 RESET TO CENTER",
+    resetBobs: "🔄 RESET",
     clearTrails: "🧹 CLEAR TRAILS",
-    soundMute: "🔇 MUTE AUDIO",
-    soundUnmute: "🔊 UNMUTE AUDIO",
-    basinTitle: "🗺️ INITIAL CONDITIONS BASIN (θ₁ vs θ₂)",
-    basinTip: "Click anywhere on the fractal map to initialize matching phase angles.",
     phaseTitle: "🌀 LIVE PHASE SPACE (θ vs ω)",
-    tip: "💡 TIP: Grab and fling pendulum bobs with your mouse/touch. Explore 100-pendulum ribbons and live phase portraits in Plus Mode!"
+    tip: "💡 TIP: Grab and fling pendulum bobs. Switch to butterfly swarm mode to observe chaos divergence!"
   }
 }[lang === 'en' ? 'en' : 'tr'];
 ---
@@ -108,46 +62,21 @@ const labels = {
   <div id="phase-portrait-box" class="hidden sm:block absolute bottom-4 right-4 z-20 brutal-box bg-black/90 p-2.5 text-white border-2 border-black shadow-[3px_3px_0px_#000] backdrop-blur font-mono text-[10px] space-y-1">
     <div class="flex items-center justify-between border-b border-neutral-700 pb-1">
       <span class="font-bold text-[#00f0ff] uppercase">{labels.phaseTitle}</span>
-      <span class="text-neutral-400 text-[9px]">θ₁ / ω₁ & θ₂ / ω₂</span>
+      <span class="text-neutral-400 text-[9px]">θ₁ vs ω₁</span>
     </div>
     <canvas id="phase-portrait-canvas" width="160" height="120" class="border border-neutral-800 bg-[#0c0d10] block"></canvas>
   </div>
 
-  <!-- Interactive Fractal Basin of Attraction Modal / Inset (Top-Right) -->
-  <div id="basin-modal" class="hidden absolute top-4 right-4 z-30 brutal-box bg-black/95 p-3 text-white border-2 border-[#00f0ff] shadow-[4px_4px_0px_#000] backdrop-blur font-mono max-w-xs space-y-2">
-    <div class="flex items-center justify-between border-b-2 border-neutral-700 pb-1.5">
-      <span class="font-black text-xs text-[#ffe600] uppercase">{labels.basinTitle}</span>
-      <button type="button" id="btn-close-basin" class="px-1.5 py-0.5 bg-[#ff2a85] text-white font-black text-[10px] hover:bg-white hover:text-black">✕</button>
-    </div>
-    <p class="text-[10px] text-neutral-300 leading-tight">{labels.basinTip}</p>
-    <canvas id="basin-canvas" width="180" height="180" class="border-2 border-white/20 bg-black block cursor-pointer mx-auto"></canvas>
-    <div class="flex justify-between text-[9px] text-neutral-400">
-      <span>-π</span>
-      <span>θ₁ (x) vs θ₂ (y)</span>
-      <span>+π</span>
-    </div>
-  </div>
-
-  <!-- Brutalist Floating HUD Control Panel (Top-Left) -->
-  <div id="pendulum-hud" class="sandbox-hud w-full border-t-2 border-black bg-white/95 text-black p-3 sm:p-4 font-mono text-xs z-20 md:absolute md:top-4 md:left-4 md:w-auto md:max-w-sm md:max-h-[92%] md:overflow-y-auto no-scrollbar md:border-2 md:shadow-[4px_4px_0px_0px_#000] md:backdrop-blur transition-all">
+  <!-- Brutalist Floating HUD Control Panel -->
+  <div id="double-pendulum-hud" class="sandbox-hud w-full border-t-2 border-black bg-white/95 text-black p-3 sm:p-4 font-mono text-xs z-20 md:absolute md:top-4 md:left-4 md:w-auto md:max-w-sm md:max-h-[85%] md:overflow-y-auto no-scrollbar md:border-2 md:shadow-[4px_4px_0px_0px_#000] md:backdrop-blur transition-all">
     <!-- Header (Always visible) -->
-    <div id="pendulum-hud-header" class="flex items-center justify-between border-b-2 border-black pb-2 mb-2.5 cursor-pointer select-none">
+    <div id="pendulum-hud-header" class="flex items-center justify-between border-b-2 border-black pb-2 mb-3 cursor-pointer select-none">
       <div class="font-black text-sm uppercase flex items-center space-x-1.5 truncate">
-        <span class="w-2.5 h-2.5 bg-[#ff2a85] inline-block border border-black animate-pulse flex-shrink-0"></span>
-        <span class="truncate">{labels.title}</span>
-        <span id="pendulum-plus-badge" class="hidden px-1.5 py-0.5 bg-[#ff2a85] text-white font-black text-[9px] uppercase border border-black animate-pulse flex-shrink-0">⚡ PLUS</span>
+        <span class="w-2.5 h-2.5 bg-[#00f0ff] inline-block border border-black animate-pulse"></span>
+        <span>{labels.title}</span>
       </div>
       <div class="flex items-center space-x-1.5 flex-shrink-0 ml-2">
-        <button 
-          type="button" 
-          id="sound-toggle-btn" 
-          class="brutal-btn px-1.5 py-0.5 text-[10px] font-black bg-white text-black hover:bg-[#10b981] hover:text-white"
-          title="Toggle Audio"
-          aria-label="Toggle Audio"
-        >
-          🔊
-        </button>
-        <span class="px-1.5 py-0.5 bg-black text-[#00f0ff] font-bold text-[10px]" id="pendulum-fps">60 FPS</span>
+        <span class="px-1.5 py-0.5 bg-black text-[#10b981] font-bold text-[10px]" id="pendulum-fps">60 FPS</span>
         <button 
           type="button" 
           id="btn-toggle-hud" 
@@ -162,1113 +91,576 @@ const labels = {
 
     <!-- Collapsible Controls Body -->
     <div id="pendulum-hud-body" class="space-y-3">
-      <!-- Standard Modes -->
-      <div class="space-y-1.5">
-        <label class="block font-bold uppercase text-[10px] text-neutral-600">
+      <!-- Mode Selection -->
+      <div>
+        <label class="block font-bold uppercase text-[10px] text-neutral-600 mb-1">
           {labels.configTitle}
         </label>
-        <div class="grid grid-cols-2 gap-1.5">
-          <button type="button" class="mode-btn brutal-btn py-1 px-2 text-[10px] bg-[#ffe600] text-black" data-mode="single">
+        <div class="grid grid-cols-2 gap-1 text-[10px]">
+          <button class="pendulum-mode brutal-btn py-1 px-1.5 text-left bg-[#ffe600] text-black font-bold" data-mode="single">
             {labels.singleMode}
           </button>
-          <button type="button" class="mode-btn brutal-btn py-1 px-2 text-[10px] bg-white text-black" data-mode="swarm20">
-            {labels.swarm20Mode}
+          <button class="pendulum-mode brutal-btn py-1 px-1.5 text-left bg-white text-black font-bold" data-mode="swarm">
+            {labels.swarmMode}
           </button>
         </div>
       </div>
 
-      <!-- 4-Regime Plus Mode Laboratory (Highlighted) -->
-      <div id="plus-regimes-box" class="p-2 bg-[#fff0f6] border-2 border-dashed border-[#ff2a85] space-y-1.5">
-        <div class="flex items-center justify-between">
-          <span class="font-black text-[10px] text-[#ff2a85] uppercase tracking-tight">{labels.plusRegimeTitle}</span>
-          <span class="text-[9px] bg-black text-[#ffe600] font-bold px-1 py-0.2">RK4</span>
+      <!-- Telemetry Readouts -->
+      <div class="grid grid-cols-3 gap-1 bg-black/5 p-2 border border-black/20 text-[9px]">
+        <div>
+          <span class="text-neutral-500 block uppercase">{labels.energyReadout}</span>
+          <span id="pend-energy" class="font-bold text-black text-[11px]">0.0 J</span>
         </div>
-        <div class="grid grid-cols-2 gap-1.5">
-          <button type="button" id="btn-regime-lyapunov" class="regime-btn brutal-btn py-1 px-1.5 text-[9px] bg-white text-black font-bold" data-regime="lyapunov">
-            {labels.regimeLyapunov}
-          </button>
-          <button type="button" id="btn-regime-phase" class="regime-btn brutal-btn py-1 px-1.5 text-[9px] bg-white text-black font-bold" data-regime="phase">
-            {labels.regimePhase}
-          </button>
-          <button type="button" id="btn-regime-basin" class="regime-btn brutal-btn py-1 px-1.5 text-[9px] bg-white text-black font-bold" data-regime="basin">
-            {labels.regimeBasin}
-          </button>
-          <button type="button" id="btn-regime-audio" class="regime-btn brutal-btn py-1 px-1.5 text-[9px] bg-white text-black font-bold" data-regime="audio">
-            {labels.regimeAudio}
-          </button>
+        <div>
+          <span class="text-neutral-500 block uppercase">{labels.driftPercent}</span>
+          <span id="pend-drift" class="font-bold text-[#10b981] text-[11px]">&lt;0.01%</span>
+        </div>
+        <div>
+          <span class="text-neutral-500 block uppercase">{labels.lyapunovMetric}</span>
+          <span id="pend-lyapunov" class="font-bold text-[#ff2a85] text-[11px]">0.00</span>
         </div>
       </div>
 
       <!-- Gravity Presets -->
-      <div class="space-y-1">
-        <label class="block font-bold uppercase text-[10px] text-neutral-600">
+      <div>
+        <label class="block font-bold uppercase text-[10px] text-neutral-600 mb-1">
           {labels.gravityPreset}
         </label>
-        <div class="grid grid-cols-4 gap-1">
-          <button type="button" class="grav-preset-btn brutal-btn py-0.5 text-[9px] bg-white text-black font-bold" data-g="0">{labels.zeroG}</button>
-          <button type="button" class="grav-preset-btn brutal-btn py-0.5 text-[9px] bg-white text-black font-bold" data-g="1.62">{labels.moon}</button>
-          <button type="button" class="grav-preset-btn brutal-btn py-0.5 text-[9px] bg-[#ffe600] text-black font-bold" data-g="9.8">{labels.earth}</button>
-          <button type="button" class="grav-preset-btn brutal-btn py-0.5 text-[9px] bg-white text-black font-bold" data-g="24.79">{labels.jupiter}</button>
+        <div class="grid grid-cols-4 gap-1 text-[9px]">
+          <button class="grav-btn brutal-btn py-1 text-center bg-white text-black" data-g="0">
+            {labels.zeroG}
+          </button>
+          <button class="grav-btn brutal-btn py-1 text-center bg-white text-black" data-g="1.62">
+            {labels.moon}
+          </button>
+          <button class="grav-btn brutal-btn py-1 text-center bg-[#ffe600] text-black font-bold" data-g="9.81">
+            {labels.earth}
+          </button>
+          <button class="grav-btn brutal-btn py-1 text-center bg-white text-black" data-g="24.79">
+            {labels.jupiter}
+          </button>
         </div>
       </div>
 
-      <!-- Sliders: Gravity, Speed, Damping, Trail Persistence -->
+      <!-- Sliders: Gravity & Damping -->
       <div class="space-y-2 pt-1 border-t border-neutral-200">
         <div>
           <div class="flex justify-between text-[10px] font-bold mb-1">
             <span>{labels.gravityAcc}</span>
-            <span id="grav-val" class="text-[#ff2a85]">9.8 m/s²</span>
+            <span id="g-display" class="text-black font-bold">9.81 m/s²</span>
           </div>
-          <input 
-            type="range" 
-            id="grav-slider" 
-            min="0" 
-            max="30" 
-            step="0.2" 
-            value="9.8" 
-            class="w-full accent-black cursor-pointer"
-          />
-        </div>
-
-        <div>
-          <div class="flex justify-between text-[10px] font-bold mb-1">
-            <span>{labels.simSpeed}</span>
-            <span id="speed-val" class="text-[#ffe600] font-mono font-bold">1.00x</span>
-          </div>
-          <input 
-            type="range" 
-            id="speed-slider" 
-            min="0.1" 
-            max="3.0" 
-            step="0.05" 
-            value="1.0" 
-            class="w-full accent-black cursor-pointer"
-          />
+          <input type="range" id="g-range" min="0" max="30" step="0.5" value="9.81" class="w-full accent-black cursor-pointer" />
         </div>
 
         <div>
           <div class="flex justify-between text-[10px] font-bold mb-1">
             <span>{labels.damping}</span>
-            <span id="damp-val" class="text-[#10b981]">0.0002</span>
+            <span id="damp-display" class="text-black font-bold">0.000</span>
           </div>
-          <input 
-            type="range" 
-            id="damping-slider" 
-            min="0" 
-            max="0.005" 
-            step="0.0001" 
-            value="0.0002" 
-            class="w-full accent-black cursor-pointer"
-          />
-        </div>
-
-        <div>
-          <div class="flex justify-between text-[10px] font-bold mb-1">
-            <span>{labels.trailPersistence}</span>
-            <span id="trail-val" class="text-[#00f0ff]">{labels.trailLong}</span>
-          </div>
-          <input 
-            type="range" 
-            id="trail-slider" 
-            min="1" 
-            max="100" 
-            step="1" 
-            value="75" 
-            class="w-full accent-black cursor-pointer"
-          />
-        </div>
-      </div>
-
-      <!-- Color Palette Selector -->
-      <div class="space-y-1">
-        <label class="block font-bold uppercase text-[10px] text-neutral-600">
-          {labels.colorPalette}
-        </label>
-        <div class="grid grid-cols-5 gap-1">
-          <button type="button" class="palette-btn brutal-btn py-0.5 text-[8px] bg-[#00f0ff] text-black font-bold" data-palette="cyber">{labels.paletteCyber}</button>
-          <button type="button" class="palette-btn brutal-btn py-0.5 text-[8px] bg-white text-black font-bold" data-palette="matrix">{labels.paletteMatrix}</button>
-          <button type="button" class="palette-btn brutal-btn py-0.5 text-[8px] bg-white text-black font-bold" data-palette="thermal">{labels.paletteThermal}</button>
-          <button type="button" class="palette-btn brutal-btn py-0.5 text-[8px] bg-white text-black font-bold" data-palette="solar">{labels.paletteSolar}</button>
-          <button type="button" class="palette-btn brutal-btn py-0.5 text-[8px] bg-white text-black font-bold" data-palette="rainbow">{labels.paletteRainbow}</button>
-        </div>
-      </div>
-
-      <!-- Live Mechanical Energy Diagnostics -->
-      <div class="p-2 bg-neutral-100 border border-black space-y-1 text-[10px]">
-        <div class="flex justify-between font-bold">
-          <span>{labels.energyReadout}:</span>
-          <span id="total-energy-val" class="font-mono text-black">0.00 J</span>
-        </div>
-        <div class="w-full bg-neutral-300 h-1.5 flex overflow-hidden border border-black">
-          <div id="kinetic-bar" class="bg-[#00f0ff] h-full" style="width: 50%;"></div>
-          <div id="potential-bar" class="bg-[#ff2a85] h-full" style="width: 50%;"></div>
-        </div>
-        <div class="flex justify-between text-[9px] text-neutral-500">
-          <span id="lyapunov-val">{labels.lyapunovMetric}: 0.00</span>
-          <span id="drift-val">{labels.driftPercent}: ±0.01%</span>
+          <input type="range" id="damp-range" min="0" max="0.05" step="0.002" value="0.000" class="w-full accent-black cursor-pointer" />
         </div>
       </div>
 
       <!-- Action Buttons -->
-      <div class="grid grid-cols-2 gap-1.5 pt-1">
+      <div class="grid grid-cols-2 gap-2 pt-1">
         <button 
-          id="btn-toggle-pause"
-          type="button"
-          data-play-text={labels.play}
-          data-pause-text={labels.pause}
-          class="py-1 px-2 bg-[#10b981] text-black font-bold uppercase border-2 border-black shadow-[2px_2px_0px_0px_#000] hover:bg-[#ffe600] cursor-pointer text-[10px]"
-        >
-          {labels.pause}
-        </button>
-        <button 
-          id="kick-btn"
-          type="button"
-          class="py-1 px-2 bg-[#00f0ff] text-black font-bold uppercase border-2 border-black shadow-[2px_2px_0px_0px_#000] hover:bg-[#ffe600] cursor-pointer text-[10px]"
+          id="kick-pend-btn"
+          class="py-1 px-2 bg-[#ff2a85] text-white font-bold uppercase border-2 border-black shadow-[2px_2px_0px_0px_#000] hover:bg-[#ffe600] hover:text-black cursor-pointer"
         >
           {labels.randomKick}
         </button>
         <button 
-          id="reset-btn"
-          type="button"
-          class="py-1 px-2 bg-white text-black font-bold uppercase border-2 border-black shadow-[2px_2px_0px_0px_#000] hover:bg-[#ffe600] cursor-pointer text-[10px]"
+          id="reset-pend-btn"
+          class="py-1 px-2 bg-neutral-200 text-black font-bold uppercase border-2 border-black shadow-[2px_2px_0px_0px_#000] hover:bg-[#ff2a85] hover:text-white cursor-pointer"
         >
           {labels.resetBobs}
         </button>
-        <button 
-          id="clear-trail-btn"
-          type="button"
-          class="py-1 px-2 bg-neutral-200 text-black font-bold uppercase border-2 border-black shadow-[2px_2px_0px_0px_#000] hover:bg-[#ff2a85] hover:text-white cursor-pointer text-[10px]"
-        >
-          {labels.clearTrails}
-        </button>
+      </div>
+
+      <div class="text-[10px] text-neutral-500 pt-1">
+        {labels.tip}
       </div>
     </div>
-  </div>
-
-  <!-- Bottom Helper Bar (Bottom-Right) -->
-  <div class="absolute bottom-3 left-4 sm:left-auto sm:right-48 z-20 hidden sm:flex items-center space-x-2 text-[11px] font-mono bg-black/80 text-white px-3 py-1.5 border border-white/30 backdrop-blur shadow-[2px_2px_0px_#000]">
-    <span>{labels.tip}</span>
   </div>
 </div>
 
 <script>
+  import {
+    stepPendulumRK4,
+    computePendulumEnergy,
+    computeLyapunovSeparation,
+    type PendulumState
+  } from '../../utils/sandboxes/doublePendulumCore';
+
   let rafId: number | null = null;
-  let audioCtx: AudioContext | null = null;
-  let synthGain: GainNode | null = null;
-  let synthFilter: BiquadFilterNode | null = null;
-  let isAudioEnabled = false;
+  let onPointerMove: ((e: PointerEvent) => void) | null = null;
+  let onPointerUp: (() => void) | null = null;
+  let onResize: (() => void) | null = null;
+  let onKeyDown: ((e: KeyboardEvent) => void) | null = null;
 
-  function initDoublePendulumSandbox() {
-    const container = document.getElementById('double-pendulum-sandbox-container') || document.getElementById('pendulum-container');
-    const canvas = document.getElementById('pendulum-canvas') as HTMLCanvasElement;
+  function initDoublePendulum() {
+    const container = document.getElementById('double-pendulum-sandbox-container');
+    const canvas = document.getElementById('pendulum-canvas') as HTMLCanvasElement | null;
     if (!container || !canvas) return;
-    if ((container as any).__sandboxBooted) return;
-    (container as any).__sandboxBooted = true;
 
-    if (rafId !== null) {
-      cancelAnimationFrame(rafId);
-      rafId = null;
+    if (rafId !== null) cancelAnimationFrame(rafId);
+    if (onPointerMove) window.removeEventListener('pointermove', onPointerMove);
+    if (onPointerUp) {
+      window.removeEventListener('pointerup', onPointerUp);
+      window.removeEventListener('pointercancel', onPointerUp);
     }
-
-    const phaseCanvas = document.getElementById('phase-portrait-canvas') as HTMLCanvasElement;
-    const basinCanvas = document.getElementById('basin-canvas') as HTMLCanvasElement;
-    const basinModal = document.getElementById('basin-modal');
-    const btnCloseBasin = document.getElementById('btn-close-basin');
-
-    const ctx = canvas.getContext('2d');
-    const phaseCtx = phaseCanvas?.getContext('2d');
-    const basinCtx = basinCanvas?.getContext('2d');
-    if (!ctx) return;
-
-    // UI Elements
-    const hud = document.getElementById('pendulum-hud');
-    const hudHeader = document.getElementById('pendulum-hud-header');
-    const hudBody = document.getElementById('pendulum-hud-body');
-    const btnToggleHud = document.getElementById('btn-toggle-hud');
-    const plusBadge = document.getElementById('pendulum-plus-badge');
-    const fpsDisplay = document.getElementById('pendulum-fps');
-
-    const gravSlider = document.getElementById('grav-slider') as HTMLInputElement;
-    const gravVal = document.getElementById('grav-val');
-    const speedSlider = document.getElementById('speed-slider') as HTMLInputElement;
-    const speedVal = document.getElementById('speed-val');
-    const dampSlider = document.getElementById('damping-slider') as HTMLInputElement;
-    const dampVal = document.getElementById('damp-val');
-    const trailSlider = document.getElementById('trail-slider') as HTMLInputElement;
-    const trailVal = document.getElementById('trail-val');
-
-    const totalEnergyVal = document.getElementById('total-energy-val');
-    const kineticBar = document.getElementById('kinetic-bar');
-    const potentialBar = document.getElementById('potential-bar');
-    const lyapunovVal = document.getElementById('lyapunov-val');
-    const driftVal = document.getElementById('drift-val');
-
-    const kickBtn = document.getElementById('kick-btn');
-    const resetBtn = document.getElementById('reset-btn');
-    const clearBtn = document.getElementById('clear-trail-btn');
-    const soundBtn = document.getElementById('sound-toggle-btn');
-
-    const modeBtns = document.querySelectorAll('.mode-btn');
-    const regimeBtns = document.querySelectorAll('.regime-btn');
-    const gravPresetBtns = document.querySelectorAll('.grav-preset-btn');
-    const paletteBtns = document.querySelectorAll('.palette-btn');
-
-    // Simulation Parameters
-    let g = 9.8;
-    let simSpeed = 1.0;
-    let damping = 0.0002;
-    let trailAlpha = 0.04;
-    let isPaused = false;
-    let currentMode: 'single' | 'swarm20' = 'single';
-    let currentRegime: 'none' | 'lyapunov' | 'phase' | 'basin' | 'audio' = 'none';
-    let currentPalette: 'cyber' | 'matrix' | 'thermal' | 'solar' | 'rainbow' = 'cyber';
-
-    const palettes = {
-      cyber: ['#00f0ff', '#ff2a85', '#ffe600', '#a855f7', '#3b82f6'],
-      matrix: ['#10b981', '#34d399', '#059669', '#6ee7b7', '#a7f3d0'],
-      thermal: ['#ffe600', '#f97316', '#ef4444', '#b91c1c', '#ff2a85'],
-      solar: ['#f59e0b', '#fbbf24', '#fde047', '#f43f5e', '#e11d48'],
-      rainbow: ['#ef4444', '#f97316', '#eab308', '#22c55e', '#06b6d4', '#3b82f6', '#a855f7', '#ec4899']
-    };
-
-    // Pendulum State Representation
-    class PendulumEntity {
-      r1 = 145;
-      r2 = 135;
-      m1 = 18;
-      m2 = 18;
-      a1: number;
-      a2: number;
-      w1 = 0;
-      w2 = 0;
-      color: string;
-      prevX2: number | null = null;
-      prevY2: number | null = null;
-      initialEnergy = 0;
-
-      constructor(initA1: number, initA2: number, color = '#00f0ff') {
-        this.a1 = initA1;
-        this.a2 = initA2;
-        this.color = color;
-      }
-
-      static k1 = new Float64Array(4);
-      static k2 = new Float64Array(4);
-      static k3 = new Float64Array(4);
-      static k4 = new Float64Array(4);
-
-      computeDeriv(t1: number, w1: number, t2: number, w2: number, grav: number, out: Float64Array) {
-        const delta = t1 - t2;
-        const mu = 1 + this.m1 / this.m2;
-        const cosD = Math.cos(delta);
-        const sinD = Math.sin(delta);
-        const denomBase = mu - cosD * cosD;
-        const denom1 = this.r1 * denomBase;
-        const denom2 = this.r2 * denomBase;
-
-        const num1 = grav * (Math.sin(t2) * cosD - mu * Math.sin(t1)) - (this.r2 * w2 * w2 + this.r1 * w1 * w1 * cosD) * sinD;
-        const num2 = grav * mu * (Math.sin(t1) * cosD - Math.sin(t2)) + (mu * this.r1 * w1 * w1 + this.r2 * w2 * w2 * cosD) * sinD;
-
-        out[0] = w1;
-        out[1] = denom1 !== 0 ? num1 / denom1 : 0;
-        out[2] = w2;
-        out[3] = denom2 !== 0 ? num2 / denom2 : 0;
-      }
-
-      // Derivatives of coupled Lagrangian double pendulum equations of motion (kept for backwards-compat)
-      derivatives(state: [number, number, number, number], grav: number): [number, number, number, number] {
-        const [t1, w1, t2, w2] = state;
-        const delta = t1 - t2;
-        const mu = 1 + this.m1 / this.m2;
-        const cosD = Math.cos(delta);
-        const sinD = Math.sin(delta);
-        const denom1 = this.r1 * (mu - cosD * cosD);
-        const denom2 = this.r2 * (mu - cosD * cosD);
-
-        const num1 = grav * (Math.sin(t2) * cosD - mu * Math.sin(t1)) - (this.r2 * w2 * w2 + this.r1 * w1 * w1 * cosD) * sinD;
-        const num2 = grav * mu * (Math.sin(t1) * cosD - Math.sin(t2)) + (mu * this.r1 * w1 * w1 + this.r2 * w2 * w2 * cosD) * sinD;
-
-        const a1_acc = denom1 !== 0 ? num1 / denom1 : 0;
-        const a2_acc = denom2 !== 0 ? num2 / denom2 : 0;
-
-        return [w1, a1_acc, w2, a2_acc];
-      }
-
-      // 4th-Order Runge-Kutta (RK4) Numerical Integration (Zero-GC)
-      updateRK4(dt: number, grav: number, damp: number) {
-        const a1 = this.a1;
-        const w1 = this.w1;
-        const a2 = this.a2;
-        const w2 = this.w2;
-
-        const k1 = PendulumEntity.k1;
-        const k2 = PendulumEntity.k2;
-        const k3 = PendulumEntity.k3;
-        const k4 = PendulumEntity.k4;
-
-        this.computeDeriv(a1, w1, a2, w2, grav, k1);
-        this.computeDeriv(a1 + 0.5 * dt * k1[0], w1 + 0.5 * dt * k1[1], a2 + 0.5 * dt * k1[2], w2 + 0.5 * dt * k1[3], grav, k2);
-        this.computeDeriv(a1 + 0.5 * dt * k2[0], w1 + 0.5 * dt * k2[1], a2 + 0.5 * dt * k2[2], w2 + 0.5 * dt * k2[3], grav, k3);
-        this.computeDeriv(a1 + dt * k3[0], w1 + dt * k3[1], a2 + dt * k3[2], w2 + dt * k3[3], grav, k4);
-
-        // Advance state
-        const dampFactor = 1 - damp;
-        this.a1 += (dt / 6) * (k1[0] + 2 * k2[0] + 2 * k3[0] + k4[0]);
-        this.w1 = (this.w1 + (dt / 6) * (k1[1] + 2 * k2[1] + 2 * k3[1] + k4[1])) * dampFactor;
-        this.a2 += (dt / 6) * (k1[2] + 2 * k2[2] + 2 * k3[2] + k4[2]);
-        this.w2 = (this.w2 + (dt / 6) * (k1[3] + 2 * k2[3] + 2 * k3[3] + k4[3])) * dampFactor;
-
-        // Angle normalization to [-PI, PI]
-        this.a1 = ((this.a1 + Math.PI) % (2 * Math.PI) + 2 * Math.PI) % (2 * Math.PI) - Math.PI;
-        this.a2 = ((this.a2 + Math.PI) % (2 * Math.PI) + 2 * Math.PI) % (2 * Math.PI) - Math.PI;
-      }
-
-      computeEnergy(grav: number) {
-        const delta = this.a1 - this.a2;
-        const T = 0.5 * (this.m1 + this.m2) * this.r1 * this.r1 * this.w1 * this.w1 +
-                  0.5 * this.m2 * this.r2 * this.r2 * this.w2 * this.w2 +
-                  this.m2 * this.r1 * this.r2 * this.w1 * this.w2 * Math.cos(delta);
-        const V = -(this.m1 + this.m2) * grav * this.r1 * Math.cos(this.a1) -
-                  this.m2 * grav * this.r2 * Math.cos(this.a2);
-        return { T: Math.max(0, T), V, E: T + V };
-      }
-    }
-
-    let pendulums: PendulumEntity[] = [];
-    let divergenceBaseline = 0.0001;
-
-    function resetPendulums() {
-      pendulums = [];
-      const baseA1 = Math.PI / 2;
-      const baseA2 = Math.PI / 2;
-      const pal = palettes[currentPalette];
-
-      if (currentRegime === 'lyapunov') {
-        const count = 100;
-        for (let i = 0; i < count; i++) {
-          const epsilon = (i - count / 2) * 0.00002;
-          const col = pal[i % pal.length];
-          const p = new PendulumEntity(baseA1 + epsilon, baseA2 + epsilon, col);
-          pendulums.push(p);
-        }
-      } else if (currentMode === 'single' || currentRegime === 'phase' || currentRegime === 'basin' || currentRegime === 'audio') {
-        const p = new PendulumEntity(baseA1, baseA2, pal[0]);
-        pendulums.push(p);
-      } else {
-        // 20-swarm
-        const count = 20;
-        for (let i = 0; i < count; i++) {
-          const epsilon = (i - count / 2) * 0.0003;
-          const col = pal[i % pal.length];
-          pendulums.push(new PendulumEntity(baseA1 + epsilon, baseA2 + epsilon, col));
-        }
-      }
-
-      if (pendulums.length > 0) {
-        pendulums[0].initialEnergy = pendulums[0].computeEnergy(g).E;
-      }
-      // Measured seed spread for the live λ readout (lyapunov: 99×0.00002,
-      // swarm20: 19×0.0003, single: fallback epsilon)
-      if (pendulums.length > 1) {
-        const pFirst = pendulums[0];
-        const pLast = pendulums[pendulums.length - 1];
-        divergenceBaseline = Math.max(1e-9, Math.hypot(pFirst.a1 - pLast.a1, pFirst.a2 - pLast.a2));
-      } else {
-        divergenceBaseline = 0.0001;
-      }
-    }
-
-    // Interactive Audio Synthesizer
-    function initWebAudio() {
-      if (audioCtx) return;
-      try {
-        const AudioContextClass = window.AudioContext || (window as any).webkitAudioContext;
-        audioCtx = new AudioContextClass();
-        synthGain = audioCtx.createGain();
-        synthGain.gain.setValueAtTime(0.15, audioCtx.currentTime);
-
-        synthFilter = audioCtx.createBiquadFilter();
-        synthFilter.type = 'lowpass';
-        synthFilter.frequency.setValueAtTime(800, audioCtx.currentTime);
-
-        synthFilter.connect(synthGain);
-        synthGain.connect(audioCtx.destination);
-      } catch (err) {
-        console.warn('WebAudio initialization failed:', err);
-      }
-    }
-
-    const pentatonicScale = [130.81, 146.83, 164.81, 196.00, 220.00, 261.63, 293.66, 329.63, 392.00, 440.00, 523.25, 587.33, 659.25];
-
-    function playChaosChime(velocity: number) {
-      if (!isAudioEnabled || !audioCtx || !synthFilter) return;
-      if (audioCtx.state === 'suspended') {
-        audioCtx.resume();
-      }
-
-      const noteIdx = Math.min(pentatonicScale.length - 1, Math.floor((Math.abs(velocity) / 15) * pentatonicScale.length));
-      const freq = pentatonicScale[noteIdx] || 261.63;
-
-      const osc = audioCtx.createOscillator();
-      const noteGain = audioCtx.createGain();
-
-      osc.type = 'triangle';
-      osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
-
-      const duration = 0.4;
-      const now = audioCtx.currentTime;
-      noteGain.gain.setValueAtTime(0.001, now);
-      noteGain.gain.exponentialRampToValueAtTime(0.2, now + 0.02);
-      noteGain.gain.exponentialRampToValueAtTime(0.0001, now + duration);
-
-      osc.connect(noteGain);
-      noteGain.connect(synthFilter);
-
-      osc.start(now);
-      osc.stop(now + duration);
-    }
-
-    // Fractal Basin Generation
-    function generateBasinMap() {
-      if (!basinCtx || !basinCanvas) return;
-      const res = 80;
-      const imgData = basinCtx.createImageData(res, res);
-      const data = imgData.data;
-
-      const maxSteps = 120;
-      const dt = 0.05;
-      // Shared live-system config: probe entity carries the same r1/r2/m1/m2
-      // as the simulated pendulums (r1=145, r2=135, m1=m2), so the flip-time
-      // map and click-to-init target the system actually on screen.
-      const basinProbe = new PendulumEntity(0, 0);
-      const basinK = new Float64Array(4);
-
-      for (let y = 0; y < res; y++) {
-        const theta2 = (y / res) * 2 * Math.PI - Math.PI;
-        for (let x = 0; x < res; x++) {
-          const theta1 = (x / res) * 2 * Math.PI - Math.PI;
-
-          let s: [number, number, number, number] = [theta1, 0, theta2, 0];
-          let flippedAt = maxSteps;
-
-          for (let step = 0; step < maxSteps; step++) {
-            // Derivative step via the shipped live-system integrator
-            basinProbe.computeDeriv(s[0], s[1], s[2], s[3], 9.8, basinK);
-
-            s[1] += basinK[1] * dt;
-            s[3] += basinK[3] * dt;
-            s[0] += s[1] * dt;
-            s[2] += s[3] * dt;
-
-            if (Math.abs(s[0]) > Math.PI || Math.abs(s[2]) > Math.PI) {
-              flippedAt = step;
-              break;
-            }
-          }
-
-          const pIdx = (y * res + x) * 4;
-          if (flippedAt === maxSteps) {
-            // Never flipped: dark obsidian
-            data[pIdx] = 6;
-            data[pIdx + 1] = 7;
-            data[pIdx + 2] = 9;
-            data[pIdx + 3] = 255;
-          } else {
-            // Color by flip speed
-            const ratio = flippedAt / maxSteps;
-            data[pIdx] = Math.floor(255 * (1 - ratio));
-            data[pIdx + 1] = Math.floor(240 * ratio);
-            data[pIdx + 2] = Math.floor(255 * Math.sin(ratio * Math.PI));
-            data[pIdx + 3] = 255;
-          }
-        }
-      }
-
-      // Draw offscreen and scale to canvas
-      const offCanvas = document.createElement('canvas');
-      offCanvas.width = res;
-      offCanvas.height = res;
-      const offCtx = offCanvas.getContext('2d');
-      if (offCtx) {
-        offCtx.putImageData(imgData, 0, 0);
-        basinCtx.drawImage(offCanvas, 0, 0, basinCanvas.width, basinCanvas.height);
-      }
-    }
-
-    // Drag / Grab State
-    let isDragging = false;
-    let draggedBob: 1 | 2 | null = null;
-    let dragVelocitySamples: { x: number; y: number; time: number }[] = [];
-
-    function getBobPositions(p: PendulumEntity, originX: number, originY: number, dpr: number) {
-      const x1 = originX + p.r1 * Math.sin(p.a1) * dpr;
-      const y1 = originY + p.r1 * Math.cos(p.a1) * dpr;
-      const x2 = x1 + p.r2 * Math.sin(p.a2) * dpr;
-      const y2 = y1 + p.r2 * Math.cos(p.a2) * dpr;
-      return { x1, y1, x2, y2 };
-    }
+    if (onResize) window.removeEventListener('resize', onResize);
+    if (onKeyDown) window.removeEventListener('keydown', onKeyDown);
 
     canvas.style.touchAction = 'none';
-    function onPointerDown(e: PointerEvent) {
-      const rect = canvas.getBoundingClientRect();
+    const ctx = canvas.getContext('2d')!;
+    if (!ctx) return;
+
+    const phaseCanvas = document.getElementById('phase-portrait-canvas') as HTMLCanvasElement | null;
+    const phaseCtx = phaseCanvas ? phaseCanvas.getContext('2d') : null;
+
+    let width = canvas.clientWidth || 800;
+    let height = canvas.clientHeight || 600;
+
+    function resizeCanvas() {
+      if (!canvas) return;
       const dpr = Math.min(window.devicePixelRatio || 1, 2);
-      const mouseX = (e.clientX - rect.left) * dpr;
-      const mouseY = (e.clientY - rect.top) * dpr;
-
-      if (pendulums.length === 0) return;
-      const leader = pendulums[0];
-      const originX = canvas.width / 2;
-      const originY = canvas.height * 0.35;
-      const { x1, y1, x2, y2 } = getBobPositions(leader, originX, originY, dpr);
-
-      const dist1 = Math.hypot(mouseX - x1, mouseY - y1);
-      const dist2 = Math.hypot(mouseX - x2, mouseY - y2);
-      const hitRadius = 35 * dpr;
-
-      if (dist2 <= hitRadius) {
-        isDragging = true;
-        draggedBob = 2;
-        canvas.setPointerCapture(e.pointerId);
-        dragVelocitySamples = [{ x: mouseX, y: mouseY, time: performance.now() }];
-      } else if (dist1 <= hitRadius) {
-        isDragging = true;
-        draggedBob = 1;
-        canvas.setPointerCapture(e.pointerId);
-        dragVelocitySamples = [{ x: mouseX, y: mouseY, time: performance.now() }];
+      const rect = canvas.getBoundingClientRect();
+      width = rect.width;
+      height = rect.height;
+      const w = Math.floor(width * dpr);
+      const h = Math.floor(height * dpr);
+      if (canvas.width !== w || canvas.height !== h) {
+        canvas.width = w;
+        canvas.height = h;
       }
     }
+    resizeCanvas();
+    onResize = resizeCanvas;
+    window.addEventListener('resize', onResize);
 
-    function onPointerMove(e: PointerEvent) {
-      if (!isDragging || !draggedBob || pendulums.length === 0) return;
+    const L1_METERS = 1.0;
+    const L2_METERS = 1.0;
+    let gAcc = 9.81;
+    let dampingFactor = 0.0;
+    let mode: 'single' | 'swarm' = 'single';
+
+    // Primary pendulum state
+    let primary: PendulumState = {
+      theta1: 1.8,
+      theta2: 1.2,
+      omega1: 0,
+      omega2: 0,
+      m1: 1.0,
+      m2: 1.0,
+      l1: L1_METERS,
+      l2: L2_METERS,
+      g: gAcc
+    };
+
+    // Shadow perturbation twin for exact Lyapunov divergence
+    let shadow: PendulumState = {
+      ...primary,
+      theta1: primary.theta1 + 1e-4
+    };
+
+    // 20-pendulum butterfly swarm
+    const SWARM_SIZE = 20;
+    let swarm: PendulumState[] = [];
+    function resetSwarm() {
+      swarm = [];
+      for (let i = 0; i < SWARM_SIZE; i++) {
+        const delta = (i / (SWARM_SIZE - 1) - 0.5) * 1e-3;
+        swarm.push({
+          ...primary,
+          theta1: primary.theta1 + delta,
+          theta2: primary.theta2 + delta * 0.5
+        });
+      }
+    }
+    resetSwarm();
+
+    const initialEnergy = computePendulumEnergy(primary).total;
+
+    // Trail history buffers (circular)
+    const TRAIL_MAX = 240;
+    const trailX = new Float32Array(TRAIL_MAX);
+    const trailY = new Float32Array(TRAIL_MAX);
+    let trailHead = 0;
+    let trailCount = 0;
+
+    // Interaction dragging
+    let draggedBob: 1 | 2 | null = null;
+
+    canvas.addEventListener('pointerdown', (e) => {
       const rect = canvas.getBoundingClientRect();
-      const dpr = Math.min(window.devicePixelRatio || 1, 2);
-      const mouseX = (e.clientX - rect.left) * dpr;
-      const mouseY = (e.clientY - rect.top) * dpr;
+      const px = e.clientX - rect.left;
+      const py = e.clientY - rect.top;
+      const originX = width / 2;
+      const originY = height * 0.35;
+      const armPix = Math.min(width, height) * 0.22;
 
-      const leader = pendulums[0];
-      const originX = canvas.width / 2;
-      const originY = canvas.height * 0.35;
+      const x1 = originX + armPix * Math.sin(primary.theta1);
+      const y1 = originY + armPix * Math.cos(primary.theta1);
+      const x2 = x1 + armPix * Math.sin(primary.theta2);
+      const y2 = y1 + armPix * Math.cos(primary.theta2);
 
-      const now = performance.now();
-      dragVelocitySamples.push({ x: mouseX, y: mouseY, time: now });
-      if (dragVelocitySamples.length > 5) dragVelocitySamples.shift();
+      const d2 = Math.hypot(px - x2, py - y2);
+      const d1 = Math.hypot(px - x1, py - y1);
+
+      if (d2 < 35) {
+        draggedBob = 2;
+      } else if (d1 < 35) {
+        draggedBob = 1;
+      }
+    });
+
+    onPointerMove = (e: PointerEvent) => {
+      if (!draggedBob) return;
+      const rect = canvas.getBoundingClientRect();
+      const px = e.clientX - rect.left;
+      const py = e.clientY - rect.top;
+      const originX = width / 2;
+      const originY = height * 0.35;
 
       if (draggedBob === 1) {
-        leader.a1 = Math.atan2(mouseX - originX, mouseY - originY);
-        leader.w1 = 0;
+        primary.theta1 = Math.atan2(px - originX, py - originY);
+        primary.omega1 = 0;
       } else if (draggedBob === 2) {
-        const x1 = originX + leader.r1 * Math.sin(leader.a1) * dpr;
-        const y1 = originY + leader.r1 * Math.cos(leader.a1) * dpr;
-        leader.a2 = Math.atan2(mouseX - x1, mouseY - y1);
-        leader.w2 = 0;
+        const armPix = Math.min(width, height) * 0.22;
+        const x1 = originX + armPix * Math.sin(primary.theta1);
+        const y1 = originY + armPix * Math.cos(primary.theta1);
+        primary.theta2 = Math.atan2(px - x1, py - y1);
+        primary.omega2 = 0;
       }
+      shadow = { ...primary, theta1: primary.theta1 + 1e-4 };
+      resetSwarm();
+    };
+    window.addEventListener('pointermove', onPointerMove);
 
-      // Sync other pendulums if in swarm/lyapunov
-      if (pendulums.length > 1) {
-        for (let i = 1; i < pendulums.length; i++) {
-          const epsilon = (i - pendulums.length / 2) * (currentRegime === 'lyapunov' ? 0.00002 : 0.0003);
-          pendulums[i].a1 = leader.a1 + epsilon;
-          pendulums[i].a2 = leader.a2 + epsilon;
-          pendulums[i].w1 = 0;
-          pendulums[i].w2 = 0;
-        }
-      }
+    onPointerUp = () => { draggedBob = null; };
+    window.addEventListener('pointerup', onPointerUp);
+    window.addEventListener('pointercancel', onPointerUp);
+
+    // HUD controls
+    const hud = document.getElementById('double-pendulum-hud');
+    const hudBody = document.getElementById('pendulum-hud-body');
+    const btnToggle = document.getElementById('btn-toggle-hud');
+    const hudHeader = document.getElementById('pendulum-hud-header');
+    const fpsDisplay = document.getElementById('pendulum-fps');
+    const energyDisplay = document.getElementById('pend-energy');
+    const driftDisplay = document.getElementById('pend-drift');
+    const lyapunovDisplay = document.getElementById('pend-lyapunov');
+
+    let isCollapsed = false;
+    const toggleHud = () => {
+      isCollapsed = !isCollapsed;
+      if (hudBody) hudBody.style.display = isCollapsed ? 'none' : 'block';
+      if (btnToggle) btnToggle.textContent = isCollapsed ? '[ + ]' : '[ − ]';
+    };
+
+    if (btnToggle) {
+      btnToggle.addEventListener('click', (e) => {
+        e.stopPropagation();
+        toggleHud();
+      });
     }
 
-    function onPointerUp(e: PointerEvent) {
-      if (!isDragging) return;
-      isDragging = false;
-      if (dragVelocitySamples.length >= 2 && pendulums.length > 0) {
-        const first = dragVelocitySamples[0];
-        const last = dragVelocitySamples[dragVelocitySamples.length - 1];
-        const dt = (last.time - first.time) / 1000;
-        if (dt > 0.001) {
-          const vx = (last.x - first.x) / dt;
-          const vy = (last.y - first.y) / dt;
-          const flingMag = Math.hypot(vx, vy) * 0.004;
-          const leader = pendulums[0];
-          if (draggedBob === 1) {
-            leader.w1 = (vx > 0 ? 1 : -1) * flingMag;
-          } else {
-            leader.w2 = (vx > 0 ? 1 : -1) * flingMag;
-          }
-        }
-      }
-      draggedBob = null;
+    if (hudHeader) {
+      hudHeader.addEventListener('click', (e) => {
+        if ((e.target as HTMLElement)?.closest('button')) return;
+        toggleHud();
+      });
     }
 
-    canvas.addEventListener('pointerdown', onPointerDown);
-    canvas.addEventListener('pointermove', onPointerMove);
-    canvas.addEventListener('pointerup', onPointerUp);
-    canvas.addEventListener('pointercancel', onPointerUp);
-
-    // Fractal Basin Click Handler
-    basinCanvas?.addEventListener('click', (e: MouseEvent) => {
-      const rect = basinCanvas.getBoundingClientRect();
-      const x = (e.clientX - rect.left) / rect.width;
-      const y = (e.clientY - rect.top) / rect.height;
-
-      const targetTheta1 = x * 2 * Math.PI - Math.PI;
-      const targetTheta2 = y * 2 * Math.PI - Math.PI;
-
-      pendulums.forEach(p => {
-        p.a1 = targetTheta1;
-        p.a2 = targetTheta2;
-        p.w1 = 0;
-        p.w2 = 0;
-        p.prevX2 = null;
-        p.prevY2 = null;
-      });
-      ctx.fillStyle = '#060709';
-      ctx.fillRect(0, 0, canvas.width, canvas.height);
-    });
-
-    btnCloseBasin?.addEventListener('click', () => {
-      basinModal?.classList.add('hidden');
-    });
-
-    // Control Event Handlers
-    modeBtns.forEach(btn => {
-      btn.addEventListener('click', () => {
-        modeBtns.forEach(b => b.className = 'mode-btn brutal-btn py-1 px-2 text-[10px] bg-white text-black');
-        btn.className = 'mode-btn brutal-btn py-1 px-2 text-[10px] bg-[#ffe600] text-black';
-        regimeBtns.forEach(b => b.className = 'regime-btn brutal-btn py-1 px-1.5 text-[9px] bg-white text-black font-bold');
-        currentMode = btn.getAttribute('data-mode') as 'single' | 'swarm20';
-        currentRegime = 'none';
-        resetPendulums();
-        ctx.fillStyle = '#060709';
-        ctx.fillRect(0, 0, canvas.width, canvas.height);
-      });
-    });
-
-    regimeBtns.forEach(btn => {
-      btn.addEventListener('click', () => {
-        regimeBtns.forEach(b => {
-          b.className = 'regime-btn brutal-btn py-1 px-1.5 text-[9px] bg-white text-black font-bold';
-        });
-        modeBtns.forEach(b => b.className = 'mode-btn brutal-btn py-1 px-2 text-[10px] bg-white text-black');
-
-        const regime = btn.getAttribute('data-regime') as any;
-        currentRegime = regime;
-        btn.className = 'regime-btn brutal-btn py-1 px-1.5 text-[9px] bg-[#ff2a85] text-white font-bold';
-
-        if (regime === 'basin') {
-          basinModal?.classList.remove('hidden');
-          generateBasinMap();
-        } else {
-          basinModal?.classList.add('hidden');
-        }
-
-        if (regime === 'audio') {
-          initWebAudio();
-          isAudioEnabled = true;
-          if (soundBtn) {
-            soundBtn.textContent = '🔊';
-            soundBtn.classList.add('bg-[#10b981]', 'text-white');
-            soundBtn.classList.remove('bg-white', 'text-black');
-          }
-        }
-
-        resetPendulums();
-        ctx.fillStyle = '#060709';
-        ctx.fillRect(0, 0, canvas.width, canvas.height);
-      });
-    });
-
-    gravPresetBtns.forEach(btn => {
-      btn.addEventListener('click', () => {
-        gravPresetBtns.forEach(b => b.className = 'grav-preset-btn brutal-btn py-0.5 text-[9px] bg-white text-black font-bold');
-        btn.className = 'grav-preset-btn brutal-btn py-0.5 text-[9px] bg-[#ffe600] text-black font-bold';
-        const val = parseFloat(btn.getAttribute('data-g') || '9.8');
-        g = val;
-        if (gravSlider) gravSlider.value = val.toString();
-        if (gravVal) gravVal.textContent = `${val.toFixed(1)} m/s²`;
-      });
-    });
-
-    paletteBtns.forEach(btn => {
-      btn.addEventListener('click', () => {
-        paletteBtns.forEach(b => b.className = 'palette-btn brutal-btn py-0.5 text-[8px] bg-white text-black font-bold');
-        btn.className = 'palette-btn brutal-btn py-0.5 text-[8px] bg-[#00f0ff] text-black font-bold';
-        currentPalette = btn.getAttribute('data-palette') as any;
-        resetPendulums();
-      });
-    });
-
-    function rebaselineEnergy() {
-      if (pendulums.length > 0) {
-        pendulums[0].initialEnergy = pendulums[0].computeEnergy(g).E;
-      }
-    }
-    gravSlider?.addEventListener('input', () => {
-      const gv = parseFloat(gravSlider.value);
-      if (!Number.isFinite(gv)) return;
-      g = Math.max(0, Math.min(30, gv));
-      if (gravVal) gravVal.textContent = `${g.toFixed(1)} m/s²`;
-      rebaselineEnergy();
-    });
-
-    speedSlider?.addEventListener('input', () => {
-      const sv = parseFloat(speedSlider.value);
-      if (!Number.isFinite(sv)) return;
-      simSpeed = Math.max(0.1, Math.min(4, sv));
-      if (speedVal) speedVal.textContent = `${simSpeed.toFixed(2)}x`;
-    });
-
-    dampSlider?.addEventListener('input', () => {
-      const dv = parseFloat(dampSlider.value);
-      if (!Number.isFinite(dv)) return;
-      damping = Math.max(0, Math.min(0.01, dv));
-      if (dampVal) dampVal.textContent = damping.toFixed(4);
-      rebaselineEnergy();
-    });
-
-    trailSlider?.addEventListener('input', () => {
-      const sliderVal = parseFloat(trailSlider.value);
-      const normalized = (sliderVal - 1) / 99; // 0 (leftmost: short) to 1 (rightmost: long)
-      trailAlpha = 0.20 - normalized * 0.195; // 0.20 down to 0.005
-      if (trailVal) {
-        const isTr = document.documentElement.lang === 'tr' || !window.location.pathname.startsWith('/en');
-        if (sliderVal < 30) {
-          trailVal.textContent = isTr ? 'KISA' : 'SHORT';
-        } else if (sliderVal < 65) {
-          trailVal.textContent = isTr ? 'ORTA' : 'MEDIUM';
-        } else if (sliderVal < 90) {
-          trailVal.textContent = isTr ? 'UZUN' : 'LONG';
-        } else {
-          trailVal.textContent = isTr ? 'FOSFOR' : 'PHOSPHOR';
-        }
-      }
-    });
-
-    kickBtn?.addEventListener('click', () => {
-      pendulums.forEach(p => {
-        p.w1 += (Math.random() - 0.5) * 8;
-        p.w2 += (Math.random() - 0.5) * 12;
-      });
-    });
-
-    resetBtn?.addEventListener('click', () => {
-      resetPendulums();
-      ctx.fillStyle = '#060709';
-      ctx.fillRect(0, 0, canvas.width, canvas.height);
-    });
-
-    clearBtn?.addEventListener('click', () => {
-      ctx.fillStyle = '#060709';
-      ctx.fillRect(0, 0, canvas.width, canvas.height);
-    });
-
-    const togglePauseBtn = document.getElementById('btn-toggle-pause');
-
-    function togglePause() {
-      isPaused = !isPaused;
-      if (togglePauseBtn) {
-        const playText = togglePauseBtn.getAttribute('data-play-text') || '▶️ PLAY';
-        const pauseText = togglePauseBtn.getAttribute('data-pause-text') || '⏸️ PAUSE';
-        togglePauseBtn.textContent = isPaused ? playText : pauseText;
-        togglePauseBtn.classList.toggle('bg-[#ffe600]', isPaused);
-        togglePauseBtn.classList.toggle('bg-[#10b981]', !isPaused);
-      }
-    }
-
-    togglePauseBtn?.addEventListener('click', togglePause);
-
-    soundBtn?.addEventListener('click', () => {
-      initWebAudio();
-      isAudioEnabled = !isAudioEnabled;
-      soundBtn.textContent = isAudioEnabled ? '🔊' : '🔇';
-      soundBtn.title = isAudioEnabled ? 'Audio Active (Click to Mute)' : 'Audio Muted (Click to Enable)';
-      soundBtn.classList.toggle('bg-[#10b981]', isAudioEnabled);
-      soundBtn.classList.toggle('text-white', isAudioEnabled);
-      soundBtn.classList.toggle('bg-white', !isAudioEnabled);
-      soundBtn.classList.toggle('text-black', !isAudioEnabled);
-    });
-
-    // Toggle HUD
-    const isMobile = window.matchMedia('(max-width: 767px)').matches;
-    let isHudCollapsed = isMobile;
-
-    function toggleHud(forceState?: boolean) {
-      isHudCollapsed = forceState !== undefined ? forceState : !isHudCollapsed;
-      if (hudBody) hudBody.classList.toggle('hidden', isHudCollapsed);
-      if (btnToggleHud) btnToggleHud.textContent = isHudCollapsed ? '[ ＋ ]' : '[ − ]';
-      if (hudHeader) {
-        hudHeader.classList.toggle('mb-2.5', !isHudCollapsed);
-        hudHeader.classList.toggle('pb-2', !isHudCollapsed);
-        hudHeader.classList.toggle('border-b-2', !isHudCollapsed);
-      }
-    }
-    toggleHud(isHudCollapsed);
-
-    hudHeader?.addEventListener('click', (e) => {
-      if ((e.target as HTMLElement)?.closest('button, input, select, a') && !(e.target as HTMLElement).closest('#btn-toggle-hud')) return;
-      toggleHud();
-    });
-
-    const onKeyDown = (e: KeyboardEvent) => {
-      const target = e.target as HTMLElement | null;
-      if (target && (target.tagName === 'INPUT' || target.tagName === 'TEXTAREA' || target.tagName === 'SELECT')) return;
+    onKeyDown = (e: KeyboardEvent) => {
       if (e.key === 'Tab') {
+        const target = e.target as HTMLElement | null;
+        if (target && (target.tagName === 'INPUT' || target.tagName === 'TEXTAREA' || target.tagName === 'SELECT')) return;
         e.preventDefault();
         toggleHud();
-      } else if (e.code === 'Space' || e.key === ' ') {
-        e.preventDefault();
-        togglePause();
       }
     };
     window.addEventListener('keydown', onKeyDown);
 
-    // Plus Mode Custom Event Listener from ActionBar
-    const onPlusToggle = (e: any) => {
-      const active = e.detail?.active ?? (container.getAttribute('data-plus-active') === 'true');
-      plusBadge?.classList.toggle('hidden', !active);
-      const plusBox = document.getElementById('plus-regimes-box');
-      if (plusBox) {
-        plusBox.classList.toggle('bg-[#fff0f6]', active);
-        plusBox.classList.toggle('border-[#ff2a85]', active);
-      }
-      if (active && currentRegime === 'none') {
-        const lyapunovBtn = document.getElementById('btn-regime-lyapunov');
-        lyapunovBtn?.click();
-      }
-    };
-    container.addEventListener('sandbox:plus-toggle', onPlusToggle);
-
-    // Resize Handler
-    function resize() {
-      const host = canvas.parentElement || container;
-      const rect = host?.getBoundingClientRect();
-      if (!rect) return;
-      const dpr = Math.min(window.devicePixelRatio || 1, 2);
-      canvas.width = Math.max(1, Math.round(rect.width * dpr));
-      canvas.height = Math.max(1, Math.round(rect.height * dpr));
-      ctx!.fillStyle = '#060709';
-      ctx!.fillRect(0, 0, canvas.width, canvas.height);
-    }
-    resize();
-    window.addEventListener('resize', resize);
-
-    // Initial setup
-    resetPendulums();
-
-    // Simulation Loop
-    let lastTime = performance.now();
-    let frameCount = 0;
-    let fpsTimer = 0;
-    let soundTriggerCounter = 0;
-    const PEND_FRAME_MS = 1000 / 60;
-    let pendAcc = 0;
-    let lastPendStep = performance.now();
-
-    function render(now: number) {
-      const dtMs = now - lastTime;
-      lastTime = now;
-      frameCount++;
-      fpsTimer += dtMs;
-      if (fpsTimer >= 1000) {
-        if (fpsDisplay) fpsDisplay.textContent = `${frameCount} FPS`;
-        frameCount = 0;
-        fpsTimer = 0;
-      }
-
-      const w = canvas.width;
-      const h = canvas.height;
-      const dpr = Math.min(window.devicePixelRatio || 1, 2);
-      const originX = w / 2;
-      const originY = h * 0.35;
-
-      // Phosphorescent Trail Fade
-      if (!isPaused) {
-        ctx!.fillStyle = `rgba(6, 7, 9, ${trailAlpha})`;
-        ctx!.fillRect(0, 0, w, h);
-      }
-
-      // RK4 Numerical Integration Sub-stepping (fixed-step accumulator:
-      // identical swing speed on 60/120 Hz displays)
-      const subSteps = 10;
-      const dt = (0.04 / subSteps) * simSpeed;
-      let pendFrameMs = now - lastPendStep;
-      lastPendStep = now;
-      if (!Number.isFinite(pendFrameMs) || pendFrameMs < 0) pendFrameMs = PEND_FRAME_MS;
-      if (pendFrameMs > 250) pendFrameMs = 250;
-      pendAcc += pendFrameMs;
-      let pendFrames = 0;
-      while (pendAcc >= PEND_FRAME_MS && pendFrames < 3) {
-        if (!isDragging && !isPaused) {
-          for (let s = 0; s < subSteps; s++) {
-            pendulums.forEach(p => p.updateRK4(dt, g, damping));
-          }
-        }
-        pendAcc -= PEND_FRAME_MS;
-        pendFrames++;
-      }
-      if (pendFrames === 3) pendAcc = 0;
-
-      // Draw Pendulums & Ethereal Glowing Ribbons
-      const isLyapunov = currentRegime === 'lyapunov';
-      const isSwarm = currentMode === 'swarm20' || isLyapunov;
-
-      pendulums.forEach((p, idx) => {
-        const { x1, y1, x2, y2 } = getBobPositions(p, originX, originY, dpr);
-
-        // Motion Trails
-        if (!isPaused && p.prevX2 !== null && p.prevY2 !== null) {
-          ctx!.strokeStyle = p.color;
-          ctx!.lineWidth = (isLyapunov ? 1.2 : (isSwarm ? 2 : 3.5)) * dpr;
-          ctx!.beginPath();
-          ctx!.moveTo(p.prevX2, p.prevY2);
-          ctx!.lineTo(x2, y2);
-          ctx!.stroke();
-        }
-        if (!isPaused) {
-          p.prevX2 = x2;
-          p.prevY2 = y2;
-        }
-
-        // Draw Mechanical Rods & Bobs (Leader or Single Mode)
-        if (!isLyapunov || idx === 0 || idx === pendulums.length - 1) {
-          if (!isSwarm || idx === 0) {
-            ctx!.strokeStyle = 'rgba(255, 255, 255, 0.4)';
-            ctx!.lineWidth = 2 * dpr;
-            ctx!.beginPath();
-            ctx!.moveTo(originX, originY);
-            ctx!.lineTo(x1, y1);
-            ctx!.lineTo(x2, y2);
-            ctx!.stroke();
-
-            // Joints
-            ctx!.fillStyle = '#ffffff';
-            ctx!.beginPath();
-            ctx!.arc(originX, originY, 4 * dpr, 0, Math.PI * 2);
-            ctx!.arc(x1, y1, 6 * dpr, 0, Math.PI * 2);
-            ctx!.fill();
-
-            // End Bob
-            const bobSize = 9 * dpr;
-            ctx!.fillStyle = p.color;
-            ctx!.shadowColor = p.color;
-            ctx!.shadowBlur = 16;
-            ctx!.beginPath();
-            ctx!.arc(x2, y2, bobSize, 0, Math.PI * 2);
-            ctx!.fill();
-            ctx!.shadowBlur = 0;
-            ctx!.strokeStyle = '#000000';
-            ctx!.lineWidth = 2 * dpr;
-            ctx!.stroke();
-          }
-        }
+    // Mode toggle
+    const modeBtns = document.querySelectorAll('.pendulum-mode');
+    modeBtns.forEach(btn => {
+      btn.addEventListener('click', () => {
+        modeBtns.forEach(b => {
+          b.classList.remove('bg-[#ffe600]');
+          b.classList.add('bg-white');
+        });
+        btn.classList.add('bg-[#ffe600]');
+        btn.classList.remove('bg-white');
+        mode = (btn.getAttribute('data-mode') || 'single') as any;
+        if (mode === 'swarm') resetSwarm();
       });
+    });
 
-      // Sound Trigger on Velocity Acceleration
-      if (isAudioEnabled && !isPaused && pendulums.length > 0) {
-        soundTriggerCounter++;
-        const leader = pendulums[0];
-        if (soundTriggerCounter % 8 === 0 && Math.abs(leader.w2) > 3.5) {
-          playChaosChime(leader.w2);
+    // Gravity buttons
+    const gravBtns = document.querySelectorAll('.grav-btn');
+    gravBtns.forEach(btn => {
+      btn.addEventListener('click', () => {
+        gravBtns.forEach(b => {
+          b.classList.remove('bg-[#ffe600]');
+          b.classList.add('bg-white');
+        });
+        btn.classList.add('bg-[#ffe600]');
+        btn.classList.remove('bg-white');
+        gAcc = parseFloat(btn.getAttribute('data-g') || '9.81');
+        primary.g = gAcc;
+        shadow.g = gAcc;
+        swarm.forEach(p => { p.g = gAcc; });
+        const gRange = document.getElementById('g-range') as HTMLInputElement | null;
+        const gDisp = document.getElementById('g-display');
+        if (gRange) gRange.value = gAcc.toString();
+        if (gDisp) gDisp.textContent = `${gAcc.toFixed(2)} m/s²`;
+      });
+    });
+
+    // Sliders
+    const gRange = document.getElementById('g-range') as HTMLInputElement | null;
+    const gDisp = document.getElementById('g-display');
+    if (gRange && gDisp) {
+      gRange.addEventListener('input', () => {
+        gAcc = parseFloat(gRange.value);
+        gDisp.textContent = `${gAcc.toFixed(2)} m/s²`;
+        primary.g = gAcc;
+        shadow.g = gAcc;
+        swarm.forEach(p => { p.g = gAcc; });
+      });
+    }
+
+    const dampRange = document.getElementById('damp-range') as HTMLInputElement | null;
+    const dampDisp = document.getElementById('damp-display');
+    if (dampRange && dampDisp) {
+      dampRange.addEventListener('input', () => {
+        dampingFactor = parseFloat(dampRange.value);
+        dampDisp.textContent = dampingFactor.toFixed(3);
+      });
+    }
+
+    // Random kick button
+    const kickBtn = document.getElementById('kick-pend-btn');
+    if (kickBtn) {
+      kickBtn.addEventListener('click', () => {
+        primary.omega1 += (Math.random() - 0.5) * 8;
+        primary.omega2 += (Math.random() - 0.5) * 12;
+        shadow = { ...primary, theta1: primary.theta1 + 1e-4 };
+        resetSwarm();
+      });
+    }
+
+    // Reset button
+    const resetBtn = document.getElementById('reset-pend-btn');
+    if (resetBtn) {
+      resetBtn.addEventListener('click', () => {
+        primary = {
+          theta1: 1.8,
+          theta2: 1.2,
+          omega1: 0,
+          omega2: 0,
+          m1: 1.0,
+          m2: 1.0,
+          l1: L1_METERS,
+          l2: L2_METERS,
+          g: gAcc
+        };
+        shadow = { ...primary, theta1: primary.theta1 + 1e-4 };
+        trailCount = 0;
+        resetSwarm();
+      });
+    }
+
+    // Fixed-timestep simulation loop clamped at 250ms
+    let lastTime = performance.now();
+    let accumulator = 0;
+    const FIXED_DT = 0.002; // 500 Hz high-precision RK4 substepping
+    let frameCount = 0;
+    let fpsTime = lastTime;
+
+    function loop(now: number) {
+      const delta = Math.min(0.25, (now - lastTime) / 1000);
+      lastTime = now;
+      accumulator += delta;
+
+      if (!draggedBob) {
+        while (accumulator >= FIXED_DT) {
+          primary = stepPendulumRK4(primary, FIXED_DT);
+          shadow = stepPendulumRK4(shadow, FIXED_DT);
+
+          if (dampingFactor > 0) {
+            const decay = 1.0 - dampingFactor * FIXED_DT;
+            primary.omega1 *= decay;
+            primary.omega2 *= decay;
+            shadow.omega1 *= decay;
+            shadow.omega2 *= decay;
+          }
+
+          if (mode === 'swarm') {
+            for (let i = 0; i < swarm.length; i++) {
+              swarm[i] = stepPendulumRK4(swarm[i], FIXED_DT);
+              if (dampingFactor > 0) {
+                const decay = 1.0 - dampingFactor * FIXED_DT;
+                swarm[i].omega1 *= decay;
+                swarm[i].omega2 *= decay;
+              }
+            }
+          }
+
+          accumulator -= FIXED_DT;
+        }
+      } else {
+        accumulator = 0;
+      }
+
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      ctx.save();
+      ctx.scale(dpr, dpr);
+
+      // Fade canvas for phosphor trail effect
+      ctx.fillStyle = 'rgba(6, 7, 9, 0.25)';
+      ctx.fillRect(0, 0, width, height);
+
+      const originX = width / 2;
+      const originY = height * 0.35;
+      const armPix = Math.min(width, height) * 0.22;
+
+      // Compute primary bob coordinates
+      const x1 = originX + armPix * Math.sin(primary.theta1);
+      const y1 = originY + armPix * Math.cos(primary.theta1);
+      const x2 = x1 + armPix * Math.sin(primary.theta2);
+      const y2 = y1 + armPix * Math.cos(primary.theta2);
+
+      // Record trail
+      trailX[trailHead] = x2;
+      trailY[trailHead] = y2;
+      trailHead = (trailHead + 1) % TRAIL_MAX;
+      if (trailCount < TRAIL_MAX) trailCount++;
+
+      // 1. Draw Swarm Ribbons (if active)
+      if (mode === 'swarm') {
+        for (let i = 0; i < swarm.length; i++) {
+          const sx1 = originX + armPix * Math.sin(swarm[i].theta1);
+          const sy1 = originY + armPix * Math.cos(swarm[i].theta1);
+          const sx2 = sx1 + armPix * Math.sin(swarm[i].theta2);
+          const sy2 = sy1 + armPix * Math.cos(swarm[i].theta2);
+
+          ctx.beginPath();
+          ctx.moveTo(originX, originY);
+          ctx.lineTo(sx1, sy1);
+          ctx.lineTo(sx2, sy2);
+          ctx.strokeStyle = `hsl(${(i / SWARM_SIZE) * 280 + 160}, 100%, 60%)`;
+          ctx.lineWidth = 1;
+          ctx.globalAlpha = 0.35;
+          ctx.stroke();
+          ctx.globalAlpha = 1.0;
         }
       }
 
-      // Energy Readouts and Diagnostics
-      if (pendulums.length > 0) {
-        const leader = pendulums[0];
-        const { T, V, E } = leader.computeEnergy(g);
-        if (totalEnergyVal) totalEnergyVal.textContent = `${E.toFixed(2)} E`;
-
-        const totalAbs = Math.abs(T) + Math.abs(V) || 1;
-        if (kineticBar) kineticBar.style.width = `${Math.min(100, (Math.abs(T) / totalAbs) * 100)}%`;
-        if (potentialBar) potentialBar.style.width = `${Math.min(100, (Math.abs(V) / totalAbs) * 100)}%`;
-
-        if (leader.initialEnergy !== 0 && driftVal) {
-          const drift = ((E - leader.initialEnergy) / Math.abs(leader.initialEnergy)) * 100;
-          driftVal.textContent = `DRIFT: ${drift >= 0 ? '+' : ''}${drift.toFixed(2)}%`;
+      // 2. Draw Phosphor Trail
+      if (trailCount > 1) {
+        ctx.beginPath();
+        for (let i = 0; i < trailCount; i++) {
+          const idx = (trailHead - trailCount + i + TRAIL_MAX) % TRAIL_MAX;
+          if (i === 0) ctx.moveTo(trailX[idx], trailY[idx]);
+          else ctx.lineTo(trailX[idx], trailY[idx]);
         }
-
-        // Live Lyapunov Divergence Metric
-        if (pendulums.length > 1 && lyapunovVal) {
-          const pFirst = pendulums[0];
-          const pLast = pendulums[pendulums.length - 1];
-          const deltaTheta = Math.hypot(pFirst.a1 - pLast.a1, pFirst.a2 - pLast.a2);
-          const lambda = Math.max(0, Math.log((deltaTheta + 1e-6) / divergenceBaseline));
-          lyapunovVal.textContent = `λ: ${lambda.toFixed(2)}`;
-        }
+        ctx.strokeStyle = '#00f0ff';
+        ctx.lineWidth = 2.0;
+        ctx.globalAlpha = 0.6;
+        ctx.stroke();
+        ctx.globalAlpha = 1.0;
       }
 
-      // Live Phase Space Portrait Inset
-      if (phaseCtx && phaseCanvas && !isPaused && pendulums.length > 0) {
-        const leader = pendulums[0];
+      // 3. Draw Primary Pendulum Rods & Bobs
+      ctx.beginPath();
+      ctx.moveTo(originX, originY);
+      ctx.lineTo(x1, y1);
+      ctx.lineTo(x2, y2);
+      ctx.strokeStyle = '#ffe600';
+      ctx.lineWidth = 3.5;
+      ctx.stroke();
+
+      // Pivot
+      ctx.beginPath();
+      ctx.arc(originX, originY, 5, 0, Math.PI * 2);
+      ctx.fillStyle = '#ffffff';
+      ctx.fill();
+      ctx.strokeStyle = '#000000';
+      ctx.stroke();
+
+      // Bob 1
+      ctx.beginPath();
+      ctx.arc(x1, y1, 8, 0, Math.PI * 2);
+      ctx.fillStyle = '#ff2a85';
+      ctx.fill();
+      ctx.lineWidth = 2;
+      ctx.strokeStyle = '#000000';
+      ctx.stroke();
+
+      // Bob 2
+      ctx.beginPath();
+      ctx.arc(x2, y2, 11, 0, Math.PI * 2);
+      ctx.fillStyle = '#00f0ff';
+      ctx.fill();
+      ctx.lineWidth = 2;
+      ctx.strokeStyle = '#000000';
+      ctx.stroke();
+
+      ctx.restore();
+
+      // Update Phase Portrait canvas inset
+      if (phaseCtx && phaseCanvas) {
+        phaseCtx.fillStyle = 'rgba(12, 13, 16, 0.08)';
+        phaseCtx.fillRect(0, 0, phaseCanvas.width, phaseCanvas.height);
+
         const pw = phaseCanvas.width;
         const ph = phaseCanvas.height;
+        const pTh1 = ((primary.theta1 % (Math.PI * 2)) / (Math.PI * 2) + 0.5) * pw;
+        const pOm1 = (-primary.omega1 / 20 + 0.5) * ph;
 
-        phaseCtx.fillStyle = 'rgba(12, 13, 16, 0.08)';
-        phaseCtx.fillRect(0, 0, pw, ph);
-
-        // Center crosshairs
-        phaseCtx.strokeStyle = 'rgba(255, 255, 255, 0.1)';
-        phaseCtx.lineWidth = 1;
         phaseCtx.beginPath();
-        phaseCtx.moveTo(pw / 2, 0);
-        phaseCtx.lineTo(pw / 2, ph);
-        phaseCtx.moveTo(0, ph / 2);
-        phaseCtx.lineTo(pw, ph / 2);
-        phaseCtx.stroke();
-
-        // Plot (theta1, omega1) in Cyan
-        const px1 = (leader.a1 / Math.PI) * (pw / 2) + pw / 2;
-        const py1 = (-leader.w1 / 15) * (ph / 2) + ph / 2;
+        phaseCtx.arc(pTh1, pOm1, 1.8, 0, Math.PI * 2);
         phaseCtx.fillStyle = '#00f0ff';
-        phaseCtx.fillRect(px1 - 1.5, py1 - 1.5, 3, 3);
-
-        // Plot (theta2, omega2) in Pink
-        const px2 = (leader.a2 / Math.PI) * (pw / 2) + pw / 2;
-        const py2 = (-leader.w2 / 15) * (ph / 2) + ph / 2;
-        phaseCtx.fillStyle = '#ff2a85';
-        phaseCtx.fillRect(px2 - 1.5, py2 - 1.5, 3, 3);
+        phaseCtx.fill();
       }
 
-      rafId = requestAnimationFrame(render);
+      // Telemetry update
+      const curEnergy = computePendulumEnergy(primary).total;
+      const drift = Math.abs(curEnergy - initialEnergy) / (Math.abs(initialEnergy) || 1);
+      const sep = computeLyapunovSeparation(primary, shadow);
+
+      if (energyDisplay) energyDisplay.textContent = `${curEnergy.toFixed(1)} J`;
+      if (driftDisplay) driftDisplay.textContent = `${(drift * 100).toFixed(3)}%`;
+      if (lyapunovDisplay) lyapunovDisplay.textContent = sep.toFixed(3);
+
+      frameCount++;
+      if (now - fpsTime >= 1000) {
+        if (fpsDisplay) fpsDisplay.textContent = `${frameCount} FPS`;
+        frameCount = 0;
+        fpsTime = now;
+      }
+
+      rafId = requestAnimationFrame(loop);
     }
+    rafId = requestAnimationFrame(loop);
 
-    rafId = requestAnimationFrame(render);
-
-    // Teardown Handler
-    return () => {
-      if (rafId !== null) {
-        cancelAnimationFrame(rafId);
-        rafId = null;
+    const cleanup = () => {
+      if (rafId !== null) cancelAnimationFrame(rafId);
+      if (onPointerMove) window.removeEventListener('pointermove', onPointerMove);
+      if (onPointerUp) {
+        window.removeEventListener('pointerup', onPointerUp);
+        window.removeEventListener('pointercancel', onPointerUp);
       }
-      window.removeEventListener('resize', resize);
-      window.removeEventListener('keydown', onKeyDown);
-      canvas.removeEventListener('pointerdown', onPointerDown);
-      canvas.removeEventListener('pointermove', onPointerMove);
-      canvas.removeEventListener('pointerup', onPointerUp);
-      canvas.removeEventListener('pointercancel', onPointerUp);
-      container.removeEventListener('sandbox:plus-toggle', onPlusToggle);
-      if (audioCtx) {
-        audioCtx.close().catch(() => {});
-        audioCtx = null;
-      }
+      if (onResize) window.removeEventListener('resize', onResize);
+      if (onKeyDown) window.removeEventListener('keydown', onKeyDown);
     };
+    document.addEventListener('astro:before-swap', cleanup, { once: true });
   }
 
-  let cleanupFn: (() => void) | null = null;
-
-  function boot() {
-    if (cleanupFn) {
-      cleanupFn();
-      cleanupFn = null;
-    }
-    cleanupFn = initDoublePendulumSandbox() || null;
-    if (cleanupFn) {
-      document.addEventListener('astro:before-swap', () => {
-        if (cleanupFn) {
-          cleanupFn();
-          cleanupFn = null;
-        }
-      }, { once: true });
-    }
-  }
-
-  boot();
-  document.addEventListener('astro:page-load', boot);
+  initDoublePendulum();
+  document.addEventListener('astro:page-load', initDoublePendulum);
 </script>

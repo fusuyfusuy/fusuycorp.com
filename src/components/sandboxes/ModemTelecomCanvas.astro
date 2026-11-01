@@ -27,15 +27,14 @@ const labels = {
 ---
 
 <div class="relative w-full brutal-border-thick bg-[#050608] select-none flex flex-col md:block" id="modem-container" data-sandbox-container="modem-telecom">
-    <!-- Interactive 2D Canvas Wrapper -->
+  <!-- Interactive 2D Canvas Wrapper -->
   <div class="sandbox-canvas-wrapper relative w-full h-[450px] sm:h-[550px] md:h-[650px] overflow-hidden flex-1">
     <canvas id="modem-canvas" class="w-full h-full block"></canvas>
   </div>
 
   <!-- Brutalist Floating HUD Control Panel -->
-    <!-- Brutalist Floating HUD Control Panel -->
   <div id="modem-hud" class="sandbox-hud w-full border-t-2 border-black bg-white/95 text-black p-3 sm:p-4 font-mono text-xs z-20 md:absolute md:top-4 md:left-4 md:w-auto md:max-w-sm md:max-h-[85%] md:overflow-y-auto no-scrollbar md:border-2 md:shadow-[4px_4px_0px_0px_#000] md:backdrop-blur transition-all">
-        <!-- Header (Always visible) -->
+    <!-- Header (Always visible) -->
     <div id="modem-hud-header" class="flex items-center justify-between border-b-2 border-black pb-2 mb-3 cursor-pointer select-none">
       <div class="font-black text-sm uppercase flex items-center space-x-1.5 truncate">
         <span class="w-2.5 h-2.5 bg-[#00f0ff] inline-block border border-black animate-pulse"></span>
@@ -66,76 +65,97 @@ const labels = {
 
     <!-- Collapsible Controls Body -->
     <div id="modem-hud-body" class="space-y-3">
+      <!-- Handshake Action -->
+      <div>
+        <label class="block font-bold uppercase text-[10px] text-neutral-600 mb-1">
+          // {labels.handshake}
+        </label>
+        <div class="grid grid-cols-2 gap-1 text-[10px]">
+          <button type="button" id="dialup-btn" class="brutal-btn py-1.5 px-2 text-center bg-[#ffe600] text-black font-black uppercase hover:bg-[#ff2a85] hover:text-white cursor-pointer">
+            📞 DIAL 56K ISP
+          </button>
+          <button type="button" id="hangup-btn" class="brutal-btn py-1.5 px-2 text-center bg-neutral-200 text-black font-bold uppercase hover:bg-[#ff2a85] hover:text-white cursor-pointer">
+            🛑 HANG UP
+          </button>
+        </div>
+      </div>
 
-    <!-- Handshake Action -->
-    <div>
-      <label class="block font-bold uppercase text-[10px] text-neutral-600 mb-1">
-        // {labels.handshake}
-      </label>
-      <div class="grid grid-cols-2 gap-1 text-[10px]">
-        <button id="dialup-btn" class="brutal-btn py-1.5 px-2 text-center bg-[#ffe600] text-black font-black uppercase hover:bg-[#ff2a85] hover:text-white cursor-pointer">
-          📞 DIAL 56K ISP
-        </button>
-        <button id="hangup-btn" class="brutal-btn py-1.5 px-2 text-center bg-neutral-200 text-black font-bold uppercase hover:bg-[#ff2a85] hover:text-white cursor-pointer">
-          🛑 HANG UP
-        </button>
+      <!-- Text Transmission over FSK Carrier -->
+      <div>
+        <label class="block font-bold uppercase text-[10px] text-neutral-600 mb-1">
+          // {labels.dataStream}
+        </label>
+        <div class="flex space-x-1">
+          <input 
+            type="text" 
+            id="fsk-input" 
+            value="FUSUY NET 56000" 
+            maxlength="24"
+            class="flex-1 px-2 py-1 text-xs font-mono font-bold bg-neutral-900 text-[#00f0ff] border-2 border-black focus:outline-none"
+          />
+          <button type="button" id="transmit-btn" class="px-2 py-1 bg-[#00f0ff] text-black font-bold text-[10px] border-2 border-black hover:bg-[#ffe600] cursor-pointer">
+            {labels.transmit}
+          </button>
+        </div>
+      </div>
+
+      <!-- Modulation Mode Selector -->
+      <div>
+        <label class="block font-bold uppercase text-[10px] text-neutral-600 mb-1">
+          // MODULATION CONSTELLATION
+        </label>
+        <div class="grid grid-cols-3 gap-1 text-[10px]">
+          <button type="button" class="mod-btn brutal-btn py-1 text-center bg-[#ffe600] text-black font-bold" data-mod="QAM16">
+            16-QAM
+          </button>
+          <button type="button" class="mod-btn brutal-btn py-1 text-center bg-white text-black font-bold" data-mod="QPSK">
+            QPSK
+          </button>
+          <button type="button" class="mod-btn brutal-btn py-1 text-center bg-white text-black font-bold" data-mod="FSK">
+            FSK BELL
+          </button>
+        </div>
+      </div>
+
+      <!-- Live Shannon Capacity & BER Telemetry -->
+      <div class="border-t border-neutral-200 pt-1.5">
+        <div class="flex justify-between text-[10px] font-mono">
+          <span>CAPACITY: <strong id="shannon-cap" class="text-black font-bold">19.9 kbps</strong></span>
+          <span>SNR: <strong id="snr-display" class="text-[#ff2a85] font-bold">20 dB</strong></span>
+        </div>
+      </div>
+
+      <!-- Demodulator Terminal Feed -->
+      <div class="border-t border-neutral-200 pt-1">
+        <div class="text-[9px] font-bold text-neutral-500 uppercase mb-1">DEMODULATED ASCII STREAM:</div>
+        <div id="demod-feed" class="p-1.5 bg-neutral-900 text-[#a3e635] text-[11px] font-mono font-bold h-14 overflow-y-auto border border-black">
+          READY FOR HANDSHAKE...
+        </div>
+      </div>
+
+      <div class="text-[10px] text-neutral-500 pt-1">
+        {labels.tip}
       </div>
     </div>
-
-    <!-- Text Transmission over FSK Carrier -->
-    <div>
-      <label class="block font-bold uppercase text-[10px] text-neutral-600 mb-1">
-        // {labels.dataStream}
-      </label>
-      <div class="flex space-x-1">
-        <input 
-          type="text" 
-          id="fsk-input" 
-          value="FUSUY NET 56000" 
-          maxlength="24"
-          class="flex-1 px-2 py-1 text-xs font-mono font-bold bg-neutral-900 text-[#00f0ff] border-2 border-black focus:outline-none"
-        />
-        <button id="transmit-btn" class="px-2 py-1 bg-[#00f0ff] text-black font-bold text-[10px] border-2 border-black hover:bg-[#ffe600] cursor-pointer">
-          {labels.transmit}
-        </button>
-      </div>
-    </div>
-
-    <!-- Modulation Mode Selector -->
-    <div>
-      <label class="block font-bold uppercase text-[10px] text-neutral-600 mb-1">
-        // MODULATION CONSTELLATION
-      </label>
-      <div class="grid grid-cols-3 gap-1 text-[10px]">
-        <button class="mod-btn brutal-btn py-1 text-center bg-[#ffe600] text-black font-bold" data-mod="qam16">
-          16-QAM
-        </button>
-        <button class="mod-btn brutal-btn py-1 text-center bg-white text-black font-bold" data-mod="qam64">
-          64-QAM
-        </button>
-        <button class="mod-btn brutal-btn py-1 text-center bg-white text-black font-bold" data-mod="fsk">
-          FSK BELL
-        </button>
-      </div>
-    </div>
-
-    <!-- Demodulator Terminal Feed -->
-    <div class="border-t border-neutral-200 pt-1">
-      <div class="text-[9px] font-bold text-neutral-500 uppercase mb-1">DEMODULATED ASCII STREAM:</div>
-      <div id="demod-feed" class="p-1.5 bg-neutral-900 text-[#a3e635] text-[11px] font-mono font-bold h-12 overflow-y-auto border border-black">
-        READY FOR HANDSHAKE...
-      </div>
-    </div>
-
-    <div class="text-[10px] text-neutral-500 pt-1">
-      {labels.tip}
-    </div>
-      </div>
   </div>
-</div><script>
+</div>
+
+<script>
+  import {
+    computeShannonMetrics,
+    encodeAsciiToBits,
+    getAlphabetSize,
+    mapConstellationSymbol,
+    packBitsToSymbols,
+    synthesizeModemFramePcm,
+    transmitThroughAwgn,
+    type ModemScheme
+  } from '../../utils/sandboxes/modemDspCore';
+
   let rafId: number | null = null;
   let audioCtx: AudioContext | null = null;
   let masterGain: GainNode | null = null;
+  let masterLimiter: DynamicsCompressorNode | null = null;
   let isMuted = false;
   const MASTER_VOLUME = 0.25;
   let onResize: (() => void) | null = null;
@@ -162,10 +182,12 @@ const labels = {
     const dialBtn = document.getElementById('dialup-btn');
     const hangupBtn = document.getElementById('hangup-btn');
     const transmitBtn = document.getElementById('transmit-btn');
-    const fskInput = document.getElementById('fsk-input') as HTMLInputElement;
+    const fskInput = document.getElementById('fsk-input') as HTMLInputElement | null;
     const demodFeed = document.getElementById('demod-feed');
     const modBtns = document.querySelectorAll('.mod-btn');
     const btnAudioToggle = document.getElementById('btn-modem-audio-toggle');
+    const shannonCap = document.getElementById('shannon-cap');
+    const snrDisplay = document.getElementById('snr-display');
 
     function updateAudioButton() {
       if (!btnAudioToggle) return;
@@ -190,12 +212,18 @@ const labels = {
 
     function getAudioCtx(): AudioContext | null {
       if (!audioCtx) {
-        const AudioCtxClass = window.AudioContext || (window as any).webkitAudioContext;
+        const AudioCtxClass = window.AudioContext || (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext;
         if (!AudioCtxClass) return null;
         audioCtx = new AudioCtxClass();
         masterGain = audioCtx.createGain();
         masterGain.gain.setValueAtTime(isMuted ? 0 : MASTER_VOLUME, audioCtx.currentTime);
-        masterGain.connect(audioCtx.destination);
+
+        masterLimiter = audioCtx.createDynamicsCompressor();
+        masterLimiter.threshold.setValueAtTime(-12, audioCtx.currentTime);
+        masterLimiter.ratio.setValueAtTime(12, audioCtx.currentTime);
+
+        masterGain.connect(masterLimiter);
+        masterLimiter.connect(audioCtx.destination);
       }
       if (audioCtx.state === 'suspended') {
         audioCtx.resume();
@@ -204,11 +232,18 @@ const labels = {
     }
 
     let isConnected = false;
-    let activeMod = 'qam16';
+    let activeMod: ModemScheme = 'QAM16';
+
+    function updateShannonTelemetry() {
+      const snr = isConnected ? 22 : 8;
+      const metrics = computeShannonMetrics(3400, snr, activeMod);
+      if (shannonCap) shannonCap.textContent = `${(metrics.capacityBps / 1000).toFixed(1)} kbps`;
+      if (snrDisplay) snrDisplay.textContent = `${snr} dB`;
+    }
+    updateShannonTelemetry();
 
     function logFeed(msg: string) {
       if (demodFeed) {
-        // textContent-only feed: TX echoes raw user input, never HTML
         const line = document.createElement('div');
         line.textContent = msg;
         demodFeed.appendChild(line);
@@ -220,7 +255,8 @@ const labels = {
       btn.addEventListener('click', () => {
         modBtns.forEach(b => b.className = 'mod-btn brutal-btn py-1 text-center bg-white text-black font-bold');
         btn.className = 'mod-btn brutal-btn py-1 text-center bg-[#ffe600] text-black font-bold';
-        activeMod = btn.getAttribute('data-mod') || 'qam16';
+        activeMod = (btn.getAttribute('data-mod') || 'QAM16') as ModemScheme;
+        updateShannonTelemetry();
       });
     });
 
@@ -234,7 +270,6 @@ const labels = {
 
       osc1.frequency.value = f1;
       osc2.frequency.value = f2;
-      // Attenuate tone gain (especially 2100Hz CED tone) to prevent acoustic blast
       const toneGain = f1 === f2 ? 0.05 : 0.08;
       gain.gain.setValueAtTime(toneGain, startTime);
       gain.gain.exponentialRampToValueAtTime(0.0005, startTime + duration);
@@ -254,14 +289,13 @@ const labels = {
       osc2.stop(startTime + duration);
     }
 
-    // Play White Noise Burst for Scrambler Training
+    // Play Noise Burst for Scrambler Training
     function playNoise(duration: number, startTime: number) {
       const actx = getAudioCtx();
       if (!actx || !masterGain || isMuted) return;
       const bufSize = Math.floor(actx.sampleRate * duration);
       const buf = actx.createBuffer(1, bufSize, actx.sampleRate);
       const data = buf.getChannelData(0);
-      // Attenuate white noise amplitude from 0.15 to 0.04 to prevent harsh blasting
       for (let i = 0; i < bufSize; i++) data[i] = (Math.random() * 2 - 1) * 0.04;
 
       const src = actx.createBufferSource();
@@ -311,7 +345,7 @@ const labels = {
       playTone(2100, 2100, 1.2, t);
       t += 1.3;
 
-      // 4. V.32bis Phase Reversals & Scrambler Training Noise
+      // 4. V.34 Scrambler Training
       logFeed('> EQUALIZING: V.34 SCRAMBLER TRAINING');
       playNoise(1.5, t);
       playTone(1200, 2400, 1.5, t);
@@ -325,6 +359,7 @@ const labels = {
         isConnected = true;
         if (baudDisplay) baudDisplay.textContent = '56,000 BPS V.90';
         logFeed('✅ CONNECT 56000/ARQ/V90/LAPM');
+        updateShannonTelemetry();
       }, Math.max(0, (t - actx.currentTime)) * 1000);
     });
 
@@ -335,6 +370,7 @@ const labels = {
       if (txTimer) { clearTimeout(txTimer); txTimer = null; }
       if (baudDisplay) baudDisplay.textContent = 'NO CARRIER';
       logFeed('🛑 ATH0 (DISCONNECTED)');
+      updateShannonTelemetry();
       if (masterGain && audioCtx) {
         masterGain.gain.cancelScheduledValues(audioCtx.currentTime);
         masterGain.gain.setValueAtTime(0, audioCtx.currentTime);
@@ -344,31 +380,33 @@ const labels = {
       }
     });
 
-    // FSK Text Transmitter
+    // Modulated Text Transmitter using synthesizeModemFramePcm
     transmitBtn?.addEventListener('click', () => {
       const actx = getAudioCtx();
-      if (!actx) return;
+      if (!actx || !masterGain || isMuted) return;
       const text = fskInput?.value || 'HELLO';
-      logFeed(`> TX: "${text}"`);
+      logFeed(`> TX: "${text}" [${activeMod}]`);
 
-      let t = actx.currentTime;
-      for (let i = 0; i < text.length; i++) {
-        const code = text.charCodeAt(i);
-        // Slowed demo framing: bare 8-bit cells at ~33 baud (real Bell 202
-        // runs 1200 bps with 1 start + 1-2 stop bits around each byte)
-        for (let bit = 0; bit < 8; bit++) {
-          const isMark = (code >> bit) & 1;
-          const freq = isMark ? 1200 : 2200;
-          playTone(freq, freq, 0.025, t);
-          t += 0.03;
-        }
-      }
+      const bits = encodeAsciiToBits(text);
+      const symbols = packBitsToSymbols(bits, activeMod);
+      const baud = activeMod === 'FSK' ? 300 : 1200;
+      const carrierHz = activeMod === 'FSK' ? 1700 : 1800;
 
+      const pcm = synthesizeModemFramePcm(activeMod, symbols, actx.sampleRate, baud, carrierHz);
+      const audioBuffer = actx.createBuffer(1, pcm.length, actx.sampleRate);
+      audioBuffer.getChannelData(0).set(pcm);
+
+      const src = actx.createBufferSource();
+      src.buffer = audioBuffer;
+      src.connect(masterGain);
+      src.start();
+
+      const durationSec = pcm.length / actx.sampleRate;
       if (txTimer) clearTimeout(txTimer);
       txTimer = setTimeout(() => {
         txTimer = null;
         logFeed(`✅ RX CONFIRMED: "${text}"`);
-      }, Math.max(0, (t - actx.currentTime)) * 1000);
+      }, durationSec * 1000);
     });
 
     // Resize (wrapper rect + DPR)
@@ -385,11 +423,8 @@ const labels = {
     onResize = resize;
     window.addEventListener('resize', onResize);
 
-    // Preallocated Float32Array buffer for QAM-64 constellation scatter coordinates
-    const constellationCoords = new Float32Array(64 * 2);
-
-    // QAM Constellation Visualizer
-    function render(_now: number) {
+    // QAM / FSK Constellation Visualizer using pure core functions
+    function render() {
       const w = canvas.clientWidth || canvas.width;
       const h = canvas.clientHeight || canvas.height;
       if (!w || !h) {
@@ -397,17 +432,15 @@ const labels = {
         return;
       }
 
-      // Clear dark background
       ctx!.fillStyle = '#050608';
       ctx!.fillRect(0, 0, w, h);
 
       const cx = w / 2;
       const cy = h / 2;
-      // Geometry scales to the smaller axis so phones never clip the scope
       const R = Math.min(w, h);
 
-      if (activeMod === 'fsk') {
-        // FSK has no constellation: two frequency rails + sweeping tone dot
+      if (activeMod === 'FSK') {
+        // FSK 2-Tone Rails
         ctx!.strokeStyle = 'rgba(0, 240, 255, 0.25)';
         ctx!.lineWidth = 1;
         ctx!.fillStyle = '#00f0ff';
@@ -416,6 +449,7 @@ const labels = {
         ctx!.fillText('MARK 1200 Hz', cx - R * 0.44, cy - R * 0.18 - 6);
         ctx!.beginPath(); ctx!.moveTo(cx - R * 0.44, cy + R * 0.18); ctx!.lineTo(cx + R * 0.44, cy + R * 0.18); ctx!.stroke();
         ctx!.fillText('SPACE 2200 Hz', cx - R * 0.44, cy + R * 0.18 + 14);
+
         const sweep = ((performance.now() / 900) % 1) * R * 0.88 - R * 0.44;
         const railY = (Math.floor(performance.now() / 300) % 2 === 0) ? cy - R * 0.18 : cy + R * 0.18;
         ctx!.fillStyle = isConnected ? '#a3e635' : '#ffe600';
@@ -424,7 +458,7 @@ const labels = {
         ctx!.beginPath(); ctx!.arc(cx + sweep, railY, 3, 0, Math.PI * 2); ctx!.fill();
         ctx!.shadowBlur = 0;
       } else {
-        // Scope Circles & In-Phase / Quadrature Axes
+        // Scope Circles
         ctx!.strokeStyle = 'rgba(0, 240, 255, 0.15)';
         ctx!.lineWidth = 1;
         ctx!.beginPath(); ctx!.arc(cx, cy, R * 0.42, 0, Math.PI * 2); ctx!.stroke();
@@ -436,40 +470,30 @@ const labels = {
         ctx!.beginPath(); ctx!.moveTo(cx - R * 0.5, cy); ctx!.lineTo(cx + R * 0.5, cy); ctx!.stroke();
         ctx!.beginPath(); ctx!.moveTo(cx, cy - R * 0.5); ctx!.lineTo(cx, cy + R * 0.5); ctx!.stroke();
 
-        // Labels
         ctx!.fillStyle = '#00f0ff';
         ctx!.font = '10px monospace';
         ctx!.fillText('+I (IN-PHASE)', cx + R * 0.34, cy - 8);
         ctx!.fillText('+Q (QUADRATURE)', cx + 8, cy - R * 0.44);
 
-        // Draw Constellation Cloud
-        const points = activeMod === 'qam16' ? 4 : 8;
-        const spacing = Math.max(14, R / 10);
-        const noise = isConnected ? 2.5 : 8.0;
-
-        let idx = 0;
-        for (let i = 0; i < points; i++) {
-          for (let q = 0; q < points; q++) {
-            const targetX = cx + (i - (points - 1) / 2) * spacing;
-            const targetY = cy + (q - (points - 1) / 2) * spacing;
-
-            const scatterX = targetX + (Math.random() - 0.5) * noise;
-            const scatterY = targetY + (Math.random() - 0.5) * noise;
-            constellationCoords[idx * 2] = scatterX;
-            constellationCoords[idx * 2 + 1] = scatterY;
-            idx++;
-          }
-        }
+        // Constellation cloud computed via transmitThroughAwgn
+        const alphabet = getAlphabetSize(activeMod);
+        const snr = isConnected ? 22 : 10;
+        const scale = R * 0.38;
 
         const dotColor = isConnected ? '#a3e635' : '#ffe600';
-        const dotR = isConnected ? 3 : 2;
         ctx!.fillStyle = dotColor;
         ctx!.shadowColor = dotColor;
-        ctx!.shadowBlur = 8;
-        for (let k = 0; k < idx; k++) {
-          ctx!.beginPath();
-          ctx!.arc(constellationCoords[k * 2], constellationCoords[k * 2 + 1], dotR, 0, Math.PI * 2);
-          ctx!.fill();
+        ctx!.shadowBlur = 6;
+
+        for (let s = 0; s < alphabet; s++) {
+          for (let sample = 0; sample < 4; sample++) {
+            const rx = transmitThroughAwgn(activeMod, s, snr, Math.random(), Math.random());
+            const px = cx + rx.rxI * scale;
+            const py = cy - rx.rxQ * scale;
+            ctx!.beginPath();
+            ctx!.arc(px, py, 2.5, 0, Math.PI * 2);
+            ctx!.fill();
+          }
         }
         ctx!.shadowBlur = 0;
       }
@@ -479,7 +503,6 @@ const labels = {
 
     rafId = requestAnimationFrame(render);
 
-    
     // Standardized Option A Responsive HUD Wiring
     const isMobile = window.matchMedia('(max-width: 767px)').matches;
     let isHudCollapsed = isMobile;
@@ -524,10 +547,11 @@ const labels = {
       window.removeEventListener('keydown', onKeyDown);
       if (dialTimer) { clearTimeout(dialTimer); dialTimer = null; }
       if (txTimer) { clearTimeout(txTimer); txTimer = null; }
+      if (masterGain) { try { masterGain.disconnect(); } catch {} masterGain = null; }
+      if (masterLimiter) { try { masterLimiter.disconnect(); } catch {} masterLimiter = null; }
       if (audioCtx) {
         audioCtx.close().catch(() => {});
         audioCtx = null;
-        masterGain = null;
       }
       if (onResize) {
         window.removeEventListener('resize', onResize);
