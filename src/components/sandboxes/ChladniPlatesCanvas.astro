@@ -172,7 +172,10 @@ const labels = {
     const presetBtns = document.querySelectorAll('.chladni-preset');
 
     let osc: OscillatorNode | null = null;
+    let oscHarmonic: OscillatorNode | null = null;
+    let plateFilter: BiquadFilterNode | null = null;
     let audioGain: GainNode | null = null;
+    let plateLimiter: DynamicsCompressorNode | null = null;
     let isAudioOn = false;
 
     let N = 3;
@@ -202,28 +205,54 @@ const labels = {
 
     function updateAudioFreq() {
       if (!osc || !audioCtx) return;
-      // Resonant frequency proportional to (n^2 + m^2)
-      const baseFreq = 110;
-      const freq = Math.min(1800, baseFreq * Math.sqrt(N * N + M * M) * 0.7);
+      // Modal brass plate frequency clamped to warm musical range (95 Hz - 620 Hz)
+      const baseFreq = 72;
+      const freq = Math.min(620, baseFreq * Math.sqrt(N * N + M * M) * 0.72);
       osc.frequency.setTargetAtTime(freq, audioCtx.currentTime, 0.05);
+      if (oscHarmonic) {
+        oscHarmonic.frequency.setTargetAtTime(freq * 1.498, audioCtx.currentTime, 0.05);
+      }
+      if (plateFilter) {
+        plateFilter.frequency.setTargetAtTime(Math.min(1400, freq * 2.4), audioCtx.currentTime, 0.05);
+      }
     }
 
     audioBtn?.addEventListener('click', () => {
       if (!audioCtx) {
         audioCtx = new (window.AudioContext || (window as any).webkitAudioContext)();
         osc = audioCtx.createOscillator();
+        oscHarmonic = audioCtx.createOscillator();
+        plateFilter = audioCtx.createBiquadFilter();
         audioGain = audioCtx.createGain();
-        osc.type = 'sine';
-        audioGain.gain.setValueAtTime(0.08, audioCtx.currentTime);
-        osc.connect(audioGain);
-        audioGain.connect(audioCtx.destination);
+        plateLimiter = audioCtx.createDynamicsCompressor();
+
+        osc.type = 'triangle';
+        oscHarmonic.type = 'sine';
+        const harmGain = audioCtx.createGain();
+        harmGain.gain.setValueAtTime(0.22, audioCtx.currentTime);
+
+        plateFilter.type = 'lowpass';
+        plateFilter.frequency.setValueAtTime(680, audioCtx.currentTime);
+        plateFilter.Q.setValueAtTime(1.8, audioCtx.currentTime);
+
+        plateLimiter.threshold.setValueAtTime(-12, audioCtx.currentTime);
+        plateLimiter.ratio.setValueAtTime(12, audioCtx.currentTime);
+
+        audioGain.gain.setValueAtTime(0.06, audioCtx.currentTime);
+        osc.connect(plateFilter);
+        oscHarmonic.connect(harmGain);
+        harmGain.connect(plateFilter);
+        plateFilter.connect(audioGain);
+        audioGain.connect(plateLimiter);
+        plateLimiter.connect(audioCtx.destination);
         osc.start();
+        oscHarmonic.start();
       }
       if (audioCtx.state === 'suspended') audioCtx.resume();
 
       isAudioOn = !isAudioOn;
       if (audioGain && audioCtx) {
-        audioGain.gain.setTargetAtTime(isAudioOn ? 0.08 : 0, audioCtx.currentTime, 0.05);
+        audioGain.gain.setTargetAtTime(isAudioOn ? 0.06 : 0, audioCtx.currentTime, 0.05);
       }
       if (audioBtn) {
         audioBtn.textContent = isAudioOn ? '🔊 AUDIO: ON' : '🔊 AUDIO: OFF';
@@ -402,6 +431,11 @@ const labels = {
     const cleanup = () => {
       if (rafId !== null) cancelAnimationFrame(rafId);
       window.removeEventListener('keydown', onKeyDown);
+      if (osc) { try { osc.disconnect(); } catch {} osc = null; }
+      if (oscHarmonic) { try { oscHarmonic.disconnect(); } catch {} oscHarmonic = null; }
+      if (plateFilter) { try { plateFilter.disconnect(); } catch {} plateFilter = null; }
+      if (audioGain) { try { audioGain.disconnect(); } catch {} audioGain = null; }
+      if (plateLimiter) { try { plateLimiter.disconnect(); } catch {} plateLimiter = null; }
       if (audioCtx) {
         audioCtx.close().catch(() => {});
         audioCtx = null;

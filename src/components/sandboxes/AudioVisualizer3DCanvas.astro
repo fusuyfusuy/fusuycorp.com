@@ -173,6 +173,7 @@ const labels = {
 
     let analyser: AnalyserNode | null = null;
     let masterGain: GainNode | null = null;
+    let masterLimiter: DynamicsCompressorNode | null = null;
     let isPlaying = false;
     let activeTrack = 'synthwave';
     let visMode: 'waterfall' | 'lissajous' = 'waterfall';
@@ -183,52 +184,70 @@ const labels = {
 
     // Track Generators
 
-    function playSynthNote(freq: number, dur: number) {
+    function playSynthNote(freq: number, dur: number, step = 0) {
       if (!audioCtx || !analyser || !masterGain || !isPlaying) return;
+      const now = audioCtx.currentTime;
       const osc = audioCtx.createOscillator();
+      const oscSub = audioCtx.createOscillator();
       const noteGain = audioCtx.createGain();
       const filter = audioCtx.createBiquadFilter();
 
-      osc.type = activeTrack === 'subbass' ? 'sine' : (activeTrack === 'chords' ? 'sawtooth' : 'triangle');
-      osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
+      // Rich harmonic oscillators so FFT bins across 60 Hz - 6 kHz light up in 3D waterfall
+      osc.type = activeTrack === 'subbass' ? 'sawtooth' : activeTrack === 'chords' ? 'sawtooth' : 'triangle';
+      oscSub.type = activeTrack === 'chords' ? 'triangle' : 'square';
+      osc.frequency.setValueAtTime(freq, now);
+      oscSub.frequency.setValueAtTime(activeTrack === 'subbass' ? freq * 2.0 : freq * 1.498, now);
 
       filter.type = 'lowpass';
-      filter.frequency.setValueAtTime(activeTrack === 'subbass' ? 300 : 2500, audioCtx.currentTime);
+      const startCut = activeTrack === 'subbass' ? 950 : 3400;
+      const endCut = activeTrack === 'subbass' ? 220 : 680;
+      filter.frequency.setValueAtTime(startCut, now);
+      filter.frequency.exponentialRampToValueAtTime(endCut, now + dur);
+      filter.Q.setValueAtTime(2.0, now);
 
-      const now = audioCtx.currentTime;
       noteGain.gain.setValueAtTime(0.001, now);
-      noteGain.gain.linearRampToValueAtTime(0.3, now + 0.03);
+      noteGain.gain.linearRampToValueAtTime(0.22, now + 0.012);
+      noteGain.gain.setValueAtTime(0.18, now + Math.min(0.06, dur * 0.4));
       noteGain.gain.exponentialRampToValueAtTime(0.001, now + dur);
 
+      const subMix = audioCtx.createGain();
+      subMix.gain.setValueAtTime(0.35, now);
+
       osc.connect(filter);
+      oscSub.connect(subMix);
+      subMix.connect(filter);
       filter.connect(noteGain);
       noteGain.connect(analyser);
 
       osc.onended = () => {
         try {
           osc.disconnect();
+          oscSub.disconnect();
+          subMix.disconnect();
           filter.disconnect();
           noteGain.disconnect();
         } catch {}
       };
       osc.start(now);
+      oscSub.start(now);
       osc.stop(now + dur);
+      oscSub.stop(now + dur);
     }
 
     function startSequence() {
       if (synthTimer) clearInterval(synthTimer);
       let step = 0;
       const melodies = {
-        synthwave: [220, 261.6, 329.6, 392, 440, 523.3, 392, 329.6],
-        subbass: [55, 55, 65.4, 73.4, 55, 55, 82.4, 73.4],
-        chords: [130.8, 164.8, 196, 246.9, 130.8, 174.6, 220, 261.6],
-        sweep: [110, 146.8, 174.6, 220, 293.7, 349.2, 440, 587.3]
+        synthwave: [220, 261.63, 329.63, 392, 440, 523.25, 392, 329.63],
+        subbass: [110, 110, 130.81, 146.83, 110, 110, 164.81, 146.83],
+        chords: [130.81, 164.81, 196, 246.94, 146.83, 174.61, 220, 261.63],
+        sweep: [110, 146.83, 196, 220, 293.66, 392, 440, 587.33]
       };
 
       synthTimer = setInterval(() => {
         if (!isPlaying) return;
         const notes = melodies[activeTrack as keyof typeof melodies] || melodies.synthwave;
-        playSynthNote(notes[step % notes.length], 0.2);
+        playSynthNote(notes[step % notes.length], 0.2, step);
         step++;
       }, 160);
     }
@@ -243,10 +262,16 @@ const labels = {
         analyser.smoothingTimeConstant = pendingSmoothing;
 
         masterGain = audioCtx.createGain();
-        masterGain.gain.setValueAtTime(0.5, audioCtx.currentTime);
+        masterGain.gain.setValueAtTime(0.45, audioCtx.currentTime);
+
+        masterLimiter = audioCtx.createDynamicsCompressor();
+        masterLimiter.threshold.setValueAtTime(-6, audioCtx.currentTime);
+        masterLimiter.knee.setValueAtTime(6, audioCtx.currentTime);
+        masterLimiter.ratio.setValueAtTime(16, audioCtx.currentTime);
 
         analyser.connect(masterGain);
-        masterGain.connect(audioCtx.destination);
+        masterGain.connect(masterLimiter);
+        masterLimiter.connect(audioCtx.destination);
       }
       if (audioCtx.state === 'suspended') audioCtx.resume();
 
@@ -490,6 +515,10 @@ const labels = {
       if (masterGain) {
         try { masterGain.disconnect(); } catch (_) {}
         masterGain = null;
+      }
+      if (masterLimiter) {
+        try { masterLimiter.disconnect(); } catch (_) {}
+        masterLimiter = null;
       }
       if (audioCtx) {
         audioCtx.close().catch(() => {});

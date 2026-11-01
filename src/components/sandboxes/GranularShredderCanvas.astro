@@ -121,6 +121,8 @@ const labels = {
       </div>
   </div>
 </div><script>
+  import { synthesizeGranularBank, computeGaborGrainGain } from '../../utils/sandboxes/granularCore';
+
   let rafId: number | null = null;
   let audioCtx: AudioContext | null = null;
   let onResize: (() => void) | null = null;
@@ -161,34 +163,13 @@ const labels = {
     let scanPosition = 0.5;   // 0.0 to 1.0 buffer scrub
     let activeBank = 'bells';
 
-    // Generate Synthetic Sample Buffers
+    // Generate Synthetic Sample Buffers via Clean-Room Gabor Granular DSP Core
     function generateBuffer(type: string): AudioBuffer {
       if (!audioCtx) audioCtx = new (window.AudioContext || (window as any).webkitAudioContext)();
       const sr = audioCtx.sampleRate;
-      const length = sr * 2.5; // 2.5s loop
-      const buf = audioCtx.createBuffer(1, length, sr);
-      const data = buf.getChannelData(0);
-
-      for (let i = 0; i < length; i++) {
-        const t = i / sr;
-        if (type === 'bells') {
-          // Additive bell partials normalized to peak <= 1.0
-          data[i] = 0.55 * (
-            Math.sin(2 * Math.PI * 440 * t) * Math.exp(-t * 1.5) +
-            0.5 * Math.sin(2 * Math.PI * 880 * t) * Math.exp(-t * 2.5) +
-            0.3 * Math.sin(2 * Math.PI * 1320 * t) * Math.exp(-t * 3.5)
-          );
-        } else if (type === 'bass') {
-          // Fat resonant 808 sub normalized
-          data[i] = 0.7 * (Math.sin(2 * Math.PI * 55 * t) + 0.3 * Math.sin(2 * Math.PI * 110 * t) + 0.1 * Math.sin(2 * Math.PI * 165 * t));
-        } else if (type === 'drone') {
-          // Complex minor drone chord
-          data[i] = 0.33 * (Math.sin(2 * Math.PI * 110 * t) + Math.sin(2 * Math.PI * 130.8 * t) + Math.sin(2 * Math.PI * 164.8 * t));
-        } else {
-          // Filtered noise & crackle
-          data[i] = (Math.random() * 2 - 1) * Math.sin(2 * Math.PI * 220 * t);
-        }
-      }
+      const pcm = synthesizeGranularBank(type, sr);
+      const buf = audioCtx.createBuffer(1, pcm.length, sr);
+      buf.getChannelData(0).set(pcm);
       return buf;
     }
 
@@ -245,10 +226,11 @@ const labels = {
       const pitchOffset = (Math.random() - 0.5) * 2 * pitchSpray;
       src.playbackRate.value = Math.max(0.2, 1.0 + pitchOffset);
 
-      // Smooth Hanning / Bell Envelope
+      // Smooth Hanning / Bell Envelope with Gabor equal-power overlap normalization
       const now = audioCtx.currentTime;
+      const peakGain = computeGaborGrainGain(grainRate, grainDuration);
       gain.gain.setValueAtTime(0.001, now);
-      gain.gain.linearRampToValueAtTime(0.35, now + grainDuration * 0.4);
+      gain.gain.linearRampToValueAtTime(peakGain, now + grainDuration * 0.4);
       gain.gain.exponentialRampToValueAtTime(0.001, now + grainDuration);
 
       if (panner) {

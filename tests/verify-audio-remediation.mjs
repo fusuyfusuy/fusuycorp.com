@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
 import ts from 'typescript';
+import { synthesizeGranularBank, computeGaborGrainGain } from '../src/utils/sandboxes/granularCore.ts';
 
 console.log('--- VERIFYING AUDIO & DSP REMEDIATION + 32-SANDBOX UNIVERSAL INVARIANTS ---');
 
@@ -72,6 +73,18 @@ for (const f of audioSandboxes) {
 
   const gran = read('GranularShredderCanvas.astro');
   assert.ok(gran.includes('src.onended'), 'GranularShredder disconnects finished grain nodes onended');
+  for (const bank of ['bells', 'bass', 'drone', 'glitch']) {
+    const pcm = synthesizeGranularBank(bank, 22050);
+    assert.equal(pcm.length, Math.floor(22050 * 2.5), `Granular bank ${bank} must be 2.5s long`);
+    // Verify both first half and second half of buffer contain active signal (scrubbing invariant)
+    let energyFirstHalf = 0;
+    let energySecondHalf = 0;
+    const mid = Math.floor(pcm.length / 2);
+    for (let i = 0; i < mid; i++) energyFirstHalf += pcm[i] * pcm[i];
+    for (let i = mid; i < pcm.length; i++) energySecondHalf += pcm[i] * pcm[i];
+    assert.ok(energyFirstHalf > 10 && energySecondHalf > 10, `Granular bank ${bank} must stay active across full 0..1 scrub range`);
+  }
+  assert.ok(computeGaborGrainGain(60, 0.5) < computeGaborGrainGain(10, 0.05), 'Gabor grain gain scales inversely with sqrt(overlap)');
 
   const modem = read('ModemTelecomCanvas.astro');
   assert.ok(modem.includes('osc1.onended'), 'ModemTelecom disconnects tone oscillators onended');

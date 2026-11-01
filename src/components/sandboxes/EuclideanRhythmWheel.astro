@@ -1,5 +1,5 @@
 ---
-// Euclidean Polyrhythm Wheel Sandbox Component
+// Euclidean Polyrhythm Wheel Sandbox Component (Clean-Room Multi-Kit DSP & Polygon Engine)
 interface Props {
   lang?: 'tr' | 'en';
 }
@@ -12,34 +12,31 @@ const labels = {
     tempo: "TEMPO (BPM)",
     play: "▶ ÇAL",
     stop: "⏹ DURDUR",
-    random: "🎲 RASTGELE POLİRİTİM",
-    muteAll: "🔇 TÜMÜNÜ SUSTUR",
+    kits: "// SES SENTEZ KİTİ (DSP MOTORU)",
     presets: "// HAZIR ÖKLİD DÜNYA RİTİMLERİ",
-    tip: "💡 İPUCU: Çember üzerindeki vuruş ve adım sayılarını değiştirerek E(k, n) desenleri oluşturun."
+    tip: "💡 İPUCU: Adım noktalarına tıklayarak vuruşları açıp kapatın; E(k, n, φ) poligonlarını döndürün."
   },
   en: {
     title: "EUCLIDEAN POLYRHYTHM WHEEL",
     tempo: "TEMPO (BPM)",
     play: "▶ PLAY",
     stop: "⏹ STOP",
-    random: "🎲 RANDOM POLYRHYTHM",
-    muteAll: "🔇 MUTE ALL",
+    kits: "// SYNTHESIS KIT (DSP ENGINE)",
     presets: "// PRESET WORLD POLYRHYTHMS",
-    tip: "💡 TIP: Adjust hits and step counts on concentric rings to generate E(k, n) algorithms."
+    tip: "💡 TIP: Tap step nodes on the wheel to toggle hits; rotate E(k, n, φ) polygons across rings."
   }
 }[lang === 'en' ? 'en' : 'tr'];
 ---
 
 <div class="relative w-full brutal-border-thick bg-[#08090c] select-none flex flex-col md:block" id="euclidean-container" data-sandbox-container="euclidean-rhythms">
-    <!-- Interactive 2D Canvas Wrapper -->
+  <!-- Interactive 2D Canvas Wrapper -->
   <div class="sandbox-canvas-wrapper relative w-full h-[450px] sm:h-[550px] md:h-[650px] overflow-hidden flex-1">
     <canvas id="euclidean-canvas" class="w-full h-full block cursor-crosshair touch-none"></canvas>
   </div>
 
   <!-- Brutalist Floating HUD Control Panel -->
-    <!-- Brutalist Floating HUD Control Panel -->
-  <div id="euclidean-hud" class="sandbox-hud w-full border-t-2 border-black bg-white/95 text-black p-3 sm:p-4 font-mono text-xs z-20 md:absolute md:top-4 md:left-4 md:w-auto md:max-w-sm md:max-h-[85%] md:overflow-y-auto no-scrollbar md:border-2 md:shadow-[4px_4px_0px_0px_#000] md:backdrop-blur transition-all">
-        <!-- Header (Always visible) -->
+  <div id="euclidean-hud" class="sandbox-hud w-full border-t-2 border-black bg-white/95 text-black p-3 sm:p-4 font-mono text-xs z-20 md:absolute md:top-4 md:left-4 md:w-auto md:max-w-sm md:max-h-[88%] md:overflow-y-auto no-scrollbar md:border-2 md:shadow-[4px_4px_0px_0px_#000] md:backdrop-blur transition-all">
+    <!-- Header (Always visible) -->
     <div id="euclidean-hud-header" class="flex items-center justify-between border-b-2 border-black pb-2 mb-3 cursor-pointer select-none">
       <div class="font-black text-sm uppercase flex items-center space-x-1.5 truncate">
         <span class="w-2.5 h-2.5 bg-[#a3e635] inline-block border border-black animate-pulse"></span>
@@ -56,9 +53,9 @@ const labels = {
         >
           {labels.play}
         </button>
-        <button 
-          type="button" 
-          id="btn-toggle-hud" 
+        <button
+          type="button"
+          id="btn-toggle-hud"
           class="brutal-btn px-1.5 py-0.5 text-[10px] font-black bg-[#ffe600] text-black hover:bg-black hover:text-[#ffe600]"
           title="Toggle HUD (Tab)"
           aria-label="Toggle HUD"
@@ -69,106 +66,158 @@ const labels = {
     </div>
 
     <!-- Collapsible Controls Body -->
-    <div id="euclidean-hud-body" class="space-y-3">
-
-    <!-- Presets -->
-    <div>
-      <label class="block font-bold uppercase text-[10px] text-neutral-600 mb-1">
-        {labels.presets}
-      </label>
-      <div class="grid grid-cols-2 sm:grid-cols-3 gap-1 text-[10px]">
-        <button class="euc-preset brutal-btn py-1 px-1.5 text-left bg-neutral-100 hover:bg-[#ffe600]" data-preset="techno">
-          ⚡ Acid 4/4
-        </button>
-        <button class="euc-preset brutal-btn py-1 px-1.5 text-left bg-neutral-100 hover:bg-[#00f0ff]" data-preset="tresillo">
-          🥁 Tresillo 3:8
-        </button>
-        <button class="euc-preset brutal-btn py-1 px-1.5 text-left bg-neutral-100 hover:bg-[#ff2a85] hover:text-white" data-preset="balkan">
-          🎺 Balkan 7/8
-        </button>
-        <button class="euc-preset brutal-btn py-1 px-1.5 text-left bg-neutral-100 hover:bg-[#a3e635]" data-preset="african">
-          🌍 African 5:12
-        </button>
-        <button class="euc-preset brutal-btn py-1 px-1.5 text-left bg-neutral-100 hover:bg-[#a855f7] hover:text-white" data-preset="polyrhythm">
-          🪐 3 against 4
-        </button>
-        <button class="euc-preset brutal-btn py-1 px-1.5 text-left bg-neutral-100 hover:bg-[#00f0ff]" data-preset="chaos">
-          💥 7:11:13:16
-        </button>
-      </div>
-    </div>
-
-    <!-- 4 Track Rings Controls -->
-    <div class="space-y-1.5 pt-1 border-t border-neutral-200">
-      <!-- Ring 1: Kick -->
-      <div class="flex items-center justify-between bg-neutral-50 p-1.5 border border-black text-[10px]">
-        <span class="font-black text-[#ff2a85] w-14">🔴 KICK</span>
-        <div class="flex items-center space-x-2">
-          <span>Hits: <strong id="k-hits-val" class="font-bold">4</strong></span>
-          <input type="range" id="k-hits" min="1" max="16" value="4" class="w-16 accent-black" />
-          <span>Steps: <strong id="k-steps-val" class="font-bold">16</strong></span>
-          <input type="range" id="k-steps" min="2" max="16" value="16" class="w-16 accent-black" />
-        </div>
-      </div>
-
-      <!-- Ring 2: Snare -->
-      <div class="flex items-center justify-between bg-neutral-50 p-1.5 border border-black text-[10px]">
-        <span class="font-black text-[#00f0ff] w-14">🔵 SNARE</span>
-        <div class="flex items-center space-x-2">
-          <span>Hits: <strong id="s-hits-val" class="font-bold">3</strong></span>
-          <input type="range" id="s-hits" min="1" max="16" value="3" class="w-16 accent-black" />
-          <span>Steps: <strong id="s-steps-val" class="font-bold">8</strong></span>
-          <input type="range" id="s-steps" min="2" max="16" value="8" class="w-16 accent-black" />
-        </div>
-      </div>
-
-      <!-- Ring 3: Hi-Hat -->
-      <div class="flex items-center justify-between bg-neutral-50 p-1.5 border border-black text-[10px]">
-        <span class="font-black text-[#ffe600] w-14">🟡 HIHAT</span>
-        <div class="flex items-center space-x-2">
-          <span>Hits: <strong id="h-hits-val" class="font-bold">7</strong></span>
-          <input type="range" id="h-hits" min="1" max="16" value="7" class="w-16 accent-black" />
-          <span>Steps: <strong id="h-steps-val" class="font-bold">16</strong></span>
-          <input type="range" id="h-steps" min="2" max="16" value="16" class="w-16 accent-black" />
-        </div>
-      </div>
-
-      <!-- Ring 4: Acid Bass -->
-      <div class="flex items-center justify-between bg-neutral-50 p-1.5 border border-black text-[10px]">
-        <span class="font-black text-[#a3e635] w-14">🟢 BASS</span>
-        <div class="flex items-center space-x-2">
-          <span>Hits: <strong id="b-hits-val" class="font-bold">5</strong></span>
-          <input type="range" id="b-hits" min="1" max="16" value="5" class="w-16 accent-black" />
-          <span>Steps: <strong id="b-steps-val" class="font-bold">12</strong></span>
-          <input type="range" id="b-steps" min="2" max="16" value="12" class="w-16 accent-black" />
-        </div>
-      </div>
-    </div>
-
-    <!-- Tempo & Master Volume -->
-    <div class="grid grid-cols-2 gap-3 pt-1 border-t border-neutral-200">
+    <div id="euclidean-hud-body" class="space-y-2.5">
+      <!-- Sound Kit Selector -->
       <div>
-        <div class="flex justify-between text-[10px] font-bold mb-1">
-          <span>{labels.tempo}</span>
-          <span id="bpm-val" class="text-black font-bold">128</span>
+        <label class="block font-bold uppercase text-[10px] text-neutral-600 mb-1">
+          {labels.kits}
+        </label>
+        <div class="grid grid-cols-4 gap-1 text-[10px]">
+          <button type="button" class="euc-kit brutal-btn py-1 px-1 text-center bg-[#ffe600] text-black font-black" data-kit="808">
+            808 ACID
+          </button>
+          <button type="button" class="euc-kit brutal-btn py-1 px-1 text-center bg-neutral-100 hover:bg-[#00f0ff] font-bold" data-kit="fm">
+            FM PERC
+          </button>
+          <button type="button" class="euc-kit brutal-btn py-1 px-1 text-center bg-neutral-100 hover:bg-[#a3e635] font-bold" data-kit="marimba">
+            MARIMBA
+          </button>
+          <button type="button" class="euc-kit brutal-btn py-1 px-1 text-center bg-neutral-100 hover:bg-[#ff2a85] hover:text-white font-bold" data-kit="synth">
+            SYNTH ARP
+          </button>
         </div>
-        <input type="range" id="bpm-slider" min="60" max="180" value="128" class="w-full accent-black cursor-pointer" />
       </div>
-      <div>
-        <div class="flex justify-between text-[10px] font-bold mb-1">
-          <span>VOLUME</span>
-          <span id="vol-val" class="text-black font-bold">50%</span>
-        </div>
-        <input type="range" id="euc-vol" min="0" max="1" step="0.05" value="0.5" class="w-full accent-black cursor-pointer" />
-      </div>
-    </div>
 
-    <div class="text-[10px] text-neutral-500 pt-1 border-t border-neutral-200">
-      {labels.tip}
-    </div>
+      <!-- Presets -->
+      <div>
+        <label class="block font-bold uppercase text-[10px] text-neutral-600 mb-1">
+          {labels.presets}
+        </label>
+        <div class="grid grid-cols-2 sm:grid-cols-3 gap-1 text-[10px]">
+          <button type="button" class="euc-preset brutal-btn py-1 px-1.5 text-left bg-neutral-100 hover:bg-[#ffe600]" data-preset="techno">
+            ⚡ Acid 4/4
+          </button>
+          <button type="button" class="euc-preset brutal-btn py-1 px-1.5 text-left bg-neutral-100 hover:bg-[#00f0ff]" data-preset="tresillo">
+            🥁 Tresillo 3:8
+          </button>
+          <button type="button" class="euc-preset brutal-btn py-1 px-1.5 text-left bg-neutral-100 hover:bg-[#ff2a85] hover:text-white" data-preset="balkan">
+            🎺 Balkan 7/8
+          </button>
+          <button type="button" class="euc-preset brutal-btn py-1 px-1.5 text-left bg-neutral-100 hover:bg-[#a3e635]" data-preset="african">
+            🌍 African 5:12
+          </button>
+          <button type="button" class="euc-preset brutal-btn py-1 px-1.5 text-left bg-neutral-100 hover:bg-[#a855f7] hover:text-white" data-preset="polyrhythm">
+            🪐 3 against 4
+          </button>
+          <button type="button" class="euc-preset brutal-btn py-1 px-1.5 text-left bg-neutral-100 hover:bg-[#00f0ff]" data-preset="chaos">
+            💥 5:4:7:5 Odd
+          </button>
+        </div>
       </div>
+
+      <!-- 4 Track Rings Controls -->
+      <div class="space-y-1.5 pt-1 border-t border-neutral-200">
+        <!-- Ring 1: Kick -->
+        <div class="flex flex-col space-y-1 bg-neutral-50 p-1.5 border border-black text-[10px]">
+          <div class="flex items-center justify-between">
+            <span class="font-black text-[#ff2a85]">🔴 KICK E(<strong id="k-hits-val">4</strong>,<strong id="k-steps-val">16</strong>,φ<strong id="k-rot-val">0</strong>)</span>
+            <div class="flex items-center space-x-1">
+              <button type="button" class="euc-rot-btn px-1 border border-black bg-white hover:bg-[#ffe600] font-black" data-track="0" data-dir="1" title="Rotate Phase +1">⟳ φ</button>
+              <button type="button" class="euc-mute-btn px-1.5 border border-black bg-white hover:bg-black hover:text-white font-black" data-track="0">M</button>
+            </div>
+          </div>
+          <div class="flex items-center space-x-2">
+            <span>k:</span>
+            <input type="range" id="k-hits" min="0" max="16" value="4" class="w-full accent-black" />
+            <span>n:</span>
+            <input type="range" id="k-steps" min="2" max="16" value="16" class="w-full accent-black" />
+          </div>
+        </div>
+
+        <!-- Ring 2: Snare -->
+        <div class="flex flex-col space-y-1 bg-neutral-50 p-1.5 border border-black text-[10px]">
+          <div class="flex items-center justify-between">
+            <span class="font-black text-[#0099cc]">🔵 SNARE E(<strong id="s-hits-val">3</strong>,<strong id="s-steps-val">8</strong>,φ<strong id="s-rot-val">0</strong>)</span>
+            <div class="flex items-center space-x-1">
+              <button type="button" class="euc-rot-btn px-1 border border-black bg-white hover:bg-[#ffe600] font-black" data-track="1" data-dir="1" title="Rotate Phase +1">⟳ φ</button>
+              <button type="button" class="euc-mute-btn px-1.5 border border-black bg-white hover:bg-black hover:text-white font-black" data-track="1">M</button>
+            </div>
+          </div>
+          <div class="flex items-center space-x-2">
+            <span>k:</span>
+            <input type="range" id="s-hits" min="0" max="16" value="3" class="w-full accent-black" />
+            <span>n:</span>
+            <input type="range" id="s-steps" min="2" max="16" value="8" class="w-full accent-black" />
+          </div>
+        </div>
+
+        <!-- Ring 3: Hi-Hat -->
+        <div class="flex flex-col space-y-1 bg-neutral-50 p-1.5 border border-black text-[10px]">
+          <div class="flex items-center justify-between">
+            <span class="font-black text-[#b48a00]">🟡 PERC E(<strong id="h-hits-val">7</strong>,<strong id="h-steps-val">16</strong>,φ<strong id="h-rot-val">0</strong>)</span>
+            <div class="flex items-center space-x-1">
+              <button type="button" class="euc-rot-btn px-1 border border-black bg-white hover:bg-[#ffe600] font-black" data-track="2" data-dir="1" title="Rotate Phase +1">⟳ φ</button>
+              <button type="button" class="euc-mute-btn px-1.5 border border-black bg-white hover:bg-black hover:text-white font-black" data-track="2">M</button>
+            </div>
+          </div>
+          <div class="flex items-center space-x-2">
+            <span>k:</span>
+            <input type="range" id="h-hits" min="0" max="16" value="7" class="w-full accent-black" />
+            <span>n:</span>
+            <input type="range" id="h-steps" min="2" max="16" value="16" class="w-full accent-black" />
+          </div>
+        </div>
+
+        <!-- Ring 4: Bass / Lead -->
+        <div class="flex flex-col space-y-1 bg-neutral-50 p-1.5 border border-black text-[10px]">
+          <div class="flex items-center justify-between">
+            <span class="font-black text-[#4d7c0f]">🟢 BASS E(<strong id="b-hits-val">5</strong>,<strong id="b-steps-val">12</strong>,φ<strong id="b-rot-val">0</strong>)</span>
+            <div class="flex items-center space-x-1">
+              <button type="button" class="euc-rot-btn px-1 border border-black bg-white hover:bg-[#ffe600] font-black" data-track="3" data-dir="1" title="Rotate Phase +1">⟳ φ</button>
+              <button type="button" class="euc-mute-btn px-1.5 border border-black bg-white hover:bg-black hover:text-white font-black" data-track="3">M</button>
+            </div>
+          </div>
+          <div class="flex items-center space-x-2">
+            <span>k:</span>
+            <input type="range" id="b-hits" min="0" max="16" value="5" class="w-full accent-black" />
+            <span>n:</span>
+            <input type="range" id="b-steps" min="2" max="16" value="12" class="w-full accent-black" />
+          </div>
+        </div>
+      </div>
+
+      <!-- Tempo & Master Volume -->
+      <div class="grid grid-cols-2 gap-3 pt-1 border-t border-neutral-200">
+        <div>
+          <div class="flex justify-between text-[10px] font-bold mb-1">
+            <span>{labels.tempo}</span>
+            <span id="bpm-val" class="text-black font-bold">128</span>
+          </div>
+          <input type="range" id="bpm-slider" min="60" max="180" value="128" class="w-full accent-black cursor-pointer" />
+        </div>
+        <div>
+          <div class="flex justify-between text-[10px] font-bold mb-1">
+            <span>VOLUME</span>
+            <span id="vol-val" class="text-black font-bold">65%</span>
+          </div>
+          <input type="range" id="euc-vol" min="0" max="1" step="0.05" value="0.65" class="w-full accent-black cursor-pointer" />
+        </div>
+      </div>
+
+      <div class="text-[10px] text-neutral-500 pt-1 border-t border-neutral-200">
+        {labels.tip}
+      </div>
+    </div>
   </div>
 </div><script>
+  import {
+    computeEuclideanPattern,
+    synthesizeEuclideanVoice,
+    EUCLIDEAN_PRESETS,
+    type EuclideanKitId,
+    type EuclideanVoiceType,
+  } from '../../utils/sandboxes/euclideanCore';
+
   let rafId: number | null = null;
   let audioCtx: AudioContext | null = null;
   let masterGain: GainNode | null = null;
@@ -198,150 +247,145 @@ const labels = {
     const volSlider = document.getElementById('euc-vol') as HTMLInputElement | null;
     const volVal = document.getElementById('vol-val');
 
-    // Bjorklund Euclidean Algorithm
-    function bjorklund(k: number, n: number): boolean[] {
-      if (k >= n) return new Array(n).fill(true);
-      if (k <= 0) return new Array(n).fill(false);
-
-      const pattern: number[][] = [];
-      for (let i = 0; i < n; i++) {
-        pattern.push([i < k ? 1 : 0]);
-      }
-
-      let countZero = n - k;
-      let countOne = k;
-
-      while (countZero > 0) {
-        const minCount = Math.min(countOne, countZero);
-        for (let i = 0; i < minCount; i++) {
-          pattern[i].push(...pattern[pattern.length - 1 - i]);
-        }
-        pattern.splice(pattern.length - minCount, minCount);
-        if (countOne > countZero) {
-          countOne -= countZero;
-        } else {
-          const temp = countZero - countOne;
-          countZero = temp;
-          countOne = minCount;
-        }
-      }
-
-      const result: boolean[] = [];
-      pattern.forEach(seq => seq.forEach(val => result.push(val === 1)));
-      return result;
-    }
-
     interface Track {
       nextTime: number;
       schedStep: number;
-      name: string;
+      name: EuclideanVoiceType;
       color: string;
       radius: number;
       hits: number;
       steps: number;
-      pattern: boolean[];
+      rotation: number;
+      muted: boolean;
+      pattern: Uint8Array;
       lastStep: number;
+      pulseEnergy: number;
     }
 
+    let activeKit: EuclideanKitId = '808';
+    const voiceBankCache = new Map<string, AudioBuffer>();
+
     const tracks: Track[] = [
-      { name: 'KICK', color: '#ff2a85', radius: 190, hits: 4, steps: 16, pattern: [], lastStep: -1, nextTime: 0, schedStep: 0 },
-      { name: 'SNARE', color: '#00f0ff', radius: 145, hits: 3, steps: 8, pattern: [], lastStep: -1, nextTime: 0, schedStep: 0 },
-      { name: 'HIHAT', color: '#ffe600', radius: 105, hits: 7, steps: 16, pattern: [], lastStep: -1, nextTime: 0, schedStep: 0 },
-      { name: 'BASS', color: '#a3e635', radius: 65, hits: 5, steps: 12, pattern: [], lastStep: -1, nextTime: 0, schedStep: 0 }
+      { name: 'KICK', color: '#ff2a85', radius: 190, hits: 4, steps: 16, rotation: 0, muted: false, pattern: new Uint8Array(16), lastStep: -1, nextTime: 0, schedStep: 0, pulseEnergy: 0 },
+      { name: 'SNARE', color: '#00f0ff', radius: 145, hits: 3, steps: 8, rotation: 0, muted: false, pattern: new Uint8Array(8), lastStep: -1, nextTime: 0, schedStep: 0, pulseEnergy: 0 },
+      { name: 'HIHAT', color: '#ffe600', radius: 105, hits: 7, steps: 16, rotation: 0, muted: false, pattern: new Uint8Array(16), lastStep: -1, nextTime: 0, schedStep: 0, pulseEnergy: 0 },
+      { name: 'BASS', color: '#a3e635', radius: 65, hits: 5, steps: 12, rotation: 0, muted: false, pattern: new Uint8Array(12), lastStep: -1, nextTime: 0, schedStep: 0, pulseEnergy: 0 },
     ];
 
     function updatePatterns() {
-      tracks.forEach(t => {
-        t.pattern = bjorklund(t.hits, t.steps);
+      tracks.forEach((t) => {
+        t.pattern = computeEuclideanPattern(t.hits, t.steps, t.rotation);
       });
     }
     updatePatterns();
 
-    // Wire track UI sliders
     const controls = [
-      { h: 'k-hits', s: 'k-steps', hv: 'k-hits-val', sv: 'k-steps-val', idx: 0 },
-      { h: 's-hits', s: 's-steps', hv: 's-hits-val', sv: 's-steps-val', idx: 1 },
-      { h: 'h-hits', s: 'h-steps', hv: 'h-hits-val', sv: 'h-steps-val', idx: 2 },
-      { h: 'b-hits', s: 'b-steps', hv: 'b-hits-val', sv: 'b-steps-val', idx: 3 }
+      { h: 'k-hits', s: 'k-steps', hv: 'k-hits-val', sv: 'k-steps-val', rv: 'k-rot-val', idx: 0 },
+      { h: 's-hits', s: 's-steps', hv: 's-hits-val', sv: 's-steps-val', rv: 's-rot-val', idx: 1 },
+      { h: 'h-hits', s: 'h-steps', hv: 'h-hits-val', sv: 'h-steps-val', rv: 'h-rot-val', idx: 2 },
+      { h: 'b-hits', s: 'b-steps', hv: 'b-hits-val', sv: 'b-steps-val', rv: 'b-rot-val', idx: 3 },
     ];
 
-    controls.forEach(c => {
+    function syncControlReadouts() {
+      controls.forEach((c, idx) => {
+        const hEl = document.getElementById(c.h) as HTMLInputElement | null;
+        const sEl = document.getElementById(c.s) as HTMLInputElement | null;
+        const hvEl = document.getElementById(c.hv);
+        const svEl = document.getElementById(c.sv);
+        const rvEl = document.getElementById(c.rv);
+        if (hEl) hEl.value = String(tracks[idx].hits);
+        if (sEl) sEl.value = String(tracks[idx].steps);
+        if (hvEl) hvEl.textContent = String(tracks[idx].hits);
+        if (svEl) svEl.textContent = String(tracks[idx].steps);
+        if (rvEl) rvEl.textContent = String(tracks[idx].rotation);
+      });
+    }
+
+    controls.forEach((c) => {
       const hEl = document.getElementById(c.h) as HTMLInputElement | null;
       const sEl = document.getElementById(c.s) as HTMLInputElement | null;
-      const hvEl = document.getElementById(c.hv);
-      const svEl = document.getElementById(c.sv);
 
       hEl?.addEventListener('input', () => {
         const hv = parseInt(hEl.value, 10);
         if (!Number.isFinite(hv)) return;
-        tracks[c.idx].hits = Math.max(0, Math.min(16, hv));
-        if (hvEl) hvEl.textContent = String(tracks[c.idx].hits);
+        tracks[c.idx].hits = Math.max(0, Math.min(tracks[c.idx].steps, hv));
         updatePatterns();
+        syncControlReadouts();
       });
 
       sEl?.addEventListener('input', () => {
         const sv = parseInt(sEl.value, 10);
         if (!Number.isFinite(sv)) return;
         tracks[c.idx].steps = Math.max(2, Math.min(16, sv));
-        if (svEl) svEl.textContent = String(tracks[c.idx].steps);
         if (tracks[c.idx].hits > tracks[c.idx].steps) {
           tracks[c.idx].hits = tracks[c.idx].steps;
-          if (hEl) hEl.value = String(tracks[c.idx].hits);
-          if (hvEl) hvEl.textContent = String(tracks[c.idx].hits);
         }
-        // Keep the scheduler phase-continuous across pattern edits
+        tracks[c.idx].rotation = tracks[c.idx].rotation % tracks[c.idx].steps;
         tracks[c.idx].schedStep = tracks[c.idx].schedStep % tracks[c.idx].steps;
         updatePatterns();
+        syncControlReadouts();
+      });
+    });
+
+    // Rotation & Mute buttons
+    document.querySelectorAll('.euc-rot-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const idx = parseInt(btn.getAttribute('data-track') || '0', 10);
+        if (!Number.isFinite(idx) || !tracks[idx]) return;
+        tracks[idx].rotation = (tracks[idx].rotation + 1) % tracks[idx].steps;
+        updatePatterns();
+        syncControlReadouts();
+      });
+    });
+
+    document.querySelectorAll('.euc-mute-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const idx = parseInt(btn.getAttribute('data-track') || '0', 10);
+        if (!Number.isFinite(idx) || !tracks[idx]) return;
+        tracks[idx].muted = !tracks[idx].muted;
+        btn.className = tracks[idx].muted
+          ? 'euc-mute-btn px-1.5 border border-black bg-[#ff2a85] text-white font-black'
+          : 'euc-mute-btn px-1.5 border border-black bg-white hover:bg-black hover:text-white font-black';
+      });
+    });
+
+    // Kit Selector buttons
+    const kitBtns = document.querySelectorAll('.euc-kit');
+    function setKitUI(kit: EuclideanKitId) {
+      activeKit = kit;
+      kitBtns.forEach((b) => {
+        const k = b.getAttribute('data-kit');
+        b.className =
+          k === kit
+            ? 'euc-kit brutal-btn py-1 px-1 text-center bg-[#ffe600] text-black font-black'
+            : 'euc-kit brutal-btn py-1 px-1 text-center bg-neutral-100 hover:bg-[#00f0ff] font-bold';
+      });
+    }
+    kitBtns.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const k = (btn.getAttribute('data-kit') || '808') as EuclideanKitId;
+        setKitUI(k);
+        if (audioCtx) {
+          playSound('BASS', audioCtx.currentTime, 0);
+        }
       });
     });
 
     // Preset selection
-    document.querySelectorAll('.euc-preset').forEach(btn => {
+    document.querySelectorAll('.euc-preset').forEach((btn) => {
       btn.addEventListener('click', () => {
-        const p = btn.getAttribute('data-preset');
-        if (p === 'techno') {
-          tracks[0].hits = 4; tracks[0].steps = 16;
-          tracks[1].hits = 2; tracks[1].steps = 16;
-          tracks[2].hits = 8; tracks[2].steps = 16;
-          tracks[3].hits = 7; tracks[3].steps = 16;
-        } else if (p === 'tresillo') {
-          tracks[0].hits = 4; tracks[0].steps = 16;
-          tracks[1].hits = 3; tracks[1].steps = 8;
-          tracks[2].hits = 5; tracks[2].steps = 8;
-          tracks[3].hits = 3; tracks[3].steps = 8;
-        } else if (p === 'balkan') {
-          tracks[0].hits = 3; tracks[0].steps = 7;
-          tracks[1].hits = 2; tracks[1].steps = 7;
-          tracks[2].hits = 4; tracks[2].steps = 7;
-          tracks[3].hits = 3; tracks[3].steps = 7;
-        } else if (p === 'african') {
-          tracks[0].hits = 4; tracks[0].steps = 12;
-          tracks[1].hits = 5; tracks[1].steps = 12;
-          tracks[2].hits = 7; tracks[2].steps = 12;
-          tracks[3].hits = 5; tracks[3].steps = 12;
-        } else if (p === 'polyrhythm') {
-          tracks[0].hits = 3; tracks[0].steps = 12;
-          tracks[1].hits = 4; tracks[1].steps = 12;
-          tracks[2].hits = 6; tracks[2].steps = 12;
-          tracks[3].hits = 5; tracks[3].steps = 12;
-        } else if (p === 'chaos') {
-          tracks[0].hits = 7; tracks[0].steps = 16;
-          tracks[1].hits = 5; tracks[1].steps = 11;
-          tracks[2].hits = 9; tracks[2].steps = 13;
-          tracks[3].hits = 5; tracks[3].steps = 7;
-        }
-
-        controls.forEach((c, idx) => {
-          const hEl = document.getElementById(c.h) as HTMLInputElement | null;
-          const sEl = document.getElementById(c.s) as HTMLInputElement | null;
-          const hvEl = document.getElementById(c.hv);
-          const svEl = document.getElementById(c.sv);
-          if (hEl) hEl.value = String(tracks[idx].hits);
-          if (sEl) sEl.value = String(tracks[idx].steps);
-          if (hvEl) hvEl.textContent = String(tracks[idx].hits);
-          if (svEl) svEl.textContent = String(tracks[idx].steps);
+        const p = btn.getAttribute('data-preset') || 'techno';
+        const cfg = EUCLIDEAN_PRESETS[p];
+        if (!cfg) return;
+        cfg.tracks.forEach((tCfg, idx) => {
+          tracks[idx].hits = tCfg.hits;
+          tracks[idx].steps = tCfg.steps;
+          tracks[idx].rotation = tCfg.rotation;
+          tracks[idx].schedStep = tracks[idx].schedStep % tCfg.steps;
         });
+        setKitUI(cfg.kit);
         updatePatterns();
+        syncControlReadouts();
       });
     });
 
@@ -366,13 +410,28 @@ const labels = {
       }
     });
 
+    function getVoiceBuffer(ctxAudio: AudioContext, type: EuclideanVoiceType, kit: EuclideanKitId, stepIdx = 0): AudioBuffer {
+      const slot = type === 'BASS' || kit === 'synth' || kit === 'marimba' ? Math.abs(stepIdx) % 6 : 0;
+      const key = `${kit}:${type}:${slot}:${ctxAudio.sampleRate}`;
+      let cached = voiceBankCache.get(key);
+      if (!cached) {
+        const pcm = synthesizeEuclideanVoice(type, kit, ctxAudio.sampleRate, slot);
+        cached = ctxAudio.createBuffer(1, pcm.length, ctxAudio.sampleRate);
+        cached.getChannelData(0).set(pcm);
+        voiceBankCache.set(key, cached);
+      }
+      return cached;
+    }
+
     function ensureAudioContext(): AudioContext {
       if (!audioCtx || audioCtx.state === 'closed') {
         const AudioContextClass = window.AudioContext || (window as any).webkitAudioContext;
         audioCtx = new AudioContextClass();
+        voiceBankCache.clear();
+
         masterGain = audioCtx.createGain();
-        const rawV = volSlider ? parseFloat(volSlider.value) : 0.5;
-        const v = Number.isFinite(rawV) ? Math.max(0, Math.min(1, rawV)) : 0.5;
+        const rawV = volSlider ? parseFloat(volSlider.value) : 0.65;
+        const v = Number.isFinite(rawV) ? Math.max(0, Math.min(1, rawV)) : 0.65;
         masterGain.gain.setValueAtTime(v, audioCtx.currentTime);
 
         masterLimiter = audioCtx.createDynamicsCompressor();
@@ -385,13 +444,8 @@ const labels = {
         masterGain.connect(masterLimiter);
         masterLimiter.connect(audioCtx.destination);
 
-        // Preallocate 1-second white noise buffer for crisp snares & hi-hats
-        const len = Math.floor(audioCtx.sampleRate);
-        noiseBuffer = audioCtx.createBuffer(1, len, audioCtx.sampleRate);
-        const data = noiseBuffer.getChannelData(0);
-        for (let i = 0; i < len; i++) {
-          data[i] = Math.random() * 2 - 1;
-        }
+        // Prewarm default kit buffers
+        noiseBuffer = getVoiceBuffer(audioCtx, 'SNARE', activeKit, 0);
       }
       if (audioCtx.state === 'suspended') {
         audioCtx.resume().catch(() => {});
@@ -400,10 +454,14 @@ const labels = {
     }
 
     function disconnectAll(...nodes: AudioNode[]) {
-      for (const n of nodes) { try { n.disconnect(); } catch {} }
+      for (const n of nodes) {
+        try {
+          n.disconnect();
+        } catch {}
+      }
     }
 
-    function playSound(type: string, time: number, stepIdx?: number) {
+    function playSound(type: EuclideanVoiceType, time: number, stepIdx = 0) {
       if (!audioCtx || !masterGain) {
         ensureAudioContext();
       }
@@ -415,103 +473,38 @@ const labels = {
       const now = audioCtx.currentTime;
       const t = Math.max(now, time);
 
-      if (type === 'KICK') {
-        const osc = audioCtx.createOscillator();
-        const gain = audioCtx.createGain();
-        osc.type = 'sine';
-        osc.frequency.setValueAtTime(160, t);
-        osc.frequency.exponentialRampToValueAtTime(36, t + 0.08);
-        gain.gain.setValueAtTime(0.35, t);
-        gain.gain.exponentialRampToValueAtTime(0.001, t + 0.28);
-        osc.connect(gain);
-        gain.connect(masterGain);
-        osc.onended = () => disconnectAll(osc, gain);
-        osc.start(t);
-        osc.stop(t + 0.3);
-      } else if (type === 'SNARE') {
-        // Tonal body
-        const osc = audioCtx.createOscillator();
-        const oscGain = audioCtx.createGain();
-        osc.type = 'triangle';
-        osc.frequency.setValueAtTime(185, t);
-        osc.frequency.exponentialRampToValueAtTime(75, t + 0.06);
-        oscGain.gain.setValueAtTime(0.20, t);
-        oscGain.gain.exponentialRampToValueAtTime(0.001, t + 0.12);
-        osc.connect(oscGain);
-        oscGain.connect(masterGain);
-        osc.onended = () => disconnectAll(osc, oscGain);
-        osc.start(t);
-        osc.stop(t + 0.13);
+      const src = audioCtx.createBufferSource();
+      src.buffer = getVoiceBuffer(audioCtx, type, activeKit, stepIdx);
+      const gain = audioCtx.createGain();
 
-        // Snappy noise component
-        if (noiseBuffer) {
-          const noise = audioCtx.createBufferSource();
-          noise.buffer = noiseBuffer;
-          const filter = audioCtx.createBiquadFilter();
-          filter.type = 'bandpass';
-          filter.frequency.setValueAtTime(1600, t);
-          filter.Q.setValueAtTime(1.5, t);
-          const noiseGain = audioCtx.createGain();
-          noiseGain.gain.setValueAtTime(0.22, t);
-          noiseGain.gain.exponentialRampToValueAtTime(0.001, t + 0.16);
-          noise.connect(filter);
-          filter.connect(noiseGain);
-          noiseGain.connect(masterGain);
-          noise.onended = () => disconnectAll(noise, filter, noiseGain);
-          noise.start(t);
-          noise.stop(t + 0.17);
-        }
+      // Headroom-staged per-voice mix gains (4-ring sum <= 1.18 linear before limiter)
+      if (type === 'KICK') {
+        gain.gain.setValueAtTime(0.35, t);
+      } else if (type === 'SNARE') {
+        const oscGain = gain;
+        const noiseGain = gain;
+        oscGain.gain.setValueAtTime(0.20, t);
+        noiseGain.gain.setValueAtTime(0.22, t);
       } else if (type === 'HIHAT') {
-        if (noiseBuffer) {
-          const noise = audioCtx.createBufferSource();
-          noise.buffer = noiseBuffer;
-          const filter = audioCtx.createBiquadFilter();
-          filter.type = 'highpass';
-          filter.frequency.setValueAtTime(7500, t);
-          filter.Q.setValueAtTime(1.5, t);
-          const gain = audioCtx.createGain();
-          gain.gain.setValueAtTime(0.15, t);
-          gain.gain.exponentialRampToValueAtTime(0.001, t + 0.05);
-          noise.connect(filter);
-          filter.connect(gain);
-          gain.connect(masterGain);
-          noise.onended = () => disconnectAll(noise, filter, gain);
-          noise.start(t);
-          noise.stop(t + 0.06);
-        } else {
-          const osc = audioCtx.createOscillator();
-          const gain = audioCtx.createGain();
-          osc.type = 'square';
-          osc.frequency.setValueAtTime(8000, t);
-          gain.gain.setValueAtTime(0.12, t);
-          gain.gain.exponentialRampToValueAtTime(0.001, t + 0.05);
-          osc.connect(gain);
-          gain.connect(masterGain);
-          osc.onended = () => disconnectAll(osc, gain);
-          osc.start(t);
-          osc.stop(t + 0.06);
-        }
+        gain.gain.setValueAtTime(0.18, t);
       } else if (type === 'BASS') {
-        const osc = audioCtx.createOscillator();
         const filter = audioCtx.createBiquadFilter();
-        const gain = audioCtx.createGain();
-        osc.type = 'sawtooth';
-        const bassNotes = [65.41, 77.78, 87.31, 98.00];
-        const noteFreq = bassNotes[(stepIdx !== undefined ? stepIdx : 0) % bassNotes.length] || 65.41;
-        osc.frequency.setValueAtTime(noteFreq, t);
         filter.type = 'lowpass';
-        filter.frequency.setValueAtTime(2200, t);
-        filter.frequency.exponentialRampToValueAtTime(320, t + 0.14);
+        filter.frequency.setValueAtTime(2400, t);
         filter.Q.setValueAtTime(2.2, t);
-        gain.gain.setValueAtTime(0.20, t);
-        gain.gain.exponentialRampToValueAtTime(0.001, t + 0.22);
-        osc.connect(filter);
+        gain.gain.setValueAtTime(0.22, t);
+        src.connect(filter);
         filter.connect(gain);
         gain.connect(masterGain);
-        osc.onended = () => disconnectAll(osc, filter, gain);
-        osc.start(t);
-        osc.stop(t + 0.24);
+        src.onended = () => disconnectAll(src, filter, gain);
+        src.start(t);
+        return;
       }
+
+      src.connect(gain);
+      gain.connect(masterGain);
+      src.onended = () => disconnectAll(src, gain);
+      src.start(t);
     }
 
     // Lookahead scheduler state (audio-clock driven, per-track polyrhythm)
@@ -523,21 +516,22 @@ const labels = {
       const b = Number.isFinite(bpm) && bpm > 0 ? bpm : 128;
       return (60 / b) * 4;
     }
+
     function schedulerTick() {
       if (!isPlaying || !audioCtx) return;
       const now = audioCtx.currentTime;
       for (const track of tracks) {
         const stepDur = cycleDurationSec() / track.steps;
         if (track.nextTime < now - 0.05) {
-          // Fell behind (background tab / stall): skip overdue steps and keep phase locked
           const missedSteps = Math.floor((now - track.nextTime) / stepDur) + 1;
           track.schedStep = (track.schedStep + missedSteps) % track.steps;
           track.nextTime += missedSteps * stepDur;
         }
         let guard = 0;
         while (track.nextTime < now + HORIZON_S && guard < 64) {
-          if (track.pattern[track.schedStep]) {
+          if (track.pattern[track.schedStep] && !track.muted) {
             playSound(track.name, track.nextTime, track.schedStep);
+            track.pulseEnergy = 1.0;
           }
           track.schedStep = (track.schedStep + 1) % track.steps;
           track.nextTime += stepDur;
@@ -550,15 +544,19 @@ const labels = {
       isPlaying = playing;
       if (isPlaying) {
         ensureAudioContext();
-        startTime = performance.now();
-        songStartAudio = audioCtx ? audioCtx.currentTime + 0.06 : 0;
-        tracks.forEach(t => { t.lastStep = -1; t.nextTime = songStartAudio; t.schedStep = 0; });
+        songStartAudio = audioCtx ? audioCtx.currentTime + 0.05 : 0;
+        tracks.forEach((t) => {
+          t.lastStep = -1;
+          t.nextTime = songStartAudio;
+          t.schedStep = 0;
+        });
         if (schedulerId === null) {
           schedulerId = window.setInterval(schedulerTick, LOOKAHEAD_MS);
         }
         if (playBtn) {
           playBtn.textContent = playBtn.getAttribute('data-label-stop') || 'STOP';
-          playBtn.className = 'px-2.5 py-0.5 bg-[#ff2a85] text-white font-black uppercase border-2 border-black shadow-[2px_2px_0px_0px_#000] cursor-pointer select-none transition-colors text-[10px]';
+          playBtn.className =
+            'px-2.5 py-0.5 bg-[#ff2a85] text-white font-black uppercase border-2 border-black shadow-[2px_2px_0px_0px_#000] cursor-pointer select-none transition-colors text-[10px]';
         }
       } else {
         if (schedulerId !== null) {
@@ -567,9 +565,10 @@ const labels = {
         }
         if (playBtn) {
           playBtn.textContent = playBtn.getAttribute('data-label-play') || 'PLAY';
-          playBtn.className = 'px-2.5 py-0.5 bg-[#ffe600] text-black font-black uppercase border-2 border-black shadow-[2px_2px_0px_0px_#000] hover:bg-[#ff2a85] hover:text-white cursor-pointer select-none transition-colors text-[10px]';
+          playBtn.className =
+            'px-2.5 py-0.5 bg-[#ffe600] text-black font-black uppercase border-2 border-black shadow-[2px_2px_0px_0px_#000] hover:bg-[#ff2a85] hover:text-white cursor-pointer select-none transition-colors text-[10px]';
         }
-        tracks.forEach(t => t.lastStep = -1);
+        tracks.forEach((t) => (t.lastStep = -1));
       }
     }
 
@@ -578,25 +577,45 @@ const labels = {
       setPlaying(!isPlaying);
     });
 
-    // Direct canvas tap/click unlocks and starts playback or previews sound
+    // Direct canvas tap/click toggles individual step nodes or auditions rings
     const onCanvasTap = (e: PointerEvent) => {
-      onCanvasClick(e as unknown as MouseEvent);
-    };
-    const onCanvasClick = (e: MouseEvent) => {
       ensureAudioContext();
+      const rect = canvas.getBoundingClientRect();
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      const clickX = (e.clientX - rect.left) * dpr;
+      const clickY = (e.clientY - rect.top) * dpr;
+      const centerX = canvas.width / 2;
+      const centerY = canvas.height / 2;
+
+      // 1. Check if user tapped directly on a step node (toggle hit on/off)
+      for (const track of tracks) {
+        const r = track.radius * dpr;
+        for (let i = 0; i < track.steps; i++) {
+          const nodeAngle = (i / track.steps) * Math.PI * 2 - Math.PI / 2;
+          const nx = centerX + r * Math.cos(nodeAngle);
+          const ny = centerY + r * Math.sin(nodeAngle);
+          if (Math.hypot(clickX - nx, clickY - ny) <= 14 * dpr) {
+            track.pattern[i] = track.pattern[i] ? 0 : 1;
+            let sum = 0;
+            for (let k = 0; k < track.steps; k++) sum += track.pattern[k];
+            track.hits = sum;
+            syncControlReadouts();
+            if (track.pattern[i]) {
+              playSound(track.name, audioCtx ? audioCtx.currentTime : 0, i);
+              track.pulseEnergy = 1.0;
+            }
+            return;
+          }
+        }
+      }
+
+      // 2. If not playing, start playback; otherwise audition nearest ring
       if (!isPlaying) {
         setPlaying(true);
       } else {
-        const rect = canvas.getBoundingClientRect();
-        const dpr = Math.min(window.devicePixelRatio || 1, 2);
-        const clickX = (e.clientX - rect.left) * dpr;
-        const clickY = (e.clientY - rect.top) * dpr;
-        const centerX = canvas.width / 2;
-        const centerY = canvas.height / 2;
         const distFromCenter = Math.hypot(clickX - centerX, clickY - centerY) / dpr;
-
         let nearestTrack: Track | null = null;
-        let minDist = 30;
+        let minDist = 32;
         for (const track of tracks) {
           const d = Math.abs(distFromCenter - track.radius);
           if (d < minDist) {
@@ -604,16 +623,15 @@ const labels = {
             nearestTrack = track;
           }
         }
-
         if (nearestTrack) {
-          playSound(nearestTrack.name, audioCtx ? audioCtx.currentTime : 0);
+          playSound(nearestTrack.name, audioCtx ? audioCtx.currentTime : 0, 0);
+          nearestTrack.pulseEnergy = 1.0;
         }
       }
     };
     canvas.style.touchAction = 'none';
     canvas.addEventListener('pointerdown', onCanvasTap);
 
-    // Resize (wrapper rect; device-px drawing convention kept)
     function resize() {
       const host = canvas.parentElement || container;
       const rect = host?.getBoundingClientRect();
@@ -629,10 +647,7 @@ const labels = {
     // Preallocated Float32Array unit-circle coordinates for step nodes
     const nodeCoords = new Float32Array(64 * 2);
 
-    // Render Animation Loop
-    let startTime = performance.now();
-
-    function draw(now: number) {
+    function draw() {
       const w = canvas.width;
       const h = canvas.height;
       if (!w || !h) {
@@ -647,24 +662,25 @@ const labels = {
       ctx!.fillStyle = '#08090c';
       ctx!.fillRect(0, 0, w, h);
 
-      // 1 bar = 4 beats, playhead on the audio clock (matches scheduler)
       const cycleDuration = cycleDurationSec();
       const audioElapsed = audioCtx ? audioCtx.currentTime - songStartAudio : 0;
       const progress = isPlaying && audioElapsed >= 0 ? (audioElapsed % cycleDuration) / cycleDuration : 0;
       const currentAngle = progress * Math.PI * 2 - Math.PI / 2;
 
-      // Draw concentric rings & nodes
+      // Draw concentric rings, Euclidean polygons & step nodes
       tracks.forEach((track) => {
         const r = track.radius * dpr;
+        track.pulseEnergy *= 0.88;
 
-        // Ring orbit circle
-        ctx!.strokeStyle = 'rgba(255, 255, 255, 0.08)';
-        ctx!.lineWidth = 2 * dpr;
+        // Ring orbit circle + pulse halo
+        ctx!.strokeStyle = track.muted
+          ? 'rgba(255, 255, 255, 0.04)'
+          : `rgba(255, 255, 255, ${0.1 + track.pulseEnergy * 0.35})`;
+        ctx!.lineWidth = (2 + track.pulseEnergy * 3) * dpr;
         ctx!.beginPath();
         ctx!.arc(centerX, centerY, r, 0, Math.PI * 2);
         ctx!.stroke();
 
-        // Playhead step from the audio clock (scheduler owns triggering)
         let currentStep = 0;
         if (isPlaying && audioCtx) {
           const stepDur = cycleDurationSec() / track.steps;
@@ -676,23 +692,49 @@ const labels = {
           track.lastStep = currentStep;
         }
 
-        // Draw step nodes
+        // Compute step coordinates & draw Euclidean Polygon chords connecting active hits
+        let firstHitX = 0;
+        let firstHitY = 0;
+        let hasFirstHit = false;
+        ctx!.beginPath();
         for (let i = 0; i < track.steps; i++) {
           const nodeAngle = (i / track.steps) * Math.PI * 2 - Math.PI / 2;
           const nx = centerX + r * Math.cos(nodeAngle);
           const ny = centerY + r * Math.sin(nodeAngle);
           nodeCoords[i * 2] = nx;
           nodeCoords[i * 2 + 1] = ny;
-          const isHit = track.pattern[i];
+          if (track.pattern[i] && !track.muted) {
+            if (!hasFirstHit) {
+              ctx!.moveTo(nx, ny);
+              firstHitX = nx;
+              firstHitY = ny;
+              hasFirstHit = true;
+            } else {
+              ctx!.lineTo(nx, ny);
+            }
+          }
+        }
+        if (hasFirstHit) {
+          ctx!.lineTo(firstHitX, firstHitY);
+          ctx!.strokeStyle = track.color + '44';
+          ctx!.lineWidth = 1.5 * dpr;
+          ctx!.stroke();
+        }
+
+        // Draw step nodes
+        for (let i = 0; i < track.steps; i++) {
+          const nx = nodeCoords[i * 2];
+          const ny = nodeCoords[i * 2 + 1];
+          const isHit = track.pattern[i] === 1;
           const isCurrent = isPlaying && i === currentStep;
 
           ctx!.beginPath();
           if (isHit) {
-            ctx!.arc(nx, ny, (isCurrent ? 7 : 5) * dpr, 0, Math.PI * 2);
-            ctx!.fillStyle = track.color;
-            if (isCurrent) {
+            ctx!.arc(nx, ny, (isCurrent ? 7.5 : 5) * dpr, 0, Math.PI * 2);
+            ctx!.fillStyle = track.muted ? 'rgba(255,255,255,0.2)' : track.color;
+            if (isCurrent && !track.muted) {
               ctx!.shadowColor = track.color;
-              ctx!.shadowBlur = 15;
+              ctx!.shadowBlur = 16;
             }
             ctx!.fill();
             ctx!.shadowBlur = 0;
@@ -720,7 +762,6 @@ const labels = {
         ctx!.stroke();
         ctx!.shadowBlur = 0;
 
-        // Center hub glow
         ctx!.fillStyle = '#ffffff';
         ctx!.beginPath();
         ctx!.arc(centerX, centerY, 6 * dpr, 0, Math.PI * 2);
@@ -780,11 +821,15 @@ const labels = {
       window.removeEventListener('keydown', onKeyDown);
       canvas.removeEventListener('pointerdown', onCanvasTap);
       if (masterGain) {
-        try { masterGain.disconnect(); } catch {}
+        try {
+          masterGain.disconnect();
+        } catch {}
         masterGain = null;
       }
       if (masterLimiter) {
-        try { masterLimiter.disconnect(); } catch {}
+        try {
+          masterLimiter.disconnect();
+        } catch {}
         masterLimiter = null;
       }
       if (audioCtx) {
@@ -792,6 +837,7 @@ const labels = {
         audioCtx = null;
         noiseBuffer = null;
       }
+      voiceBankCache.clear();
       if (onResize) {
         window.removeEventListener('resize', onResize);
         onResize = null;
