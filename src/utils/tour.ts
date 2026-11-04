@@ -172,9 +172,9 @@ export const TOUR_STEPS: TourStep[] = [
     titleTr: "💻 Quake Tarzı Unix Terminali // CLI",
     titleEn: "💻 Quake-Style Unix Terminal // CLI",
     descTr:
-      'Klavyenizdeki [~] (tilde) veya Ctrl+K tuşuyla yukarıdan düşen gerçek bir Unix kabuğu! "whoami", "ls", "projects", "snake" yazabilir, [🌱 BEGINNER] moduyla tıklanabilir butonları kullanabilir ve gizli "rabbithole" ARG bulmaca oyununu oynayabilirsiniz.',
+      'Klavyenizdeki [~] (tilde) veya Ctrl+K tuşuyla yukarıdan düşen gerçek bir Unix kabuğu! "whoami", "ls", "projects", "snake" yazabilir, [🌱 YENİ] moduyla tıklanabilir butonları kullanabilir ve gizli "rabbithole" ARG bulmaca oyununu oynayabilirsiniz.',
     descEn:
-      'Press [~] (tilde) or Ctrl+K anytime to drop down an authentic Unix shell! Type "whoami", "ls", "projects", "snake", use one-click chips in [🌱 BEGINNER] mode, and solve the subterranean "rabbithole" ARG cipher challenge.',
+      'Press [~] (tilde) or Ctrl+K anytime to drop down an authentic Unix shell! Type "whoami", "ls", "projects", "snake", use one-click chips in [🌱 NEW] mode, and solve the subterranean "rabbithole" ARG cipher challenge.',
     placement: "bottom",
     onEnter: () => {
       if (typeof window !== "undefined") {
@@ -314,9 +314,9 @@ export const SANDBOX_TOUR_STEPS: TourStep[] = [
     titleTr: "💻 Quake Tarzı Unix Terminali // CLI",
     titleEn: "💻 Quake-Style Unix Terminal // CLI",
     descTr:
-      'Klavyenizdeki [~] (tilde) veya Ctrl+K tuşuyla yukarıdan düşen gerçek bir Unix kabuğu! "whoami", "ls", "projects", "snake" yazabilir, [🌱 BEGINNER] moduyla tek tıkla butonları kullanabilir ve gizli "rabbithole" bulmaca oyununu çözebilirsiniz.',
+      'Klavyenizdeki [~] (tilde) veya Ctrl+K tuşuyla yukarıdan düşen gerçek bir Unix kabuğu! "whoami", "ls", "projects", "snake" yazabilir, [🌱 YENİ] moduyla tek tıkla butonları kullanabilir ve gizli "rabbithole" bulmaca oyununu çözebilirsiniz.',
     descEn:
-      'Press [~] (tilde) or Ctrl+K anytime to drop down an authentic Unix shell! Type "whoami", "ls", "projects", "snake", use one-click chips in [🌱 BEGINNER] mode, and solve the subterranean "rabbithole" ARG puzzle.',
+      'Press [~] (tilde) or Ctrl+K anytime to drop down an authentic Unix shell! Type "whoami", "ls", "projects", "snake", use one-click chips in [🌱 NEW] mode, and solve the subterranean "rabbithole" ARG puzzle.',
     placement: "bottom",
     onEnter: () => {
       if (typeof window !== "undefined") {

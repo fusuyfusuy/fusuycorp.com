@@ -35,9 +35,9 @@ const { lang = 'tr' } = Astro.props;
       <button 
         id="term-difficulty-btn" 
         type="button" 
-        title="Toggle Difficulty Mode (Beginner / Intermediate / Expert / Godmode)"
-        class="hidden px-2 py-0.5 border border-[#ff2a85] bg-neutral-900 hover:border-[#ffe600] hover:text-[#ffe600] text-[#ff2a85] font-mono cursor-pointer transition-colors font-bold">
-        💀 EXPERT
+        title="Toggle Difficulty Mode (Experienced / New)"
+        class="px-2 py-0.5 border border-[#ff2a85] bg-neutral-900 hover:border-[#ffe600] hover:text-[#ffe600] text-[#ff2a85] font-mono cursor-pointer transition-colors font-bold">
+        💀 EXPERIENCED
       </button>
 
       <button 
@@ -147,10 +147,8 @@ const { lang = 'tr' } = Astro.props;
    * inheriting the last `else` branch.
    */
   const DIFFICULTY_BUTTON_CLASS: Record<TerminalDifficulty, string> = {
-    beginner: 'px-2 py-0.5 border border-[#10b981] bg-neutral-900 hover:border-[#ffe600] hover:text-[#ffe600] text-[#10b981] font-mono cursor-pointer transition-colors font-bold',
-    intermediate: 'px-2 py-0.5 border border-[#00f0ff] bg-neutral-900 hover:border-[#ffe600] hover:text-[#ffe600] text-[#00f0ff] font-mono cursor-pointer transition-colors font-bold',
-    expert: 'px-2 py-0.5 border border-[#ff2a85] bg-neutral-900 hover:border-[#ffe600] hover:text-[#ffe600] text-[#ff2a85] font-mono cursor-pointer transition-colors font-bold',
-    godmode: 'px-2 py-0.5 border border-[#ff2a85] bg-neutral-900 hover:border-[#ffe600] hover:text-[#ffe600] text-[#ff2a85] font-mono cursor-pointer transition-colors font-bold'
+    new: 'px-2 py-0.5 border border-[#10b981] bg-neutral-900 hover:border-[#ffe600] hover:text-[#ffe600] text-[#10b981] font-mono cursor-pointer transition-colors font-bold',
+    experienced: 'px-2 py-0.5 border border-[#ff2a85] bg-neutral-900 hover:border-[#ffe600] hover:text-[#ffe600] text-[#ff2a85] font-mono cursor-pointer transition-colors font-bold'
   };
 
   function setupQuakeTerminal() {
@@ -220,14 +218,8 @@ const { lang = 'tr' } = Astro.props;
       promptBadge = '👑';
     }
 
-    // Load saved CRT & Sound states, migrate any stale beginner difficulty to expert base
+    // Load saved CRT & Sound states
     if (typeof localStorage !== 'undefined') {
-      try {
-        const storedDiff = localStorage.getItem('_sys_term_difficulty');
-        if (storedDiff === 'beginner') {
-          localStorage.setItem('_sys_term_difficulty', 'expert');
-        }
-      } catch {}
       const savedCrt = localStorage.getItem('yusuf_terminal_crt');
       if (savedCrt === 'true' && crtLayer) {
         isCrtEnabled = true;
@@ -256,7 +248,7 @@ const { lang = 'tr' } = Astro.props;
       const activeLang = vfs.lang;
       const label = activeLang === 'tr' ? conf.badgeTr : conf.badgeEn;
       diffBtn.textContent = `${conf.icon} ${label}`;
-      diffBtn.className = `hidden ${DIFFICULTY_BUTTON_CLASS[diff]}`;
+      diffBtn.className = DIFFICULTY_BUTTON_CLASS[diff];
     }
     updateDifficultyButtonState();
 
@@ -264,7 +256,7 @@ const { lang = 'tr' } = Astro.props;
     function updateWelcomeBanner() {
       if (welcomeMsgEl) {
         const diff = getTerminalDifficulty();
-        welcomeMsgEl.innerHTML = getWelcomeBannerHtml(vfs.lang, diff);
+        welcomeMsgEl.innerHTML = getWelcomeBannerHtml(vfs.lang, diff, vfs.isShellConfigPatched());
       }
     }
     updateWelcomeBanner();
@@ -642,6 +634,11 @@ const { lang = 'tr' } = Astro.props;
       persistSession();
     });
 
+    window.addEventListener('terminal-zsh-reloaded', () => {
+      updateWelcomeBanner();
+      persistSession();
+    });
+
     // Global Key Listeners with Capture
     window.addEventListener('keydown', (e) => {
       if (!isOpen) {
@@ -739,9 +736,6 @@ const { lang = 'tr' } = Astro.props;
         history.push(cmdToRun);
         if (history.length > 60) history.shift();
         dispatcher.execute(cmdToRun);
-        if (getTerminalDifficulty() === 'godmode' && dispatcher.lastExitCode !== 0) {
-          window.dispatchEvent(new CustomEvent('terminal-glitch', { detail: { duration: 600 } }));
-        }
         if (tutorial.status === 'active') {
           const transition = tutorialReduce(tutorial, { kind: 'submit', raw: cmdToRun, lang: vfs.lang });
           if (transition.gate === 'proceed') {
@@ -958,9 +952,6 @@ const { lang = 'tr' } = Astro.props;
         appendOutput(`<div class="text-neutral-400 font-mono"><span class="text-[#10b981]">${escapeHtml(promptLabel.textContent || '')}</span> ${escapeHtml(raw)}</div>`);
 
         dispatcher.execute(raw);
-        if (getTerminalDifficulty() === 'godmode' && dispatcher.lastExitCode !== 0) {
-          window.dispatchEvent(new CustomEvent('terminal-glitch', { detail: { duration: 600 } }));
-        }
         if (tutorialAfter) {
           tutorial = tutorialAfter.state;
           applyTutorialEffect(tutorialAfter.effect);

@@ -2170,7 +2170,6 @@ exec /bin/rabbithole2`,
     };
     this.deletedPaths.delete(resolved);
 
-    this.ensureRabbithole2Script();
     this.saveState();
     return { success: true };
   }

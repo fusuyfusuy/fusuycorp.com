@@ -1,7 +1,6 @@
 import { warnOnce } from "./diagnostics.ts";
 
-export type TerminalDifficulty =
-  "beginner" | "intermediate" | "expert" | "godmode";
+export type TerminalDifficulty = "new" | "experienced";
 
 export const DIFFICULTY_STORAGE_KEYS = {
   DIFFICULTY: "_sys_term_difficulty",
@@ -18,45 +17,25 @@ export interface DifficultyConfig {
 
 export const DIFFICULTY_CONFIGS: Record<TerminalDifficulty, DifficultyConfig> =
   {
-    beginner: {
-      id: "beginner",
+    new: {
+      id: "new",
       icon: "🌱",
-      badgeTr: "ÇAYLAK",
-      badgeEn: "BEGINNER",
+      badgeTr: "YENİ",
+      badgeEn: "NEW",
       descriptionTr:
         "Yeni başlayanlar için rehberli mod: Akıllı yazım düzeltme, tıklanabilir komut butonları ve eğitici ipuçları.",
       descriptionEn:
-        "Guided mode for beginners: Smart typo suggestions, clickable command chips, and educational hints.",
+        "Guided mode for newcomers: Smart typo suggestions, clickable command chips, and educational hints.",
     },
-    intermediate: {
-      id: "intermediate",
-      icon: "⚡",
-      badgeTr: "GELİŞTİRİCİ",
-      badgeEn: "INTERMEDIATE",
-      descriptionTr:
-        "Dengeli Unix modu: Standart otomatik tamamlama, komut geçmişi ve ihtiyaç anında yardım.",
-      descriptionEn:
-        "Balanced Unix mode: Standard autocomplete, command history, and on-demand help.",
-    },
-    expert: {
-      id: "expert",
+    experienced: {
+      id: "experienced",
       icon: "💀",
-      badgeTr: "UZMAN",
-      badgeEn: "EXPERT",
+      badgeTr: "DENEYİMLİ",
+      badgeEn: "EXPERIENCED",
       descriptionTr:
-        "Tavizsız hacker modu: Saf Unix gerçekçiliği, minimalist hata çıktıları ve gizemli ARG meydan okumaları.",
+        "Tavizsiz hacker modu: Saf Unix gerçekçiliği, minimalist hata çıktıları ve yardımsız 3 aşamalı ARG meydan okumaları.",
       descriptionEn:
-        "Hardcore hacker mode: Raw Unix fidelity, minimalist errors, and unassisted ARG puzzle challenges.",
-    },
-    godmode: {
-      id: "godmode",
-      icon: "👹",
-      badgeTr: "TANRI MODU",
-      badgeEn: "GODMODE",
-      descriptionTr:
-        "Acımasız mod: yazım önerisi yok, ipuçları redakte, her hata glitch ile cezalandırılır.",
-      descriptionEn:
-        "Ruthless mode: zero typo suggestions, redacted hints, every error punished with a glitch.",
+        "Hardcore hacker mode: Raw Unix fidelity, minimalist errors, and unassisted 3-phase ARG puzzle challenges.",
     },
   };
 
@@ -90,37 +69,19 @@ export interface TierPromptConfig {
 /**
  * Every tier owns its prompt row. A Record<TerminalDifficulty, ...> table means a newly
  * added tier fails to compile until it gets a row, instead of silently inheriting the
- * last `else` branch. `expert` and `godmode` intentionally share values: godmode's
- * prompt text/colour is unchanged, it is merely no longer reached by fall-through.
+ * last `else` branch.
  */
 const TIER_PROMPTS: Record<TerminalDifficulty, TierPromptConfig> = {
-  beginner: {
-    tier: "beginner",
+  new: {
+    tier: "new",
     className: "text-[#10b981] font-black text-xs sm:text-sm whitespace-nowrap",
     placeholderTr:
       "komut yazın veya butonlara tıklayın... (örn: whoami, projects, ls)",
     placeholderEn: "type command or click chips... (e.g. whoami, projects, ls)",
-    label: (ctx) => `🌱 beginner${ctx.badge}@workbench:${ctx.path}$`,
+    label: (ctx) => `🌱 new${ctx.badge}@workbench:${ctx.path}$`,
   },
-  intermediate: {
-    tier: "intermediate",
-    className: "text-[#00f0ff] font-black text-xs sm:text-sm whitespace-nowrap",
-    placeholderTr:
-      "unix komutu yazın... (örn: help, ls, cat manifesto.md, snake)",
-    placeholderEn:
-      "type unix command... (e.g. help, ls, cat manifesto.md, snake)",
-    label: (ctx) => `⚡ dev${ctx.badge}@workbench:${ctx.path}$`,
-  },
-  expert: {
-    tier: "expert",
-    className: "text-[#ff2a85] font-black text-xs sm:text-sm whitespace-nowrap",
-    placeholderTr: "komut yazın... (örn: help, ls, rabbithole, vim)",
-    placeholderEn: "type command... (e.g. help, ls, rabbithole, vim)",
-    label: (ctx) =>
-      `${ctx.icon} ${ctx.user}${ctx.badge}@${ctx.host}:${ctx.path}$`,
-  },
-  godmode: {
-    tier: "godmode",
+  experienced: {
+    tier: "experienced",
     className: "text-[#ff2a85] font-black text-xs sm:text-sm whitespace-nowrap",
     placeholderTr: "komut yazın... (örn: help, ls, rabbithole, vim)",
     placeholderEn: "type command... (e.g. help, ls, rabbithole, vim)",
@@ -138,21 +99,16 @@ export function getTierPromptConfig(
   return TIER_PROMPTS[tier];
 }
 
-let memoryDifficulty: TerminalDifficulty = "expert";
+let memoryDifficulty: TerminalDifficulty = "experienced";
 
 /**
- * Get current difficulty from localStorage or fallback to default ('expert')
+ * Get current difficulty from localStorage or fallback to default ('experienced')
  */
 export function getTerminalDifficulty(): TerminalDifficulty {
   if (typeof localStorage === "undefined") return memoryDifficulty;
   try {
     const saved = localStorage.getItem(DIFFICULTY_STORAGE_KEYS.DIFFICULTY);
-    if (
-      saved === "beginner" ||
-      saved === "intermediate" ||
-      saved === "expert" ||
-      saved === "godmode"
-    ) {
+    if (saved === "new" || saved === "experienced") {
       return saved;
     }
   } catch (err) {
@@ -184,17 +140,12 @@ export function setTerminalDifficulty(difficulty: TerminalDifficulty): void {
 }
 
 /**
- * Cycle difficulty to next tier: expert -> godmode -> beginner -> intermediate -> expert
+ * Cycle difficulty between 'experienced' and 'new'
  */
 export function cycleTerminalDifficulty(): TerminalDifficulty {
   const current = getTerminalDifficulty();
-  const nextMap: Record<TerminalDifficulty, TerminalDifficulty> = {
-    beginner: "intermediate",
-    intermediate: "expert",
-    expert: "godmode",
-    godmode: "beginner",
-  };
-  const next = nextMap[current] || "expert";
+  const next: TerminalDifficulty =
+    current === "experienced" ? "new" : "experienced";
   setTerminalDifficulty(next);
   return next;
 }
@@ -275,8 +226,8 @@ export function getCommandSuggestions(
 ): string[] {
   const trimmed = query.trim().toLowerCase();
   if (!trimmed) return [];
-  // Godmode: strict unknown-command errors, no typo suggestions ever.
-  if (maxDistance <= 0 || difficulty === "godmode") return [];
+  // Experienced mode: raw POSIX unknown-command errors, no typo suggestions.
+  if (maxDistance <= 0 || difficulty === "experienced") return [];
 
   // Check known common typos dictionary first
   if (COMMON_TYPOS[trimmed]) {
@@ -307,34 +258,34 @@ export function getCommandSuggestions(
 }
 
 /**
- * Build HTML for Beginner Welcome message with clickable quick-action chips
+ * Build HTML for Experienced Welcome message.
+ * When ~/.zshrc still has MOTD_FORMAT="raw_escaped" (isShellConfigPatched === false),
+ * renders the deliberate raw-escaped HTML tags clue that leads players to inspect ~/.zshrc.
  */
-function renderExpertBanner(isTr: boolean): string {
+function renderExperiencedBanner(
+  isTr: boolean,
+  isShellConfigPatched = false,
+): string {
+  const motdLine = isShellConfigPatched
+    ? isTr
+      ? 'Komutlar için <strong class="text-[#ffe600]">help</strong>, dosya sistemi için <strong class="text-[#10b981]">ls</strong>, gizli görev için <strong class="text-[#ff2a85]">rabbithole</strong> yazın.'
+      : 'Type <strong class="text-[#ffe600]">help</strong> for commands, <strong class="text-[#10b981]">ls</strong> to browse VFS, or <strong class="text-[#ff2a85]">rabbithole</strong> for hidden mystery.'
+    : isTr
+      ? 'Komutlar için &lt;strong class="text-[#ffe600]"&gt;help&lt;/strong&gt;, dosya sistemi için &lt;strong class="text-[#10b981]"&gt;ls&lt;/strong&gt;, gizli görev için &lt;strong class="text-[#ff2a85]"&gt;rabbithole&lt;/strong&gt; yazın.'
+      : 'Type &lt;strong class="text-[#ffe600]"&gt;help&lt;/strong&gt; for commands, &lt;strong class="text-[#10b981]"&gt;ls&lt;/strong&gt; to browse VFS, or &lt;strong class="text-[#ff2a85]"&gt;rabbithole&lt;/strong&gt; for hidden mystery.';
+
   return `
 <div class="text-[#00f0ff] font-mono leading-relaxed">
   ========================================================================<br/>
-  ⚡ YUSUF.OS // SUBTERRANEAN UNIX ENVIRONMENT (EXPERT HACKER MODE)<br/>
+  ⚡ YUSUF.OS // SUBTERRANEAN UNIX ENVIRONMENT (EXPERIENCED MODE)<br/>
   <span class="text-neutral-400">
-    ${isTr ? 'Doğrudan POSIX kabuğu devrede. Komut kılavuzları için "help", dosya sistemi için "ls", ARG görevi için "rabbithole".' : 'Direct POSIX shell active. Type "help" for commands, "ls" for VFS, "rabbithole" for ARG mission.'}
+    ${motdLine}
   </span><br/>
   ========================================================================
 </div>`;
 }
 
-function renderIntermediateBanner(isTr: boolean): string {
-  const config = DIFFICULTY_CONFIGS.intermediate;
-  return `
-<div class="text-[#00f0ff] font-mono leading-relaxed">
-  ========================================================================<br/>
-  ⚡ YUSUF.OS // UNIX CLI ENVIRONMENT [${config.icon} ${isTr ? config.badgeTr : config.badgeEn}]<br/>
-  <span class="text-neutral-300">
-    ${isTr ? 'Komutlar için <strong class="text-[#ffe600]">help</strong>, dosya sistemi için <strong class="text-[#10b981]">ls</strong>, gizli görev için <strong class="text-[#ff2a85]">rabbithole</strong> yazın.' : 'Type <strong class="text-[#ffe600]">help</strong> for commands, <strong class="text-[#10b981]">ls</strong> to browse VFS, or <strong class="text-[#ff2a85]">rabbithole</strong> for mystery.'}
-  </span><br/>
-  ========================================================================
-</div>`;
-}
-
-function renderBeginnerBanner(isTr: boolean): string {
+function renderNewBanner(isTr: boolean): string {
   const chips = isTr
     ? [
         { cmd: "whoami", label: "👤 Hakkımda" },
@@ -368,10 +319,10 @@ function renderBeginnerBanner(isTr: boolean): string {
 <div class="p-3 bg-neutral-950 border-2 border-[#10b981] text-neutral-200 font-mono space-y-2.5 my-1 shadow-[0_0_20px_rgba(16,185,129,0.15)]">
   <div class="flex items-center justify-between border-b border-neutral-800 pb-1.5 text-xs">
     <div class="flex items-center space-x-2">
-      <span class="text-[#10b981] font-bold">🌱 YUSUF.OS // HOŞ GELDİNİZ</span>
-      <span class="px-1.5 py-0.2 bg-[#10b981] text-black text-[10px] font-black">${isTr ? "BAŞLANGIÇ MODU" : "BEGINNER MODE"}</span>
+      <span class="text-[#10b981] font-bold">🌱 YUSUF.OS // ${isTr ? "HOŞ GELDİNİZ" : "WELCOME"}</span>
+      <span class="px-1.5 py-0.2 bg-[#10b981] text-black text-[10px] font-black">${isTr ? "YENİ MOD" : "NEW MODE"}</span>
     </div>
-    <span class="text-[11px] text-neutral-400">${isTr ? "Mod değiştirmek için: " : "To change mode: "}<code class="text-[#ffe600]">difficulty expert</code></span>
+    <span class="text-[11px] text-neutral-400">${isTr ? "Mod değiştirmek için: " : "To change mode: "}<code class="text-[#ffe600]">difficulty experienced</code></span>
   </div>
 
   <p class="text-xs text-neutral-300 leading-relaxed">
@@ -389,19 +340,6 @@ function renderBeginnerBanner(isTr: boolean): string {
 </div>`;
 }
 
-function renderGodmodeBanner(isTr: boolean): string {
-  const config = DIFFICULTY_CONFIGS.godmode;
-  return `
-<div class="text-red-500 font-mono leading-relaxed">
-  ========================================================================<br/>
-  ${config.icon} YUSUF.OS // GODMODE RELAY [${isTr ? config.badgeTr : config.badgeEn}]<br/>
-  <span class="text-neutral-400">
-    ${isTr ? "İpucu yok. Yazım affı yok. Her hata glitch ile cezalandırılır. Yolun sonunu yalnız yürüyeceksin." : "No hints. No typo mercy. Every error is punished with a glitch. You reach the end alone."}
-  </span><br/>
-  ========================================================================
-</div>`;
-}
-
 /**
  * Every tier owns its banner. A Record<TerminalDifficulty, ...> table means a newly
  * added tier fails to compile until it gets one, instead of silently inheriting the
@@ -409,12 +347,11 @@ function renderGodmodeBanner(isTr: boolean): string {
  */
 const WELCOME_BANNERS: Record<
   TerminalDifficulty,
-  (lang: "tr" | "en") => string
+  (lang: "tr" | "en", isShellConfigPatched?: boolean) => string
 > = {
-  beginner: (lang) => renderBeginnerBanner(lang === "tr"),
-  intermediate: (lang) => renderIntermediateBanner(lang === "tr"),
-  expert: (lang) => renderExpertBanner(lang === "tr"),
-  godmode: (lang) => renderGodmodeBanner(lang === "tr"),
+  new: (lang) => renderNewBanner(lang === "tr"),
+  experienced: (lang, isShellConfigPatched = false) =>
+    renderExperiencedBanner(lang === "tr", isShellConfigPatched),
 };
 
 /**
@@ -423,6 +360,7 @@ const WELCOME_BANNERS: Record<
 export function getWelcomeBannerHtml(
   lang: "tr" | "en",
   difficulty: TerminalDifficulty,
+  isShellConfigPatched = false,
 ): string {
-  return WELCOME_BANNERS[difficulty](lang);
+  return WELCOME_BANNERS[difficulty](lang, isShellConfigPatched);
 }

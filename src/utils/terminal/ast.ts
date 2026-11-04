@@ -556,7 +556,7 @@ export class ShellEvaluator {
     const isTr = ctx.vfs?.lang === "tr";
     const allCmds = this.registry.getNames();
 
-    if (diff === "beginner") {
+    if (diff === "new") {
       const suggestions = getCommandSuggestions(cleanName, allCmds, diff);
       if (suggestions.length > 0) {
         const buttons = suggestions
@@ -596,18 +596,11 @@ export class ShellEvaluator {
       };
     }
 
-    if (diff === "intermediate") {
-      const notFoundMsg = isTr
-        ? `yusufsh: komut bulunamadı: "${cmdName}". Kullanım kılavuzları için "help" veya "man" yazın.`
-        : `yusufsh: command not found: "${cmdName}". Type help or man for manuals.`;
-      return { error: notFoundMsg, exitCode: 127 };
-    }
-
-    // Expert mode: raw minimalist Unix error
-    const expertMsg = isTr
+    // Experienced mode: raw minimalist Unix error
+    const experiencedMsg = isTr
       ? `yusufsh: komut bulunamadı: "${cmdName}"`
       : `yusufsh: command not found: "${cmdName}"`;
-    return { error: expertMsg, exitCode: 127 };
+    return { error: experiencedMsg, exitCode: 127 };
   }
 
   evalPipeline(pipelineStr: string, ctx: ExecutionContext): number {

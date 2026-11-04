@@ -296,8 +296,12 @@ export class RabbitholeGame {
     this.state = "stage1_cipher";
     this.stage2Step = 0;
     const isTr = lang === "tr";
+    const isNew = getTerminalDifficulty() === "new";
 
     if (isTr) {
+      const hintLineTr = isNew
+        ? '[ŞİFRELEME: ROT13 | İPUCU: <code class="text-[#ffe600]">rot13 "IVOR PBQVAT"</code> yazın veya çözülen 2 kelimelik ifadeyi girin]'
+        : '[ŞİFRELEME: YAKALANAN SEZAR ŞİFRESİ | Çözülen parolayı girin veya ipucu için <code class="text-[#ffe600]">ipucu</code> yazın]';
       return `
 <div class="p-4 bg-black border-2 border-[#ff2a85] text-neutral-200 font-mono space-y-3">
   <div class="flex items-center justify-between text-[#ff2a85] font-black border-b border-neutral-800 pb-2">
@@ -315,7 +319,7 @@ export class RabbitholeGame {
       "IVOR PBQVAT"
     </div>
     <div class="text-[11px] text-neutral-400">
-      [ŞİFRELEME: ROT13 | İPUCU: <code class="text-[#ffe600]">rot13 "IVOR PBQVAT"</code> yazın veya çözülen 2 kelimelik ifadeyi girin]
+      ${hintLineTr}
     </div>
   </div>
 
@@ -325,6 +329,10 @@ export class RabbitholeGame {
   </div>
 </div>`;
     }
+
+    const hintLineEn = isNew
+      ? '[ENCRYPTION: ROT13 | HINT: Use <code class="text-[#ffe600]">rot13 "IVOR PBQVAT"</code> or type the decoded 2-word phrase]'
+      : '[ENCRYPTION: INTERCEPTED CIPHERTEXT | Enter decoded passphrase or type <code class="text-[#ffe600]">hint</code> for clues]';
 
     return `
 <div class="p-4 bg-black border-2 border-[#ff2a85] text-neutral-200 font-mono space-y-3">
@@ -343,7 +351,7 @@ export class RabbitholeGame {
       "IVOR PBQVAT"
     </div>
     <div class="text-[11px] text-neutral-400">
-      [ENCRYPTION: ROT13 | HINT: Use <code class="text-[#ffe600]">rot13 "IVOR PBQVAT"</code> or type the decoded 2-word phrase]
+      ${hintLineEn}
     </div>
   </div>
 
@@ -361,6 +369,7 @@ export class RabbitholeGame {
     const raw = input.trim();
     const lower = raw.toLowerCase();
     const isTr = lang === "tr";
+    const isNew = getTerminalDifficulty() === "new";
 
     // Global escape keywords to return back to standard shell
     if (
@@ -396,6 +405,28 @@ export class RabbitholeGame {
 
     // LEVEL 1: Cipher Challenge
     if (this.state === "stage1_cipher") {
+      if (lower.startsWith("rot13 ") || lower === "rot13") {
+        const arg = raw
+          .slice(5)
+          .trim()
+          .replace(/^["']|["']$/g, "");
+        const decoded = (arg || "IVOR PBQVAT").replace(/[a-zA-Z]/g, (c) => {
+          const base = c <= "Z" ? 65 : 97;
+          return String.fromCharCode(
+            ((c.charCodeAt(0) - base + 13) % 26) + base,
+          );
+        });
+        const safeDecoded = decoded
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;");
+        return {
+          output: isTr
+            ? `<div class="p-2.5 bg-neutral-900 border border-[#00f0ff] font-mono text-xs space-y-1 my-1"><div class="text-[#00f0ff] font-bold">🔓 [ROT13 ÇIKTISI]: <span class="text-[#ffe600] tracking-widest">${safeDecoded}</span></div><div class="text-neutral-400 text-[11px]">Seviye 2'ye geçmek için çözülen parolayı doğrudan girin.</div></div>`
+            : `<div class="p-2.5 bg-neutral-900 border border-[#00f0ff] font-mono text-xs space-y-1 my-1"><div class="text-[#00f0ff] font-bold">🔓 [ROT13 OUTPUT]: <span class="text-[#ffe600] tracking-widest">${safeDecoded}</span></div><div class="text-neutral-400 text-[11px]">Enter the decoded passphrase directly to unlock Level 2.</div></div>`,
+        };
+      }
+
       const normalized = lower.replace(/[^a-z]/g, "");
       const h = _fnv32(lower.trim());
       const isMatch =
@@ -412,8 +443,12 @@ export class RabbitholeGame {
       } else {
         return {
           output: isTr
-            ? `<div class="text-red-400 font-mono text-xs">❌ Şifre uyuşmazlığı. İpucu: "IVOR PBQVAT" ifadesini ROT13 ile çözün (çalıştırın: 'rot13 "IVOR PBQVAT"'). İpuçları için <strong class="text-white">ipucu</strong>, çıkmak için <strong class="text-white">exit</strong> yazın.</div>`
-            : `<div class="text-red-400 font-mono text-xs">❌ Cipher mismatch. Hint: Decode "IVOR PBQVAT" using ROT13 (run: 'rot13 "IVOR PBQVAT"'). Type <strong class="text-white">hint</strong> for clues or <strong class="text-white">exit</strong> to quit.</div>`,
+            ? isNew
+              ? `<div class="text-red-400 font-mono text-xs">❌ Şifre uyuşmazlığı. İpucu: "IVOR PBQVAT" ifadesini ROT13 ile çözün (çalıştırın: 'rot13 "IVOR PBQVAT"'). İpuçları için <strong class="text-white">ipucu</strong>, çıkmak için <strong class="text-white">exit</strong> yazın.</div>`
+              : `<div class="text-red-400 font-mono text-xs">❌ Şifre uyuşmazlığı. İpuçları için <strong class="text-white">ipucu</strong>, çıkmak için <strong class="text-white">exit</strong> yazın.</div>`
+            : isNew
+              ? `<div class="text-red-400 font-mono text-xs">❌ Cipher mismatch. Hint: Decode "IVOR PBQVAT" using ROT13 (run: 'rot13 "IVOR PBQVAT"'). Type <strong class="text-white">hint</strong> for clues or <strong class="text-white">exit</strong> to quit.</div>`
+              : `<div class="text-red-400 font-mono text-xs">❌ Cipher mismatch. Type <strong class="text-white">hint</strong> for clues or <strong class="text-white">exit</strong> to quit.</div>`,
         };
       }
     }
@@ -478,8 +513,12 @@ export class RabbitholeGame {
       } else {
         return {
           output: isTr
-            ? `<div class="text-red-400 font-mono text-xs">❌ Yama sözdizimi reddedildi. Deneyin: <strong>patch ZERO_JANK</strong> veya ipucu için <strong class="text-white">ipucu</strong> yazın.</div>`
-            : `<div class="text-red-400 font-mono text-xs">❌ Patch syntax rejected. Try: <strong>patch ZERO_JANK</strong> or type <strong class="text-white">hint</strong> for clues.</div>`,
+            ? isNew
+              ? `<div class="text-red-400 font-mono text-xs">❌ Yama sözdizimi reddedildi. Deneyin: <strong>patch ZERO_JANK</strong> veya ipucu için <strong class="text-white">ipucu</strong> yazın.</div>`
+              : `<div class="text-red-400 font-mono text-xs">❌ Yama sözdizimi reddedildi. İpuçları için <strong class="text-white">ipucu</strong> yazın.</div>`
+            : isNew
+              ? `<div class="text-red-400 font-mono text-xs">❌ Patch syntax rejected. Try: <strong>patch ZERO_JANK</strong> or type <strong class="text-white">hint</strong> for clues.</div>`
+              : `<div class="text-red-400 font-mono text-xs">❌ Patch syntax rejected. Type <strong class="text-white">hint</strong> for clues.</div>`,
         };
       }
     }
@@ -561,9 +600,6 @@ export class RabbitholeGame {
 
   private getContextualHint(lang: "tr" | "en"): string {
     const isTr = lang === "tr";
-    if (getTerminalDifficulty() === "godmode") {
-      return `<div class="p-3 bg-neutral-900 border border-red-500 font-mono text-xs space-y-1 text-neutral-300 my-1"><div class="text-red-400 font-bold">⛔ [GODMODE]:</div><div>${isTr ? "İpuçları bu zorlukta redakte edildi. Kendi gözlerinle çöz." : "Hints are redacted at this difficulty. Solve it with your own eyes."}</div></div>`;
-    }
     if (this.state === "stage1_cipher") {
       return isTr
         ? `<div class="p-3 bg-neutral-900 border border-[#ffe600] font-mono text-xs space-y-1 text-neutral-300 my-1"><div class="text-[#ffe600] font-bold">💡 [SEVİYE 1 İPUCU]:</div><div>Sezar ROT13 algoritması harfleri 13 basamak kaydırır. Terminalde <code class="text-[#00f0ff]">rot13 "IVOR PBQVAT"</code> yazarak doğrudan çözebilirsiniz.</div></div>`
@@ -799,7 +835,7 @@ export class RabbitholeGame {
         ? explanationsTr[prevStep]
         : explanationsEn[prevStep];
       const beginnerCard =
-        diff === "beginner" && explainText
+        diff === "new" && explainText
           ? `
   <div class="p-2.5 bg-neutral-900 border border-[#10b981] text-xs font-mono space-y-1 text-neutral-300">
     <div class="text-[#10b981] font-bold flex items-center space-x-1.5">
@@ -849,8 +885,12 @@ export class RabbitholeGame {
 
   private renderStage3Intro(lang: "tr" | "en"): string {
     const isTr = lang === "tr";
+    const isNew = getTerminalDifficulty() === "new";
 
     if (isTr) {
+      const instructionTr = isNew
+        ? 'Güvenliği onarmak için komut: <strong class="text-white">patch ZERO_JANK</strong> veya doğrudan <strong class="text-white">ZERO_JANK</strong> yazın.'
+        : 'Çekirdek değişmezini (invariant) <code class="text-[#00f0ff]">patch &lt;TOKEN&gt;</code> biçiminde girin (ipucu için <strong class="text-white">ipucu</strong> yazın).';
       return `
 <div class="p-4 bg-black border-2 border-[#ffe600] text-neutral-200 font-mono space-y-3">
   <div class="flex items-center justify-between text-[#ffe600] font-black border-b border-neutral-800 pb-2">
@@ -872,7 +912,7 @@ const Engine = {
 };
     </pre>
     <div class="text-neutral-400 text-[10px]">
-      Güvenliği onarmak için komut: <strong class="text-white">patch ZERO_JANK</strong> veya doğrudan <strong class="text-white">ZERO_JANK</strong> yazın.
+      ${instructionTr}
     </div>
   </div>
   <div class="flex items-center justify-between text-xs text-neutral-400 pt-1 border-t border-neutral-800">
@@ -881,6 +921,10 @@ const Engine = {
   </div>
 </div>`;
     }
+
+    const instructionEn = isNew
+      ? 'Command required to patch security: Type <strong class="text-white">patch ZERO_JANK</strong> or simply <strong class="text-white">ZERO_JANK</strong>'
+      : 'Submit the core runtime invariant via <code class="text-[#00f0ff]">patch &lt;TOKEN&gt;</code> (or type <strong class="text-white">hint</strong> for clues).';
 
     return `
 <div class="p-4 bg-black border-2 border-[#ffe600] text-neutral-200 font-mono space-y-3">
@@ -903,7 +947,7 @@ const Engine = {
 };
     </pre>
     <div class="text-neutral-400 text-[10px]">
-      Command required to patch security: Type <strong class="text-white">patch ZERO_JANK</strong> or simply <strong class="text-white">ZERO_JANK</strong>
+      ${instructionEn}
     </div>
   </div>
   <div class="flex items-center justify-between text-xs text-neutral-400 pt-1 border-t border-neutral-800">

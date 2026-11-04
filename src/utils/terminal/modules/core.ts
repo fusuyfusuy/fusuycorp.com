@@ -484,6 +484,9 @@ export const coreCommands: CommandDef[] = [
     },
     execute: (_, ctx) => {
       ctx.vfs.ensureRabbithole2Script();
+      if (typeof window !== 'undefined') {
+        window.dispatchEvent(new CustomEvent('terminal-zsh-reloaded'));
+      }
       const banner = ctx.vfs.getWelcomeBannerHtml(ctx.vfs.lang);
       return {
         html: `
@@ -499,12 +502,12 @@ export const coreCommands: CommandDef[] = [
   {
     name: 'difficulty',
     aliases: ['mode', 'level'],
-    description: 'View or switch terminal difficulty level (beginner, intermediate, expert, godmode)',
+    description: 'View or switch terminal difficulty level (new, experienced)',
     man: {
       name: "difficulty / mode / level - configure terminal difficulty tier",
-      synopsis: "difficulty [beginner | intermediate | expert | godmode | 1 | 2 | 3 | 4]",
-      desc: "Controls terminal experience level. Beginner provides smart typo correction and interactive chips; Intermediate provides balanced standard Unix workflow; Expert provides raw unassisted hacker challenges; Godmode provides ruthless zero-assistance hardcore (no suggestions, redacted hints).",
-      examples: ["difficulty", "difficulty beginner", "difficulty mid", "difficulty expert", "difficulty godmode"]
+      synopsis: "difficulty [new | experienced | 1 | 2]",
+      desc: "Controls terminal experience level. New provides smart typo correction, clickable command chips, and guided learning hints; Experienced provides raw Unix fidelity, minimalist errors, and unassisted 3-phase ARG puzzle challenges.",
+      examples: ["difficulty", "difficulty new", "difficulty experienced"]
     },
     execute: (args, ctx) => {
       const lang = ctx?.vfs?.lang || 'tr';
@@ -513,7 +516,7 @@ export const coreCommands: CommandDef[] = [
       const rawArg = (args[0] || '').toLowerCase().trim();
 
       if (!rawArg) {
-      const rows = (['beginner', 'intermediate', 'expert', 'godmode'] as TerminalDifficulty[]).map(key => {
+        const rows = (['new', 'experienced'] as TerminalDifficulty[]).map(key => {
           const conf = DIFFICULTY_CONFIGS[key];
           const isSelected = key === current;
           const label = isTr ? conf.badgeTr : conf.badgeEn;
@@ -540,29 +543,25 @@ export const coreCommands: CommandDef[] = [
     ${rows}
   </div>
   <div class="text-[11px] text-neutral-500 pt-1 border-t border-neutral-900">
-    ${isTr ? 'Değiştirmek için:' : 'To change:'} <code class="text-white">difficulty [beginner | mid | expert | godmode]</code>
+    ${isTr ? 'Değiştirmek için:' : 'To change:'} <code class="text-white">difficulty [new | experienced]</code>
   </div>
 </div>`,
-          rawText: `Current difficulty: ${current}\nAvailable: beginner, intermediate, expert, godmode`,
+          rawText: `Current difficulty: ${current}\nAvailable: new, experienced`,
           exitCode: 0
         };
       }
 
       let newLevel: TerminalDifficulty | null = null;
-      if (rawArg === 'beginner' || rawArg === '1' || rawArg === 'novice' || rawArg === 'caylak' || rawArg === 'acemi') {
-        newLevel = 'beginner';
-      } else if (rawArg === 'intermediate' || rawArg === 'mid' || rawArg === '2' || rawArg === 'gelistirici' || rawArg === 'dev') {
-        newLevel = 'intermediate';
-      } else if (rawArg === 'expert' || rawArg === 'hard' || rawArg === '3' || rawArg === 'uzman' || rawArg === 'hacker') {
-        newLevel = 'expert';
-      } else if (rawArg === 'godmode' || rawArg === 'god' || rawArg === 'ironman' || rawArg === 'hardcore' || rawArg === '4' || rawArg === 'tanri' || rawArg === 'tanrı') {
-        newLevel = 'godmode';
+      if (rawArg === 'new' || rawArg === '1' || rawArg === 'yeni') {
+        newLevel = 'new';
+      } else if (rawArg === 'experienced' || rawArg === '2' || rawArg === 'deneyimli') {
+        newLevel = 'experienced';
       }
       if (!newLevel) {
         return {
           error: isTr
-            ? `Geçersiz zorluk seviyesi: "${rawArg}". Seçenekler: beginner, intermediate, expert, godmode`
-            : `Invalid difficulty level: "${rawArg}". Options: beginner, intermediate, expert, godmode`,
+            ? `Geçersiz zorluk seviyesi: "${rawArg}". Seçenekler: new, experienced`
+            : `Invalid difficulty level: "${rawArg}". Options: new, experienced`,
           exitCode: 1
         };
       }

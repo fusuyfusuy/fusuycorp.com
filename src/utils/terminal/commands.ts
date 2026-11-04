@@ -93,10 +93,10 @@ export function carryIdentityEnv(
 }
 
 // Clears terminal-owned browser keys back to ground zero: difficulty (reset to
-// expert), guided-tour progress/banner flags, and the CRT scanline toggle.
+// experienced), guided-tour progress/banner flags, and the CRT scanline toggle.
 // (Theme rides in the terminal session, which reset flows clear separately.)
 export function clearTerminalOwnedStorage(): void {
-  setTerminalDifficulty("expert");
+  setTerminalDifficulty("experienced");
   globalTour.reset();
   if (typeof localStorage !== "undefined") {
     try {
