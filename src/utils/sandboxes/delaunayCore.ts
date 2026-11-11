@@ -91,7 +91,8 @@ export function computeDelaunayTriangulation(
   width: number,
   height: number,
 ): DelaunayResult {
-  const safeCount = Math.min(count | 0, px.length, py.length);
+  const safeCount =
+    Number.isFinite(count) && count > 0 ? Math.min(Math.floor(count), px.length, py.length) : 0;
   if (safeCount < 3) {
     return {
       triangles: new Uint32Array(0),
@@ -104,13 +105,13 @@ export function computeDelaunayTriangulation(
   }
 
   let minX = 0;
-  let maxX = Number.isFinite(width) && width > 0 ? width : 1;
+  let maxX = Number.isFinite(width) && width > 0 ? Math.min(1e7, width) : 1;
   let minY = 0;
-  let maxY = Number.isFinite(height) && height > 0 ? height : 1;
+  let maxY = Number.isFinite(height) && height > 0 ? Math.min(1e7, height) : 1;
   for (let i = 0; i < safeCount; i++) {
     const x = px[i];
     const y = py[i];
-    if (Number.isFinite(x) && Number.isFinite(y)) {
+    if (Number.isFinite(x) && Number.isFinite(y) && Math.abs(x) <= 1e7 && Math.abs(y) <= 1e7) {
       if (x < minX) minX = x;
       if (x > maxX) maxX = x;
       if (y < minY) minY = y;
@@ -309,37 +310,58 @@ export function stepLloydRelaxation(
   vx?: Float32Array,
   vy?: Float32Array,
 ): number {
-  if (count <= 0 || triCount <= 0 || width <= 0 || height <= 0) return 0;
+  if (
+    !Number.isFinite(count) ||
+    !Number.isFinite(triCount) ||
+    !Number.isFinite(width) ||
+    !Number.isFinite(height) ||
+    width <= 0 ||
+    height <= 0
+  ) {
+    return 0;
+  }
+  const safeCount = Math.min(Math.floor(count), px.length, py.length);
+  const safeTriCount = Math.min(
+    Math.floor(triCount),
+    Math.floor(triangles.length / 3),
+    Math.floor(circumcenters.length / 2),
+  );
+  if (safeCount <= 0 || safeTriCount <= 0) return 0;
+  const safeAlpha = Number.isFinite(alpha) ? alpha : 0.75;
   const padX = Math.min(20, width * 0.25);
   const padY = Math.min(20, height * 0.25);
 
   // Group circumcenters by incident site
   const siteCircum: Array<Array<{ cx: number; cy: number }>> = Array.from(
-    { length: count },
+    { length: safeCount },
     () => [],
   );
 
-  for (let t = 0; t < triCount; t++) {
+  for (let t = 0; t < safeTriCount; t++) {
     const p1 = triangles[t * 3];
     const p2 = triangles[t * 3 + 1];
     const p3 = triangles[t * 3 + 2];
+    const rawCx = circumcenters[t * 2];
+    const rawCy = circumcenters[t * 2 + 1];
+    if (!Number.isFinite(rawCx) || !Number.isFinite(rawCy)) continue;
 
-    const cx = Math.max(0, Math.min(width, circumcenters[t * 2]));
-    const cy = Math.max(0, Math.min(height, circumcenters[t * 2 + 1]));
+    const cx = Math.max(0, Math.min(width, rawCx));
+    const cy = Math.max(0, Math.min(height, rawCy));
 
-    if (p1 < count) siteCircum[p1].push({ cx, cy });
-    if (p2 < count) siteCircum[p2].push({ cx, cy });
-    if (p3 < count) siteCircum[p3].push({ cx, cy });
+    if (p1 < safeCount) siteCircum[p1].push({ cx, cy });
+    if (p2 < safeCount) siteCircum[p2].push({ cx, cy });
+    if (p3 < safeCount) siteCircum[p3].push({ cx, cy });
   }
 
   let totalSqDisp = 0;
 
-  for (let i = 0; i < count; i++) {
+  for (let i = 0; i < safeCount; i++) {
     const pts = siteCircum[i];
     if (pts.length < 3) continue;
 
     const sx = px[i];
     const sy = py[i];
+    if (!Number.isFinite(sx) || !Number.isFinite(sy)) continue;
 
     // Sort radially around site
     pts.sort((a, b) => Math.atan2(a.cy - sy, a.cx - sx) - Math.atan2(b.cy - sy, b.cx - sx));
@@ -384,8 +406,8 @@ export function stepLloydRelaxation(
     const clampedY = Math.max(padY, Math.min(height - padY, targetY));
 
     if (Number.isFinite(clampedX) && Number.isFinite(clampedY)) {
-      const dx = (clampedX - sx) * alpha;
-      const dy = (clampedY - sy) * alpha;
+      const dx = (clampedX - sx) * safeAlpha;
+      const dy = (clampedY - sy) * safeAlpha;
 
       px[i] = sx + dx;
       py[i] = sy + dy;
@@ -393,13 +415,13 @@ export function stepLloydRelaxation(
       totalSqDisp += dx * dx + dy * dy;
     }
 
-    if (vx && vy) {
+    if (vx && vy && i < vx.length && i < vy.length) {
       vx[i] *= 0.2;
       vy[i] *= 0.2;
     }
   }
 
-  return Math.sqrt(totalSqDisp / Math.max(1, count));
+  return Math.sqrt(totalSqDisp / Math.max(1, safeCount));
 }
 
 /**
@@ -415,7 +437,13 @@ export function computeProximitySubgraphs(
   triangles: Uint32Array,
   triCount: number,
 ): ProximitySubgraphs {
-  if (count < 2 || triCount === 0) {
+  const safeCount =
+    Number.isFinite(count) && count > 0 ? Math.min(Math.floor(count), px.length, py.length) : 0;
+  const safeTriCount =
+    Number.isFinite(triCount) && triCount > 0
+      ? Math.min(Math.floor(triCount), Math.floor(triangles.length / 3))
+      : 0;
+  if (safeCount < 2 || safeTriCount <= 0) {
     return {
       gabrielEdges: new Uint32Array(0),
       gabrielCount: 0,
@@ -426,6 +454,8 @@ export function computeProximitySubgraphs(
       emstTotalLength: 0,
     };
   }
+  count = safeCount;
+  triCount = safeTriCount;
 
   const edgeKey = (u: number, v: number) => (u < v ? (u << 16) | v : (v << 16) | u);
   const uniqueEdgeMap = new Map<number, { u: number; v: number; dSq: number }>();
@@ -544,9 +574,22 @@ export function inspectHoveredTriangle(
   hx: number,
   hy: number,
 ): CircumcircleInspection | null {
-  if (triCount === 0 || count < 3 || !Number.isFinite(hx) || !Number.isFinite(hy)) {
+  const safeCount =
+    Number.isFinite(count) && count > 0 ? Math.min(Math.floor(count), px.length, py.length) : 0;
+  const safeTriCount =
+    Number.isFinite(triCount) && triCount > 0
+      ? Math.min(
+          Math.floor(triCount),
+          Math.floor(triangles.length / 3),
+          Math.floor(circumcenters.length / 2),
+          circumradiiSq.length,
+        )
+      : 0;
+  if (safeTriCount <= 0 || safeCount < 3 || !Number.isFinite(hx) || !Number.isFinite(hy)) {
     return null;
   }
+  count = safeCount;
+  triCount = safeTriCount;
 
   let foundTri = -1;
 
@@ -555,6 +598,7 @@ export function inspectHoveredTriangle(
     const p1 = triangles[t * 3];
     const p2 = triangles[t * 3 + 1];
     const p3 = triangles[t * 3 + 2];
+    if (p1 >= count || p2 >= count || p3 >= count) continue;
 
     const x1 = px[p1], y1 = py[p1];
     const x2 = px[p2], y2 = py[p2];
@@ -621,9 +665,14 @@ export function generateSeedPreset(
   vy: Float32Array,
   maxSites: number,
 ): number {
-  const n = Math.max(3, Math.min(maxSites, targetCount));
-  const w = Math.max(100, width);
-  const h = Math.max(100, height);
+  const rawCap = Number.isFinite(maxSites) ? Math.max(0, Math.floor(maxSites)) : 0;
+  const capacity = Math.min(rawCap, px.length, py.length, vx.length, vy.length);
+  if (capacity < 1) return 0;
+  const rawTarget = Number.isFinite(targetCount) ? Math.floor(targetCount) : 3;
+  const n = Math.min(capacity, Math.max(Math.min(3, capacity), rawTarget));
+  const w = Number.isFinite(width) && width > 0 ? Math.max(100, width) : 400;
+  const h = Number.isFinite(height) && height > 0 ? Math.max(100, height) : 400;
+  maxSites = capacity;
   const pad = 28;
   const cx = w * 0.5;
   const cy = h * 0.5;

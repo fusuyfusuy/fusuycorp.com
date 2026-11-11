@@ -37,11 +37,9 @@ function clampToOpenDisk(
   if (!Number.isFinite(x) || !Number.isFinite(y)) {
     return { x: 0, y: 0 };
   }
-  const rSq = x * x + y * y;
-  const maxRSq = maxR * maxR;
-  if (rSq > maxRSq) {
-    const scale = maxR / (Math.sqrt(rSq) || 1);
-    return { x: x * scale, y: y * scale };
+  const r = Math.hypot(x, y);
+  if (r > maxR) {
+    return { x: (x / r) * maxR, y: (y / r) * maxR };
   }
   return { x, y };
 }
@@ -114,7 +112,7 @@ export function mobiusScalar(
   out: Float32Array,
   offset: number,
 ): void {
-  if (offset < 0 || offset + 1 >= out.length) return;
+  if (!Number.isInteger(offset) || offset < 0 || offset + 1 >= out.length) return;
   if (
     !Number.isFinite(zRe) ||
     !Number.isFinite(zIm) ||
@@ -128,20 +126,18 @@ export function mobiusScalar(
 
   let zr = zRe;
   let zi = zIm;
-  const zSq = zr * zr + zi * zi;
-  if (zSq > MAX_DISK_R_SQ) {
-    const s = MAX_DISK_R / (Math.sqrt(zSq) || 1);
-    zr *= s;
-    zi *= s;
+  const zNorm = Math.hypot(zr, zi);
+  if (zNorm > MAX_DISK_R) {
+    zr = (zr / zNorm) * MAX_DISK_R;
+    zi = (zi / zNorm) * MAX_DISK_R;
   }
 
   let wr = wRe;
   let wi = wIm;
-  const wSq = wr * wr + wi * wi;
-  if (wSq > MAX_DISK_R_SQ) {
-    const s = MAX_DISK_R / (Math.sqrt(wSq) || 1);
-    wr *= s;
-    wi *= s;
+  const wNorm = Math.hypot(wr, wi);
+  if (wNorm > MAX_DISK_R) {
+    wr = (wr / wNorm) * MAX_DISK_R;
+    wi = (wi / wNorm) * MAX_DISK_R;
   }
 
   const numRe = zr - wr;
@@ -304,13 +300,13 @@ export function projectHyperbolicPoint(
   }
   let pxIn = x;
   let pyIn = y;
-  let rSq = pxIn * pxIn + pyIn * pyIn;
-  if (rSq > 0.985) {
-    const s = Math.sqrt(0.985 / rSq);
-    pxIn *= s;
-    pyIn *= s;
-    rSq = 0.985;
+  const maxProjR = Math.sqrt(0.985);
+  const rNorm = Math.hypot(pxIn, pyIn);
+  if (rNorm > maxProjR) {
+    pxIn = (pxIn / rNorm) * maxProjR;
+    pyIn = (pyIn / rNorm) * maxProjR;
   }
+  const rSq = Math.min(0.985, pxIn * pxIn + pyIn * pyIn);
   if (mode === 'klein') {
     const scale = 2 / (1 + rSq);
     return { x: pxIn * scale, y: pyIn * scale, t: 1 };

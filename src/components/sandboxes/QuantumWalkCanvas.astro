@@ -333,6 +333,14 @@ const labels = {
       }
     }
 
+    const activeVoiceCleanups = new Set<() => void>();
+    function stopActiveVoices() {
+      for (const stopVoice of Array.from(activeVoiceCleanups)) {
+        stopVoice();
+      }
+      activeVoiceCleanups.clear();
+    }
+
     function playGeigerClick(freqBias = 0) {
       if (!isAudioOn || !audioCtx || !masterLimiter) return;
       try {
@@ -348,12 +356,29 @@ const labels = {
         g.gain.exponentialRampToValueAtTime(0.0001, now + 0.035);
         osc.connect(g);
         g.connect(masterLimiter);
-        osc.onended = () => {
+
+        let cleaned = false;
+        const cleanupVoice = (forceStop: boolean) => {
+          if (cleaned) return;
+          cleaned = true;
+          activeVoiceCleanups.delete(cleanupVoiceBound);
+          osc.onended = null;
+          if (forceStop) {
+            try {
+              osc.stop();
+            } catch {
+              // Oscillator already stopped
+            }
+          }
           osc.disconnect();
           g.disconnect();
         };
+        const cleanupVoiceBound = () => cleanupVoice(true);
+        osc.onended = () => cleanupVoice(false);
+
         osc.start(now);
         osc.stop(now + 0.038);
+        activeVoiceCleanups.add(cleanupVoiceBound);
       } catch {
         // Ignore suspended WebAudio scheduling failure
       }
@@ -1000,12 +1025,15 @@ const labels = {
         resizeObs.disconnect();
         resizeObs = null;
       }
+      stopActiveVoices();
       if (masterLimiter) {
         masterLimiter.disconnect();
         masterLimiter = null;
       }
       if (audioCtx) {
-        audioCtx.close().catch(() => {});
+        if (audioCtx.state !== 'closed') {
+          audioCtx.close().catch(() => {});
+        }
         audioCtx = null;
       }
       if (onResize) {

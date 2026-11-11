@@ -89,6 +89,7 @@ const categories = isEn ? CATEGORY_DEFINITIONS.en : CATEGORY_DEFINITIONS.tr;
     if (filterCleanup) filterCleanup();
     const teardown = () => {
       group.removeEventListener('click', onClick);
+      document.removeEventListener('astro:before-swap', teardown);
       delete group.dataset.initialized;
       if (filterCleanup === teardown) filterCleanup = null;
     };

@@ -482,6 +482,14 @@ const labels = {
       }
     }
 
+    const activeVoiceCleanups = new Set<() => void>();
+    function stopActiveVoices() {
+      for (const stopVoice of Array.from(activeVoiceCleanups)) {
+        stopVoice();
+      }
+      activeVoiceCleanups.clear();
+    }
+
     function playChime(depth: number, gainScale = 1.0) {
       if (!isAudioOn || !audioCtx || !masterLimiter) return;
       try {
@@ -514,19 +522,52 @@ const labels = {
         g.connect(masterLimiter);
         gOver.connect(masterLimiter);
 
-        osc.onended = () => {
+        let oscDone = false;
+        let overDone = false;
+        let cleaned = false;
+        const cleanupVoice = (forceStop: boolean) => {
+          if (cleaned) return;
+          cleaned = true;
+          activeVoiceCleanups.delete(cleanupVoiceBound);
+          osc.onended = null;
+          overtone.onended = null;
+          if (forceStop) {
+            try {
+              osc.stop();
+            } catch {
+              // Oscillator already stopped
+            }
+            try {
+              overtone.stop();
+            } catch {
+              // Overtone already stopped
+            }
+          }
           osc.disconnect();
           g.disconnect();
-        };
-        overtone.onended = () => {
           overtone.disconnect();
           gOver.disconnect();
+        };
+        const cleanupVoiceBound = () => cleanupVoice(true);
+
+        osc.onended = () => {
+          oscDone = true;
+          osc.disconnect();
+          g.disconnect();
+          if (overDone) cleanupVoice(false);
+        };
+        overtone.onended = () => {
+          overDone = true;
+          overtone.disconnect();
+          gOver.disconnect();
+          if (oscDone) cleanupVoice(false);
         };
 
         osc.start(now);
         overtone.start(now);
         osc.stop(now + 0.44);
         overtone.stop(now + 0.24);
+        activeVoiceCleanups.add(cleanupVoiceBound);
       } catch {
         // Ignore blocked WebAudio scheduling
       }
@@ -1114,14 +1155,15 @@ const labels = {
         resizeObs.disconnect();
         resizeObs = null;
       }
+      stopActiveVoices();
       if (masterLimiter) {
-        try {
-          masterLimiter.disconnect();
-        } catch {}
+        masterLimiter.disconnect();
         masterLimiter = null;
       }
       if (audioCtx) {
-        audioCtx.close().catch(() => {});
+        if (audioCtx.state !== 'closed') {
+          audioCtx.close().catch(() => {});
+        }
         audioCtx = null;
       }
       if (onResize) {

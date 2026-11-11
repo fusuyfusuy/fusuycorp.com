@@ -124,18 +124,18 @@ export function stepQuantumWalk1D(
   const coinType = options?.coinType ?? 'hadamard';
   const disorderField = options?.disorderField;
   const disorderStrength = Number.isFinite(options?.disorderStrength)
-    ? (options!.disorderStrength as number)
+    ? Math.max(-1e4, Math.min(1e4, options!.disorderStrength as number))
     : 0;
   const decoherenceRate = Number.isFinite(options?.decoherenceRate)
-    ? (options!.decoherenceRate as number)
+    ? Math.max(0, Math.min(1, options!.decoherenceRate as number))
     : 0;
   const openBoundaries = options && options.openBoundaries !== undefined ? options.openBoundaries : true;
   const wallSite = options && options.potentialWallSite !== undefined ? options.potentialWallSite : potentialWallSite;
   const rawWallStrength = options && options.potentialStrength !== undefined ? options.potentialStrength : potentialStrength;
-  const wallStrength = Number.isFinite(rawWallStrength) ? rawWallStrength : 0;
+  const wallStrength = Number.isFinite(rawWallStrength) ? Math.max(-1e4, Math.min(1e4, rawWallStrength)) : 0;
 
-  const safeCoinAngle = Number.isFinite(coinAngleRad) ? coinAngleRad : Math.PI / 4;
-  const safePhaseShift = Number.isFinite(phaseShiftRad) ? phaseShiftRad : 0;
+  const safeCoinAngle = Number.isFinite(coinAngleRad) ? coinAngleRad % (Math.PI * 2) : Math.PI / 4;
+  const safePhaseShift = Number.isFinite(phaseShiftRad) ? phaseShiftRad % (Math.PI * 2) : 0;
 
   // Grover 1D coin uses θ = π/3 (cos θ = 0.5, sin θ = √3/2) unless overridden
   const effectiveTheta =

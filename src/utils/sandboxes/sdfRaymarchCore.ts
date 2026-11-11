@@ -51,7 +51,7 @@ export function computeOrbitCameraBasis(
   pitch: number,
   distance: number,
 ): CameraBasis {
-  const safeYaw = Number.isFinite(yaw) ? yaw : 0;
+  const safeYaw = Number.isFinite(yaw) ? yaw % (Math.PI * 2) : 0;
   const safePitch = Number.isFinite(pitch) ? pitch : 0;
   const safeDist = Number.isFinite(distance) ? distance : 3.5;
   const clampedPitch = Math.max(-1.45, Math.min(1.45, safePitch));
@@ -170,6 +170,23 @@ export function evaluateSdfScene(
   twist = 0.0,
   repMode = 0,
 ): number {
+  if (
+    !Number.isFinite(px) ||
+    !Number.isFinite(py) ||
+    !Number.isFinite(pz) ||
+    Math.abs(px) > 1e6 ||
+    Math.abs(py) > 1e6 ||
+    Math.abs(pz) > 1e6
+  ) {
+    return 1e9;
+  }
+  const safeTime = Number.isFinite(time) ? time % (Math.PI * 2000) : 0;
+  const safeSmoothK = Number.isFinite(smoothK) ? Math.max(0, Math.min(10, smoothK)) : 0.4;
+  const safeTwist = Number.isFinite(twist) ? Math.max(-100, Math.min(100, twist)) : 0;
+  time = safeTime;
+  smoothK = safeSmoothK;
+  twist = safeTwist;
+
   let x = px;
   let y = py;
   let z = pz;
@@ -332,7 +349,7 @@ export function sphereTraceRay(
 ): SdfTraceResult {
   let t = 0.0;
   let minDist = 1e9;
-  const stepsLimit = Math.max(8, Math.min(128, maxSteps | 0));
+  const stepsLimit = Math.max(8, Math.min(128, Number.isFinite(maxSteps) ? Math.floor(maxSteps) : 64));
 
   for (let i = 0; i < stepsLimit; i++) {
     const px = ro[0] + rd[0] * t;
@@ -372,6 +389,7 @@ export function renderCpuSdfFrame(
   if (pixels.length < w * h * 4) return;
 
   const { time, shape, colorMode, shadeMode, maxSteps, smoothK, twist, repMode, basis } = params;
+  const safeMaxSteps = Math.max(1, Number.isFinite(maxSteps) ? Math.floor(maxSteps) : 64);
   const minDim = Math.min(w, h) || 1;
   const [ex, ey, ez] = basis.eye;
   const [fx, fy, fz] = basis.forward;
@@ -425,7 +443,7 @@ export function renderCpuSdfFrame(
 
       if (shadeMode === 2) {
         // Step Heatmap mode
-        const heat = Math.min(1, trace.steps / Math.max(1, maxSteps));
+        const heat = Math.min(1, trace.steps / safeMaxSteps);
         r = Math.min(1, heat * 1.8);
         g = Math.pow(heat, 2.0) * 0.9;
         b = 0.25 + (1 - heat) * 0.6;
@@ -469,7 +487,7 @@ export function renderCpuSdfFrame(
             const diff = Math.max(0, nx * lx + ny * ly + nz * lz);
             const ndotv = Math.max(0, -(rdx * nx + rdy * ny + rdz * nz));
             const fresnel = Math.pow(1 - ndotv, 3);
-            const glow = (trace.steps / Math.max(1, maxSteps)) * 0.35;
+            const glow = (trace.steps / safeMaxSteps) * 0.35;
             const shade = diff * 0.75 + 0.2 * ao + glow;
             r = palR * shade + fresnel * 0.55;
             g = palG * shade + fresnel * 0.65;

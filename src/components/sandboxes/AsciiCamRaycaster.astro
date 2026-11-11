@@ -214,6 +214,9 @@ const labels = {
     if (!rawScreen || !video || !hiddenCanvas) return;
     const bootTarget = asciiContainer ? asciiContainer : rawScreen;
     if ((bootTarget as any).__sandboxBooted) return;
+
+    const hiddenCtx = hiddenCanvas.getContext('2d', { willReadFrequently: true });
+    if (!hiddenCtx) return;
     (bootTarget as any).__sandboxBooted = true;
 
     activeSessionId++;
@@ -222,9 +225,6 @@ const labels = {
 
     if (rafId !== null) cancelAnimationFrame(rafId);
     const screen = rawScreen as HTMLElement;
-
-    const hiddenCtx = hiddenCanvas.getContext('2d', { willReadFrequently: true });
-    if (!hiddenCtx) return;
 
     // Option A HUD Toggle
     const hudHeader = document.getElementById('ascii-hud-header');
@@ -308,7 +308,8 @@ const labels = {
 
     // Pre-size hidden canvas and typed buffers to avoid 60fps reallocation thrashing
     function updateDimensions() {
-      rows = Math.floor(cols * 0.45);
+      cols = Math.max(1, Number.isFinite(cols) ? Math.floor(cols) : 80);
+      rows = Math.max(1, Math.floor(cols * 0.45));
       if (hiddenCanvas.width !== cols) hiddenCanvas.width = cols;
       if (hiddenCanvas.height !== rows) hiddenCanvas.height = rows;
       if (lumGrid.length !== cols * rows) lumGrid = new Float32Array(cols * rows);

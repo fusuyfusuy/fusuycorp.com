@@ -116,7 +116,9 @@ export const TRANSFORM_COLOR_MAP: readonly [number, number, number][] = [
  * Deep copies the 4 affine transformation rows for live coefficient editing.
  */
 export function clonePresetMaps(preset: IfsPresetName): IfsAffineMap[] {
-  const source = IFS_PRESETS[preset] || IFS_PRESETS.barnsley;
+  const source = Object.prototype.hasOwnProperty.call(IFS_PRESETS, preset)
+    ? IFS_PRESETS[preset]
+    : IFS_PRESETS.barnsley;
   return source.map((m) => ({ ...m }));
 }
 
@@ -153,8 +155,12 @@ export function stepIfsChaosGame(
 ): { x: number; y: number; mapIndex: number } {
   const maps =
     typeof presetOrMaps === 'string'
-      ? IFS_PRESETS[presetOrMaps] || IFS_PRESETS.barnsley
-      : presetOrMaps;
+      ? Object.prototype.hasOwnProperty.call(IFS_PRESETS, presetOrMaps)
+        ? IFS_PRESETS[presetOrMaps]
+        : IFS_PRESETS.barnsley
+      : Array.isArray(presetOrMaps)
+        ? presetOrMaps
+        : [];
 
   if (maps.length === 0) {
     return { x: Number.isFinite(x) ? x : 0, y: Number.isFinite(y) ? y : 0, mapIndex: 0 };

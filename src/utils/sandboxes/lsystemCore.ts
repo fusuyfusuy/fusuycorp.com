@@ -105,7 +105,7 @@ export function expandStochasticLSystem(
   if (!Number.isFinite(stochasticRate) || stochasticRate <= 0) {
     const flatRules: Record<string, string> = {};
     for (const [k, v] of Object.entries(rules)) {
-      flatRules[k] = typeof v === 'string' ? v : v[0]?.replacement ?? k;
+      flatRules[k] = typeof v === 'string' ? v : v.length > 0 ? v[0].replacement : k;
     }
     return expandLSystem(axiom, flatRules, iterations, safeMax);
   }
@@ -151,7 +151,7 @@ export function expandStochasticLSystem(
         if (r < stochasticRate * 0.28 && rule.length > 3) {
           if (r < stochasticRate * 0.14) {
             // Swap a single + / - branch bias or duplicate a stem segment
-            next += rule.replace(/\+\[/, '+[').replace(/FF/, 'F');
+            next += rule.replace(/\+\[/, '-[').replace(/FF/, 'F');
           } else {
             next += rule.replace(/F\+/, 'FF+');
           }
@@ -229,7 +229,10 @@ export function computeTurtleSegments(
 
   let x = 0;
   let y = 0;
-  let angle = options.initialAngleRad !== undefined && Number.isFinite(options.initialAngleRad) ? options.initialAngleRad : -Math.PI / 2;
+  let angle =
+    options.initialAngleRad !== undefined && Number.isFinite(options.initialAngleRad)
+      ? options.initialAngleRad % (Math.PI * 2)
+      : -Math.PI / 2;
   let depth = 0;
 
   let minX = 0;
@@ -237,12 +240,16 @@ export function computeTurtleSegments(
   let minY = 0;
   let maxY = 0;
 
-  const safeAngleDeg = Number.isFinite(angleDeg) ? angleDeg : 25;
-  const safeStep = Number.isFinite(stepLength) ? stepLength : 10;
+  const safeAngleDeg = Number.isFinite(angleDeg) ? angleDeg % 360 : 25;
+  const safeStep = Number.isFinite(stepLength) ? Math.max(-1e4, Math.min(1e4, stepLength)) : 10;
   const baseAngleRad = (safeAngleDeg * Math.PI) / 180;
-  const windTime = Number.isFinite(options.windTime) ? options.windTime! : 0;
-  const windStrength = Number.isFinite(options.windStrength) ? options.windStrength! : 0;
-  const stochasticJitter = Number.isFinite(options.stochasticJitter) ? options.stochasticJitter! : 0;
+  const windTime = Number.isFinite(options.windTime) ? options.windTime! % (Math.PI * 2000) : 0;
+  const windStrength = Number.isFinite(options.windStrength)
+    ? Math.max(-50, Math.min(50, options.windStrength!))
+    : 0;
+  const stochasticJitter = Number.isFinite(options.stochasticJitter)
+    ? Math.max(0, Math.min(10, options.stochasticJitter!))
+    : 0;
   const rng = stochasticJitter > 0 ? mulberry32(options.seed ?? 42) : null;
 
   // Determine whether F/G are present; if not, treat A/B as forward-drawing commands

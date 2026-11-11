@@ -319,7 +319,7 @@ export function bindSandboxControls(container: HTMLElement, opts: {
     plusBtn?.setAttribute('aria-pressed', nextState ? 'true' : 'false');
 
     const event = new CustomEvent('sandbox:plus-toggle', {
-      detail: { active: nextState, slug: opts.sandboxId },
+      detail: { active: nextState },
       bubbles: true
     });
     container.dispatchEvent(event);
