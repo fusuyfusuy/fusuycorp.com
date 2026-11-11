@@ -40,7 +40,13 @@ const labels = {
 }[lang === 'en' ? 'en' : 'tr'];
 ---
 
-<div class="relative w-full brutal-border-thick bg-[#04040a] select-none flex flex-col md:block" id="bifurcation-container" data-sandbox-container="bifurcation-chaos">
+<div
+  class="relative w-full brutal-border-thick bg-[#04040a] select-none flex flex-col md:block"
+  id="bifurcation-container"
+  data-sandbox-container="bifurcation-chaos"
+  data-audio-on={labels.audioOn}
+  data-audio-off={labels.audioOff}
+>
   <!-- Interactive 2D Canvas Wrapper -->
   <div class="sandbox-canvas-wrapper relative w-full h-[450px] sm:h-[550px] md:h-[650px] overflow-hidden flex-1">
     <canvas id="bifurcation-canvas" class="w-full h-full block cursor-crosshair"></canvas>
@@ -241,26 +247,31 @@ const labels = {
 
   let rafId: number | null = null;
   let audioCtx: AudioContext | null = null;
-  let onMouseUp: ((e: MouseEvent | PointerEvent) => void) | null = null;
-  let onMouseMove: ((e: MouseEvent | PointerEvent) => void) | null = null;
+  let onMouseUp: ((e: PointerEvent) => void) | null = null;
+  let onPointerCancel: (() => void) | null = null;
+  let onMouseMove: ((e: PointerEvent) => void) | null = null;
   let onResize: (() => void) | null = null;
 
   function initBifurcation() {
     const container = document.getElementById('bifurcation-container');
     const canvas = document.getElementById('bifurcation-canvas') as HTMLCanvasElement | null;
     if (!container || !canvas) return;
-    if (((container ?? canvas) as any).__sandboxBooted) return;
-    ((container ?? canvas) as any).__sandboxBooted = true;
+    if ((container as any).__sandboxBooted) return;
+    (container as any).__sandboxBooted = true;
 
-    if (rafId !== null) cancelAnimationFrame(rafId);
+    if (rafId !== null) {
+      cancelAnimationFrame(rafId);
+      rafId = null;
+    }
     if (onMouseUp) {
-      window.removeEventListener('mouseup', onMouseUp);
       window.removeEventListener('pointerup', onMouseUp);
-      window.removeEventListener('pointercancel', onMouseUp);
       onMouseUp = null;
     }
+    if (onPointerCancel) {
+      window.removeEventListener('pointercancel', onPointerCancel);
+      onPointerCancel = null;
+    }
     if (onMouseMove) {
-      window.removeEventListener('mousemove', onMouseMove);
       window.removeEventListener('pointermove', onMouseMove);
       onMouseMove = null;
     }
@@ -313,6 +324,7 @@ const labels = {
     function initAudio() {
       if (audioCtx) return;
       const AudioContextClass = window.AudioContext || (window as any).webkitAudioContext;
+      if (!AudioContextClass) return;
       audioCtx = new AudioContextClass();
 
       masterLimiter = audioCtx.createDynamicsCompressor();
@@ -342,49 +354,48 @@ const labels = {
     }
 
     function teardownAudioNodes() {
-      for (const osc of synthOscs) {
-        try {
-          osc.stop();
-          osc.disconnect();
-        } catch {}
-      }
-      for (const g of synthGains) {
-        try {
-          g.disconnect();
-        } catch {}
-      }
+      isAudioOn = false;
+      const oscs = synthOscs;
+      const gains = synthGains;
       synthOscs = [];
       synthGains = [];
+      for (const osc of oscs) {
+        osc.stop();
+        osc.disconnect();
+      }
+      for (const g of gains) {
+        g.disconnect();
+      }
       if (masterGain) {
-        try {
-          masterGain.disconnect();
-        } catch {}
+        masterGain.disconnect();
         masterGain = null;
       }
       if (masterLimiter) {
-        try {
-          masterLimiter.disconnect();
-        } catch {}
+        masterLimiter.disconnect();
         masterLimiter = null;
       }
       if (audioCtx) {
-        audioCtx.close().catch(() => {});
+        if (audioCtx.state !== 'closed') void audioCtx.close();
         audioCtx = null;
       }
     }
 
+    const audioOnLabel = container.getAttribute('data-audio-on') || '🔊 AUDIO: ON';
+    const audioOffLabel = container.getAttribute('data-audio-off') || '🔈 AUDIO: OFF';
+
     function toggleAudio() {
       initAudio();
-      if (audioCtx && audioCtx.state === 'suspended') audioCtx.resume();
+      if (!audioCtx) return;
+      if (audioCtx.state === 'suspended') void audioCtx.resume();
       isAudioOn = !isAudioOn;
 
-      if (masterGain && audioCtx) {
+      if (masterGain) {
         masterGain.gain.setTargetAtTime(isAudioOn ? 0.06 : 0, audioCtx.currentTime, 0.05);
       }
 
       const btn = document.getElementById('bifurcation-audio-btn');
       if (btn) {
-        btn.textContent = isAudioOn ? '🔊 AUDIO: ON' : '🔈 AUDIO: OFF';
+        btn.textContent = isAudioOn ? audioOnLabel : audioOffLabel;
         btn.className = isAudioOn
           ? 'px-2 py-0.5 bg-[#ff2a85] text-white font-black uppercase border border-black text-[10px] cursor-pointer'
           : 'px-2 py-0.5 bg-[#ffe600] text-black font-black uppercase border border-black text-[10px] cursor-pointer';
@@ -421,11 +432,17 @@ const labels = {
       }
 
       const activeVoices = Math.max(1, Math.min(synthOscs.length, attractorCount));
+      const nyquist = Math.max(20, audioCtx.sampleRate * 0.45);
       for (let i = 0; i < synthOscs.length; i++) {
         if (i < attractorCount) {
-          const freq = 130 + attractorBuf[i] * 660;
-          synthOscs[i].frequency.setTargetAtTime(freq, audioCtx.currentTime, 0.03);
-          synthGains[i].gain.setTargetAtTime(1.0 / activeVoices, audioCtx.currentTime, 0.03);
+          const rawFreq = 130 + attractorBuf[i] * 660;
+          if (Number.isFinite(rawFreq) && rawFreq > 0) {
+            const freq = Math.max(20, Math.min(nyquist, rawFreq));
+            synthOscs[i].frequency.setTargetAtTime(freq, audioCtx.currentTime, 0.03);
+            synthGains[i].gain.setTargetAtTime(1.0 / activeVoices, audioCtx.currentTime, 0.03);
+          } else {
+            synthGains[i].gain.setTargetAtTime(0, audioCtx.currentTime, 0.03);
+          }
         } else {
           synthGains[i].gain.setTargetAtTime(0, audioCtx.currentTime, 0.03);
         }
@@ -605,10 +622,8 @@ const labels = {
     document.getElementById('bifurcation-audio-btn')?.addEventListener('click', toggleAudio);
 
     // Plus Mode Integration (sandbox:plus-toggle)
-    const onPlusToggle = (e: Event) => {
-      const detail = (e as CustomEvent).detail;
-      if (detail && detail.slug && detail.slug !== 'bifurcation-chaos') return;
-      isPlusActive = typeof detail?.active === 'boolean' ? detail.active : !isPlusActive;
+    const applyPlusState = (active: boolean) => {
+      isPlusActive = active;
       const plusPanel = document.getElementById('bifurcation-plus-panel');
       if (plusPanel) {
         plusPanel.classList.toggle('bg-[#fff0f6]', isPlusActive);
@@ -628,22 +643,34 @@ const labels = {
       syncToggleButtons();
       markDirty();
     };
+
+    const onPlusToggle = (e: Event) => {
+      if (e.currentTarget === window && e.target instanceof Node && container.contains(e.target)) {
+        return;
+      }
+      const detail = (e as CustomEvent).detail;
+      if (detail && detail.slug && detail.slug !== 'bifurcation-chaos') return;
+      const next = typeof detail?.active === 'boolean' ? detail.active : !isPlusActive;
+      applyPlusState(next);
+    };
     container.addEventListener('sandbox:plus-toggle', onPlusToggle);
     window.addEventListener('sandbox:plus-toggle', onPlusToggle);
 
-    syncToggleButtons();
+    if (container.getAttribute('data-plus-active') === 'true') {
+      applyPlusState(true);
+    } else {
+      syncToggleButtons();
+    }
     updateProbeReadout(probeR);
 
     // Box Selection Zoom & Click-to-Pin (pointer events cover mouse + touch)
-    canvas.addEventListener('pointerdown', (e) => {
+    const onCanvasPointerDown = (e: PointerEvent) => {
       isSelecting = true;
       const rect = canvas.getBoundingClientRect();
       selectStartX = selectCurrentX = e.clientX - rect.left;
       selectStartY = selectCurrentY = e.clientY - rect.top;
-      try {
-        canvas.setPointerCapture(e.pointerId);
-      } catch {}
-    });
+    };
+    canvas.addEventListener('pointerdown', onCanvasPointerDown);
 
     onMouseUp = () => {
       if (!isSelecting) return;
@@ -666,8 +693,8 @@ const labels = {
 
         rMin = Math.max(1.0, Math.min(3.99999, newRMin));
         rMax = Math.max(rMin + 0.000001, Math.min(4.0, newRMax));
-        xMin = Math.max(0, newXMin);
-        xMax = Math.min(1, newXMax);
+        xMin = Math.max(0, Math.min(0.999, newXMin));
+        xMax = Math.max(xMin + 0.001, Math.min(1, newXMax));
         probeR = (rMin + rMax) * 0.5;
         markDirty();
         updateProbeReadout(probeR);
@@ -681,11 +708,14 @@ const labels = {
         }
       }
     };
-    window.addEventListener('mouseup', onMouseUp);
+    onPointerCancel = () => {
+      if (!isSelecting) return;
+      isSelecting = false;
+    };
     window.addEventListener('pointerup', onMouseUp);
-    window.addEventListener('pointercancel', onMouseUp);
+    window.addEventListener('pointercancel', onPointerCancel);
 
-    onMouseMove = (e: MouseEvent | PointerEvent) => {
+    onMouseMove = (e: PointerEvent) => {
       const rect = canvas.getBoundingClientRect();
       const mouseX = e.clientX - rect.left;
       const mouseY = e.clientY - rect.top;
@@ -701,13 +731,13 @@ const labels = {
         updateProbeReadout(currentR);
       }
     };
-    window.addEventListener('mousemove', onMouseMove);
     window.addEventListener('pointermove', onMouseMove);
 
     function resize() {
+      if (!canvas || !container) return;
       const host = canvas.parentElement || container;
       const rect = host?.getBoundingClientRect();
-      if (!rect || !rect.width || !rect.height) return;
+      if (!rect || rect.width <= 0 || rect.height <= 0) return;
       const dpr = Math.min(window.devicePixelRatio || 1, 2);
       canvas.width = Math.max(1, Math.round(rect.width * dpr));
       canvas.height = Math.max(1, Math.round(rect.height * dpr));
@@ -932,7 +962,7 @@ const labels = {
 
     function render() {
       rafId = requestAnimationFrame(render);
-      if (!ctx) return;
+      if (!ctx || !canvas) return;
       const w = canvas.clientWidth || canvas.width;
       const h = canvas.clientHeight || canvas.height;
       if (!w || !h) return;
@@ -1021,19 +1051,24 @@ const labels = {
 
     const cleanup = () => {
       delete (container as any).__sandboxBooted;
-      if (rafId !== null) cancelAnimationFrame(rafId);
+      if (rafId !== null) {
+        cancelAnimationFrame(rafId);
+        rafId = null;
+      }
+      canvas.removeEventListener('pointerdown', onCanvasPointerDown);
       window.removeEventListener('keydown', onKeyDown);
       container.removeEventListener('sandbox:plus-toggle', onPlusToggle);
       window.removeEventListener('sandbox:plus-toggle', onPlusToggle);
       teardownAudioNodes();
       if (onMouseUp) {
-        window.removeEventListener('mouseup', onMouseUp);
         window.removeEventListener('pointerup', onMouseUp);
-        window.removeEventListener('pointercancel', onMouseUp);
         onMouseUp = null;
       }
+      if (onPointerCancel) {
+        window.removeEventListener('pointercancel', onPointerCancel);
+        onPointerCancel = null;
+      }
       if (onMouseMove) {
-        window.removeEventListener('mousemove', onMouseMove);
         window.removeEventListener('pointermove', onMouseMove);
         onMouseMove = null;
       }

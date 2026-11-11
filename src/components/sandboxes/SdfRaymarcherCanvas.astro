@@ -276,15 +276,17 @@ const labels = {
     if ((container as any).__sandboxBooted) return;
     (container as any).__sandboxBooted = true;
 
-    if (rafId !== null) cancelAnimationFrame(rafId);
+    if (rafId !== null) {
+      cancelAnimationFrame(rafId);
+      rafId = null;
+    }
     if (onPointerMove) {
-      canvas.removeEventListener('pointermove', onPointerMove);
+      window.removeEventListener('pointermove', onPointerMove);
       onPointerMove = null;
     }
     if (onPointerUp) {
       window.removeEventListener('pointerup', onPointerUp);
-      canvas.removeEventListener('pointerup', onPointerUp);
-      canvas.removeEventListener('pointercancel', onPointerUp);
+      window.removeEventListener('pointercancel', onPointerUp);
       onPointerUp = null;
     }
     if (onResize) {
@@ -361,12 +363,62 @@ const labels = {
     let uCamUp: WebGLUniformLocation | null = null;
 
     let cpuCtx: CanvasRenderingContext2D | null = null;
+    let cpuOverlayCanvas: HTMLCanvasElement | null = null;
     let cpuScaleCanvas: HTMLCanvasElement | null = null;
     let cpuScaleCtx: CanvasRenderingContext2D | null = null;
     let cpuImageData: ImageData | null = null;
+    let isContextLost = false;
+
+    function ensureCpuFallback() {
+      if (cpuCtx && cpuScaleCanvas && cpuScaleCtx && cpuImageData) return;
+      if (!gl) {
+        cpuCtx = canvas.getContext('2d');
+      } else if (!cpuOverlayCanvas) {
+        // Canvas already owns a WebGL context; mount a sibling 2D overlay canvas for CPU fallback
+        cpuOverlayCanvas = document.createElement('canvas');
+        cpuOverlayCanvas.className = 'absolute inset-0 w-full h-full pointer-events-none';
+        cpuOverlayCanvas.width = Math.max(1, canvas.width);
+        cpuOverlayCanvas.height = Math.max(1, canvas.height);
+        (canvas.parentElement || container)?.insertBefore(cpuOverlayCanvas, canvas.nextSibling);
+        cpuCtx = cpuOverlayCanvas.getContext('2d');
+      }
+      cpuScaleCanvas = document.createElement('canvas');
+      cpuScaleCanvas.width = 96;
+      cpuScaleCanvas.height = 64;
+      cpuScaleCtx = cpuScaleCanvas.getContext('2d');
+      if (cpuScaleCtx) {
+        cpuImageData = cpuScaleCtx.createImageData(96, 64);
+      }
+    }
+
+    function releaseGlResources() {
+      if (!gl) return;
+      if (!gl.isContextLost()) {
+        if (buf) gl.deleteBuffer(buf);
+        if (prog) {
+          if (vs) {
+            gl.detachShader(prog, vs);
+            gl.deleteShader(vs);
+          }
+          if (fs) {
+            gl.detachShader(prog, fs);
+            gl.deleteShader(fs);
+          }
+          gl.deleteProgram(prog);
+        } else {
+          if (vs) gl.deleteShader(vs);
+          if (fs) gl.deleteShader(fs);
+        }
+      }
+      buf = null;
+      prog = null;
+      vs = null;
+      fs = null;
+    }
 
     function createShader(glCtx: WebGLRenderingContext, type: number, src: string) {
-      const shader = glCtx.createShader(type)!;
+      const shader = glCtx.createShader(type);
+      if (!shader) throw new Error('WebGL createShader returned null');
       glCtx.shaderSource(shader, src);
       glCtx.compileShader(shader);
       if (!glCtx.getShaderParameter(shader, glCtx.COMPILE_STATUS)) {
@@ -377,11 +429,15 @@ const labels = {
       return shader;
     }
 
-    if (gl) {
+    function initGlResources(): boolean {
+      if (!gl || gl.isContextLost()) return false;
+      releaseGlResources();
       try {
         vs = createShader(gl, gl.VERTEX_SHADER, SDF_VERTEX_SHADER_GLSL);
         fs = createShader(gl, gl.FRAGMENT_SHADER, SDF_FRAGMENT_SHADER_GLSL);
-        prog = gl.createProgram()!;
+        const nextProg = gl.createProgram();
+        if (!nextProg) throw new Error('WebGL createProgram returned null');
+        prog = nextProg;
         gl.attachShader(prog, vs);
         gl.attachShader(prog, fs);
         gl.linkProgram(prog);
@@ -397,8 +453,10 @@ const labels = {
         gl.bufferData(gl.ARRAY_BUFFER, quad, gl.STATIC_DRAW);
 
         const aPos = gl.getAttribLocation(prog, 'a_pos');
-        gl.enableVertexAttribArray(aPos);
-        gl.vertexAttribPointer(aPos, 2, gl.FLOAT, false, 0, 0);
+        if (aPos >= 0) {
+          gl.enableVertexAttribArray(aPos);
+          gl.vertexAttribPointer(aPos, 2, gl.FLOAT, false, 0, 0);
+        }
 
         uRes = gl.getUniformLocation(prog, 'u_res');
         uTime = gl.getUniformLocation(prog, 'u_time');
@@ -415,18 +473,35 @@ const labels = {
         uCamForward = gl.getUniformLocation(prog, 'u_cam_forward');
         uCamRight = gl.getUniformLocation(prog, 'u_cam_right');
         uCamUp = gl.getUniformLocation(prog, 'u_cam_up');
+        return true;
       } catch {
-        // Fallback to CPU sphere-tracing if shader fails
+        releaseGlResources();
+        ensureCpuFallback();
+        return false;
       }
+    }
+
+    const onContextLost = (e: Event) => {
+      e.preventDefault();
+      isContextLost = true;
+      buf = null;
+      prog = null;
+      vs = null;
+      fs = null;
+    };
+    const onContextRestored = () => {
+      isContextLost = false;
+      if (initGlResources() && gl) {
+        gl.viewport(0, 0, canvas.width, canvas.height);
+      }
+    };
+    canvas.addEventListener('webglcontextlost', onContextLost);
+    canvas.addEventListener('webglcontextrestored', onContextRestored);
+
+    if (gl) {
+      initGlResources();
     } else {
-      cpuCtx = canvas.getContext('2d');
-      cpuScaleCanvas = document.createElement('canvas');
-      cpuScaleCanvas.width = 96;
-      cpuScaleCanvas.height = 64;
-      cpuScaleCtx = cpuScaleCanvas.getContext('2d');
-      if (cpuScaleCtx) {
-        cpuImageData = cpuScaleCtx.createImageData(96, 64);
-      }
+      ensureCpuFallback();
     }
 
     shapeBtns.forEach((btn) => {
@@ -559,21 +634,22 @@ const labels = {
       const nextState = typeof detail?.active === 'boolean' ? detail.active : !isPlusActive;
       setPlusMode(nextState);
     };
-    window.addEventListener('sandbox:plus-toggle', onPlusToggle);
+    container.addEventListener('sandbox:plus-toggle', onPlusToggle);
 
     // Mouse / Touch Orbit (pointer events)
     let isDragging = false;
     let prevX = 0;
     let prevY = 0;
 
-    canvas.addEventListener('pointerdown', (e) => {
+    const onPointerDown = (e: PointerEvent) => {
       isDragging = true;
       prevX = e.clientX;
       prevY = e.clientY;
       try {
         canvas.setPointerCapture?.(e.pointerId);
       } catch {}
-    });
+    };
+    canvas.addEventListener('pointerdown', onPointerDown);
 
     onPointerMove = (e: PointerEvent) => {
       if (!isDragging) return;
@@ -584,7 +660,7 @@ const labels = {
       prevX = e.clientX;
       prevY = e.clientY;
     };
-    canvas.addEventListener('pointermove', onPointerMove);
+    window.addEventListener('pointermove', onPointerMove);
 
     onPointerUp = (e: PointerEvent) => {
       isDragging = false;
@@ -595,24 +671,32 @@ const labels = {
       } catch {}
     };
     window.addEventListener('pointerup', onPointerUp);
-    canvas.addEventListener('pointerup', onPointerUp);
-    canvas.addEventListener('pointercancel', onPointerUp);
+    window.addEventListener('pointercancel', onPointerUp);
 
     // Resize (wrapper rect + DPR capped at 1.5 for GPU thermal; keep viewport sync)
     function resize() {
       const host = canvas.parentElement || container;
       const rect = host?.getBoundingClientRect();
-      if (!rect) return;
+      if (!rect || !rect.width || !rect.height) return;
       const dpr = Math.min(window.devicePixelRatio || 1, 1.5);
       canvas.width = Math.max(1, Math.round(rect.width * dpr));
       canvas.height = Math.max(1, Math.round(rect.height * dpr));
-      if (gl) {
-        gl!.viewport(0, 0, canvas.width, canvas.height);
+      if (cpuOverlayCanvas) {
+        cpuOverlayCanvas.width = canvas.width;
+        cpuOverlayCanvas.height = canvas.height;
+      }
+      if (gl && !isContextLost && !gl.isContextLost()) {
+        gl.viewport(0, 0, canvas.width, canvas.height);
       }
     }
     resize();
     onResize = resize;
     window.addEventListener('resize', onResize);
+    let resizeObs: ResizeObserver | null = null;
+    if (typeof ResizeObserver !== 'undefined') {
+      resizeObs = new ResizeObserver(() => resize());
+      resizeObs.observe(canvas.parentElement || container);
+    }
 
     // Render Loop
     let lastTime = performance.now();
@@ -624,8 +708,9 @@ const labels = {
         rafId = requestAnimationFrame(render);
         return;
       }
-      const dtMs = now - lastTime;
+      const rawDt = now - lastTime;
       lastTime = now;
+      const dtMs = Number.isFinite(rawDt) ? Math.max(0, Math.min(100, rawDt)) : 16;
       frameCount++;
       fpsTimer += dtMs;
       if (fpsTimer >= 1000) {
@@ -641,7 +726,7 @@ const labels = {
       const elapsedSec = now * 0.001;
       const basis = computeOrbitCameraBasis(rotX, rotY, camDistance);
 
-      if (gl && prog) {
+      if (gl && !isContextLost && !gl.isContextLost() && prog) {
         gl.useProgram(prog);
         gl.uniform2f(uRes, canvas.width, canvas.height);
         gl.uniform1f(uTime, elapsedSec);
@@ -674,8 +759,10 @@ const labels = {
           basis,
         });
         cpuScaleCtx.putImageData(cpuImageData, 0, 0);
+        const targetW = cpuOverlayCanvas ? cpuOverlayCanvas.width : canvas.width;
+        const targetH = cpuOverlayCanvas ? cpuOverlayCanvas.height : canvas.height;
         cpuCtx.imageSmoothingEnabled = true;
-        cpuCtx.drawImage(cpuScaleCanvas, 0, 0, canvas.width, canvas.height);
+        cpuCtx.drawImage(cpuScaleCanvas, 0, 0, targetW, targetH);
       }
 
       rafId = requestAnimationFrame(render);
@@ -713,9 +800,16 @@ const labels = {
     });
 
     const onKeyDown = (e: KeyboardEvent) => {
-      if (e.key === 'Tab') {
+      if (e.key === 'Tab' && !e.ctrlKey && !e.altKey && !e.metaKey) {
         const target = e.target as HTMLElement | null;
-        if (target && (target.tagName === 'INPUT' || target.tagName === 'TEXTAREA' || target.tagName === 'SELECT')) return;
+        if (
+          target &&
+          (target.tagName === 'INPUT' ||
+            target.tagName === 'TEXTAREA' ||
+            target.tagName === 'SELECT' ||
+            target.isContentEditable)
+        )
+          return;
         e.preventDefault();
         toggleHud();
       }
@@ -723,36 +817,37 @@ const labels = {
     window.addEventListener('keydown', onKeyDown);
 
     const cleanup = () => {
-      if (rafId !== null) cancelAnimationFrame(rafId);
+      delete (container as any).__sandboxBooted;
+      if (rafId !== null) {
+        cancelAnimationFrame(rafId);
+        rafId = null;
+      }
       window.removeEventListener('keydown', onKeyDown);
-      window.removeEventListener('sandbox:plus-toggle', onPlusToggle);
+      container.removeEventListener('sandbox:plus-toggle', onPlusToggle);
+      canvas.removeEventListener('pointerdown', onPointerDown);
+      canvas.removeEventListener('webglcontextlost', onContextLost);
+      canvas.removeEventListener('webglcontextrestored', onContextRestored);
+      if (resizeObs) {
+        resizeObs.disconnect();
+        resizeObs = null;
+      }
       if (onPointerMove) {
-        canvas.removeEventListener('pointermove', onPointerMove);
+        window.removeEventListener('pointermove', onPointerMove);
         onPointerMove = null;
       }
       if (onPointerUp) {
         window.removeEventListener('pointerup', onPointerUp);
-        canvas.removeEventListener('pointerup', onPointerUp);
-        canvas.removeEventListener('pointercancel', onPointerUp);
+        window.removeEventListener('pointercancel', onPointerUp);
         onPointerUp = null;
       }
       if (onResize) {
         window.removeEventListener('resize', onResize);
         onResize = null;
       }
-      if (gl) {
-        if (buf) gl.deleteBuffer(buf);
-        if (prog) {
-          if (vs) {
-            gl.detachShader(prog, vs);
-            gl.deleteShader(vs);
-          }
-          if (fs) {
-            gl.detachShader(prog, fs);
-            gl.deleteShader(fs);
-          }
-          gl.deleteProgram(prog);
-        }
+      releaseGlResources();
+      if (cpuOverlayCanvas) {
+        cpuOverlayCanvas.remove();
+        cpuOverlayCanvas = null;
       }
     };
     document.addEventListener('astro:before-swap', cleanup, { once: true });

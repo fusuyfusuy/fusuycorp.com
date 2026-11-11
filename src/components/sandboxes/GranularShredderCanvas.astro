@@ -326,6 +326,7 @@ const labels = {
 
     function setPlusMode(enabled: boolean) {
       isPlusMode = enabled;
+      container!.setAttribute('data-plus-active', String(isPlusMode));
       if (plusBtn) {
         plusBtn.textContent = isPlusMode ? 'PLUS: ON' : 'PLUS: OFF';
         plusBtn.className = isPlusMode
@@ -343,12 +344,20 @@ const labels = {
     });
 
     const onPlusToggle = (e: Event) => {
+      if (e.target instanceof Node && e.target !== document && !container.contains(e.target)) return;
       const detail = (e as CustomEvent)?.detail;
       if (detail && detail.slug && detail.slug !== 'granular-shredder') return;
-      const nextState = typeof detail?.enabled === 'boolean' ? detail.enabled : !isPlusMode;
+      const nextState = typeof detail?.active === 'boolean'
+        ? detail.active
+        : typeof detail?.enabled === 'boolean'
+          ? detail.enabled
+          : !isPlusMode;
       setPlusMode(nextState);
     };
     window.addEventListener('sandbox:plus-toggle', onPlusToggle);
+    if (container.getAttribute('data-plus-active') === 'true') {
+      setPlusMode(true);
+    }
 
     durSlider?.addEventListener('input', () => {
       const dv = parseInt(durSlider.value, 10);
@@ -475,10 +484,21 @@ const labels = {
     const grainBuf = new Float32Array(MAX_GRAINS * 6);
     const grainColors = ['#00f0ff', '#ffe600', '#ff2a85', '#a3e635', '#c084fc'];
     let grainWriteIdx = 0;
+    const activeGrainCleanups = new Set<() => void>();
+    let cachedWindowShape: GrainWindowShape | null = null;
+    let cachedPeakGain = -1;
+    let cachedWindowCurve: Float32Array | null = null;
+
+    function stopActiveGrains() {
+      for (const cleanupGrain of Array.from(activeGrainCleanups)) {
+        cleanupGrain();
+      }
+    }
 
     function pushVisualGrain(normX: number, pitchOffset: number, isReversed: boolean, isShimmer: boolean) {
-      const w = canvas.clientWidth || canvas.width;
-      const h = canvas.clientHeight || canvas.height;
+      const w = canvas.clientWidth;
+      const h = canvas.clientHeight;
+      if (w <= 0 || h <= 0) return;
       const base = grainWriteIdx * 6;
       grainWriteIdx = (grainWriteIdx + 1) % MAX_GRAINS;
       grainBuf[base] = normX * w + (Math.random() - 0.5) * 24;
@@ -514,26 +534,27 @@ const labels = {
       const activeBuf = isReversed && reversedSampleBuffer ? reversedSampleBuffer : sampleBuffer;
       src.buffer = activeBuf;
 
-      const maxOffset = Math.max(0, activeBuf.duration - grainDuration);
+      const safeRate = Math.max(0.2, Math.min(8.0, Number.isFinite(rateMultiplier) ? rateMultiplier : 1.0));
+      const rawWallDur = Math.max(0.015, Math.min(0.5, Number.isFinite(grainDuration) ? grainDuration : 0.06));
+      const safeDur = Math.max(0.01, Math.min(rawWallDur, activeBuf.duration / safeRate));
+      const neededBufDur = Math.min(activeBuf.duration, safeDur * safeRate);
+      const maxOffset = Math.max(0, activeBuf.duration - neededBufDur);
       const rawOffset = grainNormPos * activeBuf.duration;
       const startOffset = isReversed
-        ? Math.max(0, Math.min(maxOffset, activeBuf.duration - rawOffset - grainDuration))
+        ? Math.max(0, Math.min(maxOffset, activeBuf.duration - rawOffset - neededBufDur))
         : Math.max(0, Math.min(maxOffset, rawOffset));
 
-      src.playbackRate.value = rateMultiplier;
+      src.playbackRate.value = safeRate;
 
-      // Zero-endpoint Gabor window curve (Hanning / Gaussian / Trapezoid) with ramp fallback
+      // Zero-endpoint Gabor window curve (Hanning / Gaussian / Trapezoid), cached across identical params
       const now = audioCtx.currentTime;
-      const peakGain = computeGaborGrainGain(grainRate, grainDuration);
-      const windowCurve = computeGrainWindowCurve(windowShape, peakGain, 64);
-      try {
-        gain.gain.setValueAtTime(0, now);
-        gain.gain.setValueCurveAtTime(windowCurve, now, grainDuration);
-      } catch {
-        gain.gain.setValueAtTime(0.0001, now);
-        gain.gain.linearRampToValueAtTime(peakGain, now + grainDuration * 0.4);
-        gain.gain.exponentialRampToValueAtTime(0.0001, now + grainDuration);
+      const peakGain = computeGaborGrainGain(grainRate, safeDur);
+      if (!cachedWindowCurve || cachedWindowShape !== windowShape || Math.abs(cachedPeakGain - peakGain) > 1e-5) {
+        cachedWindowShape = windowShape;
+        cachedPeakGain = peakGain;
+        cachedWindowCurve = computeGrainWindowCurve(windowShape, peakGain, 64);
       }
+      gain.gain.setValueCurveAtTime(cachedWindowCurve, now, safeDur);
 
       const targetNode = cloudFilter || masterGain;
       if (panner) {
@@ -546,15 +567,24 @@ const labels = {
         gain.connect(targetNode);
       }
 
-      src.onended = () => {
-        try { src.disconnect(); } catch {}
-        try { gain.disconnect(); } catch {}
+      src.start(now, startOffset, neededBufDur);
+      src.stop(now + safeDur + 0.002);
+
+      let cleaned = false;
+      const cleanupGrain = () => {
+        if (cleaned) return;
+        cleaned = true;
+        activeGrainCleanups.delete(cleanupGrain);
+        src.onended = null;
+        src.stop();
+        src.disconnect();
+        gain.disconnect();
         if (panner) {
-          try { panner.disconnect(); } catch {}
+          panner.disconnect();
         }
       };
-
-      src.start(now, startOffset, grainDuration);
+      activeGrainCleanups.add(cleanupGrain);
+      src.onended = cleanupGrain;
     }
 
     toggleBtn?.addEventListener('click', () => {
@@ -565,7 +595,7 @@ const labels = {
 
         cloudFilter = audioCtx.createBiquadFilter();
         cloudFilter.type = isPlusMode ? 'bandpass' : 'allpass';
-        cloudFilter.frequency.setValueAtTime(1200, audioCtx.currentTime);
+        cloudFilter.frequency.setValueAtTime(Math.min(audioCtx.sampleRate * 0.45, 1200), audioCtx.currentTime);
         cloudFilter.Q.setValueAtTime(isPlusMode ? 2.4 : 0.7, audioCtx.currentTime);
 
         masterLimiter = audioCtx.createDynamicsCompressor();
@@ -583,10 +613,13 @@ const labels = {
         rebuildAudioBuffers(activeBank);
       }
       if (audioCtx.state === 'suspended') {
-        audioCtx.resume();
+        void audioCtx.resume();
       }
 
       isPlaying = !isPlaying;
+      if (!isPlaying) {
+        stopActiveGrains();
+      }
       if (toggleBtn) {
         const labelOn = toggleBtn.getAttribute('data-label-on') || 'STOP CLOUD';
         const labelOff = toggleBtn.getAttribute('data-label-off') || 'START CLOUD';
@@ -604,15 +637,17 @@ const labels = {
       if (rect.width <= 0) return;
       scanPosition = Math.max(0, Math.min(1, (clientX - rect.left) / rect.width));
     }
-    canvas.addEventListener('pointerdown', (e) => {
+    const onCanvasPointerDown = (e: PointerEvent) => {
       isPointerScrubbing = true;
       scrubTo(e.clientX);
-    });
-    canvas.addEventListener('pointermove', (e) => {
+    };
+    const onCanvasPointerMove = (e: PointerEvent) => {
       if (e.buttons > 0 || e.pointerType === 'mouse') {
         scrubTo(e.clientX);
       }
-    });
+    };
+    canvas.addEventListener('pointerdown', onCanvasPointerDown);
+    canvas.addEventListener('pointermove', onCanvasPointerMove);
     const endScrub = () => {
       isPointerScrubbing = false;
     };
@@ -621,10 +656,10 @@ const labels = {
     canvas.addEventListener('pointerleave', endScrub);
 
     // Resize (wrapper rect + DPR)
+    const hostEl = canvas.parentElement || container;
     function resize() {
-      const host = canvas.parentElement || container;
-      const rect = host?.getBoundingClientRect();
-      if (!rect) return;
+      const rect = hostEl?.getBoundingClientRect();
+      if (!rect || rect.width <= 0 || rect.height <= 0) return;
       const dpr = Math.min(window.devicePixelRatio || 1, 2);
       canvas.width = Math.max(1, Math.round(rect.width * dpr));
       canvas.height = Math.max(1, Math.round(rect.height * dpr));
@@ -633,6 +668,10 @@ const labels = {
     resize();
     onResize = resize;
     window.addEventListener('resize', onResize);
+    const resizeObserver = typeof ResizeObserver !== 'undefined' && hostEl
+      ? new ResizeObserver(() => resize())
+      : null;
+    resizeObserver?.observe(hostEl);
 
     // Seed initial visual cloud particles so canvas is alive on frame 0
     for (let i = 0; i < 24; i++) {
@@ -650,14 +689,14 @@ const labels = {
     let lfoPhase = 0;
 
     function render(now: number) {
-      const w = canvas.clientWidth || canvas.width;
-      const h = canvas.clientHeight || canvas.height;
-      if (!w || !h) {
+      const w = canvas.clientWidth;
+      const h = canvas.clientHeight;
+      if (w <= 0 || h <= 0) {
         rafId = requestAnimationFrame(render);
         return;
       }
 
-      const dt = lastFrameTime > 0 ? Math.min(0.1, (now - lastFrameTime) / 1000) : 0.016;
+      const dt = lastFrameTime > 0 ? Math.max(0, Math.min(0.1, (now - lastFrameTime) / 1000)) : 0.016;
       lastFrameTime = now;
 
       // Auto-Scan LFO scrub when not frozen and not actively pointer-dragging
@@ -667,14 +706,14 @@ const labels = {
       }
 
       if (cloudFilter && audioCtx && isPlusMode) {
-        const cutoff = 320 + scanPosition * 2800;
+        const cutoff = Math.min(audioCtx.sampleRate * 0.45, 320 + scanPosition * 2800);
         cloudFilter.frequency.setTargetAtTime(cutoff, audioCtx.currentTime, 0.03);
       }
 
       // Trigger Grains based on density rate (visual preview continues at gentler rate when muted)
       const effectiveRate = isPlaying ? grainRate : Math.min(18, grainRate * 0.45);
       const intervalMs = 1000 / Math.max(1, effectiveRate);
-      if (lastGrainTime === 0) lastGrainTime = now;
+      if (lastGrainTime === 0 || now < lastGrainTime) lastGrainTime = now;
       let elapsed = now - lastGrainTime;
       let spawned = 0;
       while (elapsed >= intervalMs && spawned < 6) {
@@ -825,8 +864,9 @@ const labels = {
 
     const onKeyDown = (e: KeyboardEvent) => {
       if (e.key === 'Tab') {
+        if (e.ctrlKey || e.metaKey || e.altKey) return;
         const target = e.target as HTMLElement | null;
-        if (target && (target.tagName === 'INPUT' || target.tagName === 'TEXTAREA' || target.tagName === 'SELECT')) return;
+        if (target && (target.tagName === 'INPUT' || target.tagName === 'TEXTAREA' || target.tagName === 'SELECT' || target.isContentEditable)) return;
         e.preventDefault();
         toggleHud();
       }
@@ -834,29 +874,45 @@ const labels = {
     window.addEventListener('keydown', onKeyDown);
 
     const cleanup = () => {
-      if (rafId !== null) cancelAnimationFrame(rafId);
+      document.removeEventListener('astro:before-swap', cleanup);
+      isPlaying = false;
+      if (rafId !== null) {
+        cancelAnimationFrame(rafId);
+        rafId = null;
+      }
       window.removeEventListener('keydown', onKeyDown);
       window.removeEventListener('sandbox:plus-toggle', onPlusToggle);
-      if (cloudFilter) {
-        try { cloudFilter.disconnect(); } catch (_) {}
-        cloudFilter = null;
-      }
-      if (masterGain) {
-        try { masterGain.disconnect(); } catch (_) {}
-        masterGain = null;
-      }
-      if (masterLimiter) {
-        try { masterLimiter.disconnect(); } catch (_) {}
-        masterLimiter = null;
-      }
-      if (audioCtx) {
-        audioCtx.close().catch(() => {});
-        audioCtx = null;
-      }
+      canvas.removeEventListener('pointerdown', onCanvasPointerDown);
+      canvas.removeEventListener('pointermove', onCanvasPointerMove);
+      canvas.removeEventListener('pointerup', endScrub);
+      canvas.removeEventListener('pointercancel', endScrub);
+      canvas.removeEventListener('pointerleave', endScrub);
       if (onResize) {
         window.removeEventListener('resize', onResize);
         onResize = null;
       }
+      resizeObserver?.disconnect();
+      stopActiveGrains();
+      if (cloudFilter) {
+        cloudFilter.disconnect();
+        cloudFilter = null;
+      }
+      if (masterGain) {
+        masterGain.disconnect();
+        masterGain = null;
+      }
+      if (masterLimiter) {
+        masterLimiter.disconnect();
+        masterLimiter = null;
+      }
+      sampleBuffer = null;
+      reversedSampleBuffer = null;
+      const ctxToClose = audioCtx;
+      audioCtx = null;
+      if (ctxToClose && ctxToClose.state !== 'closed') {
+        void ctxToClose.close();
+      }
+      (container as any).__sandboxBooted = false;
     };
     document.addEventListener('astro:before-swap', cleanup, { once: true });
   }

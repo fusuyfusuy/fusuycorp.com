@@ -355,6 +355,34 @@ const labels = {
   let masterLimiter: DynamicsCompressorNode | null = null;
   let ambientDroneOsc: OscillatorNode | null = null;
   let ambientDroneGain: GainNode | null = null;
+  const livePingNodes = new Set<{ osc: OscillatorNode; gain: GainNode }>();
+
+  function teardownBoidsAudio() {
+    if (ambientDroneOsc) {
+      ambientDroneOsc.stop();
+      ambientDroneOsc.disconnect();
+      ambientDroneOsc = null;
+    }
+    if (ambientDroneGain) {
+      ambientDroneGain.disconnect();
+      ambientDroneGain = null;
+    }
+    for (const voice of livePingNodes) {
+      voice.osc.onended = null;
+      voice.osc.stop();
+      voice.osc.disconnect();
+      voice.gain.disconnect();
+    }
+    livePingNodes.clear();
+    if (masterLimiter) {
+      masterLimiter.disconnect();
+      masterLimiter = null;
+    }
+    if (audioCtx) {
+      if (audioCtx.state !== 'closed') void audioCtx.close();
+      audioCtx = null;
+    }
+  }
 
   function initBoids() {
     const canvas = document.getElementById('boids-canvas') as HTMLCanvasElement | null;
@@ -367,21 +395,7 @@ const labels = {
       cancelAnimationFrame(rafId);
       rafId = null;
     }
-    if (ambientDroneOsc) {
-      try {
-        ambientDroneOsc.stop();
-        ambientDroneOsc.disconnect();
-      } catch {}
-      ambientDroneOsc = null;
-      ambientDroneGain = null;
-    }
-    if (audioCtx) {
-      try {
-        audioCtx.close().catch(() => {});
-      } catch {}
-      audioCtx = null;
-      masterLimiter = null;
-    }
+    teardownBoidsAudio();
 
     const ctx = canvas.getContext('2d');
     if (!ctx) return;
@@ -477,7 +491,7 @@ const labels = {
       if (audioMuted) return;
       const actx = getAudioContext();
       if (!actx || !masterLimiter) return;
-      if (actx.state === 'suspended') actx.resume().catch(() => {});
+      if (actx.state === 'suspended') void actx.resume();
 
       if (!ambientDroneOsc) {
         ambientDroneOsc = actx.createOscillator();
@@ -494,48 +508,64 @@ const labels = {
 
     function stopAmbientDrone() {
       if (ambientDroneOsc) {
-        try {
-          ambientDroneOsc.stop();
-          ambientDroneOsc.disconnect();
-        } catch {}
+        ambientDroneOsc.stop();
+        ambientDroneOsc.disconnect();
         ambientDroneOsc = null;
+      }
+      if (ambientDroneGain) {
+        ambientDroneGain.disconnect();
         ambientDroneGain = null;
       }
     }
 
     function playBoidPing(freq: number, type: OscillatorType = 'sine', duration = 0.15, vol = 0.04) {
       if (audioMuted || activeVoices >= MAX_VOICES) return;
+      if (
+        !Number.isFinite(freq) ||
+        freq <= 0 ||
+        !Number.isFinite(duration) ||
+        duration <= 0 ||
+        !Number.isFinite(vol) ||
+        vol <= 0
+      ) {
+        return;
+      }
       const actx = getAudioContext();
       if (!actx || !masterLimiter) return;
-      if (actx.state === 'suspended') actx.resume().catch(() => {});
+      if (actx.state === 'suspended') void actx.resume();
 
-      try {
-        activeVoices++;
-        const osc = actx.createOscillator();
-        const gain = actx.createGain();
-        osc.type = type;
-        osc.frequency.setValueAtTime(freq, actx.currentTime);
+      const nyquist = Math.max(20, actx.sampleRate * 0.45);
+      const safeFreq = Math.max(20, Math.min(nyquist, freq));
+      const safeDur = Math.max(0.02, Math.min(4.0, duration));
+      const safeVol = Math.max(0.0002, Math.min(1.0, vol));
 
-        if (type === 'sawtooth') {
-          osc.frequency.exponentialRampToValueAtTime(freq * 0.4, actx.currentTime + duration);
-        }
+      activeVoices++;
+      const osc = actx.createOscillator();
+      const gain = actx.createGain();
+      const voice = { osc, gain };
+      livePingNodes.add(voice);
 
-        gain.gain.setValueAtTime(0.0001, actx.currentTime);
-        gain.gain.exponentialRampToValueAtTime(Math.max(0.0002, vol), actx.currentTime + 0.008);
-        gain.gain.exponentialRampToValueAtTime(0.0001, actx.currentTime + duration);
+      osc.type = type;
+      osc.frequency.setValueAtTime(safeFreq, actx.currentTime);
 
-        osc.connect(gain);
-        gain.connect(masterLimiter);
-        osc.start();
-        osc.stop(actx.currentTime + duration);
-        osc.onended = () => {
-          activeVoices = Math.max(0, activeVoices - 1);
-          osc.disconnect();
-          gain.disconnect();
-        };
-      } catch {
-        activeVoices = Math.max(0, activeVoices - 1);
+      if (type === 'sawtooth') {
+        osc.frequency.exponentialRampToValueAtTime(Math.max(20, Math.min(nyquist, safeFreq * 0.4)), actx.currentTime + safeDur);
       }
+
+      gain.gain.setValueAtTime(0.0001, actx.currentTime);
+      gain.gain.exponentialRampToValueAtTime(safeVol, actx.currentTime + 0.008);
+      gain.gain.exponentialRampToValueAtTime(0.0001, actx.currentTime + safeDur);
+
+      osc.connect(gain);
+      gain.connect(masterLimiter);
+      osc.start();
+      osc.stop(actx.currentTime + safeDur);
+      osc.onended = () => {
+        livePingNodes.delete(voice);
+        activeVoices = Math.max(0, activeVoices - 1);
+        osc.disconnect();
+        gain.disconnect();
+      };
     }
 
     // Mouse & Cursor state
@@ -545,11 +575,14 @@ const labels = {
       if (!canvas || !container) return;
       const host = canvas.parentElement || container;
       const rect = host.getBoundingClientRect();
+      const rawW = rect.width || canvas.clientWidth;
+      const rawH = rect.height || canvas.clientHeight;
+      if (!rawW || !rawH || rawW <= 0 || rawH <= 0) return;
       const dpr = Math.min(window.devicePixelRatio || 1, 2);
-      const cssW = Math.max(1, rect.width || canvas.clientWidth || 800);
-      const cssH = Math.max(1, rect.height || canvas.clientHeight || 600);
-      canvas.width = Math.round(cssW * dpr);
-      canvas.height = Math.round(cssH * dpr);
+      const cssW = Math.max(1, rawW);
+      const cssH = Math.max(1, rawH);
+      canvas.width = Math.max(1, Math.round(cssW * dpr));
+      canvas.height = Math.max(1, Math.round(cssH * dpr));
       width = cssW;
       height = cssH;
       ctx?.setTransform(dpr, 0, 0, dpr, 0, 0);
@@ -584,10 +617,8 @@ const labels = {
       if (tickerCoherence && Math.random() < 0.1) {
         tickerCoherence.textContent = coherence.toFixed(2);
       }
-      if (ambientDroneGain && audioCtx && !audioMuted) {
-        try {
-          ambientDroneGain.gain.setTargetAtTime(0.01 + coherence * 0.025, audioCtx.currentTime, 0.05);
-        } catch {}
+      if (ambientDroneGain && audioCtx && !audioMuted && Number.isFinite(coherence)) {
+        ambientDroneGain.gain.setTargetAtTime(0.01 + coherence * 0.025, audioCtx.currentTime, 0.05);
       }
     }
 
@@ -681,17 +712,25 @@ const labels = {
           radius *= (0.85 + energy[i] * 0.35);
         }
 
-        // Draw Bioluminescent / Aerodynamic Trail
+        // Draw Bioluminescent / Aerodynamic Trail (guarding toroidal screen wraps)
         if (currentRegime === 'abyssal' || currentRegime === 'starlings') {
-          ctx.strokeStyle = color;
-          ctx.lineWidth = sp === 1 ? 2.5 : 1.2;
-          ctx.globalAlpha = 0.35;
-          ctx.beginPath();
-          ctx.moveTo(px, py);
-          ctx.lineTo(trailX[i * 4 + 1], trailY[i * 4 + 1]);
-          ctx.lineTo(trailX[i * 4 + 3], trailY[i * 4 + 3]);
-          ctx.stroke();
-          ctx.globalAlpha = 1.0;
+          const t1x = trailX[i * 4 + 1];
+          const t1y = trailY[i * 4 + 1];
+          const t3x = trailX[i * 4 + 3];
+          const t3y = trailY[i * 4 + 3];
+          if (Math.abs(px - t1x) < width * 0.5 && Math.abs(py - t1y) < height * 0.5) {
+            ctx.strokeStyle = color;
+            ctx.lineWidth = sp === 1 ? 2.5 : 1.2;
+            ctx.globalAlpha = 0.35;
+            ctx.beginPath();
+            ctx.moveTo(px, py);
+            ctx.lineTo(t1x, t1y);
+            if (Math.abs(t1x - t3x) < width * 0.5 && Math.abs(t1y - t3y) < height * 0.5) {
+              ctx.lineTo(t3x, t3y);
+            }
+            ctx.stroke();
+            ctx.globalAlpha = 1.0;
+          }
         }
 
         // Abyssal Bioluminescent Flare Halo
@@ -830,7 +869,8 @@ const labels = {
       toggleHud();
     });
 
-    hudHeader?.addEventListener('click', () => {
+    hudHeader?.addEventListener('click', (e) => {
+      if ((e.target as HTMLElement)?.closest('button, input, select, textarea, a')) return;
       toggleHud();
     });
 
@@ -917,9 +957,10 @@ const labels = {
       initFlock(boidCount);
     }
 
-    container.addEventListener('sandbox:plus-toggle', (e: any) => {
-      applyPlusModeState(Boolean(e.detail?.active));
-    });
+    const onPlusToggle = (e: Event) => {
+      applyPlusModeState(Boolean((e as CustomEvent).detail?.active));
+    };
+    container.addEventListener('sandbox:plus-toggle', onPlusToggle);
 
     // Wall Painting & Mouse Interaction State
     let isMouseDown = false;
@@ -967,7 +1008,7 @@ const labels = {
 
     // Mouse Listeners
     canvas.style.touchAction = 'none';
-    canvas.addEventListener('mousemove', (e) => {
+    const onCanvasMouseMove = (e: MouseEvent) => {
       const rect = canvas.getBoundingClientRect();
       mouse.x = e.clientX - rect.left;
       mouse.y = e.clientY - rect.top;
@@ -975,9 +1016,10 @@ const labels = {
       if (isMouseDown && mode === 'obstacle') {
         addWallPoint(mouse.x, mouse.y);
       }
-    });
+    };
+    canvas.addEventListener('mousemove', onCanvasMouseMove);
 
-    canvas.addEventListener('mousedown', (e) => {
+    const onCanvasMouseDown = (e: MouseEvent) => {
       const rect = canvas.getBoundingClientRect();
       const clickX = e.clientX - rect.left;
       const clickY = e.clientY - rect.top;
@@ -990,7 +1032,8 @@ const labels = {
       } else if (mode === 'food') {
         playBoidPing(659.25, 'sine', 0.15, 0.05);
       }
-    });
+    };
+    canvas.addEventListener('mousedown', onCanvasMouseDown);
 
     const onMouseUp = () => {
       isMouseDown = false;
@@ -998,15 +1041,16 @@ const labels = {
     };
     window.addEventListener('mouseup', onMouseUp);
 
-    canvas.addEventListener('mouseleave', () => {
+    const onCanvasMouseLeave = () => {
       mouse.x = -1000;
       mouse.y = -1000;
       isMouseDown = false;
       lastWallPoint = null;
-    });
+    };
+    canvas.addEventListener('mouseleave', onCanvasMouseLeave);
 
     // Touch Support for Mobile Wall Drawing
-    canvas.addEventListener('touchstart', (e) => {
+    const onCanvasTouchStart = (e: TouchEvent) => {
       if (e.touches.length > 0) {
         const rect = canvas.getBoundingClientRect();
         const touch = e.touches[0];
@@ -1023,9 +1067,10 @@ const labels = {
           playBoidPing(659.25, 'sine', 0.15, 0.05);
         }
       }
-    }, { passive: false });
+    };
+    canvas.addEventListener('touchstart', onCanvasTouchStart, { passive: false });
 
-    canvas.addEventListener('touchmove', (e) => {
+    const onCanvasTouchMove = (e: TouchEvent) => {
       if (e.touches.length > 0) {
         const rect = canvas.getBoundingClientRect();
         const touch = e.touches[0];
@@ -1037,14 +1082,17 @@ const labels = {
           addWallPoint(mouse.x, mouse.y);
         }
       }
-    }, { passive: false });
+    };
+    canvas.addEventListener('touchmove', onCanvasTouchMove, { passive: false });
 
-    canvas.addEventListener('touchend', () => {
+    const onCanvasTouchEnd = () => {
       isMouseDown = false;
       lastWallPoint = null;
       mouse.x = -1000;
       mouse.y = -1000;
-    });
+    };
+    canvas.addEventListener('touchend', onCanvasTouchEnd);
+    canvas.addEventListener('touchcancel', onCanvasTouchEnd);
 
     // Mode Selector Buttons
     const modeBtns = document.querySelectorAll('.boids-mode-btn');
@@ -1142,12 +1190,18 @@ const labels = {
       updateSliders(1.2, 2.8, 2.2, 4.5);
       initFlock(boidCount);
       for (let i = 0; i < boidCount; i++) {
-        const angle = (i / boidCount) * Math.PI * 2;
+        const angle = (i / Math.max(1, boidCount)) * Math.PI * 2;
         const r = 120 + Math.random() * 60;
-        posX[i] = width / 2 + Math.cos(angle) * r;
-        posY[i] = height / 2 + Math.sin(angle) * r;
+        const px = width / 2 + Math.cos(angle) * r;
+        const py = height / 2 + Math.sin(angle) * r;
+        posX[i] = px;
+        posY[i] = py;
         velX[i] = -Math.sin(angle) * maxSpeed;
         velY[i] = Math.cos(angle) * maxSpeed;
+        for (let t = 0; t < 4; t++) {
+          trailX[i * 4 + t] = px;
+          trailY[i * 4 + t] = py;
+        }
       }
       playBoidPing(659.25, 'sine', 0.2, 0.05);
     });
@@ -1159,12 +1213,18 @@ const labels = {
       desiredSeparation = 20.0;
       initFlock(boidCount);
       for (let i = 0; i < boidCount; i++) {
-        const angle = (i / boidCount) * Math.PI * 2;
+        const angle = (i / Math.max(1, boidCount)) * Math.PI * 2;
         const r = 130 + Math.random() * 60;
-        posX[i] = width / 2 + Math.cos(angle) * r;
-        posY[i] = height / 2 + Math.sin(angle) * r;
+        const px = width / 2 + Math.cos(angle) * r;
+        const py = height / 2 + Math.sin(angle) * r;
+        posX[i] = px;
+        posY[i] = py;
         velX[i] = -Math.sin(angle) * maxSpeed;
         velY[i] = Math.cos(angle) * maxSpeed;
+        for (let t = 0; t < 4; t++) {
+          trailX[i * 4 + t] = px;
+          trailY[i * 4 + t] = py;
+        }
       }
       playBoidPing(783.99, 'sine', 0.2, 0.05);
     });
@@ -1244,6 +1304,7 @@ const labels = {
 
     // Lifecycle Teardown
     const teardown = () => {
+      delete (container as any).__sandboxBooted;
       if (rafId !== null) {
         cancelAnimationFrame(rafId);
         rafId = null;
@@ -1255,15 +1316,15 @@ const labels = {
       window.removeEventListener('resize', resize);
       window.removeEventListener('keydown', onKeyDown);
       window.removeEventListener('mouseup', onMouseUp);
-      stopAmbientDrone();
-      if (audioCtx) {
-        try {
-          audioCtx.close().catch(() => {});
-        } catch {}
-        audioCtx = null;
-        masterLimiter = null;
-      }
-      (container as any).__sandboxBooted = false;
+      container.removeEventListener('sandbox:plus-toggle', onPlusToggle);
+      canvas.removeEventListener('mousemove', onCanvasMouseMove);
+      canvas.removeEventListener('mousedown', onCanvasMouseDown);
+      canvas.removeEventListener('mouseleave', onCanvasMouseLeave);
+      canvas.removeEventListener('touchstart', onCanvasTouchStart);
+      canvas.removeEventListener('touchmove', onCanvasTouchMove);
+      canvas.removeEventListener('touchend', onCanvasTouchEnd);
+      canvas.removeEventListener('touchcancel', onCanvasTouchEnd);
+      teardownBoidsAudio();
     };
     document.addEventListener('astro:before-swap', teardown, { once: true });
   }

@@ -57,6 +57,8 @@ export function classifyWolframRule(
   return 'II';
 }
 
+const GRAM_COUNTS = new Uint32Array(8);
+
 /**
  * Evaluates an 8-bit Wolfram rule (0..255) for a 1D lattice row.
  * Computes 3-gram block Shannon entropy across the resulting row transitions.
@@ -67,11 +69,11 @@ export function stepElementaryAutomatonRow(
   ruleByte: number,
   boundaryMode: 'periodic' | 'zero' | 'one' = 'periodic'
 ): ElementaryStepResult {
-  const len = currRow.length;
+  const len = Math.min(currRow.length, nextRow.length);
   if (len === 0) return { activeCount: 0, shannonEntropy: 0, wolframClass: 'I' };
 
   const rule = ruleByte & 0xff;
-  const gramCounts = new Uint32Array(8);
+  GRAM_COUNTS.fill(0);
   let activeCount = 0;
 
   for (let i = 0; i < len; i++) {
@@ -97,7 +99,7 @@ export function stepElementaryAutomatonRow(
     }
 
     const neighborhood = ((left & 1) << 2) | ((self & 1) << 1) | (right & 1);
-    gramCounts[neighborhood]++;
+    GRAM_COUNTS[neighborhood]++;
 
     const nextBit = (rule >> neighborhood) & 1;
     nextRow[i] = nextBit;
@@ -110,7 +112,7 @@ export function stepElementaryAutomatonRow(
   let shannonEntropy = 0;
   const invLen = 1.0 / len;
   for (let k = 0; k < 8; k++) {
-    const c = gramCounts[k];
+    const c = GRAM_COUNTS[k];
     if (c > 0) {
       const p = c * invLen;
       shannonEntropy -= p * Math.log2(p);
@@ -177,13 +179,16 @@ export function seedRule110Ether(
  */
 export function isEtherDefectAt(row: Uint8Array, col: number): boolean {
   const len = row.length;
-  if (len < 14) return row[col] === 1;
+  if (len === 0) return false;
+  const rawCol = Number.isFinite(col) ? Math.trunc(col) : 0;
+  const c = ((rawCol % len) + len) % len;
+  if (len < 14) return row[c] === 1;
 
   // Check if the 7-cell window centered at col matches any phase of the 14-cell ether
   for (let phase = 0; phase < 14; phase++) {
     let matches = true;
     for (let d = -3; d <= 3; d++) {
-      const idx = (col + d + len) % len;
+      const idx = (c + d + len) % len;
       const etherBit = RULE110_ETHER_PATTERN[(idx + phase) % 14];
       if (row[idx] !== etherBit) {
         matches = false;

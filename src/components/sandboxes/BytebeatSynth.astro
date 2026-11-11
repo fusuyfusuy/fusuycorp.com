@@ -95,7 +95,10 @@ const labels = {
             placeholder="t*(t>>12|t>>8)&63&t>>4"
           />
           <button 
+            type="button"
             id="bytebeat-toggle-btn"
+            data-label-play={labels.play}
+            data-label-stop={labels.stop}
             class="px-4 py-1.5 bg-[#ffe600] text-black font-black uppercase border-2 border-black shadow-[2px_2px_0px_0px_#000] hover:bg-[#ff2a85] hover:text-white cursor-pointer transition-colors shrink-0"
           >
             {labels.play}
@@ -121,12 +124,12 @@ const labels = {
       <div class="flex items-center justify-between gap-1.5 pt-0.5">
         <div class="flex items-center space-x-1 text-[10px] font-bold">
           <span class="text-neutral-500 uppercase">VIS:</span>
-          <button id="vis-wave-btn" class="px-1.5 py-0.5 bg-black text-[#00f0ff] border-2 border-black text-[9px] font-black cursor-pointer">{labels.visModes.wave}</button>
-          <button id="vis-raster-btn" class="px-1.5 py-0.5 bg-white text-black border border-black hover:bg-[#00f0ff] text-[9px] font-bold cursor-pointer">{labels.visModes.raster}</button>
-          <button id="vis-lissajous-btn" class="px-1.5 py-0.5 bg-white text-black border border-black hover:bg-[#00f0ff] text-[9px] font-bold cursor-pointer">{labels.visModes.lissajous}</button>
+          <button type="button" id="vis-wave-btn" class="px-1.5 py-0.5 bg-black text-[#00f0ff] border-2 border-black text-[9px] font-black cursor-pointer">{labels.visModes.wave}</button>
+          <button type="button" id="vis-raster-btn" class="px-1.5 py-0.5 bg-white text-black border border-black hover:bg-[#00f0ff] text-[9px] font-bold cursor-pointer">{labels.visModes.raster}</button>
+          <button type="button" id="vis-lissajous-btn" class="px-1.5 py-0.5 bg-white text-black border border-black hover:bg-[#00f0ff] text-[9px] font-bold cursor-pointer">{labels.visModes.lissajous}</button>
         </div>
         <div class="flex items-center space-x-1 text-[10px]">
-          <button id="btn-reset-t" class="px-2 py-0.5 bg-neutral-200 hover:bg-neutral-300 text-black border border-black font-bold text-[9px] cursor-pointer" title="Reset t=0">
+          <button type="button" id="btn-reset-t" class="px-2 py-0.5 bg-neutral-200 hover:bg-neutral-300 text-black border border-black font-bold text-[9px] cursor-pointer" title="Reset t=0">
             {labels.resetT}
           </button>
         </div>
@@ -139,82 +142,82 @@ const labels = {
             {labels.presets}
           </label>
           <div class="flex space-x-1 text-[9px]">
-            <button id="filter-all" class="text-black font-bold underline cursor-pointer">ALL</button>
+            <button type="button" id="filter-all" class="text-black font-bold underline cursor-pointer">ALL</button>
             <span>/</span>
-            <button id="filter-fractal" class="text-neutral-500 hover:text-black cursor-pointer">2D FRAKTAL</button>
+            <button type="button" id="filter-fractal" class="text-neutral-500 hover:text-black cursor-pointer">2D FRAKTAL</button>
             <span>/</span>
-            <button id="filter-classic" class="text-neutral-500 hover:text-black cursor-pointer">8-BIT</button>
+            <button type="button" id="filter-classic" class="text-neutral-500 hover:text-black cursor-pointer">8-BIT</button>
             <span>/</span>
-            <button id="filter-float" class="text-neutral-500 hover:text-black cursor-pointer">FLOAT</button>
+            <button type="button" id="filter-float" class="text-neutral-500 hover:text-black cursor-pointer">FLOAT</button>
             <span>/</span>
-            <button id="filter-stereo" class="text-neutral-500 hover:text-black cursor-pointer">STEREO</button>
+            <button type="button" id="filter-stereo" class="text-neutral-500 hover:text-black cursor-pointer">STEREO</button>
           </div>
         </div>
         <div class="grid grid-cols-2 gap-1 text-[10px] max-h-36 overflow-y-auto pr-0.5" id="presets-grid">
           <!-- 2D Spatial Fractal Bytebeat Presets -->
-          <button class="preset-btn brutal-btn py-1 px-1.5 text-left bg-neutral-100 hover:bg-[#ffe600] truncate" data-formula="(x ^ y) & 255" data-rate="8000" data-type="fractal" data-name="Sierpinski Gasket">
+          <button type="button" class="preset-btn brutal-btn py-1 px-1.5 text-left bg-neutral-100 hover:bg-[#ffe600] truncate" data-formula="(x ^ y) & 255" data-rate="8000" data-type="fractal" data-name="Sierpinski Gasket">
             01. 🔺 Sierpinski Gasket
           </button>
-          <button class="preset-btn brutal-btn py-1 px-1.5 text-left bg-neutral-100 hover:bg-[#ffe600] truncate" data-formula="((x & y) + (t >> 4)) & 255" data-rate="8000" data-type="fractal" data-name="Morphing Sierpinski">
+          <button type="button" class="preset-btn brutal-btn py-1 px-1.5 text-left bg-neutral-100 hover:bg-[#ffe600] truncate" data-formula="((x & y) + (t >> 4)) & 255" data-rate="8000" data-type="fractal" data-name="Morphing Sierpinski">
             02. 🧬 Morphing Triangle
           </button>
-          <button class="preset-btn brutal-btn py-1 px-1.5 text-left bg-neutral-100 hover:bg-[#ffe600] truncate" data-formula="((x ^ y) % 9) * 32" data-rate="8000" data-type="fractal" data-name="Fractal Carpet">
+          <button type="button" class="preset-btn brutal-btn py-1 px-1.5 text-left bg-neutral-100 hover:bg-[#ffe600] truncate" data-formula="((x ^ y) % 9) * 32" data-rate="8000" data-type="fractal" data-name="Fractal Carpet">
             03. 🔳 Fractal Carpet
           </button>
-          <button class="preset-btn brutal-btn py-1 px-1.5 text-left bg-neutral-100 hover:bg-[#ffe600] truncate" data-formula="(x * y & 255) ^ (t >> 3)" data-rate="11025" data-type="fractal" data-name="Moiré Hyperboloid">
+          <button type="button" class="preset-btn brutal-btn py-1 px-1.5 text-left bg-neutral-100 hover:bg-[#ffe600] truncate" data-formula="(x * y & 255) ^ (t >> 3)" data-rate="11025" data-type="fractal" data-name="Moiré Hyperboloid">
             04. 🌐 Moiré Hyperboloid
           </button>
-          <button class="preset-btn brutal-btn py-1 px-1.5 text-left bg-neutral-100 hover:bg-[#ffe600] truncate" data-formula="((x*x + y*y) >> 5) ^ (t >> 2)" data-rate="16000" data-type="fractal" data-name="Cosmic Pulsar Ring">
+          <button type="button" class="preset-btn brutal-btn py-1 px-1.5 text-left bg-neutral-100 hover:bg-[#ffe600] truncate" data-formula="((x*x + y*y) >> 5) ^ (t >> 2)" data-rate="16000" data-type="fractal" data-name="Cosmic Pulsar Ring">
             05. 🌀 Cosmic Pulsar Ring
           </button>
 
           <!-- Classic 8-Bit Bitwise Presets -->
-          <button class="preset-btn brutal-btn py-1 px-1.5 text-left bg-neutral-100 hover:bg-[#00f0ff] truncate" data-formula="(t*(t>>12|t>>8))&63&t>>4" data-rate="8000" data-type="classic" data-name="Kraken 8-Bit">
+          <button type="button" class="preset-btn brutal-btn py-1 px-1.5 text-left bg-neutral-100 hover:bg-[#00f0ff] truncate" data-formula="(t*(t>>12|t>>8))&63&t>>4" data-rate="8000" data-type="classic" data-name="Kraken 8-Bit">
             06. 👾 Kraken 8-Bit
           </button>
-          <button class="preset-btn brutal-btn py-1 px-1.5 text-left bg-neutral-100 hover:bg-[#00f0ff] truncate" data-formula="(t>>6|t|t>>(t>>16))*10+((t>>11)&7)" data-rate="8000" data-type="classic" data-name="Techno 42">
+          <button type="button" class="preset-btn brutal-btn py-1 px-1.5 text-left bg-neutral-100 hover:bg-[#00f0ff] truncate" data-formula="(t>>6|t|t>>(t>>16))*10+((t>>11)&7)" data-rate="8000" data-type="classic" data-name="Techno 42">
             07. ⚡ Techno 42
           </button>
-          <button class="preset-btn brutal-btn py-1 px-1.5 text-left bg-neutral-100 hover:bg-[#00f0ff] truncate" data-formula="t*(42&t>>10)" data-rate="8000" data-type="classic" data-name="Glitch Rhythm">
+          <button type="button" class="preset-btn brutal-btn py-1 px-1.5 text-left bg-neutral-100 hover:bg-[#00f0ff] truncate" data-formula="t*(42&t>>10)" data-rate="8000" data-type="classic" data-name="Glitch Rhythm">
             08. 💥 Glitch Rhythm
           </button>
-          <button class="preset-btn brutal-btn py-1 px-1.5 text-left bg-neutral-100 hover:bg-[#00f0ff] truncate" data-formula="(t*5&t>>7)|(t*3&t>>10)" data-rate="8000" data-type="classic" data-name="Acid Rave">
+          <button type="button" class="preset-btn brutal-btn py-1 px-1.5 text-left bg-neutral-100 hover:bg-[#00f0ff] truncate" data-formula="(t*5&t>>7)|(t*3&t>>10)" data-rate="8000" data-type="classic" data-name="Acid Rave">
             09. 🔊 Acid Rave
           </button>
-          <button class="preset-btn brutal-btn py-1 px-1.5 text-left bg-neutral-100 hover:bg-[#00f0ff] truncate" data-formula="t*(((t>>9)|(t>>13))&25&t>>6)" data-rate="8000" data-type="classic" data-name="Lost In Space">
+          <button type="button" class="preset-btn brutal-btn py-1 px-1.5 text-left bg-neutral-100 hover:bg-[#00f0ff] truncate" data-formula="t*(((t>>9)|(t>>13))&25&t>>6)" data-rate="8000" data-type="classic" data-name="Lost In Space">
             10. 🪐 Lost In Space
           </button>
-          <button class="preset-btn brutal-btn py-1 px-1.5 text-left bg-neutral-100 hover:bg-[#00f0ff] truncate" data-formula="(t*(t>>5|t>>8))>>(t>>16)" data-rate="11025" data-type="classic" data-name="Alien Core">
+          <button type="button" class="preset-btn brutal-btn py-1 px-1.5 text-left bg-neutral-100 hover:bg-[#00f0ff] truncate" data-formula="(t*(t>>5|t>>8))>>(t>>16)" data-rate="11025" data-type="classic" data-name="Alien Core">
             11. 🛸 Alien Core
           </button>
-          <button class="preset-btn brutal-btn py-1 px-1.5 text-left bg-neutral-100 hover:bg-[#00f0ff] truncate" data-formula="((t*(t>>8|t>>9)&46&t>>8)^(t&t>>13|t>>6))" data-rate="8000" data-type="classic" data-name="Viznut DNB Beat">
+          <button type="button" class="preset-btn brutal-btn py-1 px-1.5 text-left bg-neutral-100 hover:bg-[#00f0ff] truncate" data-formula="((t*(t>>8|t>>9)&46&t>>8)^(t&t>>13|t>>6))" data-rate="8000" data-type="classic" data-name="Viznut DNB Beat">
             12. 🥁 Viznut DNB Beat
           </button>
-          <button class="preset-btn brutal-btn py-1 px-1.5 text-left bg-neutral-100 hover:bg-[#00f0ff] truncate" data-formula="(t*9&t>>4)|(t*5&t>>7)|(t*3&t>>10)" data-rate="8000" data-type="classic" data-name="Sierpinski Harmony">
+          <button type="button" class="preset-btn brutal-btn py-1 px-1.5 text-left bg-neutral-100 hover:bg-[#00f0ff] truncate" data-formula="(t*9&t>>4)|(t*5&t>>7)|(t*3&t>>10)" data-rate="8000" data-type="classic" data-name="Sierpinski Harmony">
             13. 🌀 Sierpinski Harmony
           </button>
-          <button class="preset-btn brutal-btn py-1 px-1.5 text-left bg-neutral-100 hover:bg-[#00f0ff] truncate" data-formula="(t>>7|t|t>>6)*10+4*(t&t>>13|t>>6)" data-rate="8000" data-type="classic" data-name="Haru 42 Cyber">
+          <button type="button" class="preset-btn brutal-btn py-1 px-1.5 text-left bg-neutral-100 hover:bg-[#00f0ff] truncate" data-formula="(t>>7|t|t>>6)*10+4*(t&t>>13|t>>6)" data-rate="8000" data-type="classic" data-name="Haru 42 Cyber">
             14. 🕹️ Haru 42 Cyber
           </button>
 
           <!-- Continuous Floatbeat Presets -->
-          <button class="preset-btn brutal-btn py-1 px-1.5 text-left bg-neutral-100 hover:bg-[#00f0ff] truncate" data-formula="sin(t/50)*(t>>9&1 ? 0.8 : 0.4) + cos(t/25)*0.2" data-rate="44100" data-type="float" data-name="Float Sine Cascade">
+          <button type="button" class="preset-btn brutal-btn py-1 px-1.5 text-left bg-neutral-100 hover:bg-[#00f0ff] truncate" data-formula="sin(t/50)*(t>>9&1 ? 0.8 : 0.4) + cos(t/25)*0.2" data-rate="44100" data-type="float" data-name="Float Sine Cascade">
             15. 🌊 Float Sine Cascade
           </button>
-          <button class="preset-btn brutal-btn py-1 px-1.5 text-left bg-neutral-100 hover:bg-[#00f0ff] truncate" data-formula="sin(t/100)*sin(t/102)*sin(t/105)*0.8" data-rate="44100" data-type="float" data-name="Celestial Drone">
+          <button type="button" class="preset-btn brutal-btn py-1 px-1.5 text-left bg-neutral-100 hover:bg-[#00f0ff] truncate" data-formula="sin(t/100)*sin(t/102)*sin(t/105)*0.8" data-rate="44100" data-type="float" data-name="Celestial Drone">
             16. 🌌 Celestial Drone
           </button>
 
           <!-- Dual Channel Stereo Presets -->
-          <button class="preset-btn brutal-btn py-1 px-1.5 text-left bg-neutral-100 hover:bg-[#ff2a85] hover:text-white truncate" data-formula="t*(t>>11&t>>8&123&t>>3)" data-formular="t*(t>>11&t>>8&124&t>>3)" data-rate="8000" data-type="stereo" data-name="Stereo Bitshift Phaser">
+          <button type="button" class="preset-btn brutal-btn py-1 px-1.5 text-left bg-neutral-100 hover:bg-[#ff2a85] hover:text-white truncate" data-formula="t*(t>>11&t>>8&123&t>>3)" data-formular="t*(t>>11&t>>8&124&t>>3)" data-rate="8000" data-type="stereo" data-name="Stereo Bitshift Phaser">
             17. 🎧 Stereo Phaser
           </button>
-          <button class="preset-btn brutal-btn py-1 px-1.5 text-left bg-neutral-100 hover:bg-[#ff2a85] hover:text-white truncate" data-formula="(t*5&t>>7)|(t*3&t>>10)" data-formular="(t*5&t>>7)|(t*3&t>>10)+2" data-rate="8000" data-type="stereo" data-name="Binaural Orbit">
+          <button type="button" class="preset-btn brutal-btn py-1 px-1.5 text-left bg-neutral-100 hover:bg-[#ff2a85] hover:text-white truncate" data-formula="(t*5&t>>7)|(t*3&t>>10)" data-formular="(t*5&t>>7)|(t*3&t>>10)+2" data-rate="8000" data-type="stereo" data-name="Binaural Orbit">
             18. 💫 Binaural Orbit
           </button>
 
           <!-- Theremin Parametric XY Preset -->
-          <button class="preset-btn brutal-btn py-1 px-1.5 text-left bg-neutral-100 hover:bg-[#10b981] truncate" data-formula="(t*(t>>(floor(x*16)+4)|t>>(floor(y*16)+6)))&63&t>>4" data-rate="11025" data-type="theremin" data-name="Theremin Bit-Warp">
+          <button type="button" class="preset-btn brutal-btn py-1 px-1.5 text-left bg-neutral-100 hover:bg-[#10b981] truncate" data-formula="(t*(t>>(floor(x*16)+4)|t>>(floor(y*16)+6)))&63&t>>4" data-rate="11025" data-type="theremin" data-name="Theremin Bit-Warp">
             19. 🎛️ Theremin Bit-Warp
           </button>
         </div>
@@ -270,6 +273,7 @@ const labels = {
       <!-- Studio Mastering & WAV Export Bar -->
       <div class="flex items-center justify-between pt-1 border-t border-neutral-200 gap-2">
         <button 
+          type="button"
           id="btn-export-wav" 
           class="brutal-btn py-1 px-2.5 bg-[#00f0ff] hover:bg-[#ffe600] text-black font-black uppercase text-[10px] flex items-center space-x-1 cursor-pointer shadow-[2px_2px_0px_#000]"
         >
@@ -287,9 +291,7 @@ const labels = {
 
 <script>
   import {
-    applyDcBlocker,
-    evaluateBytebeatSample,
-    BYTEBEAT_FORMULAS
+    applyDcBlocker
   } from '../../utils/sandboxes/bytebeatChiptuneCore';
 
   let rafId: number | null = null;
@@ -302,13 +304,15 @@ const labels = {
       cancelAnimationFrame(rafId);
       rafId = null;
     }
-    cleanupFns.forEach((fn) => {
-      try { fn(); } catch {}
-    });
+    const fns = cleanupFns;
     cleanupFns = [];
-    if (audioCtx) {
-      audioCtx.close().catch(() => {});
-      audioCtx = null;
+    for (const fn of fns) {
+      fn();
+    }
+    const ctxToClose = audioCtx;
+    audioCtx = null;
+    if (ctxToClose && ctxToClose.state !== 'closed') {
+      void ctxToClose.close();
     }
     const container = document.getElementById('bytebeat-container');
     if (container) {
@@ -378,6 +382,7 @@ const labels = {
         hudHeader.classList.toggle('border-b-2', !isHudCollapsed);
       }
     }
+    toggleHud(isHudCollapsed);
 
     btnToggleHud?.addEventListener('click', (e) => {
       e.stopPropagation();
@@ -385,14 +390,15 @@ const labels = {
     });
 
     hudHeader?.addEventListener('click', (e) => {
-      if ((e.target as HTMLElement)?.closest('button, input, select, a')) return;
+      if ((e.target as HTMLElement)?.closest('button, input, select, textarea, a')) return;
       toggleHud();
     });
 
     const onKeyDown = (e: KeyboardEvent) => {
       if (e.key === 'Tab') {
+        if (e.ctrlKey || e.metaKey || e.altKey) return;
         const target = e.target as HTMLElement | null;
-        if (target && (target.tagName === 'INPUT' || target.tagName === 'TEXTAREA' || target.tagName === 'SELECT')) return;
+        if (target && (target.tagName === 'INPUT' || target.tagName === 'TEXTAREA' || target.tagName === 'SELECT' || target.isContentEditable)) return;
         e.preventDefault();
         toggleHud();
       }
@@ -410,33 +416,34 @@ const labels = {
     let analyserR: AnalyserNode | null = null;
 
     function teardownAudioNodes() {
+      isPlaying = false;
       if (scriptNode) {
         scriptNode.onaudioprocess = null;
-        try { scriptNode.disconnect(); } catch {}
+        scriptNode.disconnect();
         scriptNode = null;
       }
       if (splitterNode) {
-        try { splitterNode.disconnect(); } catch {}
+        splitterNode.disconnect();
         splitterNode = null;
       }
       if (analyserL) {
-        try { analyserL.disconnect(); } catch {}
+        analyserL.disconnect();
         analyserL = null;
       }
       if (analyserR) {
-        try { analyserR.disconnect(); } catch {}
+        analyserR.disconnect();
         analyserR = null;
       }
       if (gainNode) {
-        try { gainNode.disconnect(); } catch {}
+        gainNode.disconnect();
         gainNode = null;
       }
       if (highpassNode) {
-        try { highpassNode.disconnect(); } catch {}
+        highpassNode.disconnect();
         highpassNode = null;
       }
       if (compressorNode) {
-        try { compressorNode.disconnect(); } catch {}
+        compressorNode.disconnect();
         compressorNode = null;
       }
     }
@@ -455,8 +462,10 @@ const labels = {
 
     // Compiler for Bytebeat, Floatbeat & 2D Spatial Expressions
     type FormulaFn = (t: number, x: number, y: number) => number;
-    let fnL: FormulaFn = (t, x, y) => (t * (t >> 12 | t >> 8)) & 63 & (t >> 4);
-    let fnR: FormulaFn = (t, x, y) => (t * (t >> 11 | t >> 7)) & 63 & (t >> 4);
+    const defaultFormulaL: FormulaFn = (tick) => (tick * (tick >> 12 | tick >> 8)) & 63 & (tick >> 4);
+    const defaultFormulaR: FormulaFn = (tick) => (tick * (tick >> 11 | tick >> 7)) & 63 & (tick >> 4);
+    let fnL: FormulaFn = defaultFormulaL;
+    let fnR: FormulaFn = defaultFormulaR;
     let isFloatbeatL = false;
     let isFloatbeatR = false;
     let isStereoActive = false;
@@ -483,7 +492,7 @@ const labels = {
       const usesSpatial = /\b[xy]\b/.test(expr) && !usesNormalizedXY;
       if (!isFormulaAllowed(expr)) {
         return {
-          fn: (t, x, y) => ((t * (t >> 12 | t >> 8)) & 63 & (t >> 4)),
+          fn: defaultFormulaL,
           isFloat: false,
           usesSpatial: false
         };
@@ -495,9 +504,10 @@ const labels = {
                 max = Math.max, PI = Math.PI, sqrt = Math.sqrt, random = Math.random;
           return (t, x, y) => {
             try {
-              const val = (${expr});
-              return Number.isFinite(val) ? val : 0;
-            } catch {
+              const raw = (${expr});
+              const num = typeof raw === 'boolean' ? (raw ? 1 : 0) : Number(raw);
+              return Number.isFinite(num) ? num : 0;
+            } catch (_evalErr) {
               return 0;
             }
           };
@@ -506,9 +516,9 @@ const labels = {
         const compiled = factory() as FormulaFn;
         compiled(0, 32, 32); // Test invocation
         return { fn: compiled, isFloat, usesSpatial };
-      } catch {
+      } catch (_compileErr) {
         return {
-          fn: (t, x, y) => ((t * (t >> 12 | t >> 8)) & 63 & (t >> 4)),
+          fn: defaultFormulaL,
           isFloat: false,
           usesSpatial: false
         };
@@ -619,8 +629,11 @@ const labels = {
         }
 
         if (r && rateSelect) {
-          rateSelect.value = r;
-          sampleRate = parseInt(r, 10);
+          const parsedRate = parseInt(r, 10);
+          if (Number.isFinite(parsedRate)) {
+            rateSelect.value = r;
+            sampleRate = Math.max(1000, Math.min(48000, parsedRate));
+          }
         }
 
         recompileFormulas();
@@ -669,7 +682,7 @@ const labels = {
         audioCtx = new AudioCtxClass();
       }
       if (audioCtx.state === 'suspended') {
-        audioCtx.resume();
+        void audioCtx.resume();
       }
 
       const bufferSize = 2048;
@@ -708,17 +721,10 @@ const labels = {
           const audioY = formulaUsesSpatialL ? ((currentTick >> 7) & 127) : curY;
 
           // Left Channel
-          let sampleL = 0;
-          try {
-            const rawL = fnL(currentTick, audioX, audioY);
-            if (isFloatbeatL) {
-              sampleL = Math.max(-1.0, Math.min(1.0, rawL));
-            } else {
-              sampleL = ((rawL & 255) / 128.0) - 1.0;
-            }
-          } catch {
-            sampleL = 0;
-          }
+          const rawL = fnL(currentTick, audioX, audioY);
+          const sampleL = isFloatbeatL
+            ? Math.max(-1.0, Math.min(1.0, rawL))
+            : (((rawL | 0) & 255) / 128.0) - 1.0;
 
           // DC Blocker filter on left channel
           const dcL = applyDcBlocker(sampleL, prevXL, prevYL, 0.995);
@@ -728,17 +734,10 @@ const labels = {
 
           // Right Channel
           if (isStereoActive) {
-            let sampleR = 0;
-            try {
-              const rawR = fnR(currentTick, audioX, audioY);
-              if (isFloatbeatR) {
-                sampleR = Math.max(-1.0, Math.min(1.0, rawR));
-              } else {
-                sampleR = ((rawR & 255) / 128.0) - 1.0;
-              }
-            } catch {
-              sampleR = sampleL;
-            }
+            const rawR = fnR(currentTick, audioX, audioY);
+            const sampleR = isFloatbeatR
+              ? Math.max(-1.0, Math.min(1.0, rawR))
+              : (((rawR | 0) & 255) / 128.0) - 1.0;
             const dcR = applyDcBlocker(sampleR, prevXR, prevYR, 0.995);
             prevXR = dcR.nextX;
             prevYR = dcR.nextY;
@@ -776,7 +775,7 @@ const labels = {
         statusLabel.className = 'px-1.5 py-0.5 bg-[#10b981] text-black font-bold text-[10px]';
       }
       if (toggleBtn) {
-        toggleBtn.textContent = 'STOP';
+        toggleBtn.textContent = toggleBtn.getAttribute('data-label-stop') || 'STOP';
         toggleBtn.className = 'px-4 py-1.5 bg-[#ff2a85] text-white font-black uppercase border-2 border-black shadow-[2px_2px_0px_0px_#000] cursor-pointer';
       }
     }
@@ -789,7 +788,7 @@ const labels = {
         statusLabel.className = 'px-1.5 py-0.5 bg-black text-[#ffe600] font-bold text-[10px]';
       }
       if (toggleBtn) {
-        toggleBtn.textContent = 'PLAY';
+        toggleBtn.textContent = toggleBtn.getAttribute('data-label-play') || 'PLAY';
         toggleBtn.className = 'px-4 py-1.5 bg-[#ffe600] text-black font-black uppercase border-2 border-black shadow-[2px_2px_0px_0px_#000] cursor-pointer';
       }
     }
@@ -819,26 +818,20 @@ const labels = {
         const envOut = i >= totalSamples - fadeSamples ? ((totalSamples - 1 - i) / fadeSamples) : 1.0;
         const env = envIn * envOut;
 
-        let rawSampleL = 0;
-        try {
-          const rawL = fnL(curTick, audioX, audioY);
-          rawSampleL = isFloatbeatL ? Math.max(-1, Math.min(1, rawL)) : ((rawL & 255) / 128.0) - 1.0;
-        } catch {
-          rawSampleL = 0;
-        }
+        const rawL = fnL(curTick, audioX, audioY);
+        const rawSampleL = isFloatbeatL
+          ? Math.max(-1, Math.min(1, rawL))
+          : (((rawL | 0) & 255) / 128.0) - 1.0;
         const dcL = applyDcBlocker(rawSampleL, prevXL, prevYL, 0.995);
         prevXL = dcL.nextX;
         prevYL = dcL.nextY;
         samplesL[i] = Math.max(-1, Math.min(1, dcL.y * env));
 
         if (samplesR) {
-          let rawSampleR = rawSampleL;
-          try {
-            const rawR = fnR(curTick, audioX, audioY);
-            rawSampleR = isFloatbeatR ? Math.max(-1, Math.min(1, rawR)) : ((rawR & 255) / 128.0) - 1.0;
-          } catch {
-            rawSampleR = rawSampleL;
-          }
+          const rawR = fnR(curTick, audioX, audioY);
+          const rawSampleR = isFloatbeatR
+            ? Math.max(-1, Math.min(1, rawR))
+            : (((rawR | 0) & 255) / 128.0) - 1.0;
           const dcR = applyDcBlocker(rawSampleR, prevXR, prevYR, 0.995);
           prevXR = dcR.nextX;
           prevYR = dcR.nextY;
@@ -909,14 +902,19 @@ const labels = {
       }
     }
 
-    canvas.addEventListener('pointerdown', (e) => {
+    const onCanvasPointerDown = (e: PointerEvent) => {
       isPointerActive = true;
       handlePointer(e.clientX, e.clientY);
       if (!isPlaying) startAudio();
-    });
-
-    canvas.addEventListener('pointermove', (e) => {
+    };
+    const onCanvasPointerMove = (e: PointerEvent) => {
       handlePointer(e.clientX, e.clientY);
+    };
+    canvas.addEventListener('pointerdown', onCanvasPointerDown);
+    canvas.addEventListener('pointermove', onCanvasPointerMove);
+    cleanupFns.push(() => {
+      canvas.removeEventListener('pointerdown', onCanvasPointerDown);
+      canvas.removeEventListener('pointermove', onCanvasPointerMove);
     });
 
     const onPointerMove = (e: PointerEvent) => {
@@ -938,10 +936,10 @@ const labels = {
     });
 
     // Resize Canvas
+    const hostEl = canvas.parentElement || container;
     function resize() {
-      const host = canvas.parentElement || container;
-      const rect = host?.getBoundingClientRect();
-      if (!rect) return;
+      const rect = hostEl?.getBoundingClientRect();
+      if (!rect || rect.width <= 0 || rect.height <= 0) return;
       const dpr = Math.min(window.devicePixelRatio || 1, 2);
       canvas.width = Math.max(1, Math.round(rect.width * dpr));
       canvas.height = Math.max(1, Math.round(rect.height * dpr));
@@ -949,7 +947,14 @@ const labels = {
     }
     resize();
     window.addEventListener('resize', resize);
-    cleanupFns.push(() => window.removeEventListener('resize', resize));
+    const resizeObserver = typeof ResizeObserver !== 'undefined' && hostEl
+      ? new ResizeObserver(() => resize())
+      : null;
+    resizeObserver?.observe(hostEl);
+    cleanupFns.push(() => {
+      window.removeEventListener('resize', resize);
+      resizeObserver?.disconnect();
+    });
 
     // Canvas Visualization Buffers
     const freqDataL = new Uint8Array(256);
@@ -967,9 +972,9 @@ const labels = {
     let frameCount = 0;
 
     function draw() {
-      const w = canvas.clientWidth || canvas.width;
-      const h = canvas.clientHeight || canvas.height;
-      if (!w || !h) { rafId = requestAnimationFrame(draw); return; }
+      const w = canvas.clientWidth;
+      const h = canvas.clientHeight;
+      if (w <= 0 || h <= 0) { rafId = requestAnimationFrame(draw); return; }
       frameCount++;
 
       // CRT Dark Trailing Background
@@ -1041,19 +1046,12 @@ const labels = {
           // Render 128x128 2D Spatial Fractal Map
           for (let ry = 0; ry < rasterDim; ry++) {
             for (let rx = 0; rx < rasterDim; rx++) {
-              let byteVal = 0;
-              try {
-                if (formulaUsesSpatialL) {
-                  const raw = fnL(slowTime, rx, ry);
-                  byteVal = isFloatbeatL ? Math.floor((raw + 1.0) * 127.5) & 255 : (raw & 255);
-                } else {
-                  const spatialT = (rx ^ ry) + slowTime;
-                  const raw = fnL(spatialT, mouseNormX, mouseNormY);
-                  byteVal = isFloatbeatL ? Math.floor((raw + 1.0) * 127.5) & 255 : (raw & 255);
-                }
-              } catch {
-                byteVal = 0;
-              }
+              const raw = formulaUsesSpatialL
+                ? fnL(slowTime, rx, ry)
+                : fnL((rx ^ ry) + slowTime, mouseNormX, mouseNormY);
+              const byteVal = isFloatbeatL
+                ? Math.floor((Math.max(-1.0, Math.min(1.0, raw)) + 1.0) * 127.5) & 255
+                : ((raw | 0) & 255);
 
               // High-Contrast Cyber Palette: Deep Space -> Neon Cyan -> Acid Yellow -> Hot Pink
               if (byteVal < 64) {

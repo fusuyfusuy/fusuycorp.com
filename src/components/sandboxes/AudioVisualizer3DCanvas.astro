@@ -46,6 +46,8 @@ const labels = {
         <button 
           type="button"
           id="vis-toggle-btn"
+          data-label-on={labels.audioOn}
+          data-label-off={labels.audioOff}
           class="px-2 py-0.5 bg-[#ffe600] text-black font-black uppercase border border-black text-[10px] hover:bg-[#ff2a85] hover:text-white cursor-pointer"
         >
           {labels.audioOff}
@@ -205,6 +207,13 @@ const labels = {
 
     let rotX = 0.55;
     let rotY = 0.0;
+    const activeVoiceCleanups = new Set<() => void>();
+
+    function stopActiveVoices() {
+      for (const cleanupVoice of Array.from(activeVoiceCleanups)) {
+        cleanupVoice();
+      }
+    }
 
     function playSynthStep(step: number) {
       if (!audioCtx || !analyser || !masterGain || !isPlaying) return;
@@ -222,11 +231,17 @@ const labels = {
         const src = audioCtx.createBufferSource();
         src.buffer = buffer;
         src.connect(analyser);
-        src.onended = () => {
-          try {
-            src.disconnect();
-          } catch {}
+        let cleaned = false;
+        const cleanupVoice = () => {
+          if (cleaned) return;
+          cleaned = true;
+          activeVoiceCleanups.delete(cleanupVoice);
+          src.onended = null;
+          src.stop();
+          src.disconnect();
         };
+        activeVoiceCleanups.add(cleanupVoice);
+        src.onended = cleanupVoice;
         src.start();
         return;
       }
@@ -234,6 +249,7 @@ const labels = {
       // Classic oscillator tracks with click-free envelope & track-authentic voicing
       const now = audioCtx.currentTime;
       const dur = 0.155;
+      const nyquistGuard = audioCtx.sampleRate * 0.45;
       const osc = audioCtx.createOscillator();
       const oscSub = audioCtx.createOscillator();
       const noteGain = audioCtx.createGain();
@@ -246,45 +262,46 @@ const labels = {
         sweep: [110, 146.83, 174.61, 220, 293.66, 349.23, 440, 587.33],
       };
       const notes = melodies[activeTrack] || melodies.synthwave;
-      const freq = notes[step % notes.length];
+      const safeStep = Number.isFinite(step) ? Math.trunc(step) : 0;
+      const freq = Math.min(nyquistGuard, notes[((safeStep % notes.length) + notes.length) % notes.length]);
 
       if (activeTrack === 'subbass') {
         osc.type = 'sine';
         oscSub.type = 'triangle';
         osc.frequency.setValueAtTime(freq, now);
-        oscSub.frequency.setValueAtTime(freq * 2.0, now);
+        oscSub.frequency.setValueAtTime(Math.min(nyquistGuard, freq * 2.0), now);
         filter.type = 'lowpass';
-        filter.frequency.setValueAtTime(420, now);
-        filter.frequency.exponentialRampToValueAtTime(140, now + dur);
+        filter.frequency.setValueAtTime(Math.min(nyquistGuard, 420), now);
+        filter.frequency.exponentialRampToValueAtTime(Math.min(nyquistGuard, 140), now + dur);
         filter.Q.setValueAtTime(1.8, now);
       } else if (activeTrack === 'chords') {
         osc.type = 'sawtooth';
         oscSub.type = 'triangle';
         osc.frequency.setValueAtTime(freq, now);
-        oscSub.frequency.setValueAtTime(freq * 1.25, now);
+        oscSub.frequency.setValueAtTime(Math.min(nyquistGuard, freq * 1.25), now);
         filter.type = 'lowpass';
-        filter.frequency.setValueAtTime(2400, now);
-        filter.frequency.exponentialRampToValueAtTime(550, now + dur);
+        filter.frequency.setValueAtTime(Math.min(nyquistGuard, 2400), now);
+        filter.frequency.exponentialRampToValueAtTime(Math.min(nyquistGuard, 550), now + dur);
         filter.Q.setValueAtTime(2.0, now);
       } else if (activeTrack === 'sweep') {
         osc.type = 'sawtooth';
         oscSub.type = 'triangle';
         osc.frequency.setValueAtTime(freq, now);
-        oscSub.frequency.setValueAtTime(freq * 0.5, now);
-        const sweepCutoff = 320 + 2800 * (0.5 + 0.5 * Math.sin(step * 0.45));
+        oscSub.frequency.setValueAtTime(Math.min(nyquistGuard, freq * 0.5), now);
+        const sweepCutoff = Math.min(nyquistGuard, 320 + 2800 * (0.5 + 0.5 * Math.sin(safeStep * 0.45)));
         filter.type = 'lowpass';
         filter.frequency.setValueAtTime(sweepCutoff, now);
-        filter.frequency.exponentialRampToValueAtTime(Math.max(220, sweepCutoff * 0.45), now + dur);
+        filter.frequency.exponentialRampToValueAtTime(Math.min(nyquistGuard, Math.max(220, sweepCutoff * 0.45)), now + dur);
         filter.Q.setValueAtTime(5.5, now);
       } else {
         // synthwave
         osc.type = 'triangle';
         oscSub.type = 'sawtooth';
         osc.frequency.setValueAtTime(freq, now);
-        oscSub.frequency.setValueAtTime(freq * 1.004, now);
+        oscSub.frequency.setValueAtTime(Math.min(nyquistGuard, freq * 1.004), now);
         filter.type = 'lowpass';
-        filter.frequency.setValueAtTime(2800, now);
-        filter.frequency.exponentialRampToValueAtTime(600, now + dur);
+        filter.frequency.setValueAtTime(Math.min(nyquistGuard, 2800), now);
+        filter.frequency.exponentialRampToValueAtTime(Math.min(nyquistGuard, 600), now + dur);
         filter.Q.setValueAtTime(2.2, now);
       }
 
@@ -302,23 +319,36 @@ const labels = {
       filter.connect(noteGain);
       noteGain.connect(analyser);
 
-      osc.onended = () => {
-        try {
-          osc.disconnect();
-          oscSub.disconnect();
-          subMix.disconnect();
-          filter.disconnect();
-          noteGain.disconnect();
-        } catch {}
-      };
       osc.start(now);
       oscSub.start(now);
       osc.stop(now + dur + 0.002);
       oscSub.stop(now + dur + 0.002);
+
+      let cleaned = false;
+      const cleanupVoice = () => {
+        if (cleaned) return;
+        cleaned = true;
+        activeVoiceCleanups.delete(cleanupVoice);
+        osc.onended = null;
+        oscSub.onended = null;
+        osc.stop();
+        oscSub.stop();
+        osc.disconnect();
+        oscSub.disconnect();
+        subMix.disconnect();
+        filter.disconnect();
+        noteGain.disconnect();
+      };
+      activeVoiceCleanups.add(cleanupVoice);
+      osc.onended = cleanupVoice;
     }
 
     function startSequence() {
-      if (synthTimer) clearInterval(synthTimer);
+      if (synthTimer !== null) {
+        clearInterval(synthTimer);
+        synthTimer = null;
+      }
+      stopActiveVoices();
       let step = 0;
       playSynthStep(step++);
       synthTimer = setInterval(() => {
@@ -349,18 +379,29 @@ const labels = {
         masterGain.connect(masterLimiter);
         masterLimiter.connect(audioCtx.destination);
       }
-      if (audioCtx.state === 'suspended') audioCtx.resume();
+      if (audioCtx.state === 'suspended') {
+        void audioCtx.resume();
+      }
 
       isPlaying = !isPlaying;
       if (toggleBtn) {
-        toggleBtn.textContent = isPlaying ? 'STOP SYNTH' : 'PLAY SYNTH';
+        const labelOn = toggleBtn.getAttribute('data-label-on') || 'STOP SYNTH';
+        const labelOff = toggleBtn.getAttribute('data-label-off') || 'PLAY SYNTH';
+        toggleBtn.textContent = isPlaying ? labelOn : labelOff;
         toggleBtn.className = isPlaying
           ? 'px-2 py-0.5 bg-[#ff2a85] text-white font-black uppercase border border-black text-[10px] cursor-pointer'
           : 'px-2 py-0.5 bg-[#ffe600] text-black font-black uppercase border border-black text-[10px] cursor-pointer';
       }
 
-      if (isPlaying) startSequence();
-      else if (synthTimer) clearInterval(synthTimer);
+      if (isPlaying) {
+        startSequence();
+      } else {
+        if (synthTimer !== null) {
+          clearInterval(synthTimer);
+          synthTimer = null;
+        }
+        stopActiveVoices();
+      }
     });
 
     trackBtns.forEach(btn => {
@@ -457,7 +498,9 @@ const labels = {
       isDragging = true;
       prevX = e.clientX;
       prevY = e.clientY;
-      canvas.setPointerCapture?.(e.pointerId);
+      if (e.isTrusted) {
+        canvas.setPointerCapture?.(e.pointerId);
+      }
     };
     canvas.addEventListener('pointerdown', onPointerDown);
 
@@ -477,10 +520,10 @@ const labels = {
     window.addEventListener('pointercancel', onMouseUp);
 
     // Resize (wrapper rect + DPR)
+    const hostEl = canvas.parentElement || container;
     function resize() {
-      const host = canvas.parentElement || container;
-      const rect = host?.getBoundingClientRect();
-      if (!rect) return;
+      const rect = hostEl?.getBoundingClientRect();
+      if (!rect || rect.width <= 0 || rect.height <= 0) return;
       const dpr = Math.min(window.devicePixelRatio || 1, 2);
       canvas.width = Math.max(1, Math.round(rect.width * dpr));
       canvas.height = Math.max(1, Math.round(rect.height * dpr));
@@ -489,14 +532,18 @@ const labels = {
     resize();
     onResize = resize;
     window.addEventListener('resize', onResize);
+    const resizeObserver = typeof ResizeObserver !== 'undefined' && hostEl
+      ? new ResizeObserver(() => resize())
+      : null;
+    resizeObserver?.observe(hostEl);
 
     let frameTick = 0;
 
     // Render Loop
     function render() {
-      const w = canvas.clientWidth || canvas.width;
-      const h = canvas.clientHeight || canvas.height;
-      if (!w || !h) {
+      const w = canvas.clientWidth;
+      const h = canvas.clientHeight;
+      if (w <= 0 || h <= 0) {
         rafId = requestAnimationFrame(render);
         return;
       }
@@ -666,8 +713,9 @@ const labels = {
 
     const onKeyDown = (e: KeyboardEvent) => {
       if (e.key === 'Tab') {
+        if (e.ctrlKey || e.metaKey || e.altKey) return;
         const target = e.target as HTMLElement | null;
-        if (target && (target.tagName === 'INPUT' || target.tagName === 'TEXTAREA' || target.tagName === 'SELECT')) return;
+        if (target && (target.tagName === 'INPUT' || target.tagName === 'TEXTAREA' || target.tagName === 'SELECT' || target.isContentEditable)) return;
         e.preventDefault();
         toggleHud();
       }
@@ -675,25 +723,42 @@ const labels = {
     window.addEventListener('keydown', onKeyDown);
 
     const cleanup = () => {
-      if (rafId !== null) cancelAnimationFrame(rafId);
-      if (synthTimer !== null) clearInterval(synthTimer);
+      document.removeEventListener('astro:before-swap', cleanup);
+      isPlaying = false;
+      if (rafId !== null) {
+        cancelAnimationFrame(rafId);
+        rafId = null;
+      }
+      if (synthTimer !== null) {
+        clearInterval(synthTimer);
+        synthTimer = null;
+      }
       window.removeEventListener('keydown', onKeyDown);
-      if (onMouseMove) window.removeEventListener('pointermove', onMouseMove);
+      canvas.removeEventListener('pointerdown', onPointerDown);
+      if (onMouseMove) {
+        window.removeEventListener('pointermove', onMouseMove);
+        onMouseMove = null;
+      }
       if (onMouseUp) {
         window.removeEventListener('pointerup', onMouseUp);
         window.removeEventListener('pointercancel', onMouseUp);
-      }
-      if (analyser) { try { analyser.disconnect(); } catch {} analyser = null; }
-      if (masterGain) { try { masterGain.disconnect(); } catch {} masterGain = null; }
-      if (masterLimiter) { try { masterLimiter.disconnect(); } catch {} masterLimiter = null; }
-      if (audioCtx) {
-        audioCtx.close().catch(() => {});
-        audioCtx = null;
+        onMouseUp = null;
       }
       if (onResize) {
         window.removeEventListener('resize', onResize);
         onResize = null;
       }
+      resizeObserver?.disconnect();
+      stopActiveVoices();
+      if (analyser) { analyser.disconnect(); analyser = null; }
+      if (masterGain) { masterGain.disconnect(); masterGain = null; }
+      if (masterLimiter) { masterLimiter.disconnect(); masterLimiter = null; }
+      const ctxToClose = audioCtx;
+      audioCtx = null;
+      if (ctxToClose && ctxToClose.state !== 'closed') {
+        void ctxToClose.close();
+      }
+      (container as any).__sandboxBooted = false;
     };
     document.addEventListener('astro:before-swap', cleanup, { once: true });
   }

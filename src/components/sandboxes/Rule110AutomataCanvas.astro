@@ -230,36 +230,31 @@ const labels = {
     RULE110_ETHER_PATTERN
   } from '../../utils/sandboxes/rule110Core';
 
-  let rafId: number | null = null;
-  let audioCtx: AudioContext | null = null;
-  let onResize: (() => void) | null = null;
-  let onKeyDown: ((e: KeyboardEvent) => void) | null = null;
-  let onPlusToggle: ((e: Event) => void) | null = null;
+  const ETHER_STR = RULE110_ETHER_PATTERN.join('').slice(0, 14);
+  let activeCleanup: (() => void) | null = null;
 
   function initRule110() {
     const container = document.getElementById('rule110-container');
-    const canvas = document.getElementById('rule110-canvas') as HTMLCanvasElement;
+    const canvas = document.getElementById('rule110-canvas') as HTMLCanvasElement | null;
     if (!canvas) return;
     if ((canvas as any).__sandboxBooted) return;
+    if (activeCleanup) activeCleanup();
     (canvas as any).__sandboxBooted = true;
     if (container) (container as any).__sandboxBooted = true;
 
-    if (rafId !== null) cancelAnimationFrame(rafId);
-    if (onResize) {
-      window.removeEventListener('resize', onResize);
-      onResize = null;
-    }
-    if (onKeyDown) {
-      window.removeEventListener('keydown', onKeyDown);
-      onKeyDown = null;
-    }
-    if (onPlusToggle) {
-      window.removeEventListener('sandbox:plus-toggle', onPlusToggle);
-      onPlusToggle = null;
+    const ctx = canvas.getContext('2d', { alpha: false });
+    if (!ctx) {
+      (canvas as any).__sandboxBooted = false;
+      if (container) (container as any).__sandboxBooted = false;
+      return;
     }
 
-    const ctx = canvas.getContext('2d', { alpha: false });
-    if (!ctx) return;
+    let rafId: number | null = null;
+    let destroyed = false;
+    let audioCtx: AudioContext | null = null;
+    let onResize: (() => void) | null = null;
+    let onKeyDown: ((e: KeyboardEvent) => void) | null = null;
+    let onPlusToggle: ((e: Event) => void) | null = null;
 
     let ruleNum = 110;
     let running = true;
@@ -322,14 +317,15 @@ const labels = {
       gridHistory.push(initialRow);
     }
 
+    const resizeHost = canvas.parentElement || container || canvas;
     function resize() {
-      const wrapper = canvas.parentElement || container;
-      const rect = (wrapper || canvas).getBoundingClientRect();
+      const rect = resizeHost.getBoundingClientRect();
+      if (rect.width <= 0 || rect.height <= 0) return;
       const dpr = Math.min(window.devicePixelRatio || 1, 2);
       const cssW = Math.max(1, rect.width);
       const cssH = Math.max(1, rect.height);
-      canvas.width = Math.floor(cssW * dpr);
-      canvas.height = Math.floor(cssH * dpr);
+      canvas!.width = Math.floor(cssW * dpr);
+      canvas!.height = Math.floor(cssH * dpr);
       ctx?.setTransform(dpr, 0, 0, dpr, 0, 0);
       width = cssW;
       height = cssH;
@@ -341,6 +337,12 @@ const labels = {
     resize();
     onResize = resize;
     window.addEventListener('resize', onResize);
+    const resizeObserver = typeof ResizeObserver !== 'undefined'
+      ? new ResizeObserver(() => {
+          if (!destroyed) resize();
+        })
+      : null;
+    resizeObserver?.observe(resizeHost);
 
     // WebAudio Sonification with DynamicsCompressorNode Limiter
     let osc: OscillatorNode | null = null;
@@ -352,6 +354,7 @@ const labels = {
     function toggleAudio() {
       if (!audioCtx) {
         const AudioContextClass = window.AudioContext || (window as any).webkitAudioContext;
+        if (!AudioContextClass) return;
         audioCtx = new AudioContextClass();
 
         compressor = audioCtx.createDynamicsCompressor();
@@ -378,7 +381,9 @@ const labels = {
         subOsc.connect(gainNode);
         subOsc.start();
       }
-      if (audioCtx.state === 'suspended') audioCtx.resume();
+      if (audioCtx.state === 'suspended') {
+        audioCtx.resume().catch(() => {});
+      }
       isAudioOn = !isAudioOn;
       if (gainNode) {
         gainNode.gain.setTargetAtTime(isAudioOn ? 0.04 : 0, audioCtx.currentTime, 0.04);
@@ -416,18 +421,20 @@ const labels = {
       }
       if (densityDisplay && cols > 0) {
         const pct = ((activeCount / cols) * 100).toFixed(1);
-        const etherStr = RULE110_ETHER_PATTERN.join('').slice(0, 14);
-        densityDisplay.textContent = `${pct}% // ${etherStr}`;
+        densityDisplay.textContent = `${pct}% // ${ETHER_STR}`;
       }
     }
 
     function generateNextRow() {
       if (cols <= 0) return;
       let next: Uint8Array;
-      if (gridHistory.length >= rows) {
+      if (gridHistory.length >= rows && rows > 1) {
         next = gridHistory.shift()!;
       } else {
         next = rowPool.pop() || new Uint8Array(cols);
+      }
+      if (next === currentRow || next.length !== cols) {
+        next = new Uint8Array(cols);
       }
 
       const { activeCount, shannonEntropy, wolframClass } = stepElementaryAutomatonRow(
@@ -442,11 +449,13 @@ const labels = {
 
       updateTelemetry(activeCount, shannonEntropy, wolframClass);
 
-      if (isAudioOn && audioCtx && osc && subOsc) {
+      if (isAudioOn && audioCtx && audioCtx.state === 'running' && osc && subOsc) {
         const density = activeCount / Math.max(1, cols);
         const entropyFreq = 110 + density * 440 + shannonEntropy * 65;
-        osc.frequency.setTargetAtTime(entropyFreq, audioCtx.currentTime, 0.04);
-        subOsc.frequency.setTargetAtTime(entropyFreq * 0.5, audioCtx.currentTime, 0.05);
+        if (Number.isFinite(entropyFreq) && entropyFreq > 0) {
+          osc.frequency.setTargetAtTime(entropyFreq, audioCtx.currentTime, 0.04);
+          subOsc.frequency.setTargetAtTime(entropyFreq * 0.5, audioCtx.currentTime, 0.05);
+        }
       }
     }
 
@@ -629,11 +638,19 @@ const labels = {
       }
     };
     window.addEventListener('sandbox:plus-toggle', onPlusToggle);
+    if (container?.getAttribute('data-plus-active') === 'true') {
+      plusPanel?.classList.remove('hidden');
+      seedMode = 'etherGliders';
+      updateSeedModeButtons();
+      setEtherFilter(true);
+      setRuleNumber(110);
+    }
 
     // Interactive Top-Row / Active-Row Seed Cell Toggling on Click & Touch
     canvas.style.touchAction = 'none';
     function flipSeedAt(clientX: number) {
-      const rect = canvas.getBoundingClientRect();
+      const rect = canvas!.getBoundingClientRect();
+      if (rect.width <= 0) return;
       const col = Math.floor((clientX - rect.left) / cellSize);
       if (col >= 0 && col < cols) {
         currentRow[col] = currentRow[col] ? 0 : 1;
@@ -642,22 +659,16 @@ const labels = {
         }
       }
     }
-    canvas.addEventListener('click', (e) => {
+    canvas.addEventListener('pointerdown', (e) => {
+      if (e.pointerType === 'mouse' && e.button !== 0) return;
       flipSeedAt(e.clientX);
     });
-    canvas.addEventListener(
-      'touchstart',
-      (e) => {
-        e.preventDefault();
-        if (e.touches.length > 0) flipSeedAt(e.touches[0].clientX);
-      },
-      { passive: false }
-    );
 
     // Main Render Loop (Fixed-step pacing with steps < 10 catch-up cap)
     function render(now = performance.now()) {
+      if (destroyed) return;
       rafId = requestAnimationFrame(render);
-      if (!ctx || cols === 0 || rows === 0) return;
+      if (!ctx || cols === 0 || rows === 0 || width <= 0 || height <= 0) return;
 
       if (autoScanRules && now - lastScanTime > 2200) {
         lastScanTime = now;
@@ -675,6 +686,9 @@ const labels = {
           lastRowTime += interval;
           steps++;
           if (!running) break;
+        }
+        if (steps === 10) {
+          lastRowTime = now;
         }
       } else {
         lastRowTime = now;
@@ -694,7 +708,7 @@ const labels = {
           if (bit === 1) {
             if (etherFilter) {
               // Isolate mobile gliders & phase defects against muted periodic ether background
-              if (ruleNum === 110 && seedMode === 'etherGliders' && !isEtherDefectAt(rowData, c)) {
+              if (ruleNum === 110 && !isEtherDefectAt(rowData, c)) {
                 ctx.fillStyle = '#191932';
               } else {
                 ctx.fillStyle = (c + r) % 4 === 0 ? '#00f0ff' : '#ff2a85';
@@ -754,7 +768,13 @@ const labels = {
     window.addEventListener('keydown', onKeyDown);
 
     const cleanup = () => {
-      if (rafId !== null) cancelAnimationFrame(rafId);
+      if (destroyed) return;
+      destroyed = true;
+      if (rafId !== null) {
+        cancelAnimationFrame(rafId);
+        rafId = null;
+      }
+      resizeObserver?.disconnect();
       if (onKeyDown) {
         window.removeEventListener('keydown', onKeyDown);
         onKeyDown = null;
@@ -767,27 +787,37 @@ const labels = {
         window.removeEventListener('sandbox:plus-toggle', onPlusToggle);
         onPlusToggle = null;
       }
+      document.removeEventListener('astro:before-swap', cleanup);
+      const canStopAudio = Boolean(audioCtx && audioCtx.state !== 'closed');
       if (osc) {
-        try { osc.stop(); osc.disconnect(); } catch {}
+        if (canStopAudio) osc.stop();
+        osc.disconnect();
         osc = null;
       }
       if (subOsc) {
-        try { subOsc.stop(); subOsc.disconnect(); } catch {}
+        if (canStopAudio) subOsc.stop();
+        subOsc.disconnect();
         subOsc = null;
       }
       if (gainNode) {
-        try { gainNode.disconnect(); } catch {}
+        gainNode.disconnect();
         gainNode = null;
       }
       if (compressor) {
-        try { compressor.disconnect(); } catch {}
+        compressor.disconnect();
         compressor = null;
       }
       if (audioCtx) {
-        audioCtx.close().catch(() => {});
+        if (audioCtx.state !== 'closed') {
+          audioCtx.close().catch(() => {});
+        }
         audioCtx = null;
       }
+      (canvas as any).__sandboxBooted = false;
+      if (container) (container as any).__sandboxBooted = false;
+      if (activeCleanup === cleanup) activeCleanup = null;
     };
+    activeCleanup = cleanup;
     document.addEventListener('astro:before-swap', cleanup, { once: true });
   }
 

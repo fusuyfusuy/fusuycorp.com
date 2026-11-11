@@ -33,6 +33,11 @@ export interface ChaoticMapStep {
  * Evaluates f_r(x) and analytical f'_r(x) for the given 1D chaotic map family on x in [0, 1].
  */
 export function evaluateChaoticMap(family: MapFamily, r: number, x: number): ChaoticMapStep {
+  if (!Number.isFinite(r) || !Number.isFinite(x)) {
+    return { nextX: 0.499, derivative: 0 };
+  }
+  r = Math.max(-1e6, Math.min(1e6, r));
+  x = Math.max(-1e6, Math.min(1e6, x));
   switch (family) {
     case 'logistic': {
       // f_r(x) = r * x * (1 - x)
@@ -50,7 +55,7 @@ export function evaluateChaoticMap(family: MapFamily, r: number, x: number): Cha
     }
     case 'tent': {
       // Supports direct tent slope r in [0, 2] as well as [2.8, 4.0] viewport sweep mapped to mu in [1.0, 2.0]
-      const mu = r <= 2.0001 ? r : Math.max(0.5, Math.min(2.0, 1.0 + (r - 2.8) / 1.2));
+      const mu = r <= 2.0001 ? Math.max(0, r) : Math.max(0.5, Math.min(2.0, 1.0 + (r - 2.8) / 1.2));
       if (x < 0.5) {
         return { nextX: mu * x, derivative: mu };
       } else if (x > 0.5) {
@@ -61,7 +66,8 @@ export function evaluateChaoticMap(family: MapFamily, r: number, x: number): Cha
     case 'gauss': {
       // Gauss "Mouse" map u_{n+1} = exp(-alpha * u_n^2) + beta normalized to x in [0, 1]
       const alpha = 6.2;
-      const beta = -0.9 + 0.65 * ((r - 2.8) / 1.2);
+      const clampedR = Math.max(-10, Math.min(20, r));
+      const beta = -0.9 + 0.65 * ((clampedR - 2.8) / 1.2);
       const u = 1.9 * x - 0.9;
       const expTerm = Math.exp(-alpha * u * u);
       const nextU = expTerm + beta;
@@ -71,14 +77,17 @@ export function evaluateChaoticMap(family: MapFamily, r: number, x: number): Cha
     }
     case 'ricker': {
       // Ricker population map u_{n+1} = u_n * exp(rho * (1 - u_n)) normalized to x in [0, 1]
-      const rho = Math.max(0.5, 1.8 + 1.8 * ((r - 2.8) / 1.2));
-      const u = 4.0 * x;
-      const expTerm = Math.exp(rho * (1.0 - u));
-      const nextU = u * expTerm;
+      const rho = Math.max(0.5, Math.min(20.0, 1.8 + 1.8 * ((r - 2.8) / 1.2)));
+      const u = Math.max(0.0, 4.0 * x);
+      const expArg = Math.max(-80.0, Math.min(80.0, rho * (1.0 - u)));
+      const expTerm = Math.exp(expArg);
+      const nextU = u === 0 ? 0 : u * expTerm;
       const nextX = Math.max(0.0, Math.min(1.0, nextU / 4.0));
       const derivative = (1.0 - rho * u) * expTerm;
       return { nextX, derivative };
     }
+    default:
+      return { nextX: 0.499, derivative: 0 };
   }
 }
 
@@ -94,11 +103,13 @@ export function computeOrbitAndLyapunov(
   outOrbit: Float32Array,
   initialX = 0.499,
 ): { lyapunov: number; period: number } {
+  const safeR = Number.isFinite(r) ? r : 3.569946;
+  const safeWarmup = Number.isFinite(warmupSteps) ? Math.max(0, Math.min(10000, Math.floor(warmupSteps))) : 0;
   let x = Number.isFinite(initialX) && initialX > 0 && initialX < 1 ? initialX : 0.499;
 
   // Asymptotic warmup to settle onto the steady-state attractor manifold
-  for (let i = 0; i < warmupSteps; i++) {
-    const res = evaluateChaoticMap(family, r, x);
+  for (let i = 0; i < safeWarmup; i++) {
+    const res = evaluateChaoticMap(family, safeR, x);
     x = res.nextX;
     if (!Number.isFinite(x) || x < 0 || x > 1) {
       x = 0.499;
@@ -107,10 +118,11 @@ export function computeOrbitAndLyapunov(
 
   let sumLogDeriv = 0;
   const orbitLen = outOrbit.length;
-  const numSamples = Math.max(1, sampleSteps);
+  const maxSamples = Math.max(16384, orbitLen);
+  const numSamples = Number.isFinite(sampleSteps) ? Math.max(1, Math.min(maxSamples, Math.floor(sampleSteps))) : 1;
 
   for (let i = 0; i < numSamples; i++) {
-    const res = evaluateChaoticMap(family, r, x);
+    const res = evaluateChaoticMap(family, safeR, x);
     x = res.nextX;
     if (!Number.isFinite(x) || x < 0 || x > 1) {
       x = 0.499;
@@ -118,8 +130,8 @@ export function computeOrbitAndLyapunov(
     if (i < orbitLen) {
       outOrbit[i] = x;
     }
-    const absDeriv = Math.abs(res.derivative);
-    sumLogDeriv += Math.log(Math.max(1e-12, absDeriv));
+    const absDeriv = Number.isFinite(res.derivative) ? Math.abs(res.derivative) : 0;
+    sumLogDeriv += Math.log(Math.max(1e-12, Math.min(1e12, absDeriv)));
   }
 
   const lyapunov = sumLogDeriv / numSamples;
@@ -158,6 +170,8 @@ export function computeCobwebTrajectory(
   const maxVertices = Math.floor(outPoints.length / 2);
   if (maxVertices < 2) return 0;
 
+  const safeR = Number.isFinite(r) ? r : 3.569946;
+  const safeSteps = Number.isFinite(steps) ? Math.max(0, Math.floor(steps)) : 0;
   let x = Math.max(0.001, Math.min(0.999, Number.isFinite(x0) ? x0 : 0.5));
   let vIdx = 0;
 
@@ -166,9 +180,9 @@ export function computeCobwebTrajectory(
   outPoints[vIdx * 2 + 1] = 0;
   vIdx++;
 
-  const totalSteps = Math.min(steps, Math.floor((maxVertices - 1) / 2));
+  const totalSteps = Math.min(safeSteps, Math.floor((maxVertices - 1) / 2));
   for (let i = 0; i < totalSteps; i++) {
-    const { nextX } = evaluateChaoticMap(family, r, x);
+    const { nextX } = evaluateChaoticMap(family, safeR, x);
     const y = Math.max(0.0, Math.min(1.0, Number.isFinite(nextX) ? nextX : 0.5));
 
     // Vertical projection to map curve: (x_n, f(x_n))

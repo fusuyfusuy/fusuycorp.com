@@ -31,6 +31,8 @@ export interface NBodyState {
   vy: Float32Array;
   ax: Float32Array;
   ay: Float32Array;
+  prevAx: Float32Array;
+  prevAy: Float32Array;
   mass: Float32Array;
   radius: Float32Array;
   colorIdx: Uint8Array;
@@ -54,25 +56,30 @@ export interface StepOptions {
 }
 
 export function createNBodySystem(maxBodies = 150, trailLen = 300): NBodyState {
+  const safeMax = Number.isFinite(maxBodies) ? Math.max(1, Math.min(10000, Math.floor(maxBodies))) : 150;
+  const maxAllowedTrail = Math.min(2000, Math.max(2, Math.floor(4000000 / safeMax)));
+  const safeTrail = Number.isFinite(trailLen) ? Math.max(2, Math.min(maxAllowedTrail, Math.floor(trailLen))) : Math.min(300, maxAllowedTrail);
   return {
-    maxBodies,
+    maxBodies: safeMax,
     activeCount: 0,
-    trailLen,
-    maxTrailLength: Math.min(120, trailLen),
-    x: new Float32Array(maxBodies),
-    y: new Float32Array(maxBodies),
-    vx: new Float32Array(maxBodies),
-    vy: new Float32Array(maxBodies),
-    ax: new Float32Array(maxBodies),
-    ay: new Float32Array(maxBodies),
-    mass: new Float32Array(maxBodies),
-    radius: new Float32Array(maxBodies),
-    colorIdx: new Uint8Array(maxBodies),
-    isBlackHole: new Uint8Array(maxBodies),
-    trailX: new Float32Array(maxBodies * trailLen),
-    trailY: new Float32Array(maxBodies * trailLen),
-    trailHead: new Int32Array(maxBodies),
-    trailCount: new Int32Array(maxBodies),
+    trailLen: safeTrail,
+    maxTrailLength: Math.min(120, safeTrail),
+    x: new Float32Array(safeMax),
+    y: new Float32Array(safeMax),
+    vx: new Float32Array(safeMax),
+    vy: new Float32Array(safeMax),
+    ax: new Float32Array(safeMax),
+    ay: new Float32Array(safeMax),
+    prevAx: new Float32Array(safeMax),
+    prevAy: new Float32Array(safeMax),
+    mass: new Float32Array(safeMax),
+    radius: new Float32Array(safeMax),
+    colorIdx: new Uint8Array(safeMax),
+    isBlackHole: new Uint8Array(safeMax),
+    trailX: new Float32Array(safeMax * safeTrail),
+    trailY: new Float32Array(safeMax * safeTrail),
+    trailHead: new Int32Array(safeMax),
+    trailCount: new Int32Array(safeMax),
     gwStrainHistory: new Float32Array(128),
     gwStrainHead: 0,
     lastStrainHPlus: 0,
@@ -125,13 +132,17 @@ function removeBodyAt(state: NBodyState, idx: number): void {
 }
 
 export function evictOldestAsteroids(state: NBodyState, cap = state.maxBodies): void {
-  while (state.activeCount > cap) {
+  const safeCap = Number.isFinite(cap) ? Math.max(0, Math.floor(cap)) : state.maxBodies;
+  while (state.activeCount > safeCap) {
     let victim = -1;
     let minMass = Infinity;
     for (let i = 0; i < state.activeCount; i++) {
-      if (state.isBlackHole[i] === 0 && state.mass[i] < minMass) {
-        minMass = state.mass[i];
-        victim = i;
+      if (state.isBlackHole[i] === 0) {
+        const m = Number.isFinite(state.mass[i]) ? state.mass[i] : 0;
+        if (victim < 0 || m < minMass) {
+          minMass = m;
+          victim = i;
+        }
       }
     }
     if (victim < 0) break;
@@ -150,20 +161,30 @@ export function spawnNBody(
   colorIdx = 0,
   isBlackHole = false
 ): number {
+  if (
+    !Number.isFinite(x) ||
+    !Number.isFinite(y) ||
+    !Number.isFinite(vx) ||
+    !Number.isFinite(vy) ||
+    !Number.isFinite(mass) ||
+    !Number.isFinite(radius)
+  ) {
+    return -1;
+  }
   if (state.activeCount >= state.maxBodies) {
-    evictOldestAsteroids(state, state.maxBodies - 1);
+    evictOldestAsteroids(state, Math.max(0, state.maxBodies - 1));
     if (state.activeCount >= state.maxBodies) return -1;
   }
   const idx = state.activeCount++;
-  state.x[idx] = x;
-  state.y[idx] = y;
-  state.vx[idx] = vx;
-  state.vy[idx] = vy;
+  state.x[idx] = Math.max(-1e6, Math.min(1e6, x));
+  state.y[idx] = Math.max(-1e6, Math.min(1e6, y));
+  state.vx[idx] = Math.max(-1e5, Math.min(1e5, vx));
+  state.vy[idx] = Math.max(-1e5, Math.min(1e5, vy));
   state.ax[idx] = 0;
   state.ay[idx] = 0;
-  state.mass[idx] = mass;
-  state.radius[idx] = radius;
-  state.colorIdx[idx] = colorIdx;
+  state.mass[idx] = Math.max(1e-4, Math.min(1e9, mass));
+  state.radius[idx] = Math.max(0.5, Math.min(1e4, radius));
+  state.colorIdx[idx] = Number.isFinite(colorIdx) ? Math.max(0, Math.min(255, Math.floor(colorIdx))) : 0;
   state.isBlackHole[idx] = isBlackHole ? 1 : 0;
   state.trailHead[idx] = 0;
   state.trailCount[idx] = 0;
@@ -178,7 +199,12 @@ export function computeNBodyAccelerations(
   enable1PN = true
 ): void {
   const { activeCount, x, y, vx, vy, ax, ay, mass } = state;
-  const c2 = Math.max(100.0, cSpeed * cSpeed);
+  const safeG = Number.isFinite(G) ? Math.max(-1e6, Math.min(1e6, G)) : 0;
+  const safeC = Number.isFinite(cSpeed) ? Math.max(10.0, Math.min(1e6, Math.abs(cSpeed))) : 300;
+  const c2 = Math.max(100.0, safeC * safeC);
+  const safeSoftSq = Number.isFinite(softeningSq) && softeningSq > 0
+    ? Math.max(1e-4, Math.min(1e12, softeningSq))
+    : 1e-4;
 
   for (let i = 0; i < activeCount; i++) {
     ax[i] = 0;
@@ -197,13 +223,13 @@ export function computeNBodyAccelerations(
       const yj = y[j];
       const rx = xj - xi;
       const ry = yj - yi;
-      const r2 = rx * rx + ry * ry + softeningSq;
+      const r2 = rx * rx + ry * ry + safeSoftSq;
       const r = Math.sqrt(r2);
       const r3 = r2 * r;
 
       // Newtonian gravitational acceleration
-      const fNewtI = (G * mass[j]) / r3;
-      const fNewtJ = (G * mass[i]) / r3;
+      const fNewtI = (safeG * mass[j]) / r3;
+      const fNewtJ = (safeG * mass[i]) / r3;
 
       let a1pnX_i = 0;
       let a1pnY_i = 0;
@@ -213,8 +239,8 @@ export function computeNBodyAccelerations(
       if (enable1PN) {
         // 1PN Einstein-Infeld-Hoffmann relativistic correction for body i attracted to body j
         const rDotVi = rx * vxi + ry * vyi;
-        const term1I = (4 * G * mass[j]) / r - vi2;
-        const pnFactorI = (G * mass[j]) / (c2 * r3);
+        const term1I = (4 * safeG * mass[j]) / r - vi2;
+        const pnFactorI = (safeG * mass[j]) / (c2 * r3);
         a1pnX_i = pnFactorI * (term1I * rx + 4 * rDotVi * vxi);
         a1pnY_i = pnFactorI * (term1I * ry + 4 * rDotVi * vyi);
 
@@ -223,8 +249,8 @@ export function computeNBodyAccelerations(
         const vyj = vy[j];
         const vj2 = vxj * vxj + vyj * vyj;
         const rDotVj = -rx * vxj - ry * vyj;
-        const term1J = (4 * G * mass[i]) / r - vj2;
-        const pnFactorJ = (G * mass[i]) / (c2 * r3);
+        const term1J = (4 * safeG * mass[i]) / r - vj2;
+        const pnFactorJ = (safeG * mass[i]) / (c2 * r3);
         a1pnX_j = pnFactorJ * (term1J * -rx + 4 * rDotVj * vxj);
         a1pnY_j = pnFactorJ * (term1J * -ry + 4 * rDotVj * vyj);
       }
@@ -236,6 +262,16 @@ export function computeNBodyAccelerations(
       ay[j] -= fNewtJ * ry - a1pnY_j;
     }
   }
+
+  for (let i = 0; i < activeCount; i++) {
+    if (!Number.isFinite(ax[i]) || !Number.isFinite(ay[i])) {
+      ax[i] = 0;
+      ay[i] = 0;
+    } else {
+      ax[i] = Math.max(-1e7, Math.min(1e7, ax[i]));
+      ay[i] = Math.max(-1e7, Math.min(1e7, ay[i]));
+    }
+  }
 }
 
 export function computeQuadrupoleStrain(
@@ -243,6 +279,11 @@ export function computeQuadrupoleStrain(
   G: number,
   cSpeed: number
 ): { hPlus: number; hCross: number } {
+  if (!Number.isFinite(G) || !Number.isFinite(cSpeed)) {
+    return { hPlus: 0, hCross: 0 };
+  }
+  const safeG = Math.max(-1e6, Math.min(1e6, G));
+  const safeC = Math.max(10, Math.min(1e6, Math.abs(cSpeed)));
   const { activeCount, x, y, vx, vy, ax, ay, mass } = state;
   let iddotXX = 0;
   let iddotYY = 0;
@@ -262,10 +303,12 @@ export function computeQuadrupoleStrain(
     iddotXY += m * (2 * vxi * vyi + xi * ayi + yi * axi);
   }
 
-  const c4 = Math.max(1e4, Math.pow(cSpeed, 4));
-  const scale = G / c4;
-  const hPlus = Math.max(-1, Math.min(1, scale * (iddotXX - iddotYY) * 0.25));
-  const hCross = Math.max(-1, Math.min(1, scale * (2 * iddotXY) * 0.25));
+  const c4 = Math.max(1e4, Math.pow(safeC, 4));
+  const scale = safeG / c4;
+  const rawPlus = scale * (iddotXX - iddotYY) * 0.25;
+  const rawCross = scale * (2 * iddotXY) * 0.25;
+  const hPlus = Number.isFinite(rawPlus) ? Math.max(-1, Math.min(1, rawPlus)) : 0;
+  const hCross = Number.isFinite(rawCross) ? Math.max(-1, Math.min(1, rawCross)) : 0;
   return { hPlus, hCross };
 }
 
@@ -278,6 +321,24 @@ export function stepNBodyVerlet1PN(
   boundsR: number,
   options: StepOptions = {}
 ): { mergedCount: number; totalEnergy: number; hPlus: number; hCross: number } {
+  if (!Number.isFinite(dt) || dt <= 0 || state.activeCount <= 0) {
+    const safeHPlus = Number.isFinite(state.lastStrainHPlus) ? state.lastStrainHPlus : 0;
+    const safeHCross = Number.isFinite(state.lastStrainHCross) ? state.lastStrainHCross : 0;
+    state.lastStrainHPlus = safeHPlus;
+    state.lastStrainHCross = safeHCross;
+    return {
+      mergedCount: 0,
+      totalEnergy: 0,
+      hPlus: safeHPlus,
+      hCross: safeHCross
+    };
+  }
+
+  if (!state.prevAx || state.prevAx.length < state.maxBodies) {
+    state.prevAx = new Float32Array(state.maxBodies);
+    state.prevAy = new Float32Array(state.maxBodies);
+  }
+
   const {
     x,
     y,
@@ -285,8 +346,11 @@ export function stepNBodyVerlet1PN(
     vy,
     ax,
     ay,
+    prevAx: oldAx,
+    prevAy: oldAy,
     mass,
     radius,
+    colorIdx,
     isBlackHole,
     trailLen,
     trailX,
@@ -295,135 +359,185 @@ export function stepNBodyVerlet1PN(
     trailCount
   } = state;
 
+  const safeG = Number.isFinite(G) ? Math.max(-1e6, Math.min(1e6, G)) : 0;
+  const safeC = Number.isFinite(cSpeed) ? Math.max(10, Math.min(1e6, Math.abs(cSpeed))) : 300;
+  const safeSoftSq = Number.isFinite(softeningSq) && softeningSq > 0
+    ? Math.max(1e-4, Math.min(1e12, softeningSq))
+    : 1e-4;
   const enable1PN = options.enable1PN !== false;
   const enableHorizonMergers = options.enableHorizonMergers !== false;
-  const maxSpeed = options.maxSpeed ?? 25;
+  const maxSpeed = Number.isFinite(options.maxSpeed) && (options.maxSpeed as number) > 0
+    ? Math.max(0.1, Math.min(1e5, options.maxSpeed as number))
+    : 25;
   const recordTrail = options.recordTrail !== false;
   const maxTrailCap = Math.max(2, Math.min(trailLen, state.maxTrailLength || trailLen));
 
+  const clampedDt = Math.min(0.5, dt);
+  const substeps = Math.max(1, Math.ceil(clampedDt / 0.1));
+  const subDt = clampedDt / substeps;
+
   let mergedCount = 0;
+  let totalEnergy = 0;
+  let hPlus = Number.isFinite(state.lastStrainHPlus) ? state.lastStrainHPlus : 0;
+  let hCross = Number.isFinite(state.lastStrainHCross) ? state.lastStrainHCross : 0;
 
-  // 1. Symplectic Velocity-Verlet position update: x(t+dt) = x(t) + v(t)*dt + 0.5*a(t)*dt^2
-  for (let i = 0; i < state.activeCount; i++) {
-    if (!Number.isFinite(x[i] + y[i] + vx[i] + vy[i] + ax[i] + ay[i])) {
-      x[i] = 0;
-      y[i] = 0;
-      vx[i] = 0;
-      vy[i] = 0;
-      ax[i] = 0;
-      ay[i] = 0;
-    }
-    x[i] += vx[i] * dt + 0.5 * ax[i] * dt * dt;
-    y[i] += vy[i] * dt + 0.5 * ay[i] * dt * dt;
+  for (let step = 0; step < substeps; step++) {
+    const shouldRecordTrail = recordTrail && step === substeps - 1;
 
-    if (recordTrail) {
-      if (trailCount[i] > maxTrailCap) {
-        trailHead[i] = (trailHead[i] + (trailCount[i] - maxTrailCap)) % trailLen;
-        trailCount[i] = maxTrailCap;
+    // 1. Symplectic Velocity-Verlet position update: x(t+dt) = x(t) + v(t)*dt + 0.5*a(t)*dt^2
+    for (let i = 0; i < state.activeCount; i++) {
+      if (
+        !Number.isFinite(x[i]) ||
+        !Number.isFinite(y[i]) ||
+        !Number.isFinite(vx[i]) ||
+        !Number.isFinite(vy[i]) ||
+        !Number.isFinite(ax[i]) ||
+        !Number.isFinite(ay[i]) ||
+        Math.abs(x[i]) > 1e7 ||
+        Math.abs(y[i]) > 1e7
+      ) {
+        x[i] = 0;
+        y[i] = 0;
+        vx[i] = 0;
+        vy[i] = 0;
+        ax[i] = 0;
+        ay[i] = 0;
       }
-      const writeIdx = (trailHead[i] + trailCount[i]) % trailLen;
-      const base = i * trailLen;
-      trailX[base + writeIdx] = x[i];
-      trailY[base + writeIdx] = y[i];
-      if (trailCount[i] < maxTrailCap) {
-        trailCount[i]++;
-      } else {
-        trailHead[i] = (trailHead[i] + 1) % trailLen;
+      if (!Number.isFinite(mass[i]) || mass[i] <= 0) mass[i] = 1.0;
+      else if (mass[i] > 1e9) mass[i] = 1e9;
+      if (!Number.isFinite(radius[i]) || radius[i] <= 0) radius[i] = 1.0;
+      else if (radius[i] > 1e4) radius[i] = 1e4;
+
+      const nextX = x[i] + vx[i] * subDt + 0.5 * ax[i] * subDt * subDt;
+      const nextY = y[i] + vy[i] * subDt + 0.5 * ay[i] * subDt * subDt;
+      x[i] = Number.isFinite(nextX) ? Math.max(-1e7, Math.min(1e7, nextX)) : 0;
+      y[i] = Number.isFinite(nextY) ? Math.max(-1e7, Math.min(1e7, nextY)) : 0;
+
+      if (shouldRecordTrail) {
+        if (trailCount[i] > maxTrailCap) {
+          trailHead[i] = (trailHead[i] + (trailCount[i] - maxTrailCap)) % trailLen;
+          trailCount[i] = maxTrailCap;
+        }
+        const writeIdx = (trailHead[i] + trailCount[i]) % trailLen;
+        const base = i * trailLen;
+        trailX[base + writeIdx] = x[i];
+        trailY[base + writeIdx] = y[i];
+        if (trailCount[i] < maxTrailCap) {
+          trailCount[i]++;
+        } else {
+          trailHead[i] = (trailHead[i] + 1) % trailLen;
+        }
       }
     }
-  }
 
-  // 2. Inelastic Schwarzschild / Roche Horizon coalescence
-  if (enableHorizonMergers) {
-    const c2 = Math.max(100, cSpeed * cSpeed);
+    // 2. Inelastic Schwarzschild / Roche Horizon coalescence
+    if (enableHorizonMergers) {
+      const c2 = Math.max(100, safeC * safeC);
+      for (let i = 0; i < state.activeCount; i++) {
+        for (let j = i + 1; j < state.activeCount; j++) {
+          const dx = x[j] - x[i];
+          const dy = y[j] - y[i];
+          const dist = Math.hypot(dx, dy);
+          const rs = (2 * safeG * (mass[i] + mass[j])) / c2;
+          const mergeThreshold = Math.max((radius[i] + radius[j]) * 0.78, Math.min(22, rs * 0.35));
+
+          if (dist < mergeThreshold) {
+            const jIsDominant =
+              isBlackHole[i] !== isBlackHole[j]
+                ? isBlackHole[j] === 1
+                : mass[j] > mass[i];
+            const m1 = Math.max(1e-4, mass[i]);
+            const m2 = Math.max(1e-4, mass[j]);
+            const mTotal = m1 + m2;
+
+            // Always store survivor into lower index i so outer loop index i never shifts
+            x[i] = (x[i] * m1 + x[j] * m2) / mTotal;
+            y[i] = (y[i] * m1 + y[j] * m2) / mTotal;
+            vx[i] = (vx[i] * m1 + vx[j] * m2) / mTotal;
+            vy[i] = (vy[i] * m1 + vy[j] * m2) / mTotal;
+            mass[i] = mTotal;
+            radius[i] = Math.min(28, Math.cbrt(radius[i] ** 3 + radius[j] ** 3));
+            isBlackHole[i] = isBlackHole[i] || isBlackHole[j] || (mTotal >= 25000 ? 1 : 0);
+
+            if (jIsDominant) {
+              colorIdx[i] = colorIdx[j];
+              trailHead[i] = trailHead[j];
+              trailCount[i] = trailCount[j];
+              const dstBase = i * trailLen;
+              const srcBase = j * trailLen;
+              for (let k = 0; k < trailLen; k++) {
+                trailX[dstBase + k] = trailX[srcBase + k];
+                trailY[dstBase + k] = trailY[srcBase + k];
+              }
+            }
+
+            removeBodyAt(state, j);
+            mergedCount++;
+            j--;
+          }
+        }
+      }
+    }
+
+    // 3. Escape-radius culling (exempting central black holes; skip when boundsR <= 0)
+    if (Number.isFinite(boundsR) && boundsR > 0) {
+      const safeBoundsR = Math.min(1e7, boundsR);
+      const boundsR2 = safeBoundsR * safeBoundsR;
+      for (let i = 0; i < state.activeCount; i++) {
+        if (isBlackHole[i] === 0 && x[i] * x[i] + y[i] * y[i] > boundsR2) {
+          removeBodyAt(state, i);
+          i--;
+        }
+      }
+    }
+
+    // 4. Compute new accelerations at x(t+dt) using preallocated scratch buffers
+    const n = state.activeCount;
+    for (let i = 0; i < n; i++) {
+      oldAx[i] = ax[i];
+      oldAy[i] = ay[i];
+    }
+    computeNBodyAccelerations(state, safeG, safeC, safeSoftSq, enable1PN);
+
+    // 5. Symplectic Velocity-Verlet velocity update + velocity clamp + energy calculation
+    totalEnergy = 0;
+    for (let i = 0; i < state.activeCount; i++) {
+      vx[i] += 0.5 * (oldAx[i] + ax[i]) * subDt;
+      vy[i] += 0.5 * (oldAy[i] + ay[i]) * subDt;
+
+      if (!Number.isFinite(vx[i]) || !Number.isFinite(vy[i])) {
+        vx[i] = 0;
+        vy[i] = 0;
+      }
+
+      const sp = Math.hypot(vx[i], vy[i]);
+      if (sp > maxSpeed) {
+        vx[i] = (vx[i] / sp) * maxSpeed;
+        vy[i] = (vy[i] / sp) * maxSpeed;
+      }
+
+      totalEnergy += 0.5 * mass[i] * (vx[i] * vx[i] + vy[i] * vy[i]);
+    }
+
     for (let i = 0; i < state.activeCount; i++) {
       for (let j = i + 1; j < state.activeCount; j++) {
         const dx = x[j] - x[i];
         const dy = y[j] - y[i];
-        const dist = Math.hypot(dx, dy);
-        const rs = (2 * G * (mass[i] + mass[j])) / c2;
-        const mergeThreshold = Math.max((radius[i] + radius[j]) * 0.78, Math.min(22, rs * 0.35));
-
-        if (dist < mergeThreshold) {
-          const primary =
-            isBlackHole[i] !== isBlackHole[j]
-              ? isBlackHole[i]
-                ? i
-                : j
-              : mass[i] >= mass[j]
-                ? i
-                : j;
-          const secondary = primary === i ? j : i;
-          const m1 = mass[primary];
-          const m2 = mass[secondary];
-          const mTotal = m1 + m2;
-
-          x[primary] = (x[primary] * m1 + x[secondary] * m2) / mTotal;
-          y[primary] = (y[primary] * m1 + y[secondary] * m2) / mTotal;
-          vx[primary] = (vx[primary] * m1 + vx[secondary] * m2) / mTotal;
-          vy[primary] = (vy[primary] * m1 + vy[secondary] * m2) / mTotal;
-          mass[primary] = mTotal;
-          radius[primary] = Math.min(28, Math.cbrt(radius[primary] ** 3 + radius[secondary] ** 3));
-          isBlackHole[primary] = isBlackHole[primary] || isBlackHole[secondary] || (mTotal >= 25000 ? 1 : 0);
-
-          removeBodyAt(state, secondary);
-          mergedCount++;
-          j--;
-        }
+        const r = Math.sqrt(dx * dx + dy * dy + safeSoftSq);
+        totalEnergy -= (safeG * mass[i] * mass[j]) / r;
       }
     }
-  }
 
-  // 3. Escape-radius culling (exempting central black holes)
-  const boundsR2 = boundsR * boundsR;
-  for (let i = 0; i < state.activeCount; i++) {
-    if (isBlackHole[i] === 0 && x[i] * x[i] + y[i] * y[i] > boundsR2) {
-      removeBodyAt(state, i);
-      i--;
+    // 6. Gravitational wave quadrupole strain update
+    const strain = computeQuadrupoleStrain(state, safeG, safeC);
+    hPlus = strain.hPlus;
+    hCross = strain.hCross;
+    state.lastStrainHPlus = hPlus;
+    state.lastStrainHCross = hCross;
+    if (shouldRecordTrail) {
+      state.gwStrainHistory[state.gwStrainHead] = hPlus;
+      state.gwStrainHead = (state.gwStrainHead + 1) % state.gwStrainHistory.length;
     }
-  }
-
-  // 4. Compute new accelerations at x(t+dt)
-  const n = state.activeCount;
-  const oldAx = new Float32Array(n);
-  const oldAy = new Float32Array(n);
-  for (let i = 0; i < n; i++) {
-    oldAx[i] = ax[i];
-    oldAy[i] = ay[i];
-  }
-  computeNBodyAccelerations(state, G, cSpeed, softeningSq, enable1PN);
-
-  // 5. Symplectic Velocity-Verlet velocity update + velocity clamp + energy calculation
-  let totalEnergy = 0;
-  for (let i = 0; i < state.activeCount; i++) {
-    vx[i] += 0.5 * (oldAx[i] + ax[i]) * dt;
-    vy[i] += 0.5 * (oldAy[i] + ay[i]) * dt;
-
-    const sp = Math.hypot(vx[i], vy[i]);
-    if (sp > maxSpeed) {
-      vx[i] = (vx[i] / sp) * maxSpeed;
-      vy[i] = (vy[i] / sp) * maxSpeed;
-    }
-
-    totalEnergy += 0.5 * mass[i] * (vx[i] * vx[i] + vy[i] * vy[i]);
-  }
-
-  for (let i = 0; i < state.activeCount; i++) {
-    for (let j = i + 1; j < state.activeCount; j++) {
-      const dx = x[j] - x[i];
-      const dy = y[j] - y[i];
-      const r = Math.sqrt(dx * dx + dy * dy + softeningSq);
-      totalEnergy -= (G * mass[i] * mass[j]) / r;
-    }
-  }
-
-  // 6. Gravitational wave quadrupole strain update
-  const { hPlus, hCross } = computeQuadrupoleStrain(state, G, cSpeed);
-  state.lastStrainHPlus = hPlus;
-  state.lastStrainHCross = hCross;
-  if (recordTrail) {
-    state.gwStrainHistory[state.gwStrainHead] = hPlus;
-    state.gwStrainHead = (state.gwStrainHead + 1) % state.gwStrainHistory.length;
   }
 
   // Track inner planet / binary perihelion angle
@@ -433,7 +547,12 @@ export function stepNBodyVerlet1PN(
     state.precessionAngleRad = Math.atan2(dy, dx);
   }
 
-  return { mergedCount, totalEnergy, hPlus, hCross };
+  return {
+    mergedCount,
+    totalEnergy: Number.isFinite(totalEnergy) ? totalEnergy : 0,
+    hPlus,
+    hCross
+  };
 }
 
 export function predictSlingshotTrajectory(
@@ -445,16 +564,21 @@ export function predictSlingshotTrajectory(
   G: number,
   cSpeed: number,
   steps = 48,
-  dt = 0.25
+  dt = 0.25,
+  outPath?: Float32Array
 ): Float32Array {
-  const path = new Float32Array(steps * 2);
-  let px = startX;
-  let py = startY;
-  let pvx = vx0;
-  let pvy = vy0;
-  const c2 = Math.max(100, cSpeed * cSpeed);
+  const safeSteps = Number.isFinite(steps) ? Math.max(0, Math.min(512, Math.floor(steps))) : 48;
+  const path = outPath && outPath.length >= safeSteps * 2 ? outPath : new Float32Array(safeSteps * 2);
+  let px = Number.isFinite(startX) ? Math.max(-1e7, Math.min(1e7, startX)) : 0;
+  let py = Number.isFinite(startY) ? Math.max(-1e7, Math.min(1e7, startY)) : 0;
+  const safeG = Number.isFinite(G) ? Math.max(-1e6, Math.min(1e6, G)) : 0;
+  const safeC = Number.isFinite(cSpeed) ? Math.max(10, Math.min(1e6, Math.abs(cSpeed))) : 300;
+  let pvx = Number.isFinite(vx0) ? Math.max(-safeC, Math.min(safeC, vx0)) : 0;
+  let pvy = Number.isFinite(vy0) ? Math.max(-safeC, Math.min(safeC, vy0)) : 0;
+  const safeDt = Number.isFinite(dt) && dt > 0 ? Math.min(1.0, dt) : 0.25;
+  const c2 = Math.max(100, safeC * safeC);
 
-  for (let s = 0; s < steps; s++) {
+  for (let s = 0; s < safeSteps; s++) {
     path[s * 2] = px;
     path[s * 2 + 1] = py;
 
@@ -463,23 +587,29 @@ export function predictSlingshotTrajectory(
     const v2 = pvx * pvx + pvy * pvy;
 
     for (let i = 0; i < state.activeCount; i++) {
-      const rx = state.x[i] - px;
-      const ry = state.y[i] - py;
+      const sx = Number.isFinite(state.x[i]) ? state.x[i] : 0;
+      const sy = Number.isFinite(state.y[i]) ? state.y[i] : 0;
+      const rx = sx - px;
+      const ry = sy - py;
       const r2 = rx * rx + ry * ry + 100;
       const r = Math.sqrt(r2);
       const r3 = r2 * r;
-      const m = state.mass[i];
-      const f = (G * m) / r3;
+      const m = Number.isFinite(state.mass[i]) ? Math.max(0, Math.min(1e9, state.mass[i])) : 0;
+      const f = (safeG * m) / r3;
       const rDotV = rx * pvx + ry * pvy;
-      const pn = (G * m) / (c2 * r3);
-      ax += f * rx + pn * (((4 * G * m) / r - v2) * rx + 4 * rDotV * pvx);
-      ay += f * ry + pn * (((4 * G * m) / r - v2) * ry + 4 * rDotV * pvy);
+      const pn = (safeG * m) / (c2 * r3);
+      ax += f * rx + pn * (((4 * safeG * m) / r - v2) * rx + 4 * rDotV * pvx);
+      ay += f * ry + pn * (((4 * safeG * m) / r - v2) * ry + 4 * rDotV * pvy);
     }
 
-    pvx += ax * dt;
-    pvy += ay * dt;
-    px += pvx * dt;
-    py += pvy * dt;
+    if (Number.isFinite(ax) && Number.isFinite(ay)) {
+      pvx = Math.max(-safeC, Math.min(safeC, pvx + ax * safeDt));
+      pvy = Math.max(-safeC, Math.min(safeC, pvy + ay * safeDt));
+      const nextPx = px + pvx * safeDt;
+      const nextPy = py + pvy * safeDt;
+      px = Number.isFinite(nextPx) ? Math.max(-1e7, Math.min(1e7, nextPx)) : px;
+      py = Number.isFinite(nextPy) ? Math.max(-1e7, Math.min(1e7, nextPy)) : py;
+    }
   }
 
   return path;
@@ -491,6 +621,8 @@ export function loadNBodyPreset(
   G = 1.0,
   cSpeed = 120.0
 ): void {
+  G = Number.isFinite(G) && G >= 0 ? Math.min(1e6, G) : 1.0;
+  cSpeed = Number.isFinite(cSpeed) && cSpeed > 0 ? Math.max(10, Math.min(1e6, cSpeed)) : 120.0;
   state.activeCount = 0;
   state.gwStrainHistory.fill(0);
   state.gwStrainHead = 0;

@@ -248,37 +248,33 @@ const labels = {
     type PaletteName,
   } from '../../utils/sandboxes/reactionDiffusionCore.ts';
 
-  let rafId: number | null = null;
-  let onMouseMove: ((e: MouseEvent | PointerEvent) => void) | null = null;
-  let onMouseUp: (() => void) | null = null;
-  let onResize: (() => void) | null = null;
+  let activeCleanup: (() => void) | null = null;
 
   function initReactionDiffusion() {
-    const container = document.getElementById('rd-container');
-    const canvas = document.getElementById('rd-canvas') as HTMLCanvasElement;
-    if (!container || !canvas) return;
+    const rawContainer = document.getElementById('rd-container');
+    const rawCanvas = document.getElementById('rd-canvas') as HTMLCanvasElement | null;
+    if (!rawContainer || !rawCanvas) return;
+    const container: HTMLElement = rawContainer;
+    const canvas: HTMLCanvasElement = rawCanvas;
     if ((container as any).__sandboxBooted) return;
+    if (activeCleanup) activeCleanup();
+
+    const rawCtx = canvas.getContext('2d');
+    if (!rawCtx) return;
+    const ctx: CanvasRenderingContext2D = rawCtx;
+    const offscreen = document.createElement('canvas');
+    offscreen.width = 160;
+    offscreen.height = 120;
+    const rawOffCtx = offscreen.getContext('2d');
+    if (!rawOffCtx) return;
+    const offCtx: CanvasRenderingContext2D = rawOffCtx;
     (container as any).__sandboxBooted = true;
 
-    if (rafId !== null) cancelAnimationFrame(rafId);
-    if (onMouseMove) {
-      window.removeEventListener('mousemove', onMouseMove);
-      window.removeEventListener('pointermove', onMouseMove);
-      onMouseMove = null;
-    }
-    if (onMouseUp) {
-      window.removeEventListener('mouseup', onMouseUp);
-      window.removeEventListener('pointerup', onMouseUp);
-      window.removeEventListener('pointercancel', onMouseUp);
-      onMouseUp = null;
-    }
-    if (onResize) {
-      window.removeEventListener('resize', onResize);
-      onResize = null;
-    }
-
-    const ctx = canvas.getContext('2d');
-    if (!ctx) return;
+    let rafId: number | null = null;
+    let destroyed = false;
+    let onPointerMove: ((e: PointerEvent) => void) | null = null;
+    let onPointerUp: (() => void) | null = null;
+    let onResize: (() => void) | null = null;
     canvas.style.touchAction = 'none';
 
     const pauseLabel = container.getAttribute('data-pause-label') || 'PAUSE';
@@ -551,45 +547,41 @@ const labels = {
 
     canvas.addEventListener('contextmenu', (e) => e.preventDefault());
     canvas.addEventListener('pointerdown', (e) => {
+      if (e.pointerType === 'mouse' && e.button !== 0 && e.button !== 2) return;
       isMouseDown = true;
       activeStrokeErase = brushEraseMode || e.button === 2 || e.buttons === 2 || e.altKey;
       paint(e.clientX, e.clientY, activeStrokeErase);
-      try {
-        canvas.setPointerCapture(e.pointerId);
-      } catch {}
+      if (e.isTrusted) {
+        canvas.setPointerCapture?.(e.pointerId);
+      }
     });
 
-    onMouseMove = (e: MouseEvent | PointerEvent) => {
+    onPointerMove = (e: PointerEvent) => {
       if (!isMouseDown) return;
       const shouldErase = activeStrokeErase || brushEraseMode || e.altKey || e.buttons === 2;
       paint(e.clientX, e.clientY, shouldErase);
     };
-    window.addEventListener('mousemove', onMouseMove);
-    window.addEventListener('pointermove', onMouseMove);
+    window.addEventListener('pointermove', onPointerMove);
 
-    onMouseUp = () => {
+    onPointerUp = () => {
       isMouseDown = false;
       activeStrokeErase = false;
     };
-    window.addEventListener('mouseup', onMouseUp);
-    window.addEventListener('pointerup', onMouseUp);
-    window.addEventListener('pointercancel', onMouseUp);
+    window.addEventListener('pointerup', onPointerUp);
+    window.addEventListener('pointercancel', onPointerUp);
+    canvas.addEventListener('lostpointercapture', onPointerUp);
 
     // Offscreen render buffer at native 160x120 resolution
-    const offscreen = document.createElement('canvas');
-    offscreen.width = W;
-    offscreen.height = H;
-    const offCtx = offscreen.getContext('2d');
-    const imgData = offCtx ? offCtx.createImageData(W, H) : ctx.createImageData(W, H);
+    const imgData = offCtx.createImageData(W, H);
     const data32 = new Uint32Array(imgData.data.buffer);
 
     let cssW = 0;
     let cssH = 0;
 
+    const resizeHost = canvas.parentElement || container;
     function resize() {
-      const host = canvas.parentElement || container;
-      const rect = host?.getBoundingClientRect();
-      if (!rect || !rect.width || !rect.height) return;
+      const rect = resizeHost.getBoundingClientRect();
+      if (rect.width <= 0 || rect.height <= 0) return;
       cssW = rect.width;
       cssH = rect.height;
       const dpr = Math.min(window.devicePixelRatio || 1, 2);
@@ -600,13 +592,20 @@ const labels = {
     resize();
     onResize = resize;
     window.addEventListener('resize', onResize);
+    const resizeObserver = typeof ResizeObserver !== 'undefined'
+      ? new ResizeObserver(() => {
+          if (!destroyed) resize();
+        })
+      : null;
+    resizeObserver?.observe(resizeHost);
+
+    const stepOptions = { anisotropy: 0, spatialPhaseMap: false };
 
     function step() {
       if (isPlusMode && (anisotropy !== 0 || spatialPhaseMap)) {
-        stepGrayScott(u, v, nextU, nextV, W, H, Du, Dv, F, k, 1.0, {
-          anisotropy,
-          spatialPhaseMap,
-        });
+        stepOptions.anisotropy = anisotropy;
+        stepOptions.spatialPhaseMap = spatialPhaseMap;
+        stepGrayScott(u, v, nextU, nextV, W, H, Du, Dv, F, k, 1.0, stepOptions);
       } else {
         stepGrayScott(u, v, nextU, nextV, W, H, Du, Dv, F, k, 1.0);
       }
@@ -615,64 +614,88 @@ const labels = {
       const swapV = v; v = nextV; nextV = swapV;
     }
 
-    function render() {
+    const RD_FRAME_MS = 1000 / 60;
+    let rdAcc = 0;
+    let lastRdStep = performance.now();
+
+    function render(now = performance.now()) {
+      if (destroyed) return;
       rafId = requestAnimationFrame(render);
-      const w = cssW || canvas.clientWidth || canvas.width;
-      const h = cssH || canvas.clientHeight || canvas.height;
-      if (!w || !h) return;
+      const w = cssW || canvas!.clientWidth || canvas!.width;
+      const h = cssH || canvas!.clientHeight || canvas!.height;
+      if (w <= 0 || h <= 0) return;
 
       if (isRunning) {
-        if (isPlusMode && autoMutate && !spatialPhaseMap) {
-          mutateTick += 0.012;
-          F = Math.max(0.018, Math.min(0.078, 0.042 + Math.sin(mutateTick) * 0.016));
-          k = Math.max(0.052, Math.min(0.066, 0.061 + Math.cos(mutateTick * 0.73) * 0.004));
-          if (fSlider) fSlider.value = F.toFixed(4);
-          if (kSlider) kSlider.value = k.toFixed(4);
-          if (fVal) fVal.textContent = F.toFixed(4);
-          if (kVal) kVal.textContent = k.toFixed(4);
-        }
+        let frameMs = now - lastRdStep;
+        lastRdStep = now;
+        if (!Number.isFinite(frameMs) || frameMs < 0) frameMs = RD_FRAME_MS;
+        if (frameMs > 250) frameMs = 250;
+        rdAcc += frameMs;
+        let frames = 0;
+        while (rdAcc >= RD_FRAME_MS && frames < 4) {
+          if (isPlusMode && autoMutate && !spatialPhaseMap) {
+            mutateTick += 0.012;
+            F = Math.max(0.018, Math.min(0.078, 0.042 + Math.sin(mutateTick) * 0.016));
+            k = Math.max(0.052, Math.min(0.066, 0.061 + Math.cos(mutateTick * 0.73) * 0.004));
+            if (fSlider) fSlider.value = F.toFixed(4);
+            if (kSlider) kSlider.value = k.toFixed(4);
+            if (fVal) fVal.textContent = F.toFixed(4);
+            if (kVal) kVal.textContent = k.toFixed(4);
+          }
 
-        for (let s = 0; s < 8; s++) {
-          step();
+          for (let s = 0; s < 8; s++) {
+            step();
+          }
+          rdAcc -= RD_FRAME_MS;
+          frames++;
         }
+        if (frames === 4) rdAcc = 0;
+      } else {
+        lastRdStep = now;
       }
 
       const lut = currentLut;
       for (let i = 0; i < size; i++) {
         const diff = u[i] - v[i];
-        const clamped = diff <= 0 ? 0 : diff >= 1 ? 255 : (diff * 255) | 0;
+        const clamped = !(diff > 0) ? 0 : diff >= 1 ? 255 : (diff * 255) | 0;
         data32[i] = lut[clamped];
       }
 
-      if (offCtx && ctx) {
-        offCtx.putImageData(imgData, 0, 0);
-        ctx.imageSmoothingEnabled = true;
-        ctx.drawImage(offscreen, 0, 0, w, h);
-      }
+      offCtx.putImageData(imgData, 0, 0);
+      ctx.imageSmoothingEnabled = true;
+      ctx.drawImage(offscreen, 0, 0, w, h);
     }
 
     rafId = requestAnimationFrame(render);
 
     const cleanup = () => {
-      if (rafId !== null) cancelAnimationFrame(rafId);
+      if (destroyed) return;
+      destroyed = true;
+      if (rafId !== null) {
+        cancelAnimationFrame(rafId);
+        rafId = null;
+      }
+      resizeObserver?.disconnect();
       window.removeEventListener('keydown', onKeyDown);
       container.removeEventListener('sandbox:plus-toggle', onPlusToggle);
-      if (onMouseMove) {
-        window.removeEventListener('mousemove', onMouseMove);
-        window.removeEventListener('pointermove', onMouseMove);
-        onMouseMove = null;
+      if (onPointerMove) {
+        window.removeEventListener('pointermove', onPointerMove);
+        onPointerMove = null;
       }
-      if (onMouseUp) {
-        window.removeEventListener('mouseup', onMouseUp);
-        window.removeEventListener('pointerup', onMouseUp);
-        window.removeEventListener('pointercancel', onMouseUp);
-        onMouseUp = null;
+      if (onPointerUp) {
+        window.removeEventListener('pointerup', onPointerUp);
+        window.removeEventListener('pointercancel', onPointerUp);
+        onPointerUp = null;
       }
       if (onResize) {
         window.removeEventListener('resize', onResize);
         onResize = null;
       }
+      document.removeEventListener('astro:before-swap', cleanup);
+      (container as any).__sandboxBooted = false;
+      if (activeCleanup === cleanup) activeCleanup = null;
     };
+    activeCleanup = cleanup;
     document.addEventListener('astro:before-swap', cleanup, { once: true });
   }
 

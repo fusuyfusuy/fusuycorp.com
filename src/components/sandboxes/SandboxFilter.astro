@@ -38,6 +38,8 @@ const categories = isEn ? CATEGORY_DEFINITIONS.en : CATEGORY_DEFINITIONS.tr;
 </div>
 
 <script>
+  let filterCleanup: (() => void) | null = null;
+
   function initSandboxFilter() {
     const group = document.getElementById('sandbox-category-group');
     const countDisplay = document.getElementById('sandbox-results-count');
@@ -47,8 +49,8 @@ const categories = isEn ? CATEGORY_DEFINITIONS.en : CATEGORY_DEFINITIONS.tr;
     if (group.dataset.initialized === 'true') return;
     group.dataset.initialized = 'true';
 
-    group.addEventListener('click', (e) => {
-      const target = (e.target as HTMLElement).closest('.sandbox-cat-btn') as HTMLButtonElement | null;
+    const onClick = (e: Event) => {
+      const target = (e.target as HTMLElement | null)?.closest('.sandbox-cat-btn') as HTMLButtonElement | null;
       if (!target) return;
 
       const category = target.getAttribute('data-category') || 'all';
@@ -81,7 +83,18 @@ const categories = isEn ? CATEGORY_DEFINITIONS.en : CATEGORY_DEFINITIONS.tr;
       if (countDisplay) {
         countDisplay.textContent = visibleCount.toString();
       }
-    });
+    };
+
+    group.addEventListener('click', onClick);
+    if (filterCleanup) filterCleanup();
+    const teardown = () => {
+      group.removeEventListener('click', onClick);
+      document.removeEventListener('astro:before-swap', teardown);
+      delete group.dataset.initialized;
+      if (filterCleanup === teardown) filterCleanup = null;
+    };
+    filterCleanup = teardown;
+    document.addEventListener('astro:before-swap', teardown, { once: true });
   }
 
   // Bind on load and view transition swap

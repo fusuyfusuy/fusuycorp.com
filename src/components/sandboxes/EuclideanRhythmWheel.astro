@@ -236,7 +236,6 @@ const labels = {
   let audioCtx: AudioContext | null = null;
   let masterGain: GainNode | null = null;
   let masterLimiter: DynamicsCompressorNode | null = null;
-  let noiseBuffer: AudioBuffer | null = null;
   let onResize: (() => void) | null = null;
 
   function initEuclidean() {
@@ -315,6 +314,51 @@ const labels = {
       });
     }
 
+    // Audio & Lookahead Clock State (hoisted so live UI controls re-anchor cleanly)
+    let isPlaying = false;
+    let bpm = 128;
+    let songStartAudio = 0;
+    let schedulerId: number | null = null;
+    const LOOKAHEAD_MS = 25;
+    const HORIZON_S = 0.12;
+
+    function cycleDurationSec() {
+      const b = Number.isFinite(bpm) && bpm > 0 ? bpm : 128;
+      return (60 / b) * 4;
+    }
+
+    function reanchorPlaybackClock(nextBpm?: number) {
+      const clampedBpm =
+        nextBpm !== undefined && Number.isFinite(nextBpm)
+          ? Math.max(30, Math.min(300, nextBpm))
+          : bpm;
+      if (!isPlaying || !audioCtx) {
+        bpm = clampedBpm;
+        return;
+      }
+      const now = audioCtx.currentTime;
+      const oldCycle = cycleDurationSec();
+      const elapsed = now - songStartAudio;
+      const progress = elapsed >= 0 && oldCycle > 0 ? (elapsed % oldCycle) / oldCycle : 0;
+      bpm = clampedBpm;
+      const newCycle = cycleDurationSec();
+      if (elapsed >= 0) {
+        songStartAudio = now - progress * newCycle;
+      }
+      const newElapsed = now - songStartAudio;
+      for (const t of tracks) {
+        const stepDur = newCycle / t.steps;
+        if (newElapsed < 0) {
+          t.schedStep = 0;
+          t.nextTime = songStartAudio;
+        } else {
+          const nextStepTotal = Math.floor(newElapsed / stepDur) + 1;
+          t.schedStep = nextStepTotal % t.steps;
+          t.nextTime = songStartAudio + nextStepTotal * stepDur;
+        }
+      }
+    }
+
     controls.forEach((c) => {
       const hEl = document.getElementById(c.h) as HTMLInputElement | null;
       const sEl = document.getElementById(c.s) as HTMLInputElement | null;
@@ -338,6 +382,7 @@ const labels = {
         tracks[c.idx].schedStep = tracks[c.idx].schedStep % tracks[c.idx].steps;
         updatePatterns();
         syncControlReadouts();
+        reanchorPlaybackClock();
       });
     });
 
@@ -397,7 +442,7 @@ const labels = {
           tracks[idx].rotation = tCfg.rotation;
           tracks[idx].schedStep = tracks[idx].schedStep % tCfg.steps;
         });
-        bpm = cfg.bpm;
+        reanchorPlaybackClock(cfg.bpm);
         if (bpmSlider) bpmSlider.value = String(bpm);
         if (bpmVal) bpmVal.textContent = String(bpm);
         setKitUI(cfg.kit);
@@ -423,6 +468,7 @@ const labels = {
       });
       updatePatterns();
       syncControlReadouts();
+      reanchorPlaybackClock();
     });
 
     muteAllBtn?.addEventListener('click', () => {
@@ -439,14 +485,11 @@ const labels = {
       });
     });
 
-    // Audio Engine Setup
-    let isPlaying = false;
-    let bpm = 128;
-
+    // Audio Engine Controls
     bpmSlider?.addEventListener('input', () => {
       const bv = parseInt(bpmSlider.value, 10);
       if (!Number.isFinite(bv)) return;
-      bpm = Math.max(30, Math.min(300, bv));
+      reanchorPlaybackClock(bv);
       if (bpmVal) bpmVal.textContent = String(bpm);
     });
 
@@ -496,19 +539,24 @@ const labels = {
         masterLimiter.connect(audioCtx.destination);
 
         // Prewarm default kit buffers
-        noiseBuffer = getVoiceBuffer(audioCtx, 'SNARE', activeKit, 0);
+        getVoiceBuffer(audioCtx, 'SNARE', activeKit, 0);
       }
       if (audioCtx.state === 'suspended') {
-        audioCtx.resume().catch(() => {});
+        void audioCtx.resume();
       }
       return audioCtx;
     }
 
+    const activeVoiceCleanups = new Set<() => void>();
+    function stopActiveVoices() {
+      for (const cleanupVoice of Array.from(activeVoiceCleanups)) {
+        cleanupVoice();
+      }
+    }
+
     function disconnectAll(...nodes: AudioNode[]) {
       for (const n of nodes) {
-        try {
-          n.disconnect();
-        } catch {}
+        n.disconnect();
       }
     }
 
@@ -518,11 +566,12 @@ const labels = {
       }
       if (!audioCtx || !masterGain) return;
       if (audioCtx.state === 'suspended') {
-        audioCtx.resume().catch(() => {});
+        void audioCtx.resume();
       }
 
       const now = audioCtx.currentTime;
-      const t = Math.max(now, time);
+      const t = Math.max(now, Number.isFinite(time) ? time : now);
+      const nyquistGuard = audioCtx.sampleRate * 0.45;
 
       const src = audioCtx.createBufferSource();
       const buf = getVoiceBuffer(audioCtx, type, activeKit, stepIdx);
@@ -535,44 +584,51 @@ const labels = {
         gain.gain.setValueAtTime(0.35, t);
         gain.gain.exponentialRampToValueAtTime(0.001, t + dur);
       } else if (type === 'SNARE') {
-        const oscGain = gain;
-        const noiseGain = gain;
-        oscGain.gain.setValueAtTime(0.20, t);
-        noiseGain.gain.setValueAtTime(0.22, t);
-        noiseGain.gain.exponentialRampToValueAtTime(0.001, t + dur);
+        gain.gain.setValueAtTime(0.22, t);
+        gain.gain.exponentialRampToValueAtTime(0.001, t + dur);
       } else if (type === 'HIHAT') {
         gain.gain.setValueAtTime(0.18, t);
         gain.gain.exponentialRampToValueAtTime(0.001, t + dur);
       } else if (type === 'BASS') {
         const filter = audioCtx.createBiquadFilter();
         filter.type = 'lowpass';
-        filter.frequency.setValueAtTime(2400, t);
-        filter.frequency.exponentialRampToValueAtTime(380, t + Math.min(0.16, dur));
+        filter.frequency.setValueAtTime(Math.min(nyquistGuard, 2400), t);
+        filter.frequency.exponentialRampToValueAtTime(Math.min(nyquistGuard, 380), t + Math.min(0.16, dur));
         filter.Q.setValueAtTime(2.2, t);
         gain.gain.setValueAtTime(0.22, t);
         gain.gain.exponentialRampToValueAtTime(0.001, t + dur);
         src.connect(filter);
         filter.connect(gain);
         gain.connect(masterGain);
-        src.onended = () => disconnectAll(src, filter, gain);
         src.start(t);
+        let cleaned = false;
+        const cleanupVoice = () => {
+          if (cleaned) return;
+          cleaned = true;
+          activeVoiceCleanups.delete(cleanupVoice);
+          src.onended = null;
+          src.stop();
+          disconnectAll(src, filter, gain);
+        };
+        activeVoiceCleanups.add(cleanupVoice);
+        src.onended = cleanupVoice;
         return;
       }
 
       src.connect(gain);
       gain.connect(masterGain);
-      src.onended = () => disconnectAll(src, gain);
       src.start(t);
-    }
-
-    // Lookahead scheduler state (audio-clock driven, per-track polyrhythm)
-    let songStartAudio = 0;
-    let schedulerId: number | null = null;
-    const LOOKAHEAD_MS = 25;
-    const HORIZON_S = 0.12;
-    function cycleDurationSec() {
-      const b = Number.isFinite(bpm) && bpm > 0 ? bpm : 128;
-      return (60 / b) * 4;
+      let cleaned = false;
+      const cleanupVoice = () => {
+        if (cleaned) return;
+        cleaned = true;
+        activeVoiceCleanups.delete(cleanupVoice);
+        src.onended = null;
+        src.stop();
+        disconnectAll(src, gain);
+      };
+      activeVoiceCleanups.add(cleanupVoice);
+      src.onended = cleanupVoice;
     }
 
     function schedulerTick() {
@@ -621,6 +677,7 @@ const labels = {
           clearInterval(schedulerId);
           schedulerId = null;
         }
+        stopActiveVoices();
         if (playBtn) {
           playBtn.textContent = playBtn.getAttribute('data-label-play') || 'PLAY';
           playBtn.className =
@@ -690,10 +747,10 @@ const labels = {
     canvas.style.touchAction = 'none';
     canvas.addEventListener('pointerdown', onCanvasTap);
 
+    const hostEl = canvas.parentElement || container;
     function resize() {
-      const host = canvas.parentElement || container;
-      const rect = host?.getBoundingClientRect();
-      if (!rect) return;
+      const rect = hostEl?.getBoundingClientRect();
+      if (!rect || rect.width <= 0 || rect.height <= 0) return;
       const dpr = Math.min(window.devicePixelRatio || 1, 2);
       canvas.width = Math.max(1, Math.round(rect.width * dpr));
       canvas.height = Math.max(1, Math.round(rect.height * dpr));
@@ -701,6 +758,10 @@ const labels = {
     resize();
     onResize = resize;
     window.addEventListener('resize', onResize);
+    const resizeObserver = typeof ResizeObserver !== 'undefined' && hostEl
+      ? new ResizeObserver(() => resize())
+      : null;
+    resizeObserver?.observe(hostEl);
 
     // Preallocated Float32Array unit-circle coordinates for step nodes
     const nodeCoords = new Float32Array(64 * 2);
@@ -708,7 +769,7 @@ const labels = {
     function draw() {
       const w = canvas.width;
       const h = canvas.height;
-      if (!w || !h) {
+      if (canvas.clientWidth <= 0 || canvas.clientHeight <= 0 || !w || !h) {
         rafId = requestAnimationFrame(draw);
         return;
       }
@@ -862,8 +923,9 @@ const labels = {
 
     const onKeyDown = (e: KeyboardEvent) => {
       if (e.key === 'Tab') {
+        if (e.ctrlKey || e.metaKey || e.altKey) return;
         const target = e.target as HTMLElement | null;
-        if (target && (target.tagName === 'INPUT' || target.tagName === 'TEXTAREA' || target.tagName === 'SELECT')) return;
+        if (target && (target.tagName === 'INPUT' || target.tagName === 'TEXTAREA' || target.tagName === 'SELECT' || target.isContentEditable)) return;
         e.preventDefault();
         toggleHud();
       }
@@ -871,35 +933,39 @@ const labels = {
     window.addEventListener('keydown', onKeyDown);
 
     const cleanup = () => {
-      if (rafId !== null) cancelAnimationFrame(rafId);
+      document.removeEventListener('astro:before-swap', cleanup);
+      isPlaying = false;
+      if (rafId !== null) {
+        cancelAnimationFrame(rafId);
+        rafId = null;
+      }
       if (schedulerId !== null) {
         clearInterval(schedulerId);
         schedulerId = null;
       }
       window.removeEventListener('keydown', onKeyDown);
       canvas.removeEventListener('pointerdown', onCanvasTap);
-      if (masterGain) {
-        try {
-          masterGain.disconnect();
-        } catch {}
-        masterGain = null;
-      }
-      if (masterLimiter) {
-        try {
-          masterLimiter.disconnect();
-        } catch {}
-        masterLimiter = null;
-      }
-      if (audioCtx) {
-        audioCtx.close().catch(() => {});
-        audioCtx = null;
-        noiseBuffer = null;
-      }
-      voiceBankCache.clear();
       if (onResize) {
         window.removeEventListener('resize', onResize);
         onResize = null;
       }
+      resizeObserver?.disconnect();
+      stopActiveVoices();
+      if (masterGain) {
+        masterGain.disconnect();
+        masterGain = null;
+      }
+      if (masterLimiter) {
+        masterLimiter.disconnect();
+        masterLimiter = null;
+      }
+      const ctxToClose = audioCtx;
+      audioCtx = null;
+      if (ctxToClose && ctxToClose.state !== 'closed') {
+        void ctxToClose.close();
+      }
+      voiceBankCache.clear();
+      (container as any).__sandboxBooted = false;
     };
     document.addEventListener('astro:before-swap', cleanup, { once: true });
   }

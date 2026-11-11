@@ -252,7 +252,7 @@ const labels = {
   let audioCtx: AudioContext | null = null;
   let onResize: (() => void) | null = null;
   let onMouseUp: (() => void) | null = null;
-  let onMouseMove: ((e: MouseEvent) => void) | null = null;
+  let onMouseMove: ((e: PointerEvent) => void) | null = null;
 
   // Precomputed 64-bin color palette LUTs (zero string allocation inside hot loop)
   const PALETTE_BUCKETS = 64;
@@ -289,24 +289,25 @@ const labels = {
 
   function initStrangeAttractor() {
     const container = document.getElementById('attractor-container');
-    const canvas = document.getElementById('attractor-canvas') as HTMLCanvasElement;
+    const canvas = document.getElementById('attractor-canvas') as HTMLCanvasElement | null;
     if (!container || !canvas) return;
-    if (((container ?? canvas) as any).__sandboxBooted) return;
-    ((container ?? canvas) as any).__sandboxBooted = true;
+    if ((container as any).__sandboxBooted) return;
+    (container as any).__sandboxBooted = true;
 
-    if (rafId !== null) cancelAnimationFrame(rafId);
+    if (rafId !== null) {
+      cancelAnimationFrame(rafId);
+      rafId = null;
+    }
     if (onResize) {
       window.removeEventListener('resize', onResize);
       onResize = null;
     }
     if (onMouseUp) {
-      window.removeEventListener('mouseup', onMouseUp);
       window.removeEventListener('pointerup', onMouseUp);
       window.removeEventListener('pointercancel', onMouseUp);
       onMouseUp = null;
     }
     if (onMouseMove) {
-      window.removeEventListener('mousemove', onMouseMove);
       window.removeEventListener('pointermove', onMouseMove);
       onMouseMove = null;
     }
@@ -322,9 +323,10 @@ const labels = {
     let width = 0;
     let height = 0;
     function resize() {
+      if (!canvas || !container) return;
       const host = canvas.parentElement || container;
       const rect = host?.getBoundingClientRect();
-      if (!rect || !rect.width || !rect.height) return;
+      if (!rect || rect.width <= 0 || rect.height <= 0) return;
       const dpr = Math.min(window.devicePixelRatio || 1, 2);
       canvas.width = Math.max(1, Math.round(rect.width * dpr));
       canvas.height = Math.max(1, Math.round(rect.height * dpr));
@@ -347,19 +349,18 @@ const labels = {
     let lastMouseX = 0;
     let lastMouseY = 0;
 
-    canvas.addEventListener('pointerdown', (e) => {
+    const onCanvasPointerDown = (e: PointerEvent) => {
       isDragging = true;
       lastMouseX = e.clientX;
       lastMouseY = e.clientY;
-      try { canvas.setPointerCapture(e.pointerId); } catch {}
-    });
+    };
+    canvas.addEventListener('pointerdown', onCanvasPointerDown);
 
     onMouseUp = () => { isDragging = false; };
-    window.addEventListener('mouseup', onMouseUp);
     window.addEventListener('pointerup', onMouseUp);
     window.addEventListener('pointercancel', onMouseUp);
 
-    onMouseMove = (e: MouseEvent) => {
+    onMouseMove = (e: PointerEvent) => {
       if (!isDragging) return;
       const dx = e.clientX - lastMouseX;
       const dy = e.clientY - lastMouseY;
@@ -368,14 +369,14 @@ const labels = {
       lastMouseX = e.clientX;
       lastMouseY = e.clientY;
     };
-    window.addEventListener('mousemove', onMouseMove);
     window.addEventListener('pointermove', onMouseMove);
 
-    canvas.addEventListener('wheel', (e) => {
+    const onCanvasWheel = (e: WheelEvent) => {
       e.preventDefault();
       zoom *= e.deltaY > 0 ? 0.92 : 1.08;
       zoom = Math.max(0.2, Math.min(zoom, 5.0));
-    }, { passive: false });
+    };
+    canvas.addEventListener('wheel', onCanvasWheel, { passive: false });
 
     // Simulation Parameters
     let currentType: AttractorType = 'aizawa';
@@ -391,6 +392,7 @@ const labels = {
     const MAX_PARTICLES = 3000;
     const pData = new Float32Array(MAX_PARTICLES * 4);
     const prevZ = new Float32Array(MAX_PARTICLES);
+    const prevXY = new Float32Array(MAX_PARTICLES * 2);
     const centerOff = new Float64Array(3);
     let activeCount = 0;
 
@@ -482,9 +484,40 @@ const labels = {
     let limiterNode: DynamicsCompressorNode | null = null;
     let isAudioOn = false;
 
+    function teardownAudioNodes() {
+      isAudioOn = false;
+      if (osc1) {
+        osc1.stop();
+        osc1.disconnect();
+        osc1 = null;
+      }
+      if (osc2) {
+        osc2.stop();
+        osc2.disconnect();
+        osc2 = null;
+      }
+      if (filterNode) {
+        filterNode.disconnect();
+        filterNode = null;
+      }
+      if (gainNode) {
+        gainNode.disconnect();
+        gainNode = null;
+      }
+      if (limiterNode) {
+        limiterNode.disconnect();
+        limiterNode = null;
+      }
+      if (audioCtx) {
+        if (audioCtx.state !== 'closed') void audioCtx.close();
+        audioCtx = null;
+      }
+    }
+
     function toggleAudio() {
       if (!audioCtx) {
         const AudioContextClass = window.AudioContext || (window as any).webkitAudioContext;
+        if (!AudioContextClass) return;
         audioCtx = new AudioContextClass();
 
         limiterNode = audioCtx.createDynamicsCompressor();
@@ -519,7 +552,7 @@ const labels = {
       }
 
       if (audioCtx.state === 'suspended') {
-        audioCtx.resume();
+        void audioCtx.resume();
       }
 
       isAudioOn = !isAudioOn;
@@ -571,10 +604,16 @@ const labels = {
       });
     });
 
-    const onPlusToggle = (e: any) => {
-      const active = Boolean(
-        e?.detail?.active ?? (container.getAttribute('data-plus-active') === 'true'),
-      );
+    const onPlusToggle = (e: Event) => {
+      if (e.currentTarget === window && e.target instanceof Node && container.contains(e.target)) {
+        return;
+      }
+      const detail = (e as CustomEvent).detail;
+      if (detail?.slug && detail.slug !== 'strange-attractors' && detail.slug !== 'strange-attractors-3d') return;
+      const active =
+        detail && typeof detail.active === 'boolean'
+          ? detail.active
+          : container.getAttribute('data-plus-active') === 'true';
       plusBadge?.classList.toggle('hidden', !active);
       if (plusPanel) {
         plusPanel.classList.toggle('bg-[#fff0f6]', active);
@@ -588,6 +627,9 @@ const labels = {
     };
     container.addEventListener('sandbox:plus-toggle', onPlusToggle);
     window.addEventListener('sandbox:plus-toggle', onPlusToggle);
+    if (container.getAttribute('data-plus-active') === 'true') {
+      onPlusToggle(new CustomEvent('sandbox:plus-toggle', { detail: { active: true } }));
+    }
 
     // Preset Hookups
     document.querySelectorAll('.attractor-preset').forEach((btn) => {
@@ -759,6 +801,13 @@ const labels = {
       const subDt = dt / subSteps;
 
       for (let s = 0; s < subSteps; s++) {
+        if (currentRegime === 'poincare') {
+          for (let i = 0; i < activeCount; i++) {
+            prevXY[i * 2] = pData[i * 4];
+            prevXY[i * 2 + 1] = pData[i * 4 + 1];
+          }
+        }
+
         totalVel += stepParticleSwarmRK4(pData, prevZ, activeCount, currentType, subDt, chaosMod);
 
         // Record Poincaré Z-section punctures when particles cross z = zSectionPlane
@@ -766,10 +815,16 @@ const labels = {
           for (let i = 0; i < activeCount; i++) {
             const z0 = prevZ[i];
             const z1 = pData[i * 4 + 2];
-            if ((z0 - zSectionPlane) * (z1 - zSectionPlane) <= 0 && z0 !== z1) {
-              const t = (zSectionPlane - z0) / (z1 - z0);
-              const px = pData[i * 4];
-              const py = pData[i * 4 + 1];
+            if (
+              (z0 - zSectionPlane) * (z1 - zSectionPlane) <= 0 &&
+              z0 !== z1 &&
+              Math.abs(z1 - z0) < 25
+            ) {
+              const t = Math.max(0, Math.min(1, (zSectionPlane - z0) / (z1 - z0)));
+              const x0 = prevXY[i * 2];
+              const y0 = prevXY[i * 2 + 1];
+              const px = x0 + t * (pData[i * 4] - x0);
+              const py = y0 + t * (pData[i * 4 + 1] - y0);
               const pIdx = poincareWriteIdx * 3;
               poincarePts[pIdx] = px;
               poincarePts[pIdx + 1] = py;
@@ -785,10 +840,20 @@ const labels = {
       if (currentRegime === 'lyapunov') {
         const resA = stepAttractorRK4(currentType, twinAx, twinAy, twinAz, dt, chaosMod);
         const resB = stepAttractorRK4(currentType, twinBx, twinBy, twinBz, dt, chaosMod);
-        if (Number.isFinite(resA.x) && Math.abs(resA.x) < 200) {
+        if (
+          Number.isFinite(resA.x + resA.y + resA.z) &&
+          Math.abs(resA.x) < 200 &&
+          Math.abs(resA.y) < 200 &&
+          Math.abs(resA.z) < 200
+        ) {
           twinAx = resA.x; twinAy = resA.y; twinAz = resA.z;
         }
-        if (Number.isFinite(resB.x) && Math.abs(resB.x) < 200) {
+        if (
+          Number.isFinite(resB.x + resB.y + resB.z) &&
+          Math.abs(resB.x) < 200 &&
+          Math.abs(resB.y) < 200 &&
+          Math.abs(resB.z) < 200
+        ) {
           twinBx = resB.x; twinBy = resB.y; twinBz = resB.z;
         }
         const tIdx = twinHead * 3;
@@ -860,7 +925,10 @@ const labels = {
             const z1 = qx * sinY + qz * cosY;
             const y2 = qy * cosX - z1 * sinX;
             const z2 = qy * sinX + z1 * cosX;
-            if (z2 <= -550) continue;
+            if (z2 <= -550) {
+              started = false;
+              continue;
+            }
             const p = 600 / (600 + z2);
             const sx = cx + x1 * baseScale * p;
             const sy = cy - y2 * baseScale * p;
@@ -936,12 +1004,14 @@ const labels = {
       }
 
       if (isAudioOn && audioCtx && osc1 && osc2 && Number.isFinite(avgSpeed)) {
-        const targetFreq1 = 110 + (avgSpeed * 8.5) % 660;
-        const targetFreq2 = 165 + (avgSpeed * 12.7) % 880;
+        const nyquist = Math.max(20, audioCtx.sampleRate * 0.45);
+        const clampedSpd = Math.max(0, Math.min(1e4, avgSpeed));
+        const targetFreq1 = Math.max(20, Math.min(nyquist, 110 + (clampedSpd * 8.5) % 660));
+        const targetFreq2 = Math.max(20, Math.min(nyquist, 165 + (clampedSpd * 12.7) % 880));
         osc1.frequency.setTargetAtTime(targetFreq1, audioCtx.currentTime, 0.05);
         osc2.frequency.setTargetAtTime(targetFreq2, audioCtx.currentTime, 0.05);
         if (filterNode) {
-          const cutoff = Math.min(4200, Math.max(300, 450 + avgSpeed * 45));
+          const cutoff = Math.max(20, Math.min(nyquist, Math.min(4200, Math.max(300, 450 + clampedSpd * 45))));
           filterNode.frequency.setTargetAtTime(cutoff, audioCtx.currentTime, 0.06);
         }
       }
@@ -990,26 +1060,26 @@ const labels = {
 
     const cleanup = () => {
       delete (container as any).__sandboxBooted;
-      if (rafId !== null) cancelAnimationFrame(rafId);
+      if (rafId !== null) {
+        cancelAnimationFrame(rafId);
+        rafId = null;
+      }
+      canvas.removeEventListener('pointerdown', onCanvasPointerDown);
+      canvas.removeEventListener('wheel', onCanvasWheel);
       window.removeEventListener('keydown', onKeyDown);
       container.removeEventListener('sandbox:plus-toggle', onPlusToggle);
       window.removeEventListener('sandbox:plus-toggle', onPlusToggle);
-      if (audioCtx) {
-        audioCtx.close().catch(() => {});
-        audioCtx = null;
-      }
+      teardownAudioNodes();
       if (onResize) {
         window.removeEventListener('resize', onResize);
         onResize = null;
       }
       if (onMouseUp) {
-        window.removeEventListener('mouseup', onMouseUp);
         window.removeEventListener('pointerup', onMouseUp);
         window.removeEventListener('pointercancel', onMouseUp);
         onMouseUp = null;
       }
       if (onMouseMove) {
-        window.removeEventListener('mousemove', onMouseMove);
         window.removeEventListener('pointermove', onMouseMove);
         onMouseMove = null;
       }

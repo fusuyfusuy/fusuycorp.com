@@ -284,10 +284,10 @@ const labels = {
     let disorder2D = createDisorderField(GRID_2D * GRID_2D, disorderSeed + 7);
 
     // 1D Ping-Pong Buffers
-    let psiBufA = createQuantumLattice(SITES, spinState, CENTER);
-    let psiBufB = new Float32Array(SITES * 4);
-    let psiCur = psiBufA;
-    let psiNext = psiBufB;
+    let psiBufA: Float32Array = createQuantumLattice(SITES, spinState, CENTER);
+    let psiBufB: Float32Array = new Float32Array(SITES * 4);
+    let psiCur: Float32Array = psiBufA;
+    let psiNext: Float32Array = psiBufB;
 
     // Classical Galton Binomial Distribution Buffer
     let classBufA = new Float32Array(SITES);
@@ -297,10 +297,10 @@ const labels = {
     classCur[CENTER] = 1.0;
 
     // 2D Grover Lattice Ping-Pong Buffers
-    let psi2DA = createQuantumLattice2D(GRID_2D, spinState);
-    let psi2DB = new Float32Array(GRID_2D * GRID_2D * 8);
-    let psi2DCur = psi2DA;
-    let psi2DNext = psi2DB;
+    let psi2DA: Float32Array = createQuantumLattice2D(GRID_2D, spinState);
+    let psi2DB: Float32Array = new Float32Array(GRID_2D * GRID_2D * 8);
+    let psi2DCur: Float32Array = psi2DA;
+    let psi2DNext: Float32Array = psi2DB;
 
     let timeStep = 0;
     let running = true;
@@ -318,6 +318,7 @@ const labels = {
     function ensureAudio() {
       if (!audioCtx) {
         const AudioContextClass = window.AudioContext || (window as any).webkitAudioContext;
+        if (!AudioContextClass) return;
         audioCtx = new AudioContextClass();
         masterLimiter = audioCtx.createDynamicsCompressor();
         masterLimiter.threshold.setValueAtTime(-12, audioCtx.currentTime);
@@ -332,6 +333,14 @@ const labels = {
       }
     }
 
+    const activeVoiceCleanups = new Set<() => void>();
+    function stopActiveVoices() {
+      for (const stopVoice of Array.from(activeVoiceCleanups)) {
+        stopVoice();
+      }
+      activeVoiceCleanups.clear();
+    }
+
     function playGeigerClick(freqBias = 0) {
       if (!isAudioOn || !audioCtx || !masterLimiter) return;
       try {
@@ -339,15 +348,40 @@ const labels = {
         const osc = audioCtx.createOscillator();
         const g = audioCtx.createGain();
         osc.type = 'sawtooth';
-        osc.frequency.setValueAtTime(750 + freqBias * 400 + Math.random() * 350, now);
+        const safeBias = Number.isFinite(freqBias) ? freqBias : 0;
+        const freq = Math.max(120, Math.min(8000, 750 + safeBias * 400 + Math.random() * 350));
+        osc.frequency.setValueAtTime(freq, now);
         g.gain.setValueAtTime(0.0001, now);
         g.gain.linearRampToValueAtTime(0.09, now + 0.002);
         g.gain.exponentialRampToValueAtTime(0.0001, now + 0.035);
         osc.connect(g);
         g.connect(masterLimiter);
+
+        let cleaned = false;
+        const cleanupVoice = (forceStop: boolean) => {
+          if (cleaned) return;
+          cleaned = true;
+          activeVoiceCleanups.delete(cleanupVoiceBound);
+          osc.onended = null;
+          if (forceStop) {
+            try {
+              osc.stop();
+            } catch {
+              // Oscillator already stopped
+            }
+          }
+          osc.disconnect();
+          g.disconnect();
+        };
+        const cleanupVoiceBound = () => cleanupVoice(true);
+        osc.onended = () => cleanupVoice(false);
+
         osc.start(now);
         osc.stop(now + 0.038);
-      } catch {}
+        activeVoiceCleanups.add(cleanupVoiceBound);
+      } catch {
+        // Ignore suspended WebAudio scheduling failure
+      }
     }
 
     function toggleAudio() {
@@ -419,13 +453,15 @@ const labels = {
       }
       timeStep++;
 
-      // Step Classical Galton Binomial Distribution (always live for reference)
+      // Step Classical Galton Binomial Distribution (reflective boundaries preserve probability)
       classNext.fill(0);
       for (let x = 0; x < SITES; x++) {
         const pv = classCur[x];
         if (pv > 0) {
           if (x > 0) classNext[x - 1] += pv * 0.5;
+          else classNext[x] += pv * 0.5;
           if (x < SITES - 1) classNext[x + 1] += pv * 0.5;
+          else classNext[x] += pv * 0.5;
         }
       }
       const cTmp = classCur;
@@ -562,7 +598,6 @@ const labels = {
     };
 
     container.addEventListener('sandbox:plus-toggle', onPlusToggle);
-    window.addEventListener('sandbox:plus-toggle', onPlusToggle);
     if (isPlusMode) {
       onPlusToggle(new CustomEvent('sandbox:plus-toggle', { detail: { active: true } }));
     }
@@ -708,6 +743,11 @@ const labels = {
     resize();
     onResize = resize;
     window.addEventListener('resize', onResize);
+    let resizeObs: ResizeObserver | null = null;
+    if (typeof ResizeObserver !== 'undefined') {
+      resizeObs = new ResizeObserver(() => resize());
+      resizeObs.observe(canvas.parentElement || container);
+    }
 
     // Render 1D Wavefront or 2D Grover Lattice (CSS-px coords: ctx has DPR setTransform)
     function render(now: number) {
@@ -956,9 +996,16 @@ const labels = {
     });
 
     const onKeyDown = (e: KeyboardEvent) => {
-      if (e.key === 'Tab') {
+      if (e.key === 'Tab' && !e.ctrlKey && !e.altKey && !e.metaKey) {
         const target = e.target as HTMLElement | null;
-        if (target && (target.tagName === 'INPUT' || target.tagName === 'TEXTAREA' || target.tagName === 'SELECT')) return;
+        if (
+          target &&
+          (target.tagName === 'INPUT' ||
+            target.tagName === 'TEXTAREA' ||
+            target.tagName === 'SELECT' ||
+            target.isContentEditable)
+        )
+          return;
         e.preventDefault();
         toggleHud();
       }
@@ -967,15 +1014,27 @@ const labels = {
 
     const cleanup = () => {
       delete (container as any).__sandboxBooted;
-      if (rafId !== null) cancelAnimationFrame(rafId);
+      if (rafId !== null) {
+        cancelAnimationFrame(rafId);
+        rafId = null;
+      }
       window.removeEventListener('keydown', onKeyDown);
       canvas.removeEventListener('pointerdown', onPointerDown);
       container.removeEventListener('sandbox:plus-toggle', onPlusToggle);
-      window.removeEventListener('sandbox:plus-toggle', onPlusToggle);
-      if (audioCtx) {
-        audioCtx.close().catch(() => {});
-        audioCtx = null;
+      if (resizeObs) {
+        resizeObs.disconnect();
+        resizeObs = null;
+      }
+      stopActiveVoices();
+      if (masterLimiter) {
+        masterLimiter.disconnect();
         masterLimiter = null;
+      }
+      if (audioCtx) {
+        if (audioCtx.state !== 'closed') {
+          audioCtx.close().catch(() => {});
+        }
+        audioCtx = null;
       }
       if (onResize) {
         window.removeEventListener('resize', onResize);

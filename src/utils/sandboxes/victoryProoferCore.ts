@@ -54,18 +54,21 @@ export function formatHex32(val: number): string {
 export function computeShannonEntropy(str: string): number {
   if (!str || str.length === 0) return 0;
 
-  const counts: Record<string, number> = {};
+  const counts = new Map<string, number>();
   const len = str.length;
 
   for (let i = 0; i < len; i++) {
     const ch = str[i];
-    counts[ch] = (counts[ch] || 0) + 1;
+    const prev = counts.get(ch);
+    counts.set(ch, prev !== undefined ? prev + 1 : 1);
   }
 
   let entropy = 0;
-  for (const ch in counts) {
-    const p = counts[ch] / len;
-    entropy -= p * Math.log2(p);
+  for (const count of counts.values()) {
+    const p = count / len;
+    if (p > 0) {
+      entropy -= p * Math.log2(p);
+    }
   }
 
   return entropy;
@@ -131,7 +134,11 @@ export function computeAvalancheDiff(
 ): AvalancheComparison {
   const cleanExp = (expectedHex || '').replace(/[^0-9A-Fa-f]/g, '').toUpperCase();
   const cleanAct = (actualHex || '').replace(/[^0-9A-Fa-f]/g, '').toUpperCase();
-  const nibbles = Math.max(1, Math.min(Math.floor(maxBits / 4), Math.max(cleanExp.length, cleanAct.length, 8)));
+  const safeMaxBits = Number.isFinite(maxBits) && maxBits > 0 ? maxBits : 64;
+  const nibbles = Math.max(
+    1,
+    Math.min(Math.floor(safeMaxBits / 4), Math.max(cleanExp.length, cleanAct.length, 8)),
+  );
   const totalBits = nibbles * 4;
   const bitFlags = new Uint8Array(totalBits);
 
@@ -172,7 +179,8 @@ export function applyTamperMutation(
   const sigHex = /^[0-9A-F]{8}$/.test(env.signatureHex) ? env.signatureHex : 'A91C4E2B';
 
   if (mode === 'bitflip') {
-    const idx = ((stepIndex % 8) + 8) % 8;
+    const safeStep = Number.isFinite(stepIndex) ? Math.floor(stepIndex) : 0;
+    const idx = ((safeStep % 8) + 8) % 8;
     const origNib = hexNibble(sigHex[idx]);
     const flippedNib = (origNib ^ 0x1) & 0xf; // Single LSB bit-flip in nibble
     const flippedChar = flippedNib.toString(16).toUpperCase();

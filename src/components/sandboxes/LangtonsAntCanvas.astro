@@ -195,34 +195,33 @@ const labels = {
     type ColonyFormation
   } from '../../utils/sandboxes/langtonsAntCore';
 
-  let rafId: number | null = null;
-  let onResize: (() => void) | null = null;
-  let onKeyDown: ((e: KeyboardEvent) => void) | null = null;
-  let onPlusToggle: ((e: Event) => void) | null = null;
+  let activeCleanup: (() => void) | null = null;
 
   function initLangtonsAnt() {
-    const container = document.getElementById('ant-container');
-    const canvas = document.getElementById('ant-canvas') as HTMLCanvasElement;
-    if (!container || !canvas) return;
+    const rawContainer = document.getElementById('ant-container');
+    const rawCanvas = document.getElementById('ant-canvas') as HTMLCanvasElement | null;
+    if (!rawContainer || !rawCanvas) return;
+    const container: HTMLElement = rawContainer;
+    const canvas: HTMLCanvasElement = rawCanvas;
     if ((container as any).__sandboxBooted) return;
+    if (activeCleanup) activeCleanup();
+
+    const rawCtx = canvas.getContext('2d');
+    if (!rawCtx) return;
+    const ctx: CanvasRenderingContext2D = rawCtx;
+    const offscreen = document.createElement('canvas');
+    offscreen.width = 240;
+    offscreen.height = 240;
+    const rawOffCtx = offscreen.getContext('2d');
+    if (!rawOffCtx) return;
+    const offCtx: CanvasRenderingContext2D = rawOffCtx;
     (container as any).__sandboxBooted = true;
 
-    if (rafId !== null) cancelAnimationFrame(rafId);
-    if (onResize) {
-      window.removeEventListener('resize', onResize);
-      onResize = null;
-    }
-    if (onKeyDown) {
-      window.removeEventListener('keydown', onKeyDown);
-      onKeyDown = null;
-    }
-    if (onPlusToggle) {
-      window.removeEventListener('sandbox:plus-toggle', onPlusToggle);
-      onPlusToggle = null;
-    }
-
-    const ctx = canvas.getContext('2d');
-    if (!ctx) return;
+    let rafId: number | null = null;
+    let destroyed = false;
+    let onResize: (() => void) | null = null;
+    let onKeyDown: ((e: KeyboardEvent) => void) | null = null;
+    let onPlusToggle: ((e: Event) => void) | null = null;
 
     const ruleInput = document.getElementById('ant-rule-input') as HTMLInputElement;
     const toggleBtn = document.getElementById('ant-toggle-btn');
@@ -321,6 +320,10 @@ const labels = {
       }
     };
     window.addEventListener('sandbox:plus-toggle', onPlusToggle);
+    if (container.getAttribute('data-plus-active') === 'true') {
+      plusPanel?.classList.add('bg-[#ffe600]/20', 'p-1.5');
+      resetGrid('quad-collision');
+    }
 
     toggleBtn?.addEventListener('click', () => {
       isRunning = !isRunning;
@@ -365,7 +368,8 @@ const labels = {
     // Pointer: click/tap spawns an ant (capped at MAX_ANTS) or toggles cell state
     canvas.style.touchAction = 'none';
     function interactAt(clientX: number, clientY: number, forceToggleCell = false) {
-      const rect = canvas.getBoundingClientRect();
+      const rect = canvas!.getBoundingClientRect();
+      if (rect.width <= 0 || rect.height <= 0) return;
       const clickX = Math.floor(((clientX - rect.left) / rect.width) * GRID_SIZE);
       const clickY = Math.floor(((clientY - rect.top) / rect.height) * GRID_SIZE);
       if (clickX >= 0 && clickX < GRID_SIZE && clickY >= 0 && clickY < GRID_SIZE) {
@@ -378,19 +382,17 @@ const labels = {
       }
     }
 
-    canvas.addEventListener('click', (e) => {
-      interactAt(e.clientX, e.clientY, e.shiftKey);
+    canvas.addEventListener('pointerdown', (e) => {
+      if (e.pointerType === 'mouse' && e.button !== 0 && e.button !== 2) return;
+      interactAt(e.clientX, e.clientY, e.shiftKey || e.button === 2);
     });
-    canvas.addEventListener('touchstart', (e) => {
-      e.preventDefault();
-      if (e.touches.length > 0) interactAt(e.touches[0].clientX, e.touches[0].clientY, false);
-    }, { passive: false });
+    canvas.addEventListener('contextmenu', (e) => e.preventDefault());
 
     // Resize (wrapper rect + DPR; grid itself is fixed 240x240)
+    const resizeHost = canvas.parentElement || container;
     function resize() {
-      const host = canvas.parentElement || container;
-      const rect = host?.getBoundingClientRect();
-      if (!rect) return;
+      const rect = resizeHost.getBoundingClientRect();
+      if (rect.width <= 0 || rect.height <= 0) return;
       const dpr = Math.min(window.devicePixelRatio || 1, 2);
       canvas.width = Math.max(1, Math.round(rect.width * dpr));
       canvas.height = Math.max(1, Math.round(rect.height * dpr));
@@ -399,13 +401,15 @@ const labels = {
     resize();
     onResize = resize;
     window.addEventListener('resize', onResize);
+    const resizeObserver = typeof ResizeObserver !== 'undefined'
+      ? new ResizeObserver(() => {
+          if (!destroyed) resize();
+        })
+      : null;
+    resizeObserver?.observe(resizeHost);
 
     // Offscreen render buffer
-    const offscreen = document.createElement('canvas');
-    offscreen.width = GRID_SIZE;
-    offscreen.height = GRID_SIZE;
-    const offCtx = offscreen.getContext('2d');
-    const imgData = offCtx!.createImageData(GRID_SIZE, GRID_SIZE);
+    const imgData = offCtx.createImageData(GRID_SIZE, GRID_SIZE);
     const pixels = imgData.data;
 
     // Fixed-step accumulator: identical ant speed on 60/120 Hz displays
@@ -416,6 +420,7 @@ const labels = {
     let lastAntStep = performance.now();
 
     function render(now: number = performance.now()) {
+      if (destroyed) return;
       if (isRunning) {
         let frameMs = now - lastAntStep;
         lastAntStep = now;
@@ -434,22 +439,24 @@ const labels = {
       }
 
       renderLangtonsAntToRgba(grid, pixels);
-      offCtx!.putImageData(imgData, 0, 0);
+      offCtx.putImageData(imgData, 0, 0);
 
       ctx!.imageSmoothingEnabled = false;
-      const viewW = canvas.clientWidth || canvas.width;
-      const viewH = canvas.clientHeight || canvas.height;
-      ctx!.drawImage(offscreen, 0, 0, viewW, viewH);
+      const viewW = canvas!.clientWidth || canvas!.width;
+      const viewH = canvas!.clientHeight || canvas!.height;
+      if (viewW > 0 && viewH > 0) {
+        ctx!.drawImage(offscreen, 0, 0, viewW, viewH);
 
-      // Draw Ant Pointers on Top
-      const scaleX = viewW / GRID_SIZE;
-      const scaleY = viewH / GRID_SIZE;
-      for (let i = 0; i < ants.length; i++) {
-        const ant = ants[i];
-        ctx!.fillStyle = ant.color || '#ff2a85';
-        ctx!.beginPath();
-        ctx!.arc((ant.x + 0.5) * scaleX, (ant.y + 0.5) * scaleY, Math.max(2, scaleX * 1.5), 0, Math.PI * 2);
-        ctx!.fill();
+        // Draw Ant Pointers on Top
+        const scaleX = viewW / GRID_SIZE;
+        const scaleY = viewH / GRID_SIZE;
+        for (let i = 0; i < ants.length; i++) {
+          const ant = ants[i];
+          ctx!.fillStyle = ant.color || '#ff2a85';
+          ctx!.beginPath();
+          ctx!.arc((ant.x + 0.5) * scaleX, (ant.y + 0.5) * scaleY, Math.max(2, scaleX * 1.5), 0, Math.PI * 2);
+          ctx!.fill();
+        }
       }
 
       if (stepCounter) {
@@ -502,14 +509,30 @@ const labels = {
     window.addEventListener('keydown', onKeyDown);
 
     const cleanup = () => {
-      if (rafId !== null) cancelAnimationFrame(rafId);
-      if (onKeyDown) window.removeEventListener('keydown', onKeyDown);
-      if (onPlusToggle) window.removeEventListener('sandbox:plus-toggle', onPlusToggle);
+      if (destroyed) return;
+      destroyed = true;
+      if (rafId !== null) {
+        cancelAnimationFrame(rafId);
+        rafId = null;
+      }
+      resizeObserver?.disconnect();
+      if (onKeyDown) {
+        window.removeEventListener('keydown', onKeyDown);
+        onKeyDown = null;
+      }
+      if (onPlusToggle) {
+        window.removeEventListener('sandbox:plus-toggle', onPlusToggle);
+        onPlusToggle = null;
+      }
       if (onResize) {
         window.removeEventListener('resize', onResize);
         onResize = null;
       }
+      document.removeEventListener('astro:before-swap', cleanup);
+      (container as any).__sandboxBooted = false;
+      if (activeCleanup === cleanup) activeCleanup = null;
     };
+    activeCleanup = cleanup;
     document.addEventListener('astro:before-swap', cleanup, { once: true });
   }
 

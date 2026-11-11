@@ -73,14 +73,48 @@ export function stepGrayScott(
   dt: number,
   options?: GrayScottStepOptions,
 ): void {
-  const aniso = options?.anisotropy ?? 0;
+  if (!Number.isFinite(cols) || !Number.isFinite(rows)) return;
+  cols = Math.floor(cols);
+  rows = Math.floor(rows);
+  const total = cols * rows;
+  if (
+    cols <= 0 ||
+    rows <= 0 ||
+    u.length < total ||
+    v.length < total ||
+    nextU.length < total ||
+    nextV.length < total
+  ) {
+    return;
+  }
+
+  const safeDu = Number.isFinite(du) ? du : 0;
+  const safeDv = Number.isFinite(dv) ? dv : 0;
+  const safeF = Number.isFinite(f) ? f : 0.0545;
+  const safeK = Number.isFinite(k) ? k : 0.062;
+  const safeDt = Number.isFinite(dt) ? Math.max(0, dt) : 1.0;
+
+  const rawAniso = options && typeof options.anisotropy === 'number' ? options.anisotropy : 0;
+  const aniso = Number.isFinite(rawAniso) ? Math.max(-0.2, Math.min(0.2, rawAniso)) : 0;
   const wx = 0.20 + aniso;
   const wy = 0.20 - aniso;
-  const usePhaseMap = options?.spatialPhaseMap === true;
-  const fMin = options?.fMin ?? 0.018;
-  const fMax = options?.fMax ?? 0.082;
-  const kMin = options?.kMin ?? 0.045;
-  const kMax = options?.kMax ?? 0.068;
+  const usePhaseMap = Boolean(options && options.spatialPhaseMap === true);
+  const fMin =
+    options && typeof options.fMin === 'number' && Number.isFinite(options.fMin)
+      ? options.fMin
+      : 0.018;
+  const fMax =
+    options && typeof options.fMax === 'number' && Number.isFinite(options.fMax)
+      ? options.fMax
+      : 0.082;
+  const kMin =
+    options && typeof options.kMin === 'number' && Number.isFinite(options.kMin)
+      ? options.kMin
+      : 0.045;
+  const kMax =
+    options && typeof options.kMax === 'number' && Number.isFinite(options.kMax)
+      ? options.kMax
+      : 0.068;
   const invRows = rows > 1 ? 1 / (rows - 1) : 0;
   const invCols = cols > 1 ? 1 / (cols - 1) : 0;
 
@@ -90,16 +124,16 @@ export function stepGrayScott(
     const rowOffset = y * cols;
     const ymOffset = ym * cols;
     const ypOffset = yp * cols;
-    const localF = usePhaseMap ? fMax - y * invRows * (fMax - fMin) : f;
+    const localF = usePhaseMap ? fMax - y * invRows * (fMax - fMin) : safeF;
 
     for (let x = 0; x < cols; x++) {
       const xm = x === 0 ? cols - 1 : x - 1;
       const xp = x === cols - 1 ? 0 : x + 1;
-      const localK = usePhaseMap ? kMin + x * invCols * (kMax - kMin) : k;
+      const localK = usePhaseMap ? kMin + x * invCols * (kMax - kMin) : safeK;
 
       const idx = rowOffset + x;
-      const uVal = u[idx];
-      const vVal = v[idx];
+      const uVal = Number.isFinite(u[idx]) ? u[idx] : 1.0;
+      const vVal = Number.isFinite(v[idx]) ? v[idx] : 0.0;
 
       // 9-point discrete Laplacian (0.20 orthogonal ± anisotropy, 0.05 diagonal, -1.00 center)
       const lapU =
@@ -115,14 +149,14 @@ export function stepGrayScott(
         1.00 * vVal;
 
       const uvv = uVal * vVal * vVal;
-      const dU = du * lapU - uvv + localF * (1.0 - uVal);
-      const dV = dv * lapV + uvv - (localF + localK) * vVal;
+      const dU = safeDu * lapU - uvv + localF * (1.0 - uVal);
+      const dV = safeDv * lapV + uvv - (localF + localK) * vVal;
 
-      const nu = uVal + dU * dt;
-      const nv = vVal + dV * dt;
+      const nu = uVal + dU * safeDt;
+      const nv = vVal + dV * safeDt;
 
-      nextU[idx] = nu < 0 ? 0 : nu > 1 ? 1 : nu;
-      nextV[idx] = nv < 0 ? 0 : nv > 1 ? 1 : nv;
+      nextU[idx] = !Number.isFinite(nu) ? 1.0 : nu < 0 ? 0 : nu > 1 ? 1 : nu;
+      nextV[idx] = !Number.isFinite(nv) ? 0.0 : nv < 0 ? 0 : nv > 1 ? 1 : nv;
     }
   }
 }
@@ -142,7 +176,20 @@ export function seedChemicalReactant(
   radius: number,
   erase = false,
 ): void {
-  if (!Number.isFinite(cx) || !Number.isFinite(cy) || !Number.isFinite(radius) || radius <= 0) {
+  if (!Number.isFinite(cols) || !Number.isFinite(rows)) return;
+  cols = Math.floor(cols);
+  rows = Math.floor(rows);
+  const total = cols * rows;
+  if (
+    cols <= 0 ||
+    rows <= 0 ||
+    u.length < total ||
+    v.length < total ||
+    !Number.isFinite(cx) ||
+    !Number.isFinite(cy) ||
+    !Number.isFinite(radius) ||
+    radius <= 0
+  ) {
     return;
   }
   const r2 = radius * radius;

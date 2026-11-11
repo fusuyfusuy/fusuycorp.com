@@ -19,11 +19,16 @@ export function initSandboxHud(opts: SandboxHudOptions): () => void {
   const hud = document.getElementById(opts.hudId);
   if (!hud) return () => {};
 
+  const prevCleanup = (hud as unknown as { __hudCleanup?: () => void }).__hudCleanup;
+  if (typeof prevCleanup === 'function') {
+    prevCleanup();
+  }
+
   const header = opts.headerId ? document.getElementById(opts.headerId) : hud.querySelector('[id$="-hud-header"]');
   const body = opts.bodyId ? document.getElementById(opts.bodyId) : hud.querySelector('[id$="-hud-body"]');
   const toggleBtn = opts.toggleBtnId ? document.getElementById(opts.toggleBtnId) : hud.querySelector('button[id*="toggle-hud"]');
 
-  const isMobile = window.matchMedia('(max-width: 767px)').matches;
+  const isMobile = typeof window.matchMedia === 'function' && window.matchMedia('(max-width: 767px)').matches;
   let isCollapsed = opts.defaultCollapsedMobile !== undefined ? opts.defaultCollapsedMobile : isMobile;
 
   function updateUI(collapsed: boolean) {
@@ -70,7 +75,8 @@ export function initSandboxHud(opts: SandboxHudOptions): () => void {
   };
 
   const onKeyDown = (e: KeyboardEvent) => {
-    if (e.key === 'Tab') {
+    if (e.key === 'Tab' && !e.ctrlKey && !e.altKey && !e.metaKey) {
+      if (!hud.isConnected) return;
       const target = e.target as HTMLElement | null;
       if (
         target &&
@@ -90,9 +96,19 @@ export function initSandboxHud(opts: SandboxHudOptions): () => void {
   header?.addEventListener('click', onHeaderClick as EventListener);
   window.addEventListener('keydown', onKeyDown);
 
-  return () => {
+  let tornDown = false;
+  const teardown = () => {
+    if (tornDown) return;
+    tornDown = true;
     toggleBtn?.removeEventListener('click', onBtnClick as EventListener);
     header?.removeEventListener('click', onHeaderClick as EventListener);
     window.removeEventListener('keydown', onKeyDown);
+    document.removeEventListener('astro:before-swap', teardown);
+    delete (hud as unknown as { __hudCleanup?: () => void }).__hudCleanup;
   };
+
+  (hud as unknown as { __hudCleanup?: () => void }).__hudCleanup = teardown;
+  document.addEventListener('astro:before-swap', teardown, { once: true });
+
+  return teardown;
 }

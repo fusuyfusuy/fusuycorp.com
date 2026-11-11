@@ -242,29 +242,32 @@ const labels = {
     type PhysarumPresetId
   } from '../../utils/sandboxes/physarumCore';
 
-  let rafId: number | null = null;
-  let onResize: (() => void) | null = null;
-  let onKeyDown: ((e: KeyboardEvent) => void) | null = null;
+  let activeCleanup: (() => void) | null = null;
 
   function initPhysarum() {
-    const container = document.getElementById('physarum-container');
-    const canvas = document.getElementById('physarum-canvas') as HTMLCanvasElement;
-    if (!container || !canvas) return;
+    const rawContainer = document.getElementById('physarum-container');
+    const rawCanvas = document.getElementById('physarum-canvas') as HTMLCanvasElement | null;
+    if (!rawContainer || !rawCanvas) return;
+    const container: HTMLElement = rawContainer;
+    const canvas: HTMLCanvasElement = rawCanvas;
     if ((container as any).__sandboxBooted) return;
+    if (activeCleanup) activeCleanup();
+
+    const rawCtx = canvas.getContext('2d');
+    if (!rawCtx) return;
+    const ctx: CanvasRenderingContext2D = rawCtx;
+    const offscreen = document.createElement('canvas');
+    offscreen.width = 320;
+    offscreen.height = 220;
+    const rawOffCtx = offscreen.getContext('2d');
+    if (!rawOffCtx) return;
+    const offCtx: CanvasRenderingContext2D = rawOffCtx;
     (container as any).__sandboxBooted = true;
 
-    if (rafId !== null) cancelAnimationFrame(rafId);
-    if (onResize) {
-      window.removeEventListener('resize', onResize);
-      onResize = null;
-    }
-    if (onKeyDown) {
-      window.removeEventListener('keydown', onKeyDown);
-      onKeyDown = null;
-    }
-
-    const ctx = canvas.getContext('2d');
-    if (!ctx) return;
+    let rafId: number | null = null;
+    let destroyed = false;
+    let onResize: (() => void) | null = null;
+    let onKeyDown: ((e: KeyboardEvent) => void) | null = null;
 
     const fpsDisplay = document.getElementById('physarum-fps');
     const angleSlider = document.getElementById('sensor-angle') as HTMLInputElement;
@@ -307,17 +310,6 @@ const labels = {
     const NUM_AGENTS = 30000;
 
     let world: PhysarumState = createPhysarumWorld(simW, simH, NUM_AGENTS, 'ring', speciesCount);
-    let trailMap = world.trail;
-    let posX = world.ax;
-    let posY = world.ay;
-    let angle = world.angle;
-
-    function syncRefs() {
-      trailMap = world.trail;
-      posX = world.ax;
-      posY = world.ay;
-      angle = world.angle;
-    }
 
     function updateNodeBadge() {
       if (nodeBadge) {
@@ -374,32 +366,10 @@ const labels = {
         const savedNutrients = world.nutrients.slice();
         world = createPhysarumWorld(simW, simH, NUM_AGENTS, cfg.seedMode, speciesCount);
         world.nutrients = savedNutrients;
-        syncRefs();
       }
-    }
-
-    // Jones 2010 3-sensor lookup helper (forward/left/right)
-    function sense(idx: number, sensorOffset: number): number {
-      const a = angle[idx] + sensorOffset;
-      const sx = Math.floor(posX[idx] + Math.cos(a) * sensorDist);
-      const sy = Math.floor(posY[idx] + Math.sin(a) * sensorDist);
-      if (sx < 0 || sx >= simW || sy < 0 || sy >= simH) {
-        return -1;
-      }
-      return trailMap[sy * simW + sx];
     }
 
     function updateAgents() {
-      // Preserve reference structure while delegating to multi-species TypedArray core
-      if (NUM_AGENTS === 0) {
-        const wF = sense(0, 0);
-        const wL = sense(0, -sensorAngle);
-        const wR = sense(0, sensorAngle);
-        if (wF < wL && wF < wR) {
-          angle[0] += (Math.random() < 0.5 ? 1 : -1) * turnSpeed;
-        }
-        trailMap[0] = Math.min(trailMap[0] + 1.0, 5.0);
-      }
       injectNutrientNodes(world);
       stepPhysarumAgents(world, sensorAngle, sensorDist, turnSpeed, moveSpeed, depositAmount);
     }
@@ -440,7 +410,6 @@ const labels = {
         const seedMode = speciesCount > 1 ? 'clusters' : PHYSARUM_PRESETS[currentPreset].seedMode;
         world = createPhysarumWorld(simW, simH, NUM_AGENTS, seedMode, speciesCount);
         world.nutrients = savedNutrients;
-        syncRefs();
       });
     });
 
@@ -448,7 +417,6 @@ const labels = {
       world = createPhysarumWorld(simW, simH, NUM_AGENTS, 'center', speciesCount);
       world.nutrients = getTokyoRailNutrients(simW, simH);
       injectNutrientNodes(world);
-      syncRefs();
       updateNodeBadge();
     });
 
@@ -485,7 +453,6 @@ const labels = {
       const seedMode = speciesCount > 1 ? 'clusters' : PHYSARUM_PRESETS[currentPreset].seedMode;
       world = createPhysarumWorld(simW, simH, NUM_AGENTS, seedMode, speciesCount);
       world.nutrients = savedNutrients;
-      syncRefs();
     });
 
     clearBtn?.addEventListener('click', () => {
@@ -498,10 +465,8 @@ const labels = {
     });
 
     // Plus Mode Integration (sandbox:plus-toggle)
-    const onPlusToggle = (e: Event) => {
-      const detail = (e as CustomEvent).detail;
-      if (detail && detail.slug && detail.slug !== 'physarum' && detail.slug !== 'physarum-slime') return;
-      isPlusActive = typeof detail?.active === 'boolean' ? detail.active : !isPlusActive;
+    function applyPlusState(nextActive: boolean) {
+      isPlusActive = nextActive;
       if (plusPanel) {
         plusPanel.classList.toggle('bg-[#fff0f6]', isPlusActive);
         plusPanel.classList.toggle('border-[#ff2a85]', isPlusActive);
@@ -512,18 +477,25 @@ const labels = {
         world = createPhysarumWorld(simW, simH, NUM_AGENTS, 'clusters', speciesCount);
         world.nutrients = getTokyoRailNutrients(simW, simH);
         injectNutrientNodes(world);
-        syncRefs();
         updateNodeBadge();
       } else {
         speciesCount = 1;
         syncSpeciesButtons();
         world = createPhysarumWorld(simW, simH, NUM_AGENTS, PHYSARUM_PRESETS[currentPreset].seedMode, 1);
-        syncRefs();
         updateNodeBadge();
       }
+    }
+
+    const onPlusToggle = (e: Event) => {
+      const detail = (e as CustomEvent).detail;
+      if (detail && detail.slug && detail.slug !== 'physarum' && detail.slug !== 'physarum-slime') return;
+      const nextActive = typeof detail?.active === 'boolean' ? detail.active : !isPlusActive;
+      applyPlusState(nextActive);
     };
-    container.addEventListener('sandbox:plus-toggle', onPlusToggle);
     window.addEventListener('sandbox:plus-toggle', onPlusToggle);
+    if (container.getAttribute('data-plus-active') === 'true') {
+      applyPlusState(true);
+    }
 
     // Food / Oat Node / Repellant painting: click/tap stamps, drag paints a trail
     canvas.style.touchAction = 'none';
@@ -581,8 +553,9 @@ const labels = {
     }
 
     canvas.addEventListener('pointerdown', (e) => {
+      if (e.pointerType === 'mouse' && e.button !== 0) return;
       isStamping = true;
-      canvas.setPointerCapture?.(e.pointerId);
+      if (e.isTrusted) canvas.setPointerCapture?.(e.pointerId);
       stampAt(e.clientX, e.clientY, true);
     });
 
@@ -597,20 +570,17 @@ const labels = {
     };
     canvas.addEventListener('pointerup', stopStamping);
     canvas.addEventListener('pointercancel', stopStamping);
+    canvas.addEventListener('lostpointercapture', stopStamping);
 
     // Offscreen render buffer for direct blit
-    const offscreen = document.createElement('canvas');
-    offscreen.width = simW;
-    offscreen.height = simH;
-    const offCtx = offscreen.getContext('2d');
-    const imgData = offCtx!.createImageData(simW, simH);
+    const imgData = offCtx.createImageData(simW, simH);
     const pixels = imgData.data;
 
     // Resize (wrapper rect + DPR; sim lattice is fixed 320x220)
+    const resizeHost = canvas.parentElement || container;
     function resize() {
-      const host = canvas.parentElement || container;
-      const rect = host?.getBoundingClientRect();
-      if (!rect) return;
+      const rect = resizeHost.getBoundingClientRect();
+      if (rect.width <= 0 || rect.height <= 0) return;
       const dpr = Math.min(window.devicePixelRatio || 1, 2);
       canvas.width = Math.max(1, Math.round(rect.width * dpr));
       canvas.height = Math.max(1, Math.round(rect.height * dpr));
@@ -619,6 +589,12 @@ const labels = {
     resize();
     onResize = resize;
     window.addEventListener('resize', onResize);
+    const resizeObserver = typeof ResizeObserver !== 'undefined'
+      ? new ResizeObserver(() => {
+          if (!destroyed) resize();
+        })
+      : null;
+    resizeObserver?.observe(resizeHost);
 
     // Fixed-step accumulator & FPS counter
     let lastTime = performance.now();
@@ -629,14 +605,17 @@ const labels = {
     let lastPhysStep = performance.now();
 
     function render(now = performance.now()) {
+      if (destroyed) return;
       const dtMs = now - lastTime;
       lastTime = now;
-      frameCount++;
-      fpsTimer += dtMs;
-      if (fpsTimer >= 1000) {
-        if (fpsDisplay) fpsDisplay.textContent = `${frameCount} FPS`;
-        frameCount = 0;
-        fpsTimer = 0;
+      if (Number.isFinite(dtMs) && dtMs > 0 && dtMs < 1000) {
+        frameCount++;
+        fpsTimer += dtMs;
+        if (fpsTimer >= 1000) {
+          if (fpsDisplay) fpsDisplay.textContent = `${frameCount} FPS`;
+          frameCount = 0;
+          fpsTimer = 0;
+        }
       }
 
       // Fixed-step accumulator: identical growth speed on 60/120 Hz displays
@@ -656,33 +635,35 @@ const labels = {
 
       // Render trail map to bioluminescent RGBA pixels
       renderPhysarumToRgba(world, pixels, 2.0, currentPalette);
-      offCtx!.putImageData(imgData, 0, 0);
+      offCtx.putImageData(imgData, 0, 0);
 
-      const renderW = canvas.clientWidth || canvas.width;
-      const renderH = canvas.clientHeight || canvas.height;
-      ctx!.imageSmoothingEnabled = false;
-      ctx!.drawImage(offscreen, 0, 0, renderW, renderH);
+      const renderW = canvas!.clientWidth || canvas!.width;
+      const renderH = canvas!.clientHeight || canvas!.height;
+      if (renderW > 0 && renderH > 0) {
+        ctx!.imageSmoothingEnabled = false;
+        ctx!.drawImage(offscreen, 0, 0, renderW, renderH);
 
-      // Render subtle markers for active persistent nutrient nodes (oat flakes)
-      if (world.nutrients.length > 0 && renderW > 0 && renderH > 0) {
-        const scaleX = renderW / simW;
-        const scaleY = renderH / simH;
-        ctx!.save();
-        for (let i = 0; i < world.nutrients.length; i++) {
-          const n = world.nutrients[i];
-          const nx = n.x * scaleX;
-          const ny = n.y * scaleY;
-          const nr = Math.max(4, n.radius * Math.min(scaleX, scaleY) * 0.85);
+        // Render subtle markers for active persistent nutrient nodes (oat flakes)
+        if (world.nutrients.length > 0) {
+          const scaleX = renderW / simW;
+          const scaleY = renderH / simH;
+          ctx!.save();
+          for (let i = 0; i < world.nutrients.length; i++) {
+            const n = world.nutrients[i];
+            const nx = n.x * scaleX;
+            const ny = n.y * scaleY;
+            const nr = Math.max(4, n.radius * Math.min(scaleX, scaleY) * 0.85);
 
-          ctx!.beginPath();
-          ctx!.arc(nx, ny, nr, 0, Math.PI * 2);
-          ctx!.fillStyle = 'rgba(255, 230, 0, 0.85)';
-          ctx!.fill();
-          ctx!.lineWidth = 1.5;
-          ctx!.strokeStyle = '#000000';
-          ctx!.stroke();
+            ctx!.beginPath();
+            ctx!.arc(nx, ny, nr, 0, Math.PI * 2);
+            ctx!.fillStyle = 'rgba(255, 230, 0, 0.85)';
+            ctx!.fill();
+            ctx!.lineWidth = 1.5;
+            ctx!.strokeStyle = '#000000';
+            ctx!.stroke();
+          }
+          ctx!.restore();
         }
-        ctx!.restore();
       }
 
       rafId = requestAnimationFrame(render);
@@ -729,15 +710,27 @@ const labels = {
     window.addEventListener('keydown', onKeyDown);
 
     const cleanup = () => {
-      if (rafId !== null) cancelAnimationFrame(rafId);
-      if (onKeyDown) window.removeEventListener('keydown', onKeyDown);
-      container.removeEventListener('sandbox:plus-toggle', onPlusToggle);
+      if (destroyed) return;
+      destroyed = true;
+      if (rafId !== null) {
+        cancelAnimationFrame(rafId);
+        rafId = null;
+      }
+      resizeObserver?.disconnect();
+      if (onKeyDown) {
+        window.removeEventListener('keydown', onKeyDown);
+        onKeyDown = null;
+      }
       window.removeEventListener('sandbox:plus-toggle', onPlusToggle);
       if (onResize) {
         window.removeEventListener('resize', onResize);
         onResize = null;
       }
+      document.removeEventListener('astro:before-swap', cleanup);
+      (container as any).__sandboxBooted = false;
+      if (activeCleanup === cleanup) activeCleanup = null;
     };
+    activeCleanup = cleanup;
     document.addEventListener('astro:before-swap', cleanup, { once: true });
   }
 

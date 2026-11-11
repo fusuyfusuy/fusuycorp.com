@@ -25,6 +25,36 @@ export function castDdaRayFrame(
   rows: number,
   outLuma: Uint8Array,
 ): void {
+  if (!Number.isFinite(cols) || !Number.isFinite(rows) || !Number.isFinite(mapSize)) return;
+  const safeCols = Math.floor(cols);
+  const safeRows = Math.floor(rows);
+  const safeMapSize = Math.floor(mapSize);
+  if (
+    safeCols <= 0 ||
+    safeRows <= 0 ||
+    safeMapSize <= 0 ||
+    outLuma.length < safeCols * safeRows ||
+    mapGrid.length < safeMapSize * safeMapSize
+  ) {
+    return;
+  }
+  const safePosX = Number.isFinite(posX) ? posX : safeMapSize * 0.5;
+  const safePosY = Number.isFinite(posY) ? posY : safeMapSize * 0.5;
+  const safeDirX = Number.isFinite(dirX) ? dirX : 1;
+  const safeDirY = Number.isFinite(dirY) ? dirY : 0;
+  const safePlaneX = Number.isFinite(planeX) ? planeX : 0;
+  const safePlaneY = Number.isFinite(planeY) ? planeY : 0.66;
+
+  cols = safeCols;
+  rows = safeRows;
+  mapSize = safeMapSize;
+  posX = safePosX;
+  posY = safePosY;
+  dirX = safeDirX;
+  dirY = safeDirY;
+  planeX = safePlaneX;
+  planeY = safePlaneY;
+
   for (let x = 0; x < cols; x++) {
     // Camera plane ray parameter [-1..1]
     const cameraX = (2 * x) / cols - 1;
@@ -129,6 +159,12 @@ export function renderSpinningTorusFrame(
   outLuma: Uint8Array,
   zBuffer?: Float32Array,
 ): void {
+  if (!Number.isFinite(cols) || !Number.isFinite(rows)) return;
+  cols = Math.floor(cols);
+  rows = Math.floor(rows);
+  if (cols <= 0 || rows <= 0 || outLuma.length < cols * rows) return;
+  rotA = Number.isFinite(rotA) ? rotA % (Math.PI * 2) : 0;
+  rotB = Number.isFinite(rotB) ? rotB % (Math.PI * 2) : 0;
   outLuma.fill(0);
   const zBuf = zBuffer && zBuffer.length >= cols * rows ? zBuffer : new Float32Array(cols * rows);
   zBuf.fill(0);
@@ -191,6 +227,12 @@ export function renderRotatingCubeFrame(
   outLuma: Uint8Array,
   zBuffer?: Float32Array,
 ): void {
+  if (!Number.isFinite(cols) || !Number.isFinite(rows)) return;
+  cols = Math.floor(cols);
+  rows = Math.floor(rows);
+  if (cols <= 0 || rows <= 0 || outLuma.length < cols * rows) return;
+  rotA = Number.isFinite(rotA) ? rotA % (Math.PI * 2) : 0;
+  rotB = Number.isFinite(rotB) ? rotB % (Math.PI * 2) : 0;
   outLuma.fill(0);
   const zBuf = zBuffer && zBuffer.length >= cols * rows ? zBuffer : new Float32Array(cols * rows);
   zBuf.fill(0);
@@ -257,6 +299,12 @@ export function renderDnaHelixFrame(
   rotA: number,
   outLuma: Uint8Array,
 ): void {
+  if (!Number.isFinite(cols) || !Number.isFinite(rows)) return;
+  cols = Math.floor(cols);
+  rows = Math.floor(rows);
+  if (cols <= 0 || rows <= 0 || outLuma.length < cols * rows) return;
+  tick = Number.isFinite(tick) ? tick % (Math.PI * 2000) : 0;
+  rotA = Number.isFinite(rotA) ? rotA % (Math.PI * 2) : 0;
   outLuma.fill(0);
   const centerX = cols / 2;
   const amplitude = cols * 0.26;
@@ -307,7 +355,13 @@ export function mapLuminanceToAscii(
   contrast = 1.0,
 ): string {
   const rampLen = ramp.length;
-  if (rampLen === 0) return '';
+  if (rampLen === 0 || !Number.isFinite(cols) || !Number.isFinite(rows)) return '';
+  const safeCols = Math.floor(cols);
+  const safeRows = Math.floor(rows);
+  if (safeCols <= 0 || safeRows <= 0) return '';
+  cols = safeCols;
+  rows = safeRows;
+  const safeContrast = Number.isFinite(contrast) ? Math.max(0, contrast) : 1.0;
 
   const lines: string[] = [];
 
@@ -315,10 +369,11 @@ export function mapLuminanceToAscii(
     let line = '';
     const rowOffset = y * cols;
     for (let x = 0; x < cols; x++) {
-      const luma = lumaBuffer[rowOffset + x];
+      const idx = rowOffset + x;
+      const luma = idx < lumaBuffer.length ? lumaBuffer[idx] : 0;
       let lum = luma / 255;
-      if (contrast !== 1.0) {
-        lum = Math.min(1.0, Math.max(0.0, (lum - 0.5) * contrast + 0.5));
+      if (safeContrast !== 1.0) {
+        lum = Math.min(1.0, Math.max(0.0, (lum - 0.5) * safeContrast + 0.5));
       }
       if (invert) lum = 1.0 - lum;
       const charIdx = Math.min(rampLen - 1, Math.max(0, Math.floor(lum * rampLen)));

@@ -206,35 +206,55 @@ const labels = {
     type BefungeVmState,
   } from '../../utils/sandboxes/befungeVmCore.ts';
 
-  let rafId: number | null = null;
-  let audioCtx: AudioContext | null = null;
-  let masterLimiter: DynamicsCompressorNode | null = null;
-  let onResize: (() => void) | null = null;
+  let activeCleanup: (() => void) | null = null;
 
   function initBefungeVm() {
     const container = document.getElementById('befunge-container');
-    const canvas = document.getElementById('befunge-canvas') as HTMLCanvasElement;
-    if (!canvas) return;
-    if (((container ?? canvas) as any).__sandboxBooted) return;
-    ((container ?? canvas) as any).__sandboxBooted = true;
+    const rawCanvas = document.getElementById('befunge-canvas') as HTMLCanvasElement | null;
+    if (!rawCanvas) return;
+    const canvas: HTMLCanvasElement = rawCanvas;
+    const bootRoot = container || canvas;
+    if ((bootRoot as any).__sandboxBooted) return;
+    if (activeCleanup) activeCleanup();
 
-    if (rafId !== null) cancelAnimationFrame(rafId);
-    if (onResize) {
-      window.removeEventListener('resize', onResize);
-      onResize = null;
-    }
-    const ctx = canvas.getContext('2d');
-    if (!ctx) return;
+    const rawCtx = canvas.getContext('2d');
+    if (!rawCtx) return;
+    const ctx: CanvasRenderingContext2D = rawCtx;
+    (bootRoot as any).__sandboxBooted = true;
     canvas.style.touchAction = 'none';
 
     const COLS = BEFUNGE_COLS;
     const ROWS = BEFUNGE_ROWS;
+    let rafId: number | null = null;
+    let destroyed = false;
+    let audioCtx: AudioContext | null = null;
+    let masterLimiter: DynamicsCompressorNode | null = null;
+    const activeAudioNodes = new Set<{ osc: OscillatorNode; g: GainNode }>();
+    let onResize: (() => void) | null = null;
     let focusTimer: number | null = null;
 
     let currentProg = 'primes';
     let concurrentMode = true;
     let showHeatmap = true;
     let isPlusMode = container?.getAttribute('data-plus-active') === 'true';
+
+    // Standardized Option A Responsive HUD state (hoisted so modal input can reveal HUD on mobile)
+    const isMobile = window.matchMedia('(max-width: 767px)').matches;
+    let isHudCollapsed = isMobile;
+    const hudHeader = document.getElementById('befunge-hud-header');
+    const hudBody = document.getElementById('befunge-hud-body');
+    const btnToggleHud = document.getElementById('btn-toggle-hud');
+
+    function toggleHud(forceState?: boolean) {
+      isHudCollapsed = forceState !== undefined ? forceState : !isHudCollapsed;
+      if (hudBody) hudBody.classList.toggle('hidden', isHudCollapsed);
+      if (btnToggleHud) btnToggleHud.textContent = isHudCollapsed ? '[ ＋ ]' : '[ − ]';
+      if (hudHeader) {
+        hudHeader.classList.toggle('mb-3', !isHudCollapsed);
+        hudHeader.classList.toggle('pb-2', !isHudCollapsed);
+        hudHeader.classList.toggle('border-b-2', !isHudCollapsed);
+      }
+    }
 
     let vm: BefungeVmState = createBefungeVm(
       BEFUNGE_PROGRAMS.primes.join('\n'),
@@ -246,17 +266,6 @@ const labels = {
     let clockHz = 120;
     let lastClockTime = 0;
 
-    function loadProgram(name: string) {
-      currentProg = name;
-      const lines = BEFUNGE_PROGRAMS[name] || BEFUNGE_PROGRAMS.primes;
-      vm = createBefungeVm(lines.join('\n'), '', concurrentMode);
-      running = false;
-      isAwaitingInput = false;
-      updatePlayBtn();
-      updateGauges();
-      updateInspector(0, 0);
-    }
-
     // In-HUD Non-Blocking Modal Input Handler
     const inputModal = document.getElementById('befunge-input-modal');
     const inputTitle = document.getElementById('befunge-input-title');
@@ -267,6 +276,23 @@ const labels = {
 
     let pendingInputCallback: ((val: string | null) => void) | null = null;
 
+    function loadProgram(name: string) {
+      currentProg = name;
+      const lines = BEFUNGE_PROGRAMS[name] || BEFUNGE_PROGRAMS.primes;
+      vm = createBefungeVm(lines.join('\n'), '', concurrentMode);
+      running = false;
+      isAwaitingInput = false;
+      pendingInputCallback = null;
+      if (focusTimer !== null) {
+        clearTimeout(focusTimer);
+        focusTimer = null;
+      }
+      if (inputModal) inputModal.classList.add('hidden');
+      updatePlayBtn();
+      updateGauges();
+      updateInspector(0, 0);
+    }
+
     function requestVmInput(
       title: string,
       promptText: string,
@@ -274,6 +300,7 @@ const labels = {
       cb: (val: string | null) => void,
     ) {
       isAwaitingInput = true;
+      if (isHudCollapsed) toggleHud(false);
       if (inputTitle) inputTitle.textContent = title;
       if (inputPrompt) inputPrompt.textContent = promptText;
       if (inputField) {
@@ -284,7 +311,7 @@ const labels = {
       if (focusTimer !== null) clearTimeout(focusTimer);
       focusTimer = window.setTimeout(() => {
         focusTimer = null;
-        inputField?.focus();
+        if (!destroyed) inputField?.focus();
       }, 50);
     }
 
@@ -324,31 +351,36 @@ const labels = {
     let lastTick = 0;
 
     function playTickSound(freq: number) {
-      if (!isAudioOn || !audioCtx || freq <= 0) return;
+      if (!isAudioOn || destroyed || !audioCtx || audioCtx.state !== 'running') return;
+      if (!Number.isFinite(freq) || freq <= 0) return;
       const tickNow = performance.now();
       if (tickNow - lastTick < 50) return;
       lastTick = tickNow;
-      try {
-        const osc = audioCtx.createOscillator();
-        const g = audioCtx.createGain();
-        osc.type = isPlusMode ? 'triangle' : 'square';
-        osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
-        g.gain.setValueAtTime(0.025, audioCtx.currentTime);
-        g.gain.exponentialRampToValueAtTime(0.0001, audioCtx.currentTime + 0.045);
-        osc.connect(g);
-        g.connect(masterLimiter ?? audioCtx.destination);
-        osc.onended = () => {
-          try { osc.disconnect(); } catch {}
-          try { g.disconnect(); } catch {}
-        };
-        osc.start();
-        osc.stop(audioCtx.currentTime + 0.045);
-      } catch {}
+      const now = audioCtx.currentTime;
+      const osc = audioCtx.createOscillator();
+      const g = audioCtx.createGain();
+      const entry = { osc, g };
+      osc.type = isPlusMode ? 'triangle' : 'square';
+      osc.frequency.setValueAtTime(freq, now);
+      g.gain.setValueAtTime(0.025, now);
+      g.gain.exponentialRampToValueAtTime(0.0001, now + 0.045);
+      osc.connect(g);
+      g.connect(masterLimiter || audioCtx.destination);
+      activeAudioNodes.add(entry);
+      osc.onended = () => {
+        if (activeAudioNodes.delete(entry)) {
+          osc.disconnect();
+          g.disconnect();
+        }
+      };
+      osc.start(now);
+      osc.stop(now + 0.045);
     }
 
     function toggleAudio() {
       if (!audioCtx) {
         const AudioContextClass = window.AudioContext || (window as any).webkitAudioContext;
+        if (!AudioContextClass) return;
         audioCtx = new AudioContextClass();
         masterLimiter = audioCtx.createDynamicsCompressor();
         masterLimiter.threshold.setValueAtTime(-12, audioCtx.currentTime);
@@ -359,7 +391,7 @@ const labels = {
         masterLimiter.connect(audioCtx.destination);
       }
       if (audioCtx.state === 'suspended') {
-        audioCtx.resume();
+        audioCtx.resume().catch(() => {});
       }
       isAudioOn = !isAudioOn;
       const btn = document.getElementById('befunge-audio-btn');
@@ -371,60 +403,74 @@ const labels = {
       }
     }
 
-    function step() {
-      const activeThread = vm.threads[0];
-      const peekChar = activeThread
-        ? String.fromCharCode(vm.grid[activeThread.y * COLS + activeThread.x])
-        : ' ';
+    function promptVmOpcodeInput(op: '&' | '~') {
+      const wasRunning = running;
+      running = false;
+      updatePlayBtn();
+      updateGauges();
+      if (op === '&') {
+        requestVmInput(
+          'BEFUNGE INTEGER INPUT (&)',
+          'Enter integer value for stack:',
+          '6',
+          (inp) => {
+            if (inp === null) return;
+            const parsed = parseInt(inp, 10);
+            const num = Number.isFinite(parsed) ? parsed : 0;
+            vm.inputQueue = `${num} `;
+            stepBefungeVm(vm);
+            playTickSound(550);
+            updateGauges();
+            if (wasRunning) {
+              running = true;
+              updatePlayBtn();
+            }
+          },
+        );
+      } else {
+        requestVmInput(
+          'BEFUNGE CHAR INPUT (~)',
+          'Enter 1 character for stack:',
+          'A',
+          (inp) => {
+            if (inp === null) return;
+            const ch = inp.length > 0 ? inp[0] : 'A';
+            vm.inputQueue = ch;
+            stepBefungeVm(vm);
+            playTickSound(550);
+            updateGauges();
+            if (wasRunning) {
+              running = true;
+              updatePlayBtn();
+            }
+          },
+        );
+      }
+    }
 
-      if (activeThread && !activeThread.stringMode && !vm.inputQueue) {
-        switch (peekChar) {
-          case '&': {
-            const wasRunning = running;
-            running = false;
-            updatePlayBtn();
-            requestVmInput(
-              'BEFUNGE INTEGER INPUT (&)',
-              'Enter integer value for stack:',
-              '6',
-              (inp) => {
-                const parsed = parseInt(inp || '6', 10);
-                const num = Number.isFinite(parsed) ? parsed : 0;
-                vm.inputQueue = `${num} `;
-                stepBefungeVm(vm);
-                playTickSound(550);
-                updateGauges();
-                if (wasRunning) {
-                  running = true;
-                  updatePlayBtn();
-                }
-              },
-            );
-            return;
-          }
-          case '~': {
-            const wasRunning = running;
-            running = false;
-            updatePlayBtn();
-            requestVmInput(
-              'BEFUNGE CHAR INPUT (~)',
-              'Enter 1 character for stack:',
-              'A',
-              (inp) => {
-                const ch = inp && inp.length > 0 ? inp[0] : 'A';
-                vm.inputQueue = ch;
-                stepBefungeVm(vm);
-                playTickSound(550);
-                updateGauges();
-                if (wasRunning) {
-                  running = true;
-                  updatePlayBtn();
-                }
-              },
-            );
-            return;
-          }
+    function findPendingInputOpcode(): '&' | '~' | null {
+      const limit = vm.concurrentMode ? vm.threads.length : Math.min(1, vm.threads.length);
+      for (let i = 0; i < limit; i++) {
+        const t = vm.threads[i];
+        if (!t || t.stringMode) continue;
+        const tx = ((t.x % COLS) + COLS) % COLS;
+        const ty = ((t.y % ROWS) + ROWS) % ROWS;
+        const ch = String.fromCharCode(vm.grid[ty * COLS + tx]);
+        if (ch === '&' && (!vm.inputQueue || vm.inputQueue.trim().length === 0)) {
+          return '&';
         }
+        if (ch === '~' && (!vm.inputQueue || vm.inputQueue.length === 0)) {
+          return '~';
+        }
+      }
+      return null;
+    }
+
+    function step(skipGaugeUpdate = false) {
+      const pendingOp = findPendingInputOpcode();
+      if (pendingOp) {
+        promptVmOpcodeInput(pendingOp);
+        return;
       }
 
       const status = stepBefungeVm(vm);
@@ -436,13 +482,21 @@ const labels = {
         playTickSound(vm.lastFreq);
       }
 
+      if (status === 'waiting_input') {
+        const fallbackOp = findPendingInputOpcode() || '&';
+        promptVmOpcodeInput(fallbackOp);
+        return;
+      }
+
       if (status === 'halted') {
         running = false;
         updatePlayBtn();
         playTickSound(200);
       }
 
-      updateGauges();
+      if (!skipGaugeUpdate) {
+        updateGauges();
+      }
     }
 
     function updateGauges() {
@@ -577,10 +631,11 @@ const labels = {
     // Interactive Paint / Edit on Grid (pointer events: mouse + touch)
     canvas.addEventListener('pointerdown', (e) => {
       const rect = canvas.getBoundingClientRect();
+      const viewW = canvas.clientWidth || rect.width;
+      const viewH = canvas.clientHeight || rect.height;
+      if (viewW <= 0 || viewH <= 0) return;
       const clickX = e.clientX - rect.left;
       const clickY = e.clientY - rect.top;
-      const viewW = canvas.clientWidth || rect.width || 1;
-      const viewH = canvas.clientHeight || rect.height || 1;
       const cellW = viewW / COLS;
       const cellH = viewH / ROWS;
       const col = Math.floor(clickX / cellW);
@@ -606,8 +661,9 @@ const labels = {
 
     canvas.addEventListener('pointermove', (e) => {
       const rect = canvas.getBoundingClientRect();
-      const viewW = canvas.clientWidth || rect.width || 1;
-      const viewH = canvas.clientHeight || rect.height || 1;
+      const viewW = canvas.clientWidth || rect.width;
+      const viewH = canvas.clientHeight || rect.height;
+      if (viewW <= 0 || viewH <= 0) return;
       const col = Math.floor((e.clientX - rect.left) / (viewW / COLS));
       const row = Math.floor((e.clientY - rect.top) / (viewH / ROWS));
       if (row >= 0 && row < ROWS && col >= 0 && col < COLS) {
@@ -616,10 +672,10 @@ const labels = {
     });
 
     // Resize (wrapper rect + DPR)
+    const resizeHost = canvas.parentElement || bootRoot;
     function resize() {
-      const host = canvas.parentElement || container;
-      const rect = host?.getBoundingClientRect();
-      if (!rect) return;
+      const rect = resizeHost.getBoundingClientRect();
+      if (rect.width <= 0 || rect.height <= 0) return;
       const dpr = Math.min(window.devicePixelRatio || 1, 2);
       canvas.width = Math.max(1, Math.round(rect.width * dpr));
       canvas.height = Math.max(1, Math.round(rect.height * dpr));
@@ -628,16 +684,23 @@ const labels = {
     resize();
     onResize = resize;
     window.addEventListener('resize', onResize);
+    const resizeObserver = typeof ResizeObserver !== 'undefined'
+      ? new ResizeObserver(() => {
+          if (!destroyed) resize();
+        })
+      : null;
+    resizeObserver?.observe(resizeHost);
 
     const THREAD_PALETTE = ['#ff2a85', '#00f0ff', '#ffe600', '#a3e635', '#c084fc', '#fb923c'];
 
     // Render Grid (CSS-px coords: ctx has DPR setTransform)
     function render(now: number) {
+      if (destroyed) return;
       rafId = requestAnimationFrame(render);
       if (!ctx) return;
       const viewW = canvas.clientWidth || 0;
       const viewH = canvas.clientHeight || 0;
-      if (!viewW || !viewH) return;
+      if (viewW <= 0 || viewH <= 0) return;
 
       // Run clock cycles based on clockHz
       if (running && !isAwaitingInput) {
@@ -647,10 +710,16 @@ const labels = {
         }
         let cycles = 0;
         while (now - lastClockTime >= interval && cycles < 20) {
-          step();
+          step(true);
           lastClockTime += interval;
           cycles++;
           if (!running || isAwaitingInput) break;
+        }
+        if (cycles === 20) {
+          lastClockTime = now;
+        }
+        if (cycles > 0) {
+          updateGauges();
         }
       } else {
         lastClockTime = now;
@@ -665,21 +734,21 @@ const labels = {
       ctx.fillStyle = '#06060c';
       ctx.fillRect(0, 0, viewW, viewH);
 
-      // Grid lines
+      // Grid lines (single batched path)
       ctx.strokeStyle = '#121220';
       ctx.lineWidth = 0.5;
+      ctx.beginPath();
       for (let r = 0; r <= ROWS; r++) {
-        ctx.beginPath();
-        ctx.moveTo(0, r * cellH);
-        ctx.lineTo(viewW, r * cellH);
-        ctx.stroke();
+        const py = r * cellH;
+        ctx.moveTo(0, py);
+        ctx.lineTo(viewW, py);
       }
       for (let c = 0; c <= COLS; c++) {
-        ctx.beginPath();
-        ctx.moveTo(c * cellW, 0);
-        ctx.lineTo(c * cellW, viewH);
-        ctx.stroke();
+        const px = c * cellW;
+        ctx.moveTo(px, 0);
+        ctx.lineTo(px, viewH);
       }
+      ctx.stroke();
 
       // Draw Heatmap & Characters
       ctx.font = `${Math.floor(cellH * 0.7)}px monospace`;
@@ -748,22 +817,6 @@ const labels = {
     rafId = requestAnimationFrame(render);
 
     // Standardized Option A Responsive HUD Wiring
-    const isMobile = window.matchMedia('(max-width: 767px)').matches;
-    let isHudCollapsed = isMobile;
-    const hudHeader = document.getElementById('befunge-hud-header');
-    const hudBody = document.getElementById('befunge-hud-body');
-    const btnToggleHud = document.getElementById('btn-toggle-hud');
-
-    function toggleHud(forceState?: boolean) {
-      isHudCollapsed = forceState !== undefined ? forceState : !isHudCollapsed;
-      if (hudBody) hudBody.classList.toggle('hidden', isHudCollapsed);
-      if (btnToggleHud) btnToggleHud.textContent = isHudCollapsed ? '[ ＋ ]' : '[ − ]';
-      if (hudHeader) {
-        hudHeader.classList.toggle('mb-3', !isHudCollapsed);
-        hudHeader.classList.toggle('pb-2', !isHudCollapsed);
-        hudHeader.classList.toggle('border-b-2', !isHudCollapsed);
-      }
-    }
     toggleHud(isHudCollapsed);
 
     btnToggleHud?.addEventListener('click', (e) => {
@@ -787,26 +840,48 @@ const labels = {
     window.addEventListener('keydown', onKeyDown);
 
     const cleanup = () => {
-      if (rafId !== null) cancelAnimationFrame(rafId);
+      if (destroyed) return;
+      destroyed = true;
+      if (rafId !== null) {
+        cancelAnimationFrame(rafId);
+        rafId = null;
+      }
       if (focusTimer !== null) {
         clearTimeout(focusTimer);
         focusTimer = null;
       }
+      pendingInputCallback = null;
+      resizeObserver?.disconnect();
       window.removeEventListener('keydown', onKeyDown);
       container?.removeEventListener('sandbox:plus-toggle', onPlusToggle);
+      document.removeEventListener('astro:before-swap', cleanup);
+      for (const entry of activeAudioNodes) {
+        entry.osc.onended = null;
+        if (audioCtx && audioCtx.state !== 'closed') {
+          entry.osc.stop();
+        }
+        entry.osc.disconnect();
+        entry.g.disconnect();
+      }
+      activeAudioNodes.clear();
       if (masterLimiter) {
-        try { masterLimiter.disconnect(); } catch {}
+        masterLimiter.disconnect();
         masterLimiter = null;
       }
       if (audioCtx) {
-        audioCtx.close().catch(() => {});
+        if (audioCtx.state !== 'closed') {
+          audioCtx.close().catch(() => {});
+        }
         audioCtx = null;
       }
       if (onResize) {
         window.removeEventListener('resize', onResize);
         onResize = null;
       }
+      (bootRoot as any).__sandboxBooted = false;
+      if (activeCleanup === cleanup) activeCleanup = null;
     };
+    activeCleanup = cleanup;
     document.addEventListener('astro:before-swap', cleanup, { once: true });
   }
 

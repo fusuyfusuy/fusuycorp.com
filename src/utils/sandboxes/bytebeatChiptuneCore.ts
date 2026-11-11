@@ -106,7 +106,8 @@ export function evaluateBytebeatSample(
   p1: number,
   p2: number
 ): number {
-  const idx = ((formulaIndex % BYTEBEAT_FORMULAS.length) + BYTEBEAT_FORMULAS.length) % BYTEBEAT_FORMULAS.length;
+  const rawIdx = Number.isFinite(formulaIndex) ? Math.trunc(formulaIndex) : 0;
+  const idx = ((rawIdx % BYTEBEAT_FORMULAS.length) + BYTEBEAT_FORMULAS.length) % BYTEBEAT_FORMULAS.length;
   const time = t | 0;
   const param1 = p1 | 0;
   const param2 = p2 | 0;
@@ -152,11 +153,16 @@ export function applyDcBlocker(
   prevY: number,
   pole = 0.995
 ): DcBlockerResult {
-  const y = sampleNorm - prevX + pole * prevY;
+  const x = Number.isFinite(sampleNorm) ? Math.max(-1e6, Math.min(1e6, sampleNorm)) : 0.0;
+  const px = Number.isFinite(prevX) ? Math.max(-1e6, Math.min(1e6, prevX)) : 0.0;
+  const py = Number.isFinite(prevY) ? Math.max(-1e6, Math.min(1e6, prevY)) : 0.0;
+  const r = Math.max(0.0, Math.min(0.9995, Number.isFinite(pole) ? pole : 0.995));
+  const y = x - px + r * py;
+  const safeY = Number.isFinite(y) ? Math.max(-4.0, Math.min(4.0, y)) : 0.0;
   return {
-    y: Number.isFinite(y) ? y : 0.0,
-    nextX: sampleNorm,
-    nextY: Number.isFinite(y) ? y : 0.0,
+    y: safeY,
+    nextX: x,
+    nextY: safeY,
   };
 }
 
@@ -190,18 +196,19 @@ export function synthesizeChiptuneVoicePcm(
   sampleRate: number,
   bitcrushBits: number
 ): Float32Array {
-  const sr = Math.max(8000, sampleRate || 44100);
-  const dur = Math.max(0.005, durationSec || 0.1);
-  const length = Math.floor(sr * dur);
+  const sr = Math.max(8000, Math.min(192000, Number.isFinite(sampleRate) && sampleRate > 0 ? sampleRate : 44100));
+  const dur = Math.max(0.005, Math.min(10.0, Number.isFinite(durationSec) && durationSec > 0 ? durationSec : 0.1));
+  const length = Math.max(1, Math.floor(sr * dur));
   const out = new Float32Array(length);
 
-  const safeFreq = Math.max(20, Math.min(sr * 0.45, freqHz || 440));
+  const safeFreq = Math.max(20, Math.min(sr * 0.45, Number.isFinite(freqHz) && freqHz > 0 ? freqHz : 440));
   const phaseInc = safeFreq / sr;
   let phase = 0.0;
   let lfsrState = 0x5555;
 
   const duty = waveType === 'pulse12' ? 0.125 : waveType === 'pulse25' ? 0.25 : 0.50;
-  const steps = (bitcrushBits >= 1 && bitcrushBits <= 15) ? Math.pow(2, bitcrushBits - 1) : 0;
+  const safeBits = Number.isFinite(bitcrushBits) ? Math.round(bitcrushBits) : 16;
+  const steps = (safeBits >= 1 && safeBits <= 15) ? Math.pow(2, safeBits - 1) : 0;
   const attackSamples = Math.max(1, Math.floor(sr * 0.002));
   const noiseHoldSamples = Math.max(1, Math.round(sr / 12000));
   let heldNoise = -0.75;

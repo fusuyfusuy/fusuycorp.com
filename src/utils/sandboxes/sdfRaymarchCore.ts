@@ -51,13 +51,16 @@ export function computeOrbitCameraBasis(
   pitch: number,
   distance: number,
 ): CameraBasis {
-  const clampedPitch = Math.max(-1.45, Math.min(1.45, pitch));
-  const clampedDist = Math.max(1.2, Math.min(12.0, distance));
+  const safeYaw = Number.isFinite(yaw) ? yaw % (Math.PI * 2) : 0;
+  const safePitch = Number.isFinite(pitch) ? pitch : 0;
+  const safeDist = Number.isFinite(distance) ? distance : 3.5;
+  const clampedPitch = Math.max(-1.45, Math.min(1.45, safePitch));
+  const clampedDist = Math.max(1.2, Math.min(12.0, safeDist));
 
   const cosP = Math.cos(clampedPitch);
   const sinP = Math.sin(clampedPitch);
-  const cosY = Math.cos(yaw);
-  const sinY = Math.sin(yaw);
+  const cosY = Math.cos(safeYaw);
+  const sinY = Math.sin(safeYaw);
 
   const eyeX = clampedDist * cosP * sinY;
   const eyeY = clampedDist * sinP;
@@ -139,7 +142,7 @@ export function sdOctahedron(px: number, py: number, pz: number, s: number): num
 }
 
 export function smin(a: number, b: number, k: number): number {
-  const safeK = Math.max(1e-4, k);
+  const safeK = Number.isFinite(k) ? Math.max(1e-4, k) : 0.4;
   const h = Math.max(0, Math.min(1, 0.5 + (0.5 * (b - a)) / safeK));
   return b * (1 - h) + a * h - safeK * h * (1 - h);
 }
@@ -167,6 +170,23 @@ export function evaluateSdfScene(
   twist = 0.0,
   repMode = 0,
 ): number {
+  if (
+    !Number.isFinite(px) ||
+    !Number.isFinite(py) ||
+    !Number.isFinite(pz) ||
+    Math.abs(px) > 1e6 ||
+    Math.abs(py) > 1e6 ||
+    Math.abs(pz) > 1e6
+  ) {
+    return 1e9;
+  }
+  const safeTime = Number.isFinite(time) ? time % (Math.PI * 2000) : 0;
+  const safeSmoothK = Number.isFinite(smoothK) ? Math.max(0, Math.min(10, smoothK)) : 0.4;
+  const safeTwist = Number.isFinite(twist) ? Math.max(-100, Math.min(100, twist)) : 0;
+  time = safeTime;
+  smoothK = safeSmoothK;
+  twist = safeTwist;
+
   let x = px;
   let y = py;
   let z = pz;
@@ -329,13 +349,16 @@ export function sphereTraceRay(
 ): SdfTraceResult {
   let t = 0.0;
   let minDist = 1e9;
-  const stepsLimit = Math.max(8, Math.min(128, maxSteps | 0));
+  const stepsLimit = Math.max(8, Math.min(128, Number.isFinite(maxSteps) ? Math.floor(maxSteps) : 64));
 
   for (let i = 0; i < stepsLimit; i++) {
     const px = ro[0] + rd[0] * t;
     const py = ro[1] + rd[1] * t;
     const pz = ro[2] + rd[2] * t;
     const d = evaluateSdfScene(px, py, pz, shape, time, smoothK, twist, repMode);
+    if (!Number.isFinite(d)) {
+      return { hit: false, t, steps: i + 1, minDist };
+    }
     if (d < minDist) minDist = d;
     if (d < 0.001) {
       return { hit: true, t, steps: i + 1, minDist: d };
@@ -358,8 +381,16 @@ export function renderCpuSdfFrame(
   height: number,
   params: CpuSdfRenderParams,
 ): void {
+  if (!Number.isFinite(width) || !Number.isFinite(height) || width <= 0 || height <= 0) {
+    return;
+  }
+  const w = Math.floor(width);
+  const h = Math.floor(height);
+  if (pixels.length < w * h * 4) return;
+
   const { time, shape, colorMode, shadeMode, maxSteps, smoothK, twist, repMode, basis } = params;
-  const minDim = Math.min(width, height) || 1;
+  const safeMaxSteps = Math.max(1, Number.isFinite(maxSteps) ? Math.floor(maxSteps) : 64);
+  const minDim = Math.min(w, h) || 1;
   const [ex, ey, ez] = basis.eye;
   const [fx, fy, fz] = basis.forward;
   const [rx, ry, rz] = basis.right;
@@ -383,10 +414,10 @@ export function renderCpuSdfFrame(
   const ly = 0.73;
   const lz = 0.47;
 
-  for (let py = 0; py < height; py++) {
-    const uvy = (height * 0.5 - py) / minDim;
-    for (let px = 0; px < width; px++) {
-      const uvx = (px - width * 0.5) / minDim;
+  for (let py = 0; py < h; py++) {
+    const uvy = (h * 0.5 - py) / minDim;
+    for (let px = 0; px < w; px++) {
+      const uvx = (px - w * 0.5) / minDim;
       let rdx = uvx * rx + uvy * ux + 1.5 * fx;
       let rdy = uvx * ry + uvy * uy + 1.5 * fy;
       let rdz = uvx * rz + uvy * uz + 1.5 * fz;
@@ -412,7 +443,7 @@ export function renderCpuSdfFrame(
 
       if (shadeMode === 2) {
         // Step Heatmap mode
-        const heat = Math.min(1, trace.steps / Math.max(1, maxSteps));
+        const heat = Math.min(1, trace.steps / safeMaxSteps);
         r = Math.min(1, heat * 1.8);
         g = Math.pow(heat, 2.0) * 0.9;
         b = 0.25 + (1 - heat) * 0.6;
@@ -456,7 +487,7 @@ export function renderCpuSdfFrame(
             const diff = Math.max(0, nx * lx + ny * ly + nz * lz);
             const ndotv = Math.max(0, -(rdx * nx + rdy * ny + rdz * nz));
             const fresnel = Math.pow(1 - ndotv, 3);
-            const glow = (trace.steps / Math.max(1, maxSteps)) * 0.35;
+            const glow = (trace.steps / safeMaxSteps) * 0.35;
             const shade = diff * 0.75 + 0.2 * ao + glow;
             r = palR * shade + fresnel * 0.55;
             g = palG * shade + fresnel * 0.65;
@@ -465,7 +496,7 @@ export function renderCpuSdfFrame(
         }
       }
 
-      const idx = (py * width + px) * 4;
+      const idx = (py * w + px) * 4;
       pixels[idx] = Math.max(0, Math.min(255, Math.round(r * 255)));
       pixels[idx + 1] = Math.max(0, Math.min(255, Math.round(g * 255)));
       pixels[idx + 2] = Math.max(0, Math.min(255, Math.round(b * 255)));
@@ -531,17 +562,20 @@ float smin(float a, float b, float k) {
   return mix(b, a, h) - sk * h * (1.0 - h);
 }
 
-// 2. Mandelbulb 3D Fractal
+// 2. Mandelbulb 3D Fractal (pole-safe & zero-radius-safe for strict GLSL ES 1.00)
 float sdMandelbulb(vec3 p) {
   vec3 w = p;
   float m = dot(w, w);
   float dz = 1.0;
   for (int i = 0; i < 4; i++) {
-    dz = 8.0 * pow(max(m, 1e-4), 3.5) * dz + 1.0;
-    float r = length(w);
-    float b = 8.0 * acos(clamp(w.y / max(r, 1e-4), -1.0, 1.0));
-    float a = 8.0 * atan(w.x, w.z);
-    w = p + pow(r, 8.0) * vec3(sin(b) * sin(a), cos(b), sin(b) * cos(a));
+    float safeM = max(m, 1e-6);
+    dz = 8.0 * pow(safeM, 3.5) * dz + 1.0;
+    float r = sqrt(safeM);
+    float b = 8.0 * acos(clamp(w.y / r, -1.0, 1.0));
+    float a = (abs(w.x) + abs(w.z) > 1e-6) ? 8.0 * atan(w.x, w.z) : 0.0;
+    float r2 = m * m;
+    float r8 = r2 * r2;
+    w = p + r8 * vec3(sin(b) * sin(a), cos(b), sin(b) * cos(a));
     m = dot(w, w);
     if (m > 4.0) break;
   }
@@ -623,12 +657,13 @@ float map(vec3 p) {
 vec3 calcNormal(vec3 p) {
   const float h = 0.001;
   const vec2 k = vec2(1.0, -1.0);
-  return normalize(
+  vec3 g =
     k.xyy * map(p + k.xyy * h) +
     k.yyx * map(p + k.yyx * h) +
     k.yxy * map(p + k.yxy * h) +
-    k.xxx * map(p + k.xxx * h)
-  );
+    k.xxx * map(p + k.xxx * h);
+  float len = length(g);
+  return len > 1e-6 ? g / len : vec3(0.0, 1.0, 0.0);
 }
 
 float calcSoftShadow(vec3 ro, vec3 rd, float mint, float maxt, float k) {
@@ -656,11 +691,12 @@ float calcAO(vec3 p, vec3 n) {
 }
 
 vec3 heatmapPalette(float t) {
+  float st = max(t, 1e-5);
   return clamp(
     vec3(
-      1.6 * t,
-      pow(t, 1.8) * 1.1,
-      0.25 + 0.75 * sin(t * 3.14159)
+      1.6 * st,
+      pow(st, 1.8) * 1.1,
+      0.25 + 0.75 * sin(st * 3.14159)
     ),
     0.0,
     1.0
@@ -668,7 +704,7 @@ vec3 heatmapPalette(float t) {
 }
 
 void main() {
-  vec2 uv = (gl_FragCoord.xy - 0.5 * u_res) / min(u_res.x, u_res.y);
+  vec2 uv = (gl_FragCoord.xy - 0.5 * u_res) / max(min(u_res.x, u_res.y), 1.0);
 
   vec3 ro = u_cam_eye;
   vec3 rd = normalize(uv.x * u_cam_right + uv.y * u_cam_up + 1.5 * u_cam_forward);
@@ -695,7 +731,7 @@ void main() {
   if (u_color == 1) baseCol = vec3(1.0, 0.9, 0.0); // Amber
   if (u_color == 2) baseCol = vec3(1.0, 0.16, 0.52); // Magenta
 
-  float stepRatio = float(stepsTaken) / float(max(u_max_steps, 1));
+  float stepRatio = float(stepsTaken) / max(float(u_max_steps), 1.0);
 
   if (u_shade == 2) {
     // Step Heatmap Diagnostic Mode

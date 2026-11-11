@@ -250,14 +250,24 @@ const labels = {
     if ((container as any).__sandboxBooted) return;
     (container as any).__sandboxBooted = true;
 
-    if (rafId !== null) cancelAnimationFrame(rafId);
+    if (rafId !== null) {
+      cancelAnimationFrame(rafId);
+      rafId = null;
+    }
     if (onResize) {
       window.removeEventListener('resize', onResize);
       onResize = null;
     }
     let dialTimer: ReturnType<typeof setTimeout> | null = null;
     let txTimer: ReturnType<typeof setTimeout> | null = null;
-    let activeTxSource: AudioBufferSourceNode | null = null;
+    let resizeObserver: ResizeObserver | null = null;
+    const activeVoiceCleanups = new Set<() => void>();
+
+    function stopAllVoices() {
+      for (const cleanupVoice of Array.from(activeVoiceCleanups)) {
+        cleanupVoice();
+      }
+    }
 
     const ctx = canvas.getContext('2d');
     if (!ctx) return;
@@ -347,7 +357,7 @@ const labels = {
         masterLimiter.connect(audioCtx.destination);
       }
       if (audioCtx.state === 'suspended') {
-        audioCtx.resume();
+        void audioCtx.resume();
       }
       return audioCtx;
     }
@@ -408,6 +418,9 @@ const labels = {
         const line = document.createElement('div');
         line.textContent = msg;
         demodFeed.appendChild(line);
+        while (demodFeed.childElementCount > 60) {
+          demodFeed.firstElementChild?.remove();
+        }
         demodFeed.scrollTop = demodFeed.scrollHeight;
       }
     }
@@ -448,10 +461,8 @@ const labels = {
     });
 
     // Plus Mode Integration (sandbox:plus-toggle)
-    const onPlusToggle = (e: Event) => {
-      const detail = (e as CustomEvent).detail;
-      if (detail && detail.slug && detail.slug !== 'modem-telecom') return;
-      isPlusActive = typeof detail?.active === 'boolean' ? detail.active : !isPlusActive;
+    function applyPlusState(active: boolean, logChange: boolean) {
+      isPlusActive = active;
       if (plusPanel) {
         plusPanel.classList.toggle('bg-[#fff0f6]', isPlusActive);
         plusPanel.classList.toggle('border-[#ff2a85]', isPlusActive);
@@ -463,7 +474,7 @@ const labels = {
         activeMod = 'QAM64';
         activeView = 'quad';
         lmsEqualizerActive = true;
-        logFeed('⚡ PLUS MODE: 64-QAM QUAD TELECOM ANALYZER + LMS EQ');
+        if (logChange) logFeed('⚡ PLUS MODE: 64-QAM QUAD TELECOM ANALYZER + LMS EQ');
       } else {
         lmsEqualizerActive = false;
         if (activeView === 'quad') activeView = 'constellation';
@@ -471,44 +482,83 @@ const labels = {
       syncModButtons();
       syncViewButtons();
       updateShannonTelemetry();
+    }
+    if (isPlusActive) {
+      applyPlusState(true, false);
+    }
+
+    const onPlusToggle = (e: Event) => {
+      if (e.target && e.target !== window && e.target !== document && e.target !== container && !container.contains(e.target as Node)) {
+        return;
+      }
+      const detail = (e as CustomEvent).detail;
+      if (detail && detail.slug && detail.slug !== 'modem-telecom') return;
+      const nextActive =
+        typeof detail?.active === 'boolean'
+          ? detail.active
+          : typeof detail?.enabled === 'boolean'
+            ? detail.enabled
+            : !isPlusActive;
+      applyPlusState(nextActive, true);
     };
-    container.addEventListener('sandbox:plus-toggle', onPlusToggle);
     window.addEventListener('sandbox:plus-toggle', onPlusToggle);
 
     // Sound Generation: Play Dual Tone
     function playTone(f1: number, f2: number, duration: number, startTime: number) {
+      if (!Number.isFinite(f1) || !Number.isFinite(f2) || !Number.isFinite(duration) || duration <= 0 || !Number.isFinite(startTime)) {
+        return;
+      }
       const actx = getAudioCtx();
       if (!actx || !masterGain || isMuted) return;
+      const t0 = Math.max(actx.currentTime, startTime);
+      const dur = Math.max(0.005, duration);
+      const nyquistGuard = actx.sampleRate * 0.45;
+      const safeF1 = Math.max(20, Math.min(nyquistGuard, f1));
+      const safeF2 = Math.max(20, Math.min(nyquistGuard, f2));
+
       const osc1 = actx.createOscillator();
       const osc2 = actx.createOscillator();
       const gain = actx.createGain();
 
-      osc1.frequency.value = f1;
-      osc2.frequency.value = f2;
-      const toneGain = f1 === f2 ? 0.05 : 0.08;
-      gain.gain.setValueAtTime(toneGain, startTime);
-      gain.gain.exponentialRampToValueAtTime(0.0005, startTime + duration);
+      osc1.frequency.setValueAtTime(safeF1, t0);
+      osc2.frequency.setValueAtTime(safeF2, t0);
+      const toneGain = safeF1 === safeF2 ? 0.05 : 0.08;
+      gain.gain.setValueAtTime(toneGain, t0);
+      gain.gain.exponentialRampToValueAtTime(0.0005, t0 + dur);
 
       osc1.connect(gain);
       osc2.connect(gain);
       gain.connect(masterGain);
-      osc1.onended = () => {
-        try { osc1.disconnect(); } catch {}
-        try { osc2.disconnect(); } catch {}
-        try { gain.disconnect(); } catch {}
-      };
 
-      osc1.start(startTime);
-      osc2.start(startTime);
-      osc1.stop(startTime + duration);
-      osc2.stop(startTime + duration);
+      let cleaned = false;
+      const cleanupVoice = () => {
+        if (cleaned) return;
+        cleaned = true;
+        activeVoiceCleanups.delete(cleanupVoice);
+        osc1.onended = null;
+        osc1.stop();
+        osc2.stop();
+        osc1.disconnect();
+        osc2.disconnect();
+        gain.disconnect();
+      };
+      activeVoiceCleanups.add(cleanupVoice);
+      osc1.onended = cleanupVoice;
+
+      osc1.start(t0);
+      osc2.start(t0);
+      osc1.stop(t0 + dur);
+      osc2.stop(t0 + dur);
     }
 
     // Play White Noise Burst for Scrambler Training
     function playNoise(duration: number, startTime: number) {
+      if (!Number.isFinite(duration) || duration <= 0 || !Number.isFinite(startTime)) return;
       const actx = getAudioCtx();
       if (!actx || !masterGain || isMuted) return;
-      const bufSize = Math.floor(actx.sampleRate * duration);
+      const t0 = Math.max(actx.currentTime, startTime);
+      const dur = Math.max(0.01, duration);
+      const bufSize = Math.max(1, Math.floor(actx.sampleRate * dur));
       const buf = actx.createBuffer(1, bufSize, actx.sampleRate);
       const data = buf.getChannelData(0);
       for (let i = 0; i < bufSize; i++) data[i] = (Math.random() * 2 - 1) * 0.04;
@@ -517,17 +567,27 @@ const labels = {
       src.buffer = buf;
       const filter = actx.createBiquadFilter();
       filter.type = 'bandpass';
-      filter.frequency.value = 1800;
-      filter.Q.value = 1.2;
+      filter.frequency.setValueAtTime(Math.min(1800, actx.sampleRate * 0.4), t0);
+      filter.Q.setValueAtTime(1.2, t0);
 
       src.connect(filter);
       filter.connect(masterGain);
-      src.onended = () => {
-        try { src.disconnect(); } catch {}
-        try { filter.disconnect(); } catch {}
+
+      let cleaned = false;
+      const cleanupVoice = () => {
+        if (cleaned) return;
+        cleaned = true;
+        activeVoiceCleanups.delete(cleanupVoice);
+        src.onended = null;
+        src.stop();
+        src.disconnect();
+        filter.disconnect();
       };
-      src.start(startTime);
-      src.stop(startTime + duration);
+      activeVoiceCleanups.add(cleanupVoice);
+      src.onended = cleanupVoice;
+
+      src.start(t0);
+      src.stop(t0 + dur);
     }
 
     // Classic 56k Dial-up Sequence
@@ -602,20 +662,13 @@ const labels = {
       isTransmitting = false;
       if (dialTimer) { clearTimeout(dialTimer); dialTimer = null; }
       if (txTimer) { clearTimeout(txTimer); txTimer = null; }
-      if (activeTxSource) {
-        try { activeTxSource.stop(); } catch {}
-        try { activeTxSource.disconnect(); } catch {}
-        activeTxSource = null;
-      }
+      stopAllVoices();
       if (baudDisplay) baudDisplay.textContent = 'NO CARRIER';
       logFeed('🛑 ATH0 (DISCONNECTED)');
       updateShannonTelemetry();
       if (masterGain && audioCtx) {
         masterGain.gain.cancelScheduledValues(audioCtx.currentTime);
-        masterGain.gain.setValueAtTime(0, audioCtx.currentTime);
-        if (!isMuted) {
-          masterGain.gain.setValueAtTime(MASTER_VOLUME, audioCtx.currentTime + 0.05);
-        }
+        masterGain.gain.setValueAtTime(isMuted ? 0 : MASTER_VOLUME, audioCtx.currentTime);
       }
     });
 
@@ -635,16 +688,19 @@ const labels = {
         pktBerDisplay.className = pkt.bitErrors === 0 ? 'text-[#10b981] font-bold' : 'text-[#ff2a85] font-bold';
       }
 
+      if (!dialing) {
+        stopAllVoices();
+      }
       let durationSec = 0.65;
       const actx = getAudioCtx();
       if (actx && masterGain && !isMuted) {
         if (activeMod === 'FSK') {
-          // Authentic slowed Bell 202 1200Hz (Mark) / 2200Hz (Space) chirp framing + PCM buffer
+          // Authentic slowed Bell 202 1200Hz (Mark) / 2200Hz (Space) chirp framing (MSB-first matching encodeAsciiToBits)
           let t = actx.currentTime;
           for (let i = 0; i < text.length; i++) {
             const code = text.charCodeAt(i);
             for (let bit = 0; bit < 8; bit++) {
-              const isMark = (code >> bit) & 1;
+              const isMark = (code >> (7 - bit)) & 1;
               const freq = isMark ? 1200 : 2200;
               playTone(freq, freq, 0.022, t);
               t += 0.026;
@@ -655,23 +711,29 @@ const labels = {
           const baud = 240;
           const carrierHz = 1800;
           const pcm = synthesizeModemFramePcm(activeMod, pkt.txSymbols, actx.sampleRate, baud, carrierHz);
-          const audioBuffer = actx.createBuffer(1, pcm.length, actx.sampleRate);
-          audioBuffer.getChannelData(0).set(pcm);
+          if (pcm.length > 0) {
+            const audioBuffer = actx.createBuffer(1, pcm.length, actx.sampleRate);
+            audioBuffer.getChannelData(0).set(pcm);
 
-          if (activeTxSource) {
-            try { activeTxSource.stop(); } catch {}
-            try { activeTxSource.disconnect(); } catch {}
+            const src = actx.createBufferSource();
+            src.buffer = audioBuffer;
+            src.connect(masterGain);
+
+            let cleaned = false;
+            const cleanupVoice = () => {
+              if (cleaned) return;
+              cleaned = true;
+              activeVoiceCleanups.delete(cleanupVoice);
+              src.onended = null;
+              src.stop();
+              src.disconnect();
+            };
+            activeVoiceCleanups.add(cleanupVoice);
+            src.onended = cleanupVoice;
+
+            src.start();
+            durationSec = Math.max(0.25, pcm.length / actx.sampleRate);
           }
-          const src = actx.createBufferSource();
-          src.buffer = audioBuffer;
-          src.connect(masterGain);
-          src.onended = () => {
-            try { src.disconnect(); } catch {}
-            if (activeTxSource === src) activeTxSource = null;
-          };
-          activeTxSource = src;
-          src.start();
-          durationSec = Math.max(0.25, pcm.length / actx.sampleRate);
         }
       }
 
@@ -685,10 +747,10 @@ const labels = {
     });
 
     // Resize (wrapper rect + DPR)
+    const hostEl = canvas.parentElement || container;
     function resize() {
-      const host = canvas!.parentElement || container!;
-      const rect = host.getBoundingClientRect();
-      if (!rect) return;
+      const rect = hostEl.getBoundingClientRect();
+      if (!rect || rect.width <= 0 || rect.height <= 0) return;
       const dpr = Math.min(window.devicePixelRatio || 1, 2);
       canvas!.width = Math.max(1, Math.round(rect.width * dpr));
       canvas!.height = Math.max(1, Math.round(rect.height * dpr));
@@ -697,6 +759,10 @@ const labels = {
     resize();
     onResize = resize;
     window.addEventListener('resize', onResize);
+    if (typeof ResizeObserver !== 'undefined') {
+      resizeObserver = new ResizeObserver(() => resize());
+      resizeObserver.observe(hostEl);
+    }
 
     // Sub-renderer 1: IQ Constellation Scope / FSK Rails
     function drawConstellationPane(
@@ -1012,9 +1078,9 @@ const labels = {
 
     // Main Render Loop
     function render(nowMs: number) {
-      const w = canvas!.clientWidth || canvas!.width;
-      const h = canvas!.clientHeight || canvas!.height;
-      if (!w || !h) {
+      const w = canvas!.clientWidth;
+      const h = canvas!.clientHeight;
+      if (w <= 0 || h <= 0) {
         rafId = requestAnimationFrame(render);
         return;
       }
@@ -1083,9 +1149,17 @@ const labels = {
     });
 
     const onKeyDown = (e: KeyboardEvent) => {
-      if (e.key === 'Tab') {
+      if (e.key === 'Tab' && !e.ctrlKey && !e.metaKey && !e.altKey) {
         const target = e.target as HTMLElement | null;
-        if (target && (target.tagName === 'INPUT' || target.tagName === 'TEXTAREA' || target.tagName === 'SELECT')) return;
+        if (
+          target &&
+          (target.tagName === 'INPUT' ||
+            target.tagName === 'TEXTAREA' ||
+            target.tagName === 'SELECT' ||
+            target.isContentEditable)
+        ) {
+          return;
+        }
         e.preventDefault();
         toggleHud();
       }
@@ -1093,21 +1167,27 @@ const labels = {
     window.addEventListener('keydown', onKeyDown);
 
     const cleanup = () => {
-      if (rafId !== null) cancelAnimationFrame(rafId);
+      (container as any).__sandboxBooted = false;
+      document.removeEventListener('astro:before-swap', cleanup);
+      if (rafId !== null) {
+        cancelAnimationFrame(rafId);
+        rafId = null;
+      }
       window.removeEventListener('keydown', onKeyDown);
-      container.removeEventListener('sandbox:plus-toggle', onPlusToggle);
       window.removeEventListener('sandbox:plus-toggle', onPlusToggle);
+      if (resizeObserver) {
+        resizeObserver.disconnect();
+        resizeObserver = null;
+      }
       if (dialTimer) { clearTimeout(dialTimer); dialTimer = null; }
       if (txTimer) { clearTimeout(txTimer); txTimer = null; }
-      if (activeTxSource) {
-        try { activeTxSource.stop(); } catch {}
-        try { activeTxSource.disconnect(); } catch {}
-        activeTxSource = null;
-      }
-      if (masterGain) { try { masterGain.disconnect(); } catch {} masterGain = null; }
-      if (masterLimiter) { try { masterLimiter.disconnect(); } catch {} masterLimiter = null; }
+      stopAllVoices();
+      if (masterGain) { masterGain.disconnect(); masterGain = null; }
+      if (masterLimiter) { masterLimiter.disconnect(); masterLimiter = null; }
       if (audioCtx) {
-        audioCtx.close().catch(() => {});
+        if (audioCtx.state !== 'closed') {
+          void audioCtx.close();
+        }
         audioCtx = null;
       }
       if (onResize) {
