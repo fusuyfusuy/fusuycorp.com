@@ -248,23 +248,30 @@ function renderWithMath(text: string): string {
       updateExperimentVisibility(initialIsPlus);
 
       // Listen for plus mode toggle events
-      const onToggle = (e: any) => {
-        const active = Boolean(e.detail?.active);
+      const onToggle = (e: Event) => {
+        const detail = (e as CustomEvent<{ active?: boolean; slug?: string }>).detail;
+        if (detail?.slug && detail.slug !== sandboxId) return;
+        const active = Boolean(detail?.active);
         updateExperimentVisibility(active);
       };
 
-      sandboxContainer?.addEventListener('sandbox:plus-toggle', onToggle);
-      window.addEventListener('sandbox:plus-toggle', onToggle);
-
-      cleanups.push(() => {
-        sandboxContainer?.removeEventListener('sandbox:plus-toggle', onToggle);
-        window.removeEventListener('sandbox:plus-toggle', onToggle);
-      });
+      if (sandboxContainer) {
+        sandboxContainer.addEventListener('sandbox:plus-toggle', onToggle);
+        cleanups.push(() => {
+          sandboxContainer.removeEventListener('sandbox:plus-toggle', onToggle);
+        });
+      } else {
+        window.addEventListener('sandbox:plus-toggle', onToggle);
+        cleanups.push(() => {
+          window.removeEventListener('sandbox:plus-toggle', onToggle);
+        });
+      }
     });
 
-    if (!beforeSwapBound) {
+    if (cleanups.length > 0 && !beforeSwapBound) {
       beforeSwapBound = true;
       document.addEventListener('astro:before-swap', () => {
+        beforeSwapBound = false;
         cleanups.forEach((fn) => fn());
         cleanups = [];
       }, { once: true });

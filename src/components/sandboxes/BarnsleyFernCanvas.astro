@@ -396,7 +396,6 @@ const labels = {
     let lastCounterUpdate = 0;
 
     let cssW = 0;
-    let cssH = 0;
     let fernImg: ImageData | null = null;
     let fernPix: Uint32Array | null = null;
     let densityBuf: Uint16Array | null = null;
@@ -555,7 +554,7 @@ const labels = {
     };
 
     canvas.addEventListener('pointerdown', onPointerDown);
-    canvas.addEventListener('pointermove', onPointerMove);
+    window.addEventListener('pointermove', onPointerMove);
     window.addEventListener('pointerup', onPointerUp);
     window.addEventListener('pointercancel', onPointerUp);
     canvas.addEventListener('wheel', onWheel, { passive: false });
@@ -569,7 +568,6 @@ const labels = {
       if (plusBadge) plusBadge.classList.toggle('hidden', !isPlusActive);
       saturated = false;
     };
-    window.addEventListener('sandbox:plus-toggle', onPlusToggle);
     container.addEventListener('sandbox:plus-toggle', onPlusToggle);
 
     clearBtn?.addEventListener('click', reset);
@@ -618,12 +616,16 @@ const labels = {
       canvas!.height = Math.max(1, Math.round(rect.height * dpr));
       ctx?.setTransform(dpr, 0, 0, dpr, 0, 0);
       cssW = rect.width;
-      cssH = rect.height;
       reset();
     }
     resize();
     onResize = resize;
     window.addEventListener('resize', onResize);
+    let resizeObs: ResizeObserver | null = null;
+    if (typeof ResizeObserver !== 'undefined') {
+      resizeObs = new ResizeObserver(() => resize());
+      resizeObs.observe(canvas.parentElement || container);
+    }
 
     const PALETTE_RGB: Record<string, [number, number, number, number]> = {
       emerald: [163, 230, 53, 108],
@@ -724,11 +726,11 @@ const labels = {
     render();
 
     const onKeyDown = (e: KeyboardEvent) => {
-      if (e.key === 'Tab') {
+      if (e.key === 'Tab' && !e.ctrlKey && !e.altKey && !e.metaKey) {
         const target = e.target as HTMLElement | null;
         if (
           target &&
-          (target.tagName === 'INPUT' || target.tagName === 'TEXTAREA' || target.tagName === 'SELECT')
+          (target.tagName === 'INPUT' || target.tagName === 'TEXTAREA' || target.tagName === 'SELECT' || target.isContentEditable)
         ) {
           return;
         }
@@ -739,11 +741,18 @@ const labels = {
     window.addEventListener('keydown', onKeyDown);
 
     const cleanup = () => {
-      if (rafId !== null) cancelAnimationFrame(rafId);
+      if (rafId !== null) {
+        cancelAnimationFrame(rafId);
+        rafId = null;
+      }
+      resizeObs?.disconnect();
+      resizeObs = null;
       window.removeEventListener('keydown', onKeyDown);
+      canvas.removeEventListener('pointerdown', onPointerDown);
+      window.removeEventListener('pointermove', onPointerMove);
       window.removeEventListener('pointerup', onPointerUp);
       window.removeEventListener('pointercancel', onPointerUp);
-      window.removeEventListener('sandbox:plus-toggle', onPlusToggle);
+      canvas.removeEventListener('wheel', onWheel);
       container.removeEventListener('sandbox:plus-toggle', onPlusToggle);
       if (onResize) {
         window.removeEventListener('resize', onResize);

@@ -212,8 +212,9 @@ const labels = {
     const hiddenCanvas = document.getElementById('ascii-hidden-canvas') as HTMLCanvasElement;
     const asciiContainer = document.getElementById('ascii-container');
     if (!rawScreen || !video || !hiddenCanvas) return;
-    if (((asciiContainer ?? rawScreen) as any).__sandboxBooted) return;
-    ((asciiContainer ?? rawScreen) as any).__sandboxBooted = true;
+    const bootTarget = asciiContainer ? asciiContainer : rawScreen;
+    if ((bootTarget as any).__sandboxBooted) return;
+    (bootTarget as any).__sandboxBooted = true;
 
     activeSessionId++;
     const currentSession = activeSessionId;
@@ -255,9 +256,9 @@ const labels = {
     });
 
     const onKeyDown = (e: KeyboardEvent) => {
-      if (e.key === 'Tab') {
+      if (e.key === 'Tab' && !e.ctrlKey && !e.altKey && !e.metaKey) {
         const target = e.target as HTMLElement | null;
-        if (target && (target.tagName === 'INPUT' || target.tagName === 'TEXTAREA' || target.tagName === 'SELECT')) return;
+        if (target && (target.tagName === 'INPUT' || target.tagName === 'TEXTAREA' || target.tagName === 'SELECT' || target.isContentEditable)) return;
         e.preventDefault();
         toggleHud();
       }
@@ -404,8 +405,19 @@ const labels = {
         if (resSlider) resSlider.value = '110';
         if (resVal) resVal.textContent = '110 cols';
         activeCharset = charsets.braille;
-        updateDimensions();
+      } else {
+        cols = 80;
+        if (resSlider) resSlider.value = '80';
+        if (resVal) resVal.textContent = '80 cols';
+        activeCharset = charsets.standard;
       }
+      charsetBtns.forEach((b) => {
+        const isCurrent = (isPlusActive && b.getAttribute('data-set') === 'braille') || (!isPlusActive && b.getAttribute('data-set') === 'standard');
+        b.className = isCurrent
+          ? 'charset-btn brutal-btn py-1 px-1.5 text-left bg-[#ffe600] text-black font-bold'
+          : 'charset-btn brutal-btn py-1 px-1.5 text-left bg-white text-black';
+      });
+      updateDimensions();
     };
     asciiContainer?.addEventListener('sandbox:plus-toggle', onPlusToggle);
 
@@ -436,11 +448,30 @@ const labels = {
     screen.addEventListener('pointerdown', onPointerDown);
     window.addEventListener('pointermove', onPointerMove);
     window.addEventListener('pointerup', onPointerUp);
+    window.addEventListener('pointercancel', onPointerUp);
 
-    // Webcam Toggle with Hardware Track Leak Protection
+    function stopMediaStream() {
+      if (videoStream) {
+        videoStream.getTracks().forEach((t) => t.stop());
+        videoStream = null;
+      }
+      if (video) {
+        video.pause();
+        const s = video.srcObject as MediaStream | null;
+        if (s?.getTracks) {
+          s.getTracks().forEach((t) => t.stop());
+        }
+        video.srcObject = null;
+      }
+    }
+
+    // Webcam Toggle with Hardware Track Leak & Re-Entrancy Protection
+    let isCamPending = false;
     camBtn?.addEventListener('click', async () => {
+      if (isCamPending) return;
       if (!isCamActive) {
         if (errorBanner) errorBanner.classList.add('hidden');
+        isCamPending = true;
         try {
           const stream = await navigator.mediaDevices.getUserMedia({
             video: { width: { ideal: 640 }, height: { ideal: 480 }, facingMode: 'user' }
@@ -452,25 +483,29 @@ const labels = {
             return;
           }
 
+          stopMediaStream();
           videoStream = stream;
           video.srcObject = stream;
           await video.play();
+
+          if (isDestroyed || currentSession !== activeSessionId) {
+            stopMediaStream();
+            return;
+          }
+
           isCamActive = true;
           camBtn.textContent = '⏹ STOP WEBCAM';
           camBtn.className = 'px-2 py-0.5 bg-[#ff2a85] text-white font-bold uppercase border border-black text-[10px] cursor-pointer';
-        } catch (err) {
-          showError('Webcam access was not granted or is unavailable on this device. Running synthetic generative demo mode.');
+        } catch {
+          stopMediaStream();
+          if (!isDestroyed) {
+            showError('Webcam access was not granted or is unavailable on this device. Running synthetic generative demo mode.');
+          }
+        } finally {
+          isCamPending = false;
         }
       } else {
-        if (videoStream) {
-          videoStream.getTracks().forEach(t => t.stop());
-          videoStream = null;
-        } else {
-          const stream = video.srcObject as MediaStream;
-          if (stream?.getTracks) stream.getTracks().forEach(t => t.stop());
-        }
-        video.pause();
-        video.srcObject = null;
+        stopMediaStream();
         isCamActive = false;
         camBtn.textContent = '📷 START WEBCAM';
         camBtn.className = 'px-2 py-0.5 bg-[#ffe600] text-black font-bold uppercase border border-black text-[10px] cursor-pointer';
@@ -597,7 +632,11 @@ const labels = {
 
     const cleanup = () => {
       isDestroyed = true;
-      if (rafId !== null) cancelAnimationFrame(rafId);
+      (bootTarget as any).__sandboxBooted = false;
+      if (rafId !== null) {
+        cancelAnimationFrame(rafId);
+        rafId = null;
+      }
       if (copyTimer !== null) {
         clearTimeout(copyTimer);
         copyTimer = null;
@@ -606,21 +645,9 @@ const labels = {
       screen.removeEventListener('pointerdown', onPointerDown);
       window.removeEventListener('pointermove', onPointerMove);
       window.removeEventListener('pointerup', onPointerUp);
+      window.removeEventListener('pointercancel', onPointerUp);
       asciiContainer?.removeEventListener('sandbox:plus-toggle', onPlusToggle);
-      if (videoStream) {
-        videoStream.getTracks().forEach(t => t.stop());
-        videoStream = null;
-      }
-      if (video) {
-        video.pause();
-        if (video.srcObject) {
-          const s = video.srcObject as MediaStream;
-          if (s?.getTracks) {
-            s.getTracks().forEach(t => t.stop());
-          }
-          video.srcObject = null;
-        }
-      }
+      stopMediaStream();
     };
     document.addEventListener('astro:before-swap', cleanup, { once: true });
   }

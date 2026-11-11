@@ -68,18 +68,19 @@ export function expandLSystem(
   iterations: number,
   maxLength = MAX_SENTENCE,
 ): string {
-  const cappedIterations = Math.max(0, Math.min(14, Math.floor(iterations)));
-  let sentence = axiom || 'F';
+  const safeMax = Number.isFinite(maxLength) && maxLength > 0 ? Math.min(MAX_SENTENCE * 2, Math.floor(maxLength)) : MAX_SENTENCE;
+  const cappedIterations = Number.isFinite(iterations) ? Math.max(0, Math.min(14, Math.floor(iterations))) : 0;
+  let sentence = (axiom || 'F').slice(0, safeMax);
 
   for (let it = 0; it < cappedIterations; it++) {
     let next = '';
     const len = sentence.length;
     for (let i = 0; i < len; i++) {
       const ch = sentence[i];
-      const rep = rules[ch];
+      const rep = Object.prototype.hasOwnProperty.call(rules, ch) ? rules[ch] : undefined;
       next += rep !== undefined ? rep : ch;
-      if (next.length >= maxLength) {
-        return next.slice(0, maxLength);
+      if (next.length >= safeMax) {
+        return next.slice(0, safeMax);
       }
     }
     sentence = next;
@@ -100,39 +101,50 @@ export function expandStochasticLSystem(
   stochasticRate = 0,
   maxLength = MAX_SENTENCE,
 ): string {
-  if (stochasticRate <= 0) {
+  const safeMax = Number.isFinite(maxLength) && maxLength > 0 ? Math.min(MAX_SENTENCE * 2, Math.floor(maxLength)) : MAX_SENTENCE;
+  if (!Number.isFinite(stochasticRate) || stochasticRate <= 0) {
     const flatRules: Record<string, string> = {};
     for (const [k, v] of Object.entries(rules)) {
       flatRules[k] = typeof v === 'string' ? v : v[0]?.replacement ?? k;
     }
-    return expandLSystem(axiom, flatRules, iterations, maxLength);
+    return expandLSystem(axiom, flatRules, iterations, safeMax);
   }
 
   const rng = mulberry32(seed);
-  const cappedIterations = Math.max(0, Math.min(14, Math.floor(iterations)));
-  let sentence = axiom || 'F';
+  const cappedIterations = Number.isFinite(iterations) ? Math.max(0, Math.min(14, Math.floor(iterations))) : 0;
+  let sentence = (axiom || 'F').slice(0, safeMax);
 
   for (let it = 0; it < cappedIterations; it++) {
     let next = '';
     const len = sentence.length;
     for (let i = 0; i < len; i++) {
       const ch = sentence[i];
-      const rule = rules[ch];
+      const rule = Object.prototype.hasOwnProperty.call(rules, ch) ? rules[ch] : undefined;
       if (rule === undefined) {
         next += ch;
       } else if (Array.isArray(rule)) {
-        let totalWeight = 0;
-        for (let w = 0; w < rule.length; w++) totalWeight += rule[w].weight;
-        let pick = rng() * totalWeight;
-        let chosen = rule[0].replacement;
-        for (let w = 0; w < rule.length; w++) {
-          pick -= rule[w].weight;
-          if (pick <= 0) {
-            chosen = rule[w].replacement;
-            break;
+        if (rule.length === 0) {
+          next += ch;
+        } else {
+          let totalWeight = 0;
+          for (let w = 0; w < rule.length; w++) {
+            const wt = rule[w].weight;
+            if (Number.isFinite(wt) && wt > 0) totalWeight += wt;
           }
+          let chosen = rule[0].replacement;
+          if (totalWeight > 0) {
+            let pick = rng() * totalWeight;
+            for (let w = 0; w < rule.length; w++) {
+              const wt = rule[w].weight;
+              if (Number.isFinite(wt) && wt > 0) pick -= wt;
+              if (pick <= 0) {
+                chosen = rule[w].replacement;
+                break;
+              }
+            }
+          }
+          next += chosen;
         }
-        next += chosen;
       } else {
         // Synthesize subtle botanical rule variations when stochasticRate > 0
         const r = rng();
@@ -147,8 +159,8 @@ export function expandStochasticLSystem(
           next += rule;
         }
       }
-      if (next.length >= maxLength) {
-        return next.slice(0, maxLength);
+      if (next.length >= safeMax) {
+        return next.slice(0, safeMax);
       }
     }
     sentence = next;
@@ -164,6 +176,9 @@ export interface TurtleCompileOptions {
   stochasticJitter?: number;
   seed?: number;
   maxTips?: number;
+  outSegments?: Float32Array;
+  outTips?: Float32Array;
+  scratchStack?: Float32Array;
 }
 
 export interface TurtleSegmentsResult {
@@ -189,16 +204,32 @@ export function computeTurtleSegments(
   maxSegments = 100000,
   options: TurtleCompileOptions = {},
 ): TurtleSegmentsResult {
-  const segments = new Float32Array(maxSegments * 5);
-  const maxTips = options.maxTips ?? 8192;
-  const tips = new Float32Array(maxTips * 4);
+  const safeMaxSegs = Number.isFinite(maxSegments) && maxSegments > 0 ? Math.floor(maxSegments) : 0;
+  const segments =
+    options.outSegments && options.outSegments.length >= safeMaxSegs * 5
+      ? options.outSegments
+      : new Float32Array(safeMaxSegs * 5);
+  const rawMaxTips =
+    options.maxTips !== undefined
+      ? options.maxTips
+      : options.outTips
+        ? Math.floor(options.outTips.length / 4)
+        : 8192;
+  const maxTips = Number.isFinite(rawMaxTips) && rawMaxTips > 0 ? Math.floor(rawMaxTips) : 0;
+  const tips =
+    options.outTips && options.outTips.length >= maxTips * 4
+      ? options.outTips
+      : new Float32Array(maxTips * 4);
   let count = 0;
   let tipCount = 0;
   let maxDepth = 0;
+  if (safeMaxSegs === 0 || !sentence) {
+    return { segments, count: 0, tips, tipCount: 0, maxDepth: 0, minX: 0, maxX: 0, minY: 0, maxY: 0 };
+  }
 
   let x = 0;
   let y = 0;
-  let angle = options.initialAngleRad !== undefined ? options.initialAngleRad : -Math.PI / 2;
+  let angle = options.initialAngleRad !== undefined && Number.isFinite(options.initialAngleRad) ? options.initialAngleRad : -Math.PI / 2;
   let depth = 0;
 
   let minX = 0;
@@ -206,10 +237,12 @@ export function computeTurtleSegments(
   let minY = 0;
   let maxY = 0;
 
-  const baseAngleRad = (angleDeg * Math.PI) / 180;
-  const windTime = options.windTime ?? 0;
-  const windStrength = options.windStrength ?? 0;
-  const stochasticJitter = options.stochasticJitter ?? 0;
+  const safeAngleDeg = Number.isFinite(angleDeg) ? angleDeg : 25;
+  const safeStep = Number.isFinite(stepLength) ? stepLength : 10;
+  const baseAngleRad = (safeAngleDeg * Math.PI) / 180;
+  const windTime = Number.isFinite(options.windTime) ? options.windTime! : 0;
+  const windStrength = Number.isFinite(options.windStrength) ? options.windStrength! : 0;
+  const stochasticJitter = Number.isFinite(options.stochasticJitter) ? options.stochasticJitter! : 0;
   const rng = stochasticJitter > 0 ? mulberry32(options.seed ?? 42) : null;
 
   // Determine whether F/G are present; if not, treat A/B as forward-drawing commands
@@ -224,8 +257,14 @@ export function computeTurtleSegments(
   }
 
   // Pre-allocated flat stack: [x, y, angle, depth, drewInBranch] per frame
-  const STACK_MAX = 2048;
-  const stack = new Float32Array(STACK_MAX * 5);
+  const STACK_MAX =
+    options.scratchStack && options.scratchStack.length >= 5
+      ? Math.floor(options.scratchStack.length / 5)
+      : 2048;
+  const stack =
+    options.scratchStack && options.scratchStack.length >= STACK_MAX * 5
+      ? options.scratchStack
+      : new Float32Array(STACK_MAX * 5);
   let sp = 0;
   let drewSincePush = 0;
 
@@ -252,11 +291,11 @@ export function computeTurtleSegments(
       }
 
       const effAngle = angle + sway;
-      const effStep = stepLength * lenScale;
+      const effStep = safeStep * lenScale;
       const nx = x + effStep * Math.cos(effAngle);
       const ny = y + effStep * Math.sin(effAngle);
 
-      if (count < maxSegments) {
+      if (count < safeMaxSegs) {
         const offset = count * 5;
         segments[offset] = x;
         segments[offset + 1] = y;
@@ -276,10 +315,10 @@ export function computeTurtleSegments(
       if (y < minY) minY = y;
       if (y > maxY) maxY = y;
 
-      if (count >= maxSegments) break;
+      if (count >= safeMaxSegs) break;
     } else if (ch === 'f') {
-      x += stepLength * Math.cos(angle);
-      y += stepLength * Math.sin(angle);
+      x += safeStep * Math.cos(angle);
+      y += safeStep * Math.sin(angle);
     } else if (ch === '+') {
       const jitter = rng !== null ? (rng() - 0.5) * 0.28 * stochasticJitter : 0;
       angle += baseAngleRad + jitter;

@@ -292,16 +292,17 @@ const labels = {
     if ((container as any).__sandboxBooted) return;
     (container as any).__sandboxBooted = true;
 
-    if (rafId !== null) cancelAnimationFrame(rafId);
+    if (rafId !== null) {
+      cancelAnimationFrame(rafId);
+      rafId = null;
+    }
     if (onMouseUp) {
-      window.removeEventListener('mouseup', onMouseUp);
       window.removeEventListener('pointerup', onMouseUp);
       window.removeEventListener('pointercancel', onMouseUp);
       onMouseUp = null;
     }
     if (onMouseMove) {
-      window.removeEventListener('mousemove', onMouseMove);
-      window.removeEventListener('pointermove', onMouseMove);
+      window.removeEventListener('pointermove', onMouseMove as EventListener);
       onMouseMove = null;
     }
     if (onResize) {
@@ -485,7 +486,9 @@ const labels = {
       if (!isAudioOn || !audioCtx || !masterLimiter) return;
       try {
         const now = audioCtx.currentTime;
-        const freq = PENTATONIC_FREQS[Math.abs(depth) % PENTATONIC_FREQS.length];
+        const safeIdx = Math.abs(Number.isFinite(depth) ? Math.floor(depth) : 0) % PENTATONIC_FREQS.length;
+        const freq = PENTATONIC_FREQS[safeIdx];
+        const safeScale = Number.isFinite(gainScale) ? Math.max(0.01, gainScale) : 1.0;
         const osc = audioCtx.createOscillator();
         const overtone = audioCtx.createOscillator();
         const g = audioCtx.createGain();
@@ -498,12 +501,12 @@ const labels = {
         overtone.type = 'triangle';
         overtone.frequency.setValueAtTime(freq * (isPlusActive ? 1.618034 : 2.0), now);
 
-        const peakGain = Math.min(0.045, 0.03 * gainScale);
+        const peakGain = Math.max(0.0005, Math.min(0.045, 0.03 * safeScale));
         g.gain.setValueAtTime(0.0001, now);
         g.gain.linearRampToValueAtTime(peakGain, now + 0.012);
         g.gain.exponentialRampToValueAtTime(0.0001, now + 0.42);
 
-        gOver.gain.setValueAtTime(peakGain * 0.25, now);
+        gOver.gain.setValueAtTime(Math.max(0.0002, peakGain * 0.25), now);
         gOver.gain.exponentialRampToValueAtTime(0.0001, now + 0.22);
 
         osc.connect(g);
@@ -511,11 +514,22 @@ const labels = {
         g.connect(masterLimiter);
         gOver.connect(masterLimiter);
 
+        osc.onended = () => {
+          osc.disconnect();
+          g.disconnect();
+        };
+        overtone.onended = () => {
+          overtone.disconnect();
+          gOver.disconnect();
+        };
+
         osc.start(now);
         overtone.start(now);
         osc.stop(now + 0.44);
         overtone.stop(now + 0.24);
-      } catch {}
+      } catch {
+        // Ignore blocked WebAudio scheduling
+      }
     }
 
     function toggleAudio() {
@@ -533,6 +547,12 @@ const labels = {
         playChime(3, 0.8);
       }
     }
+
+    // Pre-allocated zero-jank TypedArray buffers reused across rest-pose & per-frame wind compilation
+    const MAX_SEGS = 80000;
+    const segBuf = new Float32Array(MAX_SEGS * 5);
+    const tipBuf = new Float32Array(4096 * 4);
+    const stackBuf = new Float32Array(2048 * 5);
 
     // Sentence expansion & anchored rest-pose bounding box
     let cachedSentence = '';
@@ -554,12 +574,15 @@ const labels = {
           : expandLSystem(activeAxiom, activeRules, iterations);
 
       // Compute anchored rest-pose bounding box (windStrength = 0) so wind sway never shifts trunk origin
-      const rest = computeTurtleSegments(cachedSentence, baseAngleDeg, 10, 80000, {
+      const rest = computeTurtleSegments(cachedSentence, baseAngleDeg, 10, MAX_SEGS, {
         initialAngleRad: currentPreset.initialAngleOffset,
         windStrength: 0,
         stochasticJitter: currentPreset.botanical ? stochasticRate * 0.45 : 0,
         seed: stochasticSeed,
         maxTips: 64,
+        outSegments: segBuf,
+        outTips: tipBuf,
+        scratchStack: stackBuf,
       });
       restMinX = rest.minX;
       restMaxX = rest.maxX;
@@ -811,17 +834,17 @@ const labels = {
       }
     };
     container.addEventListener('sandbox:plus-toggle', onPlusToggle);
-    window.addEventListener('sandbox:plus-toggle', onPlusToggle);
 
     // Pan & Wheel Zoom Navigation
-    canvas.addEventListener('pointerdown', (e) => {
+    const onPointerDown = (e: PointerEvent) => {
       isDragging = true;
       lastMouseX = e.clientX;
       lastMouseY = e.clientY;
       try {
         canvas.setPointerCapture(e.pointerId);
       } catch {}
-    });
+    };
+    canvas.addEventListener('pointerdown', onPointerDown);
 
     onMouseMove = (e: MouseEvent) => {
       if (!isDragging) return;
@@ -830,13 +853,11 @@ const labels = {
       lastMouseX = e.clientX;
       lastMouseY = e.clientY;
     };
-    window.addEventListener('mousemove', onMouseMove);
-    window.addEventListener('pointermove', onMouseMove);
+    window.addEventListener('pointermove', onMouseMove as EventListener);
 
     onMouseUp = () => {
       isDragging = false;
     };
-    window.addEventListener('mouseup', onMouseUp);
     window.addEventListener('pointerup', onMouseUp);
     window.addEventListener('pointercancel', onMouseUp);
 
@@ -865,6 +886,11 @@ const labels = {
     resize();
     onResize = resize;
     window.addEventListener('resize', onResize);
+    let resizeObs: ResizeObserver | null = null;
+    if (typeof ResizeObserver !== 'undefined') {
+      resizeObs = new ResizeObserver(() => resize());
+      resizeObs.observe(canvas.parentElement || container);
+    }
 
     function getBranchStyle(depth: number, maxD: number): string {
       const t = maxD > 0 ? Math.min(1, depth / maxD) : 0;
@@ -924,12 +950,12 @@ const labels = {
       const timeSec = (now || performance.now()) * 0.002;
       windTime += 0.025 * windStrength;
 
-      // Compile geometry with depth-coupled wind oscillation
+      // Compile geometry with depth-coupled wind oscillation (zero heap allocation via pre-allocated buffers)
       const { segments, count, tips, tipCount, maxDepth } = computeTurtleSegments(
         cachedSentence,
         baseAngleDeg,
         10,
-        80000,
+        MAX_SEGS,
         {
           initialAngleRad: currentPreset.initialAngleOffset,
           windTime,
@@ -937,6 +963,9 @@ const labels = {
           stochasticJitter: currentPreset.botanical ? stochasticRate * 0.45 : 0,
           seed: stochasticSeed,
           maxTips: 4096,
+          outSegments: segBuf,
+          outTips: tipBuf,
+          scratchStack: stackBuf,
         },
       );
 
@@ -1055,13 +1084,14 @@ const labels = {
     rafId = requestAnimationFrame(render);
 
     const onKeyDown = (e: KeyboardEvent) => {
-      if (e.key === 'Tab') {
+      if (e.key === 'Tab' && !e.ctrlKey && !e.altKey && !e.metaKey) {
         const target = e.target as HTMLElement | null;
         if (
           target &&
           (target.tagName === 'INPUT' ||
             target.tagName === 'TEXTAREA' ||
-            target.tagName === 'SELECT')
+            target.tagName === 'SELECT' ||
+            target.isContentEditable)
         )
           return;
         e.preventDefault();
@@ -1078,8 +1108,12 @@ const labels = {
       }
       window.removeEventListener('keydown', onKeyDown);
       container.removeEventListener('sandbox:plus-toggle', onPlusToggle);
-      window.removeEventListener('sandbox:plus-toggle', onPlusToggle);
+      canvas.removeEventListener('pointerdown', onPointerDown);
       canvas.removeEventListener('wheel', onWheel);
+      if (resizeObs) {
+        resizeObs.disconnect();
+        resizeObs = null;
+      }
       if (masterLimiter) {
         try {
           masterLimiter.disconnect();
@@ -1095,14 +1129,12 @@ const labels = {
         onResize = null;
       }
       if (onMouseUp) {
-        window.removeEventListener('mouseup', onMouseUp);
         window.removeEventListener('pointerup', onMouseUp);
         window.removeEventListener('pointercancel', onMouseUp);
         onMouseUp = null;
       }
       if (onMouseMove) {
-        window.removeEventListener('mousemove', onMouseMove);
-        window.removeEventListener('pointermove', onMouseMove);
+        window.removeEventListener('pointermove', onMouseMove as EventListener);
         onMouseMove = null;
       }
     };

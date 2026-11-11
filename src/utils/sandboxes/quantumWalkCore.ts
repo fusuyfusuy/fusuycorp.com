@@ -38,8 +38,14 @@ export function createQuantumLattice(
   initialSpin: SpinorInitType = 'symmetric',
   centerSite?: number,
 ): Float32Array {
-  const psi = new Float32Array(sites * 4);
-  const mid = centerSite !== undefined ? centerSite : Math.floor(sites / 2);
+  const n = Number.isFinite(sites) ? Math.max(0, Math.floor(sites)) : 0;
+  if (n <= 0) return new Float32Array(0);
+  const psi = new Float32Array(n * 4);
+  const rawMid =
+    centerSite !== undefined && Number.isFinite(centerSite)
+      ? Math.floor(centerSite)
+      : Math.floor(n / 2);
+  const mid = Math.max(0, Math.min(n - 1, rawMid));
   const offset = mid * 4;
 
   if (initialSpin === 'left') {
@@ -62,9 +68,11 @@ export function createQuantumLattice(
  * Generates a quenched deterministic-or-random spatial disorder field in [-1, 1] for Anderson Localization.
  */
 export function createDisorderField(length: number, seed = 1337): Float32Array {
-  const field = new Float32Array(length);
-  let s = seed >>> 0;
-  for (let i = 0; i < length; i++) {
+  const n = Number.isFinite(length) ? Math.max(0, Math.floor(length)) : 0;
+  if (n <= 0) return new Float32Array(0);
+  const field = new Float32Array(n);
+  let s = (Number.isFinite(seed) ? seed : 1337) >>> 0;
+  for (let i = 0; i < n; i++) {
     s = (Math.imul(s, 1664525) + 1013904223) >>> 0;
     field[i] = (s / 0xffffffff) * 2.0 - 1.0;
   }
@@ -75,7 +83,9 @@ export function createDisorderField(length: number, seed = 1337): Float32Array {
  * Computes site probability |ψ_L(x)|² + |ψ_R(x)|² at 1D lattice index x.
  */
 export function getSiteProbability1D(psi: Float32Array, site: number): number {
-  const o = site * 4;
+  if (!Number.isFinite(site) || site < 0) return 0;
+  const o = Math.floor(site) * 4;
+  if (o + 3 >= psi.length) return 0;
   return (
     psi[o] * psi[o] +
     psi[o + 1] * psi[o + 1] +
@@ -99,15 +109,33 @@ export function stepQuantumWalk1D(
   potentialStrength = 0,
   options?: Step1DOptions,
 ): QuantumWalkStats {
+  const n = Number.isFinite(sites)
+    ? Math.min(
+        Math.max(0, Math.floor(sites)),
+        Math.floor(psi.length / 4),
+        Math.floor(nextPsi.length / 4),
+      )
+    : 0;
   nextPsi.fill(0);
+  if (n <= 0) {
+    return { normSum: 0, meanPos: 0, stdDevPos: 0, localizationRatio: 0 };
+  }
 
   const coinType = options?.coinType ?? 'hadamard';
   const disorderField = options?.disorderField;
-  const disorderStrength = options?.disorderStrength ?? 0;
-  const decoherenceRate = options?.decoherenceRate ?? 0;
-  const openBoundaries = options?.openBoundaries ?? true;
-  const wallSite = options?.potentialWallSite ?? potentialWallSite;
-  const wallStrength = options?.potentialStrength ?? potentialStrength;
+  const disorderStrength = Number.isFinite(options?.disorderStrength)
+    ? (options!.disorderStrength as number)
+    : 0;
+  const decoherenceRate = Number.isFinite(options?.decoherenceRate)
+    ? (options!.decoherenceRate as number)
+    : 0;
+  const openBoundaries = options && options.openBoundaries !== undefined ? options.openBoundaries : true;
+  const wallSite = options && options.potentialWallSite !== undefined ? options.potentialWallSite : potentialWallSite;
+  const rawWallStrength = options && options.potentialStrength !== undefined ? options.potentialStrength : potentialStrength;
+  const wallStrength = Number.isFinite(rawWallStrength) ? rawWallStrength : 0;
+
+  const safeCoinAngle = Number.isFinite(coinAngleRad) ? coinAngleRad : Math.PI / 4;
+  const safePhaseShift = Number.isFinite(phaseShiftRad) ? phaseShiftRad : 0;
 
   // Grover 1D coin uses θ = π/3 (cos θ = 0.5, sin θ = √3/2) unless overridden
   const effectiveTheta =
@@ -115,14 +143,15 @@ export function stepQuantumWalk1D(
       ? 0
       : coinType === 'grover'
         ? Math.PI / 3
-        : coinAngleRad;
+        : safeCoinAngle;
   const cosTheta = Math.cos(effectiveTheta);
   const sinTheta = Math.sin(effectiveTheta);
-  const cosPhi = Math.cos(phaseShiftRad);
-  const sinPhi = Math.sin(phaseShiftRad);
+  const cosPhi = Math.cos(safePhaseShift);
+  const sinPhi = Math.sin(safePhaseShift);
   const invSqrt2 = 1.0 / Math.SQRT2;
+  let inNorm = 0;
 
-  for (let x = 0; x < sites; x++) {
+  for (let x = 0; x < n; x++) {
     const o = x * 4;
     const lr = psi[o];
     const li = psi[o + 1];
@@ -130,6 +159,7 @@ export function stepQuantumWalk1D(
     const ri = psi[o + 3];
 
     if (lr === 0 && li === 0 && rr === 0 && ri === 0) continue;
+    inNorm += lr * lr + li * li + rr * rr + ri * ri;
 
     let curLr = 0;
     let curLi = 0;
@@ -172,7 +202,7 @@ export function stepQuantumWalk1D(
 
     // Quenched spatial phase disorder (Anderson Localization) + Decoherence noise
     let totalPhaseKick = 0;
-    if (disorderField && disorderStrength > 0) {
+    if (disorderField && disorderStrength > 0 && x < disorderField.length) {
       totalPhaseKick += disorderField[x] * disorderStrength * Math.PI;
     }
     if (wallSite !== undefined && x === wallSite && wallStrength !== 0) {
@@ -219,19 +249,19 @@ export function stepQuantumWalk1D(
         nextPsi[2] += curLr;
         nextPsi[3] += curLi;
       }
-      if (x < sites - 1) {
+      if (x < n - 1) {
         const rightOffset = (x + 1) * 4;
         nextPsi[rightOffset + 2] += curRr;
         nextPsi[rightOffset + 3] += curRi;
       } else {
-        // Reflective boundary at x = sites - 1 preserves unitarity
-        const lastOffset = (sites - 1) * 4;
+        // Reflective boundary at x = n - 1 preserves unitarity
+        const lastOffset = (n - 1) * 4;
         nextPsi[lastOffset] += curRr;
         nextPsi[lastOffset + 1] += curRi;
       }
     } else {
-      const leftX = (x - 1 + sites) % sites;
-      const rightX = (x + 1) % sites;
+      const leftX = (x - 1 + n) % n;
+      const rightX = (x + 1) % n;
 
       const leftOffset = leftX * 4;
       nextPsi[leftOffset] += curLr;
@@ -243,19 +273,40 @@ export function stepQuantumWalk1D(
     }
   }
 
-  return computeStats1D(nextPsi, sites);
+  // Eliminate cumulative Float32 rounding drift so unitary norm stays locked to inNorm
+  if (inNorm > 0 && Number.isFinite(inNorm)) {
+    let rawOutNorm = 0;
+    const len = n * 4;
+    for (let i = 0; i < len; i++) {
+      rawOutNorm += nextPsi[i] * nextPsi[i];
+    }
+    if (rawOutNorm > 0 && Math.abs(rawOutNorm - inNorm) > 1e-6) {
+      const scale = Math.sqrt(inNorm / rawOutNorm);
+      for (let i = 0; i < len; i++) {
+        nextPsi[i] *= scale;
+      }
+    }
+  }
+
+  return computeStats1D(nextPsi, n);
 }
 
 /**
  * Computes norm sum, mean position, standard deviation σ, and origin localization ratio for 1D lattice.
  */
 export function computeStats1D(psi: Float32Array, sites: number): QuantumWalkStats {
+  const n = Number.isFinite(sites)
+    ? Math.min(Math.max(0, Math.floor(sites)), Math.floor(psi.length / 4))
+    : 0;
+  if (n <= 0) {
+    return { normSum: 0, meanPos: 0, stdDevPos: 0, localizationRatio: 0 };
+  }
   let normSum = 0;
   let meanPos = 0;
-  const mid = Math.floor(sites / 2);
+  const mid = Math.floor(n / 2);
   let centerBandProb = 0;
 
-  for (let x = 0; x < sites; x++) {
+  for (let x = 0; x < n; x++) {
     const o = x * 4;
     const prob =
       psi[o] * psi[o] +
@@ -274,7 +325,7 @@ export function computeStats1D(psi: Float32Array, sites: number): QuantumWalkSta
   }
 
   let varPos = 0;
-  for (let x = 0; x < sites; x++) {
+  for (let x = 0; x < n; x++) {
     const o = x * 4;
     const prob =
       psi[o] * psi[o] +
@@ -307,25 +358,30 @@ export function collapseQuantumWalk1D(
   spinState: SpinorInitType = 'symmetric',
   preferredSite?: number,
 ): number {
+  const n = Number.isFinite(sites)
+    ? Math.min(Math.max(0, Math.floor(sites)), Math.floor(psi.length / 4))
+    : 0;
+  if (n <= 0) return 0;
   let total = 0;
-  for (let x = 0; x < sites; x++) {
+  for (let x = 0; x < n; x++) {
     total += getSiteProbability1D(psi, x);
   }
-  const mid = Math.floor(sites / 2);
+  const mid = Math.floor(n / 2);
   if (total <= 0) return mid;
 
   let collapsedSite = mid;
   if (
     preferredSite !== undefined &&
+    Number.isFinite(preferredSite) &&
     preferredSite >= 0 &&
-    preferredSite < sites &&
-    getSiteProbability1D(psi, preferredSite) > 1e-4
+    preferredSite < n &&
+    getSiteProbability1D(psi, Math.floor(preferredSite)) > 1e-4
   ) {
-    collapsedSite = preferredSite;
+    collapsedSite = Math.floor(preferredSite);
   } else {
     const rand = Math.random() * total;
     let acc = 0;
-    for (let x = 0; x < sites; x++) {
+    for (let x = 0; x < n; x++) {
       acc += getSiteProbability1D(psi, x);
       if (rand <= acc) {
         collapsedSite = x;
@@ -357,9 +413,11 @@ export function createQuantumLattice2D(
   gridSize: number,
   initialSpin: SpinorInitType = 'symmetric',
 ): Float32Array {
-  const psi2D = new Float32Array(gridSize * gridSize * 8);
-  const mid = Math.floor(gridSize / 2);
-  const o = (mid * gridSize + mid) * 8;
+  const g = Number.isFinite(gridSize) ? Math.max(0, Math.floor(gridSize)) : 0;
+  if (g <= 0) return new Float32Array(0);
+  const psi2D = new Float32Array(g * g * 8);
+  const mid = Math.floor(g / 2);
+  const o = (mid * g + mid) * 8;
 
   if (initialSpin === 'left') {
     // Biased left-up chiral state
@@ -395,11 +453,18 @@ export function stepQuantumWalk2D(
   disorderStrength = 0,
   decoherenceRate = 0,
 ): QuantumWalkStats {
+  const g = Number.isFinite(gridSize) ? Math.max(0, Math.floor(gridSize)) : 0;
   nextPsi2D.fill(0);
+  if (g <= 0 || psi2D.length < g * g * 8 || nextPsi2D.length < g * g * 8) {
+    return { normSum: 0, meanPos: 0, stdDevPos: 0, localizationRatio: 0 };
+  }
+  const safeDisorder = Number.isFinite(disorderStrength) ? disorderStrength : 0;
+  const safeDecoh = Number.isFinite(decoherenceRate) ? decoherenceRate : 0;
+  let inNorm = 0;
 
-  for (let y = 0; y < gridSize; y++) {
-    for (let x = 0; x < gridSize; x++) {
-      const idx = y * gridSize + x;
+  for (let y = 0; y < g; y++) {
+    for (let x = 0; x < g; x++) {
+      const idx = y * g + x;
       const o = idx * 8;
 
       const lRe = psi2D[o];
@@ -423,6 +488,15 @@ export function stepQuantumWalk2D(
       ) {
         continue;
       }
+      inNorm +=
+        lRe * lRe +
+        lIm * lIm +
+        rRe * rRe +
+        rIm * rIm +
+        uRe * uRe +
+        uIm * uIm +
+        dRe * dRe +
+        dIm * dIm;
 
       let nlRe = 0,
         nlIm = 0,
@@ -496,10 +570,10 @@ export function stepQuantumWalk2D(
 
       // Quenched 2D Anderson phase disorder + decoherence
       let phaseKick = 0;
-      if (disorderField2D && disorderStrength > 0) {
-        phaseKick += disorderField2D[idx] * disorderStrength * Math.PI;
+      if (disorderField2D && safeDisorder > 0 && idx < disorderField2D.length) {
+        phaseKick += disorderField2D[idx] * safeDisorder * Math.PI;
       }
-      if (decoherenceRate > 0 && Math.random() < decoherenceRate) {
+      if (safeDecoh > 0 && Math.random() < safeDecoh) {
         phaseKick += (Math.random() * 2 - 1) * Math.PI;
       }
 
@@ -526,58 +600,72 @@ export function stepQuantumWalk2D(
       // Conditional 2D Chiral Shifts with reflective boundary conditions
       // Left: x - 1
       if (x > 0) {
-        const t = (y * gridSize + (x - 1)) * 8;
+        const t = (y * g + (x - 1)) * 8;
         nextPsi2D[t] += nlRe;
         nextPsi2D[t + 1] += nlIm;
       } else {
-        const t = (y * gridSize + x) * 8;
+        const t = (y * g + x) * 8;
         nextPsi2D[t + 2] += nlRe;
         nextPsi2D[t + 3] += nlIm;
       }
 
       // Right: x + 1
-      if (x < gridSize - 1) {
-        const t = (y * gridSize + (x + 1)) * 8;
+      if (x < g - 1) {
+        const t = (y * g + (x + 1)) * 8;
         nextPsi2D[t + 2] += nrRe;
         nextPsi2D[t + 3] += nrIm;
       } else {
-        const t = (y * gridSize + x) * 8;
+        const t = (y * g + x) * 8;
         nextPsi2D[t] += nrRe;
         nextPsi2D[t + 1] += nrIm;
       }
 
       // Up: y - 1
       if (y > 0) {
-        const t = ((y - 1) * gridSize + x) * 8;
+        const t = ((y - 1) * g + x) * 8;
         nextPsi2D[t + 4] += nuRe;
         nextPsi2D[t + 5] += nuIm;
       } else {
-        const t = (y * gridSize + x) * 8;
+        const t = (y * g + x) * 8;
         nextPsi2D[t + 6] += nuRe;
         nextPsi2D[t + 7] += nuIm;
       }
 
       // Down: y + 1
-      if (y < gridSize - 1) {
-        const t = ((y + 1) * gridSize + x) * 8;
+      if (y < g - 1) {
+        const t = ((y + 1) * g + x) * 8;
         nextPsi2D[t + 6] += ndRe;
         nextPsi2D[t + 7] += ndIm;
       } else {
-        const t = (y * gridSize + x) * 8;
+        const t = (y * g + x) * 8;
         nextPsi2D[t + 4] += ndRe;
         nextPsi2D[t + 5] += ndIm;
       }
     }
   }
 
-  const mid = Math.floor(gridSize / 2);
+  if (inNorm > 0 && Number.isFinite(inNorm)) {
+    let rawOutNorm = 0;
+    const len = g * g * 8;
+    for (let i = 0; i < len; i++) {
+      rawOutNorm += nextPsi2D[i] * nextPsi2D[i];
+    }
+    if (rawOutNorm > 0 && Math.abs(rawOutNorm - inNorm) > 1e-6) {
+      const scale = Math.sqrt(inNorm / rawOutNorm);
+      for (let i = 0; i < len; i++) {
+        nextPsi2D[i] *= scale;
+      }
+    }
+  }
+
+  const mid = Math.floor(g / 2);
   let normSum = 0;
   let radialVar = 0;
   let centerBandProb = 0;
 
-  for (let y = 0; y < gridSize; y++) {
-    for (let x = 0; x < gridSize; x++) {
-      const o = (y * gridSize + x) * 8;
+  for (let y = 0; y < g; y++) {
+    for (let x = 0; x < g; x++) {
+      const o = (y * g + x) * 8;
       const p =
         nextPsi2D[o] * nextPsi2D[o] +
         nextPsi2D[o + 1] * nextPsi2D[o + 1] +
@@ -619,7 +707,9 @@ export function collapseQuantumWalk2D(
   gridSize: number,
   spinState: SpinorInitType = 'symmetric',
 ): [number, number] {
-  const totalCells = gridSize * gridSize;
+  const g = Number.isFinite(gridSize) ? Math.max(0, Math.floor(gridSize)) : 0;
+  if (g <= 0 || psi2D.length < g * g * 8) return [0, 0];
+  const totalCells = g * g;
   let total = 0;
   for (let i = 0; i < totalCells; i++) {
     const o = i * 8;
@@ -633,12 +723,12 @@ export function collapseQuantumWalk2D(
       psi2D[o + 6] * psi2D[o + 6] +
       psi2D[o + 7] * psi2D[o + 7];
   }
-  const mid = Math.floor(gridSize / 2);
+  const mid = Math.floor(g / 2);
   if (total <= 0) return [mid, mid];
 
   const rand = Math.random() * total;
   let acc = 0;
-  let chosenIdx = mid * gridSize + mid;
+  let chosenIdx = mid * g + mid;
   for (let i = 0; i < totalCells; i++) {
     const o = i * 8;
     const p =
@@ -674,7 +764,7 @@ export function collapseQuantumWalk2D(
     psi2D[o + 7] = -0.5;
   }
 
-  const cx = chosenIdx % gridSize;
-  const cy = Math.floor(chosenIdx / gridSize);
+  const cx = chosenIdx % g;
+  const cy = Math.floor(chosenIdx / g);
   return [cx, cy];
 }

@@ -124,7 +124,7 @@ export function clonePresetMaps(preset: IfsPresetName): IfsAffineMap[] {
  * Samples a Thermal Density LUT (Black -> Indigo -> Crimson -> Amber -> White) for normalized hit density [0, 1].
  */
 export function sampleThermalLut(t01: number): [number, number, number] {
-  const t = Math.max(0, Math.min(1, t01));
+  const t = Number.isFinite(t01) ? Math.max(0, Math.min(1, t01)) : 0;
   if (t < 0.25) {
     const u = t / 0.25;
     return [(u * 110) | 0, (u * 12) | 0, (30 + u * 150) | 0];
@@ -156,20 +156,44 @@ export function stepIfsChaosGame(
       ? IFS_PRESETS[presetOrMaps] || IFS_PRESETS.barnsley
       : presetOrMaps;
 
-  let accum = 0;
+  if (maps.length === 0) {
+    return { x: Number.isFinite(x) ? x : 0, y: Number.isFinite(y) ? y : 0, mapIndex: 0 };
+  }
+
+  let totalP = 0;
+  for (let i = 0; i < maps.length; i++) {
+    const p = maps[i].p;
+    if (Number.isFinite(p) && p > 0) totalP += p;
+  }
+
+  const r = Number.isFinite(rand01) ? Math.max(0, Math.min(0.9999999, rand01)) : 0;
   let mapIndex = 0;
 
-  for (let i = 0; i < maps.length; i++) {
-    accum += maps[i].p;
-    if (rand01 <= accum || i === maps.length - 1) {
-      mapIndex = i;
-      break;
+  if (totalP > 0) {
+    const target = r * totalP;
+    let accum = 0;
+    for (let i = 0; i < maps.length; i++) {
+      const p = maps[i].p;
+      if (Number.isFinite(p) && p > 0) accum += p;
+      if (target <= accum || i === maps.length - 1) {
+        mapIndex = i;
+        break;
+      }
     }
+  } else {
+    mapIndex = Math.min(maps.length - 1, Math.floor(r * maps.length));
   }
 
   const m = maps[mapIndex] || maps[0];
-  const nextX = m.a * x + (m.b + stemBend) * y + m.e;
-  const nextY = m.c * x + m.d * y + m.f;
+  const safeX = Number.isFinite(x) ? x : 0;
+  const safeY = Number.isFinite(y) ? y : 0;
+  const safeBend = Number.isFinite(stemBend) ? stemBend : 0;
+  const nextX = m.a * safeX + (m.b + safeBend) * safeY + m.e;
+  const nextY = m.c * safeX + m.d * safeY + m.f;
+
+  if (!Number.isFinite(nextX) || !Number.isFinite(nextY) || Math.abs(nextX) > 1e6 || Math.abs(nextY) > 1e6) {
+    return { x: 0, y: 0, mapIndex };
+  }
 
   return { x: nextX, y: nextY, mapIndex };
 }

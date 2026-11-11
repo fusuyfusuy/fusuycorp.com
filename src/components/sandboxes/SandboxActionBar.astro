@@ -88,6 +88,13 @@ const targetContainerId = containerId || `${sandboxId}-sandbox-container`;
   import { bindSandboxControls } from '../../utils/sandboxFullscreen';
 
   let cleanups: Array<() => void> = [];
+  let beforeSwapBound = false;
+
+  function teardownActionBars() {
+    beforeSwapBound = false;
+    cleanups.forEach((fn) => fn());
+    cleanups = [];
+  }
 
   function setupActionBars() {
     // Run previous cleanups before re-binding
@@ -151,10 +158,10 @@ const targetContainerId = containerId || `${sandboxId}-sandbox-container`;
       if (cleanup) cleanups.push(cleanup);
     });
 
-    document.addEventListener('astro:before-swap', () => {
-      cleanups.forEach((fn) => fn());
-      cleanups = [];
-    }, { once: true });
+    if (cleanups.length > 0 && !beforeSwapBound) {
+      beforeSwapBound = true;
+      document.addEventListener('astro:before-swap', teardownActionBars, { once: true });
+    }
   }
 
   setupActionBars();

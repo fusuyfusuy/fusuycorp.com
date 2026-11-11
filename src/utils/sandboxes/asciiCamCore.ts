@@ -25,6 +25,7 @@ export function castDdaRayFrame(
   rows: number,
   outLuma: Uint8Array,
 ): void {
+  if (cols <= 0 || rows <= 0 || mapSize <= 0 || outLuma.length < cols * rows) return;
   for (let x = 0; x < cols; x++) {
     // Camera plane ray parameter [-1..1]
     const cameraX = (2 * x) / cols - 1;
@@ -129,6 +130,7 @@ export function renderSpinningTorusFrame(
   outLuma: Uint8Array,
   zBuffer?: Float32Array,
 ): void {
+  if (cols <= 0 || rows <= 0 || outLuma.length < cols * rows) return;
   outLuma.fill(0);
   const zBuf = zBuffer && zBuffer.length >= cols * rows ? zBuffer : new Float32Array(cols * rows);
   zBuf.fill(0);
@@ -191,6 +193,7 @@ export function renderRotatingCubeFrame(
   outLuma: Uint8Array,
   zBuffer?: Float32Array,
 ): void {
+  if (cols <= 0 || rows <= 0 || outLuma.length < cols * rows) return;
   outLuma.fill(0);
   const zBuf = zBuffer && zBuffer.length >= cols * rows ? zBuffer : new Float32Array(cols * rows);
   zBuf.fill(0);
@@ -257,6 +260,7 @@ export function renderDnaHelixFrame(
   rotA: number,
   outLuma: Uint8Array,
 ): void {
+  if (cols <= 0 || rows <= 0 || outLuma.length < cols * rows) return;
   outLuma.fill(0);
   const centerX = cols / 2;
   const amplitude = cols * 0.26;
@@ -307,7 +311,8 @@ export function mapLuminanceToAscii(
   contrast = 1.0,
 ): string {
   const rampLen = ramp.length;
-  if (rampLen === 0) return '';
+  if (rampLen === 0 || cols <= 0 || rows <= 0) return '';
+  const safeContrast = Number.isFinite(contrast) ? Math.max(0, contrast) : 1.0;
 
   const lines: string[] = [];
 
@@ -315,10 +320,11 @@ export function mapLuminanceToAscii(
     let line = '';
     const rowOffset = y * cols;
     for (let x = 0; x < cols; x++) {
-      const luma = lumaBuffer[rowOffset + x];
+      const idx = rowOffset + x;
+      const luma = idx < lumaBuffer.length ? lumaBuffer[idx] : 0;
       let lum = luma / 255;
-      if (contrast !== 1.0) {
-        lum = Math.min(1.0, Math.max(0.0, (lum - 0.5) * contrast + 0.5));
+      if (safeContrast !== 1.0) {
+        lum = Math.min(1.0, Math.max(0.0, (lum - 0.5) * safeContrast + 0.5));
       }
       if (invert) lum = 1.0 - lum;
       const charIdx = Math.min(rampLen - 1, Math.max(0, Math.floor(lum * rampLen)));

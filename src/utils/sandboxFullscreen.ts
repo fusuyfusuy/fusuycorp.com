@@ -9,6 +9,17 @@ export function isElementFullscreen(el: HTMLElement): boolean {
   return fullscreenEl === el || el.classList.contains('sandbox-fullscreen-fallback');
 }
 
+const activeToggleTimers = new Set<number>();
+
+function scheduleTrackedTimeout(bucket: Set<number>, fn: () => void, ms: number): number {
+  const id = window.setTimeout(() => {
+    bucket.delete(id);
+    fn();
+  }, ms);
+  bucket.add(id);
+  return id;
+}
+
 export async function toggleSandboxFullscreen(container: HTMLElement): Promise<boolean> {
   const doc = document as any;
   const isFull = isElementFullscreen(container);
@@ -44,14 +55,18 @@ export async function toggleSandboxFullscreen(container: HTMLElement): Promise<b
       } else if (doc.msExitFullscreen) {
         await doc.msExitFullscreen();
       }
-    } catch {}
+    } catch {
+      // Ignore native exit rejection when fallback CSS mode was active
+    }
     container.classList.remove('sandbox-fullscreen-fallback');
     document.body.classList.remove('overflow-hidden');
   }
 
   // Trigger resize across all canvas listeners after layout paint
-  setTimeout(() => {
-    window.dispatchEvent(new Event('resize'));
+  scheduleTrackedTimeout(activeToggleTimers, () => {
+    if (container.isConnected) {
+      window.dispatchEvent(new Event('resize'));
+    }
   }, 60);
 
   return isElementFullscreen(container);
@@ -67,7 +82,12 @@ export function trackSandboxInteractions(
   customSessionKey?: string
 ): () => void {
   const sessionKey = customSessionKey || `plus_unlocked_${sandboxId}`;
-  const isAlreadyUnlocked = typeof window !== 'undefined' && sessionStorage.getItem(sessionKey) === 'true';
+  let isAlreadyUnlocked = false;
+  try {
+    isAlreadyUnlocked = typeof window !== 'undefined' && sessionStorage.getItem(sessionKey) === 'true';
+  } catch {
+    isAlreadyUnlocked = false;
+  }
 
   if (isAlreadyUnlocked) {
     onUnlock();
@@ -88,7 +108,9 @@ export function trackSandboxInteractions(
       isUnlocked = true;
       try {
         sessionStorage.setItem(sessionKey, 'true');
-      } catch {}
+      } catch {
+        // Storage unavailable in private browsing or restricted iframe
+      }
       // Fire celebratory full-screen confetti
       window.dispatchEvent(new CustomEvent('terminal-confetti'));
       onUnlock();
@@ -173,11 +195,18 @@ export function bindSandboxControls(container: HTMLElement, opts: {
   const noPlusToast = opts.noPlusToastId ? document.getElementById(opts.noPlusToastId) : null;
 
   let interactionCleanup = () => {};
+  const pendingTimers = new Set<number>();
+  let isDisposed = false;
 
   // Surprise Plus Mode Unlock Engine (for sandboxes with plus mode)
   if (plusBtn && opts.sandboxId) {
     const sessionKey = `plus_unlocked_${opts.sandboxId}`;
-    const alreadyUnlocked = typeof window !== 'undefined' && sessionStorage.getItem(sessionKey) === 'true';
+    let alreadyUnlocked = false;
+    try {
+      alreadyUnlocked = typeof window !== 'undefined' && sessionStorage.getItem(sessionKey) === 'true';
+    } catch {
+      alreadyUnlocked = false;
+    }
 
     if (alreadyUnlocked) {
       plusBtn.classList.remove('hidden');
@@ -187,15 +216,16 @@ export function bindSandboxControls(container: HTMLElement, opts: {
       plusBtn.style.display = 'none';
 
       interactionCleanup = trackSandboxInteractions(container, opts.sandboxId, () => {
+        if (isDisposed) return;
         plusBtn.classList.remove('hidden');
         plusBtn.style.display = '';
         plusBtn.classList.add('animate-bounce');
-        setTimeout(() => plusBtn.classList.remove('animate-bounce'), 2500);
+        scheduleTrackedTimeout(pendingTimers, () => plusBtn.classList.remove('animate-bounce'), 2500);
 
         if (plusToast) {
           plusToast.classList.remove('hidden');
           plusToast.style.display = '';
-          setTimeout(() => {
+          scheduleTrackedTimeout(pendingTimers, () => {
             plusToast.classList.add('hidden');
             plusToast.style.display = 'none';
           }, 4000);
@@ -205,16 +235,22 @@ export function bindSandboxControls(container: HTMLElement, opts: {
   } else if (noPlusToast && opts.sandboxId) {
     // "Sorry, no plus mode" Easter egg for sandboxes without a plus mode
     const sessionKey = `no_plus_shown_${opts.sandboxId}`;
-    const alreadyShown = typeof window !== 'undefined' && sessionStorage.getItem(sessionKey) === 'true';
+    let alreadyShown = false;
+    try {
+      alreadyShown = typeof window !== 'undefined' && sessionStorage.getItem(sessionKey) === 'true';
+    } catch {
+      alreadyShown = false;
+    }
 
     if (!alreadyShown) {
       interactionCleanup = trackSandboxInteractions(
         container,
         opts.sandboxId,
         () => {
+          if (isDisposed) return;
           noPlusToast.classList.remove('hidden');
           noPlusToast.style.display = 'inline-flex';
-          setTimeout(() => {
+          scheduleTrackedTimeout(pendingTimers, () => {
             noPlusToast.classList.add('hidden');
             noPlusToast.style.display = 'none';
           }, 5000);
@@ -231,6 +267,7 @@ export function bindSandboxControls(container: HTMLElement, opts: {
   }
 
   function updateFsUI() {
+    if (isDisposed) return;
     const full = isElementFullscreen(container);
     if (fsBtn) {
       fsBtn.setAttribute('aria-pressed', full ? 'true' : 'false');
@@ -240,24 +277,29 @@ export function bindSandboxControls(container: HTMLElement, opts: {
     if (exitFsBtn) {
       exitFsBtn.classList.toggle('hidden', !full);
     }
-    setTimeout(() => window.dispatchEvent(new Event('resize')), 30);
-    setTimeout(() => window.dispatchEvent(new Event('resize')), 150);
+    scheduleTrackedTimeout(pendingTimers, () => window.dispatchEvent(new Event('resize')), 30);
+    scheduleTrackedTimeout(pendingTimers, () => window.dispatchEvent(new Event('resize')), 150);
   }
 
-  fsBtn?.addEventListener('click', async () => {
+  const onFsClick = async () => {
     await toggleSandboxFullscreen(container);
     updateFsUI();
-  });
+  };
 
-  exitFsBtn?.addEventListener('click', async () => {
+  const onExitFsClick = async () => {
     if (isElementFullscreen(container)) {
       await toggleSandboxFullscreen(container);
       updateFsUI();
     }
-  });
+  };
+
+  fsBtn?.addEventListener('click', onFsClick);
+  exitFsBtn?.addEventListener('click', onExitFsClick);
 
   document.addEventListener('fullscreenchange', updateFsUI);
   document.addEventListener('webkitfullscreenchange', updateFsUI);
+  document.addEventListener('mozfullscreenchange', updateFsUI);
+  document.addEventListener('MSFullscreenChange', updateFsUI);
 
   // Escape key fallback for CSS mode
   const keyHandler = (e: KeyboardEvent) => {
@@ -270,29 +312,56 @@ export function bindSandboxControls(container: HTMLElement, opts: {
   window.addEventListener('keydown', keyHandler);
 
   // Plus Mode Toggle
-  if (plusBtn) {
-    plusBtn.addEventListener('click', () => {
-      const isPlus = container.getAttribute('data-plus-active') === 'true';
-      const nextState = !isPlus;
-      container.setAttribute('data-plus-active', nextState ? 'true' : 'false');
-      
-      const event = new CustomEvent('sandbox:plus-toggle', {
-        detail: { active: nextState },
-        bubbles: true
-      });
-      container.dispatchEvent(event);
+  const onPlusClick = () => {
+    const isPlus = container.getAttribute('data-plus-active') === 'true';
+    const nextState = !isPlus;
+    container.setAttribute('data-plus-active', nextState ? 'true' : 'false');
+    plusBtn?.setAttribute('aria-pressed', nextState ? 'true' : 'false');
 
-      if (opts.onPlusToggle) opts.onPlusToggle(nextState);
+    const event = new CustomEvent('sandbox:plus-toggle', {
+      detail: { active: nextState, slug: opts.sandboxId },
+      bubbles: true
     });
+    container.dispatchEvent(event);
+
+    if (opts.onPlusToggle) opts.onPlusToggle(nextState);
+  };
+
+  if (plusBtn) {
+    plusBtn.addEventListener('click', onPlusClick);
   }
 
   // Return teardown function for astro:before-swap
   return () => {
+    isDisposed = true;
+    pendingTimers.forEach((id) => window.clearTimeout(id));
+    pendingTimers.clear();
+    activeToggleTimers.forEach((id) => window.clearTimeout(id));
+    activeToggleTimers.clear();
+
+    const doc = document as any;
+    const fsEl = doc.fullscreenElement || doc.webkitFullscreenElement || doc.mozFullScreenElement || doc.msFullscreenElement;
+    if (fsEl === container) {
+      try {
+        if (doc.exitFullscreen) doc.exitFullscreen().catch(() => {});
+        else if (doc.webkitExitFullscreen) doc.webkitExitFullscreen();
+        else if (doc.mozCancelFullScreen) doc.mozCancelFullScreen();
+        else if (doc.msExitFullscreen) doc.msExitFullscreen();
+      } catch {
+        // Ignore teardown exit failure
+      }
+    }
+
     container.classList.remove('sandbox-fullscreen-fallback');
     document.body.classList.remove('overflow-hidden');
     interactionCleanup();
+    fsBtn?.removeEventListener('click', onFsClick);
+    exitFsBtn?.removeEventListener('click', onExitFsClick);
+    plusBtn?.removeEventListener('click', onPlusClick);
     document.removeEventListener('fullscreenchange', updateFsUI);
     document.removeEventListener('webkitfullscreenchange', updateFsUI);
+    document.removeEventListener('mozfullscreenchange', updateFsUI);
+    document.removeEventListener('MSFullscreenChange', updateFsUI);
     window.removeEventListener('keydown', keyHandler);
   };
 }

@@ -26,10 +26,30 @@ export interface GeodesicArc {
   diff: number;
 }
 
+const MAX_DISK_R = 0.9999;
+const MAX_DISK_R_SQ = MAX_DISK_R * MAX_DISK_R;
+
+function clampToOpenDisk(
+  x: number,
+  y: number,
+  maxR = MAX_DISK_R,
+): { x: number; y: number } {
+  if (!Number.isFinite(x) || !Number.isFinite(y)) {
+    return { x: 0, y: 0 };
+  }
+  const rSq = x * x + y * y;
+  const maxRSq = maxR * maxR;
+  if (rSq > maxRSq) {
+    const scale = maxR / (Math.sqrt(rSq) || 1);
+    return { x: x * scale, y: y * scale };
+  }
+  return { x, y };
+}
+
 /**
  * Applies the complex disk automorphism Möbius transformation:
  * T_a(z) = (z - a) / (1 - ā * z)
- * Clamps result strictly inside the open unit disk |z| < 0.9999.
+ * Clamps inputs and result strictly inside the open unit disk |z| <= 0.9999.
  */
 export function mobiusTransform(
   zx: number,
@@ -37,11 +57,34 @@ export function mobiusTransform(
   ax: number,
   ay: number,
 ): { x: number; y: number } {
-  const numRe = zx - ax;
-  const numIm = zy - ay;
+  if (!Number.isFinite(zx) || !Number.isFinite(zy)) return { x: 0, y: 0 };
+  if (!Number.isFinite(ax) || !Number.isFinite(ay)) {
+    return clampToOpenDisk(zx, zy);
+  }
 
-  const denRe = 1.0 - (ax * zx + ay * zy);
-  const denIm = -(ax * zy - ay * zx);
+  let zRe = zx;
+  let zIm = zy;
+  const zSq = zRe * zRe + zIm * zIm;
+  if (zSq > MAX_DISK_R_SQ) {
+    const s = MAX_DISK_R / (Math.sqrt(zSq) || 1);
+    zRe *= s;
+    zIm *= s;
+  }
+
+  let aRe = ax;
+  let aIm = ay;
+  const aSq = aRe * aRe + aIm * aIm;
+  if (aSq > MAX_DISK_R_SQ) {
+    const s = MAX_DISK_R / (Math.sqrt(aSq) || 1);
+    aRe *= s;
+    aIm *= s;
+  }
+
+  const numRe = zRe - aRe;
+  const numIm = zIm - aIm;
+
+  const denRe = 1.0 - (aRe * zRe + aIm * zIm);
+  const denIm = -(aRe * zIm - aIm * zRe);
 
   const denSq = denRe * denRe + denIm * denIm;
   const safeDenSq = denSq < 1e-12 ? 1e-12 : denSq;
@@ -50,9 +93,9 @@ export function mobiusTransform(
   let wy = (numIm * denRe - numRe * denIm) / safeDenSq;
 
   const rSq = wx * wx + wy * wy;
-  if (rSq >= 0.9999 * 0.9999) {
+  if (rSq >= MAX_DISK_R_SQ) {
     const r = Math.sqrt(rSq);
-    const scale = 0.9999 / (r || 1);
+    const scale = MAX_DISK_R / (r || 1);
     wx *= scale;
     wy *= scale;
   }
@@ -71,17 +114,47 @@ export function mobiusScalar(
   out: Float32Array,
   offset: number,
 ): void {
-  const numRe = zRe - wRe;
-  const numIm = zIm - wIm;
-  const denRe = 1 - (wRe * zRe + wIm * zIm);
-  const denIm = -(wRe * zIm - wIm * zRe);
+  if (offset < 0 || offset + 1 >= out.length) return;
+  if (
+    !Number.isFinite(zRe) ||
+    !Number.isFinite(zIm) ||
+    !Number.isFinite(wRe) ||
+    !Number.isFinite(wIm)
+  ) {
+    out[offset] = 0;
+    out[offset + 1] = 0;
+    return;
+  }
+
+  let zr = zRe;
+  let zi = zIm;
+  const zSq = zr * zr + zi * zi;
+  if (zSq > MAX_DISK_R_SQ) {
+    const s = MAX_DISK_R / (Math.sqrt(zSq) || 1);
+    zr *= s;
+    zi *= s;
+  }
+
+  let wr = wRe;
+  let wi = wIm;
+  const wSq = wr * wr + wi * wi;
+  if (wSq > MAX_DISK_R_SQ) {
+    const s = MAX_DISK_R / (Math.sqrt(wSq) || 1);
+    wr *= s;
+    wi *= s;
+  }
+
+  const numRe = zr - wr;
+  const numIm = zi - wi;
+  const denRe = 1 - (wr * zr + wi * zi);
+  const denIm = -(wr * zi - wi * zr);
   const denSq = denRe * denRe + denIm * denIm || 1e-12;
   let wx = (numRe * denRe + numIm * denIm) / denSq;
   let wy = (numIm * denRe - numRe * denIm) / denSq;
   const rSq = wx * wx + wy * wy;
-  if (rSq >= 0.9999 * 0.9999) {
+  if (rSq >= MAX_DISK_R_SQ) {
     const r = Math.sqrt(rSq);
-    const scale = 0.9999 / (r || 1);
+    const scale = MAX_DISK_R / (r || 1);
     wx *= scale;
     wy *= scale;
   }
@@ -94,6 +167,9 @@ export function mobiusScalar(
  * (p - 2) * (q - 2) > 4  <=>  1/p + 1/q < 1/2
  */
 export function isHyperbolicTilingValid(p: number, q: number): boolean {
+  if (!Number.isFinite(p) || !Number.isFinite(q) || p <= 2 || q <= 2) {
+    return false;
+  }
   return (p - 2) * (q - 2) > 4;
 }
 
@@ -118,11 +194,14 @@ export function computePoincareFundamentalRadius(p: number, q: number): number {
  * Computes hyperbolic polygon vertex radius with graceful Euclidean/Spherical fallback (0.45).
  */
 export function computePolygonRadius(pVal: number, qVal: number): number {
+  if (!isHyperbolicTilingValid(pVal, qVal)) {
+    return 0.45; // Euclidean/Spherical limit fallback
+  }
   const sinPiP = Math.sin(Math.PI / pVal);
   const cosPiQ = Math.cos(Math.PI / qVal);
 
-  if (!isHyperbolicTilingValid(pVal, qVal) || cosPiQ <= sinPiP + 1e-9) {
-    return 0.45; // Euclidean/Spherical limit fallback
+  if (cosPiQ <= sinPiP + 1e-9) {
+    return 0.45;
   }
   const dist = Math.sqrt((cosPiQ - sinPiP) / (cosPiQ + sinPiP));
   return Math.min(0.92, Math.max(0.08, dist));
@@ -138,8 +217,16 @@ export function hyperbolicDistance(
   x2: number,
   y2: number,
 ): number {
+  if (
+    !Number.isFinite(x1) ||
+    !Number.isFinite(y1) ||
+    !Number.isFinite(x2) ||
+    !Number.isFinite(y2)
+  ) {
+    return 0;
+  }
   const w = mobiusTransform(x1, y1, x2, y2);
-  const norm = Math.min(0.9999, Math.hypot(w.x, w.y));
+  const norm = Math.min(MAX_DISK_R, Math.hypot(w.x, w.y));
   return 2 * Math.atanh(norm);
 }
 
@@ -152,40 +239,50 @@ export function computeGeodesicArc(
   x2: number,
   y2: number,
 ): GeodesicArc {
-  const cross = x1 * y2 - y1 * x2;
+  const p1 = clampToOpenDisk(x1, y1);
+  const p2 = clampToOpenDisk(x2, y2);
+  const ux1 = p1.x;
+  const uy1 = p1.y;
+  const ux2 = p2.x;
+  const uy2 = p2.y;
+
+  const cross = ux1 * uy2 - uy1 * ux2;
   if (Math.abs(cross) < 1e-4) {
     return { isLine: true, cx: 0, cy: 0, r: 0, angle1: 0, diff: 0 };
   }
 
-  const d1 = x1 * x1 + y1 * y1;
+  const d1 = ux1 * ux1 + uy1 * uy1;
   if (d1 < 1e-8) {
     return { isLine: true, cx: 0, cy: 0, r: 0, angle1: 0, diff: 0 };
   }
-  const x3 = x1 / d1;
-  const y3 = y1 / d1;
+  const x3 = ux1 / d1;
+  const y3 = uy1 / d1;
 
-  const A = x1 * (y2 - y3) - y1 * (x2 - x3) + x2 * y3 - x3 * y2;
+  const A = ux1 * (uy2 - y3) - uy1 * (ux2 - x3) + ux2 * y3 - x3 * uy2;
   if (Math.abs(A) < 1e-4) {
     return { isLine: true, cx: 0, cy: 0, r: 0, angle1: 0, diff: 0 };
   }
 
-  const d2 = x2 * x2 + y2 * y2;
+  const d2 = ux2 * ux2 + uy2 * uy2;
   const d3 = x3 * x3 + y3 * y3;
-  const B = d1 * (y3 - y2) + d2 * (y1 - y3) + d3 * (y2 - y1);
-  const C = d1 * (x2 - x3) + d2 * (x3 - x1) + d3 * (x1 - x2);
+  const B = d1 * (y3 - uy2) + d2 * (uy1 - y3) + d3 * (uy2 - uy1);
+  const C = d1 * (ux2 - x3) + d2 * (x3 - ux1) + d3 * (ux1 - ux2);
 
   const arcCx = -B / (2 * A);
   const arcCy = -C / (2 * A);
   const arcR = Math.sqrt(
-    (x1 - arcCx) * (x1 - arcCx) + (y1 - arcCy) * (y1 - arcCy),
+    (ux1 - arcCx) * (ux1 - arcCx) + (uy1 - arcCy) * (uy1 - arcCy),
   );
+  if (!Number.isFinite(arcCx) || !Number.isFinite(arcCy) || !Number.isFinite(arcR)) {
+    return { isLine: true, cx: 0, cy: 0, r: 0, angle1: 0, diff: 0 };
+  }
 
-  const angle1 = Math.atan2(y1 - arcCy, x1 - arcCx);
-  const angle2 = Math.atan2(y2 - arcCy, x2 - arcCx);
+  const angle1 = Math.atan2(uy1 - arcCy, ux1 - arcCx);
+  const angle2 = Math.atan2(uy2 - arcCy, ux2 - arcCx);
 
   let diff = angle2 - angle1;
-  while (diff < -Math.PI) diff += 2 * Math.PI;
-  while (diff > Math.PI) diff -= 2 * Math.PI;
+  if (diff < -Math.PI) diff += 2 * Math.PI;
+  else if (diff > Math.PI) diff -= 2 * Math.PI;
 
   return { isLine: false, cx: arcCx, cy: arcCy, r: arcR, angle1, diff };
 }
@@ -202,15 +299,26 @@ export function projectHyperbolicPoint(
   y: number,
   mode: HyperbolicProjectionMode,
 ): { x: number; y: number; t: number } {
-  const rSq = Math.min(0.985, x * x + y * y);
+  if (!Number.isFinite(x) || !Number.isFinite(y)) {
+    return { x: 0, y: 0, t: 1 };
+  }
+  let pxIn = x;
+  let pyIn = y;
+  let rSq = pxIn * pxIn + pyIn * pyIn;
+  if (rSq > 0.985) {
+    const s = Math.sqrt(0.985 / rSq);
+    pxIn *= s;
+    pyIn *= s;
+    rSq = 0.985;
+  }
   if (mode === 'klein') {
     const scale = 2 / (1 + rSq);
-    return { x: x * scale, y: y * scale, t: 1 };
+    return { x: pxIn * scale, y: pyIn * scale, t: 1 };
   }
   if (mode === 'uhp') {
     // Cayley transform w = i * (1 + z) / (1 - z) rotated so center z=0 maps to i (0, 1)
-    const den = (1 - y) * (1 - y) + x * x || 1e-6;
-    const u = (2 * x) / den;
+    const den = (1 - pyIn) * (1 - pyIn) + pxIn * pxIn || 1e-6;
+    const u = (2 * pxIn) / den;
     const v = (1 - rSq) / den;
     const normX = Math.max(-1.35, Math.min(1.35, u * 0.42));
     const normY = 0.85 - Math.min(1.85, v * 0.58);
@@ -218,8 +326,8 @@ export function projectHyperbolicPoint(
   }
   if (mode === 'weierstrass') {
     const inv = 1 / Math.max(0.12, 1 - rSq);
-    const X = 2 * x * inv;
-    const Y = 2 * y * inv;
+    const X = 2 * pxIn * inv;
+    const Y = 2 * pyIn * inv;
     const T = (1 + rSq) * inv;
     // Perspective projection of upper hyperboloid sheet T = sqrt(1 + X^2 + Y^2)
     const scale3D = 1 / (1 + T * 0.28);
@@ -227,5 +335,5 @@ export function projectHyperbolicPoint(
     const py = (Y * 0.55 - (T - 1) * 0.42) * scale3D + 0.22;
     return { x: px, y: py, t: T };
   }
-  return { x, y, t: 1 };
+  return { x: pxIn, y: pyIn, t: 1 };
 }

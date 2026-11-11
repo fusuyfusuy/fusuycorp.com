@@ -308,6 +308,7 @@ const labels = {
     // WebAudio Harmonic Hyperbolic Synth with DynamicsCompressorNode limiter
     let osc: OscillatorNode | null = null;
     let subOsc: OscillatorNode | null = null;
+    let subGainNode: GainNode | null = null;
     let gainNode: GainNode | null = null;
     let compressor: DynamicsCompressorNode | null = null;
     let isAudioOn = false;
@@ -315,6 +316,7 @@ const labels = {
     function toggleAudio() {
       if (!audioCtx) {
         const AudioContextClass = window.AudioContext || (window as any).webkitAudioContext;
+        if (!AudioContextClass) return;
         audioCtx = new AudioContextClass();
 
         compressor = audioCtx.createDynamicsCompressor();
@@ -335,13 +337,13 @@ const labels = {
         subOsc = audioCtx.createOscillator();
         subOsc.type = 'triangle';
         subOsc.frequency.setValueAtTime(110, audioCtx.currentTime);
-        const subGain = audioCtx.createGain();
-        subGain.gain.setValueAtTime(0.35, audioCtx.currentTime);
-        subOsc.connect(subGain);
-        subGain.connect(gainNode);
+        subGainNode = audioCtx.createGain();
+        subGainNode.gain.setValueAtTime(0.35, audioCtx.currentTime);
+        subOsc.connect(subGainNode);
+        subGainNode.connect(gainNode);
         subOsc.start();
       }
-      if (audioCtx.state === 'suspended') audioCtx.resume();
+      if (audioCtx.state === 'suspended') audioCtx.resume().catch(() => {});
       isAudioOn = !isAudioOn;
       if (gainNode) {
         gainNode.gain.setTargetAtTime(isAudioOn ? 0.06 : 0, audioCtx.currentTime, 0.05);
@@ -596,11 +598,13 @@ const labels = {
     }
 
     // Pointer Navigation (Möbius Drag Isometry OR Geodesic Ruler/Compass Construction)
-    canvas.addEventListener('pointerdown', (e) => {
+    const onPointerDown = (e: PointerEvent) => {
       isDragging = true;
       lastMouseX = e.clientX;
       lastMouseY = e.clientY;
-      canvas.setPointerCapture?.(e.pointerId);
+      if (e.isTrusted && canvas.isConnected && typeof canvas.setPointerCapture === 'function') {
+        canvas.setPointerCapture(e.pointerId);
+      }
 
       if (toolMode === 'ruler' || toolMode === 'compass') {
         const pt = screenToDisk(e.clientX, e.clientY);
@@ -615,7 +619,8 @@ const labels = {
           dist: 0,
         };
       }
-    });
+    };
+    canvas.addEventListener('pointerdown', onPointerDown);
 
     onMouseUp = () => {
       if (isDragging && activeDraft) {
@@ -651,18 +656,25 @@ const labels = {
         }
         if (isAudioOn && audioCtx && osc) {
           const freq = 220 * Math.pow(2, Math.min(2.5, activeDraft.dist * 0.45));
-          osc.frequency.setTargetAtTime(freq, audioCtx.currentTime, 0.04);
+          if (Number.isFinite(freq)) {
+            osc.frequency.setTargetAtTime(freq, audioCtx.currentTime, 0.04);
+          }
         }
         return;
       }
 
-      // Möbius Isometry Drag
+      // Möbius Isometry Drag (clamp single-frame step strictly inside open disk |a| <= 0.85)
       const rect = canvas.getBoundingClientRect();
       const diskR = Math.min(rect.width, rect.height) * 0.45 || 200;
-      const dx = -(e.clientX - lastMouseX) / diskR;
-      const dy = -(e.clientY - lastMouseY) / diskR;
+      let dx = -(e.clientX - lastMouseX) / diskR;
+      let dy = -(e.clientY - lastMouseY) / diskR;
       lastMouseX = e.clientX;
       lastMouseY = e.clientY;
+      const stepNorm = Math.hypot(dx, dy);
+      if (stepNorm > 0.85) {
+        dx = (dx / stepNorm) * 0.85;
+        dy = (dy / stepNorm) * 0.85;
+      }
 
       const updated = mobiusTransform(centerOffsetX, centerOffsetY, dx, dy);
       const dist = Math.hypot(updated.x, updated.y);
@@ -687,7 +699,7 @@ const labels = {
       }
 
       if (isAudioOn && audioCtx && osc && subOsc) {
-        const audioDist = Math.min(dist, maxR);
+        const audioDist = Number.isFinite(dist) ? Math.min(dist, maxR) : 0;
         osc.frequency.setTargetAtTime(180 + audioDist * 320, audioCtx.currentTime, 0.05);
         subOsc.frequency.setTargetAtTime(90 + audioDist * 160, audioCtx.currentTime, 0.05);
       }
@@ -789,7 +801,6 @@ const labels = {
       }
     };
     container.addEventListener('sandbox:plus-toggle', onPlusToggle);
-    window.addEventListener('sandbox:plus-toggle', onPlusToggle);
 
     const pSlider = document.getElementById('p-slider') as HTMLInputElement;
     pSlider?.addEventListener('input', (e) => {
@@ -850,7 +861,7 @@ const labels = {
     function resize() {
       const host = canvas.parentElement || container;
       const rect = host?.getBoundingClientRect();
-      if (!rect) return;
+      if (!rect || !rect.width || !rect.height) return;
       const dpr = Math.min(window.devicePixelRatio || 1, 2);
       canvas.width = Math.max(1, Math.round(rect.width * dpr));
       canvas.height = Math.max(1, Math.round(rect.height * dpr));
@@ -859,6 +870,11 @@ const labels = {
     resize();
     onResize = resize;
     window.addEventListener('resize', onResize);
+    let resizeObs: ResizeObserver | null = null;
+    if (typeof ResizeObserver !== 'undefined') {
+      resizeObs = new ResizeObserver(() => resize());
+      resizeObs.observe(canvas.parentElement || container);
+    }
 
     const paletteColors = [
       ['#a3e635', '#00f0ff', '#ff2a85'],
@@ -1060,13 +1076,14 @@ const labels = {
     });
 
     const onKeyDown = (e: KeyboardEvent) => {
-      if (e.key === 'Tab') {
+      if (e.key === 'Tab' && !e.ctrlKey && !e.altKey && !e.metaKey) {
         const target = e.target as HTMLElement | null;
         if (
           target &&
           (target.tagName === 'INPUT' ||
             target.tagName === 'TEXTAREA' ||
-            target.tagName === 'SELECT')
+            target.tagName === 'SELECT' ||
+            target.isContentEditable)
         )
           return;
         e.preventDefault();
@@ -1076,18 +1093,32 @@ const labels = {
     window.addEventListener('keydown', onKeyDown);
 
     const cleanup = () => {
-      if (rafId !== null) cancelAnimationFrame(rafId);
+      delete (container as any).__sandboxBooted;
+      if (rafId !== null) {
+        cancelAnimationFrame(rafId);
+        rafId = null;
+      }
       window.removeEventListener('keydown', onKeyDown);
       container.removeEventListener('sandbox:plus-toggle', onPlusToggle);
-      window.removeEventListener('sandbox:plus-toggle', onPlusToggle);
+      canvas.removeEventListener('pointerdown', onPointerDown);
+      if (resizeObs) {
+        resizeObs.disconnect();
+        resizeObs = null;
+      }
       try {
         osc?.stop();
         osc?.disconnect();
         subOsc?.stop();
         subOsc?.disconnect();
+        subGainNode?.disconnect();
         gainNode?.disconnect();
         compressor?.disconnect();
       } catch {}
+      osc = null;
+      subOsc = null;
+      subGainNode = null;
+      gainNode = null;
+      compressor = null;
       if (audioCtx) {
         audioCtx.close().catch(() => {});
         audioCtx = null;

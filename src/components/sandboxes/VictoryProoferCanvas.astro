@@ -320,7 +320,9 @@ const labels = {
         if (!AudioCtx) return null;
         victoryAudioCtx = new AudioCtx();
       }
-      if (victoryAudioCtx.state === 'suspended') victoryAudioCtx.resume();
+      if (victoryAudioCtx.state === 'suspended') {
+        victoryAudioCtx.resume().catch(() => {});
+      }
       return victoryAudioCtx;
     } catch {
       return null;
@@ -346,7 +348,7 @@ const labels = {
         const gain = ctx.createGain();
         osc.type = 'triangle';
         osc.frequency.setValueAtTime(f, now + i * 0.1);
-        gain.gain.setValueAtTime(0, now + i * 0.1);
+        gain.gain.setValueAtTime(0.0001, now + i * 0.1);
         gain.gain.linearRampToValueAtTime(0.12, now + i * 0.1 + 0.04);
         gain.gain.exponentialRampToValueAtTime(0.0001, now + i * 0.1 + 1.2);
         osc.connect(gain);
@@ -435,12 +437,14 @@ const labels = {
     const particleBuf = new Float32Array(NUM_PARTICLES * 8);
     const colors = ['#ffe600', '#00f0ff', '#ff2a85', '#10b981', '#ffffff', '#a855f7'];
     let copyTimer: number | null = null;
+    let isDestroyed = false;
+    let verifySeq = 0;
     let plusModeActive = false;
     let bitflipStep = 0;
     let lastValidPayload = '66E1A8C0:475F1F80';
 
     function triggerConfetti() {
-      if (!canvas) return;
+      if (!canvas || isDestroyed) return;
       const ctx = canvas.getContext('2d');
       if (!ctx) return;
 
@@ -469,10 +473,21 @@ const labels = {
       const start = performance.now();
       function render(now: number) {
         const elapsed = now - start;
-        if (!ctx || !canvas) return;
+        if (isDestroyed || !ctx || !canvas || elapsed >= 4500) {
+          confettiRafId = null;
+          if (ctx && canvas) {
+            const cw = canvas.clientWidth || viewW;
+            const ch = canvas.clientHeight || viewH;
+            if (cw && ch) ctx.clearRect(0, 0, cw, ch);
+          }
+          return;
+        }
         const vw = canvas.clientWidth || viewW;
         const vh = canvas.clientHeight || viewH;
-        if (!vw || !vh) { confettiRafId = requestAnimationFrame(render); return; }
+        if (!vw || !vh) {
+          confettiRafId = requestAnimationFrame(render);
+          return;
+        }
         ctx.clearRect(0, 0, vw, vh);
 
         const opacity = Math.max(0, 1 - elapsed / 4500);
@@ -495,13 +510,11 @@ const labels = {
           ctx.globalAlpha = 1;
         }
 
-        if (opacity > 0 && elapsed < 4500) {
+        if (opacity > 0) {
           confettiRafId = requestAnimationFrame(render);
         } else {
           confettiRafId = null;
-          if (ctx && canvas) {
-            ctx.clearRect(0, 0, vw, vh);
-          }
+          ctx.clearRect(0, 0, vw, vh);
         }
       }
       if (confettiRafId !== null) cancelAnimationFrame(confettiRafId);
@@ -584,8 +597,9 @@ const labels = {
       }
 
       // Async WebCrypto verification check alongside synchronous RFC-2104 engine
+      const seq = ++verifySeq;
       verifyWebCryptoHmacSha256(SECRET_SALT, currentPayload).then((webHex) => {
-        if (!avalancheEngine) return;
+        if (isDestroyed || seq !== verifySeq || !avalancheEngine) return;
         if (webHex && webHex === fullExpectedHmac) {
           avalancheEngine.textContent = 'WEBCRYPTO + RFC-2104 MATCH';
         } else {
@@ -728,7 +742,7 @@ const labels = {
         renderAvalancheTelemetry(input.value.trim());
       }
     };
-    window.addEventListener('sandbox:plus-toggle', onPlusToggle);
+    container.addEventListener('sandbox:plus-toggle', onPlusToggle);
 
     // Copy Certificate Cryptographic Badge
     if (btnCopyCert) {
@@ -751,22 +765,27 @@ const labels = {
 
         try {
           await navigator.clipboard.writeText(certText);
+          if (isDestroyed) return;
           const orig = btnCopyCert.getAttribute('data-label-original') || '📜 Copy Certificate';
           const succ = btnCopyCert.getAttribute('data-label-success') || '✔ Certificate Copied!';
           btnCopyCert.textContent = succ;
           if (copyTimer !== null) clearTimeout(copyTimer);
           copyTimer = window.setTimeout(() => {
             copyTimer = null;
-            btnCopyCert.textContent = orig;
+            if (!isDestroyed) btnCopyCert.textContent = orig;
           }, 1800);
         } catch {
-          showNotice('Clipboard write permission denied. Text selection is enabled in the certificate box.');
+          if (!isDestroyed) {
+            showNotice('Clipboard write permission denied. Text selection is enabled in the certificate box.');
+          }
         }
       });
     }
 
     const cleanup = () => {
-      window.removeEventListener('sandbox:plus-toggle', onPlusToggle);
+      isDestroyed = true;
+      delete (container as any).__sandboxBooted;
+      container.removeEventListener('sandbox:plus-toggle', onPlusToggle);
       if (confettiRafId !== null) {
         cancelAnimationFrame(confettiRafId);
         confettiRafId = null;
