@@ -645,9 +645,9 @@ const labels = {
       isDragging = true;
       prevX = e.clientX;
       prevY = e.clientY;
-      try {
+      if (e.isTrusted && canvas.isConnected) {
         canvas.setPointerCapture?.(e.pointerId);
-      } catch {}
+      }
     };
     canvas.addEventListener('pointerdown', onPointerDown);
 
@@ -664,11 +664,9 @@ const labels = {
 
     onPointerUp = (e: PointerEvent) => {
       isDragging = false;
-      try {
-        if (canvas.hasPointerCapture?.(e.pointerId)) {
-          canvas.releasePointerCapture?.(e.pointerId);
-        }
-      } catch {}
+      if (e.isTrusted && canvas.isConnected && canvas.hasPointerCapture?.(e.pointerId)) {
+        canvas.releasePointerCapture?.(e.pointerId);
+      }
     };
     window.addEventListener('pointerup', onPointerUp);
     window.addEventListener('pointercancel', onPointerUp);

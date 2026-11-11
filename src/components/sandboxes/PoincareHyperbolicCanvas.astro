@@ -1105,15 +1105,13 @@ const labels = {
         resizeObs.disconnect();
         resizeObs = null;
       }
-      try {
-        osc?.stop();
-        osc?.disconnect();
-        subOsc?.stop();
-        subOsc?.disconnect();
-        subGainNode?.disconnect();
-        gainNode?.disconnect();
-        compressor?.disconnect();
-      } catch {}
+      osc?.stop();
+      osc?.disconnect();
+      subOsc?.stop();
+      subOsc?.disconnect();
+      subGainNode?.disconnect();
+      gainNode?.disconnect();
+      compressor?.disconnect();
       osc = null;
       subOsc = null;
       subGainNode = null;

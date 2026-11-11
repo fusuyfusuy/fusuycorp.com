@@ -308,6 +308,7 @@ const labels = {
     SECRET_SALT,
     RABBITHOLE_STORAGE_KEYS,
   } from '../../utils/terminal/rabbithole.ts';
+  import { warnOnce } from '../../utils/terminal/diagnostics.ts';
   const _SYS_VT_KEY = RABBITHOLE_STORAGE_KEYS.VICTORY_TOKEN;
 
   let confettiRafId: number | null = null;
@@ -730,7 +731,9 @@ const labels = {
         let stored: string | null = null;
         try {
           stored = localStorage.getItem(_SYS_VT_KEY);
-        } catch {}
+        } catch (err) {
+          warnOnce('victory-proofer:storage', err);
+        }
         if (stored) {
           input.value = stored;
           handleVerification();
@@ -745,7 +748,9 @@ const labels = {
         if (stored && !input.value) {
           input.value = stored;
         }
-      } catch {}
+      } catch (err) {
+        warnOnce('victory-proofer:storage', err);
+      }
     }
 
     // Paste from Clipboard

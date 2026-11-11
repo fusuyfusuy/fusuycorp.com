@@ -881,9 +881,9 @@ const labels = {
       isDragging = true;
       lastMouseX = e.clientX;
       lastMouseY = e.clientY;
-      try {
-        canvas.setPointerCapture(e.pointerId);
-      } catch {}
+      if (e.isTrusted && canvas.isConnected) {
+        canvas.setPointerCapture?.(e.pointerId);
+      }
     };
     canvas.addEventListener('pointerdown', onPointerDown);
 
