@@ -36,6 +36,16 @@ export function computeAttractorDerivatives(
   chaosMod: number,
   out: Float64Array,
 ): void {
+  if (!Number.isFinite(x) || !Number.isFinite(y) || !Number.isFinite(z) || !Number.isFinite(chaosMod)) {
+    out[0] = 0;
+    out[1] = 0;
+    out[2] = 0;
+    return;
+  }
+  x = Math.max(-1e6, Math.min(1e6, x));
+  y = Math.max(-1e6, Math.min(1e6, y));
+  z = Math.max(-1e6, Math.min(1e6, z));
+  chaosMod = Math.max(-1e4, Math.min(1e4, chaosMod));
   switch (type) {
     case 'aizawa': {
       const a = 0.95 * chaosMod;
@@ -138,42 +148,78 @@ export function stepAttractorRK4(
   dt: number,
   chaosMod = 1.0,
 ): { x: number; y: number; z: number; speed: number } {
-  computeAttractorDerivatives(type, x, y, z, chaosMod, rkK1);
-  computeAttractorDerivatives(
-    type,
-    x + 0.5 * dt * rkK1[0],
-    y + 0.5 * dt * rkK1[1],
-    z + 0.5 * dt * rkK1[2],
-    chaosMod,
-    rkK2,
-  );
-  computeAttractorDerivatives(
-    type,
-    x + 0.5 * dt * rkK2[0],
-    y + 0.5 * dt * rkK2[1],
-    z + 0.5 * dt * rkK2[2],
-    chaosMod,
-    rkK3,
-  );
-  computeAttractorDerivatives(
-    type,
-    x + dt * rkK3[0],
-    y + dt * rkK3[1],
-    z + dt * rkK3[2],
-    chaosMod,
-    rkK4,
-  );
+  let curX = Number.isFinite(x) ? x : 0.1;
+  let curY = Number.isFinite(y) ? y : 0.0;
+  let curZ = Number.isFinite(z) ? z : (type === 'lorenz' || type === 'chen' ? 15 : 0.1);
+  const safeMod = Number.isFinite(chaosMod) ? Math.max(0.1, Math.min(5.0, chaosMod)) : 1.0;
 
-  const dx = (dt / 6) * (rkK1[0] + 2 * rkK2[0] + 2 * rkK3[0] + rkK4[0]);
-  const dy = (dt / 6) * (rkK1[1] + 2 * rkK2[1] + 2 * rkK3[1] + rkK4[1]);
-  const dz = (dt / 6) * (rkK1[2] + 2 * rkK2[2] + 2 * rkK3[2] + rkK4[2]);
+  if (!Number.isFinite(dt) || dt === 0) {
+    return { x: curX, y: curY, z: curZ, speed: 0 };
+  }
 
-  const nextX = x + dx;
-  const nextY = y + dy;
-  const nextZ = z + dz;
-  const speed = dt > 0 ? Math.sqrt(dx * dx + dy * dy + dz * dz) / dt : 0;
+  const clampedDt = Math.max(-0.5, Math.min(0.5, dt));
+  const maxStep = Math.max(1e-4, getDtForAttractor(type) * 2.5);
+  const steps = Math.max(1, Math.ceil(Math.abs(clampedDt) / maxStep));
+  const subDt = clampedDt / steps;
+  let speed = 0;
 
-  return { x: nextX, y: nextY, z: nextZ, speed };
+  for (let s = 0; s < steps; s++) {
+    computeAttractorDerivatives(type, curX, curY, curZ, safeMod, rkK1);
+    computeAttractorDerivatives(
+      type,
+      curX + 0.5 * subDt * rkK1[0],
+      curY + 0.5 * subDt * rkK1[1],
+      curZ + 0.5 * subDt * rkK1[2],
+      safeMod,
+      rkK2,
+    );
+    computeAttractorDerivatives(
+      type,
+      curX + 0.5 * subDt * rkK2[0],
+      curY + 0.5 * subDt * rkK2[1],
+      curZ + 0.5 * subDt * rkK2[2],
+      safeMod,
+      rkK3,
+    );
+    computeAttractorDerivatives(
+      type,
+      curX + subDt * rkK3[0],
+      curY + subDt * rkK3[1],
+      curZ + subDt * rkK3[2],
+      safeMod,
+      rkK4,
+    );
+
+    const dx = (subDt / 6) * (rkK1[0] + 2 * rkK2[0] + 2 * rkK3[0] + rkK4[0]);
+    const dy = (subDt / 6) * (rkK1[1] + 2 * rkK2[1] + 2 * rkK3[1] + rkK4[1]);
+    const dz = (subDt / 6) * (rkK1[2] + 2 * rkK2[2] + 2 * rkK3[2] + rkK4[2]);
+
+    const nx = curX + dx;
+    const ny = curY + dy;
+    const nz = curZ + dz;
+
+    if (
+      !Number.isFinite(nx) ||
+      !Number.isFinite(ny) ||
+      !Number.isFinite(nz) ||
+      Math.abs(nx) > 200 ||
+      Math.abs(ny) > 200 ||
+      Math.abs(nz) > 200
+    ) {
+      curX = 0.1;
+      curY = 0.0;
+      curZ = type === 'lorenz' || type === 'chen' ? 15 : 0.1;
+      speed = 0;
+      break;
+    }
+
+    curX = nx;
+    curY = ny;
+    curZ = nz;
+    speed = Math.abs(subDt) > 0 ? Math.sqrt(dx * dx + dy * dy + dz * dz) / Math.abs(subDt) : 0;
+  }
+
+  return { x: curX, y: curY, z: curZ, speed };
 }
 
 /**
@@ -188,68 +234,95 @@ export function stepParticleSwarmRK4(
   subDt: number,
   chaosMod = 1.0,
 ): number {
+  const safeCount = Number.isFinite(activeCount)
+    ? Math.max(0, Math.min(Math.floor(activeCount), Math.floor(pData.length / 4), prevZ.length))
+    : 0;
+  if (safeCount === 0 || !Number.isFinite(subDt) || subDt <= 0) return 0;
+
+  const safeMod = Number.isFinite(chaosMod) ? Math.max(0.1, Math.min(5.0, chaosMod)) : 1.0;
+  const clampedDt = Math.min(0.5, subDt);
+  const maxStep = Math.max(1e-4, getDtForAttractor(type) * 2.5);
+  const steps = Math.max(1, Math.ceil(clampedDt / maxStep));
+  const dt = clampedDt / steps;
+
   let totalVel = 0;
-  for (let i = 0; i < activeCount; i++) {
+  for (let i = 0; i < safeCount; i++) {
     const o = i * 4;
-    const px0 = pData[o];
-    const py0 = pData[o + 1];
-    const pz0 = pData[o + 2];
-    prevZ[i] = pz0;
+    let px = pData[o];
+    let py = pData[o + 1];
+    let pz = pData[o + 2];
+    if (!Number.isFinite(px) || !Number.isFinite(py) || !Number.isFinite(pz)) {
+      px = (Math.random() - 0.5) * 2;
+      py = (Math.random() - 0.5) * 2;
+      pz = type === 'lorenz' || type === 'chen' ? 15 + (Math.random() - 0.5) * 4 : (Math.random() - 0.5) * 2;
+    }
+    prevZ[i] = pz;
 
-    computeAttractorDerivatives(type, px0, py0, pz0, chaosMod, rkK1);
-    computeAttractorDerivatives(
-      type,
-      px0 + 0.5 * subDt * rkK1[0],
-      py0 + 0.5 * subDt * rkK1[1],
-      pz0 + 0.5 * subDt * rkK1[2],
-      chaosMod,
-      rkK2,
-    );
-    computeAttractorDerivatives(
-      type,
-      px0 + 0.5 * subDt * rkK2[0],
-      py0 + 0.5 * subDt * rkK2[1],
-      pz0 + 0.5 * subDt * rkK2[2],
-      chaosMod,
-      rkK3,
-    );
-    computeAttractorDerivatives(
-      type,
-      px0 + subDt * rkK3[0],
-      py0 + subDt * rkK3[1],
-      pz0 + subDt * rkK3[2],
-      chaosMod,
-      rkK4,
-    );
+    let spd = 0;
+    let respawned = false;
+    for (let s = 0; s < steps; s++) {
+      computeAttractorDerivatives(type, px, py, pz, safeMod, rkK1);
+      computeAttractorDerivatives(
+        type,
+        px + 0.5 * dt * rkK1[0],
+        py + 0.5 * dt * rkK1[1],
+        pz + 0.5 * dt * rkK1[2],
+        safeMod,
+        rkK2,
+      );
+      computeAttractorDerivatives(
+        type,
+        px + 0.5 * dt * rkK2[0],
+        py + 0.5 * dt * rkK2[1],
+        pz + 0.5 * dt * rkK2[2],
+        safeMod,
+        rkK3,
+      );
+      computeAttractorDerivatives(
+        type,
+        px + dt * rkK3[0],
+        py + dt * rkK3[1],
+        pz + dt * rkK3[2],
+        safeMod,
+        rkK4,
+      );
 
-    const dx = (subDt / 6) * (rkK1[0] + 2 * rkK2[0] + 2 * rkK3[0] + rkK4[0]);
-    const dy = (subDt / 6) * (rkK1[1] + 2 * rkK2[1] + 2 * rkK3[1] + rkK4[1]);
-    const dz = (subDt / 6) * (rkK1[2] + 2 * rkK2[2] + 2 * rkK3[2] + rkK4[2]);
+      const dx = (dt / 6) * (rkK1[0] + 2 * rkK2[0] + 2 * rkK3[0] + rkK4[0]);
+      const dy = (dt / 6) * (rkK1[1] + 2 * rkK2[1] + 2 * rkK3[1] + rkK4[1]);
+      const dz = (dt / 6) * (rkK1[2] + 2 * rkK2[2] + 2 * rkK3[2] + rkK4[2]);
 
-    const nx = px0 + dx;
-    const ny = py0 + dy;
-    const nz = pz0 + dz;
+      const nx = px + dx;
+      const ny = py + dy;
+      const nz = pz + dz;
 
-    if (
-      !Number.isFinite(nx) ||
-      !Number.isFinite(ny) ||
-      !Number.isFinite(nz) ||
-      Math.abs(nx) > 200 ||
-      Math.abs(ny) > 200 ||
-      Math.abs(nz) > 200
-    ) {
-      pData[o] = (Math.random() - 0.5) * 2;
-      pData[o + 1] = (Math.random() - 0.5) * 2;
-      pData[o + 2] = type === 'lorenz' || type === 'chen' ? 15 + (Math.random() - 0.5) * 4 : (Math.random() - 0.5) * 2;
-      pData[o + 3] = 0;
-      prevZ[i] = pData[o + 2];
-      continue;
+      if (
+        !Number.isFinite(nx) ||
+        !Number.isFinite(ny) ||
+        !Number.isFinite(nz) ||
+        Math.abs(nx) > 200 ||
+        Math.abs(ny) > 200 ||
+        Math.abs(nz) > 200
+      ) {
+        pData[o] = (Math.random() - 0.5) * 2;
+        pData[o + 1] = (Math.random() - 0.5) * 2;
+        pData[o + 2] = type === 'lorenz' || type === 'chen' ? 15 + (Math.random() - 0.5) * 4 : (Math.random() - 0.5) * 2;
+        pData[o + 3] = 0;
+        prevZ[i] = pData[o + 2];
+        respawned = true;
+        break;
+      }
+
+      px = nx;
+      py = ny;
+      pz = nz;
+      spd = dt > 0 ? Math.sqrt(dx * dx + dy * dy + dz * dz) / dt : 0;
     }
 
-    const spd = subDt > 0 ? Math.sqrt(dx * dx + dy * dy + dz * dz) / subDt : 0;
-    pData[o] = nx;
-    pData[o + 1] = ny;
-    pData[o + 2] = nz;
+    if (respawned) continue;
+
+    pData[o] = px;
+    pData[o + 1] = py;
+    pData[o + 2] = pz;
     pData[o + 3] = spd;
     totalVel += spd;
   }
@@ -322,21 +395,33 @@ export function computeSwarmDivergence(
   activeCount: number,
   initialDelta = 1e-4,
 ): { meanSpread: number; logRatio: number } {
-  if (activeCount <= 1) return { meanSpread: 0, logRatio: 0 };
+  const maxParticles = Math.floor(pData.length / 4);
+  const safeActive = Number.isFinite(activeCount) ? Math.min(Math.floor(activeCount), maxParticles) : 0;
+  if (safeActive <= 1) return { meanSpread: 0, logRatio: 0 };
   const x0 = pData[0];
   const y0 = pData[1];
   const z0 = pData[2];
+  if (!Number.isFinite(x0) || !Number.isFinite(y0) || !Number.isFinite(z0)) {
+    return { meanSpread: 0, logRatio: 0 };
+  }
   let sumDist = 0;
-  const sampleCount = Math.min(activeCount, 256);
+  let validCount = 0;
+  const sampleCount = Math.min(safeActive, 256);
   for (let i = 1; i < sampleCount; i++) {
     const o = i * 4;
     const dx = pData[o] - x0;
     const dy = pData[o + 1] - y0;
     const dz = pData[o + 2] - z0;
-    sumDist += Math.sqrt(dx * dx + dy * dy + dz * dz);
+    const d = Math.sqrt(dx * dx + dy * dy + dz * dz);
+    if (Number.isFinite(d)) {
+      sumDist += d;
+      validCount++;
+    }
   }
-  const meanSpread = sumDist / (sampleCount - 1);
-  const ratio = Math.max(1, meanSpread / Math.max(1e-9, initialDelta));
+  if (validCount === 0) return { meanSpread: 0, logRatio: 0 };
+  const meanSpread = sumDist / validCount;
+  const safeDelta = Number.isFinite(initialDelta) && initialDelta > 0 ? initialDelta : 1e-4;
+  const ratio = Math.max(1, meanSpread / Math.max(1e-9, safeDelta));
   return {
     meanSpread,
     logRatio: Math.log(ratio),
@@ -355,6 +440,17 @@ export function project3DPoint(
   fovScale: number,
   cameraDist: number,
 ): { sx: number; sy: number; depth: number; visible: boolean } {
+  if (
+    !Number.isFinite(x) ||
+    !Number.isFinite(y) ||
+    !Number.isFinite(z) ||
+    !Number.isFinite(yaw) ||
+    !Number.isFinite(pitch) ||
+    !Number.isFinite(fovScale) ||
+    !Number.isFinite(cameraDist)
+  ) {
+    return { sx: 0, sy: 0, depth: 0, visible: false };
+  }
   const cosY = Math.cos(yaw);
   const sinY = Math.sin(yaw);
   const cosP = Math.cos(pitch);

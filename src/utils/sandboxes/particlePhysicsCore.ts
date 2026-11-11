@@ -19,6 +19,8 @@ export interface ParticleSwarmState {
   vy: Float32Array;
   ax: Float32Array;
   ay: Float32Array;
+  prevAx: Float32Array;
+  prevAy: Float32Array;
   mass: Float32Array;
   radius: Float32Array;
   color: Uint8Array;
@@ -37,20 +39,27 @@ export function stepPilotWaveField(
   wg: number,
   hg: number
 ): void {
+  if (!Number.isFinite(wg) || !Number.isFinite(hg) || wg < 3 || hg < 3) return;
+  const total = wg * hg;
+  if (waveU0.length < total || waveU1.length < total || waveU2.length < total) return;
   const c2 = 0.38;
   const damp = 0.982;
   for (let y = 1; y < hg - 1; y++) {
     const row = y * wg;
     for (let x = 1; x < wg - 1; x++) {
       const idx = row + x;
-      if (waveObstacles[idx]) continue;
+      if (waveObstacles[idx]) {
+        waveU2[idx] = 0;
+        continue;
+      }
       const laplacian =
         waveU0[idx - 1] +
         waveU0[idx + 1] +
         waveU0[idx - wg] +
         waveU0[idx + wg] -
         4 * waveU0[idx];
-      waveU2[idx] = (2 * waveU0[idx] - waveU1[idx] + c2 * laplacian) * damp;
+      const nextVal = (2 * waveU0[idx] - waveU1[idx] + c2 * laplacian) * damp;
+      waveU2[idx] = Number.isFinite(nextVal) ? Math.max(-50, Math.min(50, nextVal)) : 0;
     }
   }
   waveU1.set(waveU0);
@@ -63,18 +72,35 @@ export function computeParticleForce(
   mouse: { x: number; y: number; isDown: boolean },
   triggerMode: 'hold' | 'always',
   gravityForce: number,
-  effectiveRadius: number
+  effectiveRadius: number,
+  out?: { fx: number; fy: number }
 ): { fx: number; fy: number } {
+  const res = out !== undefined ? out : { fx: 0, fy: 0 };
+  res.fx = 0;
+  res.fy = 0;
+
+  if (
+    !Number.isFinite(p.x) ||
+    !Number.isFinite(p.y) ||
+    !Number.isFinite(mouse.x) ||
+    !Number.isFinite(mouse.y) ||
+    !Number.isFinite(gravityForce) ||
+    !Number.isFinite(effectiveRadius) ||
+    effectiveRadius <= 1
+  ) {
+    return res;
+  }
+
   const isForceActive =
     (triggerMode === 'always' && mouse.x > 0 && mouse.y > 0) ||
     (mouse.isDown && mouse.x > 0 && mouse.y > 0);
-  if (!isForceActive) return { fx: 0, fy: 0 };
+  if (!isForceActive) return res;
 
   const dx = mouse.x - p.x;
   const dy = mouse.y - p.y;
   const dist = Math.sqrt(dx * dx + dy * dy);
 
-  if (dist >= effectiveRadius || dist <= 1) return { fx: 0, fy: 0 };
+  if (dist >= effectiveRadius || dist <= 1) return res;
 
   const boost = triggerMode === 'always' && mouse.isDown ? 1.35 : 1.0;
   const force = (1 - dist / effectiveRadius) * gravityForce * boost;
@@ -82,16 +108,16 @@ export function computeParticleForce(
   const ny = dy / dist;
 
   if (mode === 'attract') {
-    return { fx: nx * force * 0.8, fy: ny * force * 0.8 };
+    res.fx = nx * force * 0.8;
+    res.fy = ny * force * 0.8;
   } else if (mode === 'repel') {
-    return { fx: -nx * force * 1.5, fy: -ny * force * 1.5 };
+    res.fx = -nx * force * 1.5;
+    res.fy = -ny * force * 1.5;
   } else if (mode === 'vortex') {
-    return {
-      fx: -ny * force * 1.2 + nx * force * 0.3,
-      fy: nx * force * 1.2 + ny * force * 0.3
-    };
+    res.fx = -ny * force * 1.2 + nx * force * 0.3;
+    res.fy = nx * force * 1.2 + ny * force * 0.3;
   }
-  return { fx: 0, fy: 0 };
+  return res;
 }
 
 export function createParticleSwarm(
@@ -100,23 +126,27 @@ export function createParticleSwarm(
   height: number,
   cellSize = 24
 ): ParticleSwarmState {
-  const safeW = Math.max(100, width);
-  const safeH = Math.max(100, height);
-  const gridCols = Math.max(1, Math.ceil(safeW / cellSize));
-  const gridRows = Math.max(1, Math.ceil(safeH / cellSize));
+  const safeCount = Number.isFinite(count) ? Math.max(0, Math.floor(count)) : 0;
+  const safeW = Number.isFinite(width) && width > 0 ? Math.max(100, width) : 100;
+  const safeH = Number.isFinite(height) && height > 0 ? Math.max(100, height) : 100;
+  const safeCell = Number.isFinite(cellSize) && cellSize > 0 ? cellSize : 24;
+  const gridCols = Math.max(1, Math.ceil(safeW / safeCell));
+  const gridRows = Math.max(1, Math.ceil(safeH / safeCell));
   const numCells = gridCols * gridRows;
 
-  const x = new Float32Array(count);
-  const y = new Float32Array(count);
-  const vx = new Float32Array(count);
-  const vy = new Float32Array(count);
-  const ax = new Float32Array(count);
-  const ay = new Float32Array(count);
-  const mass = new Float32Array(count);
-  const radius = new Float32Array(count);
-  const color = new Uint8Array(count);
+  const x = new Float32Array(safeCount);
+  const y = new Float32Array(safeCount);
+  const vx = new Float32Array(safeCount);
+  const vy = new Float32Array(safeCount);
+  const ax = new Float32Array(safeCount);
+  const ay = new Float32Array(safeCount);
+  const prevAx = new Float32Array(safeCount);
+  const prevAy = new Float32Array(safeCount);
+  const mass = new Float32Array(safeCount);
+  const radius = new Float32Array(safeCount);
+  const color = new Uint8Array(safeCount);
 
-  for (let i = 0; i < count; i++) {
+  for (let i = 0; i < safeCount; i++) {
     x[i] = Math.random() * (safeW - 40) + 20;
     y[i] = Math.random() * (safeH - 40) + 20;
     vx[i] = (Math.random() - 0.5) * 60;
@@ -127,21 +157,23 @@ export function createParticleSwarm(
   }
 
   return {
-    count,
+    count: safeCount,
     x,
     y,
     vx,
     vy,
     ax,
     ay,
+    prevAx,
+    prevAy,
     mass,
     radius,
     color,
-    cellSize,
+    cellSize: safeCell,
     gridCols,
     gridRows,
     cellHead: new Int32Array(numCells),
-    particleNext: new Int32Array(count)
+    particleNext: new Int32Array(safeCount)
   };
 }
 
@@ -150,10 +182,16 @@ export function resetParticleSwarmPositions(
   width: number,
   height: number
 ): void {
+  const safeW = Number.isFinite(width) && width > 0 ? width : 100;
+  const safeH = Number.isFinite(height) && height > 0 ? height : 100;
+  const padX = Math.min(20, safeW * 0.25);
+  const padY = Math.min(20, safeH * 0.25);
+  const spanX = Math.max(1, safeW - padX * 2);
+  const spanY = Math.max(1, safeH - padY * 2);
   const { count, x, y, vx, vy, ax, ay } = state;
   for (let i = 0; i < count; i++) {
-    x[i] = Math.random() * (width - 40) + 20;
-    y[i] = Math.random() * (height - 40) + 20;
+    x[i] = Math.random() * spanX + padX;
+    y[i] = Math.random() * spanY + padY;
     vx[i] = (Math.random() - 0.5) * 50;
     vy[i] = (Math.random() - 0.5) * 50;
     ax[i] = 0;
@@ -172,6 +210,39 @@ export function stepParticleSwarm(
   gravityY: number,
   restitution: number
 ): { maxSpeed: number; avgSpeed: number } {
+  if (
+    state.count <= 0 ||
+    !Number.isFinite(dt) ||
+    dt <= 0 ||
+    !Number.isFinite(width) ||
+    !Number.isFinite(height) ||
+    width <= 0 ||
+    height <= 0
+  ) {
+    return { maxSpeed: 0, avgSpeed: 0 };
+  }
+
+  const safeCell = Number.isFinite(state.cellSize) && state.cellSize > 0 ? state.cellSize : 24;
+  state.cellSize = safeCell;
+  state.gridCols = Math.max(1, Math.ceil(width / safeCell));
+  state.gridRows = Math.max(1, Math.ceil(height / safeCell));
+  const neededCells = state.gridCols * state.gridRows;
+  if (state.cellHead.length < neededCells) {
+    state.cellHead = new Int32Array(neededCells);
+  }
+  if (!state.prevAx || state.prevAx.length < state.count) {
+    state.prevAx = new Float32Array(state.count);
+    state.prevAy = new Float32Array(state.count);
+  }
+
+  const clampedDt = Math.min(0.05, dt);
+  const substeps = Math.max(1, Math.ceil(clampedDt / 0.02));
+  const subDt = clampedDt / substeps;
+  const safeGravY = Number.isFinite(gravityY) ? gravityY : 0;
+  const safeRest = Number.isFinite(restitution) ? Math.max(0, Math.min(1, restitution)) : 0.8;
+  const safeAttrX = Number.isFinite(attractorX) ? attractorX : 0;
+  const safeAttrY = Number.isFinite(attractorY) ? attractorY : 0;
+
   const {
     count,
     x,
@@ -180,130 +251,157 @@ export function stepParticleSwarm(
     vy,
     ax,
     ay,
+    prevAx: oldAx,
+    prevAy: oldAy,
     mass,
     radius,
-    cellSize,
     gridCols,
     gridRows,
     cellHead,
     particleNext
   } = state;
 
-  // 1. Verlet position update
-  for (let i = 0; i < count; i++) {
-    x[i] += vx[i] * dt + 0.5 * ax[i] * dt * dt;
-    y[i] += vy[i] * dt + 0.5 * ay[i] * dt * dt;
+  let maxSpeed = 0;
+  let totalSpeed = 0;
 
-    const r = radius[i];
-    if (x[i] < r) {
-      x[i] = r;
-      vx[i] = -vx[i] * restitution;
-    } else if (x[i] > width - r) {
-      x[i] = width - r;
-      vx[i] = -vx[i] * restitution;
-    }
+  for (let step = 0; step < substeps; step++) {
+    // 1. Verlet position update
+    for (let i = 0; i < count; i++) {
+      if (!Number.isFinite(x[i]) || !Number.isFinite(y[i])) {
+        x[i] = width * 0.5;
+        y[i] = height * 0.5;
+        vx[i] = 0;
+        vy[i] = 0;
+        ax[i] = 0;
+        ay[i] = 0;
+      }
+      x[i] += vx[i] * subDt + 0.5 * ax[i] * subDt * subDt;
+      y[i] += vy[i] * subDt + 0.5 * ay[i] * subDt * subDt;
 
-    if (y[i] < r) {
-      y[i] = r;
-      vy[i] = -vy[i] * restitution;
-    } else if (y[i] > height - r) {
-      y[i] = height - r;
-      vy[i] = -vy[i] * restitution;
-    }
-  }
+      const r = Math.min(Math.max(0.5, radius[i]), Math.min(width, height) * 0.45);
+      if (x[i] < r) {
+        x[i] = r;
+        vx[i] = -vx[i] * safeRest;
+      } else if (x[i] > width - r) {
+        x[i] = width - r;
+        vx[i] = -vx[i] * safeRest;
+      }
 
-  // 2. Spatial-hash grid distribution
-  cellHead.fill(-1);
-  for (let i = 0; i < count; i++) {
-    const c = Math.max(0, Math.min(gridCols - 1, Math.floor(x[i] / cellSize)));
-    const r = Math.max(0, Math.min(gridRows - 1, Math.floor(y[i] / cellSize)));
-    const cellIdx = r * gridCols + c;
-    particleNext[i] = cellHead[cellIdx];
-    cellHead[cellIdx] = i;
-  }
-
-  // 3. Save old accelerations & compute forces
-  const oldAx = new Float32Array(ax);
-  const oldAy = new Float32Array(ay);
-
-  for (let i = 0; i < count; i++) {
-    ax[i] = 0;
-    ay[i] = gravityY;
-
-    if (attractorMode !== 'none') {
-      const dx = attractorX - x[i];
-      const dy = attractorY - y[i];
-      const dist = Math.hypot(dx, dy) + 10.0;
-
-      if (attractorMode === 'attract') {
-        const force = 140000 / (dist * dist);
-        ax[i] += (dx / dist) * force;
-        ay[i] += (dy / dist) * force;
-      } else if (attractorMode === 'repel') {
-        const force = 220000 / (dist * dist);
-        ax[i] -= (dx / dist) * force;
-        ay[i] -= (dy / dist) * force;
-      } else if (attractorMode === 'vortex') {
-        const vortexForce = 60000 / dist;
-        const pullForce = 25000 / (dist * dist);
-        ax[i] += (-dy / dist) * vortexForce + (dx / dist) * pullForce;
-        ay[i] += (dx / dist) * vortexForce + (dy / dist) * pullForce;
+      if (y[i] < r) {
+        y[i] = r;
+        vy[i] = -vy[i] * safeRest;
+      } else if (y[i] > height - r) {
+        y[i] = height - r;
+        vy[i] = -vy[i] * safeRest;
       }
     }
-  }
 
-  // Elastic contact repulsion via spatial-hash buckets
-  const repulsionStiffness = 320.0;
-  for (let i = 0; i < count; i++) {
-    const c = Math.max(0, Math.min(gridCols - 1, Math.floor(x[i] / cellSize)));
-    const r = Math.max(0, Math.min(gridRows - 1, Math.floor(y[i] / cellSize)));
+    // 2. Spatial-hash grid distribution
+    cellHead.fill(-1);
+    for (let i = 0; i < count; i++) {
+      const c = Math.max(0, Math.min(gridCols - 1, Math.floor(x[i] / safeCell)));
+      const r = Math.max(0, Math.min(gridRows - 1, Math.floor(y[i] / safeCell)));
+      const cellIdx = r * gridCols + c;
+      particleNext[i] = cellHead[cellIdx];
+      cellHead[cellIdx] = i;
+    }
 
-    for (let dr = -1; dr <= 1; dr++) {
-      const nr = r + dr;
-      if (nr < 0 || nr >= gridRows) continue;
-      for (let dc = -1; dc <= 1; dc++) {
-        const nc = c + dc;
-        if (nc < 0 || nc >= gridCols) continue;
+    // 3. Save old accelerations & compute forces (zero per-frame TypedArray allocation)
+    oldAx.set(ax);
+    oldAy.set(ay);
 
-        const cellIdx = nr * gridCols + nc;
-        let j = cellHead[cellIdx];
-        while (j !== -1) {
-          if (j > i) {
-            const dx = x[j] - x[i];
-            const dy = y[j] - y[i];
-            const minDist = radius[i] + radius[j];
-            const distSq = dx * dx + dy * dy;
-            if (distSq < minDist * minDist && distSq > 1e-6) {
-              const dist = Math.sqrt(distSq);
-              const overlap = minDist - dist;
-              const nx = dx / dist;
-              const ny = dy / dist;
-              const fRepel = repulsionStiffness * overlap;
+    for (let i = 0; i < count; i++) {
+      ax[i] = 0;
+      ay[i] = safeGravY;
 
-              ax[i] -= (fRepel / mass[i]) * nx;
-              ay[i] -= (fRepel / mass[i]) * ny;
-              ax[j] += (fRepel / mass[j]) * nx;
-              ay[j] += (fRepel / mass[j]) * ny;
-            }
-          }
-          j = particleNext[j];
+      if (attractorMode !== 'none') {
+        const dx = safeAttrX - x[i];
+        const dy = safeAttrY - y[i];
+        const dist = Math.hypot(dx, dy) + 10.0;
+
+        if (attractorMode === 'attract') {
+          const force = 140000 / (dist * dist);
+          ax[i] += (dx / dist) * force;
+          ay[i] += (dy / dist) * force;
+        } else if (attractorMode === 'repel') {
+          const force = 220000 / (dist * dist);
+          ax[i] -= (dx / dist) * force;
+          ay[i] -= (dy / dist) * force;
+        } else if (attractorMode === 'vortex') {
+          const vortexForce = 60000 / dist;
+          const pullForce = 25000 / (dist * dist);
+          ax[i] += (-dy / dist) * vortexForce + (dx / dist) * pullForce;
+          ay[i] += (dx / dist) * vortexForce + (dy / dist) * pullForce;
         }
       }
     }
-  }
 
-  // 4. Verlet velocity update
-  let maxSpeed = 0;
-  let totalSpeed = 0;
-  for (let i = 0; i < count; i++) {
-    vx[i] += 0.5 * (oldAx[i] + ax[i]) * dt;
-    vy[i] += 0.5 * (oldAy[i] + ay[i]) * dt;
-    vx[i] *= 0.998;
-    vy[i] *= 0.998;
+    // Elastic contact repulsion via spatial-hash buckets
+    const repulsionStiffness = 320.0;
+    for (let i = 0; i < count; i++) {
+      const c = Math.max(0, Math.min(gridCols - 1, Math.floor(x[i] / safeCell)));
+      const r = Math.max(0, Math.min(gridRows - 1, Math.floor(y[i] / safeCell)));
+      const mi = Math.max(1e-4, mass[i]);
 
-    const speed = Math.hypot(vx[i], vy[i]);
-    if (speed > maxSpeed) maxSpeed = speed;
-    totalSpeed += speed;
+      for (let dr = -1; dr <= 1; dr++) {
+        const nr = r + dr;
+        if (nr < 0 || nr >= gridRows) continue;
+        for (let dc = -1; dc <= 1; dc++) {
+          const nc = c + dc;
+          if (nc < 0 || nc >= gridCols) continue;
+
+          const cellIdx = nr * gridCols + nc;
+          let j = cellHead[cellIdx];
+          while (j !== -1) {
+            if (j > i) {
+              const dx = x[j] - x[i];
+              const dy = y[j] - y[i];
+              const minDist = radius[i] + radius[j];
+              const distSq = dx * dx + dy * dy;
+              if (distSq < minDist * minDist && distSq > 1e-6) {
+                const dist = Math.sqrt(distSq);
+                const overlap = minDist - dist;
+                const nx = dx / dist;
+                const ny = dy / dist;
+                const fRepel = repulsionStiffness * overlap;
+                const mj = Math.max(1e-4, mass[j]);
+
+                ax[i] -= (fRepel / mi) * nx;
+                ay[i] -= (fRepel / mi) * ny;
+                ax[j] += (fRepel / mj) * nx;
+                ay[j] += (fRepel / mj) * ny;
+              }
+            }
+            j = particleNext[j];
+          }
+        }
+      }
+    }
+
+    // 4. Verlet velocity update
+    maxSpeed = 0;
+    totalSpeed = 0;
+    for (let i = 0; i < count; i++) {
+      vx[i] += 0.5 * (oldAx[i] + ax[i]) * subDt;
+      vy[i] += 0.5 * (oldAy[i] + ay[i]) * subDt;
+      vx[i] *= 0.998;
+      vy[i] *= 0.998;
+
+      if (!Number.isFinite(vx[i]) || !Number.isFinite(vy[i])) {
+        vx[i] = 0;
+        vy[i] = 0;
+      }
+
+      let speed = Math.hypot(vx[i], vy[i]);
+      if (speed > 2500) {
+        const scale = 2500 / speed;
+        vx[i] *= scale;
+        vy[i] *= scale;
+        speed = 2500;
+      }
+      if (speed > maxSpeed) maxSpeed = speed;
+      totalSpeed += speed;
+    }
   }
 
   const avgSpeed = totalSpeed / (count || 1);

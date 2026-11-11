@@ -36,10 +36,11 @@ export function IX(i: number, j: number, stride: number): number {
 }
 
 export function createFluidGrid(size: number): FluidGridState {
-  const stride = size + 2;
+  const safeSize = Number.isFinite(size) ? Math.max(2, Math.floor(size)) : 64;
+  const stride = safeSize + 2;
   const count = stride * stride;
   return {
-    size,
+    size: safeSize,
     stride,
     u: new Float32Array(count),
     v: new Float32Array(count),
@@ -168,8 +169,10 @@ export function linSolve(
   iters: number,
   obstacles?: Uint8Array
 ): void {
+  if (!Number.isFinite(a) || !Number.isFinite(c) || c === 0) return;
+  const safeIters = Number.isFinite(iters) ? Math.max(1, Math.min(64, Math.floor(iters))) : 1;
   const cRecip = 1.0 / c;
-  for (let k = 0; k < iters; k++) {
+  for (let k = 0; k < safeIters; k++) {
     for (let j = 1; j <= N; j++) {
       for (let i = 1; i <= N; i++) {
         const idx = IX(i, j, stride);
@@ -198,7 +201,9 @@ export function diffuse(
   iters: number,
   obstacles?: Uint8Array
 ): void {
-  const a = dt * diff * N * N;
+  const safeDiff = Number.isFinite(diff) ? Math.max(0, diff) : 0;
+  const safeDt = Number.isFinite(dt) && dt > 0 ? Math.min(0.1, dt) : 0;
+  const a = safeDt * safeDiff * N * N;
   linSolve(b, x, x0, a, 1 + 4 * a, N, stride, iters, obstacles);
 }
 
@@ -213,7 +218,8 @@ export function advect(
   stride: number,
   obstacles?: Uint8Array
 ): void {
-  const dt0 = dt * N;
+  const safeDt = Number.isFinite(dt) && dt > 0 ? Math.min(0.1, dt) : 0;
+  const dt0 = safeDt * N;
   for (let j = 1; j <= N; j++) {
     for (let i = 1; i <= N; i++) {
       const idx = IX(i, j, stride);
@@ -221,8 +227,10 @@ export function advect(
         d[idx] = 0;
         continue;
       }
-      let x = i - dt0 * u[idx];
-      let y = j - dt0 * v[idx];
+      const ux = Number.isFinite(u[idx]) ? u[idx] : 0;
+      const vy = Number.isFinite(v[idx]) ? v[idx] : 0;
+      let x = i - dt0 * ux;
+      let y = j - dt0 * vy;
       if (x < 0.5) x = 0.5;
       if (x > N + 0.5) x = N + 0.5;
       const i0 = Math.floor(x);
@@ -235,9 +243,10 @@ export function advect(
       const s0 = 1 - s1;
       const t1 = y - j0;
       const t0 = 1 - t1;
-      d[idx] =
+      const val =
         s0 * (t0 * d0[IX(i0, j0, stride)] + t1 * d0[IX(i0, j1, stride)]) +
         s1 * (t0 * d0[IX(i1, j0, stride)] + t1 * d0[IX(i1, j1, stride)]);
+      d[idx] = Number.isFinite(val) ? val : 0;
     }
   }
   setBnd(b, d, N, stride);
@@ -306,8 +315,9 @@ export function applyVorticityConfinement(state: FluidGridState, dt: number, str
   }
   setBnd(0, curl, N, stride);
 
-  if (strength <= 0) return;
+  if (!Number.isFinite(strength) || strength <= 0 || !Number.isFinite(dt) || dt <= 0) return;
 
+  const safeDt = Math.min(0.1, dt);
   for (let j = 2; j < N; j++) {
     for (let i = 2; i < N; i++) {
       const idx = IX(i, j, stride);
@@ -320,8 +330,8 @@ export function applyVorticityConfinement(state: FluidGridState, dt: number, str
       const c = curl[idx];
       const fx = strength * Ny * c;
       const fy = -strength * Nx * c;
-      u[idx] += fx * dt;
-      v[idx] += fy * dt;
+      u[idx] = Math.max(-V_CAP, Math.min(V_CAP, u[idx] + fx * safeDt));
+      v[idx] = Math.max(-V_CAP, Math.min(V_CAP, v[idx] + fy * safeDt));
     }
   }
   setBnd(1, u, N, stride);
@@ -329,9 +339,19 @@ export function applyVorticityConfinement(state: FluidGridState, dt: number, str
 }
 
 export function addFluidVelocity(state: FluidGridState, idx: number, du: number, dv: number): void {
-  if (!Number.isFinite(du + dv) || state.obstacles[idx]) return;
-  state.u[idx] = Math.max(-V_CAP, Math.min(V_CAP, state.u[idx] + du));
-  state.v[idx] = Math.max(-V_CAP, Math.min(V_CAP, state.v[idx] + dv));
+  if (
+    !Number.isInteger(idx) ||
+    idx < 0 ||
+    idx >= state.u.length ||
+    !Number.isFinite(du + dv) ||
+    state.obstacles[idx]
+  ) {
+    return;
+  }
+  const curU = Number.isFinite(state.u[idx]) ? state.u[idx] : 0;
+  const curV = Number.isFinite(state.v[idx]) ? state.v[idx] : 0;
+  state.u[idx] = Math.max(-V_CAP, Math.min(V_CAP, curU + du));
+  state.v[idx] = Math.max(-V_CAP, Math.min(V_CAP, curV + dv));
 }
 
 export function injectFluidImpulse(
@@ -380,26 +400,27 @@ export function injectPlusRegimeStep(
   regime: FluidPlusRegime,
   timeSec: number
 ): void {
+  const t = Number.isFinite(timeSec) ? timeSec : 0;
   if (regime === 'fountains') {
     const pts = [
-      { x: 0.25, y: 0.25, a: timeSec },
-      { x: 0.75, y: 0.25, a: -timeSec },
-      { x: 0.25, y: 0.75, a: -timeSec * 1.2 },
-      { x: 0.75, y: 0.75, a: timeSec * 1.2 }
+      { x: 0.25, y: 0.25, a: t },
+      { x: 0.75, y: 0.25, a: -t },
+      { x: 0.25, y: 0.75, a: -t * 1.2 },
+      { x: 0.75, y: 0.75, a: t * 1.2 }
     ];
     for (const pt of pts) {
       injectFluidImpulse(state, pt.x, pt.y, Math.cos(pt.a) * 4.5, Math.sin(pt.a) * 4.5, 110, 2.2);
     }
   } else if (regime === 'karman') {
     // Wind-tunnel stream from left boundary with slight vertical perturbation to trigger vortex shedding
-    const wobble = Math.sin(timeSec * 3.5) * 0.6;
+    const wobble = Math.sin(t * 3.5) * 0.6;
     for (let k = -2; k <= 2; k++) {
       const ny = 0.5 + k * 0.065;
       injectFluidImpulse(state, 0.06, ny, 7.5, wobble, 95, 1.8);
     }
   } else if (regime === 'jets') {
     // Opposing twin smoke jets colliding in the center with counter-oscillation
-    const sway = Math.sin(timeSec * 2.2) * 1.8;
+    const sway = Math.sin(t * 2.2) * 1.8;
     injectFluidImpulse(state, 0.12, 0.5, 8.2, sway, 135, 2.5);
     injectFluidImpulse(state, 0.88, 0.5, -8.2, -sway, 135, 2.5);
   }
@@ -414,24 +435,37 @@ export function stepFluidGrid(
   solverIterations: number,
   dissipation = 0.985
 ): void {
+  if (!Number.isFinite(dt) || dt <= 0) return;
+  const safeDt = Math.min(0.1, dt);
+  const safeVisc = Number.isFinite(viscosity) ? Math.max(0, viscosity) : 0;
+  const safeDiff = Number.isFinite(diffusion) ? Math.max(0, diffusion) : 0;
+  const safeVort = Number.isFinite(vorticityStrength) ? Math.max(0, vorticityStrength) : 0;
   const { size: N, stride, u, v, u0, v0, dens, dens0, pressure, divergence, obstacles } = state;
-  const iters = Math.max(1, solverIterations);
+  const iters = Number.isFinite(solverIterations)
+    ? Math.max(1, Math.min(64, Math.floor(solverIterations)))
+    : 10;
+
+  for (let i = 0; i < u.length; i++) {
+    if (!Number.isFinite(u[i])) u[i] = 0;
+    if (!Number.isFinite(v[i])) v[i] = 0;
+    if (!Number.isFinite(dens[i])) dens[i] = 0;
+  }
 
   enforceObstacles(state);
-  applyVorticityConfinement(state, dt, vorticityStrength);
+  applyVorticityConfinement(state, safeDt, safeVort);
 
   // Velocity step
-  diffuse(1, u0, u, viscosity, dt, N, stride, iters, obstacles);
-  diffuse(2, v0, v, viscosity, dt, N, stride, iters, obstacles);
+  diffuse(1, u0, u, safeVisc, safeDt, N, stride, iters, obstacles);
+  diffuse(2, v0, v, safeVisc, safeDt, N, stride, iters, obstacles);
   project(u0, v0, pressure, divergence, N, stride, iters, obstacles);
-  advect(1, u, u0, u0, v0, dt, N, stride, obstacles);
-  advect(2, v, v0, u0, v0, dt, N, stride, obstacles);
+  advect(1, u, u0, u0, v0, safeDt, N, stride, obstacles);
+  advect(2, v, v0, u0, v0, safeDt, N, stride, obstacles);
   project(u, v, pressure, divergence, N, stride, iters, obstacles);
 
   // Velocity capping & damping for CFL stability
   const decay = Number.isFinite(dissipation) ? Math.max(0.9, Math.min(0.9995, dissipation)) : 0.985;
   for (let i = 0; i < u.length; i++) {
-    if (obstacles[i]) {
+    if (obstacles[i] || !Number.isFinite(u[i]) || !Number.isFinite(v[i])) {
       u[i] = 0;
       v[i] = 0;
       continue;
@@ -445,12 +479,16 @@ export function stepFluidGrid(
   }
 
   // Density step
-  diffuse(0, dens0, dens, diffusion, dt, N, stride, iters, obstacles);
-  advect(0, dens, dens0, u, v, dt, N, stride, obstacles);
+  diffuse(0, dens0, dens, safeDiff, safeDt, N, stride, iters, obstacles);
+  advect(0, dens, dens0, u, v, safeDt, N, stride, obstacles);
 
   // Dissipation decay
   for (let i = 0; i < dens.length; i++) {
-    dens[i] = obstacles[i] ? 0 : dens[i] * decay;
+    if (obstacles[i] || !Number.isFinite(dens[i])) {
+      dens[i] = 0;
+    } else {
+      dens[i] = Math.max(0, Math.min(1000, dens[i] * decay));
+    }
   }
 }
 
@@ -514,7 +552,11 @@ export function renderFluidToRgba(
   viewMode: FluidViewMode | boolean = 'dye'
 ): void {
   const { size: N, stride, u, v, dens, curl, pressure, obstacles } = state;
-  const lut = PALETTE_LUTS[paletteIndex % PALETTE_LUTS.length] || PALETTE_LUTS[0];
+  const palLen = PALETTE_LUTS.length;
+  const safePalIdx = Number.isFinite(paletteIndex)
+    ? (((Math.trunc(paletteIndex) % palLen) + palLen) % palLen)
+    : 0;
+  const lut = PALETTE_LUTS[safePalIdx];
   const mode: FluidViewMode = typeof viewMode === 'boolean'
     ? (viewMode ? 'velocity' : 'dye')
     : viewMode;
@@ -522,6 +564,7 @@ export function renderFluidToRgba(
   let outIdx = 0;
   for (let j = 1; j <= N; j++) {
     for (let i = 1; i <= N; i++) {
+      if (outIdx + 3 >= rgbaOut.length) return;
       const idx = IX(i, j, stride);
 
       if (obstacles[idx]) {
@@ -536,7 +579,8 @@ export function renderFluidToRgba(
       }
 
       if (mode === 'curl') {
-        const c = curl[idx] * 42;
+        const rawC = Number.isFinite(curl[idx]) ? curl[idx] : 0;
+        const c = rawC * 42;
         const mag = Math.min(255, Math.floor(Math.abs(c)));
         if (c >= 0) {
           rgbaOut[outIdx + 0] = mag;
@@ -549,15 +593,18 @@ export function renderFluidToRgba(
         }
         rgbaOut[outIdx + 3] = mag > 2 ? 255 : Math.floor(mag * 110);
       } else if (mode === 'velocity') {
-        const speed = Math.hypot(u[idx], v[idx]);
+        const ux = Number.isFinite(u[idx]) ? u[idx] : 0;
+        const vy = Number.isFinite(v[idx]) ? v[idx] : 0;
+        const speed = Math.hypot(ux, vy);
         const val = Math.max(0, Math.min(255, Math.floor(speed * 38)));
-        const angle = (Math.atan2(v[idx], u[idx]) + Math.PI) / (2 * Math.PI);
+        const angle = (Math.atan2(vy, ux) + Math.PI) / (2 * Math.PI);
         rgbaOut[outIdx + 0] = Math.min(255, Math.floor(val * (0.4 + 0.6 * Math.sin(angle * 6.28))));
         rgbaOut[outIdx + 1] = Math.min(255, Math.floor(val * (0.4 + 0.6 * Math.cos(angle * 6.28))));
         rgbaOut[outIdx + 2] = lut[val * 3 + 2];
         rgbaOut[outIdx + 3] = val > 2 ? 255 : Math.floor(val * 110);
       } else if (mode === 'pressure') {
-        const pVal = pressure[idx] * 900;
+        const rawP = Number.isFinite(pressure[idx]) ? pressure[idx] : 0;
+        const pVal = rawP * 900;
         const mag = Math.min(255, Math.floor(Math.abs(pVal)));
         if (pVal >= 0) {
           rgbaOut[outIdx + 0] = mag;
@@ -570,9 +617,11 @@ export function renderFluidToRgba(
         }
         rgbaOut[outIdx + 3] = mag > 2 ? 255 : Math.floor(mag * 110);
       } else {
-        let intensity = dens[idx];
-        if (paletteIndex === 3) {
-          intensity = Math.abs(curl[idx]) * 35 + dens[idx] * 0.5;
+        const rawD = Number.isFinite(dens[idx]) ? dens[idx] : 0;
+        const rawC = Number.isFinite(curl[idx]) ? curl[idx] : 0;
+        let intensity = rawD;
+        if (safePalIdx === 3) {
+          intensity = Math.abs(rawC) * 35 + rawD * 0.5;
         }
         const val = Math.max(0, Math.min(255, Math.floor(intensity)));
         rgbaOut[outIdx + 0] = lut[val * 3 + 0];

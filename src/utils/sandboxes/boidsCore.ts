@@ -88,29 +88,31 @@ export function createBoidsFlock(
   height = 600,
   cellSize = CELL_SIZE
 ): BoidsFlockState {
-  const safeW = Math.max(1, width);
-  const safeH = Math.max(1, height);
-  const gridCols = Math.max(1, Math.ceil(safeW / cellSize));
-  const gridRows = Math.max(1, Math.ceil(safeH / cellSize));
+  const safeMaxCount = Number.isFinite(maxCount) ? Math.max(1, Math.floor(maxCount)) : MAX_BOIDS;
+  const safeW = Number.isFinite(width) && width > 0 ? width : 1;
+  const safeH = Number.isFinite(height) && height > 0 ? height : 1;
+  const safeCellSize = Number.isFinite(cellSize) && cellSize > 0 ? cellSize : CELL_SIZE;
+  const gridCols = Math.max(1, Math.ceil(safeW / safeCellSize));
+  const gridRows = Math.max(1, Math.ceil(safeH / safeCellSize));
   const numCells = gridCols * gridRows;
 
-  const posX = new Float32Array(maxCount);
-  const posY = new Float32Array(maxCount);
-  const velX = new Float32Array(maxCount);
-  const velY = new Float32Array(maxCount);
-  const accX = new Float32Array(maxCount);
-  const accY = new Float32Array(maxCount);
-  const species = new Uint8Array(maxCount);
-  const energy = new Float32Array(maxCount);
-  const trailX = new Float32Array(maxCount * 4);
-  const trailY = new Float32Array(maxCount * 4);
+  const posX = new Float32Array(safeMaxCount);
+  const posY = new Float32Array(safeMaxCount);
+  const velX = new Float32Array(safeMaxCount);
+  const velY = new Float32Array(safeMaxCount);
+  const accX = new Float32Array(safeMaxCount);
+  const accY = new Float32Array(safeMaxCount);
+  const species = new Uint8Array(safeMaxCount);
+  const energy = new Float32Array(safeMaxCount);
+  const trailX = new Float32Array(safeMaxCount * 4);
+  const trailY = new Float32Array(safeMaxCount * 4);
   const kDist = new Float32Array(7);
   const kIdx = new Int32Array(7);
   const gridHead = new Int32Array(numCells);
-  const gridNext = new Int32Array(maxCount);
+  const gridNext = new Int32Array(safeMaxCount);
 
   const state: BoidsFlockState = {
-    maxCount,
+    maxCount: safeMaxCount,
     posX,
     posY,
     velX,
@@ -123,7 +125,7 @@ export function createBoidsFlock(
     trailY,
     kDist,
     kIdx,
-    cellSize,
+    cellSize: safeCellSize,
     gridCols,
     gridRows,
     gridHead,
@@ -136,7 +138,7 @@ export function createBoidsFlock(
     particleNext: gridNext
   };
 
-  initBoidsRegimeFlock(state, maxCount, 'standard', safeW, safeH, 3.6);
+  initBoidsRegimeFlock(state, safeMaxCount, 'standard', safeW, safeH, 3.6);
   return state;
 }
 
@@ -145,10 +147,12 @@ export function updateFlockGridDimensions(
   width: number,
   height: number
 ): void {
-  const safeW = Math.max(1, width);
-  const safeH = Math.max(1, height);
-  state.gridCols = Math.max(1, Math.ceil(safeW / state.cellSize));
-  state.gridRows = Math.max(1, Math.ceil(safeH / state.cellSize));
+  const safeW = Number.isFinite(width) && width > 0 ? width : 1;
+  const safeH = Number.isFinite(height) && height > 0 ? height : 1;
+  const safeCell = Number.isFinite(state.cellSize) && state.cellSize > 0 ? state.cellSize : CELL_SIZE;
+  state.cellSize = safeCell;
+  state.gridCols = Math.max(1, Math.ceil(safeW / safeCell));
+  state.gridRows = Math.max(1, Math.ceil(safeH / safeCell));
   const maxCells = state.gridCols * state.gridRows;
   if (state.gridHead.length < maxCells) {
     state.gridHead = new Int32Array(maxCells);
@@ -166,22 +170,27 @@ export function spawnBoidInFlock(
   x?: number,
   y?: number
 ): void {
-  const px = x !== undefined ? x : Math.random() * width;
-  const py = y !== undefined ? y : Math.random() * height;
-  state.posX[i] = px;
-  state.posY[i] = py;
+  if (!Number.isFinite(i) || i < 0 || i >= state.maxCount) return;
+  const idx = Math.floor(i);
+  const safeW = Number.isFinite(width) && width > 0 ? width : 1;
+  const safeH = Number.isFinite(height) && height > 0 ? height : 1;
+  const safeMaxSpd = Number.isFinite(maxSpeed) && maxSpeed > 0 ? maxSpeed : 3.6;
+  const px = x !== undefined && Number.isFinite(x) ? x : Math.random() * safeW;
+  const py = y !== undefined && Number.isFinite(y) ? y : Math.random() * safeH;
+  state.posX[idx] = px;
+  state.posY[idx] = py;
   const angle = Math.random() * Math.PI * 2;
-  const spd = spec === 1 ? maxSpeed * 1.3 : maxSpeed * (0.7 + Math.random() * 0.6);
-  state.velX[i] = Math.cos(angle) * spd;
-  state.velY[i] = Math.sin(angle) * spd;
-  state.accX[i] = 0;
-  state.accY[i] = 0;
-  state.species[i] = spec;
-  state.energy[i] = Math.random();
+  const spd = spec === 1 ? safeMaxSpd * 1.3 : safeMaxSpd * (0.7 + Math.random() * 0.6);
+  state.velX[idx] = Math.cos(angle) * spd;
+  state.velY[idx] = Math.sin(angle) * spd;
+  state.accX[idx] = 0;
+  state.accY[idx] = 0;
+  state.species[idx] = spec;
+  state.energy[idx] = Math.random();
 
   for (let t = 0; t < 4; t++) {
-    state.trailX[i * 4 + t] = px;
-    state.trailY[i * 4 + t] = py;
+    state.trailX[idx * 4 + t] = px;
+    state.trailY[idx * 4 + t] = py;
   }
 }
 
@@ -193,7 +202,8 @@ export function initBoidsRegimeFlock(
   height: number,
   maxSpeed: number
 ): number {
-  const boidCount = Math.min(count, state.maxCount);
+  const safeCount = Number.isFinite(count) ? Math.max(0, Math.floor(count)) : 0;
+  const boidCount = Math.min(safeCount, state.maxCount);
   for (let i = 0; i < boidCount; i++) {
     let spec = 0;
     if (regime === 'hawkhunt') {
@@ -211,9 +221,16 @@ export function initBoidsRegimeFlock(
 }
 
 export function buildBoidsSpatialGrid(state: BoidsFlockState, count: number): void {
+  const safeCount = Number.isFinite(count) ? Math.max(0, Math.min(Math.floor(count), state.maxCount)) : 0;
   const { posX, posY, cellSize, gridCols, gridRows, gridHead, gridNext } = state;
   gridHead.fill(-1);
-  for (let i = 0; i < count; i++) {
+  for (let i = 0; i < safeCount; i++) {
+    if (!Number.isFinite(posX[i]) || !Number.isFinite(posY[i])) {
+      posX[i] = 0;
+      posY[i] = 0;
+      gridNext[i] = -1;
+      continue;
+    }
     const cx = Math.floor(posX[i] / cellSize);
     const cy = Math.floor(posY[i] / cellSize);
     if (cx >= 0 && cx < gridCols && cy >= 0 && cy < gridRows) {
@@ -230,24 +247,34 @@ export function stepBoidsRegime(
   state: BoidsFlockState,
   params: BoidsStepParams
 ): { coherence: number; orderParameter: number } {
-  const boidCount = Math.min(params.boidCount, state.maxCount);
+  const boidCount = Number.isFinite(params.boidCount)
+    ? Math.max(0, Math.min(Math.floor(params.boidCount), state.maxCount))
+    : 0;
   const {
     width,
     height,
     regime: currentRegime,
     mode,
-    separationWeight,
-    alignmentWeight,
-    cohesionWeight,
-    maxSpeed,
-    maxForce,
-    perceptionRadius,
-    desiredSeparation,
     mouseX,
     mouseY,
-    frameNow,
     obstacles
   } = params;
+
+  if (boidCount === 0 || !Number.isFinite(width) || !Number.isFinite(height) || width <= 0 || height <= 0) {
+    return { coherence: 0, orderParameter: 0 };
+  }
+
+  const separationWeight = Number.isFinite(params.separationWeight) ? params.separationWeight : 1.5;
+  const alignmentWeight = Number.isFinite(params.alignmentWeight) ? params.alignmentWeight : 1.0;
+  const cohesionWeight = Number.isFinite(params.cohesionWeight) ? params.cohesionWeight : 1.0;
+  const maxSpeed = Number.isFinite(params.maxSpeed) && params.maxSpeed > 0 ? params.maxSpeed : 3.6;
+  const maxForce = Number.isFinite(params.maxForce) && params.maxForce > 0 ? params.maxForce : 0.12;
+  const perceptionRadius = Number.isFinite(params.perceptionRadius) && params.perceptionRadius > 0 ? params.perceptionRadius : 55;
+  const desiredSeparation = Number.isFinite(params.desiredSeparation) && params.desiredSeparation > 0 ? params.desiredSeparation : 24;
+  const frameNow = Number.isFinite(params.frameNow) ? params.frameNow : 0;
+
+  updateFlockGridDimensions(state, width, height);
+  buildBoidsSpatialGrid(state, boidCount);
 
   const {
     posX,
@@ -269,8 +296,8 @@ export function stepBoidsRegime(
     gridNext
   } = state;
 
-  updateFlockGridDimensions(state, width, height);
-  buildBoidsSpatialGrid(state, boidCount);
+  const cellSpan = Math.max(1, Math.min(4, Math.ceil(perceptionRadius / cellSize)));
+  const starlingSpan = 2;
 
   let totalVelX = 0;
   let totalVelY = 0;
@@ -289,8 +316,8 @@ export function stepBoidsRegime(
 
     const px = posX[i];
     const py = posY[i];
-    const vx = velX[i];
-    const vy = velY[i];
+    const vx = Number.isFinite(velX[i]) ? velX[i] : 0;
+    const vy = Number.isFinite(velY[i]) ? velY[i] : 0;
     const sp = species[i];
 
     const cx = Math.floor(px / cellSize);
@@ -302,8 +329,8 @@ export function stepBoidsRegime(
       kIdx.fill(-1);
       let kCount = 0;
 
-      for (let dy = -1; dy <= 1; dy++) {
-        for (let dx = -1; dx <= 1; dx++) {
+      for (let dy = -starlingSpan; dy <= starlingSpan; dy++) {
+        for (let dx = -starlingSpan; dx <= starlingSpan; dx++) {
           const ncx = cx + dx;
           const ncy = cy + dy;
           if (ncx < 0 || ncx >= gridCols || ncy < 0 || ncy >= gridRows) continue;
@@ -355,8 +382,8 @@ export function stepBoidsRegime(
       }
     } else {
       const percepSq = perceptionRadius * perceptionRadius;
-      for (let dy = -1; dy <= 1; dy++) {
-        for (let dx = -1; dx <= 1; dx++) {
+      for (let dy = -cellSpan; dy <= cellSpan; dy++) {
+        for (let dx = -cellSpan; dx <= cellSpan; dx++) {
           const ncx = cx + dx;
           const ncy = cy + dy;
           if (ncx < 0 || ncx >= gridCols || ncy < 0 || ncy >= gridRows) continue;
@@ -399,7 +426,7 @@ export function stepBoidsRegime(
                     if (otherSp === 0) {
                       cohX += posX[neighbor] * 1.8;
                       cohY += posY[neighbor] * 1.8;
-                      cohCount++;
+                      cohCount += 1.8;
                     } else if (otherSp === 2 && d < desiredSeparation * 3.0) {
                       sepX -= (dxPos / d) * 2.5;
                       sepY -= (dyPos / d) * 2.5;
@@ -409,7 +436,7 @@ export function stepBoidsRegime(
                     if (otherSp === 1) {
                       cohX += posX[neighbor] * 2.0;
                       cohY += posY[neighbor] * 2.0;
-                      cohCount++;
+                      cohCount += 2.0;
                       aliX += velX[neighbor];
                       aliY += velY[neighbor];
                       aliCount++;
@@ -421,7 +448,7 @@ export function stepBoidsRegime(
                       }
                       aliX += velX[neighbor] * 0.8;
                       aliY += velY[neighbor] * 0.8;
-                      aliCount++;
+                      aliCount += 0.8;
                     }
                   }
                 } else if (currentRegime === 'multibiome') {
@@ -433,10 +460,10 @@ export function stepBoidsRegime(
                     }
                     aliX += velX[neighbor] * 1.3;
                     aliY += velY[neighbor] * 1.3;
-                    aliCount++;
+                    aliCount += 1.3;
                     cohX += posX[neighbor] * 1.1;
                     cohY += posY[neighbor] * 1.1;
-                    cohCount++;
+                    cohCount += 1.1;
                   } else {
                     if (d < desiredSeparation * 2.0) {
                       sepX -= (dxPos / d) * 2.2;
@@ -478,6 +505,9 @@ export function stepBoidsRegime(
           sepX = (sepX / forceMag) * (maxForce * 1.5);
           sepY = (sepY / forceMag) * (maxForce * 1.5);
         }
+      } else {
+        sepX = 0;
+        sepY = 0;
       }
     }
 
@@ -494,6 +524,9 @@ export function stepBoidsRegime(
           aliX = (aliX / forceMag) * maxForce;
           aliY = (aliY / forceMag) * maxForce;
         }
+      } else {
+        aliX = 0;
+        aliY = 0;
       }
     }
 
@@ -515,6 +548,9 @@ export function stepBoidsRegime(
           cohX = steerX;
           cohY = steerY;
         }
+      } else {
+        cohX = 0;
+        cohY = 0;
       }
     }
 
@@ -524,9 +560,10 @@ export function stepBoidsRegime(
     // Obstacle Repulsion
     for (let o = 0; o < obstacles.length; o++) {
       const obs = obstacles[o];
+      if (!Number.isFinite(obs.x) || !Number.isFinite(obs.y) || !Number.isFinite(obs.r)) continue;
       const dxObs = px - obs.x;
       const dyObs = py - obs.y;
-      const rr = obs.r + 40;
+      const rr = Math.max(1, obs.r + 40);
       const dSq = dxObs * dxObs + dyObs * dyObs;
       if (dSq < rr * rr && dSq > 0) {
         const distObs = Math.sqrt(dSq);
@@ -568,7 +605,7 @@ export function stepBoidsRegime(
     }
 
     // Mouse Force & Interaction
-    if (mouseX > 0 && mouseY > 0) {
+    if (Number.isFinite(mouseX) && Number.isFinite(mouseY) && mouseX > 0 && mouseY > 0) {
       const dxM = mouseX - px;
       const dyM = mouseY - py;
       const distM = Math.hypot(dxM, dyM);
@@ -587,13 +624,15 @@ export function stepBoidsRegime(
       }
     }
 
-    accX[i] += netAccX;
-    accY[i] += netAccY;
+    if (Number.isFinite(netAccX) && Number.isFinite(netAccY)) {
+      accX[i] += netAccX;
+      accY[i] += netAccY;
+    }
   }
 
   for (let i = 0; i < boidCount; i++) {
-    velX[i] += accX[i];
-    velY[i] += accY[i];
+    velX[i] = (Number.isFinite(velX[i]) ? velX[i] : 0) + (Number.isFinite(accX[i]) ? accX[i] : 0);
+    velY[i] = (Number.isFinite(velY[i]) ? velY[i] : 0) + (Number.isFinite(accY[i]) ? accY[i] : 0);
 
     if (currentRegime === 'abyssal') {
       velX[i] *= 0.982;
@@ -605,11 +644,13 @@ export function stepBoidsRegime(
       energy[i] *= 0.96;
     }
 
-    const speed = Math.hypot(velX[i], velY[i]);
+    const rawSpeed = Math.hypot(velX[i], velY[i]);
     const spLimit = species[i] === 1 ? maxSpeed * 1.3 : maxSpeed;
-    if (speed > spLimit && speed > 0) {
-      velX[i] = (velX[i] / speed) * spLimit;
-      velY[i] = (velY[i] / speed) * spLimit;
+    let clampedSpeed = rawSpeed;
+    if (rawSpeed > spLimit && rawSpeed > 0) {
+      velX[i] = (velX[i] / rawSpeed) * spLimit;
+      velY[i] = (velY[i] / rawSpeed) * spLimit;
+      clampedSpeed = spLimit;
     }
 
     trailX[i * 4 + 3] = trailX[i * 4 + 2];
@@ -634,7 +675,7 @@ export function stepBoidsRegime(
 
     totalVelX += velX[i];
     totalVelY += velY[i];
-    totalSpeed += speed;
+    totalSpeed += clampedSpeed;
   }
 
   const netVelocityMag = Math.hypot(totalVelX, totalVelY);

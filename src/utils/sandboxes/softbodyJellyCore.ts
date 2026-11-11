@@ -73,6 +73,11 @@ export function createSoftbodyMesh(
   spacing: number,
   color = '#00f0ff'
 ): SoftbodyState {
+  cols = Number.isFinite(cols) ? Math.max(2, Math.floor(cols)) : 4;
+  rows = Number.isFinite(rows) ? Math.max(2, Math.floor(rows)) : 4;
+  centerX = Number.isFinite(centerX) ? centerX : 200;
+  centerY = Number.isFinite(centerY) ? centerY : 200;
+  spacing = Number.isFinite(spacing) && spacing > 0 ? spacing : 20;
   const nodeCount = cols * rows;
   const x = new Float32Array(nodeCount);
   const y = new Float32Array(nodeCount);
@@ -194,6 +199,10 @@ export function createRadialBlobMesh(
   numPoints = 16,
   color = '#ffe600'
 ): SoftbodyState {
+  cx = Number.isFinite(cx) ? cx : 200;
+  cy = Number.isFinite(cy) ? cy : 200;
+  radius = Number.isFinite(radius) && radius > 1 ? radius : 70;
+  numPoints = Number.isFinite(numPoints) ? Math.max(4, Math.floor(numPoints)) : 16;
   const nodeCount = numPoints + 1;
   const x = new Float32Array(nodeCount);
   const y = new Float32Array(nodeCount);
@@ -308,8 +317,8 @@ export function createPresetBodies(
   width: number,
   height: number
 ): SoftbodyState[] {
-  const w = Math.max(320, width);
-  const h = Math.max(300, height);
+  const w = Number.isFinite(width) ? Math.max(320, width) : 800;
+  const h = Number.isFinite(height) ? Math.max(300, height) : 600;
   const bodies: SoftbodyState[] = [];
 
   if (shape === 'fusuy') {
@@ -360,9 +369,11 @@ export function createPresetBodies(
 }
 
 export function createPinballBumpers(width: number, height: number): BumperObstacle[] {
-  const cx = width * 0.5;
-  const cy = height * 0.52;
-  const spreadX = Math.min(180, width * 0.25);
+  const safeW = Number.isFinite(width) && width > 0 ? width : 800;
+  const safeH = Number.isFinite(height) && height > 0 ? height : 600;
+  const cx = safeW * 0.5;
+  const cy = safeH * 0.52;
+  const spreadX = Math.min(180, safeW * 0.25);
   return [
     { x: cx - spreadX, y: cy - 40, radius: 28, bounce: 6.5, color: '#ff2a85', pulse: 0 },
     { x: cx + spreadX, y: cy - 40, radius: 28, bounce: 6.5, color: '#00f0ff', pulse: 0 },
@@ -384,6 +395,17 @@ export function stepVerletSoftbody(
   bumpers: BumperObstacle[],
   trampolineActive: boolean
 ): { areaRatio: number; kineticEnergy: number; trampolineDeflection: number } {
+  if (!Number.isFinite(boundsW) || !Number.isFinite(boundsH) || boundsW <= 0 || boundsH <= 0) {
+    return { areaRatio: 1, kineticEnergy: 0, trampolineDeflection: 0 };
+  }
+
+  const safeW = Math.max(16, boundsW);
+  const safeH = Math.max(16, boundsH);
+  const safeGrav = Number.isFinite(gravStep) ? Math.max(-8, Math.min(8, gravStep)) : 0;
+  const safeStiff = Number.isFinite(stiffness) ? Math.max(0, Math.min(1.0, stiffness)) : 0.5;
+  const safeDamp = Number.isFinite(damping) ? Math.max(0, Math.min(1.0, damping)) : 0.99;
+  const safePress = Number.isFinite(pressureMult) ? Math.max(0.1, Math.min(4.0, pressureMult)) : 1.0;
+
   const {
     nodeCount,
     x,
@@ -404,9 +426,9 @@ export function stepVerletSoftbody(
   } = state;
 
   const radius = 5;
-  const floorY = trampolineActive ? boundsH - 42 : boundsH - radius;
-  const trampLeft = boundsW * 0.1;
-  const trampRight = boundsW * 0.9;
+  const floorY = trampolineActive ? Math.max(radius + 1, safeH - 42) : safeH - radius;
+  const trampLeft = safeW * 0.1;
+  const trampRight = safeW * 0.9;
   let trampolineDeflection = 0;
 
   // 1. Position-based Verlet update
@@ -414,15 +436,15 @@ export function stepVerletSoftbody(
     if (pinned[i] || i === draggedNode) continue;
     const check = x[i] + y[i] + oldX[i] + oldY[i];
     if (!Number.isFinite(check)) {
-      x[i] = oldX[i] = Math.max(radius, Math.min(boundsW - radius, boundsW * 0.5));
-      y[i] = oldY[i] = Math.max(radius, Math.min(boundsH - radius, boundsH * 0.5));
+      x[i] = oldX[i] = Math.max(radius, Math.min(safeW - radius, safeW * 0.5));
+      y[i] = oldY[i] = Math.max(radius, Math.min(safeH - radius, safeH * 0.5));
       vx[i] = 0;
       vy[i] = 0;
       continue;
     }
 
-    const curVx = (x[i] - oldX[i]) * damping;
-    const curVy = (y[i] - oldY[i]) * damping + gravStep;
+    const curVx = Math.max(-40, Math.min(40, (x[i] - oldX[i]) * safeDamp));
+    const curVy = Math.max(-40, Math.min(40, (y[i] - oldY[i]) * safeDamp + safeGrav));
     oldX[i] = x[i];
     oldY[i] = y[i];
     x[i] += curVx;
@@ -432,20 +454,20 @@ export function stepVerletSoftbody(
   }
 
   // 2. Hookean / Verlet spring relaxation (with pneumatic equilibrium tension scaling)
-  const linearPressureScale = Math.sqrt(Math.max(0.5, pressureMult));
+  const linearPressureScale = Math.sqrt(Math.max(0.5, safePress));
   for (let s = 0; s < springCount; s++) {
     const iA = springA[s];
     const iB = springB[s];
     const dx = x[iB] - x[iA];
     const dy = y[iB] - y[iA];
     const dist = Math.hypot(dx, dy);
-    if (dist < 1e-6) continue;
+    if (!Number.isFinite(dist) || dist < 1e-6) continue;
     const baseRest = springRestLen[s];
     const effectiveRest = baseRest * (1 + (linearPressureScale - 1) * 0.65);
     const diff = (dist - effectiveRest) / dist;
     springStrain[s] = (dist - baseRest) / Math.max(1, baseRest);
 
-    const factor = diff * 0.5 * springStiff[s] * stiffness;
+    const factor = diff * 0.5 * springStiff[s] * safeStiff;
     const offX = dx * factor;
     const offY = dy * factor;
 
@@ -463,7 +485,7 @@ export function stepVerletSoftbody(
   const signedArea = computeSignedArea(state);
   const absArea = Math.max(restArea * 0.15, Math.abs(signedArea));
   const areaSign = signedArea >= 0 ? 1 : -1;
-  const targetArea = restArea * pressureMult;
+  const targetArea = restArea * safePress;
   const pressureRatio = (targetArea - absArea) / Math.max(1, absArea);
   // Apply pneumatic outward normal push along perimeter edges
   const pressureStrength = Math.max(-0.45, Math.min(1.2, pressureRatio)) * 0.22;
@@ -492,11 +514,11 @@ export function stepVerletSoftbody(
   }
 
   // 4. Dragged vertex constraint
-  if (draggedNode >= 0 && draggedNode < nodeCount) {
+  if (draggedNode >= 0 && draggedNode < nodeCount && Number.isFinite(dragX) && Number.isFinite(dragY)) {
     oldX[draggedNode] = x[draggedNode];
     oldY[draggedNode] = y[draggedNode];
-    x[draggedNode] = Math.max(radius, Math.min(boundsW - radius, dragX));
-    y[draggedNode] = Math.max(radius, Math.min(boundsH - radius, dragY));
+    x[draggedNode] = Math.max(radius, Math.min(safeW - radius, dragX));
+    y[draggedNode] = Math.max(radius, Math.min(safeH - radius, dragY));
   }
 
   // 5. Boundary, Trampoline & Pinball Bumper Collisions
@@ -508,8 +530,8 @@ export function stepVerletSoftbody(
     if (x[i] < radius) {
       x[i] = radius;
       oldX[i] = x[i] + curVx * 0.6;
-    } else if (x[i] > boundsW - radius) {
-      x[i] = boundsW - radius;
+    } else if (x[i] > safeW - radius) {
+      x[i] = safeW - radius;
       oldX[i] = x[i] + curVx * 0.6;
     }
 
@@ -522,8 +544,8 @@ export function stepVerletSoftbody(
       y[i] = floorY;
       const bounceVy = Math.max(Math.abs(curVy) * 1.18, 2.2);
       oldY[i] = y[i] + bounceVy;
-    } else if (y[i] > boundsH - radius) {
-      y[i] = boundsH - radius;
+    } else if (y[i] > safeH - radius) {
+      y[i] = safeH - radius;
       oldY[i] = y[i] + curVy * 0.5;
       oldX[i] = x[i] - curVx * 0.92; // floor friction
     }
@@ -531,6 +553,7 @@ export function stepVerletSoftbody(
     // Pinball bumpers
     for (let b = 0; b < bumpers.length; b++) {
       const bmp = bumpers[b];
+      if (!Number.isFinite(bmp.x) || !Number.isFinite(bmp.y) || !Number.isFinite(bmp.radius)) continue;
       const dx = x[i] - bmp.x;
       const dy = y[i] - bmp.y;
       const d = Math.hypot(dx, dy);
@@ -547,13 +570,15 @@ export function stepVerletSoftbody(
     }
 
     const vSq = curVx * curVx + curVy * curVy;
-    kineticEnergy += 0.5 * state.mass[i] * vSq * 3600;
+    if (Number.isFinite(vSq)) {
+      kineticEnergy += 0.5 * state.mass[i] * vSq * 3600;
+    }
   }
 
   const finalArea = Math.abs(computeSignedArea(state));
   return {
-    areaRatio: finalArea / Math.max(1, restArea),
-    kineticEnergy,
+    areaRatio: Number.isFinite(finalArea) ? finalArea / Math.max(1, restArea) : 1,
+    kineticEnergy: Number.isFinite(kineticEnergy) ? kineticEnergy : 0,
     trampolineDeflection
   };
 }
@@ -575,8 +600,11 @@ export function resolveMultiBodyCollisions(bodies: SoftbodyState[]): void {
         const idxA = pA[i];
         const ax = bA.x[idxA];
         const ay = bA.y[idxA];
+        const pinA = bA.pinned[idxA] !== 0;
         for (let j = 0; j < pB.length; j++) {
           const idxB = pB[j];
+          const pinB = bB.pinned[idxB] !== 0;
+          if (pinA && pinB) continue;
           const dx = bB.x[idxB] - ax;
           const dy = bB.y[idxB] - ay;
           const dSq = dx * dx + dy * dy;
@@ -585,10 +613,14 @@ export function resolveMultiBodyCollisions(bodies: SoftbodyState[]): void {
             const overlap = (minNodeDist - d) * 0.35;
             const nx = (dx / d) * overlap;
             const ny = (dy / d) * overlap;
-            bA.x[idxA] -= nx;
-            bA.y[idxA] -= ny;
-            bB.x[idxB] += nx;
-            bB.y[idxB] += ny;
+            if (!pinA) {
+              bA.x[idxA] -= pinB ? nx * 2 : nx;
+              bA.y[idxA] -= pinB ? ny * 2 : ny;
+            }
+            if (!pinB) {
+              bB.x[idxB] += pinA ? nx * 2 : nx;
+              bB.y[idxB] += pinA ? ny * 2 : ny;
+            }
           }
         }
       }
@@ -609,10 +641,26 @@ export function stepSoftbodyPhysics(
   dragX: number,
   dragY: number
 ): { areaRatio: number; kineticEnergy: number } {
-  const normStiff = stiffness > 2 ? Math.min(0.95, stiffness / 360) : stiffness;
-  const normDamp = damping > 1 ? 0.992 : damping;
-  const normGrav = gravityY > 5 ? (gravityY / 1000) * (dt * 60) : gravityY;
-  const normPress = pressureCoeff > 10 ? 1.0 + (pressureCoeff - 100) / 200 : Math.max(0.5, pressureCoeff);
+  if (
+    !Number.isFinite(dt) ||
+    dt <= 0 ||
+    !Number.isFinite(boundsW) ||
+    !Number.isFinite(boundsH) ||
+    boundsW <= 0 ||
+    boundsH <= 0
+  ) {
+    return { areaRatio: 1, kineticEnergy: 0 };
+  }
+  const safeDt = Math.min(0.05, dt);
+  const safeStiff = Number.isFinite(stiffness) ? stiffness : 0.5;
+  const safeDamp = Number.isFinite(damping) ? damping : 0.99;
+  const safeGrav = Number.isFinite(gravityY) ? gravityY : 0;
+  const safePress = Number.isFinite(pressureCoeff) ? pressureCoeff : 1.0;
+
+  const normStiff = safeStiff > 2 ? Math.min(0.95, safeStiff / 360) : safeStiff;
+  const normDamp = safeDamp > 1 ? 0.992 : safeDamp;
+  const normGrav = Math.abs(safeGrav) > 5 ? (safeGrav / 1000) * (safeDt * 60) : safeGrav;
+  const normPress = safePress > 10 ? 1.0 + (safePress - 100) / 200 : Math.max(0.5, safePress);
 
   const res = stepVerletSoftbody(
     state,

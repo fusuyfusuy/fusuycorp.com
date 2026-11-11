@@ -242,6 +242,7 @@ const labels = {
   let rafId: number | null = null;
   let onPointerMove: ((e: PointerEvent) => void) | null = null;
   let onPointerUp: (() => void) | null = null;
+  let onPointerCancel: (() => void) | null = null;
   let onResize: (() => void) | null = null;
 
   function initSoftbodyJelly() {
@@ -251,15 +252,21 @@ const labels = {
     if ((container as any).__sandboxBooted) return;
     (container as any).__sandboxBooted = true;
 
-    if (rafId !== null) cancelAnimationFrame(rafId);
+    if (rafId !== null) {
+      cancelAnimationFrame(rafId);
+      rafId = null;
+    }
     if (onPointerMove) {
       window.removeEventListener('pointermove', onPointerMove);
       onPointerMove = null;
     }
     if (onPointerUp) {
       window.removeEventListener('pointerup', onPointerUp);
-      window.removeEventListener('pointercancel', onPointerUp);
       onPointerUp = null;
+    }
+    if (onPointerCancel) {
+      window.removeEventListener('pointercancel', onPointerCancel);
+      onPointerCancel = null;
     }
     if (onResize) {
       window.removeEventListener('resize', onResize);
@@ -469,6 +476,9 @@ const labels = {
       }
     };
     container.addEventListener('sandbox:plus-toggle', onPlusToggle);
+    if (container.getAttribute('data-plus-active') === 'true') {
+      onPlusToggle(new CustomEvent('sandbox:plus-toggle', { detail: { active: true } }));
+    }
 
     // Pointer Interaction / Vertex Grab & Fling
     canvas.style.touchAction = 'none';
@@ -476,19 +486,17 @@ const labels = {
     let draggedNodeIdx = -1;
     let mouseX = 0;
     let mouseY = 0;
-    let prevMouseX = 0;
-    let prevMouseY = 0;
     let flingVx = 0;
     let flingVy = 0;
+    let lastMoveTime = 0;
 
     const onPointerDown = (e: PointerEvent) => {
       const rect = canvas.getBoundingClientRect();
       mouseX = e.clientX - rect.left;
       mouseY = e.clientY - rect.top;
-      prevMouseX = mouseX;
-      prevMouseY = mouseY;
       flingVx = 0;
       flingVy = 0;
+      lastMoveTime = performance.now();
 
       let closestDist = 48;
       draggedBodyIdx = -1;
@@ -512,10 +520,11 @@ const labels = {
       const rect = canvas.getBoundingClientRect();
       const nx = e.clientX - rect.left;
       const ny = e.clientY - rect.top;
-      flingVx = (nx - prevMouseX) * 0.45;
-      flingVy = (ny - prevMouseY) * 0.45;
-      prevMouseX = mouseX;
-      prevMouseY = mouseY;
+      if (draggedBodyIdx >= 0) {
+        flingVx = (nx - mouseX) * 0.45;
+        flingVy = (ny - mouseY) * 0.45;
+        lastMoveTime = performance.now();
+      }
       mouseX = nx;
       mouseY = ny;
     };
@@ -525,23 +534,35 @@ const labels = {
       if (draggedBodyIdx >= 0 && draggedBodyIdx < bodies.length) {
         const b = bodies[draggedBodyIdx];
         if (draggedNodeIdx >= 0 && draggedNodeIdx < b.nodeCount) {
-          const clampVx = Math.max(-28, Math.min(28, flingVx));
-          const clampVy = Math.max(-28, Math.min(28, flingVy));
+          const isRecentMove = performance.now() - lastMoveTime <= 80;
+          const clampVx = isRecentMove ? Math.max(-28, Math.min(28, flingVx)) : 0;
+          const clampVy = isRecentMove ? Math.max(-28, Math.min(28, flingVy)) : 0;
           b.oldX[draggedNodeIdx] = b.x[draggedNodeIdx] - clampVx;
           b.oldY[draggedNodeIdx] = b.y[draggedNodeIdx] - clampVy;
         }
       }
       draggedBodyIdx = -1;
       draggedNodeIdx = -1;
+      flingVx = 0;
+      flingVy = 0;
+    };
+    onPointerCancel = () => {
+      draggedBodyIdx = -1;
+      draggedNodeIdx = -1;
+      flingVx = 0;
+      flingVy = 0;
     };
     window.addEventListener('pointerup', onPointerUp);
-    window.addEventListener('pointercancel', onPointerUp);
+    window.addEventListener('pointercancel', onPointerCancel);
 
     // DPR-aware Resize from Canvas Wrapper
     function resize() {
       const host = canvas!.parentElement || container!;
       const rect = host?.getBoundingClientRect();
-      if (!rect) return;
+      if (!rect || rect.width <= 0 || rect.height <= 0) {
+        if (bodies.length === 0) spawnShape('fusuy');
+        return;
+      }
       const dpr = Math.min(window.devicePixelRatio || 1, 2);
       canvas!.width = Math.max(1, Math.round(rect.width * dpr));
       canvas!.height = Math.max(1, Math.round(rect.height * dpr));
@@ -569,16 +590,23 @@ const labels = {
     function render(now: number) {
       const dtMs = now - lastTime;
       lastTime = now;
-      frameCount++;
-      fpsTimer += dtMs;
-      if (fpsTimer >= 1000) {
-        if (fpsDisplay) fpsDisplay.textContent = `${frameCount} FPS`;
-        frameCount = 0;
-        fpsTimer = 0;
+      if (Number.isFinite(dtMs) && dtMs >= 0) {
+        frameCount++;
+        fpsTimer += dtMs;
+        if (fpsTimer >= 1000) {
+          if (fpsDisplay) fpsDisplay.textContent = `${frameCount} FPS`;
+          frameCount = 0;
+          fpsTimer = 0;
+        }
       }
 
       const w = canvas!.clientWidth || canvas!.width;
       const h = canvas!.clientHeight || canvas!.height;
+      if (!w || !h) {
+        lastJellyStep = now;
+        rafId = requestAnimationFrame(render);
+        return;
+      }
 
       // Verlet Integration Sub-Steps
       const subSteps = 6;
@@ -839,7 +867,7 @@ const labels = {
     window.addEventListener('keydown', onKeyDown);
 
     const cleanup = () => {
-      (container as any).__sandboxBooted = false;
+      delete (container as any).__sandboxBooted;
       if (rafId !== null) {
         cancelAnimationFrame(rafId);
         rafId = null;
@@ -853,8 +881,11 @@ const labels = {
       }
       if (onPointerUp) {
         window.removeEventListener('pointerup', onPointerUp);
-        window.removeEventListener('pointercancel', onPointerUp);
         onPointerUp = null;
+      }
+      if (onPointerCancel) {
+        window.removeEventListener('pointercancel', onPointerCancel);
+        onPointerCancel = null;
       }
       if (onResize) {
         window.removeEventListener('resize', onResize);

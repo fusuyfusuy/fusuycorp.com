@@ -244,6 +244,7 @@ const labels = {
     createFluidGrid,
     clearFluidGrid,
     stepFluidGrid,
+    addFluidVelocity,
     injectFluidImpulse,
     injectPlusRegimeStep,
     setSolidCircleObstacle,
@@ -267,7 +268,10 @@ const labels = {
     if ((container as any).__sandboxBooted) return;
     (container as any).__sandboxBooted = true;
 
-    if (rafId !== null) cancelAnimationFrame(rafId);
+    if (rafId !== null) {
+      cancelAnimationFrame(rafId);
+      rafId = null;
+    }
     if (onMouseMove) {
       window.removeEventListener('pointermove', onMouseMove);
       onMouseMove = null;
@@ -347,23 +351,17 @@ const labels = {
     let activeRegime: FluidPlusRegime = 'fountains';
     let activeAmbientPreset: 'none' | 'karman' | 'jets' = 'none';
 
-    // CFL-stable injection cap: |u|,|v| <= N/dt0 keeps advection near 1 cell/step
-    const V_CAP = 10;
-    function addVelocity(idx: number, du: number, dv: number) {
-      if (!Number.isFinite(du + dv) || fluidState.obstacles[idx]) return;
-      fluidState.u[idx] = Math.max(-V_CAP, Math.min(V_CAP, fluidState.u[idx] + du));
-      fluidState.v[idx] = Math.max(-V_CAP, Math.min(V_CAP, fluidState.v[idx] + dv));
-    }
-
     function seedInitialBurst() {
       injectFluidImpulse(fluidState, 0.42, 0.5, 8, -6, 220, 3.5);
       injectFluidImpulse(fluidState, 0.58, 0.5, -8, 6, 220, 3.5);
       for (let k = 0; k < 4; k++) {
-        const cx = Math.floor(N / 2 + (Math.random() - 0.5) * 20);
-        const cy = Math.floor(N / 2 + (Math.random() - 0.5) * 20);
+        const cx = Math.max(1, Math.min(N, Math.floor(N / 2 + (Math.random() - 0.5) * 20)));
+        const cy = Math.max(1, Math.min(N, Math.floor(N / 2 + (Math.random() - 0.5) * 20)));
         const idx = cx + fluidState.stride * cy;
-        fluidState.dens[idx] = 160;
-        addVelocity(idx, (Math.random() - 0.5) * 9, (Math.random() - 0.5) * 9);
+        if (!fluidState.obstacles[idx]) {
+          fluidState.dens[idx] = 160;
+          addFluidVelocity(fluidState, idx, (Math.random() - 0.5) * 9, (Math.random() - 0.5) * 9);
+        }
       }
     }
 
@@ -528,12 +526,13 @@ const labels = {
       prevMouseY = y;
     }
 
-    canvas.addEventListener('pointerdown', (e) => {
+    const onCanvasPointerDown = (e: PointerEvent) => {
       isMouseDown = true;
       prevMouseX = e.clientX;
       prevMouseY = e.clientY;
       handlePointer(e.clientX, e.clientY, false);
-    });
+    };
+    canvas.addEventListener('pointerdown', onCanvasPointerDown);
 
     onMouseMove = (e: PointerEvent) => {
       if (!isMouseDown) return;
@@ -566,16 +565,17 @@ const labels = {
       seedInitialBurst();
     }
 
-    container.addEventListener('sandbox:plus-toggle', (e: any) => {
-      syncPlusState(Boolean(e.detail?.active));
-    });
+    const onPlusToggle = (e: Event) => {
+      syncPlusState(Boolean((e as CustomEvent).detail?.active));
+    };
+    container.addEventListener('sandbox:plus-toggle', onPlusToggle);
 
     // DPR-aware wrapper sizing
     function resize() {
       if (!canvas) return;
       const host = canvas.parentElement || container;
       const rect = host?.getBoundingClientRect();
-      if (!rect) return;
+      if (!rect || rect.width <= 0 || rect.height <= 0) return;
       const dpr = Math.min(window.devicePixelRatio || 1, 2);
       canvas.width = Math.max(1, Math.round(rect.width * dpr));
       canvas.height = Math.max(1, Math.round(rect.height * dpr));
@@ -592,28 +592,31 @@ const labels = {
     const FLUID_STEP_MS = 1000 / 60;
     let fluidAcc = 0;
     let lastFluidStep = performance.now();
+    let simTimeSec = 0;
 
     function render(now: number) {
+      rafId = requestAnimationFrame(render);
+
       const dtMs = now - lastTime;
       lastTime = now;
-      frameCount++;
-      fpsTimer += dtMs;
-      if (fpsTimer >= 1000) {
-        if (fpsDisplay) fpsDisplay.textContent = `${frameCount} FPS`;
-        frameCount = 0;
-        fpsTimer = 0;
+      if (Number.isFinite(dtMs) && dtMs >= 0) {
+        frameCount++;
+        fpsTimer += dtMs;
+        if (fpsTimer >= 1000) {
+          if (fpsDisplay) fpsDisplay.textContent = `${frameCount} FPS`;
+          frameCount = 0;
+          fpsTimer = 0;
+        }
       }
 
-      const timeSec = now * 0.002;
-      if (isPlusMode) {
-        injectPlusRegimeStep(fluidState, activeRegime, timeSec);
-      } else if (activeAmbientPreset === 'karman') {
-        injectPlusRegimeStep(fluidState, 'karman', timeSec);
-      } else if (activeAmbientPreset === 'jets') {
-        injectPlusRegimeStep(fluidState, 'jets', timeSec);
+      const w = canvas!.clientWidth || canvas!.width;
+      const h = canvas!.clientHeight || canvas!.height;
+      if (!w || !h) {
+        lastFluidStep = now;
+        return;
       }
 
-      // Fixed-step accumulator: identical flow speed on 60/120 Hz displays
+      // Fixed-step accumulator: identical flow & emitter injection speed on 60/120 Hz displays
       let fluidFrameMs = now - lastFluidStep;
       lastFluidStep = now;
       if (!Number.isFinite(fluidFrameMs) || fluidFrameMs < 0) fluidFrameMs = FLUID_STEP_MS;
@@ -622,15 +625,19 @@ const labels = {
       let fluidSteps = 0;
       const solverIters = isPlusMode ? 4 : 6;
       while (fluidAcc >= FLUID_STEP_MS && fluidSteps < 4) {
+        simTimeSec += (1 / 60) * 2.0;
+        if (isPlusMode) {
+          injectPlusRegimeStep(fluidState, activeRegime, simTimeSec);
+        } else if (activeAmbientPreset === 'karman') {
+          injectPlusRegimeStep(fluidState, 'karman', simTimeSec);
+        } else if (activeAmbientPreset === 'jets') {
+          injectPlusRegimeStep(fluidState, 'jets', simTimeSec);
+        }
         stepFluidGrid(fluidState, 1 / 60, visc, 0.0001, vorticityStrength, solverIters, diss);
         fluidAcc -= FLUID_STEP_MS;
         fluidSteps++;
       }
       if (fluidSteps === 4) fluidAcc = 0;
-
-      const w = canvas!.clientWidth || canvas!.width;
-      const h = canvas!.clientHeight || canvas!.height;
-      if (!w || !h) return;
 
       ctx!.fillStyle = '#050608';
       ctx!.fillRect(0, 0, w, h);
@@ -641,8 +648,6 @@ const labels = {
         ctx!.imageSmoothingEnabled = true;
         ctx!.drawImage(fluidCanvas, 0, 0, w, h);
       }
-
-      rafId = requestAnimationFrame(render);
     }
 
     rafId = requestAnimationFrame(render);
@@ -687,8 +692,13 @@ const labels = {
     window.addEventListener('keydown', onKeyDown);
 
     const cleanup = () => {
-      (container as any).__sandboxBooted = false;
-      if (rafId !== null) cancelAnimationFrame(rafId);
+      delete (container as any).__sandboxBooted;
+      if (rafId !== null) {
+        cancelAnimationFrame(rafId);
+        rafId = null;
+      }
+      canvas.removeEventListener('pointerdown', onCanvasPointerDown);
+      container.removeEventListener('sandbox:plus-toggle', onPlusToggle);
       if (onKeyDown) {
         window.removeEventListener('keydown', onKeyDown);
         onKeyDown = null;

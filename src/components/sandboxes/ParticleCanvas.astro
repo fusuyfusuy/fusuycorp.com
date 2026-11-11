@@ -365,20 +365,27 @@ const labels = {
       if (!canvas || !container) return;
       const host = canvas.parentElement || container;
       const rect = host.getBoundingClientRect();
+      if (rect.width <= 0 || rect.height <= 0) return;
+      const wasUnmeasured = width <= 0 || height <= 0;
       const dpr = Math.min(window.devicePixelRatio || 1, 2);
-      const cssW = Math.max(1, rect.width);
-      const cssH = Math.max(1, rect.height);
+      const cssW = rect.width;
+      const cssH = rect.height;
       canvas.width = Math.round(cssW * dpr);
       canvas.height = Math.round(cssH * dpr);
       width = cssW;
       height = cssH;
       ctx?.setTransform(dpr, 0, 0, dpr, 0, 0);
+      if (wasUnmeasured && particles.length > 0) {
+        if (isPlusMode) setPlusRegime(plusRegime);
+        else initParticles(targetParticleCount);
+      }
     }
 
     // Precomputed speed→color palette (zero per-frame string allocation)
     const SPEED_PALETTE: string[] = [];
     for (let pi = 0; pi < 48; pi++) SPEED_PALETTE.push(`hsl(${(pi / 48) * 360}, 100%, 62%)`);
     function speedColor(spd: number): string {
+      if (!Number.isFinite(spd)) return SPEED_PALETTE[0];
       const b = Math.floor(spd * 2);
       return SPEED_PALETTE[b < 0 ? 0 : (b > 47 ? 47 : b)];
     }
@@ -538,7 +545,10 @@ const labels = {
     let frameCount = 0;
     const fpsDisplay = document.getElementById('fps-display');
 
+    const forceScratch = { fx: 0, fy: 0 };
+
     function updatePhysics() {
+      if (width <= 0 || height <= 0) return;
       const friction = 0.985;
       const effectiveRadius = mouseRadius;
 
@@ -566,9 +576,14 @@ const labels = {
           const gx = Math.floor(mouse.x * scaleX);
           const gy = Math.floor(mouse.y * scaleY);
           if (gx >= 2 && gx < WG - 2 && gy >= 2 && gy < HG - 2) {
-            waveU0[gy * WG + gx] += isBurstActive ? 12.0 : 6.0;
+            const cIdx = gy * WG + gx;
+            const nextVal = waveU0[cIdx] + (isBurstActive ? 12.0 : 6.0);
+            waveU0[cIdx] = nextVal > 60 ? 60 : (nextVal < -60 ? -60 : nextVal);
           }
         }
+
+        const maxPilotX = Math.max(5, width - 5);
+        const maxPilotY = Math.max(5, height - 5);
 
         for (let i = 0; i < particles.length; i++) {
           const p = particles[i];
@@ -576,7 +591,8 @@ const labels = {
           const gy = Math.max(1, Math.min(HG - 2, Math.floor(p.y * scaleY)));
           const idx = gy * WG + gx;
 
-          waveU0[idx] += 1.8;
+          const nextW = waveU0[idx] + 1.8;
+          waveU0[idx] = nextW > 60 ? 60 : (nextW < -60 ? -60 : nextW);
 
           const gradX = (waveU0[idx + 1] - waveU0[idx - 1]) * 0.5;
           const gradY = (waveU0[idx + WG] - waveU0[idx - WG]) * 0.5;
@@ -597,9 +613,9 @@ const labels = {
           }
 
           if (p.x < 5) { p.x = 5; p.vx = Math.abs(p.vx); }
-          else if (p.x > width - 5) { p.x = width - 5; p.vx = -Math.abs(p.vx); }
+          else if (p.x > maxPilotX) { p.x = maxPilotX; p.vx = -Math.abs(p.vx); }
           if (p.y < 5) { p.y = 5; p.vy = Math.abs(p.vy); }
-          else if (p.y > height - 5) { p.y = height - 5; p.vy = -Math.abs(p.vy); }
+          else if (p.y > maxPilotY) { p.y = maxPilotY; p.vy = -Math.abs(p.vy); }
         }
         return;
       }
@@ -643,7 +659,7 @@ const labels = {
           else if (p.y > height) { p.y = height; p.vy = -p.vy; }
 
           // Micro-fusion spark check
-          if (i % 80 === 0 && dist < 120 && Math.random() < 0.08) {
+          if (i % 80 === 0 && dist < 120 && fusionSparks.length < 120 && Math.random() < 0.08) {
             fusionSparks.push({
               x: p.x,
               y: p.y,
@@ -658,7 +674,10 @@ const labels = {
           const sp = fusionSparks[j];
           sp.alpha -= 0.06;
           sp.radius += 0.4;
-          if (sp.alpha <= 0) fusionSparks.splice(j, 1);
+          if (sp.alpha <= 0) {
+            fusionSparks[j] = fusionSparks[fusionSparks.length - 1];
+            fusionSparks.pop();
+          }
         }
         return;
       }
@@ -666,6 +685,10 @@ const labels = {
       // Regime 5: 3-Body Galaxy Merger
       if (isPlusMode && plusRegime === 'merger') {
         const numCores = galacticCores.length;
+        const minCoreX = Math.min(40, width * 0.5);
+        const maxCoreX = Math.max(minCoreX, width - 40);
+        const minCoreY = Math.min(40, height * 0.5);
+        const maxCoreY = Math.max(minCoreY, height - 40);
 
         // 3-Body Core N-Body Gravity
         for (let i = 0; i < numCores; i++) {
@@ -691,10 +714,10 @@ const labels = {
           c1.y += c1.vy;
 
           // Soft box containment
-          if (c1.x < 40) { c1.x = 40; c1.vx = Math.abs(c1.vx) * 0.8; }
-          else if (c1.x > width - 40) { c1.x = width - 40; c1.vx = -Math.abs(c1.vx) * 0.8; }
-          if (c1.y < 40) { c1.y = 40; c1.vy = Math.abs(c1.vy) * 0.8; }
-          else if (c1.y > height - 40) { c1.y = height - 40; c1.vy = -Math.abs(c1.vy) * 0.8; }
+          if (c1.x < minCoreX) { c1.x = minCoreX; c1.vx = Math.abs(c1.vx) * 0.8; }
+          else if (c1.x > maxCoreX) { c1.x = maxCoreX; c1.vx = -Math.abs(c1.vx) * 0.8; }
+          if (c1.y < minCoreY) { c1.y = minCoreY; c1.vy = Math.abs(c1.vy) * 0.8; }
+          else if (c1.y > maxCoreY) { c1.y = maxCoreY; c1.vy = -Math.abs(c1.vy) * 0.8; }
         }
 
         // Stellar Tidal Forces
@@ -778,16 +801,17 @@ const labels = {
         } else {
           // Standard / Supernova normal interactivity via pure functional core
           if (isForceActive) {
-            const { fx, fy } = computeParticleForce(
+            computeParticleForce(
               interactionMode,
               p,
               mouse,
               triggerMode,
               gravityForce,
-              effectiveRadius
+              effectiveRadius,
+              forceScratch
             );
-            p.vx += fx;
-            p.vy += fy;
+            p.vx += forceScratch.fx;
+            p.vy += forceScratch.fy;
           }
         }
 
@@ -836,7 +860,7 @@ const labels = {
     }
 
     function render() {
-      if (!ctx) return;
+      if (!ctx || width <= 0 || height <= 0) return;
 
       // Regime 3: Pilot Wave Renderer
       if (isPlusMode && plusRegime === 'pilot') {
@@ -1073,6 +1097,10 @@ const labels = {
           n++;
         }
         if (n === 4) simAcc = 0;
+        if (n > 0) {
+          mouse.prevX = mouse.x;
+          mouse.prevY = mouse.y;
+        }
         render();
       } else {
         lastStep = now;
@@ -1086,15 +1114,11 @@ const labels = {
         lastTime = now;
       }
 
-      mouse.prevX = mouse.x;
-      mouse.prevY = mouse.y;
-
       rafId = requestAnimationFrame(loop);
     }
 
     // Event listeners
     resize();
-    initParticles(targetParticleCount);
     rafId = requestAnimationFrame(loop);
 
     const onResize = () => resize();
@@ -1181,6 +1205,7 @@ const labels = {
     canvas.addEventListener('mousedown', onMouseDown);
     window.addEventListener('mouseup', onMouseUp);
     window.addEventListener('pointerup', onPointerUp);
+    window.addEventListener('pointercancel', onPointerUp);
     canvas.addEventListener('mouseleave', onMouseLeave);
 
     canvas.addEventListener('touchstart', onTouchStart, { passive: true });
@@ -1223,8 +1248,8 @@ const labels = {
       if (!Number.isFinite(val)) return;
       targetParticleCount = Math.max(100, Math.min(10000, val));
       hasCelebrated10k = false;
-      if (countValue) countValue.textContent = val.toString();
-      initParticles(val);
+      if (countValue) countValue.textContent = targetParticleCount.toString();
+      initParticles(targetParticleCount);
     });
 
     const gravitySlider = document.getElementById('gravity-slider') as HTMLInputElement | null;
@@ -1233,7 +1258,7 @@ const labels = {
       const val = parseFloat((e.target as HTMLInputElement).value);
       if (!Number.isFinite(val)) return;
       gravityForce = Math.max(0, Math.min(5, val));
-      if (gravityValue) gravityValue.textContent = `${val.toFixed(1)}x`;
+      if (gravityValue) gravityValue.textContent = `${gravityForce.toFixed(1)}x`;
     });
 
     const radiusSlider = document.getElementById('radius-slider') as HTMLInputElement | null;
@@ -1266,16 +1291,19 @@ const labels = {
     const resetBtn = document.getElementById('btn-reset-particles');
     resetBtn?.addEventListener('click', () => {
       hasCelebrated10k = false;
-      clearWaveField();
-      if (plusRegime === 'tokamak') setupTokamakPlasma();
-      else if (plusRegime === 'merger') setupGalaxyMerger();
-      else initParticles(targetParticleCount);
-
-      if (countValue) {
-        countValue.textContent = targetParticleCount.toString();
-      }
-      if (countSlider && !isPlusMode) {
-        countSlider.value = targetParticleCount.toString();
+      if (isPlusMode) {
+        setPlusRegime(plusRegime);
+      } else {
+        clearWaveField();
+        fusionSparks.length = 0;
+        galacticCores = [];
+        initParticles(targetParticleCount);
+        if (countValue) {
+          countValue.textContent = targetParticleCount.toString();
+        }
+        if (countSlider) {
+          countSlider.value = targetParticleCount.toString();
+        }
       }
     });
 
@@ -1380,6 +1408,7 @@ const labels = {
 
     // Plus Mode Listener
     const onPlusToggle = (e: any) => {
+      if (e?.currentTarget === window && e?.target instanceof Node && container.contains(e.target)) return;
       isPlusMode = Boolean(e.detail?.active);
       hasCelebrated10k = false;
       const plusBadge = document.getElementById('particle-plus-badge');
@@ -1395,7 +1424,10 @@ const labels = {
       if (isPlusMode) {
         setPlusRegime('supernova');
       } else {
+        plusRegime = 'supernova';
         clearWaveField();
+        fusionSparks.length = 0;
+        galacticCores = [];
         setBtnVisible(presetSupernova, true);
         setBtnVisible(presetVortex, true);
         setBtnVisible(presetPulsar, false);
@@ -1412,6 +1444,7 @@ const labels = {
       }
     };
     container.addEventListener('sandbox:plus-toggle', onPlusToggle);
+    window.addEventListener('sandbox:plus-toggle', onPlusToggle);
 
     // Initial state sync
     onPlusToggle({ detail: { active: isPlusMode } });
@@ -1482,7 +1515,7 @@ const labels = {
         p.vx = Math.cos(a) * spd;
         p.vy = Math.sin(a) * spd;
       });
-      for (let k = 0; k < 25; k++) {
+      for (let k = 0; k < 25 && fusionSparks.length < 120; k++) {
         fusionSparks.push({
           x: cx + (Math.random() - 0.5) * 120,
           y: cy + (Math.random() - 0.5) * 120,
@@ -1547,14 +1580,19 @@ const labels = {
 
     // Teardown registration
     const cleanup = () => {
-      if (rafId !== null) cancelAnimationFrame(rafId);
+      if (rafId !== null) {
+        cancelAnimationFrame(rafId);
+        rafId = null;
+      }
       (container as any).__sandboxBooted = false;
       window.removeEventListener('resize', onResize);
       window.removeEventListener('mouseup', onMouseUp);
       window.removeEventListener('pointerup', onPointerUp);
+      window.removeEventListener('pointercancel', onPointerUp);
       window.removeEventListener('keydown', onKeyDown);
+      window.removeEventListener('sandbox:plus-toggle', onPlusToggle);
       canvas.removeEventListener('mousemove', onMouseMove);
-      canvas.addEventListener('mousedown', onMouseDown);
+      canvas.removeEventListener('mousedown', onMouseDown);
       canvas.removeEventListener('mouseleave', onMouseLeave);
       canvas.removeEventListener('touchstart', onTouchStart);
       canvas.removeEventListener('touchmove', onTouchMove);
