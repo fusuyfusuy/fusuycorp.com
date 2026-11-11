@@ -407,8 +407,8 @@ const labels = {
     burstBtn?.addEventListener('click', () => {
       const mid = Math.floor(GRID_SIZE / 2);
       const centerIdx = mid * GRID_SIZE + mid;
-      if (grid[centerIdx] === WALL_CELL) grid[centerIdx] = 0;
-      grid[centerIdx] += 15000;
+      const base = grid[centerIdx] === WALL_CELL ? 0 : Math.max(0, grid[centerIdx]);
+      grid[centerIdx] = Math.min(0x3fffffff, base + 15000);
     });
 
     clearBtn?.addEventListener('click', () => {
@@ -441,7 +441,7 @@ const labels = {
         const ry = Math.floor(Math.random() * (GRID_SIZE - 20) + 10);
         const rIdx = ry * GRID_SIZE + rx;
         if (grid[rIdx] !== WALL_CELL) {
-          grid[rIdx] += 16;
+          grid[rIdx] = Math.min(0x3fffffff, Math.max(0, grid[rIdx]) + 16);
           if (activeCascadeSize > 100) {
             recordCascadeSize(histogramBins, activeCascadeSize);
             activeCascadeSize = 0;
@@ -473,8 +473,9 @@ const labels = {
         }
       } else {
         const idx = cy * GRID_SIZE + cx;
-        if (grid[idx] === WALL_CELL) grid[idx] = 0;
-        grid[idx] += amount;
+        const safeAmt = Number.isFinite(amount) ? Math.max(0, Math.floor(amount)) : 0;
+        const base = grid[idx] === WALL_CELL ? 0 : Math.max(0, grid[idx]);
+        grid[idx] = Math.min(0x3fffffff, base + safeAmt);
       }
     }
 

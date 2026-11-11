@@ -92,12 +92,12 @@ export function createSmoothLifeField(
   ra = 12.0,
   ri = 4.0
 ): SmoothLifeState {
-  const w = Math.max(16, Number.isFinite(cols) ? Math.floor(cols) : 16);
-  const h = Math.max(16, Number.isFinite(rows) ? Math.floor(rows) : 16);
+  const w = Math.max(16, Math.min(2048, Number.isFinite(cols) ? Math.floor(cols) : 16));
+  const h = Math.max(16, Math.min(2048, Number.isFinite(rows) ? Math.floor(rows) : 16));
   const field = new Float32Array(w * h);
   const nextField = new Float32Array(w * h);
 
-  const safeRa = Number.isFinite(ra) ? ra : 12.0;
+  const safeRa = Number.isFinite(ra) ? Math.min(64.0, ra) : 12.0;
   const safeRi = Number.isFinite(ri) ? ri : 4.0;
   const radiusOuter = Math.max(3.0, safeRa);
   const radiusInner = Math.max(1.0, Math.min(radiusOuter - 1.0, safeRi));
@@ -159,19 +159,23 @@ export function injectSolitonKernel(
   vy = 0.35,
   baseRadius = 9.0
 ): void {
-  const { cols, rows, field } = state;
+  const { field } = state;
   if (
-    cols <= 0 ||
-    rows <= 0 ||
-    field.length < cols * rows ||
+    !Number.isFinite(state.cols) ||
+    !Number.isFinite(state.rows) ||
     !Number.isFinite(cx) ||
     !Number.isFinite(cy)
   ) {
     return;
   }
+  const cols = Math.floor(state.cols);
+  const rows = Math.floor(state.rows);
+  if (cols <= 0 || rows <= 0 || field.length < cols * rows) {
+    return;
+  }
   const safeVx = Number.isFinite(vx) ? vx : 1.0;
   const safeVy = Number.isFinite(vy) ? vy : 0.0;
-  const safeRadius = Number.isFinite(baseRadius) && baseRadius > 0 ? baseRadius : 9.0;
+  const safeRadius = Number.isFinite(baseRadius) && baseRadius > 0 ? Math.min(128.0, baseRadius) : 9.0;
   const vLen = Math.hypot(safeVx, safeVy) || 1.0;
   const nx = safeVx / vLen;
   const ny = safeVy / vLen;
@@ -206,7 +210,17 @@ export function stepSmoothLife(
   alphaM = 0.147,
   alphaN = 0.028
 ): { meanActivity: number } {
-  const { cols, rows, field, nextField, tapGroups, rowBase, areaInner, areaOuter, stepMode } = state;
+  const { field, nextField, tapGroups, rowBase, areaInner, areaOuter, stepMode } = state;
+  if (
+    !Number.isFinite(state.cols) ||
+    !Number.isFinite(state.rows) ||
+    !Number.isFinite(areaInner) ||
+    !Number.isFinite(areaOuter)
+  ) {
+    return { meanActivity: 0 };
+  }
+  const cols = Math.floor(state.cols);
+  const rows = Math.floor(state.rows);
   const total = cols * rows;
   const numGroups = tapGroups.length;
   if (
@@ -222,10 +236,11 @@ export function stepSmoothLife(
   }
 
   const safeDt = Number.isFinite(dt) ? Math.max(0, dt) : 0.15;
+  const stepCnt = Number.isFinite(state.stepCount) ? Math.floor(state.stepCount) : 0;
   let totalMass = 0;
 
-  if (state.gliderGun && state.stepCount % 75 === 0) {
-    const phase = (state.stepCount / 75) * 1.1;
+  if (state.gliderGun && stepCnt % 75 === 0) {
+    const phase = (stepCnt / 75) * 1.1;
     const gx = Math.floor(cols * 0.16);
     const gy = Math.floor(rows * (0.5 + 0.25 * Math.sin(phase)));
     injectSolitonKernel(state, gx, gy, 1.0, 0.25 * Math.cos(phase), 8.9);
@@ -286,7 +301,7 @@ export function stepSmoothLife(
   }
 
   field.set(nextField.subarray(0, total));
-  state.stepCount++;
+  state.stepCount = stepCnt + 1;
   const meanActivity = totalMass / total;
   return { meanActivity };
 }
@@ -298,7 +313,10 @@ export function seedSmoothLifePattern(
   state: SmoothLifeState,
   mode: SmoothLifePreset
 ): void {
-  const { cols, rows, field } = state;
+  const { field } = state;
+  if (!Number.isFinite(state.cols) || !Number.isFinite(state.rows)) return;
+  const cols = Math.floor(state.cols);
+  const rows = Math.floor(state.rows);
   if (cols <= 0 || rows <= 0 || field.length < cols * rows) return;
   field.fill(0);
   state.stepCount = 0;
@@ -402,7 +420,10 @@ export function renderSmoothLifeToRgba(
   rgbaOut: Uint8ClampedArray,
   palette: number | string = 0
 ): void {
-  const { cols, rows, field } = state;
+  const { field } = state;
+  if (!Number.isFinite(state.cols) || !Number.isFinite(state.rows)) return;
+  const cols = Math.floor(state.cols);
+  const rows = Math.floor(state.rows);
   if (cols <= 0 || rows <= 0) return;
   const len = Math.min(cols * rows, field.length, rgbaOut.length >>> 2);
   const palId =

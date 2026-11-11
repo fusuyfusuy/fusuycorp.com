@@ -104,7 +104,19 @@ export function stepDiscreteAutomata(
   surviveMask: number,
   numStates = 2
 ): { population: number; births: number; activeStates: number } {
-  if (cols <= 0 || rows <= 0 || grid.length < cols * rows || nextGrid.length < cols * rows) {
+  if (!Number.isFinite(cols) || !Number.isFinite(rows)) {
+    return { population: 0, births: 0, activeStates: 0 };
+  }
+  cols = Math.floor(cols);
+  rows = Math.floor(rows);
+  const total = cols * rows;
+  if (
+    cols <= 0 ||
+    rows <= 0 ||
+    grid.length < total ||
+    nextGrid.length < total ||
+    ageGrid.length < total
+  ) {
     return { population: 0, births: 0, activeStates: 0 };
   }
   const safeStates = Number.isFinite(numStates)
@@ -257,6 +269,11 @@ export function stepLeniaContinuous(
   sigma = 0.017,
   dt = 0.1
 ): { meanMass: number } {
+  if (!Number.isFinite(cols) || !Number.isFinite(rows)) {
+    return { meanMass: 0 };
+  }
+  cols = Math.floor(cols);
+  rows = Math.floor(rows);
   const total = cols * rows;
   if (cols <= 0 || rows <= 0 || field.length < total || nextField.length < total) {
     return { meanMass: 0 };
@@ -317,6 +334,11 @@ export function stepWireworldAutomata(
   cols: number,
   rows: number
 ): { activeHeads: number } {
+  if (!Number.isFinite(cols) || !Number.isFinite(rows)) {
+    return { activeHeads: 0 };
+  }
+  cols = Math.floor(cols);
+  rows = Math.floor(rows);
   const total = cols * rows;
   if (cols <= 0 || rows <= 0 || grid.length < total || nextGrid.length < total) {
     return { activeHeads: 0 };
@@ -379,11 +401,19 @@ export function stepCyclicAutomata(
   numSpecies = 5,
   threshold = 1
 ): { changedCount: number } {
+  if (!Number.isFinite(cols) || !Number.isFinite(rows)) {
+    return { changedCount: 0 };
+  }
+  cols = Math.floor(cols);
+  rows = Math.floor(rows);
   const total = cols * rows;
   if (cols <= 0 || rows <= 0 || grid.length < total || nextGrid.length < total) {
     return { changedCount: 0 };
   }
-  const safeSpecies = Math.max(2, Math.floor(numSpecies));
+  const safeSpecies = Number.isFinite(numSpecies)
+    ? Math.max(2, Math.min(255, Math.floor(numSpecies)))
+    : 5;
+  const safeThreshold = Number.isFinite(threshold) ? Math.max(1, Math.floor(threshold)) : 1;
   let changedCount = 0;
 
   for (let y = 0; y < rows; y++) {
@@ -410,7 +440,7 @@ export function stepCyclicAutomata(
       if (grid[rowP + x] === target) count++;
       if (grid[rowP + xp] === target) count++;
 
-      if (count >= threshold) {
+      if (count >= safeThreshold) {
         nextGrid[idx] = target;
         changedCount++;
       } else {
@@ -444,6 +474,9 @@ export function stepTurmiteAgents(
   turmites: TurmiteAgent[],
   trailField?: Float32Array
 ): void {
+  if (!Number.isFinite(cols) || !Number.isFinite(rows)) return;
+  cols = Math.floor(cols);
+  rows = Math.floor(rows);
   const total = cols * rows;
   if (cols <= 0 || rows <= 0 || grid.length < total) return;
 

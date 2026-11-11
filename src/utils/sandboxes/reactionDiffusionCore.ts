@@ -73,6 +73,9 @@ export function stepGrayScott(
   dt: number,
   options?: GrayScottStepOptions,
 ): void {
+  if (!Number.isFinite(cols) || !Number.isFinite(rows)) return;
+  cols = Math.floor(cols);
+  rows = Math.floor(rows);
   const total = cols * rows;
   if (
     cols <= 0 ||
@@ -173,6 +176,9 @@ export function seedChemicalReactant(
   radius: number,
   erase = false,
 ): void {
+  if (!Number.isFinite(cols) || !Number.isFinite(rows)) return;
+  cols = Math.floor(cols);
+  rows = Math.floor(rows);
   const total = cols * rows;
   if (
     cols <= 0 ||

@@ -86,15 +86,18 @@ export interface PhysarumState {
  * Generates normalized [0..1] coordinates for a Tokyo Rail / Steiner network oat-flake topology.
  */
 export function getTokyoRailNutrients(width: number, height: number): NutrientNode[] {
-  if (width <= 0 || height <= 0) return [];
-  const cx = width * 0.5;
-  const cy = height * 0.5;
-  const rx = width * 0.36;
-  const ry = height * 0.34;
-  const marginX = width >= 14 ? 6 : 0;
-  const maxX = Math.max(marginX, width - 1 - marginX);
-  const marginY = height >= 14 ? 6 : 0;
-  const maxY = Math.max(marginY, height - 1 - marginY);
+  if (!Number.isFinite(width) || !Number.isFinite(height)) return [];
+  const w = Math.floor(width);
+  const h = Math.floor(height);
+  if (w <= 0 || h <= 0) return [];
+  const cx = w * 0.5;
+  const cy = h * 0.5;
+  const rx = w * 0.36;
+  const ry = h * 0.34;
+  const marginX = w >= 14 ? 6 : 0;
+  const maxX = Math.max(marginX, w - 1 - marginX);
+  const marginY = h >= 14 ? 6 : 0;
+  const maxY = Math.max(marginY, h - 1 - marginY);
 
   // Central Tokyo hub + Yamanote inner ring + suburban radial terminals (Tero et al., Science 2010)
   const relCoords: Array<[number, number, number, string]> = [
@@ -127,13 +130,16 @@ export function getTokyoRailNutrients(width: number, height: number): NutrientNo
  * Generates 4 canonical Steiner square oat-flake nodes around the colony center.
  */
 export function getSteinerQuadNutrients(width: number, height: number): NutrientNode[] {
-  if (width <= 0 || height <= 0) return [];
-  const cx = width * 0.5;
-  const cy = height * 0.5;
-  const dx = width * 0.25;
-  const dy = height * 0.25;
-  const clampX = (x: number) => Math.max(0, Math.min(width - 1, Math.round(x)));
-  const clampY = (y: number) => Math.max(0, Math.min(height - 1, Math.round(y)));
+  if (!Number.isFinite(width) || !Number.isFinite(height)) return [];
+  const w = Math.floor(width);
+  const h = Math.floor(height);
+  if (w <= 0 || h <= 0) return [];
+  const cx = w * 0.5;
+  const cy = h * 0.5;
+  const dx = w * 0.25;
+  const dy = h * 0.25;
+  const clampX = (x: number) => Math.max(0, Math.min(w - 1, Math.round(x)));
+  const clampY = (y: number) => Math.max(0, Math.min(h - 1, Math.round(y)));
   return [
     { x: clampX(cx - dx), y: clampY(cy - dy), radius: 5, strength: 8.0, label: 'N1' },
     { x: clampX(cx + dx), y: clampY(cy - dy), radius: 5, strength: 8.0, label: 'N2' },
@@ -152,10 +158,10 @@ export function createPhysarumWorld(
   seedMode: 'ring' | 'center' | 'random' | 'clusters' = 'ring',
   speciesCount = 1
 ): PhysarumState {
-  const w = Math.max(16, width);
-  const h = Math.max(16, height);
-  const count = Math.max(1, agentCount);
-  const numSpecies = Math.max(1, Math.min(3, speciesCount));
+  const w = Math.max(16, Math.min(4096, Number.isFinite(width) ? Math.floor(width) : 16));
+  const h = Math.max(16, Math.min(4096, Number.isFinite(height) ? Math.floor(height) : 16));
+  const count = Math.max(1, Math.min(500000, Number.isFinite(agentCount) ? Math.floor(agentCount) : 1));
+  const numSpecies = Math.max(1, Math.min(3, Number.isFinite(speciesCount) ? Math.floor(speciesCount) : 1));
 
   const ax = new Float32Array(count);
   const ay = new Float32Array(count);
@@ -236,19 +242,25 @@ export function createPhysarumWorld(
  * Injects persistent chemo-attractant pheromone from active nutrient nodes (oat flakes).
  */
 export function injectNutrientNodes(state: PhysarumState): void {
-  const { width, height, speciesCount, speciesTrails, nutrients } = state;
-  if (width <= 0 || height <= 0 || !nutrients || nutrients.length === 0) return;
+  const { speciesTrails, nutrients } = state;
+  if (!Number.isFinite(state.width) || !Number.isFinite(state.height) || !nutrients || nutrients.length === 0) return;
+  const width = Math.floor(state.width);
+  const height = Math.floor(state.height);
+  if (width <= 0 || height <= 0) return;
+  const speciesCount = Number.isFinite(state.speciesCount)
+    ? Math.max(0, Math.min(speciesTrails.length, Math.floor(state.speciesCount)))
+    : 0;
 
   for (let n = 0; n < nutrients.length; n++) {
     const node = nutrients[n];
     if (!Number.isFinite(node.x) || !Number.isFinite(node.y) || !Number.isFinite(node.strength)) {
       continue;
     }
-    const r = Math.max(1, Math.round(Number.isFinite(node.radius) ? node.radius : 4));
+    const r = Math.max(1, Math.min(128, Math.round(Number.isFinite(node.radius) ? node.radius : 4)));
     const r2 = r * r;
     const cx = Math.round(node.x);
     const cy = Math.round(node.y);
-    const strength = node.strength;
+    const strength = Math.max(0, Math.min(100, node.strength));
 
     for (let dy = -r; dy <= r; dy++) {
       const gy = cy + dy;
@@ -264,7 +276,7 @@ export function injectNutrientNodes(state: PhysarumState): void {
         const idx = rowOffset + gx;
         for (let s = 0; s < speciesCount; s++) {
           const map = speciesTrails[s];
-          if (map && idx < map.length && val > map[idx]) {
+          if (map && idx < map.length && !(map[idx] >= val)) {
             map[idx] = val;
           }
         }
@@ -279,7 +291,10 @@ export function injectNutrientNodes(state: PhysarumState): void {
  * Returns -10 if the sample location falls out of world bounds (repelling boundaries).
  */
 function sampleSensor(
-  state: PhysarumState,
+  speciesTrails: Float32Array[],
+  width: number,
+  height: number,
+  speciesCount: number,
   speciesIdx: number,
   x: number,
   y: number,
@@ -288,7 +303,6 @@ function sampleSensor(
   sensorOffsetAngle: number,
   repulsionWeight: number
 ): number {
-  const { width, height, speciesCount, speciesTrails } = state;
   const theta = agentAngle + sensorOffsetAngle;
   const sx = Math.floor(x + Math.cos(theta) * sensorDist);
   const sy = Math.floor(y + Math.sin(theta) * sensorDist);
@@ -299,14 +313,17 @@ function sampleSensor(
 
   const idx = sy * width + sx;
   if (speciesCount <= 1) {
-    return speciesTrails[0][idx];
+    const v = speciesTrails[0][idx];
+    return Number.isFinite(v) ? v : 0;
   }
 
-  let own = speciesTrails[speciesIdx][idx];
+  const ownRaw = speciesTrails[speciesIdx] ? speciesTrails[speciesIdx][idx] : 0;
+  const own = Number.isFinite(ownRaw) ? ownRaw : 0;
   let foreign = 0;
   for (let s = 0; s < speciesCount; s++) {
-    if (s !== speciesIdx) {
-      foreign += speciesTrails[s][idx];
+    if (s !== speciesIdx && speciesTrails[s] && idx < speciesTrails[s].length) {
+      const fv = speciesTrails[s][idx];
+      if (Number.isFinite(fv)) foreign += fv;
     }
   }
   return own - foreign * repulsionWeight;
@@ -326,17 +343,31 @@ export function stepPhysarumAgents(
   rngState?: { seed: number },
   repulsionWeight = 0.85
 ): void {
-  const { width, height, agentCount, speciesCount, ax, ay, angle, species, speciesTrails } = state;
-  if (width <= 0 || height <= 0 || agentCount <= 0 || speciesTrails.length === 0) return;
+  const { ax, ay, angle, species, speciesTrails } = state;
+  if (
+    !Number.isFinite(state.width) ||
+    !Number.isFinite(state.height) ||
+    !Number.isFinite(state.agentCount) ||
+    speciesTrails.length === 0
+  ) {
+    return;
+  }
+  const width = Math.floor(state.width);
+  const height = Math.floor(state.height);
+  const agentCount = Math.floor(state.agentCount);
+  if (width <= 0 || height <= 0 || agentCount <= 0) return;
   const gridLen = width * height;
   if (speciesTrails[0].length < gridLen) return;
+  const speciesCount = Number.isFinite(state.speciesCount)
+    ? Math.max(1, Math.min(speciesTrails.length, Math.floor(state.speciesCount)))
+    : 1;
 
-  const safeAngleRad = Number.isFinite(sensorAngleRad) ? sensorAngleRad : 0.785398;
-  const safeDist = Number.isFinite(sensorDist) ? Math.max(0, sensorDist) : 9;
-  const safeTurn = Number.isFinite(turnSpeedRad) ? turnSpeedRad : 0.4;
-  const safeSpeed = Number.isFinite(moveSpeed) ? moveSpeed : 1.0;
-  const safeDeposit = Number.isFinite(depositAmount) ? Math.max(0, depositAmount) : 1.0;
-  const safeRepel = Number.isFinite(repulsionWeight) ? repulsionWeight : 0.85;
+  const safeAngleRad = Number.isFinite(sensorAngleRad) ? sensorAngleRad % (Math.PI * 2) : 0.785398;
+  const safeDist = Number.isFinite(sensorDist) ? Math.max(0, Math.min(512, sensorDist)) : 9;
+  const safeTurn = Number.isFinite(turnSpeedRad) ? turnSpeedRad % (Math.PI * 2) : 0.4;
+  const safeSpeed = Number.isFinite(moveSpeed) ? Math.max(-256, Math.min(256, moveSpeed)) : 1.0;
+  const safeDeposit = Number.isFinite(depositAmount) ? Math.max(0, Math.min(100, depositAmount)) : 1.0;
+  const safeRepel = Number.isFinite(repulsionWeight) ? Math.max(-100, Math.min(100, repulsionWeight)) : 0.85;
   const count = Math.min(agentCount, ax.length, ay.length, angle.length, species.length);
 
   // LCG pseudo-random generator or fallback to Math.random
@@ -348,15 +379,15 @@ export function stepPhysarumAgents(
     : Math.random;
 
   for (let i = 0; i < count; i++) {
-    const curX = Number.isFinite(ax[i]) ? ax[i] : width * 0.5;
-    const curY = Number.isFinite(ay[i]) ? ay[i] : height * 0.5;
-    const curAngle = Number.isFinite(angle[i]) ? angle[i] : 0;
+    const curX = Number.isFinite(ax[i]) ? Math.max(0, Math.min(width - 1, ax[i])) : width * 0.5;
+    const curY = Number.isFinite(ay[i]) ? Math.max(0, Math.min(height - 1, ay[i])) : height * 0.5;
+    const curAngle = Number.isFinite(angle[i]) ? angle[i] % (Math.PI * 2) : 0;
     const sp = speciesCount > 1 ? species[i] % speciesCount : 0;
 
     // Sample 3 forward-facing receptors (Forward, Left, Right)
-    const weightFwd = sampleSensor(state, sp, curX, curY, curAngle, safeDist, 0, safeRepel);
-    const weightLeft = sampleSensor(state, sp, curX, curY, curAngle, safeDist, -safeAngleRad, safeRepel);
-    const weightRight = sampleSensor(state, sp, curX, curY, curAngle, safeDist, safeAngleRad, safeRepel);
+    const weightFwd = sampleSensor(speciesTrails, width, height, speciesCount, sp, curX, curY, curAngle, safeDist, 0, safeRepel);
+    const weightLeft = sampleSensor(speciesTrails, width, height, speciesCount, sp, curX, curY, curAngle, safeDist, -safeAngleRad, safeRepel);
+    const weightRight = sampleSensor(speciesTrails, width, height, speciesCount, sp, curX, curY, curAngle, safeDist, safeAngleRad, safeRepel);
 
     let newAngle = curAngle;
 
@@ -465,12 +496,16 @@ export function diffuseAndDecayTrail(
   diffuseWeight: number,
   decayFactor: number
 ): void {
-  const { width, height, speciesCount, speciesTrails, nextSpeciesTrails } = state;
+  const { speciesTrails, nextSpeciesTrails } = state;
+  if (!Number.isFinite(state.width) || !Number.isFinite(state.height)) return;
+  const width = Math.floor(state.width);
+  const height = Math.floor(state.height);
   if (width <= 0 || height <= 0) return;
   const dw = Number.isFinite(diffuseWeight) ? Math.max(0, Math.min(1, diffuseWeight)) : 1.0;
   const df = Number.isFinite(decayFactor) ? Math.max(0, Math.min(1, decayFactor)) : 0.94;
   const oneMinusDw = 1.0 - dw;
-  const numSp = Math.min(speciesCount, speciesTrails.length, nextSpeciesTrails.length);
+  const spCount = Number.isFinite(state.speciesCount) ? Math.max(1, Math.floor(state.speciesCount)) : 1;
+  const numSp = Math.min(spCount, speciesTrails.length, nextSpeciesTrails.length);
 
   for (let s = 0; s < numSp; s++) {
     diffuseSingleBuffer(speciesTrails[s], nextSpeciesTrails[s], width, height, oneMinusDw, dw, df);
@@ -486,8 +521,12 @@ export function renderPhysarumToRgba(
   maxTrailVal = 2.0,
   palette: PhysarumPalette = 'lime'
 ): void {
-  const { width, height, speciesCount, speciesTrails } = state;
-  if (width <= 0 || height <= 0 || speciesTrails.length === 0) return;
+  const { speciesTrails } = state;
+  if (!Number.isFinite(state.width) || !Number.isFinite(state.height) || speciesTrails.length === 0) return;
+  const width = Math.floor(state.width);
+  const height = Math.floor(state.height);
+  if (width <= 0 || height <= 0) return;
+  const speciesCount = Number.isFinite(state.speciesCount) ? Math.max(1, Math.floor(state.speciesCount)) : 1;
   const safeMax = Number.isFinite(maxTrailVal) && maxTrailVal > 0.1 ? maxTrailVal : 2.0;
   const invMax = 1.0 / safeMax;
 

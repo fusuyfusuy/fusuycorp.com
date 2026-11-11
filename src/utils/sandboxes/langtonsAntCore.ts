@@ -49,13 +49,19 @@ export function stepLangtonsAnts(
 ): number {
   const numRules = ruleTurns.length;
   const numAnts = ants.length;
+  if (!Number.isFinite(cols) || !Number.isFinite(rows) || !Number.isFinite(stepsPerBatch)) {
+    return 0;
+  }
+  cols = Math.floor(cols);
+  rows = Math.floor(rows);
+  const batch = Math.min(1000000, Math.floor(stepsPerBatch));
   if (
     cols <= 0 ||
     rows <= 0 ||
     grid.length < cols * rows ||
     numRules === 0 ||
     numAnts === 0 ||
-    stepsPerBatch <= 0
+    batch <= 0
   ) {
     return 0;
   }
@@ -71,7 +77,7 @@ export function stepLangtonsAnts(
 
   let totalSteps = 0;
 
-  for (let s = 0; s < stepsPerBatch; s++) {
+  for (let s = 0; s < batch; s++) {
     for (let a = 0; a < numAnts; a++) {
       const ant = ants[a];
       const idx = ant.y * cols + ant.x;
@@ -114,6 +120,9 @@ export function spawnColonyFormation(
   rows: number,
   formation: ColonyFormation = 'single'
 ): AntAgent[] {
+  if (!Number.isFinite(cols) || !Number.isFinite(rows)) return [];
+  cols = Math.floor(cols);
+  rows = Math.floor(rows);
   if (cols <= 0 || rows <= 0) return [];
   const cx = Math.floor(cols / 2);
   const cy = Math.floor(rows / 2);
@@ -157,18 +166,20 @@ export function detectHighwayPhase(
   totalSteps: number,
   numAnts: number
 ): EmergentPhase {
-  if (numAnts > 1) return 'COLONY';
+  const safeAnts = Number.isFinite(numAnts) ? numAnts : 1;
+  const safeSteps = Number.isFinite(totalSteps) ? totalSteps : 0;
+  if (safeAnts > 1) return 'COLONY';
   const clean = (ruleStr || 'RL').toUpperCase().replace(/[^LR]/g, '');
   if (clean === 'RL' || clean === 'LR') {
-    if (totalSteps < 500) return 'SYMMETRY';
-    if (totalSteps >= 10400) return 'HIGHWAY';
+    if (safeSteps < 500) return 'SYMMETRY';
+    if (safeSteps >= 10400) return 'HIGHWAY';
     return 'CHAOS';
   }
   if (clean === 'LLRR' || clean === 'RRLLLRLLLRRR') {
     return 'SYMMETRY';
   }
   if (clean === 'LLRRRLRLRLLR' || clean === 'LRRRRRLLR') {
-    return totalSteps >= 10400 ? 'HIGHWAY' : 'CHAOS';
+    return safeSteps >= 10400 ? 'HIGHWAY' : 'CHAOS';
   }
   return 'CHAOS';
 }

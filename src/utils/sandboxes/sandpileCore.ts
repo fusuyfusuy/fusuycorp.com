@@ -12,6 +12,12 @@
 export type LatticeTopology = 'vonNeumann' | 'moore' | 'hexagonal';
 
 export const WALL_CELL = -1;
+export const MAX_SANDPILE_GRAINS = 0x3fffffff;
+
+function addGrainsClamped(cur: number, delta: number): number {
+  const sum = cur + delta;
+  return sum > MAX_SANDPILE_GRAINS ? MAX_SANDPILE_GRAINS : sum;
+}
 
 export interface SandpileStepResult {
   toppledSites: number;
@@ -44,10 +50,15 @@ export function stepSandpileTopple(
   openBoundary = true,
   topology: LatticeTopology = 'vonNeumann'
 ): SandpileStepResult {
-  if (cols <= 0 || rows <= 0 || grid.length < cols * rows || nextGrid.length < cols * rows) {
+  if (!Number.isFinite(cols) || !Number.isFinite(rows)) {
     return { toppledSites: 0, boundaryDissipated: 0 };
   }
+  cols = Math.floor(cols);
+  rows = Math.floor(rows);
   const total = cols * rows;
+  if (cols <= 0 || rows <= 0 || grid.length < total || nextGrid.length < total) {
+    return { toppledSites: 0, boundaryDissipated: 0 };
+  }
   nextGrid.fill(0, 0, total);
   let toppledSites = 0;
   let boundaryDissipated = 0;
@@ -65,62 +76,63 @@ export function stepSandpileTopple(
       const rowOffset = y * cols;
       for (let x = 0; x < cols; x++) {
         const idx = rowOffset + x;
-        const num = grid[idx];
-        if (num === WALL_CELL) continue;
+        const rawNum = grid[idx];
+        if (rawNum === WALL_CELL) continue;
+        const num = rawNum > MAX_SANDPILE_GRAINS ? MAX_SANDPILE_GRAINS : rawNum < 0 ? 0 : rawNum;
 
         if (num < 4) {
-          nextGrid[idx] += num;
+          nextGrid[idx] = addGrainsClamped(nextGrid[idx], num);
         } else {
           const count = num >> 2;
           toppledSites++;
-          nextGrid[idx] += num - (count << 2);
+          nextGrid[idx] = addGrainsClamped(nextGrid[idx], num - (count << 2));
 
           // Up
           if (y > 0) {
             const nIdx = (y - 1) * cols + x;
             if (grid[nIdx] === WALL_CELL) boundaryDissipated += count;
-            else nextGrid[nIdx] += count;
+            else nextGrid[nIdx] = addGrainsClamped(nextGrid[nIdx], count);
           } else if (openBoundary) {
             boundaryDissipated += count;
           } else {
             const nIdx = (rows - 1) * cols + x;
-            if (grid[nIdx] !== WALL_CELL) nextGrid[nIdx] += count;
+            if (grid[nIdx] !== WALL_CELL) nextGrid[nIdx] = addGrainsClamped(nextGrid[nIdx], count);
           }
 
           // Down
           if (y < rows - 1) {
             const nIdx = (y + 1) * cols + x;
             if (grid[nIdx] === WALL_CELL) boundaryDissipated += count;
-            else nextGrid[nIdx] += count;
+            else nextGrid[nIdx] = addGrainsClamped(nextGrid[nIdx], count);
           } else if (openBoundary) {
             boundaryDissipated += count;
           } else {
             const nIdx = x;
-            if (grid[nIdx] !== WALL_CELL) nextGrid[nIdx] += count;
+            if (grid[nIdx] !== WALL_CELL) nextGrid[nIdx] = addGrainsClamped(nextGrid[nIdx], count);
           }
 
           // Left
           if (x > 0) {
             const nIdx = rowOffset + (x - 1);
             if (grid[nIdx] === WALL_CELL) boundaryDissipated += count;
-            else nextGrid[nIdx] += count;
+            else nextGrid[nIdx] = addGrainsClamped(nextGrid[nIdx], count);
           } else if (openBoundary) {
             boundaryDissipated += count;
           } else {
             const nIdx = rowOffset + (cols - 1);
-            if (grid[nIdx] !== WALL_CELL) nextGrid[nIdx] += count;
+            if (grid[nIdx] !== WALL_CELL) nextGrid[nIdx] = addGrainsClamped(nextGrid[nIdx], count);
           }
 
           // Right
           if (x < cols - 1) {
             const nIdx = rowOffset + (x + 1);
             if (grid[nIdx] === WALL_CELL) boundaryDissipated += count;
-            else nextGrid[nIdx] += count;
+            else nextGrid[nIdx] = addGrainsClamped(nextGrid[nIdx], count);
           } else if (openBoundary) {
             boundaryDissipated += count;
           } else {
             const nIdx = rowOffset;
-            if (grid[nIdx] !== WALL_CELL) nextGrid[nIdx] += count;
+            if (grid[nIdx] !== WALL_CELL) nextGrid[nIdx] = addGrainsClamped(nextGrid[nIdx], count);
           }
         }
       }
@@ -136,15 +148,16 @@ export function stepSandpileTopple(
     const rowOffset = y * cols;
     for (let x = 0; x < cols; x++) {
       const idx = rowOffset + x;
-      const num = grid[idx];
-      if (num === WALL_CELL) continue;
+      const rawNum = grid[idx];
+      if (rawNum === WALL_CELL) continue;
+      const num = rawNum > MAX_SANDPILE_GRAINS ? MAX_SANDPILE_GRAINS : rawNum < 0 ? 0 : rawNum;
 
       if (num < threshold) {
-        nextGrid[idx] += num;
+        nextGrid[idx] = addGrainsClamped(nextGrid[idx], num);
       } else {
         const count = Math.floor(num / threshold);
         toppledSites++;
-        nextGrid[idx] += num - count * threshold;
+        nextGrid[idx] = addGrainsClamped(nextGrid[idx], num - count * threshold);
 
         for (let k = 0; k < deg; k++) {
           let nx = x + dxArr[k];
@@ -154,7 +167,7 @@ export function stepSandpileTopple(
             if (grid[nIdx] === WALL_CELL) {
               boundaryDissipated += count;
             } else {
-              nextGrid[nIdx] += count;
+              nextGrid[nIdx] = addGrainsClamped(nextGrid[nIdx], count);
             }
           } else if (openBoundary) {
             boundaryDissipated += count;
@@ -163,7 +176,7 @@ export function stepSandpileTopple(
             ny = (ny + rows) % rows;
             const nIdx = ny * cols + nx;
             if (grid[nIdx] !== WALL_CELL) {
-              nextGrid[nIdx] += count;
+              nextGrid[nIdx] = addGrainsClamped(nextGrid[nIdx], count);
             }
           }
         }
@@ -185,26 +198,31 @@ export function stabilizeSandpileInPlace(
   topology: LatticeTopology = 'vonNeumann',
   maxSteps = 12000
 ): number {
+  if (!Number.isFinite(cols) || !Number.isFinite(rows)) return 0;
+  cols = Math.floor(cols);
+  rows = Math.floor(rows);
   if (cols <= 0 || rows <= 0 || grid.length < cols * rows) return 0;
+  const safeMaxSteps = Number.isFinite(maxSteps) ? Math.max(0, Math.min(200000, Math.floor(maxSteps))) : 12000;
   const threshold = getTopologyThreshold(topology);
   let steps = 0;
 
   if (topology === 'vonNeumann') {
-    while (steps < maxSteps) {
+    while (steps < safeMaxSteps) {
       let active = 0;
       for (let y = 0; y < rows; y++) {
         const rowOffset = y * cols;
         for (let x = 0; x < cols; x++) {
           const idx = rowOffset + x;
-          const v = grid[idx];
-          if (v >= 4) {
+          const rawV = grid[idx];
+          if (rawV >= 4) {
+            const v = rawV > MAX_SANDPILE_GRAINS ? MAX_SANDPILE_GRAINS : rawV;
             const c = v >> 2;
             active++;
             grid[idx] = v - (c << 2);
-            if (y > 0 && grid[idx - cols] !== WALL_CELL) grid[idx - cols] += c;
-            if (y < rows - 1 && grid[idx + cols] !== WALL_CELL) grid[idx + cols] += c;
-            if (x > 0 && grid[idx - 1] !== WALL_CELL) grid[idx - 1] += c;
-            if (x < cols - 1 && grid[idx + 1] !== WALL_CELL) grid[idx + 1] += c;
+            if (y > 0 && grid[idx - cols] !== WALL_CELL) grid[idx - cols] = addGrainsClamped(grid[idx - cols], c);
+            if (y < rows - 1 && grid[idx + cols] !== WALL_CELL) grid[idx + cols] = addGrainsClamped(grid[idx + cols], c);
+            if (x > 0 && grid[idx - 1] !== WALL_CELL) grid[idx - 1] = addGrainsClamped(grid[idx - 1], c);
+            if (x < cols - 1 && grid[idx + 1] !== WALL_CELL) grid[idx + 1] = addGrainsClamped(grid[idx + 1], c);
           }
         }
       }
@@ -218,14 +236,15 @@ export function stabilizeSandpileInPlace(
   const dyArr = topology === 'moore' ? MOORE_DY : HEX_DY;
   const deg = dxArr.length;
 
-  while (steps < maxSteps) {
+  while (steps < safeMaxSteps) {
     let active = 0;
     for (let y = 0; y < rows; y++) {
       const rowOffset = y * cols;
       for (let x = 0; x < cols; x++) {
         const idx = rowOffset + x;
-        const v = grid[idx];
-        if (v >= threshold) {
+        const rawV = grid[idx];
+        if (rawV >= threshold) {
+          const v = rawV > MAX_SANDPILE_GRAINS ? MAX_SANDPILE_GRAINS : rawV;
           const c = Math.floor(v / threshold);
           active++;
           grid[idx] = v - c * threshold;
@@ -234,7 +253,7 @@ export function stabilizeSandpileInPlace(
             const ny = y + dyArr[k];
             if (nx >= 0 && nx < cols && ny >= 0 && ny < rows) {
               const nIdx = ny * cols + nx;
-              if (grid[nIdx] !== WALL_CELL) grid[nIdx] += c;
+              if (grid[nIdx] !== WALL_CELL) grid[nIdx] = addGrainsClamped(grid[nIdx], c);
             }
           }
         }
@@ -260,7 +279,11 @@ export function computeIdentitySandpile(
   topology: LatticeTopology = 'vonNeumann',
   maxSteps = 10000
 ): void {
+  if (!Number.isFinite(cols) || !Number.isFinite(rows)) return;
+  cols = Math.floor(cols);
+  rows = Math.floor(rows);
   if (cols <= 0 || rows <= 0 || grid.length < cols * rows) return;
+  const safeMaxSteps = Number.isFinite(maxSteps) ? Math.max(0, Math.min(200000, Math.floor(maxSteps))) : 10000;
   const total = cols * rows;
   const threshold = getTopologyThreshold(topology);
   const twoZMax = 2 * (threshold - 1); // 6 for vonNeumann, 10 for hexagonal, 14 for moore
@@ -281,7 +304,7 @@ export function computeIdentitySandpile(
 
     const relaxQuad = () => {
       let s = 0;
-      while (s < maxSteps) {
+      while (s < safeMaxSteps) {
         let active = 0;
         for (let y = 0; y < hh; y++) {
           const r = y * hw;
@@ -336,13 +359,13 @@ export function computeIdentitySandpile(
       grid[i] = twoZMax;
     }
   }
-  stabilizeSandpileInPlace(grid, cols, rows, topology, maxSteps);
+  stabilizeSandpileInPlace(grid, cols, rows, topology, safeMaxSteps);
   for (let i = 0; i < total; i++) {
     if (grid[i] !== WALL_CELL) {
       grid[i] = twoZMax - grid[i];
     }
   }
-  stabilizeSandpileInPlace(grid, cols, rows, topology, maxSteps);
+  stabilizeSandpileInPlace(grid, cols, rows, topology, safeMaxSteps);
 }
 
 /**
@@ -359,16 +382,21 @@ export function addSandpilesAbelian(
   stabilize = true,
   maxSteps = 10000
 ): void {
-  const len = Math.min(gridA.length, gridB.length, outGrid.length);
+  const hasValidDims = Number.isFinite(cols) && Number.isFinite(rows) && Math.floor(cols) > 0 && Math.floor(rows) > 0;
+  const c = hasValidDims ? Math.floor(cols) : 0;
+  const r = hasValidDims ? Math.floor(rows) : 0;
+  const len = hasValidDims
+    ? Math.min(c * r, gridA.length, gridB.length, outGrid.length)
+    : Math.min(gridA.length, gridB.length, outGrid.length);
   for (let i = 0; i < len; i++) {
     if (gridA[i] === WALL_CELL || gridB[i] === WALL_CELL) {
       outGrid[i] = WALL_CELL;
     } else {
-      outGrid[i] = Math.max(0, gridA[i]) + Math.max(0, gridB[i]);
+      outGrid[i] = addGrainsClamped(Math.max(0, gridA[i]), Math.max(0, gridB[i]));
     }
   }
-  if (stabilize) {
-    stabilizeSandpileInPlace(outGrid, cols, rows, topology, maxSteps);
+  if (stabilize && hasValidDims) {
+    stabilizeSandpileInPlace(outGrid, c, r, topology, maxSteps);
   }
 }
 
@@ -377,7 +405,7 @@ export function addSandpilesAbelian(
  * and estimates the SOC power-law scaling exponent tau where P(s) ~ s^(-tau).
  */
 export function recordCascadeSize(histogramBins: Float32Array, cascadeSize: number): void {
-  if (cascadeSize <= 0 || histogramBins.length === 0) return;
+  if (!Number.isFinite(cascadeSize) || cascadeSize <= 0 || histogramBins.length === 0) return;
   const logS = Math.log10(cascadeSize);
   // Map log10(s) in [0, 5.5] across histogramBins.length
   const norm = Math.min(0.999, Math.max(0, logS / 5.5));
@@ -395,7 +423,7 @@ export function estimatePowerLawTau(histogramBins: Float32Array): number {
 
   for (let b = 0; b < numBins; b++) {
     const count = histogramBins[b];
-    if (count > 0) {
+    if (Number.isFinite(count) && count > 0) {
       const logS = ((b + 0.5) / numBins) * 5.5;
       // Normalize by logarithmic bin width (s_bin ~ 10^logS)
       const logP = Math.log10(count) - logS * 0.35;
@@ -425,6 +453,9 @@ export function seedSandpilePreset(
   preset: 'tower' | 'maxStable' | 'corners' | 'diamond' | 'identity',
   topology: LatticeTopology = 'vonNeumann'
 ): void {
+  if (!Number.isFinite(cols) || !Number.isFinite(rows)) return;
+  cols = Math.floor(cols);
+  rows = Math.floor(rows);
   if (cols <= 0 || rows <= 0 || grid.length < cols * rows) return;
   grid.fill(0, 0, cols * rows);
   const midX = Math.floor(cols / 2);
