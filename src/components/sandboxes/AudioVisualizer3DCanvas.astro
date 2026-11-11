@@ -207,15 +207,12 @@ const labels = {
 
     let rotX = 0.55;
     let rotY = 0.0;
-    const activeSources = new Set<AudioScheduledSourceNode>();
+    const activeVoiceCleanups = new Set<() => void>();
 
     function stopActiveVoices() {
-      activeSources.forEach((node) => {
-        node.onended = null;
-        node.stop();
-        node.disconnect();
-      });
-      activeSources.clear();
+      for (const cleanupVoice of Array.from(activeVoiceCleanups)) {
+        cleanupVoice();
+      }
     }
 
     function playSynthStep(step: number) {
@@ -234,11 +231,17 @@ const labels = {
         const src = audioCtx.createBufferSource();
         src.buffer = buffer;
         src.connect(analyser);
-        activeSources.add(src);
-        src.onended = () => {
-          activeSources.delete(src);
+        let cleaned = false;
+        const cleanupVoice = () => {
+          if (cleaned) return;
+          cleaned = true;
+          activeVoiceCleanups.delete(cleanupVoice);
+          src.onended = null;
+          src.stop();
           src.disconnect();
         };
+        activeVoiceCleanups.add(cleanupVoice);
+        src.onended = cleanupVoice;
         src.start();
         return;
       }
@@ -246,6 +249,7 @@ const labels = {
       // Classic oscillator tracks with click-free envelope & track-authentic voicing
       const now = audioCtx.currentTime;
       const dur = 0.155;
+      const nyquistGuard = audioCtx.sampleRate * 0.45;
       const osc = audioCtx.createOscillator();
       const oscSub = audioCtx.createOscillator();
       const noteGain = audioCtx.createGain();
@@ -259,45 +263,45 @@ const labels = {
       };
       const notes = melodies[activeTrack] || melodies.synthwave;
       const safeStep = Number.isFinite(step) ? Math.trunc(step) : 0;
-      const freq = notes[((safeStep % notes.length) + notes.length) % notes.length];
+      const freq = Math.min(nyquistGuard, notes[((safeStep % notes.length) + notes.length) % notes.length]);
 
       if (activeTrack === 'subbass') {
         osc.type = 'sine';
         oscSub.type = 'triangle';
         osc.frequency.setValueAtTime(freq, now);
-        oscSub.frequency.setValueAtTime(freq * 2.0, now);
+        oscSub.frequency.setValueAtTime(Math.min(nyquistGuard, freq * 2.0), now);
         filter.type = 'lowpass';
-        filter.frequency.setValueAtTime(420, now);
-        filter.frequency.exponentialRampToValueAtTime(140, now + dur);
+        filter.frequency.setValueAtTime(Math.min(nyquistGuard, 420), now);
+        filter.frequency.exponentialRampToValueAtTime(Math.min(nyquistGuard, 140), now + dur);
         filter.Q.setValueAtTime(1.8, now);
       } else if (activeTrack === 'chords') {
         osc.type = 'sawtooth';
         oscSub.type = 'triangle';
         osc.frequency.setValueAtTime(freq, now);
-        oscSub.frequency.setValueAtTime(freq * 1.25, now);
+        oscSub.frequency.setValueAtTime(Math.min(nyquistGuard, freq * 1.25), now);
         filter.type = 'lowpass';
-        filter.frequency.setValueAtTime(2400, now);
-        filter.frequency.exponentialRampToValueAtTime(550, now + dur);
+        filter.frequency.setValueAtTime(Math.min(nyquistGuard, 2400), now);
+        filter.frequency.exponentialRampToValueAtTime(Math.min(nyquistGuard, 550), now + dur);
         filter.Q.setValueAtTime(2.0, now);
       } else if (activeTrack === 'sweep') {
         osc.type = 'sawtooth';
         oscSub.type = 'triangle';
         osc.frequency.setValueAtTime(freq, now);
-        oscSub.frequency.setValueAtTime(freq * 0.5, now);
-        const sweepCutoff = 320 + 2800 * (0.5 + 0.5 * Math.sin(step * 0.45));
+        oscSub.frequency.setValueAtTime(Math.min(nyquistGuard, freq * 0.5), now);
+        const sweepCutoff = Math.min(nyquistGuard, 320 + 2800 * (0.5 + 0.5 * Math.sin(safeStep * 0.45)));
         filter.type = 'lowpass';
         filter.frequency.setValueAtTime(sweepCutoff, now);
-        filter.frequency.exponentialRampToValueAtTime(Math.max(220, sweepCutoff * 0.45), now + dur);
+        filter.frequency.exponentialRampToValueAtTime(Math.min(nyquistGuard, Math.max(220, sweepCutoff * 0.45)), now + dur);
         filter.Q.setValueAtTime(5.5, now);
       } else {
         // synthwave
         osc.type = 'triangle';
         oscSub.type = 'sawtooth';
         osc.frequency.setValueAtTime(freq, now);
-        oscSub.frequency.setValueAtTime(freq * 1.004, now);
+        oscSub.frequency.setValueAtTime(Math.min(nyquistGuard, freq * 1.004), now);
         filter.type = 'lowpass';
-        filter.frequency.setValueAtTime(2800, now);
-        filter.frequency.exponentialRampToValueAtTime(600, now + dur);
+        filter.frequency.setValueAtTime(Math.min(nyquistGuard, 2800), now);
+        filter.frequency.exponentialRampToValueAtTime(Math.min(nyquistGuard, 600), now + dur);
         filter.Q.setValueAtTime(2.2, now);
       }
 
@@ -315,23 +319,28 @@ const labels = {
       filter.connect(noteGain);
       noteGain.connect(analyser);
 
-      activeSources.add(osc);
-      activeSources.add(oscSub);
-      osc.onended = () => {
-        activeSources.delete(osc);
-        osc.disconnect();
-        subMix.disconnect();
-        filter.disconnect();
-        noteGain.disconnect();
-      };
-      oscSub.onended = () => {
-        activeSources.delete(oscSub);
-        oscSub.disconnect();
-      };
       osc.start(now);
       oscSub.start(now);
       osc.stop(now + dur + 0.002);
       oscSub.stop(now + dur + 0.002);
+
+      let cleaned = false;
+      const cleanupVoice = () => {
+        if (cleaned) return;
+        cleaned = true;
+        activeVoiceCleanups.delete(cleanupVoice);
+        osc.onended = null;
+        oscSub.onended = null;
+        osc.stop();
+        oscSub.stop();
+        osc.disconnect();
+        oscSub.disconnect();
+        subMix.disconnect();
+        filter.disconnect();
+        noteGain.disconnect();
+      };
+      activeVoiceCleanups.add(cleanupVoice);
+      osc.onended = cleanupVoice;
     }
 
     function startSequence() {
@@ -339,6 +348,7 @@ const labels = {
         clearInterval(synthTimer);
         synthTimer = null;
       }
+      stopActiveVoices();
       let step = 0;
       playSynthStep(step++);
       synthTimer = setInterval(() => {
@@ -488,7 +498,9 @@ const labels = {
       isDragging = true;
       prevX = e.clientX;
       prevY = e.clientY;
-      canvas.setPointerCapture?.(e.pointerId);
+      if (e.isTrusted) {
+        canvas.setPointerCapture?.(e.pointerId);
+      }
     };
     canvas.addEventListener('pointerdown', onPointerDown);
 

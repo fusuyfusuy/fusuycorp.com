@@ -40,9 +40,9 @@ export function projectWaterfallVertex(
   const safeBin = Math.max(0, Math.min(1, Number.isFinite(binNorm) ? binNorm : 0.5));
   const safeAmp = Math.max(0, Math.min(1, Number.isFinite(ampNorm) ? ampNorm : 0));
   const depth = Math.max(0, Math.min(1, Number.isFinite(depthNorm) ? depthNorm : 0));
-  const safeW = Number.isFinite(width) && width > 0 ? width : 0;
-  const safeH = Number.isFinite(height) && height > 0 ? height : 0;
-  const safeTilt = Number.isFinite(tiltAngle) ? tiltAngle : 0.62;
+  const safeW = Number.isFinite(width) && width > 0 ? Math.min(1e7, width) : 0;
+  const safeH = Number.isFinite(height) && height > 0 ? Math.min(1e7, height) : 0;
+  const safeTilt = Number.isFinite(tiltAngle) ? Math.max(-Math.PI, Math.min(Math.PI, tiltAngle)) : 0.62;
   // Perspective foreshortening: objects further away scale down smoothly
   const scale = 1.0 / (1.0 + 1.25 * depth);
 

@@ -208,6 +208,7 @@ const labels = {
       onResize = null;
     }
     let resizeObserver: ResizeObserver | null = null;
+    let hudRafId: number | null = null;
 
     const ctx = canvas.getContext('2d');
     if (!ctx) return;
@@ -844,7 +845,13 @@ const labels = {
         hudHeader.classList.toggle('pb-2', !isHudCollapsed);
         hudHeader.classList.toggle('border-b-2', !isHudCollapsed);
       }
-      requestAnimationFrame(() => updateCanvasRect());
+      if (hudRafId !== null) {
+        cancelAnimationFrame(hudRafId);
+      }
+      hudRafId = requestAnimationFrame(() => {
+        hudRafId = null;
+        updateCanvasRect();
+      });
     }
     toggleHud(isHudCollapsed);
 
@@ -883,6 +890,10 @@ const labels = {
       if (rafId !== null) {
         cancelAnimationFrame(rafId);
         rafId = null;
+      }
+      if (hudRafId !== null) {
+        cancelAnimationFrame(hudRafId);
+        hudRafId = null;
       }
       window.removeEventListener('keydown', onKeyDown);
       window.removeEventListener('scroll', updateCanvasRect);

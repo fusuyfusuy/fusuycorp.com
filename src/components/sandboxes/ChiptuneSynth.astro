@@ -554,7 +554,7 @@ const labels = {
 
         masterFilter = audioCtx.createBiquadFilter();
         masterFilter.type = 'lowpass';
-        masterFilter.frequency.setValueAtTime(filterCutoff, audioCtx.currentTime);
+        masterFilter.frequency.setValueAtTime(Math.min(audioCtx.sampleRate * 0.45, filterCutoff), audioCtx.currentTime);
         masterFilter.Q.setValueAtTime(filterQ, audioCtx.currentTime);
 
         bitcrusherNode = audioCtx.createWaveShaper();
@@ -658,14 +658,11 @@ const labels = {
       dutyWave = ctx.createPeriodicWave(real, imag);
     }
 
-    const activeSources = new Set<AudioScheduledSourceNode>();
+    const activeVoiceCleanups = new Set<() => void>();
     function stopActiveVoices() {
-      activeSources.forEach((node) => {
-        node.onended = null;
-        node.stop();
-        node.disconnect();
-      });
-      activeSources.clear();
+      for (const cleanupVoice of Array.from(activeVoiceCleanups)) {
+        cleanupVoice();
+      }
       activeVoices = 0;
       updateVoiceDisplay();
     }
@@ -673,7 +670,8 @@ const labels = {
     function playPulseVoice(freq: number, duration: number, gainLevel: number, when?: number) {
       const ctx = ensureAudioContext();
       if (!masterFilter) return;
-      const safeFreq = Math.max(20, Math.min(20000, Number.isFinite(freq) && freq > 0 ? freq : 440));
+      const nyquistGuard = ctx.sampleRate * 0.45;
+      const safeFreq = Math.max(20, Math.min(nyquistGuard, Number.isFinite(freq) && freq > 0 ? freq : 440));
       const safeDur = Math.max(0.01, Math.min(4.0, Number.isFinite(duration) && duration > 0 ? duration : 0.16));
       const safeGain = Math.max(0.0002, Math.min(1.0, Number.isFinite(gainLevel) && gainLevel > 0 ? gainLevel : 0.16));
       const t0 = Math.max(ctx.currentTime, when !== undefined && Number.isFinite(when) ? when : ctx.currentTime);
@@ -707,18 +705,12 @@ const labels = {
         fmMod = ctx.createOscillator();
         fmModGain = ctx.createGain();
         fmMod.type = 'sine';
-        fmMod.frequency.setValueAtTime(safeFreq * 2.0, t0);
+        fmMod.frequency.setValueAtTime(Math.min(nyquistGuard, safeFreq * 2.0), t0);
         fmModGain.gain.setValueAtTime(Math.max(1.0, safeFreq * 1.6), t0);
         fmModGain.gain.exponentialRampToValueAtTime(1.0, t0 + safeDur);
 
         fmMod.connect(fmModGain);
         fmModGain.connect(osc.frequency);
-        activeSources.add(fmMod);
-        fmMod.onended = () => {
-          activeSources.delete(fmMod!);
-          fmMod!.disconnect();
-          fmModGain?.disconnect();
-        };
         fmMod.start(t0);
         fmMod.stop(t0 + safeDur + 0.01);
       } else if (currentChip === 'amiga') {
@@ -738,7 +730,7 @@ const labels = {
 
         for (let t = 0; t < safeDur; t += arpInterval) {
           const stepIdx = Math.floor(t / arpInterval) % arpSteps.length;
-          osc.frequency.setValueAtTime(Math.min(20000, baseFreq * arpSteps[stepIdx]), t0 + t);
+          osc.frequency.setValueAtTime(Math.min(nyquistGuard, baseFreq * arpSteps[stepIdx]), t0 + t);
         }
       }
 
@@ -749,27 +741,42 @@ const labels = {
 
       osc.connect(gain);
       gain.connect(masterFilter);
-      activeSources.add(osc);
-      osc.onended = () => {
-        activeSources.delete(osc);
-        osc.disconnect();
-        gain.disconnect();
-        if (fmModGain) fmModGain.disconnect();
-        activeVoices = Math.max(0, activeVoices - 1);
-        updateVoiceDisplay();
-      };
 
       activeVoices++;
       updateVoiceDisplay();
 
       osc.start(t0);
       osc.stop(t0 + safeDur + 0.01);
+
+      let cleaned = false;
+      const cleanupVoice = () => {
+        if (cleaned) return;
+        cleaned = true;
+        activeVoiceCleanups.delete(cleanupVoice);
+        osc.onended = null;
+        osc.stop();
+        osc.disconnect();
+        gain.disconnect();
+        if (fmMod) {
+          fmMod.onended = null;
+          fmMod.stop();
+          fmMod.disconnect();
+        }
+        if (fmModGain) {
+          fmModGain.disconnect();
+        }
+        activeVoices = Math.max(0, activeVoices - 1);
+        updateVoiceDisplay();
+      };
+      activeVoiceCleanups.add(cleanupVoice);
+      osc.onended = cleanupVoice;
     }
 
     function playBassVoice(freq: number, duration: number, gainLevel: number, when?: number) {
       const ctx = ensureAudioContext();
       if (!masterFilter) return;
-      const safeFreq = Math.max(20, Math.min(20000, Number.isFinite(freq) && freq > 0 ? freq : 65.41));
+      const nyquistGuard = ctx.sampleRate * 0.45;
+      const safeFreq = Math.max(20, Math.min(nyquistGuard, Number.isFinite(freq) && freq > 0 ? freq : 65.41));
       const safeDur = Math.max(0.01, Math.min(4.0, Number.isFinite(duration) && duration > 0 ? duration : 0.18));
       const safeGain = Math.max(0.0002, Math.min(1.0, Number.isFinite(gainLevel) && gainLevel > 0 ? gainLevel : 0.22));
       const t0 = Math.max(ctx.currentTime, when !== undefined && Number.isFinite(when) ? when : ctx.currentTime);
@@ -790,17 +797,11 @@ const labels = {
         fmMod = ctx.createOscillator();
         fmModGain = ctx.createGain();
         fmMod.type = 'sine';
-        fmMod.frequency.setValueAtTime(safeFreq * 0.5, t0);
+        fmMod.frequency.setValueAtTime(Math.min(nyquistGuard, safeFreq * 0.5), t0);
         fmModGain.gain.setValueAtTime(Math.max(1.0, safeFreq * 2.2), t0);
         fmModGain.gain.exponentialRampToValueAtTime(0.1, t0 + safeDur);
         fmMod.connect(fmModGain);
         fmModGain.connect(osc.frequency);
-        activeSources.add(fmMod);
-        fmMod.onended = () => {
-          activeSources.delete(fmMod!);
-          fmMod!.disconnect();
-          fmModGain?.disconnect();
-        };
         fmMod.start(t0);
         fmMod.stop(t0 + safeDur + 0.01);
       } else {
@@ -815,33 +816,48 @@ const labels = {
 
       osc.connect(gain);
       gain.connect(masterFilter);
-      activeSources.add(osc);
-      osc.onended = () => {
-        activeSources.delete(osc);
-        osc.disconnect();
-        gain.disconnect();
-        if (fmModGain) fmModGain.disconnect();
-        activeVoices = Math.max(0, activeVoices - 1);
-        updateVoiceDisplay();
-      };
 
       activeVoices++;
       updateVoiceDisplay();
 
       osc.start(t0);
       osc.stop(t0 + safeDur + 0.01);
+
+      let cleaned = false;
+      const cleanupVoice = () => {
+        if (cleaned) return;
+        cleaned = true;
+        activeVoiceCleanups.delete(cleanupVoice);
+        osc.onended = null;
+        osc.stop();
+        osc.disconnect();
+        gain.disconnect();
+        if (fmMod) {
+          fmMod.onended = null;
+          fmMod.stop();
+          fmMod.disconnect();
+        }
+        if (fmModGain) {
+          fmModGain.disconnect();
+        }
+        activeVoices = Math.max(0, activeVoices - 1);
+        updateVoiceDisplay();
+      };
+      activeVoiceCleanups.add(cleanupVoice);
+      osc.onended = cleanupVoice;
     }
 
     function playKickDrum(when?: number) {
       const ctx = ensureAudioContext();
       if (!masterFilter) return;
+      const nyquistGuard = ctx.sampleRate * 0.45;
       const t0 = Math.max(ctx.currentTime, when !== undefined && Number.isFinite(when) ? when : ctx.currentTime);
 
       const osc = ctx.createOscillator();
       const gain = ctx.createGain();
 
-      osc.frequency.setValueAtTime(150, t0);
-      osc.frequency.exponentialRampToValueAtTime(32, t0 + 0.1);
+      osc.frequency.setValueAtTime(Math.min(nyquistGuard, 150), t0);
+      osc.frequency.exponentialRampToValueAtTime(Math.min(nyquistGuard, 32), t0 + 0.1);
 
       gain.gain.setValueAtTime(0.0001, t0);
       gain.gain.linearRampToValueAtTime(0.32, t0 + 0.003);
@@ -850,25 +866,33 @@ const labels = {
 
       osc.connect(gain);
       gain.connect(masterFilter);
-      activeSources.add(osc);
-      osc.onended = () => {
-        activeSources.delete(osc);
-        osc.disconnect();
-        gain.disconnect();
-        activeVoices = Math.max(0, activeVoices - 1);
-        updateVoiceDisplay();
-      };
 
       activeVoices++;
       updateVoiceDisplay();
 
       osc.start(t0);
       osc.stop(t0 + 0.13);
+
+      let cleaned = false;
+      const cleanupVoice = () => {
+        if (cleaned) return;
+        cleaned = true;
+        activeVoiceCleanups.delete(cleanupVoice);
+        osc.onended = null;
+        osc.stop();
+        osc.disconnect();
+        gain.disconnect();
+        activeVoices = Math.max(0, activeVoices - 1);
+        updateVoiceDisplay();
+      };
+      activeVoiceCleanups.add(cleanupVoice);
+      osc.onended = cleanupVoice;
     }
 
     function playNoiseSnare(when?: number) {
       const ctx = ensureAudioContext();
       if (!masterFilter || !lfsrNoiseBuffer) return;
+      const nyquistGuard = ctx.sampleRate * 0.45;
       const t0 = Math.max(ctx.currentTime, when !== undefined && Number.isFinite(when) ? when : ctx.currentTime);
 
       const src = ctx.createBufferSource();
@@ -876,7 +900,7 @@ const labels = {
 
       const filter = ctx.createBiquadFilter();
       filter.type = 'bandpass';
-      filter.frequency.setValueAtTime(currentChip === 'gameboy' ? 2800 : 1800, t0);
+      filter.frequency.setValueAtTime(Math.min(nyquistGuard, currentChip === 'gameboy' ? 2800 : 1800), t0);
       filter.Q.setValueAtTime(0.9, t0);
 
       const gain = ctx.createGain();
@@ -888,21 +912,28 @@ const labels = {
       src.connect(filter);
       filter.connect(gain);
       gain.connect(masterFilter);
-      activeSources.add(src);
-      src.onended = () => {
-        activeSources.delete(src);
-        src.disconnect();
-        filter.disconnect();
-        gain.disconnect();
-        activeVoices = Math.max(0, activeVoices - 1);
-        updateVoiceDisplay();
-      };
 
       activeVoices++;
       updateVoiceDisplay();
 
       src.start(t0);
       src.stop(t0 + 0.085);
+
+      let cleaned = false;
+      const cleanupVoice = () => {
+        if (cleaned) return;
+        cleaned = true;
+        activeVoiceCleanups.delete(cleanupVoice);
+        src.onended = null;
+        src.stop();
+        src.disconnect();
+        filter.disconnect();
+        gain.disconnect();
+        activeVoices = Math.max(0, activeVoices - 1);
+        updateVoiceDisplay();
+      };
+      activeVoiceCleanups.add(cleanupVoice);
+      src.onended = cleanupVoice;
     }
 
     function updateVoiceDisplay() {
@@ -1293,7 +1324,7 @@ const labels = {
       filterCutoff = Math.max(40, Math.min(18000, cv));
       if (cutoffDisplay) cutoffDisplay.textContent = filterCutoff >= 10000 ? 'MAX' : `${filterCutoff}Hz`;
       if (masterFilter && audioCtx) {
-        masterFilter.frequency.setValueAtTime(filterCutoff, audioCtx.currentTime);
+        masterFilter.frequency.setValueAtTime(Math.min(audioCtx.sampleRate * 0.45, filterCutoff), audioCtx.currentTime);
       }
     });
 

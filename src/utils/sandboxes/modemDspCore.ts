@@ -240,7 +240,7 @@ export function computeShannonMetrics(
   snrDb: number,
   scheme: ModemScheme
 ): ShannonMetrics {
-  const safeBw = Number.isFinite(bandwidthHz) && bandwidthHz > 0 ? bandwidthHz : 0;
+  const safeBw = Number.isFinite(bandwidthHz) && bandwidthHz > 0 ? Math.min(1e12, bandwidthHz) : 0;
   const safeSnrDb = Math.max(-40, Math.min(100, Number.isFinite(snrDb) ? snrDb : 18));
   const snrLinear = Math.pow(10, safeSnrDb / 10);
   const spectralEfficiency = Math.log2(1.0 + snrLinear);
@@ -452,7 +452,7 @@ export function samplePassbandAndEyeBuffer(
   if (n <= 0) return;
   const alphabet = getAlphabetSize(scheme);
   const safeSnrDb = Math.max(-40, Math.min(100, Number.isFinite(snrDb) ? snrDb : 18));
-  const safePhase = Number.isFinite(phaseOffset) ? phaseOffset : 0;
+  const safePhase = Number.isFinite(phaseOffset) ? ((phaseOffset % 1e6) + 1e6) % 1e6 : 0;
   const snrLinear = Math.pow(10, safeSnrDb / 10);
   const sigma = 1.0 / Math.sqrt(2.0 * Math.max(1e-9, snrLinear));
   const samplesPerSym = 32;
@@ -506,7 +506,7 @@ export function computeVoicebandSpectrumRow(
   const numBins = outBins.length;
   if (numBins <= 0) return;
   const safeSnrDb = Math.max(-40, Math.min(100, Number.isFinite(snrDb) ? snrDb : 18));
-  const safeTime = Number.isFinite(timeSec) ? timeSec : 0;
+  const safeTime = Number.isFinite(timeSec) ? ((timeSec % 1e6) + 1e6) % 1e6 : 0;
   // Noise floor rises as SNR drops
   const noiseFloor = Math.max(0.03, Math.min(0.65, 0.48 - safeSnrDb * 0.013));
   const activityBoost = isTransmitting ? 1.0 : isConnected ? 0.82 : 0.45;

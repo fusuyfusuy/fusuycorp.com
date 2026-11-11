@@ -484,18 +484,15 @@ const labels = {
     const grainBuf = new Float32Array(MAX_GRAINS * 6);
     const grainColors = ['#00f0ff', '#ffe600', '#ff2a85', '#a3e635', '#c084fc'];
     let grainWriteIdx = 0;
-    const activeGrains = new Set<AudioBufferSourceNode>();
+    const activeGrainCleanups = new Set<() => void>();
     let cachedWindowShape: GrainWindowShape | null = null;
     let cachedPeakGain = -1;
     let cachedWindowCurve: Float32Array | null = null;
 
     function stopActiveGrains() {
-      activeGrains.forEach((src) => {
-        src.onended = null;
-        src.stop();
-        src.disconnect();
-      });
-      activeGrains.clear();
+      for (const cleanupGrain of Array.from(activeGrainCleanups)) {
+        cleanupGrain();
+      }
     }
 
     function pushVisualGrain(normX: number, pitchOffset: number, isReversed: boolean, isShimmer: boolean) {
@@ -537,14 +534,17 @@ const labels = {
       const activeBuf = isReversed && reversedSampleBuffer ? reversedSampleBuffer : sampleBuffer;
       src.buffer = activeBuf;
 
-      const safeDur = Math.max(0.015, Math.min(0.5, Number.isFinite(grainDuration) ? grainDuration : 0.06));
-      const maxOffset = Math.max(0, activeBuf.duration - safeDur);
+      const safeRate = Math.max(0.2, Math.min(8.0, Number.isFinite(rateMultiplier) ? rateMultiplier : 1.0));
+      const rawWallDur = Math.max(0.015, Math.min(0.5, Number.isFinite(grainDuration) ? grainDuration : 0.06));
+      const safeDur = Math.max(0.01, Math.min(rawWallDur, activeBuf.duration / safeRate));
+      const neededBufDur = Math.min(activeBuf.duration, safeDur * safeRate);
+      const maxOffset = Math.max(0, activeBuf.duration - neededBufDur);
       const rawOffset = grainNormPos * activeBuf.duration;
       const startOffset = isReversed
-        ? Math.max(0, Math.min(maxOffset, activeBuf.duration - rawOffset - safeDur))
+        ? Math.max(0, Math.min(maxOffset, activeBuf.duration - rawOffset - neededBufDur))
         : Math.max(0, Math.min(maxOffset, rawOffset));
 
-      src.playbackRate.value = Number.isFinite(rateMultiplier) ? rateMultiplier : 1.0;
+      src.playbackRate.value = safeRate;
 
       // Zero-endpoint Gabor window curve (Hanning / Gaussian / Trapezoid), cached across identical params
       const now = audioCtx.currentTime;
@@ -567,17 +567,24 @@ const labels = {
         gain.connect(targetNode);
       }
 
-      activeGrains.add(src);
-      src.onended = () => {
-        activeGrains.delete(src);
+      src.start(now, startOffset, neededBufDur);
+      src.stop(now + safeDur + 0.002);
+
+      let cleaned = false;
+      const cleanupGrain = () => {
+        if (cleaned) return;
+        cleaned = true;
+        activeGrainCleanups.delete(cleanupGrain);
+        src.onended = null;
+        src.stop();
         src.disconnect();
         gain.disconnect();
         if (panner) {
           panner.disconnect();
         }
       };
-
-      src.start(now, startOffset, safeDur);
+      activeGrainCleanups.add(cleanupGrain);
+      src.onended = cleanupGrain;
     }
 
     toggleBtn?.addEventListener('click', () => {
@@ -588,7 +595,7 @@ const labels = {
 
         cloudFilter = audioCtx.createBiquadFilter();
         cloudFilter.type = isPlusMode ? 'bandpass' : 'allpass';
-        cloudFilter.frequency.setValueAtTime(1200, audioCtx.currentTime);
+        cloudFilter.frequency.setValueAtTime(Math.min(audioCtx.sampleRate * 0.45, 1200), audioCtx.currentTime);
         cloudFilter.Q.setValueAtTime(isPlusMode ? 2.4 : 0.7, audioCtx.currentTime);
 
         masterLimiter = audioCtx.createDynamicsCompressor();
@@ -699,7 +706,7 @@ const labels = {
       }
 
       if (cloudFilter && audioCtx && isPlusMode) {
-        const cutoff = 320 + scanPosition * 2800;
+        const cutoff = Math.min(audioCtx.sampleRate * 0.45, 320 + scanPosition * 2800);
         cloudFilter.frequency.setTargetAtTime(cutoff, audioCtx.currentTime, 0.03);
       }
 

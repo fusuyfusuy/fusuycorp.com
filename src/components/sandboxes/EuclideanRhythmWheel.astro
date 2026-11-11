@@ -314,6 +314,51 @@ const labels = {
       });
     }
 
+    // Audio & Lookahead Clock State (hoisted so live UI controls re-anchor cleanly)
+    let isPlaying = false;
+    let bpm = 128;
+    let songStartAudio = 0;
+    let schedulerId: number | null = null;
+    const LOOKAHEAD_MS = 25;
+    const HORIZON_S = 0.12;
+
+    function cycleDurationSec() {
+      const b = Number.isFinite(bpm) && bpm > 0 ? bpm : 128;
+      return (60 / b) * 4;
+    }
+
+    function reanchorPlaybackClock(nextBpm?: number) {
+      const clampedBpm =
+        nextBpm !== undefined && Number.isFinite(nextBpm)
+          ? Math.max(30, Math.min(300, nextBpm))
+          : bpm;
+      if (!isPlaying || !audioCtx) {
+        bpm = clampedBpm;
+        return;
+      }
+      const now = audioCtx.currentTime;
+      const oldCycle = cycleDurationSec();
+      const elapsed = now - songStartAudio;
+      const progress = elapsed >= 0 && oldCycle > 0 ? (elapsed % oldCycle) / oldCycle : 0;
+      bpm = clampedBpm;
+      const newCycle = cycleDurationSec();
+      if (elapsed >= 0) {
+        songStartAudio = now - progress * newCycle;
+      }
+      const newElapsed = now - songStartAudio;
+      for (const t of tracks) {
+        const stepDur = newCycle / t.steps;
+        if (newElapsed < 0) {
+          t.schedStep = 0;
+          t.nextTime = songStartAudio;
+        } else {
+          const nextStepTotal = Math.floor(newElapsed / stepDur) + 1;
+          t.schedStep = nextStepTotal % t.steps;
+          t.nextTime = songStartAudio + nextStepTotal * stepDur;
+        }
+      }
+    }
+
     controls.forEach((c) => {
       const hEl = document.getElementById(c.h) as HTMLInputElement | null;
       const sEl = document.getElementById(c.s) as HTMLInputElement | null;
@@ -337,6 +382,7 @@ const labels = {
         tracks[c.idx].schedStep = tracks[c.idx].schedStep % tracks[c.idx].steps;
         updatePatterns();
         syncControlReadouts();
+        reanchorPlaybackClock();
       });
     });
 
@@ -396,7 +442,7 @@ const labels = {
           tracks[idx].rotation = tCfg.rotation;
           tracks[idx].schedStep = tracks[idx].schedStep % tCfg.steps;
         });
-        bpm = cfg.bpm;
+        reanchorPlaybackClock(cfg.bpm);
         if (bpmSlider) bpmSlider.value = String(bpm);
         if (bpmVal) bpmVal.textContent = String(bpm);
         setKitUI(cfg.kit);
@@ -422,6 +468,7 @@ const labels = {
       });
       updatePatterns();
       syncControlReadouts();
+      reanchorPlaybackClock();
     });
 
     muteAllBtn?.addEventListener('click', () => {
@@ -438,24 +485,11 @@ const labels = {
       });
     });
 
-    // Audio Engine Setup
-    let isPlaying = false;
-    let bpm = 128;
-
+    // Audio Engine Controls
     bpmSlider?.addEventListener('input', () => {
       const bv = parseInt(bpmSlider.value, 10);
       if (!Number.isFinite(bv)) return;
-      const nextBpm = Math.max(30, Math.min(300, bv));
-      if (isPlaying && audioCtx) {
-        const oldCycle = cycleDurationSec();
-        const now = audioCtx.currentTime;
-        const elapsed = Math.max(0, now - songStartAudio);
-        const progress = oldCycle > 0 ? (elapsed % oldCycle) / oldCycle : 0;
-        bpm = nextBpm;
-        songStartAudio = now - progress * cycleDurationSec();
-      } else {
-        bpm = nextBpm;
-      }
+      reanchorPlaybackClock(bv);
       if (bpmVal) bpmVal.textContent = String(bpm);
     });
 
@@ -513,14 +547,11 @@ const labels = {
       return audioCtx;
     }
 
-    const activeSources = new Set<AudioBufferSourceNode>();
+    const activeVoiceCleanups = new Set<() => void>();
     function stopActiveVoices() {
-      activeSources.forEach((src) => {
-        src.onended = null;
-        src.stop();
-        src.disconnect();
-      });
-      activeSources.clear();
+      for (const cleanupVoice of Array.from(activeVoiceCleanups)) {
+        cleanupVoice();
+      }
     }
 
     function disconnectAll(...nodes: AudioNode[]) {
@@ -540,6 +571,7 @@ const labels = {
 
       const now = audioCtx.currentTime;
       const t = Math.max(now, Number.isFinite(time) ? time : now);
+      const nyquistGuard = audioCtx.sampleRate * 0.45;
 
       const src = audioCtx.createBufferSource();
       const buf = getVoiceBuffer(audioCtx, type, activeKit, stepIdx);
@@ -560,41 +592,43 @@ const labels = {
       } else if (type === 'BASS') {
         const filter = audioCtx.createBiquadFilter();
         filter.type = 'lowpass';
-        filter.frequency.setValueAtTime(2400, t);
-        filter.frequency.exponentialRampToValueAtTime(380, t + Math.min(0.16, dur));
+        filter.frequency.setValueAtTime(Math.min(nyquistGuard, 2400), t);
+        filter.frequency.exponentialRampToValueAtTime(Math.min(nyquistGuard, 380), t + Math.min(0.16, dur));
         filter.Q.setValueAtTime(2.2, t);
         gain.gain.setValueAtTime(0.22, t);
         gain.gain.exponentialRampToValueAtTime(0.001, t + dur);
         src.connect(filter);
         filter.connect(gain);
         gain.connect(masterGain);
-        activeSources.add(src);
-        src.onended = () => {
-          activeSources.delete(src);
+        src.start(t);
+        let cleaned = false;
+        const cleanupVoice = () => {
+          if (cleaned) return;
+          cleaned = true;
+          activeVoiceCleanups.delete(cleanupVoice);
+          src.onended = null;
+          src.stop();
           disconnectAll(src, filter, gain);
         };
-        src.start(t);
+        activeVoiceCleanups.add(cleanupVoice);
+        src.onended = cleanupVoice;
         return;
       }
 
       src.connect(gain);
       gain.connect(masterGain);
-      activeSources.add(src);
-      src.onended = () => {
-        activeSources.delete(src);
+      src.start(t);
+      let cleaned = false;
+      const cleanupVoice = () => {
+        if (cleaned) return;
+        cleaned = true;
+        activeVoiceCleanups.delete(cleanupVoice);
+        src.onended = null;
+        src.stop();
         disconnectAll(src, gain);
       };
-      src.start(t);
-    }
-
-    // Lookahead scheduler state (audio-clock driven, per-track polyrhythm)
-    let songStartAudio = 0;
-    let schedulerId: number | null = null;
-    const LOOKAHEAD_MS = 25;
-    const HORIZON_S = 0.12;
-    function cycleDurationSec() {
-      const b = Number.isFinite(bpm) && bpm > 0 ? bpm : 128;
-      return (60 / b) * 4;
+      activeVoiceCleanups.add(cleanupVoice);
+      src.onended = cleanupVoice;
     }
 
     function schedulerTick() {

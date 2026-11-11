@@ -81,7 +81,8 @@ export function reverseBufferPcm(pcm: Float32Array): Float32Array {
   const len = pcm.length;
   const rev = new Float32Array(len);
   for (let i = 0; i < len; i++) {
-    rev[i] = pcm[len - 1 - i];
+    const v = pcm[len - 1 - i];
+    rev[i] = Number.isFinite(v) ? v : 0;
   }
   return rev;
 }

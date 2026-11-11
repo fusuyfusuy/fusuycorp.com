@@ -153,9 +153,9 @@ export function applyDcBlocker(
   prevY: number,
   pole = 0.995
 ): DcBlockerResult {
-  const x = Number.isFinite(sampleNorm) ? sampleNorm : 0.0;
-  const px = Number.isFinite(prevX) ? prevX : 0.0;
-  const py = Number.isFinite(prevY) ? prevY : 0.0;
+  const x = Number.isFinite(sampleNorm) ? Math.max(-1e6, Math.min(1e6, sampleNorm)) : 0.0;
+  const px = Number.isFinite(prevX) ? Math.max(-1e6, Math.min(1e6, prevX)) : 0.0;
+  const py = Number.isFinite(prevY) ? Math.max(-1e6, Math.min(1e6, prevY)) : 0.0;
   const r = Math.max(0.0, Math.min(0.9995, Number.isFinite(pole) ? pole : 0.995));
   const y = x - px + r * py;
   const safeY = Number.isFinite(y) ? Math.max(-4.0, Math.min(4.0, y)) : 0.0;

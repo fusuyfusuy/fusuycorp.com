@@ -100,6 +100,12 @@ export function computeChladniEigenmode(
   ) {
     return { z: 0, gx: 0, gy: 0 };
   }
+  x = Math.max(-10, Math.min(10, x));
+  y = Math.max(-10, Math.min(10, y));
+  n = Math.max(-64, Math.min(64, n));
+  m = Math.max(-64, Math.min(64, m));
+  a = Math.max(-100, Math.min(100, a));
+  b = Math.max(-100, Math.min(100, b));
   // Prevent degenerate identically-zero cancellation when n == m and a == -b
   let effB = b;
   if (Math.abs(n - m) < 0.08 && Math.abs(a + b) < 0.15) {
@@ -272,8 +278,10 @@ export function stepChladniParticles(
   const forceCoeff = 0.0042 * Math.max(0.25, safeDrive / 0.012);
 
   for (let i = 0; i < nLimit; i++) {
-    const x = Number.isFinite(px[i]) ? px[i] : 0.5;
-    const y = Number.isFinite(py[i]) ? py[i] : 0.5;
+    const rawX = px[i];
+    const rawY = py[i];
+    const x = Number.isFinite(rawX) ? Math.max(-2, Math.min(2, rawX)) : 0.5;
+    const y = Number.isFinite(rawY) ? Math.max(-2, Math.min(2, rawY)) : 0.5;
     const { z, gx, gy } = computeChladniEigenmode(x, y, n, m, a, b, geometry);
     const absZ = Math.abs(z);
 
@@ -295,7 +303,15 @@ export function stepChladniParticles(
     let fy = forceCoeff * dirY + noiseY;
 
     // Interactive pointer bow/scatter force when clicking or dragging on the plate
-    if (pointerActive && Number.isFinite(pointerX) && Number.isFinite(pointerY) && pointerX >= 0 && pointerY >= 0) {
+    if (
+      pointerActive &&
+      Number.isFinite(pointerX) &&
+      Number.isFinite(pointerY) &&
+      pointerX >= 0 &&
+      pointerX <= 2 &&
+      pointerY >= 0 &&
+      pointerY <= 2
+    ) {
       const pdx = x - pointerX;
       const pdy = y - pointerY;
       const dist2 = pdx * pdx + pdy * pdy;
@@ -307,8 +323,8 @@ export function stepChladniParticles(
       }
     }
 
-    const curVx = Number.isFinite(vx[i]) ? vx[i] : 0;
-    const curVy = Number.isFinite(vy[i]) ? vy[i] : 0;
+    const curVx = Number.isFinite(vx[i]) ? Math.max(-1, Math.min(1, vx[i])) : 0;
+    const curVy = Number.isFinite(vy[i]) ? Math.max(-1, Math.min(1, vy[i])) : 0;
     vx[i] = (curVx + fx) * safeDamping;
     vy[i] = (curVy + fy) * safeDamping;
 
