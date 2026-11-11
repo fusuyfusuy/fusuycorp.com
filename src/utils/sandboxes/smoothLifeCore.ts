@@ -48,7 +48,14 @@ export interface SmoothLifeState {
  * Rafler sigmoidal activation functions.
  */
 export function sigma1(x: number, a: number, alpha: number): number {
-  return 1.0 / (1.0 + Math.exp((-4.0 * (x - a)) / alpha));
+  if (!Number.isFinite(x) || !Number.isFinite(a)) return 0.0;
+  if (!Number.isFinite(alpha) || Math.abs(alpha) < 1e-6) {
+    return x >= a ? 1.0 : 0.0;
+  }
+  const z = (-4.0 * (x - a)) / alpha;
+  if (z > 60.0) return 0.0;
+  if (z < -60.0) return 1.0;
+  return 1.0 / (1.0 + Math.exp(z));
 }
 
 export function sigma2(x: number, a: number, b: number, alpha: number): number {
@@ -85,13 +92,15 @@ export function createSmoothLifeField(
   ra = 12.0,
   ri = 4.0
 ): SmoothLifeState {
-  const w = Math.max(16, cols);
-  const h = Math.max(16, rows);
+  const w = Math.max(16, Number.isFinite(cols) ? Math.floor(cols) : 16);
+  const h = Math.max(16, Number.isFinite(rows) ? Math.floor(rows) : 16);
   const field = new Float32Array(w * h);
   const nextField = new Float32Array(w * h);
 
-  const radiusOuter = Math.max(3.0, ra);
-  const radiusInner = Math.max(1.0, Math.min(radiusOuter - 1.0, ri));
+  const safeRa = Number.isFinite(ra) ? ra : 12.0;
+  const safeRi = Number.isFinite(ri) ? ri : 4.0;
+  const radiusOuter = Math.max(3.0, safeRa);
+  const radiusInner = Math.max(1.0, Math.min(radiusOuter - 1.0, safeRi));
 
   const rr = Math.floor(radiusOuter);
   const tapGroups: SmoothLifeTapGroup[] = [];
@@ -151,22 +160,34 @@ export function injectSolitonKernel(
   baseRadius = 9.0
 ): void {
   const { cols, rows, field } = state;
-  const vLen = Math.hypot(vx, vy) || 1.0;
-  const nx = vx / vLen;
-  const ny = vy / vLen;
-  const span = Math.ceil(baseRadius + 6);
+  if (
+    cols <= 0 ||
+    rows <= 0 ||
+    field.length < cols * rows ||
+    !Number.isFinite(cx) ||
+    !Number.isFinite(cy)
+  ) {
+    return;
+  }
+  const safeVx = Number.isFinite(vx) ? vx : 1.0;
+  const safeVy = Number.isFinite(vy) ? vy : 0.0;
+  const safeRadius = Number.isFinite(baseRadius) && baseRadius > 0 ? baseRadius : 9.0;
+  const vLen = Math.hypot(safeVx, safeVy) || 1.0;
+  const nx = safeVx / vLen;
+  const ny = safeVy / vLen;
+  const span = Math.ceil(safeRadius + 6);
 
   for (let dy = -span; dy <= span; dy++) {
     for (let dx = -span; dx <= span; dx++) {
       const d = Math.sqrt(dx * dx + dy * dy);
       const proj = (dx * nx + dy * ny) / (d + 0.5);
-      const effR = baseRadius + 1.2 * proj;
+      const effR = safeRadius + 1.2 * proj;
       const val = 1.0 / (1.0 + Math.exp((d - effR) * 1.4));
       if (val > 0.01) {
         const gx = (((Math.round(cx) + dx) % cols) + cols) % cols;
         const gy = (((Math.round(cy) + dy) % rows) + rows) % rows;
         const idx = gy * cols + gx;
-        if (val > field[idx]) field[idx] = val;
+        if (!(field[idx] >= val)) field[idx] = val;
       }
     }
   }
@@ -186,7 +207,21 @@ export function stepSmoothLife(
   alphaN = 0.028
 ): { meanActivity: number } {
   const { cols, rows, field, nextField, tapGroups, rowBase, areaInner, areaOuter, stepMode } = state;
+  const total = cols * rows;
   const numGroups = tapGroups.length;
+  if (
+    cols <= 0 ||
+    rows <= 0 ||
+    field.length < total ||
+    nextField.length < total ||
+    rowBase.length < numGroups ||
+    areaInner <= 0 ||
+    areaOuter <= 0
+  ) {
+    return { meanActivity: 0 };
+  }
+
+  const safeDt = Number.isFinite(dt) ? Math.max(0, dt) : 0.15;
   let totalMass = 0;
 
   if (state.gliderGun && state.stepCount % 75 === 0) {
@@ -214,10 +249,12 @@ export function stepSmoothLife(
 
         for (let k = 0; k < numTaps; k++) {
           const sample = field[rb + ((((x + dxs[k]) % cols) + cols) % cols)];
-          if (ins[k] === 1) {
-            sumInner += sample;
-          } else {
-            sumOuter += sample;
+          if (sample > 0) {
+            if (ins[k] === 1) {
+              sumInner += sample;
+            } else {
+              sumOuter += sample;
+            }
           }
         }
       }
@@ -225,17 +262,18 @@ export function stepSmoothLife(
       const m = sumInner / areaInner;
       const n = sumOuter / areaOuter;
       const sVal = transitionS(n, m, b1, b2, d1, d2, alphaM, alphaN);
-      const currentVal = field[y * cols + x];
+      const rawCur = field[y * cols + x];
+      const currentVal = rawCur > 0 ? rawCur : 0;
 
       let nextVal: number;
       if (stepMode === 'discrete') {
         // Discrete-time SmoothLifeL relaxation toward target state S(n, m)
-        const blend = Math.min(1.0, Math.max(0.25, dt * 4.5));
+        const blend = Math.min(1.0, Math.max(0.25, safeDt * 4.5));
         nextVal = currentVal + blend * (sVal - currentVal);
       } else {
         // Continuous-time SmoothLife differential Euler integration dA/dt = 2*S(n,m) - 1
         const delta = 2.0 * sVal - 1.0;
-        nextVal = currentVal + dt * delta;
+        nextVal = currentVal + safeDt * delta;
       }
 
       if (!Number.isFinite(nextVal)) nextVal = 0;
@@ -247,9 +285,9 @@ export function stepSmoothLife(
     }
   }
 
-  field.set(nextField);
+  field.set(nextField.subarray(0, total));
   state.stepCount++;
-  const meanActivity = totalMass / (cols * rows);
+  const meanActivity = totalMass / total;
   return { meanActivity };
 }
 
@@ -261,6 +299,7 @@ export function seedSmoothLifePattern(
   mode: SmoothLifePreset
 ): void {
   const { cols, rows, field } = state;
+  if (cols <= 0 || rows <= 0 || field.length < cols * rows) return;
   field.fill(0);
   state.stepCount = 0;
   const midX = Math.floor(cols / 2);
@@ -326,8 +365,8 @@ export function seedSmoothLifePattern(
       for (let dx = -26; dx <= 26; dx++) {
         const d = Math.sqrt(dx * dx + dy * dy);
         if (d <= 25) {
-          const gx = (midX + dx + cols) % cols;
-          const gy = (midY + dy + rows) % rows;
+          const gx = (((midX + dx) % cols) + cols) % cols;
+          const gy = (((midY + dy) % rows) + rows) % rows;
           const core = 1.0 / (1.0 + Math.exp((d - 8.8) * 1.5));
           const ring = Math.exp(-Math.pow((d - 19.0) / 4.2, 2));
           field[gy * cols + gx] = Math.min(1.0, Math.max(core, ring));
@@ -364,7 +403,8 @@ export function renderSmoothLifeToRgba(
   palette: number | string = 0
 ): void {
   const { cols, rows, field } = state;
-  const len = cols * rows;
+  if (cols <= 0 || rows <= 0) return;
+  const len = Math.min(cols * rows, field.length, rgbaOut.length >>> 2);
   const palId =
     typeof palette === 'string'
       ? palette === 'amber'
@@ -377,14 +417,15 @@ export function renderSmoothLifeToRgba(
       : palette;
 
   for (let i = 0; i < len; i++) {
-    const val = field[i];
+    const rawVal = field[i];
     const pIdx = i * 4;
 
-    if (val <= 0.02) {
+    if (!(rawVal > 0.02)) {
       rgbaOut[pIdx] = 5;
       rgbaOut[pIdx + 1] = 6;
       rgbaOut[pIdx + 2] = 8;
     } else {
+      const val = rawVal > 1.0 ? 1.0 : rawVal;
       // Subtle membrane edge sheen around val ~ 0.5
       const membrane = 4.0 * val * (1.0 - val);
       if (palId === 1) {

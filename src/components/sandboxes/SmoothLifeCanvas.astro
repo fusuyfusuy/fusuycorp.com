@@ -235,44 +235,35 @@ const labels = {
     type SmoothLifeStepMode
   } from '../../utils/sandboxes/smoothLifeCore';
 
-  let rafId: number | null = null;
-  let onMouseMove: ((e: MouseEvent) => void) | null = null;
-  let onMouseUp: (() => void) | null = null;
-  let onResize: (() => void) | null = null;
-  let onKeyDown: ((e: KeyboardEvent) => void) | null = null;
-  let onPlusToggle: ((e: Event) => void) | null = null;
+  let activeCleanup: (() => void) | null = null;
 
   function initSmoothLife() {
-    const container = document.getElementById('smoothlife-container');
-    const canvas = document.getElementById('smoothlife-canvas') as HTMLCanvasElement;
-    if (!container || !canvas) return;
+    const rawContainer = document.getElementById('smoothlife-container');
+    const rawCanvas = document.getElementById('smoothlife-canvas') as HTMLCanvasElement | null;
+    if (!rawContainer || !rawCanvas) return;
+    const container: HTMLElement = rawContainer;
+    const canvas: HTMLCanvasElement = rawCanvas;
     if ((container as any).__sandboxBooted) return;
+    if (activeCleanup) activeCleanup();
+
+    const rawCtx = canvas.getContext('2d');
+    if (!rawCtx) return;
+    const ctx: CanvasRenderingContext2D = rawCtx;
+    const offscreen = document.createElement('canvas');
+    offscreen.width = 160;
+    offscreen.height = 120;
+    const rawOffCtx = offscreen.getContext('2d');
+    if (!rawOffCtx) return;
+    const offCtx: CanvasRenderingContext2D = rawOffCtx;
     (container as any).__sandboxBooted = true;
 
-    if (rafId !== null) cancelAnimationFrame(rafId);
-    if (onMouseMove) {
-      window.removeEventListener('mousemove', onMouseMove);
-      onMouseMove = null;
-    }
-    if (onMouseUp) {
-      window.removeEventListener('mouseup', onMouseUp);
-      onMouseUp = null;
-    }
-    if (onResize) {
-      window.removeEventListener('resize', onResize);
-      onResize = null;
-    }
-    if (onKeyDown) {
-      window.removeEventListener('keydown', onKeyDown);
-      onKeyDown = null;
-    }
-    if (onPlusToggle) {
-      window.removeEventListener('sandbox:plus-toggle', onPlusToggle);
-      onPlusToggle = null;
-    }
-
-    const ctx = canvas.getContext('2d');
-    if (!ctx) return;
+    let rafId: number | null = null;
+    let destroyed = false;
+    let onPointerMove: ((e: PointerEvent) => void) | null = null;
+    let onPointerUp: (() => void) | null = null;
+    let onResize: (() => void) | null = null;
+    let onKeyDown: ((e: KeyboardEvent) => void) | null = null;
+    let onPlusToggle: ((e: Event) => void) | null = null;
 
     const toggleBtn = document.getElementById('sl-toggle-btn');
     const dtSlider = document.getElementById('sl-dt') as HTMLInputElement;
@@ -306,18 +297,6 @@ const labels = {
     const alpha_n = 0.028;
     const alpha_m = 0.147;
 
-    function sigma1(x: number, a: number, alpha: number) {
-      return 1.0 / (1.0 + Math.exp(-4.0 * (x - a) / alpha));
-    }
-
-    function sigma2(x: number, a: number, b: number, alpha: number) {
-      return sigma1(x, a, alpha) * (1.0 - sigma1(x, b, alpha));
-    }
-
-    function S(n: number, m: number) {
-      return sigma2(n, sigma1(m, 0.5, alpha_m) * (b1 - d1) + d1, sigma1(m, 0.5, alpha_m) * (b2 - d2) + d2, alpha_n);
-    }
-
     const state: SmoothLifeState = createSmoothLifeField(W, H, ra, ri);
     const TAP_GROUPS = state.tapGroups;
 
@@ -340,8 +319,6 @@ const labels = {
     function seedGlider() {
       seedSmoothLifePattern(state, 'glider');
     }
-
-    seedGlider();
 
     presetBtns.forEach((btn) => {
       btn.addEventListener('click', () => {
@@ -430,35 +407,44 @@ const labels = {
       setGliderGun(!state.gliderGun);
     });
 
-    onPlusToggle = (e: Event) => {
-      const detail = (e as CustomEvent).detail;
-      if (detail && detail.slug && detail.slug !== 'smoothlife') return;
-      const enabled = Boolean(detail?.enabled);
+    function applyPlusState(enabled: boolean) {
       setGliderGun(enabled);
       if (plusPanel) {
         plusPanel.classList.toggle('bg-[#ffe600]/20', enabled);
         plusPanel.classList.toggle('p-1.5', enabled);
       }
+    }
+
+    onPlusToggle = (e: Event) => {
+      const detail = (e as CustomEvent).detail;
+      if (detail && detail.slug && detail.slug !== 'smoothlife') return;
+      const enabled =
+        typeof detail?.active === 'boolean' ? detail.active : Boolean(detail?.enabled);
+      applyPlusState(enabled);
     };
     window.addEventListener('sandbox:plus-toggle', onPlusToggle);
+    if (container.getAttribute('data-plus-active') === 'true') {
+      applyPlusState(true);
+    }
 
     seedBtn?.addEventListener('click', seedSoup);
     clearBtn?.addEventListener('click', () => seedSmoothLifePattern(state, 'clear'));
 
     // Pointer Interaction: paint mass, Alt/right-click or Erase mode erases (self-repair demos)
     canvas.style.touchAction = 'none';
-    let isMouseDown = false;
+    let isPointerDown = false;
+    let activeStrokeErase = false;
     function paint(clientX: number, clientY: number, erase: boolean) {
-      const rect = canvas.getBoundingClientRect();
-      if (!rect.width || !rect.height) return;
+      const rect = canvas!.getBoundingClientRect();
+      if (rect.width <= 0 || rect.height <= 0) return;
       const px = Math.floor(((clientX - rect.left) / rect.width) * W);
       const py = Math.floor(((clientY - rect.top) / rect.height) * H);
       const rad = brushRad;
       const shouldErase = erase || eraseBrushActive;
       for (let dy = -rad; dy <= rad; dy++) {
         for (let dx = -rad; dx <= rad; dx++) {
-          const gx = (px + dx + W) % W;
-          const gy = (py + dy + H) % H;
+          const gx = (((px + dx) % W) + W) % W;
+          const gy = (((py + dy) % H) + H) % H;
           if (dx * dx + dy * dy <= rad * rad) {
             state.field[gy * W + gx] = shouldErase ? 0.0 : 1.0;
           }
@@ -466,49 +452,53 @@ const labels = {
       }
     }
 
-    canvas.addEventListener('mousedown', (e) => {
-      isMouseDown = true;
-      paint(e.clientX, e.clientY, e.button === 2 || e.altKey);
-    });
     canvas.addEventListener('contextmenu', (e) => {
       e.preventDefault();
-      paint(e.clientX, e.clientY, true);
     });
-    onMouseMove = (e: MouseEvent) => {
-      if (isMouseDown) paint(e.clientX, e.clientY, (e as PointerEvent).buttons === 2 || e.altKey);
+    canvas.addEventListener('pointerdown', (e) => {
+      if (e.pointerType === 'mouse' && e.button !== 0 && e.button !== 2) return;
+      isPointerDown = true;
+      activeStrokeErase = e.button === 2 || e.buttons === 2 || e.altKey;
+      if (e.isTrusted) {
+        canvas.setPointerCapture?.(e.pointerId);
+      }
+      paint(e.clientX, e.clientY, activeStrokeErase);
+    });
+    onPointerMove = (e: PointerEvent) => {
+      if (!isPointerDown) return;
+      paint(e.clientX, e.clientY, activeStrokeErase || e.buttons === 2 || e.altKey);
     };
-    window.addEventListener('mousemove', onMouseMove);
-    onMouseUp = () => {
-      isMouseDown = false;
+    window.addEventListener('pointermove', onPointerMove);
+    onPointerUp = () => {
+      isPointerDown = false;
+      activeStrokeErase = false;
     };
-    window.addEventListener('mouseup', onMouseUp);
-    const onPointerDown = (e: PointerEvent) => {
-      isMouseDown = true;
-      paint(e.clientX, e.clientY, e.button === 2 || e.altKey);
-    };
-    canvas.addEventListener('pointerdown', onPointerDown);
-    canvas.addEventListener('pointercancel', onMouseUp);
+    window.addEventListener('pointerup', onPointerUp);
+    window.addEventListener('pointercancel', onPointerUp);
+    canvas.addEventListener('lostpointercapture', onPointerUp);
 
     // Resize (wrapper rect + DPR; field is fixed 160x120, TAP_GROUPS size: TAP_GROUPS.length)
+    const resizeHost = canvas.parentElement || container;
     function resize() {
-      const host = canvas.parentElement || container;
-      const rect = host?.getBoundingClientRect();
-      if (!rect) return;
+      const rect = resizeHost.getBoundingClientRect();
+      if (rect.width <= 0 || rect.height <= 0) return;
       const dpr = Math.min(window.devicePixelRatio || 1, 2);
-      canvas.width = Math.max(1, Math.round(rect.width * dpr));
-      canvas.height = Math.max(1, Math.round(rect.height * dpr));
+      canvas!.width = Math.max(1, Math.round(rect.width * dpr));
+      canvas!.height = Math.max(1, Math.round(rect.height * dpr));
       ctx?.setTransform(dpr, 0, 0, dpr, 0, 0);
     }
     resize();
     onResize = resize;
     window.addEventListener('resize', onResize);
+    const resizeObserver = typeof ResizeObserver !== 'undefined'
+      ? new ResizeObserver(() => {
+          if (!destroyed) resize();
+        })
+      : null;
+    resizeObserver?.observe(resizeHost);
 
     // Offscreen render buffer
-    const offscreen = document.createElement('canvas');
-    offscreen.width = W;
-    offscreen.height = H;
-    const offCtx = offscreen.getContext('2d');
-    const imgData = offCtx!.createImageData(W, H);
+    const imgData = offCtx.createImageData(W, H);
     const pixels = imgData.data;
 
     // Fixed-step accumulator, max 2 steps/frame: slow frames become
@@ -518,6 +508,7 @@ const labels = {
     let lastSlStep = performance.now();
 
     function render(now: number = performance.now()) {
+      if (destroyed) return;
       if (isRunning && TAP_GROUPS.length > 0) {
         let frameMs = now - lastSlStep;
         lastSlStep = now;
@@ -546,10 +537,14 @@ const labels = {
       }
 
       renderSmoothLifeToRgba(state, pixels, palette);
-      offCtx!.putImageData(imgData, 0, 0);
+      offCtx.putImageData(imgData, 0, 0);
 
-      ctx!.imageSmoothingEnabled = true;
-      ctx!.drawImage(offscreen, 0, 0, canvas.clientWidth || canvas.width, canvas.clientHeight || canvas.height);
+      const renderW = canvas!.clientWidth || canvas!.width;
+      const renderH = canvas!.clientHeight || canvas!.height;
+      if (renderW > 0 && renderH > 0) {
+        ctx!.imageSmoothingEnabled = true;
+        ctx!.drawImage(offscreen, 0, 0, renderW, renderH);
+      }
 
       rafId = requestAnimationFrame(render);
     }
@@ -596,18 +591,25 @@ const labels = {
     window.addEventListener('keydown', onKeyDown);
 
     const cleanup = () => {
-      if (rafId !== null) cancelAnimationFrame(rafId);
+      if (destroyed) return;
+      destroyed = true;
+      if (rafId !== null) {
+        cancelAnimationFrame(rafId);
+        rafId = null;
+      }
+      resizeObserver?.disconnect();
       if (onKeyDown) {
         window.removeEventListener('keydown', onKeyDown);
         onKeyDown = null;
       }
-      if (onMouseMove) {
-        window.removeEventListener('mousemove', onMouseMove);
-        onMouseMove = null;
+      if (onPointerMove) {
+        window.removeEventListener('pointermove', onPointerMove);
+        onPointerMove = null;
       }
-      if (onMouseUp) {
-        window.removeEventListener('mouseup', onMouseUp);
-        onMouseUp = null;
+      if (onPointerUp) {
+        window.removeEventListener('pointerup', onPointerUp);
+        window.removeEventListener('pointercancel', onPointerUp);
+        onPointerUp = null;
       }
       if (onResize) {
         window.removeEventListener('resize', onResize);
@@ -617,7 +619,11 @@ const labels = {
         window.removeEventListener('sandbox:plus-toggle', onPlusToggle);
         onPlusToggle = null;
       }
+      document.removeEventListener('astro:before-swap', cleanup);
+      (container as any).__sandboxBooted = false;
+      if (activeCleanup === cleanup) activeCleanup = null;
     };
+    activeCleanup = cleanup;
     document.addEventListener('astro:before-swap', cleanup, { once: true });
   }
 

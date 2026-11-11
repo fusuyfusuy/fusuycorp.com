@@ -44,13 +44,17 @@ export function stepSandpileTopple(
   openBoundary = true,
   topology: LatticeTopology = 'vonNeumann'
 ): SandpileStepResult {
-  nextGrid.fill(0);
+  if (cols <= 0 || rows <= 0 || grid.length < cols * rows || nextGrid.length < cols * rows) {
+    return { toppledSites: 0, boundaryDissipated: 0 };
+  }
+  const total = cols * rows;
+  nextGrid.fill(0, 0, total);
   let toppledSites = 0;
   let boundaryDissipated = 0;
   const threshold = getTopologyThreshold(topology);
 
   // Preserve wall cells first so neighbors can detect them
-  for (let i = 0; i < grid.length; i++) {
+  for (let i = 0; i < total; i++) {
     if (grid[i] === WALL_CELL) {
       nextGrid[i] = WALL_CELL;
     }
@@ -181,6 +185,7 @@ export function stabilizeSandpileInPlace(
   topology: LatticeTopology = 'vonNeumann',
   maxSteps = 12000
 ): number {
+  if (cols <= 0 || rows <= 0 || grid.length < cols * rows) return 0;
   const threshold = getTopologyThreshold(topology);
   let steps = 0;
 
@@ -255,11 +260,21 @@ export function computeIdentitySandpile(
   topology: LatticeTopology = 'vonNeumann',
   maxSteps = 10000
 ): void {
+  if (cols <= 0 || rows <= 0 || grid.length < cols * rows) return;
+  const total = cols * rows;
   const threshold = getTopologyThreshold(topology);
   const twoZMax = 2 * (threshold - 1); // 6 for vonNeumann, 10 for hexagonal, 14 for moore
 
+  let hasWalls = false;
+  for (let i = 0; i < total; i++) {
+    if (grid[i] === WALL_CELL) {
+      hasWalls = true;
+      break;
+    }
+  }
+
   // Fast quadrant-symmetric solver for even-sized Von Neumann grids without walls
-  if (topology === 'vonNeumann' && (cols & 1) === 0 && (rows & 1) === 0) {
+  if (!hasWalls && topology === 'vonNeumann' && (cols & 1) === 0 && (rows & 1) === 0) {
     const hw = cols >> 1;
     const hh = rows >> 1;
     const q = new Int32Array(hw * hh).fill(twoZMax);
@@ -316,9 +331,13 @@ export function computeIdentitySandpile(
   }
 
   // General solver for arbitrary dimensions / topologies
-  grid.fill(twoZMax);
+  for (let i = 0; i < total; i++) {
+    if (grid[i] !== WALL_CELL) {
+      grid[i] = twoZMax;
+    }
+  }
   stabilizeSandpileInPlace(grid, cols, rows, topology, maxSteps);
-  for (let i = 0; i < grid.length; i++) {
+  for (let i = 0; i < total; i++) {
     if (grid[i] !== WALL_CELL) {
       grid[i] = twoZMax - grid[i];
     }
@@ -406,7 +425,8 @@ export function seedSandpilePreset(
   preset: 'tower' | 'maxStable' | 'corners' | 'diamond' | 'identity',
   topology: LatticeTopology = 'vonNeumann'
 ): void {
-  grid.fill(0);
+  if (cols <= 0 || rows <= 0 || grid.length < cols * rows) return;
+  grid.fill(0, 0, cols * rows);
   const midX = Math.floor(cols / 2);
   const midY = Math.floor(rows / 2);
   const maxStableVal = getTopologyThreshold(topology) - 1;
@@ -416,10 +436,11 @@ export function seedSandpilePreset(
     grid[midY * cols + midX] = 60000;
   } else if (preset === 'maxStable') {
     // Maximum stable state: all cells = z_c - 1 (one drop triggers system-wide cascade)
-    grid.fill(maxStableVal);
+    grid.fill(maxStableVal, 0, cols * rows);
   } else if (preset === 'corners') {
     // 4 balanced corner towers that collide at the center
-    const offset = Math.max(2, Math.floor(Math.min(cols, rows) * 0.15));
+    const minDim = Math.min(cols, rows);
+    const offset = Math.min(Math.max(0, minDim - 1), minDim >= 5 ? Math.max(2, Math.floor(minDim * 0.15)) : 0);
     const grainCount = 15000;
     grid[offset * cols + offset] = grainCount;
     grid[offset * cols + (cols - 1 - offset)] = grainCount;
@@ -488,7 +509,7 @@ export function renderSandpileToRgba(
   const pal = PALETTES[paletteId] || PALETTES[0];
   const threshold = getTopologyThreshold(topology);
   const maxStable = threshold - 1;
-  const len = grid.length;
+  const len = Math.min(grid.length, rgbaOut.length >>> 2);
 
   for (let i = 0; i < len; i++) {
     const val = grid[i];

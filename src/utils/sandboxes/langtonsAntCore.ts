@@ -49,7 +49,25 @@ export function stepLangtonsAnts(
 ): number {
   const numRules = ruleTurns.length;
   const numAnts = ants.length;
-  if (numRules === 0 || numAnts === 0 || stepsPerBatch <= 0) return 0;
+  if (
+    cols <= 0 ||
+    rows <= 0 ||
+    grid.length < cols * rows ||
+    numRules === 0 ||
+    numAnts === 0 ||
+    stepsPerBatch <= 0
+  ) {
+    return 0;
+  }
+
+  for (let a = 0; a < numAnts; a++) {
+    const ant = ants[a];
+    const ax = Number.isFinite(ant.x) ? Math.trunc(ant.x) : 0;
+    const ay = Number.isFinite(ant.y) ? Math.trunc(ant.y) : 0;
+    ant.x = ((ax % cols) + cols) % cols;
+    ant.y = ((ay % rows) + rows) % rows;
+    ant.dir = ant.dir & 3;
+  }
 
   let totalSteps = 0;
 
@@ -96,33 +114,37 @@ export function spawnColonyFormation(
   rows: number,
   formation: ColonyFormation = 'single'
 ): AntAgent[] {
+  if (cols <= 0 || rows <= 0) return [];
   const cx = Math.floor(cols / 2);
   const cy = Math.floor(rows / 2);
+  const clampX = (x: number) => Math.max(0, Math.min(cols - 1, x));
+  const clampY = (y: number) => Math.max(0, Math.min(rows - 1, y));
+  const maxSpan = Math.max(0, Math.floor((Math.min(cols, rows) - 1) / 2));
 
   if (formation === 'quad-collision') {
-    const offset = Math.max(8, Math.floor(Math.min(cols, rows) * 0.12));
+    const offset = Math.min(maxSpan, Math.max(8, Math.floor(Math.min(cols, rows) * 0.12)));
     return [
-      { x: cx - offset, y: cy - offset, dir: 1, color: '#ffe600' },
-      { x: cx + offset, y: cy - offset, dir: 2, color: '#00f0ff' },
-      { x: cx + offset, y: cy + offset, dir: 3, color: '#ff2a85' },
-      { x: cx - offset, y: cy + offset, dir: 0, color: '#10b981' }
+      { x: clampX(cx - offset), y: clampY(cy - offset), dir: 1, color: '#ffe600' },
+      { x: clampX(cx + offset), y: clampY(cy - offset), dir: 2, color: '#00f0ff' },
+      { x: clampX(cx + offset), y: clampY(cy + offset), dir: 3, color: '#ff2a85' },
+      { x: clampX(cx - offset), y: clampY(cy + offset), dir: 0, color: '#10b981' }
     ];
   }
 
   if (formation === 'ring-8') {
-    const radius = Math.max(14, Math.floor(Math.min(cols, rows) * 0.2));
+    const radius = Math.min(maxSpan, Math.max(14, Math.floor(Math.min(cols, rows) * 0.2)));
     const colors = ['#ffe600', '#00f0ff', '#ff2a85', '#10b981', '#a855f7', '#f97316', '#ffffff', '#38bdf8'];
     const ring: AntAgent[] = [];
     for (let i = 0; i < 8; i++) {
       const angle = (i * Math.PI) / 4;
-      const x = Math.max(0, Math.min(cols - 1, Math.round(cx + Math.cos(angle) * radius)));
-      const y = Math.max(0, Math.min(rows - 1, Math.round(cy + Math.sin(angle) * radius)));
+      const x = clampX(Math.round(cx + Math.cos(angle) * radius));
+      const y = clampY(Math.round(cy + Math.sin(angle) * radius));
       ring.push({ x, y, dir: (i + 2) & 3, color: colors[i] });
     }
     return ring;
   }
 
-  return [{ x: cx, y: cy, dir: 0, color: '#ffffff' }];
+  return [{ x: clampX(cx), y: clampY(cy), dir: 0, color: '#ffffff' }];
 }
 
 /**
@@ -183,12 +205,16 @@ export function renderLangtonsAntToRgba(
   rgbaOut: Uint8ClampedArray,
   palette = TURMITE_PALETTE
 ): void {
-  const len = grid.length;
+  if (palette.length === 0) return;
+  const len = Math.min(grid.length, rgbaOut.length >>> 2);
   const activeColors = Math.max(1, palette.length - 1);
 
   for (let i = 0; i < len; i++) {
     const state = grid[i];
-    const color = state === 0 ? palette[0] : palette[1 + ((state - 1) % activeColors)];
+    const color =
+      state === 0 || palette.length === 1
+        ? palette[0]
+        : palette[1 + ((state - 1) % activeColors)];
     const pIdx = i * 4;
     rgbaOut[pIdx] = color[0];
     rgbaOut[pIdx + 1] = color[1];

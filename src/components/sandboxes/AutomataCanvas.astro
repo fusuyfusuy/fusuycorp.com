@@ -359,22 +359,31 @@ const labels = {
     type TurmiteAgent
   } from '../../utils/sandboxes/automataCore';
 
-  let rafId: number | null = null;
-  let audioCtx: AudioContext | null = null;
-  let masterLimiter: DynamicsCompressorNode | null = null;
-  let audioMuted = true;
+  const CYCLIC_COLORS = ['#08090c', '#ff2a85', '#00f0ff', '#ffe600', '#10b981'];
+  const TURMITE_COLORS = ['#08090c', '#00f0ff', '#ffe600', '#ff2a85', '#10b981', '#a855f7', '#f97316', '#3b82f6'];
+
+  let activeCleanup: (() => void) | null = null;
 
   function initAutomata() {
     const canvas = document.getElementById('automata-canvas') as HTMLCanvasElement | null;
     const container = document.getElementById('cellular-automata-sandbox-container') || document.getElementById('automata-sandbox-container');
     if (!canvas || !container) return;
     if ((container as any).__sandboxBooted) return;
+    if (activeCleanup) activeCleanup();
     (container as any).__sandboxBooted = true;
 
-    if (rafId !== null) cancelAnimationFrame(rafId);
-
     const ctx = canvas.getContext('2d', { alpha: false });
-    if (!ctx) return;
+    if (!ctx) {
+      (container as any).__sandboxBooted = false;
+      return;
+    }
+
+    let rafId: number | null = null;
+    let destroyed = false;
+    let audioCtx: AudioContext | null = null;
+    let masterLimiter: DynamicsCompressorNode | null = null;
+    let audioMuted = true;
+    const activeAudioNodes = new Set<{ osc: OscillatorNode; gain: GainNode }>();
 
     // Simulation Config & State
     let CELL_SIZE = 8;
@@ -435,35 +444,40 @@ const labels = {
     }
 
     function playTone(freq: number, dur = 0.12, volume = 0.04) {
-      if (audioMuted) return;
+      if (audioMuted || destroyed) return;
       if (activeVoices >= MAX_VOICES) return;
+      if (!Number.isFinite(freq) || freq <= 0 || !Number.isFinite(dur) || dur <= 0.02) return;
       const actx = getAudioContext();
       if (!actx || actx.state !== 'running') return;
 
-      try {
-        activeVoices++;
-        const osc = actx.createOscillator();
-        const gain = actx.createGain();
+      const safeVol = Number.isFinite(volume) ? Math.max(0.0002, Math.min(1, volume)) : 0.04;
+      const now = actx.currentTime;
+      const osc = actx.createOscillator();
+      const gain = actx.createGain();
+      const entry = { osc, gain };
 
-        // Warm triangle timbre
-        osc.type = 'triangle';
-        osc.frequency.setValueAtTime(freq, actx.currentTime);
+      // Warm triangle timbre
+      osc.type = 'triangle';
+      osc.frequency.setValueAtTime(freq, now);
 
-        gain.gain.setValueAtTime(0.001, actx.currentTime);
-        gain.gain.exponentialRampToValueAtTime(volume, actx.currentTime + 0.02);
-        gain.gain.exponentialRampToValueAtTime(0.0001, actx.currentTime + dur);
+      gain.gain.setValueAtTime(0.001, now);
+      gain.gain.exponentialRampToValueAtTime(safeVol, now + 0.02);
+      gain.gain.exponentialRampToValueAtTime(0.0001, now + dur);
 
-        osc.connect(gain);
-        gain.connect(masterLimiter || actx.destination);
+      osc.connect(gain);
+      gain.connect(masterLimiter || actx.destination);
 
-        osc.start();
-        osc.stop(actx.currentTime + dur);
-        osc.onended = () => {
+      activeAudioNodes.add(entry);
+      activeVoices++;
+      osc.onended = () => {
+        if (activeAudioNodes.delete(entry)) {
           activeVoices = Math.max(0, activeVoices - 1);
           osc.disconnect();
           gain.disconnect();
-        };
-      } catch {}
+        }
+      };
+      osc.start(now);
+      osc.stop(now + dur);
     }
 
     function resize() {
@@ -510,8 +524,9 @@ const labels = {
     }
 
     function getIndex(c: number, r: number): number {
-      const wrappedC = (c + cols) % cols;
-      const wrappedR = (r + rows) % rows;
+      if (cols <= 0 || rows <= 0) return 0;
+      const wrappedC = ((c % cols) + cols) % cols;
+      const wrappedR = ((r % rows) + rows) % rows;
       return wrappedR * cols + wrappedC;
     }
 
@@ -725,12 +740,10 @@ const labels = {
               ctx.fillRect(px, py, pw, ph);
             }
           } else if (currentRegime === 'cyclic') {
-            const colors = ['#08090c', '#ff2a85', '#00f0ff', '#ffe600', '#10b981'];
-            ctx.fillStyle = colors[val % colors.length];
+            ctx.fillStyle = CYCLIC_COLORS[val % CYCLIC_COLORS.length];
             ctx.fillRect(px, py, pw, ph);
           } else if (currentRegime === 'turmites') {
-            const turmiteColors = ['#08090c', '#00f0ff', '#ffe600', '#ff2a85', '#10b981', '#a855f7', '#f97316', '#3b82f6'];
-            ctx.fillStyle = turmiteColors[val % turmiteColors.length];
+            ctx.fillStyle = TURMITE_COLORS[val % TURMITE_COLORS.length];
             ctx.fillRect(px, py, pw, ph);
           } else {
             if (!showTrails) {
@@ -768,6 +781,8 @@ const labels = {
     }
 
     function loop(now: number) {
+      if (destroyed) return;
+      if (now - lastTick > 1000) lastTick = now;
       if (isRunning && now - lastTick >= (1000 / fps)) {
         step();
         lastTick = now;
@@ -1185,6 +1200,13 @@ const labels = {
     rafId = requestAnimationFrame(loop);
 
     window.addEventListener('resize', resize);
+    const resizeHost = canvas.parentElement || container;
+    const resizeObserver = typeof ResizeObserver !== 'undefined'
+      ? new ResizeObserver(() => {
+          if (!destroyed) resize();
+        })
+      : null;
+    resizeObserver?.observe(resizeHost);
 
     // Mouse & Touch Drawing
     let isDrawing = false;
@@ -1192,6 +1214,7 @@ const labels = {
 
     function handleDraw(clientX: number, clientY: number) {
       const rect = canvas!.getBoundingClientRect();
+      if (rect.width <= 0 || rect.height <= 0) return;
       const c = Math.floor((clientX - rect.left) / CELL_SIZE);
       const r = Math.floor((clientY - rect.top) / CELL_SIZE);
 
@@ -1233,8 +1256,9 @@ const labels = {
     }
 
     canvas.addEventListener('mousedown', (e) => {
-      isDrawing = true;
       const rect = canvas!.getBoundingClientRect();
+      if (rect.width <= 0 || rect.height <= 0) return;
+      isDrawing = true;
       const c = Math.floor((e.clientX - rect.left) / CELL_SIZE);
       const r = Math.floor((e.clientY - rect.top) / CELL_SIZE);
       if (c >= 0 && c < cols && r >= 0 && r < rows) {
@@ -1257,7 +1281,14 @@ const labels = {
     canvas.style.touchAction = 'none';
     canvas.addEventListener('touchstart', (e) => {
       if (e.touches.length > 0) {
+        const rect = canvas!.getBoundingClientRect();
+        if (rect.width <= 0 || rect.height <= 0) return;
         isDrawing = true;
+        const c = Math.floor((e.touches[0].clientX - rect.left) / CELL_SIZE);
+        const r = Math.floor((e.touches[0].clientY - rect.top) / CELL_SIZE);
+        if (c >= 0 && c < cols && r >= 0 && r < rows) {
+          drawValue = grid[r * cols + c] ? 0 : 1;
+        }
         handleDraw(e.touches[0].clientX, e.touches[0].clientY);
       }
     }, { passive: true });
@@ -1434,7 +1465,13 @@ const labels = {
 
     // Teardown listener on astro:before-swap
     const teardown = () => {
-      if (rafId !== null) cancelAnimationFrame(rafId);
+      if (destroyed) return;
+      destroyed = true;
+      if (rafId !== null) {
+        cancelAnimationFrame(rafId);
+        rafId = null;
+      }
+      resizeObserver?.disconnect();
       window.removeEventListener('resize', resize);
       window.removeEventListener('keydown', onKeyDown);
       window.removeEventListener('mouseup', onMouseUp);
@@ -1442,19 +1479,31 @@ const labels = {
       window.removeEventListener('touchcancel', onTouchEnd);
       canvas.removeEventListener('touchmove', onTouchMove);
       container.removeEventListener('sandbox:plus-toggle', onPlusToggle);
+      document.removeEventListener('astro:before-swap', teardown);
+      for (const entry of activeAudioNodes) {
+        entry.osc.onended = null;
+        if (audioCtx && audioCtx.state !== 'closed') {
+          entry.osc.stop();
+        }
+        entry.osc.disconnect();
+        entry.gain.disconnect();
+      }
+      activeAudioNodes.clear();
+      activeVoices = 0;
       if (masterLimiter) {
-        try {
-          masterLimiter.disconnect();
-        } catch {}
+        masterLimiter.disconnect();
         masterLimiter = null;
       }
       if (audioCtx) {
-        try {
+        if (audioCtx.state !== 'closed') {
           audioCtx.close().catch(() => {});
-        } catch {}
+        }
         audioCtx = null;
       }
+      (container as any).__sandboxBooted = false;
+      if (activeCleanup === teardown) activeCleanup = null;
     };
+    activeCleanup = teardown;
     document.addEventListener('astro:before-swap', teardown, { once: true });
   }
 
