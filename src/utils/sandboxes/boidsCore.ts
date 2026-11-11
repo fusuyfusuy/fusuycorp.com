@@ -88,10 +88,13 @@ export function createBoidsFlock(
   height = 600,
   cellSize = CELL_SIZE
 ): BoidsFlockState {
-  const safeMaxCount = Number.isFinite(maxCount) ? Math.max(1, Math.floor(maxCount)) : MAX_BOIDS;
-  const safeW = Number.isFinite(width) && width > 0 ? width : 1;
-  const safeH = Number.isFinite(height) && height > 0 ? height : 1;
-  const safeCellSize = Number.isFinite(cellSize) && cellSize > 0 ? cellSize : CELL_SIZE;
+  const safeMaxCount = Number.isFinite(maxCount)
+    ? Math.max(1, Math.min(50000, Math.floor(maxCount)))
+    : MAX_BOIDS;
+  const safeW = Number.isFinite(width) && width > 0 ? Math.max(1, Math.min(16384, width)) : 1;
+  const safeH = Number.isFinite(height) && height > 0 ? Math.max(1, Math.min(16384, height)) : 1;
+  const safeCellSize =
+    Number.isFinite(cellSize) && cellSize > 0 ? Math.max(4, Math.min(2048, cellSize)) : CELL_SIZE;
   const gridCols = Math.max(1, Math.ceil(safeW / safeCellSize));
   const gridRows = Math.max(1, Math.ceil(safeH / safeCellSize));
   const numCells = gridCols * gridRows;
@@ -147,9 +150,11 @@ export function updateFlockGridDimensions(
   width: number,
   height: number
 ): void {
-  const safeW = Number.isFinite(width) && width > 0 ? width : 1;
-  const safeH = Number.isFinite(height) && height > 0 ? height : 1;
-  const safeCell = Number.isFinite(state.cellSize) && state.cellSize > 0 ? state.cellSize : CELL_SIZE;
+  const safeW = Number.isFinite(width) && width > 0 ? Math.max(1, Math.min(16384, width)) : 1;
+  const safeH = Number.isFinite(height) && height > 0 ? Math.max(1, Math.min(16384, height)) : 1;
+  const safeCell = Number.isFinite(state.cellSize) && state.cellSize > 0
+    ? Math.max(4, Math.min(2048, state.cellSize))
+    : CELL_SIZE;
   state.cellSize = safeCell;
   state.gridCols = Math.max(1, Math.ceil(safeW / safeCell));
   state.gridRows = Math.max(1, Math.ceil(safeH / safeCell));
@@ -172,20 +177,21 @@ export function spawnBoidInFlock(
 ): void {
   if (!Number.isFinite(i) || i < 0 || i >= state.maxCount) return;
   const idx = Math.floor(i);
-  const safeW = Number.isFinite(width) && width > 0 ? width : 1;
-  const safeH = Number.isFinite(height) && height > 0 ? height : 1;
-  const safeMaxSpd = Number.isFinite(maxSpeed) && maxSpeed > 0 ? maxSpeed : 3.6;
-  const px = x !== undefined && Number.isFinite(x) ? x : Math.random() * safeW;
-  const py = y !== undefined && Number.isFinite(y) ? y : Math.random() * safeH;
+  const safeW = Number.isFinite(width) && width > 0 ? Math.max(1, Math.min(16384, width)) : 1;
+  const safeH = Number.isFinite(height) && height > 0 ? Math.max(1, Math.min(16384, height)) : 1;
+  const safeMaxSpd = Number.isFinite(maxSpeed) && maxSpeed > 0 ? Math.max(0.1, Math.min(200, maxSpeed)) : 3.6;
+  const safeSpec = Number.isFinite(spec) ? Math.max(0, Math.min(255, Math.floor(spec))) : 0;
+  const px = x !== undefined && Number.isFinite(x) ? Math.max(-16384, Math.min(32768, x)) : Math.random() * safeW;
+  const py = y !== undefined && Number.isFinite(y) ? Math.max(-16384, Math.min(32768, y)) : Math.random() * safeH;
   state.posX[idx] = px;
   state.posY[idx] = py;
   const angle = Math.random() * Math.PI * 2;
-  const spd = spec === 1 ? safeMaxSpd * 1.3 : safeMaxSpd * (0.7 + Math.random() * 0.6);
+  const spd = safeSpec === 1 ? safeMaxSpd * 1.3 : safeMaxSpd * (0.7 + Math.random() * 0.6);
   state.velX[idx] = Math.cos(angle) * spd;
   state.velY[idx] = Math.sin(angle) * spd;
   state.accX[idx] = 0;
   state.accY[idx] = 0;
-  state.species[idx] = spec;
+  state.species[idx] = safeSpec;
   state.energy[idx] = Math.random();
 
   for (let t = 0; t < 4; t++) {
@@ -222,10 +228,19 @@ export function initBoidsRegimeFlock(
 
 export function buildBoidsSpatialGrid(state: BoidsFlockState, count: number): void {
   const safeCount = Number.isFinite(count) ? Math.max(0, Math.min(Math.floor(count), state.maxCount)) : 0;
-  const { posX, posY, cellSize, gridCols, gridRows, gridHead, gridNext } = state;
+  const { posX, posY, gridCols, gridRows, gridHead, gridNext } = state;
+  const cellSize = Number.isFinite(state.cellSize) && state.cellSize > 0
+    ? Math.max(4, Math.min(2048, state.cellSize))
+    : CELL_SIZE;
+  state.cellSize = cellSize;
   gridHead.fill(-1);
   for (let i = 0; i < safeCount; i++) {
-    if (!Number.isFinite(posX[i]) || !Number.isFinite(posY[i])) {
+    if (
+      !Number.isFinite(posX[i]) ||
+      !Number.isFinite(posY[i]) ||
+      Math.abs(posX[i]) > 1e6 ||
+      Math.abs(posY[i]) > 1e6
+    ) {
       posX[i] = 0;
       posY[i] = 0;
       gridNext[i] = -1;
@@ -251,27 +266,54 @@ export function stepBoidsRegime(
     ? Math.max(0, Math.min(Math.floor(params.boidCount), state.maxCount))
     : 0;
   const {
-    width,
-    height,
+    width: rawWidth,
+    height: rawHeight,
     regime: currentRegime,
     mode,
-    mouseX,
-    mouseY,
-    obstacles
+    mouseX: rawMouseX,
+    mouseY: rawMouseY,
+    obstacles: rawObstacles
   } = params;
 
-  if (boidCount === 0 || !Number.isFinite(width) || !Number.isFinite(height) || width <= 0 || height <= 0) {
+  if (
+    boidCount === 0 ||
+    !Number.isFinite(rawWidth) ||
+    !Number.isFinite(rawHeight) ||
+    rawWidth <= 0 ||
+    rawHeight <= 0
+  ) {
     return { coherence: 0, orderParameter: 0 };
   }
 
-  const separationWeight = Number.isFinite(params.separationWeight) ? params.separationWeight : 1.5;
-  const alignmentWeight = Number.isFinite(params.alignmentWeight) ? params.alignmentWeight : 1.0;
-  const cohesionWeight = Number.isFinite(params.cohesionWeight) ? params.cohesionWeight : 1.0;
-  const maxSpeed = Number.isFinite(params.maxSpeed) && params.maxSpeed > 0 ? params.maxSpeed : 3.6;
-  const maxForce = Number.isFinite(params.maxForce) && params.maxForce > 0 ? params.maxForce : 0.12;
-  const perceptionRadius = Number.isFinite(params.perceptionRadius) && params.perceptionRadius > 0 ? params.perceptionRadius : 55;
-  const desiredSeparation = Number.isFinite(params.desiredSeparation) && params.desiredSeparation > 0 ? params.desiredSeparation : 24;
-  const frameNow = Number.isFinite(params.frameNow) ? params.frameNow : 0;
+  const width = Math.max(1, Math.min(16384, rawWidth));
+  const height = Math.max(1, Math.min(16384, rawHeight));
+  const separationWeight = Number.isFinite(params.separationWeight)
+    ? Math.max(-50, Math.min(50, params.separationWeight))
+    : 1.5;
+  const alignmentWeight = Number.isFinite(params.alignmentWeight)
+    ? Math.max(-50, Math.min(50, params.alignmentWeight))
+    : 1.0;
+  const cohesionWeight = Number.isFinite(params.cohesionWeight)
+    ? Math.max(-50, Math.min(50, params.cohesionWeight))
+    : 1.0;
+  const maxSpeed = Number.isFinite(params.maxSpeed) && params.maxSpeed > 0
+    ? Math.max(0.1, Math.min(200, params.maxSpeed))
+    : 3.6;
+  const maxForce = Number.isFinite(params.maxForce) && params.maxForce > 0
+    ? Math.max(1e-4, Math.min(50, params.maxForce))
+    : 0.12;
+  const perceptionRadius = Number.isFinite(params.perceptionRadius) && params.perceptionRadius > 0
+    ? Math.max(1, Math.min(2000, params.perceptionRadius))
+    : 55;
+  const desiredSeparation = Number.isFinite(params.desiredSeparation) && params.desiredSeparation > 0
+    ? Math.max(1, Math.min(1000, params.desiredSeparation))
+    : 24;
+  const frameNow = Number.isFinite(params.frameNow)
+    ? (((params.frameNow % 1e6) + 1e6) % 1e6)
+    : 0;
+  const mouseX = Number.isFinite(rawMouseX) ? Math.max(-1e6, Math.min(1e6, rawMouseX)) : -1;
+  const mouseY = Number.isFinite(rawMouseY) ? Math.max(-1e6, Math.min(1e6, rawMouseY)) : -1;
+  const obstacles = Array.isArray(rawObstacles) ? rawObstacles : [];
 
   updateFlockGridDimensions(state, width, height);
   buildBoidsSpatialGrid(state, boidCount);
@@ -560,10 +602,12 @@ export function stepBoidsRegime(
     // Obstacle Repulsion
     for (let o = 0; o < obstacles.length; o++) {
       const obs = obstacles[o];
-      if (!Number.isFinite(obs.x) || !Number.isFinite(obs.y) || !Number.isFinite(obs.r)) continue;
-      const dxObs = px - obs.x;
-      const dyObs = py - obs.y;
-      const rr = Math.max(1, obs.r + 40);
+      if (!obs || !Number.isFinite(obs.x) || !Number.isFinite(obs.y) || !Number.isFinite(obs.r)) continue;
+      const ox = Math.max(-1e6, Math.min(1e6, obs.x));
+      const oy = Math.max(-1e6, Math.min(1e6, obs.y));
+      const dxObs = px - ox;
+      const dyObs = py - oy;
+      const rr = Math.max(1, Math.min(1e5, obs.r) + 40);
       const dSq = dxObs * dxObs + dyObs * dyObs;
       if (dSq < rr * rr && dSq > 0) {
         const distObs = Math.sqrt(dSq);

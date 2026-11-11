@@ -609,7 +609,7 @@ const labels = {
         return;
       }
       const detail = (e as CustomEvent).detail;
-      if (detail?.slug && detail.slug !== 'strange-attractors') return;
+      if (detail?.slug && detail.slug !== 'strange-attractors' && detail.slug !== 'strange-attractors-3d') return;
       const active =
         detail && typeof detail.active === 'boolean'
           ? detail.active
@@ -1004,12 +1004,14 @@ const labels = {
       }
 
       if (isAudioOn && audioCtx && osc1 && osc2 && Number.isFinite(avgSpeed)) {
-        const targetFreq1 = 110 + (avgSpeed * 8.5) % 660;
-        const targetFreq2 = 165 + (avgSpeed * 12.7) % 880;
+        const nyquist = Math.max(20, audioCtx.sampleRate * 0.45);
+        const clampedSpd = Math.max(0, Math.min(1e4, avgSpeed));
+        const targetFreq1 = Math.max(20, Math.min(nyquist, 110 + (clampedSpd * 8.5) % 660));
+        const targetFreq2 = Math.max(20, Math.min(nyquist, 165 + (clampedSpd * 12.7) % 880));
         osc1.frequency.setTargetAtTime(targetFreq1, audioCtx.currentTime, 0.05);
         osc2.frequency.setTargetAtTime(targetFreq2, audioCtx.currentTime, 0.05);
         if (filterNode) {
-          const cutoff = Math.min(4200, Math.max(300, 450 + avgSpeed * 45));
+          const cutoff = Math.max(20, Math.min(nyquist, Math.min(4200, Math.max(300, 450 + clampedSpd * 45))));
           filterNode.frequency.setTargetAtTime(cutoff, audioCtx.currentTime, 0.06);
         }
       }

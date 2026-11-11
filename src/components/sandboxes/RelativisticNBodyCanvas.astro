@@ -383,9 +383,12 @@ const labels = {
         return;
       }
       const customEvent = e as CustomEvent<{ active?: boolean; slug?: string }>;
-      if (customEvent.detail?.slug && customEvent.detail.slug !== 'relativistic-n-body') return;
+      const slug = customEvent.detail?.slug;
+      if (slug && slug !== 'relativistic-n-body' && slug !== 'gravity-nbody') return;
       const active =
-        customEvent.detail?.active ?? (container.getAttribute('data-plus-active') === 'true');
+        customEvent.detail && typeof customEvent.detail.active === 'boolean'
+          ? customEvent.detail.active
+          : container.getAttribute('data-plus-active') === 'true';
       isPlusMode = Boolean(active);
       plusBadge?.classList.toggle('hidden', !isPlusMode);
       if (plusPanel) {
@@ -403,6 +406,14 @@ const labels = {
         syncToggleBtn(toggleMergerBtn, true);
         if (activePreset === 'solar') {
           setupPreset('rosetta');
+        }
+      } else {
+        syncToggleBtn(toggle1PNBtn, enable1PN);
+        syncToggleBtn(toggleGWBtn, enableGW);
+        syncToggleBtn(toggleGridBtn, enableCurvatureGrid);
+        syncToggleBtn(toggleMergerBtn, enableHorizonMergers);
+        if (activePreset === 'rosetta') {
+          setupPreset('solar');
         }
       }
     };

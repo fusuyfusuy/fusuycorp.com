@@ -56,8 +56,9 @@ export interface StepOptions {
 }
 
 export function createNBodySystem(maxBodies = 150, trailLen = 300): NBodyState {
-  const safeMax = Number.isFinite(maxBodies) ? Math.max(1, Math.floor(maxBodies)) : 150;
-  const safeTrail = Number.isFinite(trailLen) ? Math.max(2, Math.floor(trailLen)) : 300;
+  const safeMax = Number.isFinite(maxBodies) ? Math.max(1, Math.min(10000, Math.floor(maxBodies))) : 150;
+  const maxAllowedTrail = Math.min(2000, Math.max(2, Math.floor(4000000 / safeMax)));
+  const safeTrail = Number.isFinite(trailLen) ? Math.max(2, Math.min(maxAllowedTrail, Math.floor(trailLen))) : Math.min(300, maxAllowedTrail);
   return {
     maxBodies: safeMax,
     activeCount: 0,
@@ -131,13 +132,17 @@ function removeBodyAt(state: NBodyState, idx: number): void {
 }
 
 export function evictOldestAsteroids(state: NBodyState, cap = state.maxBodies): void {
-  while (state.activeCount > cap) {
+  const safeCap = Number.isFinite(cap) ? Math.max(0, Math.floor(cap)) : state.maxBodies;
+  while (state.activeCount > safeCap) {
     let victim = -1;
     let minMass = Infinity;
     for (let i = 0; i < state.activeCount; i++) {
-      if (state.isBlackHole[i] === 0 && state.mass[i] < minMass) {
-        minMass = state.mass[i];
-        victim = i;
+      if (state.isBlackHole[i] === 0) {
+        const m = Number.isFinite(state.mass[i]) ? state.mass[i] : 0;
+        if (victim < 0 || m < minMass) {
+          minMass = m;
+          victim = i;
+        }
       }
     }
     if (victim < 0) break;
@@ -171,15 +176,15 @@ export function spawnNBody(
     if (state.activeCount >= state.maxBodies) return -1;
   }
   const idx = state.activeCount++;
-  state.x[idx] = x;
-  state.y[idx] = y;
-  state.vx[idx] = vx;
-  state.vy[idx] = vy;
+  state.x[idx] = Math.max(-1e6, Math.min(1e6, x));
+  state.y[idx] = Math.max(-1e6, Math.min(1e6, y));
+  state.vx[idx] = Math.max(-1e5, Math.min(1e5, vx));
+  state.vy[idx] = Math.max(-1e5, Math.min(1e5, vy));
   state.ax[idx] = 0;
   state.ay[idx] = 0;
-  state.mass[idx] = Math.max(1e-4, mass);
-  state.radius[idx] = Math.max(0.5, radius);
-  state.colorIdx[idx] = colorIdx;
+  state.mass[idx] = Math.max(1e-4, Math.min(1e9, mass));
+  state.radius[idx] = Math.max(0.5, Math.min(1e4, radius));
+  state.colorIdx[idx] = Number.isFinite(colorIdx) ? Math.max(0, Math.min(255, Math.floor(colorIdx))) : 0;
   state.isBlackHole[idx] = isBlackHole ? 1 : 0;
   state.trailHead[idx] = 0;
   state.trailCount[idx] = 0;
@@ -194,10 +199,12 @@ export function computeNBodyAccelerations(
   enable1PN = true
 ): void {
   const { activeCount, x, y, vx, vy, ax, ay, mass } = state;
-  const safeG = Number.isFinite(G) ? G : 0;
-  const safeC = Number.isFinite(cSpeed) ? Math.max(10.0, Math.abs(cSpeed)) : 300;
+  const safeG = Number.isFinite(G) ? Math.max(-1e6, Math.min(1e6, G)) : 0;
+  const safeC = Number.isFinite(cSpeed) ? Math.max(10.0, Math.min(1e6, Math.abs(cSpeed))) : 300;
   const c2 = Math.max(100.0, safeC * safeC);
-  const safeSoftSq = Number.isFinite(softeningSq) && softeningSq > 0 ? Math.max(1e-4, softeningSq) : 1e-4;
+  const safeSoftSq = Number.isFinite(softeningSq) && softeningSq > 0
+    ? Math.max(1e-4, Math.min(1e12, softeningSq))
+    : 1e-4;
 
   for (let i = 0; i < activeCount; i++) {
     ax[i] = 0;
@@ -260,6 +267,9 @@ export function computeNBodyAccelerations(
     if (!Number.isFinite(ax[i]) || !Number.isFinite(ay[i])) {
       ax[i] = 0;
       ay[i] = 0;
+    } else {
+      ax[i] = Math.max(-1e7, Math.min(1e7, ax[i]));
+      ay[i] = Math.max(-1e7, Math.min(1e7, ay[i]));
     }
   }
 }
@@ -272,6 +282,8 @@ export function computeQuadrupoleStrain(
   if (!Number.isFinite(G) || !Number.isFinite(cSpeed)) {
     return { hPlus: 0, hCross: 0 };
   }
+  const safeG = Math.max(-1e6, Math.min(1e6, G));
+  const safeC = Math.max(10, Math.min(1e6, Math.abs(cSpeed)));
   const { activeCount, x, y, vx, vy, ax, ay, mass } = state;
   let iddotXX = 0;
   let iddotYY = 0;
@@ -291,8 +303,8 @@ export function computeQuadrupoleStrain(
     iddotXY += m * (2 * vxi * vyi + xi * ayi + yi * axi);
   }
 
-  const c4 = Math.max(1e4, Math.pow(Math.max(10, Math.abs(cSpeed)), 4));
-  const scale = G / c4;
+  const c4 = Math.max(1e4, Math.pow(safeC, 4));
+  const scale = safeG / c4;
   const rawPlus = scale * (iddotXX - iddotYY) * 0.25;
   const rawCross = scale * (2 * iddotXY) * 0.25;
   const hPlus = Number.isFinite(rawPlus) ? Math.max(-1, Math.min(1, rawPlus)) : 0;
@@ -310,11 +322,15 @@ export function stepNBodyVerlet1PN(
   options: StepOptions = {}
 ): { mergedCount: number; totalEnergy: number; hPlus: number; hCross: number } {
   if (!Number.isFinite(dt) || dt <= 0 || state.activeCount <= 0) {
+    const safeHPlus = Number.isFinite(state.lastStrainHPlus) ? state.lastStrainHPlus : 0;
+    const safeHCross = Number.isFinite(state.lastStrainHCross) ? state.lastStrainHCross : 0;
+    state.lastStrainHPlus = safeHPlus;
+    state.lastStrainHCross = safeHCross;
     return {
       mergedCount: 0,
       totalEnergy: 0,
-      hPlus: state.lastStrainHPlus,
-      hCross: state.lastStrainHCross
+      hPlus: safeHPlus,
+      hCross: safeHCross
     };
   }
 
@@ -343,13 +359,15 @@ export function stepNBodyVerlet1PN(
     trailCount
   } = state;
 
-  const safeG = Number.isFinite(G) ? G : 0;
-  const safeC = Number.isFinite(cSpeed) ? Math.max(10, Math.abs(cSpeed)) : 300;
-  const safeSoftSq = Number.isFinite(softeningSq) && softeningSq > 0 ? Math.max(1e-4, softeningSq) : 1e-4;
+  const safeG = Number.isFinite(G) ? Math.max(-1e6, Math.min(1e6, G)) : 0;
+  const safeC = Number.isFinite(cSpeed) ? Math.max(10, Math.min(1e6, Math.abs(cSpeed))) : 300;
+  const safeSoftSq = Number.isFinite(softeningSq) && softeningSq > 0
+    ? Math.max(1e-4, Math.min(1e12, softeningSq))
+    : 1e-4;
   const enable1PN = options.enable1PN !== false;
   const enableHorizonMergers = options.enableHorizonMergers !== false;
   const maxSpeed = Number.isFinite(options.maxSpeed) && (options.maxSpeed as number) > 0
-    ? (options.maxSpeed as number)
+    ? Math.max(0.1, Math.min(1e5, options.maxSpeed as number))
     : 25;
   const recordTrail = options.recordTrail !== false;
   const maxTrailCap = Math.max(2, Math.min(trailLen, state.maxTrailLength || trailLen));
@@ -360,15 +378,24 @@ export function stepNBodyVerlet1PN(
 
   let mergedCount = 0;
   let totalEnergy = 0;
-  let hPlus = state.lastStrainHPlus;
-  let hCross = state.lastStrainHCross;
+  let hPlus = Number.isFinite(state.lastStrainHPlus) ? state.lastStrainHPlus : 0;
+  let hCross = Number.isFinite(state.lastStrainHCross) ? state.lastStrainHCross : 0;
 
   for (let step = 0; step < substeps; step++) {
     const shouldRecordTrail = recordTrail && step === substeps - 1;
 
     // 1. Symplectic Velocity-Verlet position update: x(t+dt) = x(t) + v(t)*dt + 0.5*a(t)*dt^2
     for (let i = 0; i < state.activeCount; i++) {
-      if (!Number.isFinite(x[i] + y[i] + vx[i] + vy[i] + ax[i] + ay[i])) {
+      if (
+        !Number.isFinite(x[i]) ||
+        !Number.isFinite(y[i]) ||
+        !Number.isFinite(vx[i]) ||
+        !Number.isFinite(vy[i]) ||
+        !Number.isFinite(ax[i]) ||
+        !Number.isFinite(ay[i]) ||
+        Math.abs(x[i]) > 1e7 ||
+        Math.abs(y[i]) > 1e7
+      ) {
         x[i] = 0;
         y[i] = 0;
         vx[i] = 0;
@@ -376,8 +403,15 @@ export function stepNBodyVerlet1PN(
         ax[i] = 0;
         ay[i] = 0;
       }
-      x[i] += vx[i] * subDt + 0.5 * ax[i] * subDt * subDt;
-      y[i] += vy[i] * subDt + 0.5 * ay[i] * subDt * subDt;
+      if (!Number.isFinite(mass[i]) || mass[i] <= 0) mass[i] = 1.0;
+      else if (mass[i] > 1e9) mass[i] = 1e9;
+      if (!Number.isFinite(radius[i]) || radius[i] <= 0) radius[i] = 1.0;
+      else if (radius[i] > 1e4) radius[i] = 1e4;
+
+      const nextX = x[i] + vx[i] * subDt + 0.5 * ax[i] * subDt * subDt;
+      const nextY = y[i] + vy[i] * subDt + 0.5 * ay[i] * subDt * subDt;
+      x[i] = Number.isFinite(nextX) ? Math.max(-1e7, Math.min(1e7, nextX)) : 0;
+      y[i] = Number.isFinite(nextY) ? Math.max(-1e7, Math.min(1e7, nextY)) : 0;
 
       if (shouldRecordTrail) {
         if (trailCount[i] > maxTrailCap) {
@@ -447,7 +481,8 @@ export function stepNBodyVerlet1PN(
 
     // 3. Escape-radius culling (exempting central black holes; skip when boundsR <= 0)
     if (Number.isFinite(boundsR) && boundsR > 0) {
-      const boundsR2 = boundsR * boundsR;
+      const safeBoundsR = Math.min(1e7, boundsR);
+      const boundsR2 = safeBoundsR * safeBoundsR;
       for (let i = 0; i < state.activeCount; i++) {
         if (isBlackHole[i] === 0 && x[i] * x[i] + y[i] * y[i] > boundsR2) {
           removeBodyAt(state, i);
@@ -534,10 +569,10 @@ export function predictSlingshotTrajectory(
 ): Float32Array {
   const safeSteps = Number.isFinite(steps) ? Math.max(0, Math.min(512, Math.floor(steps))) : 48;
   const path = outPath && outPath.length >= safeSteps * 2 ? outPath : new Float32Array(safeSteps * 2);
-  let px = Number.isFinite(startX) ? Math.max(-1e12, Math.min(1e12, startX)) : 0;
-  let py = Number.isFinite(startY) ? Math.max(-1e12, Math.min(1e12, startY)) : 0;
-  const safeG = Number.isFinite(G) ? Math.max(-1e12, Math.min(1e12, G)) : 0;
-  const safeC = Number.isFinite(cSpeed) ? Math.max(10, Math.min(1e12, Math.abs(cSpeed))) : 300;
+  let px = Number.isFinite(startX) ? Math.max(-1e7, Math.min(1e7, startX)) : 0;
+  let py = Number.isFinite(startY) ? Math.max(-1e7, Math.min(1e7, startY)) : 0;
+  const safeG = Number.isFinite(G) ? Math.max(-1e6, Math.min(1e6, G)) : 0;
+  const safeC = Number.isFinite(cSpeed) ? Math.max(10, Math.min(1e6, Math.abs(cSpeed))) : 300;
   let pvx = Number.isFinite(vx0) ? Math.max(-safeC, Math.min(safeC, vx0)) : 0;
   let pvy = Number.isFinite(vy0) ? Math.max(-safeC, Math.min(safeC, vy0)) : 0;
   const safeDt = Number.isFinite(dt) && dt > 0 ? Math.min(1.0, dt) : 0.25;
@@ -552,12 +587,14 @@ export function predictSlingshotTrajectory(
     const v2 = pvx * pvx + pvy * pvy;
 
     for (let i = 0; i < state.activeCount; i++) {
-      const rx = state.x[i] - px;
-      const ry = state.y[i] - py;
+      const sx = Number.isFinite(state.x[i]) ? state.x[i] : 0;
+      const sy = Number.isFinite(state.y[i]) ? state.y[i] : 0;
+      const rx = sx - px;
+      const ry = sy - py;
       const r2 = rx * rx + ry * ry + 100;
       const r = Math.sqrt(r2);
       const r3 = r2 * r;
-      const m = state.mass[i];
+      const m = Number.isFinite(state.mass[i]) ? Math.max(0, Math.min(1e9, state.mass[i])) : 0;
       const f = (safeG * m) / r3;
       const rDotV = rx * pvx + ry * pvy;
       const pn = (safeG * m) / (c2 * r3);
@@ -566,10 +603,12 @@ export function predictSlingshotTrajectory(
     }
 
     if (Number.isFinite(ax) && Number.isFinite(ay)) {
-      pvx += ax * safeDt;
-      pvy += ay * safeDt;
-      px += pvx * safeDt;
-      py += pvy * safeDt;
+      pvx = Math.max(-safeC, Math.min(safeC, pvx + ax * safeDt));
+      pvy = Math.max(-safeC, Math.min(safeC, pvy + ay * safeDt));
+      const nextPx = px + pvx * safeDt;
+      const nextPy = py + pvy * safeDt;
+      px = Number.isFinite(nextPx) ? Math.max(-1e7, Math.min(1e7, nextPx)) : px;
+      py = Number.isFinite(nextPy) ? Math.max(-1e7, Math.min(1e7, nextPy)) : py;
     }
   }
 
@@ -582,8 +621,8 @@ export function loadNBodyPreset(
   G = 1.0,
   cSpeed = 120.0
 ): void {
-  G = Number.isFinite(G) && G >= 0 ? G : 1.0;
-  cSpeed = Number.isFinite(cSpeed) && cSpeed > 0 ? cSpeed : 120.0;
+  G = Number.isFinite(G) && G >= 0 ? Math.min(1e6, G) : 1.0;
+  cSpeed = Number.isFinite(cSpeed) && cSpeed > 0 ? Math.max(10, Math.min(1e6, cSpeed)) : 120.0;
   state.activeCount = 0;
   state.gwStrainHistory.fill(0);
   state.gwStrainHead = 0;

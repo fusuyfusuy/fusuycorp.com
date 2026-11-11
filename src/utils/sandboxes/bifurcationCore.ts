@@ -86,6 +86,8 @@ export function evaluateChaoticMap(family: MapFamily, r: number, x: number): Cha
       const derivative = (1.0 - rho * u) * expTerm;
       return { nextX, derivative };
     }
+    default:
+      return { nextX: 0.499, derivative: 0 };
   }
 }
 
@@ -102,7 +104,7 @@ export function computeOrbitAndLyapunov(
   initialX = 0.499,
 ): { lyapunov: number; period: number } {
   const safeR = Number.isFinite(r) ? r : 3.569946;
-  const safeWarmup = Number.isFinite(warmupSteps) ? Math.max(0, Math.floor(warmupSteps)) : 0;
+  const safeWarmup = Number.isFinite(warmupSteps) ? Math.max(0, Math.min(10000, Math.floor(warmupSteps))) : 0;
   let x = Number.isFinite(initialX) && initialX > 0 && initialX < 1 ? initialX : 0.499;
 
   // Asymptotic warmup to settle onto the steady-state attractor manifold
@@ -116,7 +118,8 @@ export function computeOrbitAndLyapunov(
 
   let sumLogDeriv = 0;
   const orbitLen = outOrbit.length;
-  const numSamples = Number.isFinite(sampleSteps) ? Math.max(1, Math.floor(sampleSteps)) : 1;
+  const maxSamples = Math.max(16384, orbitLen);
+  const numSamples = Number.isFinite(sampleSteps) ? Math.max(1, Math.min(maxSamples, Math.floor(sampleSteps))) : 1;
 
   for (let i = 0; i < numSamples; i++) {
     const res = evaluateChaoticMap(family, safeR, x);

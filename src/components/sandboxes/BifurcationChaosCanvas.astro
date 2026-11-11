@@ -432,10 +432,12 @@ const labels = {
       }
 
       const activeVoices = Math.max(1, Math.min(synthOscs.length, attractorCount));
+      const nyquist = Math.max(20, audioCtx.sampleRate * 0.45);
       for (let i = 0; i < synthOscs.length; i++) {
         if (i < attractorCount) {
-          const freq = 130 + attractorBuf[i] * 660;
-          if (Number.isFinite(freq) && freq > 0) {
+          const rawFreq = 130 + attractorBuf[i] * 660;
+          if (Number.isFinite(rawFreq) && rawFreq > 0) {
+            const freq = Math.max(20, Math.min(nyquist, rawFreq));
             synthOscs[i].frequency.setTargetAtTime(freq, audioCtx.currentTime, 0.03);
             synthGains[i].gain.setTargetAtTime(1.0 / activeVoices, audioCtx.currentTime, 0.03);
           } else {

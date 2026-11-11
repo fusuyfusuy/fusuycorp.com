@@ -637,7 +637,8 @@ const labels = {
         PENTATONIC_SCALE.length - 1,
         Math.max(0, Math.floor((Math.abs(velocity) / 15) * PENTATONIC_SCALE.length))
       );
-      const freq = PENTATONIC_SCALE[noteIdx] || 261.63;
+      const nyquist = Math.max(20, audioCtx.sampleRate * 0.45);
+      const freq = Math.max(20, Math.min(nyquist, PENTATONIC_SCALE[noteIdx] || 261.63));
 
       const osc = audioCtx.createOscillator();
       const noteGain = audioCtx.createGain();

@@ -36,6 +36,7 @@ export function computeAttractorDerivatives(
   chaosMod: number,
   out: Float64Array,
 ): void {
+  if (!out || out.length < 3) return;
   if (!Number.isFinite(x) || !Number.isFinite(y) || !Number.isFinite(z) || !Number.isFinite(chaosMod)) {
     out[0] = 0;
     out[1] = 0;
@@ -116,6 +117,12 @@ export function computeAttractorDerivatives(
       out[2] = d * x * y - e * z;
       return;
     }
+    default: {
+      out[0] = 0;
+      out[1] = 0;
+      out[2] = 0;
+      return;
+    }
   }
 }
 
@@ -148,9 +155,14 @@ export function stepAttractorRK4(
   dt: number,
   chaosMod = 1.0,
 ): { x: number; y: number; z: number; speed: number } {
-  let curX = Number.isFinite(x) ? x : 0.1;
-  let curY = Number.isFinite(y) ? y : 0.0;
-  let curZ = Number.isFinite(z) ? z : (type === 'lorenz' || type === 'chen' ? 15 : 0.1);
+  let curX = Number.isFinite(x) && Math.abs(x) <= 200 ? x : 0.1;
+  let curY = Number.isFinite(y) && Math.abs(y) <= 200 ? y : 0.0;
+  let curZ =
+    Number.isFinite(z) && Math.abs(z) <= 200
+      ? z
+      : type === 'lorenz' || type === 'chen'
+        ? 15
+        : 0.1;
   const safeMod = Number.isFinite(chaosMod) ? Math.max(0.1, Math.min(5.0, chaosMod)) : 1.0;
 
   if (!Number.isFinite(dt) || dt === 0) {
@@ -237,7 +249,29 @@ export function stepParticleSwarmRK4(
   const safeCount = Number.isFinite(activeCount)
     ? Math.max(0, Math.min(Math.floor(activeCount), Math.floor(pData.length / 4), prevZ.length))
     : 0;
-  if (safeCount === 0 || !Number.isFinite(subDt) || subDt <= 0) return 0;
+  if (safeCount === 0) return 0;
+
+  for (let i = 0; i < safeCount; i++) {
+    const o = i * 4;
+    if (
+      !Number.isFinite(pData[o]) ||
+      !Number.isFinite(pData[o + 1]) ||
+      !Number.isFinite(pData[o + 2]) ||
+      Math.abs(pData[o]) > 200 ||
+      Math.abs(pData[o + 1]) > 200 ||
+      Math.abs(pData[o + 2]) > 200
+    ) {
+      pData[o] = (Math.random() - 0.5) * 2;
+      pData[o + 1] = (Math.random() - 0.5) * 2;
+      pData[o + 2] = type === 'lorenz' || type === 'chen' ? 15 + (Math.random() - 0.5) * 4 : (Math.random() - 0.5) * 2;
+      pData[o + 3] = 0;
+      prevZ[i] = pData[o + 2];
+    } else if (!Number.isFinite(pData[o + 3])) {
+      pData[o + 3] = 0;
+    }
+  }
+
+  if (!Number.isFinite(subDt) || subDt <= 0) return 0;
 
   const safeMod = Number.isFinite(chaosMod) ? Math.max(0.1, Math.min(5.0, chaosMod)) : 1.0;
   const clampedDt = Math.min(0.5, subDt);
@@ -368,6 +402,7 @@ export function getDtForAttractor(type: AttractorType): number {
 }
 
 export function getCenterOffsetInto(type: AttractorType, out: Float64Array): void {
+  if (!out || out.length < 3) return;
   out[0] = 0;
   out[1] = 0;
   switch (type) {
@@ -451,28 +486,37 @@ export function project3DPoint(
   ) {
     return { sx: 0, sy: 0, depth: 0, visible: false };
   }
-  const cosY = Math.cos(yaw);
-  const sinY = Math.sin(yaw);
-  const cosP = Math.cos(pitch);
-  const sinP = Math.sin(pitch);
+  const cx = Math.max(-1e6, Math.min(1e6, x));
+  const cy = Math.max(-1e6, Math.min(1e6, y));
+  const cz = Math.max(-1e6, Math.min(1e6, z));
+  const tau = Math.PI * 2;
+  const wyaw = ((yaw % tau) + tau) % tau;
+  const wpitch = ((pitch % tau) + tau) % tau;
+  const safeFov = Math.max(0, Math.min(1e6, fovScale));
+  const safeCamDist = Math.max(-1e6, Math.min(1e6, cameraDist));
+
+  const cosY = Math.cos(wyaw);
+  const sinY = Math.sin(wyaw);
+  const cosP = Math.cos(wpitch);
+  const sinP = Math.sin(wpitch);
 
   // Rotation around Y-axis (yaw)
-  const x1 = x * cosY - z * sinY;
-  const z1 = x * sinY + z * cosY;
+  const x1 = cx * cosY - cz * sinY;
+  const z1 = cx * sinY + cz * cosY;
 
   // Rotation around X-axis (pitch)
-  const y2 = y * cosP - z1 * sinP;
-  const z2 = y * sinP + z1 * cosP;
+  const y2 = cy * cosP - z1 * sinP;
+  const z2 = cy * sinP + z1 * cosP;
 
-  const depth = z2 + cameraDist;
+  const depth = z2 + safeCamDist;
   const visible = depth > 15 && z2 > -550;
 
   if (!visible || depth <= 0) {
     return { sx: 0, sy: 0, depth, visible: false };
   }
 
-  const sx = (x1 / depth) * fovScale;
-  const sy = (-y2 / depth) * fovScale;
+  const sx = (x1 / depth) * safeFov;
+  const sy = (-y2 / depth) * safeFov;
 
   return { sx, sy, depth, visible: true };
 }

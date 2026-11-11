@@ -534,6 +534,11 @@ const labels = {
       if (!actx || !masterLimiter) return;
       if (actx.state === 'suspended') void actx.resume();
 
+      const nyquist = Math.max(20, actx.sampleRate * 0.45);
+      const safeFreq = Math.max(20, Math.min(nyquist, freq));
+      const safeDur = Math.max(0.02, Math.min(4.0, duration));
+      const safeVol = Math.max(0.0002, Math.min(1.0, vol));
+
       activeVoices++;
       const osc = actx.createOscillator();
       const gain = actx.createGain();
@@ -541,20 +546,20 @@ const labels = {
       livePingNodes.add(voice);
 
       osc.type = type;
-      osc.frequency.setValueAtTime(freq, actx.currentTime);
+      osc.frequency.setValueAtTime(safeFreq, actx.currentTime);
 
       if (type === 'sawtooth') {
-        osc.frequency.exponentialRampToValueAtTime(Math.max(20, freq * 0.4), actx.currentTime + duration);
+        osc.frequency.exponentialRampToValueAtTime(Math.max(20, Math.min(nyquist, safeFreq * 0.4)), actx.currentTime + safeDur);
       }
 
       gain.gain.setValueAtTime(0.0001, actx.currentTime);
-      gain.gain.exponentialRampToValueAtTime(Math.max(0.0002, vol), actx.currentTime + 0.008);
-      gain.gain.exponentialRampToValueAtTime(0.0001, actx.currentTime + duration);
+      gain.gain.exponentialRampToValueAtTime(safeVol, actx.currentTime + 0.008);
+      gain.gain.exponentialRampToValueAtTime(0.0001, actx.currentTime + safeDur);
 
       osc.connect(gain);
       gain.connect(masterLimiter);
       osc.start();
-      osc.stop(actx.currentTime + duration);
+      osc.stop(actx.currentTime + safeDur);
       osc.onended = () => {
         livePingNodes.delete(voice);
         activeVoices = Math.max(0, activeVoices - 1);
