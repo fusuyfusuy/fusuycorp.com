@@ -74,18 +74,22 @@ export function stepThereminGlide(
   dtSec: number,
   glideMs: number
 ): ThereminGlideState {
-  const dt = Math.max(0.0001, dtSec);
-  const tauFreq = Math.max(0.001, glideMs / 1000.0);
+  const safeTargetFreq = Math.max(20, Math.min(4000, Number.isFinite(targetFreq) ? targetFreq : 440));
+  const safeCurrFreq = Math.max(20, Math.min(4000, Number.isFinite(currFreq) ? currFreq : safeTargetFreq));
+  const safeTargetVol = Math.max(0, Math.min(1, Number.isFinite(targetVol) ? targetVol : 0));
+  const safeCurrVol = Math.max(0, Math.min(1, Number.isFinite(currVol) ? currVol : safeTargetVol));
+  const dt = Math.max(0.0001, Math.min(1.0, Number.isFinite(dtSec) ? dtSec : 0.016));
+  const tauFreq = Math.max(0.001, (Number.isFinite(glideMs) ? Math.max(0, glideMs) : 25) / 1000.0);
   const alphaFreq = 1.0 - Math.exp(-dt / tauFreq);
-  const nextFreq = currFreq + (targetFreq - currFreq) * alphaFreq;
+  const nextFreq = safeCurrFreq + (safeTargetFreq - safeCurrFreq) * alphaFreq;
 
   const tauVol = 0.025; // 25ms smoothing for volume envelope follower
   const alphaVol = 1.0 - Math.exp(-dt / tauVol);
-  const nextVol = currVol + (targetVol - currVol) * alphaVol;
+  const nextVol = safeCurrVol + (safeTargetVol - safeCurrVol) * alphaVol;
 
   return {
-    freq: Number.isFinite(nextFreq) ? Math.max(20, Math.min(4000, nextFreq)) : targetFreq,
-    vol: Number.isFinite(nextVol) ? Math.max(0, Math.min(1, nextVol)) : targetVol,
+    freq: Math.max(20, Math.min(4000, nextFreq)),
+    vol: Math.max(0, Math.min(1, nextVol)),
   };
 }
 
@@ -98,16 +102,20 @@ export function quantizePitchToScale(
   scaleIntervals: readonly number[],
   snapAmount: number
 ): ScaleQuantizationResult {
-  const safeFreq = Math.max(10, Number.isFinite(freqHz) ? freqHz : 440);
+  const safeFreq = Math.max(10, Math.min(20000, Number.isFinite(freqHz) ? freqHz : 440));
+  const safeRoot = Number.isFinite(rootMidi) ? Math.max(0, Math.min(127, rootMidi)) : 57;
+  const intervals = scaleIntervals.length > 0 ? scaleIntervals : THEREMIN_SCALES[0].intervals;
   const midiExact = 69.0 + 12.0 * Math.log2(safeFreq / 440.0);
 
   // Search neighbor octaves for closest scale degree
-  let bestTargetMidi = rootMidi;
+  let bestTargetMidi = Math.round(midiExact);
   let bestDist = Infinity;
 
   for (let oct = -5; oct <= 5; oct++) {
-    for (let i = 0; i < scaleIntervals.length; i++) {
-      const candidateMidi = rootMidi + oct * 12 + scaleIntervals[i];
+    for (let i = 0; i < intervals.length; i++) {
+      const iv = intervals[i];
+      if (!Number.isFinite(iv)) continue;
+      const candidateMidi = safeRoot + oct * 12 + iv;
       const dist = Math.abs(candidateMidi - midiExact);
       if (dist < bestDist) {
         bestDist = dist;
@@ -117,7 +125,7 @@ export function quantizePitchToScale(
   }
 
   const targetHz = 440.0 * Math.pow(2.0, (bestTargetMidi - 69.0) / 12.0);
-  const snap = Math.max(0.0, Math.min(1.0, snapAmount));
+  const snap = Math.max(0.0, Math.min(1.0, Number.isFinite(snapAmount) ? snapAmount : 0));
 
   // Interpolate in log-pitch domain
   const quantizedHz = safeFreq * Math.pow(targetHz / safeFreq, snap);
@@ -146,11 +154,17 @@ export function computeOpticalCentroid(
   height: number,
   threshold: number
 ): OpticalCentroidResult {
-  const totalPixels = width * height;
+  const w = Number.isFinite(width) ? Math.trunc(width) : 0;
+  const h = Number.isFinite(height) ? Math.trunc(height) : 0;
+  if (w <= 0 || h <= 0) {
+    return { normX: 0.5, normY: 0.5, motionEnergy: 0 };
+  }
+  const totalPixels = w * h;
   const limit = Math.min(totalPixels, Math.min(currLuma.length, prevLuma.length));
   if (limit <= 0) {
     return { normX: 0.5, normY: 0.5, motionEnergy: 0 };
   }
+  const safeThresh = Number.isFinite(threshold) ? Math.max(0, threshold) : 24;
 
   let sumWeight = 0;
   let sumX = 0;
@@ -159,9 +173,9 @@ export function computeOpticalCentroid(
 
   for (let p = 0; p < limit; p++) {
     const diff = Math.abs(currLuma[p] - prevLuma[p]);
-    if (diff > threshold) {
-      const x = p % width;
-      const y = Math.floor(p / width);
+    if (diff > safeThresh) {
+      const x = p % w;
+      const y = Math.floor(p / w);
       sumWeight += diff;
       sumX += x * diff;
       sumY += y * diff;
@@ -173,8 +187,8 @@ export function computeOpticalCentroid(
     return { normX: 0.5, normY: 0.5, motionEnergy: 0 };
   }
 
-  const normX = Math.max(0.0, Math.min(1.0, (sumX / sumWeight) / Math.max(1, width - 1)));
-  const normY = Math.max(0.0, Math.min(1.0, (sumY / sumWeight) / Math.max(1, height - 1)));
+  const normX = Math.max(0.0, Math.min(1.0, (sumX / sumWeight) / Math.max(1, w - 1)));
+  const normY = Math.max(0.0, Math.min(1.0, (sumY / sumWeight) / Math.max(1, h - 1)));
   const motionEnergy = Math.min(1.0, totalDiff / (limit * 28));
 
   return { normX, normY, motionEnergy };
@@ -189,7 +203,7 @@ export function computeThereminFormantHarmonics(timbreNorm: number): Float32Arra
   harmonics[0] = 0.0; // DC offset
   harmonics[1] = 1.0; // Fundamental sine
 
-  const t = Math.max(0.0, Math.min(1.0, timbreNorm));
+  const t = Math.max(0.0, Math.min(1.0, Number.isFinite(timbreNorm) ? timbreNorm : 0.45));
 
   for (let h = 2; h < numHarmonics; h++) {
     // Clara Rockmore vintage tube timbre: rich 2nd, 3rd, and 4th harmonics with high-frequency roll-off

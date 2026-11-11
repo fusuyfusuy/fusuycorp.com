@@ -199,11 +199,15 @@ const labels = {
     if ((container as any).__sandboxBooted) return;
     (container as any).__sandboxBooted = true;
 
-    if (rafId !== null) cancelAnimationFrame(rafId);
+    if (rafId !== null) {
+      cancelAnimationFrame(rafId);
+      rafId = null;
+    }
     if (onResize) {
       window.removeEventListener('resize', onResize);
       onResize = null;
     }
+    let resizeObserver: ResizeObserver | null = null;
 
     const ctx = canvas.getContext('2d');
     if (!ctx) return;
@@ -272,7 +276,8 @@ const labels = {
         const pWave = audioCtx.createPeriodicWave(real, imag);
         targetOsc.setPeriodicWave(pWave);
       } else {
-        targetOsc.type = wave as OscillatorType;
+        const validWaves: OscillatorType[] = ['sine', 'triangle', 'sawtooth', 'square'];
+        targetOsc.type = validWaves.includes(wave as OscillatorType) ? (wave as OscillatorType) : 'sine';
       }
     }
 
@@ -296,9 +301,16 @@ const labels = {
     }
 
     function teardownAudioNodes() {
-      for (const node of [osc, osc2, vibratoLfo, vibratoGain, osc2Gain, gain, filter, formantF1, formantF2, delayNode, delayFeedback, compressor]) {
-        if (node) { try { (node as OscillatorNode).stop?.(); } catch (_) {} }
-        if (node) { try { node.disconnect(); } catch (_) {} }
+      for (const source of [osc, osc2, vibratoLfo]) {
+        if (source) {
+          source.stop();
+          source.disconnect();
+        }
+      }
+      for (const node of [vibratoGain, osc2Gain, gain, filter, formantF1, formantF2, delayNode, delayFeedback, compressor]) {
+        if (node) {
+          node.disconnect();
+        }
       }
       osc = null;
       osc2 = null;
@@ -317,10 +329,11 @@ const labels = {
     function startSynth() {
       if (!audioCtx || audioCtx.state === 'closed') {
         const AudioCtxClass = window.AudioContext || (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext;
+        if (!AudioCtxClass) return;
         audioCtx = new AudioCtxClass();
       }
       if (audioCtx.state === 'suspended') {
-        audioCtx.resume().catch(() => {});
+        void audioCtx.resume();
       }
 
       teardownAudioNodes();
@@ -405,7 +418,7 @@ const labels = {
       if (active) {
         startSynth();
         if (audioCtx && audioCtx.state === 'suspended') {
-          audioCtx.resume().catch(() => {});
+          void audioCtx.resume();
         }
         if (audioBtn) {
           audioBtn.textContent = audioBtn.getAttribute('data-audio-on') || '🔊 AUDIO: ON';
@@ -476,9 +489,9 @@ const labels = {
       });
     });
 
-    const onPlusToggle = (e: Event) => {
-      const customEv = e as CustomEvent<{ active?: boolean }>;
-      const active = Boolean(customEv.detail?.active);
+    let isPlusActive = container.getAttribute('data-plus-active') === 'true';
+    function applyPlusState(active: boolean) {
+      isPlusActive = active;
       if (plusPanel) {
         plusPanel.classList.toggle('bg-[#fff0f6]', active);
         plusPanel.classList.toggle('border-[#ff2a85]', active);
@@ -488,8 +501,25 @@ const labels = {
       } else if (!active && currentRegime !== 'classic') {
         selectRegime('classic');
       }
+    }
+    if (isPlusActive) {
+      applyPlusState(true);
+    }
+
+    const onPlusToggle = (e: Event) => {
+      if (e.target && e.target !== window && e.target !== document && e.target !== container && !container.contains(e.target as Node)) {
+        return;
+      }
+      const detail = (e as CustomEvent<{ active?: boolean; enabled?: boolean; slug?: string }>).detail;
+      if (detail?.slug && detail.slug !== 'theremin') return;
+      const nextActive =
+        typeof detail?.active === 'boolean'
+          ? detail.active
+          : typeof detail?.enabled === 'boolean'
+            ? detail.enabled
+            : !isPlusActive;
+      applyPlusState(nextActive);
     };
-    container.addEventListener('sandbox:plus-toggle', onPlusToggle);
     window.addEventListener('sandbox:plus-toggle', onPlusToggle);
 
     glideSlider?.addEventListener('input', () => {
@@ -534,7 +564,9 @@ const labels = {
     }
 
     const onPointerDown = (e: PointerEvent) => {
-      try { canvas.setPointerCapture?.(e.pointerId); } catch (_) {}
+      if (e.isTrusted && typeof canvas.setPointerCapture === 'function') {
+        canvas.setPointerCapture(e.pointerId);
+      }
       isPointerDown = true;
       isPointerInside = true;
       updateCanvasRect();
@@ -567,7 +599,9 @@ const labels = {
 
     const onPointerUp = (e: PointerEvent) => {
       isPointerDown = false;
-      try { canvas.releasePointerCapture?.(e.pointerId); } catch (_) {}
+      if (typeof canvas.hasPointerCapture === 'function' && canvas.hasPointerCapture(e.pointerId)) {
+        canvas.releasePointerCapture(e.pointerId);
+      }
       if (e.pointerType !== 'mouse') {
         isPointerInside = false;
         if (gain && audioCtx) {
@@ -590,10 +624,10 @@ const labels = {
     canvas.addEventListener('pointerleave', onPointerLeave);
 
     // Resize (wrapper rect + DPR)
+    const hostEl = canvas.parentElement || container;
     function resize() {
-      const host = canvas.parentElement || container;
-      const rect = host?.getBoundingClientRect();
-      if (!rect) return;
+      const rect = hostEl.getBoundingClientRect();
+      if (!rect || rect.width <= 0 || rect.height <= 0) return;
       const dpr = Math.min(window.devicePixelRatio || 1, 2);
       canvas.width = Math.max(1, Math.round(rect.width * dpr));
       canvas.height = Math.max(1, Math.round(rect.height * dpr));
@@ -604,17 +638,21 @@ const labels = {
     onResize = resize;
     window.addEventListener('resize', onResize);
     window.addEventListener('scroll', updateCanvasRect, { passive: true });
+    if (typeof ResizeObserver !== 'undefined') {
+      resizeObserver = new ResizeObserver(() => resize());
+      resizeObserver.observe(hostEl);
+    }
 
     // Animation Loop: 60-120fps continuous sub-pixel parameter tracking
     function draw() {
       const nowMs = performance.now();
       const dt = Math.min(0.05, Math.max(0.001, (nowMs - lastFrameTime) / 1000));
       lastFrameTime = nowMs;
-      fieldPhase += dt * 2.4;
+      fieldPhase = (fieldPhase + dt * 2.4) % (Math.PI * 200);
 
-      const w = canvas.clientWidth || canvas.width;
-      const h = canvas.clientHeight || canvas.height;
-      if (!w || !h) {
+      const w = canvas.clientWidth;
+      const h = canvas.clientHeight;
+      if (w <= 0 || h <= 0) {
         rafId = requestAnimationFrame(draw);
         return;
       }
@@ -656,24 +694,25 @@ const labels = {
 
         if (audioCtx && osc && gain && filter) {
           if (audioCtx.state === 'suspended') {
-            audioCtx.resume().catch(() => {});
+            void audioCtx.resume();
           }
           const audioNow = audioCtx.currentTime;
+          const nyquistGuard = audioCtx.sampleRate * 0.45;
           const paramTau = Math.max(0.008, (glideMs * 0.5) / 1000);
-          osc.frequency.setTargetAtTime(het.primaryHz, audioNow, paramTau);
+          osc.frequency.setTargetAtTime(Math.min(nyquistGuard, het.primaryHz), audioNow, paramTau);
           if (osc2) {
-            osc2.frequency.setTargetAtTime(het.secondaryHz, audioNow, paramTau);
+            osc2.frequency.setTargetAtTime(Math.min(nyquistGuard, het.secondaryHz), audioNow, paramTau);
           }
           if (vibratoGain) {
             vibratoGain.gain.setTargetAtTime((detuneCents * 0.16) * (currFreq / 440), audioNow, 0.03);
           }
           gain.gain.setTargetAtTime(currVol, audioNow, 0.02);
-          filter.frequency.setTargetAtTime(220 + (1.0 - normY) * 4200, audioNow, 0.03);
+          filter.frequency.setTargetAtTime(Math.min(nyquistGuard, 220 + (1.0 - normY) * 4200), audioNow, 0.03);
 
           if (formantF1 && formantF2 && currentRegime === 'formant') {
-            formantF1.frequency.setTargetAtTime(vowel.f1, audioNow, 0.025);
+            formantF1.frequency.setTargetAtTime(Math.min(nyquistGuard, vowel.f1), audioNow, 0.025);
             formantF1.Q.setTargetAtTime(vowel.q1, audioNow, 0.025);
-            formantF2.frequency.setTargetAtTime(vowel.f2, audioNow, 0.025);
+            formantF2.frequency.setTargetAtTime(Math.min(nyquistGuard, vowel.f2), audioNow, 0.025);
             formantF2.Q.setTargetAtTime(vowel.q2, audioNow, 0.025);
           }
         }
@@ -805,6 +844,7 @@ const labels = {
         hudHeader.classList.toggle('pb-2', !isHudCollapsed);
         hudHeader.classList.toggle('border-b-2', !isHudCollapsed);
       }
+      requestAnimationFrame(() => updateCanvasRect());
     }
     toggleHud(isHudCollapsed);
 
@@ -819,9 +859,17 @@ const labels = {
     });
 
     const onKeyDown = (e: KeyboardEvent) => {
-      if (e.key === 'Tab') {
+      if (e.key === 'Tab' && !e.ctrlKey && !e.metaKey && !e.altKey) {
         const target = e.target as HTMLElement | null;
-        if (target && (target.tagName === 'INPUT' || target.tagName === 'TEXTAREA' || target.tagName === 'SELECT')) return;
+        if (
+          target &&
+          (target.tagName === 'INPUT' ||
+            target.tagName === 'TEXTAREA' ||
+            target.tagName === 'SELECT' ||
+            target.isContentEditable)
+        ) {
+          return;
+        }
         e.preventDefault();
         toggleHud();
       }
@@ -830,11 +878,19 @@ const labels = {
 
     const cleanup = () => {
       (container as any).__sandboxBooted = false;
-      if (rafId !== null) cancelAnimationFrame(rafId);
+      document.removeEventListener('astro:before-swap', cleanup);
+      isAudioActive = false;
+      if (rafId !== null) {
+        cancelAnimationFrame(rafId);
+        rafId = null;
+      }
       window.removeEventListener('keydown', onKeyDown);
       window.removeEventListener('scroll', updateCanvasRect);
       window.removeEventListener('sandbox:plus-toggle', onPlusToggle);
-      container.removeEventListener('sandbox:plus-toggle', onPlusToggle);
+      if (resizeObserver) {
+        resizeObserver.disconnect();
+        resizeObserver = null;
+      }
       canvas.removeEventListener('pointerdown', onPointerDown);
       canvas.removeEventListener('pointermove', onPointerMove);
       canvas.removeEventListener('pointerup', onPointerUp);
@@ -842,7 +898,9 @@ const labels = {
       canvas.removeEventListener('pointerleave', onPointerLeave);
       teardownAudioNodes();
       if (audioCtx) {
-        audioCtx.close().catch(() => {});
+        if (audioCtx.state !== 'closed') {
+          void audioCtx.close();
+        }
         audioCtx = null;
       }
       if (onResize) {

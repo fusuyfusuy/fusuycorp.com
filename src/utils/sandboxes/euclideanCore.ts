@@ -123,8 +123,10 @@ export function computeEuclideanPattern(
   steps: number,
   rotation = 0
 ): Uint8Array {
-  const n = Math.max(2, Math.min(32, Math.floor(steps) || 16));
-  const k = Math.max(0, Math.min(n, Math.floor(hits) || 0));
+  const rawSteps = Number.isFinite(steps) ? Math.floor(steps) : 16;
+  const rawHits = Number.isFinite(hits) ? Math.floor(hits) : 0;
+  const n = Math.max(2, Math.min(32, rawSteps > 0 ? rawSteps : 16));
+  const k = Math.max(0, Math.min(n, rawHits));
   const out = new Uint8Array(n);
 
   if (k <= 0) return out;
@@ -165,7 +167,8 @@ export function computeEuclideanPattern(
     }
   }
 
-  const rot = ((Math.floor(rotation) % n) + n) % n;
+  const safeRot = Number.isFinite(rotation) ? Math.trunc(rotation) : 0;
+  const rot = ((safeRot % n) + n) % n;
   for (let i = 0; i < n; i++) {
     out[i] = flat[(i - rot + n) % n];
   }
@@ -179,13 +182,15 @@ export function computeEuclideanPattern(
 export function finalizePcmBuffer(buf: Float32Array, targetPeak: number): Float32Array {
   const n = buf.length;
   if (n === 0) return buf;
+  const safePeak = Math.max(0, Math.min(1.0, Number.isFinite(targetPeak) ? targetPeak : 0.5));
 
   // 1. 1-pole high-pass DC blocker (~25 Hz at 44.1 kHz) to eliminate asymmetric transient drift
   let prevX = 0;
   let prevY = 0;
   const rCoeff = 0.996;
   for (let i = 0; i < n; i++) {
-    const x = buf[i];
+    const rawX = buf[i];
+    const x = Number.isFinite(rawX) ? rawX : 0;
     const y = x - prevX + rCoeff * prevY;
     prevX = x;
     prevY = y;
@@ -234,7 +239,7 @@ export function finalizePcmBuffer(buf: Float32Array, targetPeak: number): Float3
   buf[n - 1] = 0;
 
   if (maxAbs > 1e-6) {
-    const scale = targetPeak / maxAbs;
+    const scale = safePeak / maxAbs;
     for (let i = 0; i < n; i++) {
       buf[i] *= scale;
     }
@@ -252,9 +257,10 @@ export function synthesizeEuclideanVoice(
   sampleRate = 44100,
   stepIdx = 0
 ): Float32Array {
-  const sr = Math.max(8000, Math.min(96000, sampleRate || 44100));
+  const sr = Math.max(8000, Math.min(96000, Number.isFinite(sampleRate) && sampleRate > 0 ? sampleRate : 44100));
   const twoPi = Math.PI * 2;
-  const noteSlot = Math.abs(Math.floor(stepIdx)) % 6;
+  const safeStep = Number.isFinite(stepIdx) ? Math.trunc(stepIdx) : 0;
+  const noteSlot = Math.abs(safeStep) % 6;
 
   if (kit === 'marimba') {
     if (voice === 'KICK') {
@@ -448,7 +454,7 @@ export function synthesizeEuclideanVoice(
     let bpLow = 0;
     let bpBand = 0;
     let lfsr = 0x5a3c;
-    const fCoeff = 2 * Math.sin((Math.PI * 2100) / sr);
+    const fCoeff = 2 * Math.sin((Math.PI * Math.min(sr * 0.24, 2100)) / sr);
 
     for (let i = 0; i < len; i++) {
       const t = i / sr;
@@ -482,7 +488,7 @@ export function synthesizeEuclideanVoice(
     const ratios = [342, 468, 540, 645, 748, 812];
     let bpLow = 0;
     let bpBand = 0;
-    const fCoeff = 2 * Math.sin((Math.PI * 2400) / sr);
+    const fCoeff = 2 * Math.sin((Math.PI * Math.min(sr * 0.24, 2400)) / sr);
 
     for (let i = 0; i < len; i++) {
       const t = i / sr;
@@ -552,11 +558,16 @@ export function computeTonalToHissRatio(buf: Float32Array): number {
   const win = 8;
   for (let i = win; i < buf.length; i++) {
     let avg = 0;
-    for (let k = 0; k < win; k++) avg += buf[i - k];
+    for (let k = 0; k < win; k++) {
+      const s = buf[i - k];
+      avg += Number.isFinite(s) ? s : 0;
+    }
     avg /= win;
     lowMidEnergy += avg * avg;
 
-    const diff = buf[i] - buf[i - 1];
+    const cur = Number.isFinite(buf[i]) ? buf[i] : 0;
+    const prev = Number.isFinite(buf[i - 1]) ? buf[i - 1] : 0;
+    const diff = cur - prev;
     highDiffEnergy += diff * diff;
   }
   return lowMidEnergy / Math.max(1e-9, highDiffEnergy);

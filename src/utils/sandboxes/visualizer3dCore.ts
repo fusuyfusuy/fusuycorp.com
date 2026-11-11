@@ -37,18 +37,23 @@ export function projectWaterfallVertex(
   height: number,
   tiltAngle = 0.62
 ): ProjectedVertex {
-  const depth = Math.max(0, Math.min(1, depthNorm));
+  const safeBin = Math.max(0, Math.min(1, Number.isFinite(binNorm) ? binNorm : 0.5));
+  const safeAmp = Math.max(0, Math.min(1, Number.isFinite(ampNorm) ? ampNorm : 0));
+  const depth = Math.max(0, Math.min(1, Number.isFinite(depthNorm) ? depthNorm : 0));
+  const safeW = Number.isFinite(width) && width > 0 ? width : 0;
+  const safeH = Number.isFinite(height) && height > 0 ? height : 0;
+  const safeTilt = Number.isFinite(tiltAngle) ? tiltAngle : 0.62;
   // Perspective foreshortening: objects further away scale down smoothly
   const scale = 1.0 / (1.0 + 1.25 * depth);
 
   // Centered frequency axis
-  const span = width * 0.82;
-  const x = width * 0.5 + (binNorm - 0.5) * span * scale;
+  const span = safeW * 0.82;
+  const x = safeW * 0.5 + (safeBin - 0.5) * span * scale;
 
   // Vertical baseline shifts upward and shrinks as it recedes into the background
-  const depthOffsetY = depth * (height * 0.38 * Math.sin(tiltAngle));
-  const ampDisplacement = ampNorm * (height * 0.44) * scale;
-  const y = height * 0.72 - depthOffsetY - ampDisplacement;
+  const depthOffsetY = depth * (safeH * 0.38 * Math.sin(safeTilt));
+  const ampDisplacement = safeAmp * (safeH * 0.44) * scale;
+  const y = safeH * 0.72 - depthOffsetY - ampDisplacement;
 
   return { x, y, scale };
 }
@@ -71,8 +76,10 @@ export function computeStereoMetrics(
   let maxPeak = 0.0;
 
   for (let i = 0; i < n; i++) {
-    const l = leftPcm[i];
-    const r = rightPcm[i];
+    const rawL = leftPcm[i];
+    const rawR = rightPcm[i];
+    const l = Number.isFinite(rawL) ? Math.max(-1e6, Math.min(1e6, rawL)) : 0.0;
+    const r = Number.isFinite(rawR) ? Math.max(-1e6, Math.min(1e6, rawR)) : 0.0;
 
     sumLR += l * r;
     sumLL += l * l;
@@ -126,15 +133,18 @@ export function synthesizeAcidDemoStep(
   cutoffNorm: number,
   resonanceNorm: number
 ): AcidSynthStepResult {
-  const sr = Math.max(8000, sampleRate || 44100);
-  const dur = Math.max(0.02, stepDurationSec || 0.125);
-  const numSamples = Math.floor(sr * dur);
+  const sr = Math.max(8000, Math.min(192000, Number.isFinite(sampleRate) && sampleRate > 0 ? sampleRate : 44100));
+  const dur = Math.max(0.02, Math.min(10.0, Number.isFinite(stepDurationSec) && stepDurationSec > 0 ? stepDurationSec : 0.125));
+  const numSamples = Math.max(1, Math.floor(sr * dur));
 
   const left = new Float32Array(numSamples);
   const right = new Float32Array(numSamples);
 
-  const step = ((stepIndex % ACID_NOTE_SEQUENCE.length) + ACID_NOTE_SEQUENCE.length) % ACID_NOTE_SEQUENCE.length;
+  const rawStep = Number.isFinite(stepIndex) ? Math.trunc(stepIndex) : 0;
+  const step = ((rawStep % ACID_NOTE_SEQUENCE.length) + ACID_NOTE_SEQUENCE.length) % ACID_NOTE_SEQUENCE.length;
   const noteHz = ACID_NOTE_SEQUENCE[step];
+  const safeCutoff = Math.max(0, Math.min(1, Number.isFinite(cutoffNorm) ? cutoffNorm : 0.5));
+  const safeRes = Math.max(0, Math.min(0.98, Number.isFinite(resonanceNorm) ? resonanceNorm : 0.5));
 
   let phase = 0.0;
   const phaseInc = noteHz / sr;
@@ -143,7 +153,7 @@ export function synthesizeAcidDemoStep(
   let lowL = 0.0, bandL = 0.0;
   let lowR = 0.0, bandR = 0.0;
 
-  const qDamping = Math.max(0.08, 1.0 - Math.min(0.98, resonanceNorm) * 0.90);
+  const qDamping = Math.max(0.08, 1.0 - safeRes * 0.90);
   const attackSamples = Math.max(1, Math.floor(sr * 0.004));
   const releaseSamples = Math.max(1, Math.floor(sr * 0.012));
 
@@ -171,7 +181,7 @@ export function synthesizeAcidDemoStep(
     const rawMono = 0.72 * saw + 0.28 * sub;
 
     // Resonant lowpass cutoff sweeps from 180 Hz to ~5500 Hz
-    const curCutoff = 180.0 + (Math.max(0, Math.min(1, cutoffNorm)) * 4600.0 + 800.0) * envDecay;
+    const curCutoff = 180.0 + (safeCutoff * 4600.0 + 800.0) * envDecay;
     const fCoeff = 2.0 * Math.sin((Math.PI * Math.min(sr * 0.44, curCutoff)) / (sr * 2.0));
 
     // 2x oversampled Chamberlain SVF step for numerical stability

@@ -41,20 +41,40 @@ export const CHLADNI_PRESETS: readonly ChladniPreset[] = [
  * Polynomial/asymptotic approximation of Bessel function J_n(x) for radial circular plates.
  */
 export function besselJ(n: number, x: number): number {
-  const ax = Math.abs(x);
-  if (ax < 1e-6) return n === 0 ? 1 : 0;
-  // Series expansion accurate for typical Chladni radial wave numbers (x in [0, 25])
+  if (!Number.isFinite(n) || !Number.isFinite(x)) return 0;
   const order = Math.max(0, Math.min(12, Math.round(Math.abs(n))));
-  let term = Math.pow(0.5 * ax, order);
-  for (let k = 2; k <= order; k++) term /= k;
-  let sum = term;
-  const x2 = -0.25 * ax * ax;
-  for (let k = 1; k <= 18; k++) {
-    term *= x2 / (k * (order + k));
-    sum += term;
-    if (Math.abs(term) < 1e-9) break;
+  const ax = Math.abs(x);
+  if (ax < 1e-6) return order === 0 ? 1 : 0;
+
+  let val: number;
+  if (ax <= Math.max(18.0, order * 2.2)) {
+    // Convergent alternating power series in double precision before cancellation onset
+    let term = Math.pow(0.5 * ax, order);
+    for (let k = 2; k <= order; k++) term /= k;
+    let sum = term;
+    const x2 = -0.25 * ax * ax;
+    for (let k = 1; k <= 80; k++) {
+      term *= x2 / (k * (order + k));
+      sum += term;
+      if (Math.abs(term) < 1e-13 * Math.max(1e-12, Math.abs(sum))) break;
+    }
+    val = sum;
+  } else {
+    // Hankel asymptotic expansion (Abramowitz & Stegun 9.2.5) for large arguments
+    const mu = 4.0 * order * order;
+    const z8 = 8.0 * ax;
+    const a1 = (mu - 1.0) / z8;
+    const a2 = (a1 * (mu - 9.0)) / (2.0 * z8);
+    const a3 = (a2 * (mu - 25.0)) / (3.0 * z8);
+    const a4 = (a3 * (mu - 49.0)) / (4.0 * z8);
+    const p = 1.0 - a2 + a4;
+    const q = a1 - a3;
+    const chi = ax - (0.5 * order + 0.25) * Math.PI;
+    val = Math.sqrt(2.0 / (Math.PI * ax)) * (p * Math.cos(chi) - q * Math.sin(chi));
   }
-  return x < 0 && order % 2 === 1 ? -sum : sum;
+
+  const signed = x < 0 && order % 2 === 1 ? -val : val;
+  return n < 0 && order % 2 === 1 ? -signed : signed;
 }
 
 /**
@@ -70,6 +90,16 @@ export function computeChladniEigenmode(
   b: number = -1.0,
   geometry: PlateGeometry = 'square'
 ): ChladniEigenmodeResult {
+  if (
+    !Number.isFinite(x) ||
+    !Number.isFinite(y) ||
+    !Number.isFinite(n) ||
+    !Number.isFinite(m) ||
+    !Number.isFinite(a) ||
+    !Number.isFinite(b)
+  ) {
+    return { z: 0, gx: 0, gy: 0 };
+  }
   // Prevent degenerate identically-zero cancellation when n == m and a == -b
   let effB = b;
   if (Math.abs(n - m) < 0.08 && Math.abs(a + b) < 0.15) {
@@ -231,15 +261,19 @@ export function stepChladniParticles(
   pointerY: number = -1,
   pointerActive: boolean = false
 ): number {
-  const nLimit = Math.min(count, px.length, py.length, vx.length, vy.length);
+  const safeCount = Number.isFinite(count) ? Math.max(0, Math.trunc(count)) : 0;
+  const nLimit = Math.min(safeCount, px.length, py.length, vx.length, vy.length);
   if (nLimit <= 0) return 0;
 
+  const safeDrive = Number.isFinite(driveAmp) ? Math.max(0, Math.min(0.25, driveAmp)) : 0.012;
+  const safeDamping = Number.isFinite(damping) ? Math.max(0, Math.min(0.999, damping)) : 0.85;
+
   let settled = 0;
-  const forceCoeff = 0.0042 * Math.max(0.25, driveAmp / 0.012);
+  const forceCoeff = 0.0042 * Math.max(0.25, safeDrive / 0.012);
 
   for (let i = 0; i < nLimit; i++) {
-    const x = px[i];
-    const y = py[i];
+    const x = Number.isFinite(px[i]) ? px[i] : 0.5;
+    const y = Number.isFinite(py[i]) ? py[i] : 0.5;
     const { z, gx, gy } = computeChladniEigenmode(x, y, n, m, a, b, geometry);
     const absZ = Math.abs(z);
 
@@ -253,7 +287,7 @@ export function stepChladniParticles(
     const dirY = (-z * gy) / gradNorm;
 
     // Stochastic acoustic agitation proportional to |z| (zero at nodal lines, strong at antinodes)
-    const kick = driveAmp * (absZ * 0.65 + 0.015);
+    const kick = safeDrive * (absZ * 0.65 + 0.015);
     const noiseX = nextRandSigned() * kick;
     const noiseY = nextRandSigned() * kick;
 
@@ -261,7 +295,7 @@ export function stepChladniParticles(
     let fy = forceCoeff * dirY + noiseY;
 
     // Interactive pointer bow/scatter force when clicking or dragging on the plate
-    if (pointerActive && pointerX >= 0 && pointerY >= 0) {
+    if (pointerActive && Number.isFinite(pointerX) && Number.isFinite(pointerY) && pointerX >= 0 && pointerY >= 0) {
       const pdx = x - pointerX;
       const pdy = y - pointerY;
       const dist2 = pdx * pdx + pdy * pdy;
@@ -273,8 +307,10 @@ export function stepChladniParticles(
       }
     }
 
-    vx[i] = (vx[i] + fx) * damping;
-    vy[i] = (vy[i] + fy) * damping;
+    const curVx = Number.isFinite(vx[i]) ? vx[i] : 0;
+    const curVy = Number.isFinite(vy[i]) ? vy[i] : 0;
+    vx[i] = (curVx + fx) * safeDamping;
+    vy[i] = (curVy + fy) * safeDamping;
 
     let nx = x + vx[i];
     let ny = y + vy[i];
@@ -353,9 +389,11 @@ export function computeChladniModalFreqs(
   m: number,
   geometry: PlateGeometry = 'square'
 ): { fundamentalHz: number; overtoneHz: number; fifthHz: number } {
+  const safeN = Number.isFinite(n) ? Math.max(0, Math.min(20, Math.abs(n))) : 3;
+  const safeM = Number.isFinite(m) ? Math.max(0, Math.min(20, Math.abs(m))) : 5;
   const geomRatio =
     geometry === 'circular' ? 1.08 : geometry === 'stadium' ? 0.94 : geometry === 'triangle' ? 1.15 : 1.0;
-  const norm = Math.sqrt(Math.max(1, n * n + m * m));
+  const norm = Math.sqrt(Math.max(1, safeN * safeN + safeM * safeM));
   const base = Math.min(440, Math.max(70, Math.round(55 * norm * 0.75 * geomRatio)));
   const overtone = Math.min(880, Math.max(70, Math.round(base * 1.498)));
   const fifth = Math.min(880, Math.max(70, Math.round(base * 1.25)));
@@ -375,12 +413,13 @@ export function initChladniParticleBuffers(
   vx: Float32Array;
   vy: Float32Array;
 } {
-  const px = new Float32Array(count);
-  const py = new Float32Array(count);
-  const vx = new Float32Array(count);
-  const vy = new Float32Array(count);
+  const safeCount = Math.max(0, Math.min(200000, Number.isFinite(count) ? Math.trunc(count) : 0));
+  const px = new Float32Array(safeCount);
+  const py = new Float32Array(safeCount);
+  const vx = new Float32Array(safeCount);
+  const vy = new Float32Array(safeCount);
 
-  scatterChladniParticles(px, py, vx, vy, count, geometry);
+  scatterChladniParticles(px, py, vx, vy, safeCount, geometry);
   return { px, py, vx, vy };
 }
 
@@ -395,7 +434,8 @@ export function scatterChladniParticles(
   count: number,
   geometry: PlateGeometry = 'square'
 ): void {
-  const nLimit = Math.min(count, px.length, py.length, vx.length, vy.length);
+  const safeCount = Number.isFinite(count) ? Math.max(0, Math.trunc(count)) : 0;
+  const nLimit = Math.min(safeCount, px.length, py.length, vx.length, vy.length);
   for (let i = 0; i < nLimit; i++) {
     let x = 0.5;
     let y = 0.5;

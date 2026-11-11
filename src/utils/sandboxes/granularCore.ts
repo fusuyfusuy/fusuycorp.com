@@ -20,12 +20,11 @@ export type GrainWindowShape = 'hanning' | 'gaussian' | 'trapezoid';
  * Equal-power Gabor grain amplitude scaling so overlapping clouds never clip.
  */
 export function computeGaborGrainGain(grainRate: number, grainDurationSec: number, baseGain = 0.36): number {
-  const overlap = Math.max(
-    1,
-    (Number.isFinite(grainRate) ? grainRate : 35) *
-      (Number.isFinite(grainDurationSec) ? grainDurationSec : 0.06)
-  );
-  return Math.min(0.4, baseGain / Math.sqrt(overlap));
+  const safeRate = Number.isFinite(grainRate) && grainRate > 0 ? grainRate : 35;
+  const safeDur = Number.isFinite(grainDurationSec) && grainDurationSec > 0 ? grainDurationSec : 0.06;
+  const safeBase = Math.max(0.0, Math.min(1.0, Number.isFinite(baseGain) ? baseGain : 0.36));
+  const overlap = Math.max(1, safeRate * safeDur);
+  return Math.min(0.4, safeBase / Math.sqrt(overlap));
 }
 
 /**
@@ -37,7 +36,8 @@ export function computeGrainWindowCurve(
   peakGain: number,
   length = 64
 ): Float32Array {
-  const n = Math.max(8, length | 0);
+  const rawLen = Number.isFinite(length) ? Math.trunc(length) : 64;
+  const n = Math.max(8, Math.min(8192, rawLen));
   const out = new Float32Array(n);
   const gain = Math.max(0.0001, Math.min(1.0, Number.isFinite(peakGain) ? peakGain : 0.25));
   const denom = n - 1;
@@ -91,7 +91,8 @@ export function reverseBufferPcm(pcm: Float32Array): Float32Array {
  * for fast Canvas2D background waveform rendering without per-frame allocations.
  */
 export function computeWaveformPeaks(pcm: Float32Array, bins = 240): Float32Array {
-  const numBins = Math.max(16, bins | 0);
+  const rawBins = Number.isFinite(bins) ? Math.trunc(bins) : 240;
+  const numBins = Math.max(16, Math.min(4096, rawBins));
   const peaks = new Float32Array(numBins * 2);
   const len = pcm.length;
   if (len === 0) return peaks;
@@ -104,6 +105,7 @@ export function computeWaveformPeaks(pcm: Float32Array, bins = 240): Float32Arra
     let maxVal = 0;
     for (let i = start; i < end; i++) {
       const v = pcm[i];
+      if (!Number.isFinite(v)) continue;
       if (v < minVal) minVal = v;
       if (v > maxVal) maxVal = v;
     }
@@ -118,7 +120,7 @@ export function computeWaveformPeaks(pcm: Float32Array, bins = 240): Float32Arra
  * Every bank is zero-endpoint tapered at segment boundaries to guarantee click-free scrubbing.
  */
 export function synthesizeGranularBank(bank: string, sampleRate = 44100): Float32Array {
-  const sr = Math.max(8000, Math.min(96000, sampleRate || 44100));
+  const sr = Math.max(8000, Math.min(96000, Number.isFinite(sampleRate) && sampleRate > 0 ? sampleRate : 44100));
   const duration = 2.5;
   const length = Math.floor(sr * duration);
   const data = new Float32Array(length);
@@ -197,12 +199,14 @@ export function synthesizeGranularBank(bank: string, sampleRate = 44100): Float3
         sum += Math.sin(twoPi * f * t) + 0.4 * Math.sin(twoPi * f * 2 * t);
       }
       const raw = sum * 0.14;
-      // Formant peak sweeps 350 Hz -> 2200 Hz across buffer position
+      // Formant peak sweeps 350 Hz -> 2200 Hz across buffer position (2x oversampled SVF for low-SR stability)
       const formantHz = 350 + 1850 * (0.5 - 0.5 * Math.cos(twoPi * normT));
-      const fCoeff = 2 * Math.sin((Math.PI * Math.min(sr * 0.4, formantHz)) / sr);
-      low += fCoeff * band;
-      const high = raw - low - 0.35 * band;
-      band += fCoeff * high;
+      const fCoeff = 2 * Math.sin((Math.PI * Math.min(sr * 0.4, formantHz)) / (sr * 2));
+      for (let os = 0; os < 2; os++) {
+        low += fCoeff * band;
+        const high = raw - low - 0.35 * band;
+        band += fCoeff * high;
+      }
       const edgeTaper = Math.min(1, t / 0.01, (duration - t) / 0.02);
       data[i] = Math.tanh(1.4 * (0.65 * low + 0.55 * band)) * edgeTaper;
     }
@@ -269,8 +273,10 @@ export function synthesizeGranularBank(bank: string, sampleRate = 44100): Float3
 
       // Synthesize formant-weighted harmonics directly for clean zero-noise vocal timbre
       let voice = 0;
+      const nyquistLimit = sr * 0.48;
       for (let h = 1; h <= 22; h++) {
         const fh = fA * h;
+        if (fh >= nyquistLimit) break;
         const d1 = (fh - f1) / 110;
         const d2 = (fh - f2) / 160;
         const d3 = (fh - f3) / 220;
@@ -282,6 +288,7 @@ export function synthesizeGranularBank(bank: string, sampleRate = 44100): Float3
       }
       for (let h = 1; h <= 14; h++) {
         const fh = fB * h;
+        if (fh >= nyquistLimit) break;
         const d1 = (fh - f1) / 120;
         const d2 = (fh - f2) / 170;
         const amp = 0.55 * (Math.exp(-0.5 * d1 * d1) + 0.5 * Math.exp(-0.5 * d2 * d2));

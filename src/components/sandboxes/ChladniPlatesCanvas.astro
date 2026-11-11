@@ -64,6 +64,8 @@ const labels = {
         <button 
           type="button"
           id="chladni-audio-btn"
+          data-label-on={labels.audioOn}
+          data-label-off={labels.audioOff}
           class="px-2 py-0.5 bg-[#ffe600] text-black font-black uppercase border border-black text-[10px] hover:bg-[#ff2a85] hover:text-white cursor-pointer"
         >
           {labels.audioOff}
@@ -393,14 +395,18 @@ const labels = {
         oscHarmonic.start();
         updateAudioFreq();
       }
-      if (audioCtx.state === 'suspended') audioCtx.resume();
+      if (audioCtx.state === 'suspended') {
+        void audioCtx.resume();
+      }
 
       isAudioOn = !isAudioOn;
       if (audioGain && audioCtx) {
         audioGain.gain.setTargetAtTime(isAudioOn ? 0.06 : 0, audioCtx.currentTime, 0.05);
       }
       if (audioBtn) {
-        audioBtn.textContent = isAudioOn ? '🔊 AUDIO: ON' : '🔇 AUDIO: OFF';
+        const labelOn = audioBtn.getAttribute('data-label-on') || '🔊 AUDIO: ON';
+        const labelOff = audioBtn.getAttribute('data-label-off') || '🔇 AUDIO: OFF';
+        audioBtn.textContent = isAudioOn ? labelOn : labelOff;
         audioBtn.className = isAudioOn
           ? 'px-2 py-0.5 bg-[#a3e635] text-black font-black uppercase border border-black text-[10px] cursor-pointer'
           : 'px-2 py-0.5 bg-[#ffe600] text-black font-black uppercase border border-black text-[10px] cursor-pointer';
@@ -543,16 +549,17 @@ const labels = {
       }
     }
 
-    canvas.addEventListener('pointerdown', (e: PointerEvent) => {
+    const onCanvasPointerDown = (e: PointerEvent) => {
       pointerActive = true;
       updatePointerFromEvent(e);
       updateAudioFreq();
-    });
-
-    canvas.addEventListener('pointermove', (e: PointerEvent) => {
+    };
+    const onCanvasPointerMove = (e: PointerEvent) => {
       if (!pointerActive) return;
       updatePointerFromEvent(e);
-    });
+    };
+    canvas.addEventListener('pointerdown', onCanvasPointerDown);
+    canvas.addEventListener('pointermove', onCanvasPointerMove);
 
     const endPointer = () => {
       if (!pointerActive) return;
@@ -566,10 +573,7 @@ const labels = {
     canvas.addEventListener('pointerleave', endPointer);
 
     // Plus Mode Integration (`sandbox:plus-toggle`)
-    const onPlusToggle = (e: Event) => {
-      const customEvt = e as CustomEvent<{ slug?: string; active?: boolean }>;
-      if (customEvt.detail?.slug && customEvt.detail.slug !== 'chladni-plates') return;
-      const active = Boolean(customEvt.detail?.active);
+    const applyPlusState = (active: boolean) => {
       plusBanner?.classList.toggle('hidden', !active);
       if (active) {
         plateGeometry = 'circular';
@@ -589,13 +593,26 @@ const labels = {
         updateAudioFreq();
       }
     };
+
+    const onPlusToggle = (e: Event) => {
+      if (e.target instanceof Node && e.target !== document && !container.contains(e.target)) return;
+      const customEvt = e as CustomEvent<{ slug?: string; active?: boolean; enabled?: boolean }>;
+      if (customEvt.detail?.slug && customEvt.detail.slug !== 'chladni-plates') return;
+      const active = typeof customEvt.detail?.active === 'boolean'
+        ? customEvt.detail.active
+        : Boolean(customEvt.detail?.enabled);
+      applyPlusState(active);
+    };
     window.addEventListener('sandbox:plus-toggle', onPlusToggle);
+    if (container.getAttribute('data-plus-active') === 'true') {
+      applyPlusState(true);
+    }
 
     // Resize (wrapper rect + DPR)
+    const hostEl = canvas!.parentElement || container;
     function resize() {
-      const host = canvas!.parentElement || container;
-      const rect = host?.getBoundingClientRect();
-      if (!rect) return;
+      const rect = hostEl?.getBoundingClientRect();
+      if (!rect || rect.width <= 0 || rect.height <= 0) return;
       const dpr = Math.min(window.devicePixelRatio || 1, 2);
       canvas!.width = Math.max(1, Math.round(rect.width * dpr));
       canvas!.height = Math.max(1, Math.round(rect.height * dpr));
@@ -604,6 +621,10 @@ const labels = {
     resize();
     onResize = resize;
     window.addEventListener('resize', onResize);
+    const resizeObserver = typeof ResizeObserver !== 'undefined' && hostEl
+      ? new ResizeObserver(() => resize())
+      : null;
+    resizeObserver?.observe(hostEl);
 
     function tracePlatePath(left: number, top: number, size: number) {
       ctx!.beginPath();
@@ -669,9 +690,9 @@ const labels = {
         settledVal.textContent = `${Math.round(settledRatio * 100)}%`;
       }
 
-      const w = canvas!.clientWidth || 0;
-      const h = canvas!.clientHeight || 0;
-      if (!w || !h) {
+      const w = canvas!.clientWidth;
+      const h = canvas!.clientHeight;
+      if (w <= 0 || h <= 0) {
         rafId = requestAnimationFrame(render);
         return;
       }
@@ -792,8 +813,9 @@ const labels = {
 
     const onKeyDown = (e: KeyboardEvent) => {
       if (e.key === 'Tab') {
+        if (e.ctrlKey || e.metaKey || e.altKey) return;
         const target = e.target as HTMLElement | null;
-        if (target && (target.tagName === 'INPUT' || target.tagName === 'TEXTAREA' || target.tagName === 'SELECT')) return;
+        if (target && (target.tagName === 'INPUT' || target.tagName === 'TEXTAREA' || target.tagName === 'SELECT' || target.isContentEditable)) return;
         e.preventDefault();
         toggleHud();
       }
@@ -801,23 +823,36 @@ const labels = {
     window.addEventListener('keydown', onKeyDown);
 
     const cleanup = () => {
-      if (rafId !== null) cancelAnimationFrame(rafId);
+      document.removeEventListener('astro:before-swap', cleanup);
+      isAudioOn = false;
+      if (rafId !== null) {
+        cancelAnimationFrame(rafId);
+        rafId = null;
+      }
       window.removeEventListener('keydown', onKeyDown);
       window.removeEventListener('sandbox:plus-toggle', onPlusToggle);
-      if (osc) { try { osc.disconnect(); } catch {} osc = null; }
-      if (oscHarmonic) { try { oscHarmonic.disconnect(); } catch {} oscHarmonic = null; }
-      if (harmGain) { try { harmGain.disconnect(); } catch {} harmGain = null; }
-      if (plateFilter) { try { plateFilter.disconnect(); } catch {} plateFilter = null; }
-      if (audioGain) { try { audioGain.disconnect(); } catch {} audioGain = null; }
-      if (plateLimiter) { try { plateLimiter.disconnect(); } catch {} plateLimiter = null; }
-      if (audioCtx) {
-        audioCtx.close().catch(() => {});
-        audioCtx = null;
-      }
+      canvas.removeEventListener('pointerdown', onCanvasPointerDown);
+      canvas.removeEventListener('pointermove', onCanvasPointerMove);
+      canvas.removeEventListener('pointerup', endPointer);
+      canvas.removeEventListener('pointercancel', endPointer);
+      canvas.removeEventListener('pointerleave', endPointer);
       if (onResize) {
         window.removeEventListener('resize', onResize);
         onResize = null;
       }
+      resizeObserver?.disconnect();
+      if (osc) { osc.stop(); osc.disconnect(); osc = null; }
+      if (oscHarmonic) { oscHarmonic.stop(); oscHarmonic.disconnect(); oscHarmonic = null; }
+      if (harmGain) { harmGain.disconnect(); harmGain = null; }
+      if (plateFilter) { plateFilter.disconnect(); plateFilter = null; }
+      if (audioGain) { audioGain.disconnect(); audioGain = null; }
+      if (plateLimiter) { plateLimiter.disconnect(); plateLimiter = null; }
+      const ctxToClose = audioCtx;
+      audioCtx = null;
+      if (ctxToClose && ctxToClose.state !== 'closed') {
+        void ctxToClose.close();
+      }
+      (container as any).__sandboxBooted = false;
     };
     document.addEventListener('astro:before-swap', cleanup, { once: true });
   }
