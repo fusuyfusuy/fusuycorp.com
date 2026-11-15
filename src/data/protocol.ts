@@ -84,6 +84,7 @@ export function buildAgentManifest() {
     emoji: m.comboEmoji,
     residential: Boolean(m.isResidential),
     accentColor: m.color,
+    ...(m.bio ? { bio: m.bio } : {}),
   }));
 
   return {

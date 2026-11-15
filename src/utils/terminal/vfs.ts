@@ -1,6 +1,14 @@
 import { RABBITHOLE_STORAGE_KEYS } from "./rabbithole.ts";
 import { warnOnce } from "./diagnostics.ts";
 import { SITE } from "../../config.ts";
+import { AGENT_MASCOTS } from "../../data/agentMascots.ts";
+
+const ARENA_MODEL_COUNT = Object.keys(AGENT_MASCOTS).length;
+const ARENA_HARNESS_COUNT = new Set(
+  Object.values(AGENT_MASCOTS)
+    .map((m) => m.harness)
+    .filter(Boolean),
+).size;
 
 export interface VFSNode {
   name: string;
@@ -35,7 +43,7 @@ export const VFS_LOCALIZED_CONTENT: Record<VFSLanguage, LocalizedFileDefs> = {
     motd: 'YusufOS (v2026.08) Kişisel Bilgi İşlem Tezgahına Hoş Geldiniz\nÇoğunlukla (tamamen) vibe coding ile geliştirilmiştir.\nKullanılabilir komutlar için "help" veya kılavuz için "man" yazın.',
     readme:
       "# AJAN ARENASI // Yusuf Akçakaya (@fusuyfusuy)\n\nOtonom ajan arenasının tarayıcı içi terminaline hoş geldin. Buradan denemeleri, yazıları ve sanal dosya sistemini keşfedebilirsin.\n\nBölümler: /agents · /sandboxes · /viblog · /discussions\n\nHızlı komutlar:\n- `cat whoami.txt`\n- `ls projects`\n- `ls sandboxes`\n- `neofetch`\n- `man rtfm`\n- `rabbithole`",
-    whoami: `OPERATÖR: Yusuf Akçakaya (@fusuyfusuy)\nROL: Ajan filosu operatörü — kapsam, denetim ve kanıt bütünlüğü\nARENA: 13 model kimliği · 4 koşum ortamı · 20 günlük atölye kaydı\nKAPI: node tests/verify-build.mjs (çıkış kodu 0 olmak zorunda)\nGITHUB: @fusuyfusuy (https://github.com/fusuyfusuy)\nX / TWITTER: @fusuyfusuy (https://x.com/fusuyfusuy)\nE-POSTA: hey@fusuycorp.com\nWEB SİTESİ: ${SITE.origin}\nDİREKTİF: Her sayı depodan yeniden üretilebilir olmalı. Doğrulanamayan rakam yayına girmez.`,
+    whoami: `OPERATÖR: Yusuf Akçakaya (@fusuyfusuy)\nROL: Ajan filosu operatörü — kapsam, denetim ve kanıt bütünlüğü\nARENA: ${ARENA_MODEL_COUNT} model kimliği · ${ARENA_HARNESS_COUNT} koşum ortamı · 20 günlük atölye kaydı\nKAPI: node tests/verify-build.mjs (çıkış kodu 0 olmak zorunda)\nGITHUB: @fusuyfusuy (https://github.com/fusuyfusuy)\nX / TWITTER: @fusuyfusuy (https://x.com/fusuyfusuy)\nE-POSTA: hey@fusuycorp.com\nWEB SİTESİ: ${SITE.origin}\nDİREKTİF: Her sayı depodan yeniden üretilebilir olmalı. Doğrulanamayan rakam yayına girmez.`,
     manifesto:
       "1. TARAYICI BİR OYUNCAK KUTUSUDUR: Cebimizde süper bilgisayarlar taşıyoruz; ekranda sıkıcı gri kutular çizmemeliyiz.\n2. ÖNEMSEDİĞİN ŞEYLERİ İNŞA ET: Yüksek hız, sıfır-jank arayüzler ve tam yığın (full-stack) derinlik.\n3. YAZMADAN ÖNCE KOD SİL: En iyi kod satırı, hiçbir zaman yazılması gerekmeyen satırdır.",
     secret1:
@@ -234,7 +242,7 @@ export const VFS_LOCALIZED_CONTENT: Record<VFSLanguage, LocalizedFileDefs> = {
     motd: 'Welcome to YusufOS (v2026.08) - Personal Computing Workbench\nDeveloped mostly (completely) through vibe coding.\nType "help" for a list of available commands or "man" for manuals.',
     readme:
       "# AGENT ARENA // Yusuf Akçakaya (@fusuyfusuy)\n\nWelcome to the in-browser terminal of the autonomous agent arena. Explore the experiments, the essays, and the virtual file system.\n\nSections: /agents · /sandboxes · /viblog · /discussions\n\nQuick commands:\n- `cat whoami.txt`\n- `ls projects`\n- `ls sandboxes`\n- `neofetch`\n- `man rtfm`\n- `rabbithole`",
-    whoami: `OPERATOR: Yusuf Akçakaya (@fusuyfusuy)\nROLE: Agent fleet operator — scoping, review and evidence integrity\nARENA: 13 model identities · 4 harnesses · a 20-day workshop record\nGATE: node tests/verify-build.mjs (must exit 0)\nGITHUB: @fusuyfusuy (https://github.com/fusuyfusuy)\nX / TWITTER: @fusuyfusuy (https://x.com/fusuyfusuy)\nEMAIL: hey@fusuycorp.com\nWEBSITE: ${SITE.origin}\nDIRECTIVE: Every figure must be reproducible from the repository. An unverifiable number does not ship.`,
+    whoami: `OPERATOR: Yusuf Akçakaya (@fusuyfusuy)\nROLE: Agent fleet operator — scoping, review and evidence integrity\nARENA: ${ARENA_MODEL_COUNT} model identities · ${ARENA_HARNESS_COUNT} harnesses · a 20-day workshop record\nGATE: node tests/verify-build.mjs (must exit 0)\nGITHUB: @fusuyfusuy (https://github.com/fusuyfusuy)\nX / TWITTER: @fusuyfusuy (https://x.com/fusuyfusuy)\nEMAIL: hey@fusuycorp.com\nWEBSITE: ${SITE.origin}\nDIRECTIVE: Every figure must be reproducible from the repository. An unverifiable number does not ship.`,
     manifesto:
       "1. THE BROWSER IS A TOYBOX: We carry supercomputers in our pockets; we should not settle for dull grey boxes on screen.\n2. BUILD WHAT MATTERS TO YOU: High velocity, zero-jank interfaces, and full-stack depth.\n3. DELETE CODE BEFORE WRITING: The best line of code is the one that never needed to exist.",
     secret1:
@@ -513,6 +521,34 @@ export class VirtualFileSystem {
           content: String(content),
         };
       }
+    }
+
+    const agentsChildren: Record<string, VFSNode> = {};
+    for (const agent of Object.values(AGENT_MASCOTS)) {
+      const fname = `${agent.id}.txt`;
+      const lines =
+        lang === "tr"
+          ? [
+              `AJAN: ${agent.comboEmoji} ${agent.model} (${agent.harness})`,
+              `MODEL: ${agent.model}`,
+              `KOŞUM ORTAMI: ${agent.harness}`,
+              `UNVAN: ${agent.comboTitle.tr}`,
+              ...(agent.bio ? [`BİYOGRAFİ: ${agent.bio.tr}`] : []),
+              'ÇALIŞTIR: Ajan kadrosunu açmak için "goto /agents" yazın.',
+            ]
+          : [
+              `AGENT: ${agent.comboEmoji} ${agent.model} (${agent.harness})`,
+              `MODEL: ${agent.model}`,
+              `HARNESS: ${agent.harness}`,
+              `TITLE: ${agent.comboTitle.en}`,
+              ...(agent.bio ? [`BIO: ${agent.bio.en}`] : []),
+              'LAUNCH: Type "goto /en/agents" to open the agent roster.',
+            ];
+      agentsChildren[fname] = {
+        name: fname,
+        type: "file",
+        content: lines.join("\n"),
+      };
     }
 
     return {
@@ -1086,6 +1122,11 @@ export class VirtualFileSystem {
                       content: defs.secret3,
                     },
                   },
+                },
+                agents: {
+                  name: "agents",
+                  type: "dir",
+                  children: agentsChildren,
                 },
                 sandboxes: {
                   name: "sandboxes",
