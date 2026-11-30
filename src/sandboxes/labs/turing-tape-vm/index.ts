@@ -426,7 +426,20 @@ function createTuringInstance(host: SandboxHostApi): SandboxPluginInstance {
         }
       }
 
-      // Advance main Turing VM
+      // Advance main Turing VM.
+      // When paused, update() is only invoked by HUD ⏭ STEP (host.stepOnce()):
+      // always advance by exactly 1 deterministic transition regardless of speedIdx/warp.
+      if (host.isPaused()) {
+        warping = false;
+        slowAccum = 0;
+        runVmSteps(1);
+        if (camera.followHead && !draggingTape) {
+          camera.centerCell = vm.head;
+        }
+        syncTelemetry();
+        return;
+      }
+
       if (warping) {
         const remaining = warpTargetCap - vm.stepCount;
         if (remaining <= 0) {
