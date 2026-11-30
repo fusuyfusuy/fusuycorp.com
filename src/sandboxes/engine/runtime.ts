@@ -106,11 +106,14 @@ export function mountSandbox(
     (canvasWrapper ?? container).appendChild(stageSlot);
   }
 
-  // Configure stage slot & canvas visibility by backend / stageSlotMode
+  // Configure stage slot placement & canvas visibility by backend / stageSlotMode
   const slotMode = plugin.stageSlotMode ?? (plugin.backend === 'dom' ? 'full' : 'hidden');
   if (plugin.backend === 'dom') {
     if (canvas) canvas.classList.add('hidden');
-    if (canvasWrapper) canvasWrapper.classList.remove('overflow-hidden');
+    if (canvasWrapper) {
+      canvasWrapper.classList.remove('overflow-hidden');
+      if (stageSlot.parentElement !== canvasWrapper) canvasWrapper.appendChild(stageSlot);
+    }
     stageSlot.className = 'w-full h-full overflow-y-auto p-4 sm:p-6';
   } else {
     if (canvas) {
@@ -126,10 +129,22 @@ export function mountSandbox(
       canvas.className = `w-full h-full block touch-none ${cursorClass}`;
     }
     if (slotMode === 'overlay') {
+      if (canvasWrapper && stageSlot.parentElement !== canvasWrapper) {
+        canvasWrapper.appendChild(stageSlot);
+      }
       stageSlot.className = 'absolute inset-0 pointer-events-none z-10';
     } else if (slotMode === 'bottom') {
+      // Mount as direct child of container after .sandbox-canvas-wrapper so overflow-hidden never clips it
+      if (canvasWrapper && canvasWrapper.parentElement === container) {
+        canvasWrapper.after(stageSlot);
+      } else if (stageSlot.parentElement !== container) {
+        container.appendChild(stageSlot);
+      }
       stageSlot.className = 'w-full border-t-2 border-black bg-[#0b0d12] text-white p-3 font-mono text-xs';
     } else if (slotMode === 'full') {
+      if (canvasWrapper && stageSlot.parentElement !== canvasWrapper) {
+        canvasWrapper.appendChild(stageSlot);
+      }
       stageSlot.className = 'w-full h-full overflow-y-auto';
     } else {
       stageSlot.className = 'hidden';
@@ -216,6 +231,7 @@ export function mountSandbox(
 
   let hud: HudController | null = null;
   let instance: SandboxPluginInstance | null = null;
+  let rebindStageInput: (() => void) | null = null;
 
   function addTrackedListener(
     target: EventTarget,
@@ -325,6 +341,8 @@ export function mountSandbox(
       if (ctx2d) return ctx2d;
       if (!canvas) return null;
       // Replacing canvas guarantees clean 2D context even if WebGL failed after partial init
+      gl = null;
+      glVersion = 0;
       const fresh = canvas.cloneNode(false) as HTMLCanvasElement;
       canvas.replaceWith(fresh);
       canvas = fresh;
@@ -334,6 +352,8 @@ export function mountSandbox(
         canvas.height = size.pixelHeight;
         ctx2d.setTransform(size.dpr, 0, 0, size.dpr, 0, 0);
       }
+      // Rebind pointer/wheel listeners onto the replacement canvas element
+      rebindStageInput?.();
       return ctx2d;
     },
 
@@ -678,58 +698,73 @@ export function mountSandbox(
       let dragging = false;
       let lastMoveMs = 0;
 
+      const engagementCleanups: Array<() => void> = [];
+      let engagementIntervalId = 0;
+
+      const teardownEngagement = () => {
+        if (engagementIntervalId) {
+          host.clearInterval(engagementIntervalId);
+          engagementIntervalId = 0;
+        }
+        for (const fn of engagementCleanups) fn();
+        engagementCleanups.length = 0;
+      };
+
       const addScore = (pts: number) => {
         if (unlocked || disposed) return;
         score += pts;
         if (score >= threshold) {
           unlocked = true;
+          teardownEngagement();
           safeStorageSet(sessionKey, 'true', slug);
           window.dispatchEvent(new CustomEvent('terminal-confetti'));
           onUnlock();
         }
       };
 
-      addTrackedListener(
-        container,
-        'pointerdown',
-        () => {
-          dragging = true;
-          addScore(15);
-        },
-        { passive: true }
+      engagementCleanups.push(
+        addTrackedListener(
+          container,
+          'pointerdown',
+          () => {
+            dragging = true;
+            addScore(15);
+          },
+          { passive: true }
+        ),
+        addTrackedListener(window, 'pointerup', () => {
+          dragging = false;
+        }),
+        addTrackedListener(
+          container,
+          'pointermove',
+          () => {
+            if (!dragging) return;
+            const now = performance.now();
+            if (now - lastMoveMs >= 60) {
+              lastMoveMs = now;
+              addScore(2);
+            }
+          },
+          { passive: true }
+        ),
+        addTrackedListener(
+          container,
+          'click',
+          (ev) => {
+            const target = ev.target as HTMLElement | null;
+            if (target?.closest('button')) addScore(15);
+          },
+          { passive: true }
+        ),
+        addTrackedListener(
+          container,
+          'input',
+          () => addScore(15),
+          { passive: true }
+        )
       );
-      addTrackedListener(window, 'pointerup', () => {
-        dragging = false;
-      });
-      addTrackedListener(
-        container,
-        'pointermove',
-        () => {
-          if (!dragging) return;
-          const now = performance.now();
-          if (now - lastMoveMs >= 60) {
-            lastMoveMs = now;
-            addScore(2);
-          }
-        },
-        { passive: true }
-      );
-      addTrackedListener(
-        container,
-        'click',
-        (ev) => {
-          const target = ev.target as HTMLElement | null;
-          if (target?.closest('button')) addScore(15);
-        },
-        { passive: true }
-      );
-      addTrackedListener(
-        container,
-        'input',
-        () => addScore(15),
-        { passive: true }
-      );
-      trackedInterval(() => {
+      engagementIntervalId = trackedInterval(() => {
         if (dragging) addScore(5);
       }, 1000);
     };
@@ -797,10 +832,11 @@ export function mountSandbox(
   addTrackedListener(window, 'resize', measureAndResize);
 
   /* ── Unified Pointer, Wheel & Keyboard Input ────────────────────────────── */
-  const inputTarget = canvas && plugin.backend !== 'dom' ? canvas : container;
+  const getInputTarget = (): HTMLElement => (canvas && plugin.backend !== 'dom' ? canvas : container);
 
   const updatePointerCoords = (e: PointerEvent) => {
-    const rect = inputTarget.getBoundingClientRect();
+    const target = getInputTarget();
+    const rect = target.getBoundingClientRect();
     const w = Math.max(1, rect.width);
     const h = Math.max(1, rect.height);
     const nextX = e.clientX - rect.left;
@@ -820,37 +856,95 @@ export function mountSandbox(
     pointer.metaKey = e.metaKey;
   };
 
-  addTrackedListener(inputTarget, 'pointerdown', (ev) => {
-    const e = ev as PointerEvent;
-    updatePointerCoords(e);
-    pointer.dx = 0;
-    pointer.dy = 0;
-    pointer.down = true;
-    pointer.inside = true;
-    if (typeof inputTarget.setPointerCapture === 'function') {
-      try {
-        inputTarget.setPointerCapture(e.pointerId);
-      } catch (err) {
-        warnOnce(`ptr-capture-${slug}`, 'setPointerCapture failed', err);
-      }
-    }
-    try {
-      instance?.onPointerDown?.({ ...pointer });
-    } catch (err) {
-      warnOnce(`plugin-pdown-${slug}`, 'Plugin onPointerDown threw', err);
-    }
-  });
+  let stageInputCleanups: Array<() => void> = [];
 
-  addTrackedListener(inputTarget, 'pointermove', (ev) => {
-    const e = ev as PointerEvent;
-    updatePointerCoords(e);
-    pointer.inside = true;
-    try {
-      instance?.onPointerMove?.({ ...pointer });
-    } catch (err) {
-      warnOnce(`plugin-pmove-${slug}`, 'Plugin onPointerMove threw', err);
+  const bindStageInput = () => {
+    for (const fn of stageInputCleanups) fn();
+    stageInputCleanups = [];
+    if (disposed) return;
+
+    const target = getInputTarget();
+
+    stageInputCleanups.push(
+      addTrackedListener(target, 'pointerdown', (ev) => {
+        const e = ev as PointerEvent;
+        updatePointerCoords(e);
+        pointer.dx = 0;
+        pointer.dy = 0;
+        pointer.down = true;
+        pointer.inside = true;
+        if (typeof target.setPointerCapture === 'function') {
+          try {
+            target.setPointerCapture(e.pointerId);
+          } catch (err) {
+            warnOnce(`ptr-capture-${slug}`, 'setPointerCapture failed', err);
+          }
+        }
+        try {
+          instance?.onPointerDown?.({ ...pointer });
+        } catch (err) {
+          warnOnce(`plugin-pdown-${slug}`, 'Plugin onPointerDown threw', err);
+        }
+      }),
+      addTrackedListener(target, 'pointermove', (ev) => {
+        const e = ev as PointerEvent;
+        updatePointerCoords(e);
+        pointer.inside = true;
+        try {
+          instance?.onPointerMove?.({ ...pointer });
+        } catch (err) {
+          warnOnce(`plugin-pmove-${slug}`, 'Plugin onPointerMove threw', err);
+        }
+      }),
+      addTrackedListener(target, 'pointerleave', (ev) => {
+        const e = ev as PointerEvent;
+        updatePointerCoords(e);
+        pointer.inside = false;
+        try {
+          instance?.onPointerLeave?.({ ...pointer });
+        } catch (err) {
+          warnOnce(`plugin-pleave-${slug}`, 'Plugin onPointerLeave threw', err);
+        }
+      })
+    );
+
+    if (instance?.onWheel) {
+      stageInputCleanups.push(
+        addTrackedListener(
+          target,
+          'wheel',
+          (ev) => {
+            const e = ev as WheelEvent;
+            const rect = target.getBoundingClientRect();
+            const w = Math.max(1, rect.width);
+            const h = Math.max(1, rect.height);
+            const x = e.clientX - rect.left;
+            const y = e.clientY - rect.top;
+            const wheelData: WheelInput = {
+              x,
+              y,
+              u: clampFinite(x / w, 0, 1, 0.5),
+              v: clampFinite(y / h, 0, 1, 0.5),
+              deltaX: e.deltaX,
+              deltaY: e.deltaY,
+              ctrlKey: e.ctrlKey,
+              shiftKey: e.shiftKey,
+            };
+            e.preventDefault();
+            try {
+              instance?.onWheel?.(wheelData);
+            } catch (err) {
+              warnOnce(`plugin-wheel-${slug}`, 'Plugin onWheel threw', err);
+            }
+          },
+          { passive: false }
+        )
+      );
     }
-  });
+  };
+
+  rebindStageInput = bindStageInput;
+  bindStageInput();
 
   const handlePointerUp = (ev: Event) => {
     const e = ev as PointerEvent;
@@ -866,49 +960,6 @@ export function mountSandbox(
 
   addTrackedListener(window, 'pointerup', handlePointerUp);
   addTrackedListener(window, 'pointercancel', handlePointerUp);
-
-  addTrackedListener(inputTarget, 'pointerleave', (ev) => {
-    const e = ev as PointerEvent;
-    updatePointerCoords(e);
-    pointer.inside = false;
-    try {
-      instance?.onPointerLeave?.({ ...pointer });
-    } catch (err) {
-      warnOnce(`plugin-pleave-${slug}`, 'Plugin onPointerLeave threw', err);
-    }
-  });
-
-  if (instance?.onWheel) {
-    addTrackedListener(
-      inputTarget,
-      'wheel',
-      (ev) => {
-        const e = ev as WheelEvent;
-        const rect = inputTarget.getBoundingClientRect();
-        const w = Math.max(1, rect.width);
-        const h = Math.max(1, rect.height);
-        const x = e.clientX - rect.left;
-        const y = e.clientY - rect.top;
-        const wheelData: WheelInput = {
-          x,
-          y,
-          u: clampFinite(x / w, 0, 1, 0.5),
-          v: clampFinite(y / h, 0, 1, 0.5),
-          deltaX: e.deltaX,
-          deltaY: e.deltaY,
-          ctrlKey: e.ctrlKey,
-          shiftKey: e.shiftKey,
-        };
-        e.preventDefault();
-        try {
-          instance?.onWheel?.(wheelData);
-        } catch (err) {
-          warnOnce(`plugin-wheel-${slug}`, 'Plugin onWheel threw', err);
-        }
-      },
-      { passive: false }
-    );
-  }
 
   addTrackedListener(window, 'keydown', (ev) => {
     const e = ev as KeyboardEvent;
@@ -1081,6 +1132,9 @@ export function mountSandbox(
     }
     container.classList.remove('sandbox-fullscreen-fallback');
     document.body.classList.remove('overflow-hidden');
+
+    rebindStageInput = null;
+    stageInputCleanups.length = 0;
 
     for (const fn of cleanups) {
       try {

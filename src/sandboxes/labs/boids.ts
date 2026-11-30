@@ -9,7 +9,7 @@
  * - Optional Nyquist-clamped WebAudio polarization chimes via host.audio
  */
 
-import { clampFinite } from '../engine/diagnostics.ts';
+import { clampFinite, warnOnce } from '../engine/diagnostics.ts';
 import type { ControlSpec, PointerInput, SandboxHostApi, SandboxPlugin } from '../engine/types.ts';
 
 type CursorTool = 'predator' | 'food' | 'scatter' | 'obstacle';
@@ -283,6 +283,16 @@ const boidsPlugin: SandboxPlugin = {
 
       osc.connect(env);
       env.connect(host.audio.masterGain);
+      osc.onended = () => {
+        try {
+          osc.disconnect();
+          env.disconnect();
+        } catch (err) {
+          warnOnce('boids-chime-end', 'Chime node disconnect failed onended', err);
+        }
+        host.audio.untrackNode(osc);
+        host.audio.untrackNode(env);
+      };
       osc.start(now);
       osc.stop(now + 0.3);
     }
@@ -365,16 +375,30 @@ const boidsPlugin: SandboxPlugin = {
           case 'trails':
             trails = Boolean(value);
             break;
-          case 'tool':
-            tool = String(value) as CursorTool;
-            break;
-          case 'regime':
-            plusRegime = String(value) as Exclude<BoidRegime, 'standard'>;
-            if (host.isPlus()) {
-              activeRegime = plusRegime;
-              reseed();
+          case 'tool': {
+            const rawTool = String(value);
+            if (rawTool === 'predator' || rawTool === 'food' || rawTool === 'scatter' || rawTool === 'obstacle') {
+              tool = rawTool;
             }
             break;
+          }
+          case 'regime': {
+            const rawRegime = String(value);
+            if (
+              rawRegime === 'starlings' ||
+              rawRegime === 'hawkhunt' ||
+              rawRegime === 'abyssal' ||
+              rawRegime === 'thermal' ||
+              rawRegime === 'multibiome'
+            ) {
+              plusRegime = rawRegime;
+              if (host.isPlus()) {
+                activeRegime = plusRegime;
+                reseed();
+              }
+            }
+            break;
+          }
         }
       },
 
