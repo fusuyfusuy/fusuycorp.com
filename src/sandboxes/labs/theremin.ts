@@ -57,13 +57,26 @@ function midiToHz(midi: number): number {
   return 440 * Math.pow(2, (midi - 69) / 12);
 }
 
+const VALID_WAVEFORMS = new Set<OscillatorType>(['sine', 'triangle', 'sawtooth', 'square']);
+const VALID_PLUS_REGIMES = new Set<Exclude<ThereminRegime, 'standard'>>([
+  'clara',
+  'choir',
+  'cyberfm',
+  'subdrone',
+]);
+
+function isValidScale(value: string): value is ScaleId {
+  return Object.prototype.hasOwnProperty.call(SCALES, value);
+}
+
 function quantizePitch(u: number, scaleId: ScaleId): { hz: number; note: string; cents: number } {
   const norm = clampFinite(u, 0, 1, 0.5);
   const rawMidi = MIN_MIDI + norm * (MAX_MIDI - MIN_MIDI);
+  const scaleDef = isValidScale(scaleId) ? SCALES[scaleId] : SCALES.free;
 
   let targetMidi = rawMidi;
-  if (scaleId !== 'free') {
-    const intervals = SCALES[scaleId].intervals;
+  if (scaleDef.id !== 'free') {
+    const intervals = scaleDef.intervals;
     let bestMidi = Math.round(rawMidi);
     let bestDist = Infinity;
     const baseOct = Math.floor(rawMidi / 12) * 12;
@@ -435,17 +448,25 @@ const thereminPlugin: SandboxPlugin = {
 
       onControl(id, value) {
         switch (id) {
-          case 'scale':
-            scale = String(value) as ScaleId;
-            if (pointerSnapshot.inside) updateTargetsFromPointer(pointerSnapshot);
-            break;
-          case 'regime':
-            plusRegime = String(value) as Exclude<ThereminRegime, 'standard'>;
-            if (host.isPlus()) {
-              activeRegime = plusRegime;
-              syncRigMode();
+          case 'scale': {
+            const raw = String(value);
+            if (isValidScale(raw)) {
+              scale = raw;
+              if (pointerSnapshot.inside) updateTargetsFromPointer(pointerSnapshot);
             }
             break;
+          }
+          case 'regime': {
+            const raw = String(value) as Exclude<ThereminRegime, 'standard'>;
+            if (VALID_PLUS_REGIMES.has(raw)) {
+              plusRegime = raw;
+              if (host.isPlus()) {
+                activeRegime = plusRegime;
+                syncRigMode();
+              }
+            }
+            break;
+          }
           case 'glideMs':
             glideMs = clampFinite(value, 5, 300, 35);
             break;
@@ -474,7 +495,7 @@ const thereminPlugin: SandboxPlugin = {
       },
 
       onPreset(controlId, presetId) {
-        if (controlId === 'waveform') {
+        if (controlId === 'waveform' && VALID_WAVEFORMS.has(presetId as OscillatorType)) {
           waveform = presetId as OscillatorType;
           syncRigMode();
           host.setReadout('timbre', waveform.toUpperCase(), 'lime');
@@ -600,7 +621,8 @@ const thereminPlugin: SandboxPlugin = {
         ctx.fillRect(0, 0, width, height);
 
         // Pitch rail grid for active scale notes
-        const intervals = SCALES[scale].intervals;
+        const scaleDef = isValidScale(scale) ? SCALES[scale] : SCALES.free;
+        const intervals = scaleDef.intervals;
         const span = MAX_MIDI - MIN_MIDI;
         ctx.font = '700 10px "JetBrains Mono", monospace';
         ctx.textAlign = 'center';

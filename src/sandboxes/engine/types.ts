@@ -285,6 +285,8 @@ export interface AudioKit {
   toggleMute: () => boolean;
   /** Register an AudioNode for automatic disconnect/stop on teardown. */
   trackNode: <T extends AudioNode>(node: T) => T;
+  /** Remove a finished one-shot AudioNode from the teardown registry. */
+  untrackNode: (node: AudioNode) => void;
   /** Register a custom voice/cleanup callback executed on teardown. */
   trackCleanup: (fn: () => void) => () => void;
   /** Create a Nyquist-clamped OscillatorNode already tracked for teardown. */

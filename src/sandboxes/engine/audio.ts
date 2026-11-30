@@ -198,6 +198,10 @@ export function createAudioKit(slug: string, initialVolume = 0.7): AudioKit {
       return node;
     },
 
+    untrackNode(node: AudioNode): void {
+      trackedNodes.delete(node);
+    },
+
     trackCleanup(fn: () => void): () => void {
       if (disposed) {
         try {

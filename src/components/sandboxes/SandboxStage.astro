@@ -134,26 +134,45 @@ const hasNoPlusNotice = Boolean(!isPlusAvailable && plusCfg?.hasNoPlusNotice);
   import { mountSandbox } from '../../sandboxes/engine/runtime';
   import { warnOnce, formatError } from '../../sandboxes/engine/diagnostics';
   import { getSandboxLoader, getSandboxManifest } from '../../sandboxes/registry';
-  import type { Locale } from '../../sandboxes/engine/types';
+  import type { Locale, MountedSandboxHandle } from '../../sandboxes/engine/types';
+
+  interface GreenroomStageEl extends HTMLElement {
+    __greenroomHandle?: MountedSandboxHandle;
+  }
+
+  let swapEpoch = 0;
+  const bootingEpoch = new WeakMap<HTMLElement, number>();
+  let listenersBound = false;
 
   async function bootGreenroomStages() {
-    const stages = document.querySelectorAll<HTMLElement>('[data-greenroom-stage]');
+    const epoch = swapEpoch;
+    const stages = document.querySelectorAll<GreenroomStageEl>('[data-greenroom-stage]');
+
     for (const stage of stages) {
       const slug = stage.dataset.sandboxSlug;
       if (!slug) continue;
+
+      // Deduplicate: skip if already mounted & live, or already booting in this swap epoch
+      if (stage.__greenroomHandle && !stage.__greenroomHandle.isDisposed()) continue;
+      if (bootingEpoch.get(stage) === epoch) continue;
+      bootingEpoch.set(stage, epoch);
+
       const locale: Locale = stage.dataset.sandboxLocale === 'en' ? 'en' : 'tr';
       const loader = getSandboxLoader(slug);
       if (!loader) {
         warnOnce(`stage-missing-loader-${slug}`, `No Greenroom loader registered for "${slug}"`);
+        bootingEpoch.delete(stage);
         continue;
       }
 
       try {
         const mod = await loader();
-        if (!stage.isConnected) continue;
+        if (epoch !== swapEpoch || !stage.isConnected) continue;
+        if (stage.__greenroomHandle && !stage.__greenroomHandle.isDisposed()) continue;
         const manifest = getSandboxManifest(slug);
         mountSandbox(stage, mod.default, { locale, manifest });
       } catch (err) {
+        if (epoch !== swapEpoch) continue;
         warnOnce(`stage-boot-${slug}`, `Failed to load sandbox plugin "${slug}"`, err);
         const slot = stage.querySelector<HTMLElement>('[data-greenroom-stage-slot]');
         if (slot) {
@@ -161,12 +180,24 @@ const hasNoPlusNotice = Boolean(!isPlusAvailable && plusCfg?.hasNoPlusNotice);
             'absolute inset-0 flex items-center justify-center p-6 bg-black/90 text-[#ff2a85] font-mono text-xs z-30';
           slot.textContent = `[SANDBOX BOOT ERROR // ${slug}]: ${formatError(err)}`;
         }
+      } finally {
+        if (bootingEpoch.get(stage) === epoch) {
+          bootingEpoch.delete(stage);
+        }
       }
     }
   }
 
+  if (!listenersBound) {
+    listenersBound = true;
+    document.addEventListener('astro:before-swap', () => {
+      swapEpoch += 1;
+    });
+    document.addEventListener('astro:page-load', () => {
+      void bootGreenroomStages();
+    });
+  }
+
+  // Fallback for initial load if astro:page-load does not fire (e.g. without ClientRouter)
   void bootGreenroomStages();
-  document.addEventListener('astro:page-load', () => {
-    void bootGreenroomStages();
-  });
 </script>
