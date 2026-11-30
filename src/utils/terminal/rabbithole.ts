@@ -1,4 +1,5 @@
 import { SITE } from "../../config.ts";
+import { SANDBOX_COUNT } from "../../sandboxes/registry.ts";
 export type GameState =
   "idle" | "stage1_cipher" | "stage2_interrogation" | "stage3_ast_breach";
 import { getTerminalDifficulty } from "./difficulty.ts";
@@ -688,7 +689,7 @@ export class RabbitholeGame {
       },
       {
         title: "SORU 5 (Canvas & WebAudio DSP Zero-Jank)",
-        q: "YusufOS içindeki 32 kum havuzu simülasyonu nasıl takılmasız 60 FPS performans sağlar?",
+        q: `YusufOS içindeki ${SANDBOX_COUNT} kum havuzu simülasyonu nasıl takılmasız 60 FPS performans sağlar?`,
         opts: [
           "[A] Her 16 milisaniyede bir çalışan ağır React DOM güncellemeleriyle",
           "[B] Ham TypedArray'ler (Float32Array), saf Canvas2D/WebGL döngüleri ve sıcak karelerde sıfır çöp toplama (GC)",
@@ -754,7 +755,7 @@ export class RabbitholeGame {
       },
       {
         title: "QUESTION 5 (Canvas & WebAudio DSP Zero-Jank)",
-        q: "How do the 32 sandbox simulations in YusufOS achieve stutter-free 60 FPS performance?",
+        q: `How do the ${SANDBOX_COUNT} sandbox simulations in YusufOS achieve stutter-free 60 FPS performance?`,
         opts: [
           "[A] Heavy React DOM reconciliation cycles every 16ms",
           "[B] Raw TypedArrays (Float32Array), pure Canvas2D/WebGL loops, and zero GC allocations in hot frames",

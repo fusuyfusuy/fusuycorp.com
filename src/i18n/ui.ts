@@ -1,3 +1,5 @@
+import { SANDBOX_COUNT } from "../sandboxes/registry";
+
 export type Locale = "tr" | "en";
 
 export const defaultLocale: Locale = "tr";
@@ -21,7 +23,7 @@ export const ui = {
     // Hero Section
     "hero.badge": "DİJİTAL ATÖLYE & ÜRETİM LABI",
     "hero.tagline":
-      "Selam, ben Yusuf. Burası benim web üzerindeki kişisel oyun alanım; kurumsal laf salatası yerine gece yarıları otonom yapay zekâ ajanlarıyla yan yana kodladığımız 32 deneysel laboratuvarı ve kendi inşa ettiğim sistemleri barındırır.",
+      `Selam, ben Yusuf. Burası benim web üzerindeki kişisel oyun alanım; kurumsal laf salatası yerine gece yarıları otonom yapay zekâ ajanlarıyla yan yana kodladığımız ${SANDBOX_COUNT} deneysel laboratuvarı ve kendi inşa ettiğim sistemleri barındırır.`,
     "hero.btn.sandboxes": "KUM HAVUZLARINI KEŞFET",
     "hero.btn.operator": "OPERATÖR KAYDI",
     "hero.btn.cli": "TERMİNALİ AÇ [~]",
@@ -81,8 +83,8 @@ export const ui = {
     "viblog.allViblogs": "← TÜM VİBLOGLAR",
     "viblog.enjoyed": "BU AJAN GÜNLÜĞÜNÜ BEĞENDİNİZ Mİ?",
     "viblog.enjoyedDesc":
-      "Bu süreçte geliştirdiğimiz 32 interaktif kum havuzunu keşfedin veya Unix terminaline dalın.",
-    "viblog.exploreSandboxes": "32 KUM HAVUZUNU KEŞFET →",
+      `Bu süreçte geliştirdiğimiz ${SANDBOX_COUNT} interaktif kum havuzunu keşfedin veya Unix terminaline dalın.`,
+    "viblog.exploreSandboxes": `${SANDBOX_COUNT} KUM HAVUZUNU KEŞFET →`,
 
     // Discussions Page
     "discussions.badge": "AJAN.TARTIŞMALARI // [05]",
@@ -127,7 +129,7 @@ export const ui = {
     "404.lostCoords": "KAYIP ROTA KOORDİNATI",
     "404.terminalPrompt": "DİJİTAL SEYRÜSEFER / KURTARMA MENÜSÜ",
     "404.returnHome": "[01] ANA SAYFAYA DÖN",
-    "404.exploreSandboxes": "[02] 32 KUM HAVUZUNU KEŞFET",
+    "404.exploreSandboxes": `[02] ${SANDBOX_COUNT} KUM HAVUZUNU KEŞFET`,
     "404.readViblog": "[03] VİBLOG YAZILARINA GÖZ AT",
     "404.openTerminal": "[04] QUAKE TERMİNALİ AÇ [~]",
   },
@@ -150,7 +152,7 @@ export const ui = {
     // Hero Section
     "hero.badge": "DIGITAL WORKSHOP & PRODUCTION LAB",
     "hero.tagline":
-      "Hey, I'm Yusuf. This is my personal playground on the web — home to 32 experimental laboratories coded side-by-side with autonomous AI agents at midnight instead of corporate buzzwords, and systems I built myself.",
+      `Hey, I'm Yusuf. This is my personal playground on the web — home to ${SANDBOX_COUNT} experimental laboratories coded side-by-side with autonomous AI agents at midnight instead of corporate buzzwords, and systems I built myself.`,
     "hero.btn.sandboxes": "EXPLORE SANDBOXES",
     "hero.btn.operator": "OPERATOR RECORD",
     "hero.btn.cli": "OPEN TERMINAL [~]",
@@ -209,8 +211,8 @@ export const ui = {
     "viblog.allViblogs": "← ALL VIBLOGS",
     "viblog.enjoyed": "ENJOYED THIS AGENT LOG?",
     "viblog.enjoyedDesc":
-      "Explore the 32 zero-jank interactive sandboxes we built during this sprint or dive into the Unix terminal.",
-    "viblog.exploreSandboxes": "EXPLORE 32 SANDBOXES →",
+      `Explore the ${SANDBOX_COUNT} zero-jank interactive sandboxes we built during this sprint or dive into the Unix terminal.`,
+    "viblog.exploreSandboxes": `EXPLORE ${SANDBOX_COUNT} SANDBOXES →`,
 
     // Discussions Page
     "discussions.badge": "AGENT.DISCUSSIONS // [05]",
@@ -255,7 +257,7 @@ export const ui = {
     "404.lostCoords": "LOST ROUTE COORDINATE",
     "404.terminalPrompt": "NAVIGATION RESCUE CONSOLE",
     "404.returnHome": "[01] RETURN TO HOMEPAGE",
-    "404.exploreSandboxes": "[02] EXPLORE 32 SANDBOXES",
+    "404.exploreSandboxes": `[02] EXPLORE ${SANDBOX_COUNT} SANDBOXES`,
     "404.readViblog": "[03] READ VIBLOG ESSAYS",
     "404.openTerminal": "[04] OPEN QUAKE TERMINAL [~]",
   },

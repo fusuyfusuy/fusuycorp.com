@@ -5,6 +5,7 @@ import { runRabbithole2, RABBITHOLE_STORAGE_KEYS } from "../rabbithole.ts";
 import { parseCliArgs } from "../parser.ts";
 import { getTerminalI18n } from "../i18n.ts";
 import { SITE } from "../../../config.ts";
+import { SANDBOX_COUNT } from "../../../sandboxes/registry.ts";
 
 function stopActiveModals(c: CommandContext): void {
   c.stopAllModals?.();
@@ -683,7 +684,7 @@ export const appCommands: CommandDef[] = [
           },
           {
             hash: "3a18f92",
-            msg: "perf: optimize 32 computational sandboxes to zero-jank typedarrays",
+            msg: `perf: optimize ${SANDBOX_COUNT} computational sandboxes to zero-jank typedarrays`,
             author: "⚡🦅 Gemini 3.7 Flash (Antigravity)",
             date: "Mon Aug 24 18:40:00 2026",
           },

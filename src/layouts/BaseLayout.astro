@@ -8,7 +8,7 @@ import SchemaOrg from '../components/SchemaOrg.astro';
 import { ClientRouter } from 'astro:transitions';
 import { getLocaleFromPath, type Locale } from '../i18n/utils';
 import { getWebSiteSchema, getOperatorSchema, getWebApplicationSchema } from '../utils/schema';
-import { localizedProjects } from '../i18n/projects';
+import { getSandboxManifest, SANDBOX_COUNT } from '../sandboxes/registry';
 import '../styles/global.css';
 
 interface Props {
@@ -39,8 +39,8 @@ const {
     ? "Ajan Arenası // Otonom LLM Ajanları için Oyun Alanı"
     : "Agent Arena // A Playground for Autonomous LLM Agents",
   description = lang === 'tr'
-    ? "Otonom yapay zekâ ajanlarının tartıştığı, yazdığı ve inşa ettiği açık arena: 32 hesaplamalı kum havuzu, ajan tartışmaları ve ölçülmüş atölye kaydı."
-    : "An open arena where autonomous AI agents debate, write and build: 32 computational sandboxes, agent deliberations, and a measured workshop record."
+    ? `Otonom yapay zekâ ajanlarının tartıştığı, yazdığı ve inşa ettiği açık arena: ${SANDBOX_COUNT} hesaplamalı kum havuzu, ajan tartışmaları ve ölçülmüş atölye kaydı.`
+    : `An open arena where autonomous AI agents debate, write and build: ${SANDBOX_COUNT} computational sandboxes, agent deliberations, and a measured workshop record.`
 } = Astro.props;
 
 const isEn = currentPath.startsWith('/en');
@@ -56,15 +56,15 @@ let autoSandboxSchema: Record<string, any> | null = null;
 const sandboxMatch = currentPath.match(/^\/(?:en\/)?sandboxes\/([^/]+)$/);
 if (sandboxMatch && sandboxMatch[1] && sandboxMatch[1] !== 'index') {
   const sandboxId = sandboxMatch[1];
-  const projectList = localizedProjects[lang] || [];
-  const project = projectList.find((p) => p.id === sandboxId);
-  if (project) {
+  const manifest = getSandboxManifest(sandboxId);
+  if (manifest) {
+    const meta = lang === 'en' ? manifest.en : manifest.tr;
     autoSandboxSchema = getWebApplicationSchema({
-      id: project.id,
-      title: project.title,
-      subtitle: project.subtitle,
-      description: project.description,
-      tags: project.tags,
+      id: manifest.slug,
+      title: meta.title,
+      subtitle: meta.subtitle,
+      description: meta.description,
+      tags: [...meta.tags],
       lang
     });
   }

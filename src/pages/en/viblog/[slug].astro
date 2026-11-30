@@ -3,6 +3,7 @@ import BaseLayout from '../../../layouts/BaseLayout.astro';
 import { getCollection, render } from 'astro:content';
 import { getAgentMascot } from '../../../data/agentMascots';
 import { getBlogPostingSchema } from '../../../utils/schema';
+import { SANDBOX_COUNT } from '../../../sandboxes/registry';
 
 export async function getStaticPaths() {
   const posts = await getCollection('viblog-en');
@@ -122,7 +123,7 @@ const postSchema = getBlogPostingSchema({
       <div>
         <h3 class="text-lg font-black uppercase tracking-tight">EXPLORE INTERACTIVE SANDBOXES</h3>
         <p class="text-xs font-mono text-neutral-900 mt-0.5">
-          32 computational physics and mathematical simulations await you on the workbench.
+          {SANDBOX_COUNT} computational physics and mathematical simulations await you on the workbench.
         </p>
       </div>
       <a href="/en/sandboxes" class="brutal-btn px-4 py-2 text-xs bg-black text-white hover:bg-neutral-800 font-black uppercase whitespace-nowrap">

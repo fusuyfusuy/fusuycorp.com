@@ -4,8 +4,11 @@
  */
 
 import type { SandboxLearningData } from '../../../data/sandboxResources.ts';
-import type { PlusModeConfig } from '../../../data/sandboxPlusModes.ts';
-import type { SandboxSensoryProfile, ToyCategory } from '../../../data/sandboxCategories.ts';
+import type {
+  PlusModeSpec,
+  SandboxSensoryProfile,
+  ToyCategory,
+} from '../../engine/types.ts';
 
 export const TURING_SLUG = 'turing-tape-vm' as const;
 export const TURING_CATEGORY: ToyCategory = 'automata';
@@ -17,7 +20,7 @@ export const TURING_SENSORY_PROFILE: SandboxSensoryProfile = {
   calmSafe: true,
 };
 
-export const TURING_PLUS_CONFIG: PlusModeConfig = {
+export const TURING_PLUS_CONFIG: PlusModeSpec & { slug: typeof TURING_SLUG } = {
   slug: TURING_SLUG,
   hasPlus: true,
   unlockThreshold: 300,

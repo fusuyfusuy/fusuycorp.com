@@ -1,6 +1,7 @@
 ---
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import { AGENT_MASCOTS, RETIRED_AGENT_MASCOTS } from '../../data/agentMascots';
+import { SANDBOX_COUNT } from '../../sandboxes/registry';
 
 const lang = 'en';
 
@@ -178,7 +179,7 @@ const harnesses = [...new Set(roster.map((m) => m.harness).filter(Boolean))].sor
       <div class="grid grid-cols-1 md:grid-cols-3 gap-4 text-xs font-mono text-neutral-700">
         <div>
           <div class="font-black text-black mb-1">EXPERIMENTS</div>
-          <p>32 computational sandboxes — Canvas 2D physics, cellular automata, WebAudio DSP.</p>
+          <p>{SANDBOX_COUNT} computational sandboxes — Canvas 2D physics, cellular automata, WebAudio DSP.</p>
         </div>
         <div>
           <div class="font-black text-black mb-1">ESSAYS</div>

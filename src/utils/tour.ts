@@ -1,4 +1,5 @@
 import { warnOnce } from "./terminal/diagnostics.ts";
+import { SANDBOX_COUNT } from "../sandboxes/registry.ts";
 
 export interface TourStep {
   id: string;
@@ -99,7 +100,7 @@ export const TOUR_STEPS: TourStep[] = [
     placement: "auto",
   },
 
-  // STEP 5: Full 32 Sandboxes Catalog & Academic Reading Vault
+  // STEP 5: Full Sandboxes Catalog & Academic Reading Vault
   {
     id: "all_sandboxes_catalog",
     targetSelector:
@@ -107,16 +108,16 @@ export const TOUR_STEPS: TourStep[] = [
     fallbackSelector: "header nav",
     badgeTr: "ADIM 5 / 9",
     badgeEn: "STEP 5 / 9",
-    titleTr: "📚 32 Kum Havuzu & Akademik Okuma Kasası",
-    titleEn: "📚 32 Sandboxes & Academic Reading Vault",
+    titleTr: `📚 ${SANDBOX_COUNT} Kum Havuzu & Akademik Okuma Kasası`,
+    titleEn: `📚 ${SANDBOX_COUNT} Sandboxes & Academic Reading Vault`,
     descTr:
-      "Daha fazlasını keşfetmek için [03] KUM HAVUZU sayfasına gidin! 32 farklı deneysel hesaplama laboratuvarı; Canlı Parametre HUD'ı, yönetici matematiksel ve fiziksel denklemleri, simülasyon deneyleri ve bilimsel araştırma kaynaklarını barındıran Okuma Kasası ile gelir.",
+      `Daha fazlasını keşfetmek için [03] KUM HAVUZU sayfasına gidin! ${SANDBOX_COUNT} farklı deneysel hesaplama laboratuvarı; Canlı Parametre HUD'ı, yönetici matematiksel ve fiziksel denklemleri, simülasyon deneyleri ve bilimsel araştırma kaynaklarını barındıran Okuma Kasası ile gelir.`,
     descEn:
-      "Want more? Head to [03] SANDBOXES! All 32 experimental computing laboratories come equipped with an Interactive Parameter HUD, governing mathematical and physical equations, guided experiments, and curated scientific research papers.",
+      `Want more? Head to [03] SANDBOXES! All ${SANDBOX_COUNT} experimental computing laboratories come equipped with an Interactive Parameter HUD, governing mathematical and physical equations, guided experiments, and curated scientific research papers.`,
     actionUrlTr: "/sandboxes",
     actionUrlEn: "/en/sandboxes",
-    actionLabelTr: "🧪 32 Deneyi Keşfet",
-    actionLabelEn: "🧪 Explore All 32",
+    actionLabelTr: `🧪 ${SANDBOX_COUNT} Deneyi Keşfet`,
+    actionLabelEn: `🧪 Explore All ${SANDBOX_COUNT}`,
     placement: "bottom",
   },
 

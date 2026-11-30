@@ -1,7 +1,7 @@
 /**
  * Greenroom Sandbox Engine — Single Source of Truth Registry.
- * Holds all 33 sandboxes (32 existing + turing-tape-vm), derived category counts,
- * bilingual TR/EN metadata, sensory profiles, Plus Mode configs, and lazy plugin loaders.
+ * Holds all 33 sandboxes, derived category counts, bilingual TR/EN metadata,
+ * sensory profiles, Plus Mode configs, and lazy code-split plugin loaders.
  */
 
 import type {
@@ -3022,15 +3022,44 @@ export const SANDBOX_BY_SLUG: ReadonlyMap<string, SandboxManifest> = new Map(
 );
 
 /**
- * Lazy code-split loaders for migrated Greenroom Engine labs.
- * Wave 1 ships: boids, theremin (plus turing-tape-vm once @turing-builder lands).
- * Wave 2 domain builders register the remaining 30 labs here.
+ * Lazy code-split loaders for all 33 Greenroom Engine labs.
+ * Typed against `SandboxSlug` so every manifest in `SANDBOX_REGISTRY` has a 1-to-1 loader.
  */
 export const SANDBOX_LOADERS: Readonly<
-  Partial<Record<string, () => Promise<SandboxPluginModule>>>
+  Record<SandboxSlug, () => Promise<SandboxPluginModule>>
 > = {
+  "particle-physics": () => import("./labs/particle-physics.ts"),
+  "cellular-automata": () => import("./labs/cellular-automata.ts"),
   boids: () => import("./labs/boids.ts"),
+  chiptune: () => import("./labs/chiptune.ts"),
+  bytebeat: () => import("./labs/bytebeat.ts"),
+  "double-pendulum": () => import("./labs/double-pendulum.ts"),
+  "euclidean-rhythms": () => import("./labs/euclidean-rhythms.ts"),
+  "ascii-cam": () => import("./labs/ascii-cam.ts"),
+  "fluid-dynamics": () => import("./labs/fluid-dynamics.ts"),
+  physarum: () => import("./labs/physarum.ts"),
+  sandpile: () => import("./labs/sandpile.ts"),
+  "langtons-ant": () => import("./labs/langtons-ant.ts"),
+  smoothlife: () => import("./labs/smoothlife.ts"),
+  "softbody-jelly": () => import("./labs/softbody-jelly.ts"),
   theremin: () => import("./labs/theremin.ts"),
+  "granular-shredder": () => import("./labs/granular-shredder.ts"),
+  "sdf-raymarcher": () => import("./labs/sdf-raymarcher.ts"),
+  "gravity-nbody": () => import("./labs/gravity-nbody.ts"),
+  "modem-telecom": () => import("./labs/modem-telecom.ts"),
+  "barnsley-fern": () => import("./labs/barnsley-fern.ts"),
+  "chladni-plates": () => import("./labs/chladni-plates.ts"),
+  "reaction-diffusion": () => import("./labs/reaction-diffusion.ts"),
+  "delaunay-voronoi": () => import("./labs/delaunay-voronoi.ts"),
+  "audio-visualizer-3d": () => import("./labs/audio-visualizer-3d.ts"),
+  "strange-attractors-3d": () => import("./labs/strange-attractors-3d.ts"),
+  "befunge-vm": () => import("./labs/befunge-vm.ts"),
+  "poincare-hyperbolic": () => import("./labs/poincare-hyperbolic.ts"),
+  "quantum-walk": () => import("./labs/quantum-walk.ts"),
+  "lsystem-flora": () => import("./labs/lsystem-flora.ts"),
+  "rule110-automata": () => import("./labs/rule110-automata.ts"),
+  "bifurcation-chaos": () => import("./labs/bifurcation-chaos.ts"),
+  "victory-proofer": () => import("./labs/victory-proofer.ts"),
   "turing-tape-vm": () => import("./labs/turing-tape-vm/index.ts"),
 };
 
@@ -3041,15 +3070,17 @@ export function getSandboxManifest(slug: string): SandboxManifest | undefined {
 export function getSandboxLoader(
   slug: string
 ): (() => Promise<SandboxPluginModule>) | undefined {
-  return SANDBOX_LOADERS[slug];
+  return Object.prototype.hasOwnProperty.call(SANDBOX_LOADERS, slug)
+    ? SANDBOX_LOADERS[slug as SandboxSlug]
+    : undefined;
 }
 
 export function isGreenroomMigrated(slug: string): boolean {
-  return Boolean(SANDBOX_LOADERS[slug]);
+  return Object.prototype.hasOwnProperty.call(SANDBOX_LOADERS, slug);
 }
 
 export function getMigratedSandboxes(): SandboxManifest[] {
-  return SANDBOX_REGISTRY.filter((entry) => Boolean(SANDBOX_LOADERS[entry.slug]));
+  return [...SANDBOX_REGISTRY];
 }
 
 export interface CategoryDefinition {

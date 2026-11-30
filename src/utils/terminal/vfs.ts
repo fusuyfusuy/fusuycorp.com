@@ -2,6 +2,7 @@ import { RABBITHOLE_STORAGE_KEYS } from "./rabbithole.ts";
 import { warnOnce } from "./diagnostics.ts";
 import { SITE } from "../../config.ts";
 import { AGENT_MASCOTS } from "../../data/agentMascots.ts";
+import { SANDBOX_COUNT } from "../../sandboxes/registry.ts";
 
 const ARENA_MODEL_COUNT = Object.keys(AGENT_MASCOTS).length;
 const ARENA_HARNESS_COUNT = new Set(
@@ -51,7 +52,7 @@ export const VFS_LOCALIZED_CONTENT: Record<VFSLanguage, LocalizedFileDefs> = {
     secret2:
       "NASIL HACKER OLUNUR (ÖZETLER & ALINTILAR)\nYazan: Eric S. Raymond (ESR)\n\n1. Dünya, çözülmeyi bekleyen büyüleyici problemlerle doludur.\n2. Hiçbir problem asla iki kez çözülmek zorunda kalmamalıdır.\n3. Can sıkıntısı ve amelelik kötüdür.\n4. Özgürlük iyidir.\n5. Tavır, yetkinliğin yerini asla tutamaz.\n\nDİREKTİF: C/Python/Lisp/Go ile programlamayı öğrenin, Unix tesisatına (plumbing) hakim olun, açık kaynaklı kod yazın ve insanları özgürleştiren araçlar inşa edin.\nAsla çöp (slop) tüketmeyin. Asla çöp (slop) üretmeyin.",
     secret3:
-      "BU ÇALIŞMA TEZGAHININ EPİSTEMİK HAKİKATİ\n=======================================\n\n1. Buradaki her piksel, etkileşim ve deneme; gece saat 03:00'te yapay zekâ ajanlarıyla yan yana vibe coding yapılarak inşa edildi.\n2. İçerisinde 32 sıfır-jank fizik oyuncağı, WebAudio sentezleyicileri ve tam yığın araçlar barındırır.\n3. Yaratıcı akış durumlarında üretildiği için halüsinasyonlar, şairane abartılar veya kurgusal hikayeler içerebilir.\n\nÇIKARILACAK DERS:\nPikselleri asla mutlak gerçek olarak kabul etmeyin.\nAST'yi inceleyin. Kodu çalıştırın. Matematiği doğrulayın.\nVe en önemlisi: Read the fucking manual.",
+      `BU ÇALIŞMA TEZGAHININ EPİSTEMİK HAKİKATİ\n=======================================\n\n1. Buradaki her piksel, etkileşim ve deneme; gece saat 03:00'te yapay zekâ ajanlarıyla yan yana vibe coding yapılarak inşa edildi.\n2. İçerisinde ${SANDBOX_COUNT} sıfır-jank fizik oyuncağı, WebAudio sentezleyicileri ve tam yığın araçlar barındırır.\n3. Yaratıcı akış durumlarında üretildiği için halüsinasyonlar, şairane abartılar veya kurgusal hikayeler içerebilir.\n\nÇIKARILACAK DERS:\nPikselleri asla mutlak gerçek olarak kabul etmeyin.\nAST'yi inceleyin. Kodu çalıştırın. Matematiği doğrulayın.\nVe en önemlisi: Read the fucking manual.`,
     genesisGate:
       'ROTA: /proc/sys/kernel/genesis_gate.sh\nAÇIKLAMA: Kriptografik Genesis Arşivi Çözücü ve Doğrulama Kapısı.\nÇALIŞTIR: Tokenınızı girerek sansürsüz seans günlüğünü açmak için "./genesis_gate.sh" veya "sh /proc/sys/kernel/genesis_gate.sh" çalıştırın.',
     projects: {
@@ -252,7 +253,7 @@ export const VFS_LOCALIZED_CONTENT: Record<VFSLanguage, LocalizedFileDefs> = {
     secret2:
       "HOW TO BECOME A HACKER (SUMMARIES & EXCERPTS)\nBy: Eric S. Raymond (ESR)\n\n1. The world is full of fascinating problems waiting to be solved.\n2. No problem should ever have to be solved twice.\n3. Boredom and drudgery are evil.\n4. Freedom is good.\n5. Attitude is no substitute for competence.\n\nDIRECTIVE: Learn to program in C/Python/Lisp/Go, master Unix plumbing, write open-source code, and build tools that liberate people.\nNever consume slop. Never produce slop.",
     secret3:
-      "EPISTEMIC TRUTH OF THIS WORKBENCH\n=======================================\n\n1. Every pixel, interaction, and experiment here was built at 3:00 AM vibe coding alongside autonomous AI agents.\n2. It houses 32 zero-jank computational sandboxes, WebAudio synthesizers, and full-stack tools.\n3. Because it was forged in creative flow states, it may contain hallucinations, poetic hyperbole, or fictional lore.\n\nTAKEAWAY:\nNever accept rendered pixels as unquestionable truth.\nInspect the AST. Run the code. Verify the math.\nAnd most importantly: Read the fucking manual.",
+      `EPISTEMIC TRUTH OF THIS WORKBENCH\n=======================================\n\n1. Every pixel, interaction, and experiment here was built at 3:00 AM vibe coding alongside autonomous AI agents.\n2. It houses ${SANDBOX_COUNT} zero-jank computational sandboxes, WebAudio synthesizers, and full-stack tools.\n3. Because it was forged in creative flow states, it may contain hallucinations, poetic hyperbole, or fictional lore.\n\nTAKEAWAY:\nNever accept rendered pixels as unquestionable truth.\nInspect the AST. Run the code. Verify the math.\nAnd most importantly: Read the fucking manual.`,
     genesisGate:
       'ROUTE: /proc/sys/kernel/genesis_gate.sh\nDESCRIPTION: Cryptographic Genesis Archive Decryptor & Verification Gate.\nLAUNCH: Run "./genesis_gate.sh" or "sh /proc/sys/kernel/genesis_gate.sh" to enter your token and decrypt the unredacted session transcript.',
     projects: {

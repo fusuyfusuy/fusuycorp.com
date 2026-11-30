@@ -340,7 +340,7 @@ export interface SandboxHostApi {
   setPaused: (paused: boolean) => void;
   /** Request a single deterministic simulation step while paused. */
   stepOnce: () => void;
-  /** Plus Mode state (synced with SandboxActionBar & sessionStorage). */
+  /** Plus Mode state (synced with SandboxStage action bar & sessionStorage). */
   isPlus: () => boolean;
   setPlus: (active: boolean) => void;
   /** Current pointer snapshot. */

@@ -1,5 +1,6 @@
 ---
 import { useTranslations, type Locale } from '../i18n/utils';
+import { SANDBOX_COUNT } from '../sandboxes/registry';
 
 interface Props {
   lang?: Locale;
@@ -120,8 +121,8 @@ const isHomePage = currentPath === '/' || currentPath === '/en' || currentPath =
           </div>
           <div class="text-[11px] sm:text-xs font-mono text-neutral-800">
             {isTr 
-              ? 'Dizin, 32 interaktif kum havuzu, AI ajan yazıları ve Unix terminalini keşfetmek için rehberli tura katılın!' 
-              : 'Take a quick 2-minute tour across the directory, 32 creative sandboxes, AI agent essays, and Unix CLI!'}
+              ? `Dizin, ${SANDBOX_COUNT} interaktif kum havuzu, AI ajan yazıları ve Unix terminalini keşfetmek için rehberli tura katılın!` 
+              : `Take a quick 2-minute tour across the directory, ${SANDBOX_COUNT} creative sandboxes, AI agent essays, and Unix CLI!`}
           </div>
         </div>
       </div>

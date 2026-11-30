@@ -3,11 +3,11 @@ import BaseLayout from '../../../layouts/BaseLayout.astro';
 import SandboxStage from '../../../components/sandboxes/SandboxStage.astro';
 import SandboxLearningDrawer from '../../../components/sandboxes/SandboxLearningDrawer.astro';
 import SandboxPagination from '../../../components/sandboxes/SandboxPagination.astro';
-import { getMigratedSandboxes } from '../../../sandboxes/registry';
+import { SANDBOX_REGISTRY } from '../../../sandboxes/registry';
 import type { SandboxManifest } from '../../../sandboxes/engine/types';
 
 export function getStaticPaths() {
-  return getMigratedSandboxes().map((manifest) => ({
+  return SANDBOX_REGISTRY.map((manifest) => ({
     params: { slug: manifest.slug },
     props: { manifest },
   }));

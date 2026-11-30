@@ -1,5 +1,5 @@
 ---
-import { CATEGORY_DEFINITIONS } from '../../data/sandboxCategories';
+import { getCategoryDefinitions, SANDBOX_COUNT } from '../../sandboxes/registry';
 
 interface Props {
   lang?: 'tr' | 'en';
@@ -7,7 +7,7 @@ interface Props {
 
 const { lang = 'tr' } = Astro.props;
 const isEn = lang === 'en';
-const categories = isEn ? CATEGORY_DEFINITIONS.en : CATEGORY_DEFINITIONS.tr;
+const categories = getCategoryDefinitions(isEn ? 'en' : 'tr');
 ---
 
 <div class="brutal-box p-4 sm:p-5 mb-8 bg-[#ffffff] border-3 border-black shadow-[6px_6px_0px_0px_#000]">
@@ -31,8 +31,8 @@ const categories = isEn ? CATEGORY_DEFINITIONS.en : CATEGORY_DEFINITIONS.tr;
 
     <!-- Active Filter Counter Badge -->
     <div class="flex items-center text-xs font-mono font-bold px-3 py-1.5 bg-neutral-100 border-2 border-black self-start sm:self-auto">
-      <span class="text-black" id="sandbox-results-count">32</span>
-      <span class="text-neutral-500 ml-1">/ 32 {isEn ? "EXPERIMENTS" : "DENEY"}</span>
+      <span class="text-black" id="sandbox-results-count">{SANDBOX_COUNT}</span>
+      <span class="text-neutral-500 ml-1">/ {SANDBOX_COUNT} {isEn ? "EXPERIMENTS" : "DENEY"}</span>
     </div>
   </div>
 </div>

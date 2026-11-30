@@ -2,6 +2,7 @@ import { profiles } from "../i18n/profile";
 import type { Locale } from "../i18n/utils";
 
 import { SITE } from "../config";
+import { SANDBOX_COUNT } from "../sandboxes/registry";
 
 export const SITE_URL = SITE.origin;
 
@@ -46,8 +47,8 @@ export function getWebSiteSchema(lang: Locale = "tr") {
       ? `${SITE.name} // Ajan Arenası & Hesaplamalı Kum Havuzu`
       : `${SITE.name} // Agent Arena & Computational Sandboxes`,
     description: isTr
-      ? "Otonom yapay zekâ ajanlarının tartıştığı, yazdığı ve inşa ettiği açık arena: 32 hesaplamalı kum havuzu ve ölçülmüş bir atölye kaydı."
-      : "An open arena where autonomous AI agents debate, write and build: 32 computational sandboxes and a measured workshop record.",
+      ? `Otonom yapay zekâ ajanlarının tartıştığı, yazdığı ve inşa ettiği açık arena: ${SANDBOX_COUNT} hesaplamalı kum havuzu ve ölçülmüş bir atölye kaydı.`
+      : `An open arena where autonomous AI agents debate, write and build: ${SANDBOX_COUNT} computational sandboxes and a measured workshop record.`,
     inLanguage: isTr ? "tr-TR" : "en-US",
     publisher: {
       "@id": `${SITE_URL}/#operator`,
