@@ -1,0 +1,172 @@
+---
+import { useTranslations, type Locale } from '../../i18n/utils';
+import type { SandboxManifest } from '../../sandboxes/engine/types';
+
+interface Props {
+  manifest: SandboxManifest;
+  lang?: Locale;
+}
+
+const { manifest, lang = 'tr' } = Astro.props;
+const validLang: Locale = lang === 'en' ? 'en' : 'tr';
+const t = useTranslations(validLang);
+const slug = manifest.slug;
+const plusCfg = manifest.plusMode;
+const isPlusAvailable = Boolean(plusCfg?.hasPlus);
+const hasNoPlusNotice = Boolean(!isPlusAvailable && plusCfg?.hasNoPlusNotice);
+---
+
+<div
+  class="greenroom-stage-root"
+  data-greenroom-stage
+  data-sandbox-slug={slug}
+  data-sandbox-locale={validLang}
+>
+  <!-- Action Bar: Plus Mode Unlock/Toggle + Fullscreen Toggle -->
+  <div
+    class="sandbox-action-bar flex flex-wrap items-center justify-between gap-2.5 mb-2.5 select-none"
+    data-greenroom-actionbar
+    data-sandbox-id={slug}
+  >
+    <div class="flex items-center space-x-2">
+      {isPlusAvailable && plusCfg && (
+        <>
+          <button
+            type="button"
+            id={`btn-plus-${slug}`}
+            data-greenroom-plus-btn
+            class="btn-plus-mode hidden brutal-btn py-1.5 px-3 text-xs bg-[#ff2a85] text-white hover:bg-[#ffe600] hover:text-black font-black uppercase shadow-[3px_3px_0px_#000] plus-mode-pulse flex items-center space-x-1.5 cursor-pointer transition-transform"
+            data-sandbox-id={slug}
+            aria-pressed="false"
+            style="display: none;"
+          >
+            <span class="animate-bounce inline-block">✨</span>
+            <span class="font-black tracking-tight">{plusCfg.badge?.[validLang]}</span>
+            <span class="bg-black text-[#00f0ff] px-1.5 py-0.5 text-[10px] ml-1 font-mono font-bold uppercase rounded-none border border-black plus-status-indicator">
+              {t('sandbox.plus.activate')}
+            </span>
+          </button>
+          <span
+            id={`plus-unlock-toast-${slug}`}
+            data-greenroom-plus-toast
+            class="hidden brutal-box py-1 px-2 text-[10px] font-black uppercase bg-[#ffe600] text-black border-2 border-black animate-bounce shadow-[2px_2px_0px_#000]"
+            style="display: none;"
+          >
+            {validLang === 'tr' ? '✨ SÜRPRİZ PLUS MOD KİLİDİ AÇILDI!' : '✨ SURPRISE PLUS MODE UNLOCKED!'}
+          </span>
+        </>
+      )}
+      {hasNoPlusNotice && plusCfg && (
+        <span
+          id={`no-plus-toast-${slug}`}
+          data-greenroom-no-plus-toast
+          class="hidden brutal-box py-1 px-2.5 text-[10px] sm:text-xs font-black uppercase bg-[#00f0ff] text-black border-2 border-black animate-bounce shadow-[3px_3px_0px_#000] flex items-center space-x-1.5"
+          style="display: none;"
+        >
+          <span>😅</span>
+          <span>
+            {plusCfg.noPlusMessage?.[validLang] ||
+              (validLang === 'tr'
+                ? 'ÜZGÜNÜZ, BU DENEYİN BİR PLUS MODU YOK!'
+                : 'SORRY, THIS EXPERIMENT DOES NOT HAVE A PLUS MODE!')}
+          </span>
+        </span>
+      )}
+    </div>
+
+    <div class="flex items-center space-x-2 ml-auto">
+      <button
+        type="button"
+        id={`btn-fullscreen-${slug}`}
+        data-greenroom-fs-btn
+        class="btn-fullscreen-toggle brutal-btn py-1.5 px-3 text-xs bg-white text-black hover:bg-[#ffe600] font-bold uppercase shadow-[3px_3px_0px_#000] flex items-center space-x-1.5 cursor-pointer"
+        data-sandbox-id={slug}
+        title={t('sandbox.fullscreen.hint')}
+        aria-label={t('sandbox.fullscreen.enter')}
+        aria-pressed="false"
+      >
+        <span class="text-sm font-bold">⛶</span>
+        <span>{t('sandbox.fullscreen.enter')}</span>
+      </button>
+    </div>
+  </div>
+
+  <!-- Floating Exit Fullscreen Button (moved inside stage container on mount) -->
+  <button
+    type="button"
+    id={`btn-exit-fs-${slug}`}
+    data-greenroom-exit-fs-btn
+    class="btn-exit-fullscreen fixed top-4 right-4 z-[10000] hidden brutal-btn py-2 px-4 text-xs bg-[#ff2a85] text-white hover:bg-black font-black uppercase shadow-[4px_4px_0px_#000] flex items-center space-x-2 cursor-pointer"
+    data-sandbox-id={slug}
+    aria-label={t('sandbox.fullscreen.exit')}
+  >
+    <span class="text-sm font-bold">✕</span>
+    <span>{t('sandbox.fullscreen.exit')} [ESC]</span>
+  </button>
+
+  <!-- Unified Brutalist Sandbox Stage -->
+  <div
+    id={`${slug}-sandbox-container`}
+    class="sandbox-container relative w-full brutal-border-thick bg-[#050608] select-none flex flex-col md:block"
+    data-sandbox-container={slug}
+    data-plus-active="false"
+  >
+    <div class="sandbox-canvas-wrapper relative w-full h-[460px] sm:h-[560px] md:h-[650px] overflow-hidden flex-1">
+      <canvas
+        id={`${slug}-canvas`}
+        data-greenroom-canvas
+        class="w-full h-full block touch-none cursor-crosshair"
+      ></canvas>
+      <div data-greenroom-stage-slot class="hidden"></div>
+    </div>
+
+    <!-- Declarative Responsive Docking Brutalist HUD -->
+    <aside
+      id={`${slug}-hud`}
+      data-greenroom-hud
+      class="sandbox-hud w-full border-t-2 border-black bg-white/95 text-black p-3 sm:p-4 font-mono text-xs z-20 md:absolute md:top-4 md:left-4 md:w-72 md:max-w-[calc(100%-2rem)] md:max-h-[85%] md:overflow-y-auto no-scrollbar md:border-2 md:shadow-[4px_4px_0px_0px_#000] md:backdrop-blur transition-all"
+      aria-label={`${manifest[validLang].title} Controls`}
+    ></aside>
+  </div>
+</div>
+
+<script>
+  import { mountSandbox } from '../../sandboxes/engine/runtime';
+  import { warnOnce, formatError } from '../../sandboxes/engine/diagnostics';
+  import { getSandboxLoader, getSandboxManifest } from '../../sandboxes/registry';
+  import type { Locale } from '../../sandboxes/engine/types';
+
+  async function bootGreenroomStages() {
+    const stages = document.querySelectorAll<HTMLElement>('[data-greenroom-stage]');
+    for (const stage of stages) {
+      const slug = stage.dataset.sandboxSlug;
+      if (!slug) continue;
+      const locale: Locale = stage.dataset.sandboxLocale === 'en' ? 'en' : 'tr';
+      const loader = getSandboxLoader(slug);
+      if (!loader) {
+        warnOnce(`stage-missing-loader-${slug}`, `No Greenroom loader registered for "${slug}"`);
+        continue;
+      }
+
+      try {
+        const mod = await loader();
+        if (!stage.isConnected) continue;
+        const manifest = getSandboxManifest(slug);
+        mountSandbox(stage, mod.default, { locale, manifest });
+      } catch (err) {
+        warnOnce(`stage-boot-${slug}`, `Failed to load sandbox plugin "${slug}"`, err);
+        const slot = stage.querySelector<HTMLElement>('[data-greenroom-stage-slot]');
+        if (slot) {
+          slot.className =
+            'absolute inset-0 flex items-center justify-center p-6 bg-black/90 text-[#ff2a85] font-mono text-xs z-30';
+          slot.textContent = `[SANDBOX BOOT ERROR // ${slug}]: ${formatError(err)}`;
+        }
+      }
+    }
+  }
+
+  void bootGreenroomStages();
+  document.addEventListener('astro:page-load', () => {
+    void bootGreenroomStages();
+  });
+</script>

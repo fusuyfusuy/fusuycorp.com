@@ -1,16 +1,31 @@
 ---
 import BaseLayout from '../../../layouts/BaseLayout.astro';
-import SandboxActionBar from '../../../components/sandboxes/SandboxActionBar.astro';
-import ThereminCanvas from '../../../components/sandboxes/ThereminCanvas.astro';
+import SandboxStage from '../../../components/sandboxes/SandboxStage.astro';
 import SandboxLearningDrawer from '../../../components/sandboxes/SandboxLearningDrawer.astro';
 import SandboxPagination from '../../../components/sandboxes/SandboxPagination.astro';
+import { getMigratedSandboxes } from '../../../sandboxes/registry';
+import type { SandboxManifest } from '../../../sandboxes/engine/types';
+
+export function getStaticPaths() {
+  return getMigratedSandboxes().map((manifest) => ({
+    params: { slug: manifest.slug },
+    props: { manifest },
+  }));
+}
+
+interface Props {
+  manifest: SandboxManifest;
+}
+
+const { manifest } = Astro.props;
+const meta = manifest.en;
 ---
 
-<BaseLayout 
-  lang="en" 
-  title="Optical WebAudio Theremin // Yusuf Akçakaya"
-  description="Continuous pitch-frequency and volume-amplitude modulation using interactive pointer optics."
-  currentPath="/en/sandboxes/theremin"
+<BaseLayout
+  lang="en"
+  title={meta.pageTitle}
+  description={meta.description}
+  currentPath={`/en/sandboxes/${manifest.slug}`}
 >
   <div class="mb-6">
     <div class="flex items-center space-x-2 text-xs font-mono font-bold text-neutral-500 mb-2">
@@ -18,16 +33,16 @@ import SandboxPagination from '../../../components/sandboxes/SandboxPagination.a
       <span>/</span>
       <a href="/en/sandboxes" class="hover:underline text-black">SANDBOXES</a>
       <span>/</span>
-      <span class="text-[#ffe600] bg-black px-1.5 py-0.5 font-bold">THEREMIN.OPTICAL</span>
+      <span class="text-[#ffe600] bg-black px-1.5 py-0.5 font-bold">{manifest.breadcrumbCode}</span>
     </div>
-    
+
     <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
       <div>
         <h1 class="text-3xl sm:text-4xl font-black uppercase tracking-tight">
-          OPTICAL WEBAUDIO THEREMIN
+          {meta.h1}
         </h1>
         <p class="text-xs sm:text-sm font-mono text-neutral-600 mt-1">
-          Modern optical reinterpretation of Leon Theremin's 1920 instrument powered by Web Audio API.
+          {meta.lead}
         </p>
       </div>
       <div class="flex items-center space-x-2">
@@ -39,11 +54,10 @@ import SandboxPagination from '../../../components/sandboxes/SandboxPagination.a
   </div>
 
   <div class="mb-8">
-    <SandboxActionBar sandboxId="theremin" lang="en" />
-    <ThereminCanvas lang="en" />
+    <SandboxStage manifest={manifest} lang="en" />
   </div>
 
-  <SandboxLearningDrawer sandboxId="theremin" lang="en" />
+  <SandboxLearningDrawer sandboxId={manifest.slug} lang="en" />
 
-  <SandboxPagination currentSlug="theremin" lang="en" />
+  <SandboxPagination currentSlug={manifest.slug} lang="en" />
 </BaseLayout>

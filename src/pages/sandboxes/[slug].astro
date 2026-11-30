@@ -1,16 +1,31 @@
 ---
 import BaseLayout from '../../layouts/BaseLayout.astro';
-import SandboxActionBar from '../../components/sandboxes/SandboxActionBar.astro';
-import BoidsCanvas from '../../components/sandboxes/BoidsCanvas.astro';
+import SandboxStage from '../../components/sandboxes/SandboxStage.astro';
 import SandboxLearningDrawer from '../../components/sandboxes/SandboxLearningDrawer.astro';
 import SandboxPagination from '../../components/sandboxes/SandboxPagination.astro';
+import { getMigratedSandboxes } from '../../sandboxes/registry';
+import type { SandboxManifest } from '../../sandboxes/engine/types';
+
+export function getStaticPaths() {
+  return getMigratedSandboxes().map((manifest) => ({
+    params: { slug: manifest.slug },
+    props: { manifest },
+  }));
+}
+
+interface Props {
+  manifest: SandboxManifest;
+}
+
+const { manifest } = Astro.props;
+const meta = manifest.tr;
 ---
 
-<BaseLayout 
-  lang="tr" 
-  title="Boids Sürü Algoritması // Yusuf Akçakaya"
-  description="Ayrılma, hizalanma ve bütünleşme kurallarıyla çalışan otonom sürü zekası simülasyonu."
-  currentPath="/sandboxes/boids"
+<BaseLayout
+  lang="tr"
+  title={meta.pageTitle}
+  description={meta.description}
+  currentPath={`/sandboxes/${manifest.slug}`}
 >
   <div class="mb-6">
     <div class="flex items-center space-x-2 text-xs font-mono font-bold text-neutral-500 mb-2">
@@ -18,16 +33,16 @@ import SandboxPagination from '../../components/sandboxes/SandboxPagination.astr
       <span>/</span>
       <a href="/sandboxes" class="hover:underline text-black">KUM_HAVUZLARI</a>
       <span>/</span>
-      <span class="text-[#ffe600] bg-black px-1.5 py-0.5 font-bold">BOIDS.FLOCKING</span>
+      <span class="text-[#ffe600] bg-black px-1.5 py-0.5 font-bold">{manifest.breadcrumbCode}</span>
     </div>
-    
+
     <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
       <div>
         <h1 class="text-3xl sm:text-4xl font-black uppercase tracking-tight">
-          BOIDS SÜRÜ DİNAMİĞİ
+          {meta.h1}
         </h1>
         <p class="text-xs sm:text-sm font-mono text-neutral-600 mt-1">
-          Craig Reynolds'ın ACM SIGGRAPH 1987 sürü zekası algoritması ve yırtıcı kaçınma vektörleri.
+          {meta.lead}
         </p>
       </div>
       <div class="flex items-center space-x-2">
@@ -39,11 +54,10 @@ import SandboxPagination from '../../components/sandboxes/SandboxPagination.astr
   </div>
 
   <div class="mb-8">
-    <SandboxActionBar sandboxId="boids" lang="tr" />
-    <BoidsCanvas lang="tr" />
+    <SandboxStage manifest={manifest} lang="tr" />
   </div>
 
-  <SandboxLearningDrawer sandboxId="boids" lang="tr" />
+  <SandboxLearningDrawer sandboxId={manifest.slug} lang="tr" />
 
-  <SandboxPagination currentSlug="boids" lang="tr" />
+  <SandboxPagination currentSlug={manifest.slug} lang="tr" />
 </BaseLayout>
