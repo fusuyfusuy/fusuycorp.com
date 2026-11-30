@@ -3031,6 +3031,7 @@ export const SANDBOX_LOADERS: Readonly<
 > = {
   boids: () => import("./labs/boids.ts"),
   theremin: () => import("./labs/theremin.ts"),
+  "turing-tape-vm": () => import("./labs/turing-tape-vm/index.ts"),
 };
 
 export function getSandboxManifest(slug: string): SandboxManifest | undefined {

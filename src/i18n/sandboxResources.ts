@@ -1,5 +1,6 @@
 import type { SandboxLearningData } from "../data/sandboxResources.ts";
 import { sandboxResources as enResources } from "../data/sandboxResources.ts";
+import { TURING_LEARNING_TR } from "../sandboxes/labs/turing-tape-vm/meta.ts";
 import type { Locale } from "./ui.ts";
 
 export const trSandboxResources: Record<string, SandboxLearningData> = {
@@ -1308,6 +1309,7 @@ export const trSandboxResources: Record<string, SandboxLearningData> = {
       },
     ],
   },
+  "turing-tape-vm": TURING_LEARNING_TR,
 };
 
 export const localizedSandboxResources: Record<

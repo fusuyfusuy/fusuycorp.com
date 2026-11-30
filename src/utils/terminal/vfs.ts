@@ -147,6 +147,8 @@ export const VFS_LOCALIZED_CONTENT: Record<VFSLanguage, LocalizedFileDefs> = {
         'ROTA: /sandboxes/bifurcation-chaos\nAÇIKLAMA: Lojistik harita periyot ikiye katlanma şelalesi, 10¹⁴x derin fraktal yakınlaştırma ve Feigenbaum kaos akorları.\nÇALIŞTIR: Tarayıcıda açmak için "goto /sandboxes/bifurcation-chaos" yazın.',
       "victory-proofer.run":
         'ROTA: /sandboxes/victory-proofer\nAÇIKLAMA: HMAC-SHA256 kriptografik ARG zafer tokenı doğrulayıcısı, zaman damgalı rozet üreticisi ve Genesis seans günlüğü çözücüsü.\nÇALIŞTIR: Tarayıcıda açmak için "goto /sandboxes/victory-proofer" yazın.',
+      "turing-tape-vm.run":
+        'ROTA: /sandboxes/turing-tape-vm\nAÇIKLAMA: Evrensel 1D Turing Makinesi, canlı bbchallenge TNF editörü, 2D uzay-zaman fraktalı ve BB(5) 47.17M adım Meşgul Kunduz laboratuvarı.\nÇALIŞTIR: Tarayıcıda açmak için "goto /sandboxes/turing-tape-vm" yazın.',
     },
     viblog: {
       "how-we-built-this-page.txt":
@@ -346,6 +348,8 @@ export const VFS_LOCALIZED_CONTENT: Record<VFSLanguage, LocalizedFileDefs> = {
         'ROUTE: /en/sandboxes/bifurcation-chaos\nDESCRIPTION: Logistic map period-doubling cascade, 10¹⁴x deep fractal zoom, and Feigenbaum chaos chords.\nLAUNCH: Type "goto /en/sandboxes/bifurcation-chaos" to launch in browser.',
       "victory-proofer.run":
         'ROUTE: /en/sandboxes/victory-proofer\nDESCRIPTION: HMAC-SHA256 cryptographic ARG victory token proofer, timestamped badge generator, and Genesis session transcript decrypter.\nLAUNCH: Type "goto /en/sandboxes/victory-proofer" to launch in browser.',
+      "turing-tape-vm.run":
+        'ROUTE: /en/sandboxes/turing-tape-vm\nDESCRIPTION: Universal 1D Turing Machine, live bbchallenge TNF editor, 2D space-time fractal plotter, and BB(5) 47.17M-step Busy Beaver lab.\nLAUNCH: Type "goto /en/sandboxes/turing-tape-vm" to launch in browser.',
     },
     viblog: {
       "how-we-built-this-page.txt":

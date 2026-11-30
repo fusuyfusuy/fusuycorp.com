@@ -1,3 +1,5 @@
+import { TURING_LEARNING_EN } from "../sandboxes/labs/turing-tape-vm/meta.ts";
+
 export interface SandboxResourceItem {
   title: string;
   type: "paper" | "rfc" | "book" | "article" | "tool";
@@ -1332,4 +1334,5 @@ export const sandboxResources: Record<string, SandboxLearningData> = {
       },
     ],
   },
+  "turing-tape-vm": TURING_LEARNING_EN,
 };
