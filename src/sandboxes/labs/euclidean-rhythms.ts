@@ -406,7 +406,7 @@ const euclideanPlugin: SandboxPlugin = {
 
     function triggerRingVoice(ringIdx: number, stepIdx: number): void {
       const ctx = host.audio.ctx;
-      if (!ctx || !host.audio.masterGain || host.audio.isDisposed) return;
+      if (!ctx || !host.audio.isUnlocked || !host.audio.masterGain || host.audio.isDisposed) return;
       const now = ctx.currentTime;
 
       if (voiceKit === 'fm_melodic') {
@@ -481,6 +481,7 @@ const euclideanPlugin: SandboxPlugin = {
 
         env.gain.setValueAtTime(0.28, now);
         env.gain.exponentialRampToValueAtTime(0.0001, now + dur);
+        body.frequency.setValueAtTime(host.audio.clampFreq(isInd ? 240 : 190, 30), now);
         body.frequency.exponentialRampToValueAtTime(host.audio.clampFreq(90, 30), now + 0.09);
         bodyEnv.gain.setValueAtTime(0.22, now);
         bodyEnv.gain.exponentialRampToValueAtTime(0.0001, now + 0.1);
@@ -721,6 +722,7 @@ const euclideanPlugin: SandboxPlugin = {
       },
 
       onKeyDown(k: KeyInput) {
+        if (k.ctrlKey || k.metaKey || k.altKey) return;
         if (k.repeat) return;
         if (k.code === 'Space') {
           k.preventDefault();

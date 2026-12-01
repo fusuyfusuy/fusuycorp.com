@@ -205,6 +205,7 @@ const modemPlugin: SandboxPlugin = {
     let dialTimer = 0;
 
     let fskActive = false;
+    let txGen = 0;
     let fskBits: Uint8Array = new Uint8Array(0);
     let fskElapsed = 0;
     let fskBitIdx = 0;
@@ -228,7 +229,15 @@ const modemPlugin: SandboxPlugin = {
     let lastReadoutTime = 0;
 
     function stopAllActiveAudio(): void {
-      for (const cleanup of activeCleanups) {
+      for (const src of activeSources) {
+        src.onended = null;
+        try {
+          src.stop();
+        } catch (err) {
+          warnOnce('modem-stop-src', 'Modem source stop failed', err);
+        }
+      }
+      for (const cleanup of Array.from(activeCleanups)) {
         try {
           cleanup();
         } catch (err) {
@@ -239,11 +248,6 @@ const modemPlugin: SandboxPlugin = {
       for (const src of activeSources) {
         host.audio.untrackNode(src);
         try {
-          src.stop();
-        } catch (err) {
-          warnOnce('modem-stop-src', 'Modem source stop failed', err);
-        }
-        try {
           src.disconnect();
         } catch (err) {
           warnOnce('modem-disc-src', 'Modem source disconnect failed', err);
@@ -253,6 +257,7 @@ const modemPlugin: SandboxPlugin = {
     }
 
     function hangup(): void {
+      txGen++;
       stopAllActiveAudio();
       dialQueue = [];
       fskActive = false;
@@ -325,6 +330,7 @@ const modemPlugin: SandboxPlugin = {
 
     function startFskTransmit(): void {
       hangup();
+      const gen = ++txGen;
       const std = FSK_STANDARDS[fskStd];
       const text = txMessage.trim() || 'ATDT 555-0199';
       fskBits = encodeAsciiToUartBits(text);
@@ -339,7 +345,7 @@ const modemPlugin: SandboxPlugin = {
 
       // Schedule audible phase-continuous FSK carrier on a single tracked oscillator (capped at 4s)
       void host.audio.unlock().then((ctx) => {
-        if (!ctx || !host.audio.masterGain || host.audio.isDisposed || !fskActive) return;
+        if (gen !== txGen || !ctx || !host.audio.isUnlocked || !host.audio.masterGain || host.audio.isDisposed || !fskActive) return;
         const now = ctx.currentTime + 0.015;
         // Audible demo baud rate (keep 300 baud verbatim; slow 1200 baud visually or keep real 1200 baud!)
         const bitDur = 1 / std.baud;
@@ -661,6 +667,7 @@ const modemPlugin: SandboxPlugin = {
       },
 
       onKeyDown(k: KeyInput) {
+        if (k.ctrlKey || k.metaKey || k.altKey) return;
         if (k.repeat) return;
         const upper = k.key.toUpperCase();
         if (DTMF_MAP.has(upper)) {

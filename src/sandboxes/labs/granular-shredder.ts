@@ -354,6 +354,7 @@ const granularPlugin: SandboxPlugin = {
     const peakCache = new Map<BankId, Float32Array>();
     const visualGrains: VisualGrain[] = [];
     const specBuf = new Uint8Array(64);
+    const scaledCurve = new Float32Array(new ArrayBuffer(HANN_CURVE.length * 4));
 
     function getPeaks(bank: BankId): Float32Array {
       let p = peakCache.get(bank);
@@ -452,11 +453,15 @@ const granularPlugin: SandboxPlugin = {
       if (visualGrains.length > 90) visualGrains.shift();
 
       const ctx = host.audio.ctx;
-      if (!ctx || !bus || host.audio.isDisposed || activeGrainVoices >= MAX_CONCURRENT_GRAINS) return;
+      if (!ctx || !host.audio.isUnlocked || !bus || host.audio.isDisposed || activeGrainVoices >= MAX_CONCURRENT_GRAINS) return;
 
       const bank = getOrBuildBank(ctx, activeBank);
       const buffer = isRev ? bank.reversed : bank.forward;
-      const maxOffset = Math.max(0.01, buffer.duration - grainDurSec - 0.01);
+      const effectiveGrainDur =
+        (grainDurSec + 0.01) * rate >= buffer.duration
+          ? Math.max(0.015, (buffer.duration - 0.01) / rate - 0.01)
+          : grainDurSec;
+      const maxOffset = Math.max(0.01, buffer.duration - (effectiveGrainDur + 0.01) * rate);
       const offsetSec = clampFinite((isRev ? 1 - gPos : gPos) * maxOffset, 0, maxOffset, 0);
 
       const src = host.audio.trackNode(ctx.createBufferSource());
@@ -469,16 +474,15 @@ const granularPlugin: SandboxPlugin = {
 
       // Scale gain inversely with density so clouds never clip hard
       const gainScale = clampFinite(0.55 / Math.sqrt(Math.max(4, density) * 0.35), 0.06, 0.38, 0.18);
-      const scaledCurve = new Float32Array(HANN_CURVE.length);
       for (let i = 0; i < HANN_CURVE.length; i++) scaledCurve[i] = HANN_CURVE[i] * gainScale;
 
       try {
-        env.gain.setValueCurveAtTime(scaledCurve, now, grainDurSec);
+        env.gain.setValueCurveAtTime(scaledCurve, now, effectiveGrainDur);
       } catch (err) {
         warnOnce('granular-curve-fallback', 'setValueCurveAtTime unavailable; using linear ramp envelope', err);
         env.gain.setValueAtTime(0.0001, now);
-        env.gain.linearRampToValueAtTime(gainScale, now + grainDurSec * 0.5);
-        env.gain.linearRampToValueAtTime(0.0001, now + grainDurSec);
+        env.gain.linearRampToValueAtTime(gainScale, now + effectiveGrainDur * 0.5);
+        env.gain.linearRampToValueAtTime(0.0001, now + effectiveGrainDur);
       }
 
       if (typeof ctx.createStereoPanner === 'function') {
@@ -507,11 +511,18 @@ const granularPlugin: SandboxPlugin = {
       };
 
       try {
-        src.start(now, offsetSec, grainDurSec + 0.008);
+        src.start(now, offsetSec, effectiveGrainDur + 0.008);
       } catch (err) {
         activeGrainVoices = Math.max(0, activeGrainVoices - 1);
         warnOnce('granular-start', 'Granular grain start failed', err);
-        for (const n of owned) host.audio.untrackNode(n);
+        for (const n of owned) {
+          try {
+            n.disconnect();
+          } catch (discErr) {
+            warnOnce('granular-disconnect', 'Granular one-shot disconnect failed', discErr);
+          }
+          host.audio.untrackNode(n);
+        }
       }
     }
 
@@ -605,8 +616,10 @@ const granularPlugin: SandboxPlugin = {
         density = 26;
         pitchSemi = 0;
         pitchJitter = 1.5;
+        panSpread = 0.75;
         filterCutoff = 5600;
         reverbMix = 0.42;
+        reverseProb = 0.25;
         freeze = false;
         autoScan = true;
         host.setParam('position', position);
@@ -614,7 +627,13 @@ const granularPlugin: SandboxPlugin = {
         host.setParam('grainSizeMs', grainSizeMs);
         host.setParam('density', density);
         host.setParam('pitchSemi', pitchSemi);
+        host.setParam('pitchJitter', pitchJitter);
+        host.setParam('panSpread', panSpread);
         host.setParam('filterCutoff', filterCutoff);
+        host.setParam('reverbMix', reverbMix);
+        host.setParam('reverseProb', reverseProb);
+        host.setParam('freeze', freeze);
+        host.setParam('autoScan', autoScan);
         syncBusParams();
       },
 
@@ -642,6 +661,7 @@ const granularPlugin: SandboxPlugin = {
       },
 
       onKeyDown(k: KeyInput) {
+        if (k.ctrlKey || k.metaKey || k.altKey) return;
         if (k.repeat) return;
         if (k.code === 'Space') {
           k.preventDefault();

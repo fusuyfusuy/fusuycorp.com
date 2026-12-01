@@ -504,7 +504,7 @@ const chiptunePlugin: SandboxPlugin = {
 
     function triggerMelodicVoice(ch: number, midi: number, durSec: number, gainPeak = 0.24): void {
       const ctx = host.audio.ctx;
-      if (!ctx || !bus || host.audio.isDisposed) return;
+      if (!ctx || !host.audio.isUnlocked || !bus || host.audio.isDisposed) return;
 
       const now = ctx.currentTime;
       const freq = host.audio.clampFreq(midiToHz(midi), 20);
@@ -579,7 +579,7 @@ const chiptunePlugin: SandboxPlugin = {
 
     function triggerNoiseVoice(drumIdx: number): void {
       const ctx = host.audio.ctx;
-      if (!ctx || !bus || host.audio.isDisposed) return;
+      if (!ctx || !host.audio.isUnlocked || !bus || host.audio.isDisposed) return;
 
       const now = ctx.currentTime;
       const idx = Math.max(0, Math.min(NOISE_TYPES.length - 1, drumIdx));
@@ -923,13 +923,14 @@ const chiptunePlugin: SandboxPlugin = {
       },
 
       onKeyDown(k: KeyInput) {
+        if (k.ctrlKey || k.metaKey || k.altKey) return;
         if (k.repeat) return;
         if (k.code === 'Space') {
           k.preventDefault();
           togglePlay();
           return;
         }
-        if (k.key === 'm' || k.key === 'M') {
+        if ((k.shiftKey && k.code === 'KeyM') || k.code === 'Backquote') {
           host.audio.toggleMute();
           return;
         }
