@@ -645,8 +645,28 @@ const particlePhysicsPlugin: SandboxPlugin = {
           cores[a].vy += ay * hDt;
         }
         for (let a = 0; a < 3; a++) {
-          cores[a].x = clampFinite(cores[a].x + cores[a].vx * hDt, 40, width - 40, cx);
-          cores[a].y = clampFinite(cores[a].y + cores[a].vy * hDt, 40, height - 40, cy);
+          const minX = 40;
+          const maxX = Math.max(minX, width - 40);
+          const minY = 40;
+          const maxY = Math.max(minY, height - 40);
+          let nx = cores[a].x + cores[a].vx * hDt;
+          let ny = cores[a].y + cores[a].vy * hDt;
+          if (nx < minX) {
+            nx = minX;
+            cores[a].vx = Math.abs(cores[a].vx) * 0.85;
+          } else if (nx > maxX) {
+            nx = maxX;
+            cores[a].vx = -Math.abs(cores[a].vx) * 0.85;
+          }
+          if (ny < minY) {
+            ny = minY;
+            cores[a].vy = Math.abs(cores[a].vy) * 0.85;
+          } else if (ny > maxY) {
+            ny = maxY;
+            cores[a].vy = -Math.abs(cores[a].vy) * 0.85;
+          }
+          cores[a].x = Number.isFinite(nx) ? nx : cx;
+          cores[a].y = Number.isFinite(ny) ? ny : cy;
         }
       }
     }
@@ -685,7 +705,11 @@ const particlePhysicsPlugin: SandboxPlugin = {
         switch (id) {
           case 'particleCount': {
             const cap = host.isPlus() ? MAX_PARTICLES : STD_MAX_PARTICLES;
-            particleCount = Math.round(clampFinite(value, 500, cap, host.isPlus() ? 10000 : 3000));
+            const clamped = Math.round(clampFinite(value, 500, cap, host.isPlus() ? 10000 : 3000));
+            particleCount = clamped;
+            if (Number(value) !== clamped) {
+              host.setParam('particleCount', clamped);
+            }
             host.setReadout('count', String(particleCount), 'yellow');
             break;
           }

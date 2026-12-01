@@ -283,7 +283,7 @@ const audioVisualizer3dPlugin: SandboxPlugin = {
       q = 2.0
     ): void {
       const ctx = host.audio.ctx;
-      if (!ctx || !bus || host.audio.isDisposed) return;
+      if (!ctx || !host.audio.isUnlocked || !bus || host.audio.isDisposed) return;
       const now = ctx.currentTime;
       const osc = host.audio.createOscillator(type, host.audio.clampFreq(hz, 24));
       const flt = host.audio.createFilter('lowpass', host.audio.clampFreq(filterStartHz, 80), host.audio.clampQ(q, 16));
@@ -309,7 +309,7 @@ const audioVisualizer3dPlugin: SandboxPlugin = {
 
     function triggerKick(punch = 150, dur = 0.22): void {
       const ctx = host.audio.ctx;
-      if (!ctx || !bus || host.audio.isDisposed) return;
+      if (!ctx || !host.audio.isUnlocked || !bus || host.audio.isDisposed) return;
       const now = ctx.currentTime;
       const osc = host.audio.createOscillator('sine', host.audio.clampFreq(punch, 24));
       if (!osc) return;
@@ -328,7 +328,7 @@ const audioVisualizer3dPlugin: SandboxPlugin = {
 
     function triggerHat(open = false): void {
       const ctx = host.audio.ctx;
-      if (!ctx || !bus || host.audio.isDisposed) return;
+      if (!ctx || !host.audio.isUnlocked || !bus || host.audio.isDisposed) return;
       const now = ctx.currentTime;
       const src = host.audio.trackNode(ctx.createBufferSource());
       src.buffer = bus.noiseBuffer;
@@ -351,7 +351,7 @@ const audioVisualizer3dPlugin: SandboxPlugin = {
     }
 
     function triggerGenreStep(s: number): void {
-      if (!bus || !host.audio.ctx) return;
+      if (!bus || !host.audio.ctx || !host.audio.isUnlocked) return;
       if (genre === 'synthwave') {
         const bassProg = [36, 36, 36, 36, 32, 32, 34, 34]; // C2 -> Ab1 -> Bb1
         const arpNotes = [60, 63, 67, 70, 72, 70, 67, 63, 56, 60, 63, 68, 58, 62, 65, 70];
@@ -506,6 +506,7 @@ const audioVisualizer3dPlugin: SandboxPlugin = {
       },
 
       onKeyDown(k: KeyInput) {
+        if (k.ctrlKey || k.metaKey || k.altKey) return;
         if (k.repeat) return;
         if (k.code === 'Space') {
           k.preventDefault();

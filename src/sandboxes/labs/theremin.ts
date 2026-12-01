@@ -537,6 +537,7 @@ const thereminPlugin: SandboxPlugin = {
       },
 
       onKeyDown(k) {
+        if (k.ctrlKey || k.metaKey || k.altKey) return;
         if (k.key === 'm' || k.key === 'M') {
           host.audio.toggleMute();
         } else if (k.key === '1') {

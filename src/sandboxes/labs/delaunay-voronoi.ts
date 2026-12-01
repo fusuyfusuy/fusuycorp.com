@@ -27,7 +27,7 @@ const VALID_TOOLS = new Set<GeoTool>(['drag', 'add', 'repel', 'inspect']);
 const VALID_STYLES = new Set<CellStyle>(['area', 'valence', 'neon', 'wireframe']);
 
 const MAX_SITES = 200;
-const MAX_TRIS = MAX_SITES * 3 + 32;
+const MAX_TRIS = MAX_SITES * 4 + 64;
 const MAX_EDGES = MAX_TRIS * 3;
 
 interface PolyBuffers {
@@ -180,6 +180,7 @@ const delaunayVoronoiPlugin: SandboxPlugin = {
     const triR2 = new Float64Array(MAX_TRIS);
     const triAlive = new Uint8Array(MAX_TRIS);
     const badList = new Int32Array(MAX_TRIS);
+    const freeTris = new Int32Array(MAX_TRIS);
     const polyEdgeU = new Int32Array(MAX_EDGES);
     const polyEdgeV = new Int32Array(MAX_EDGES);
 
@@ -294,6 +295,7 @@ const delaunayVoronoiPlugin: SandboxPlugin = {
       sy[s2] = midY + span * 1.4;
 
       let tLen = 0;
+      let freeTop = 0;
       if (computeCircumcircle(0, s0, s1, s2)) {
         tLen = 1;
       }
@@ -310,6 +312,7 @@ const delaunayVoronoiPlugin: SandboxPlugin = {
           if (dx * dx + dy * dy < triR2[t] + 1e-6) {
             badList[badCount++] = t;
             triAlive[t] = 0;
+            freeTris[freeTop++] = t;
           }
         }
 
@@ -345,9 +348,15 @@ const delaunayVoronoiPlugin: SandboxPlugin = {
               break;
             }
           }
-          if (!shared && tLen < MAX_TRIS) {
-            if (computeCircumcircle(tLen, u, v, p)) {
-              tLen++;
+          if (!shared) {
+            const fromFree = freeTop > 0;
+            const slot = fromFree ? freeTris[--freeTop] : tLen < MAX_TRIS ? tLen : -1;
+            if (slot >= 0) {
+              if (computeCircumcircle(slot, u, v, p)) {
+                if (!fromFree) tLen++;
+              } else if (fromFree) {
+                freeTris[freeTop++] = slot;
+              }
             }
           }
         }
@@ -615,13 +624,13 @@ const delaunayVoronoiPlugin: SandboxPlugin = {
       return !(hasNeg && hasPos);
     }
 
-    function addSiteAt(px: number, py: number): void {
-      if (siteCount >= MAX_SITES || width <= 0 || height <= 0) return;
+    function addSiteAt(px: number, py: number): boolean {
+      if (siteCount >= MAX_SITES || width <= 0 || height <= 0) return false;
       const x = clampFinite(px, 8, width - 8, width * 0.5);
       const y = clampFinite(py, 8, height - 8, height * 0.5);
       // Avoid exact duplicate coordinates
       for (let i = 0; i < siteCount; i++) {
-        if (Math.hypot(sx[i] - x, sy[i] - y) < 6) return;
+        if (Math.hypot(sx[i] - x, sy[i] - y) < 6) return false;
       }
       const idx = siteCount++;
       sx[idx] = x;
@@ -631,6 +640,7 @@ const delaunayVoronoiPlugin: SandboxPlugin = {
       vy[idx] = Math.sin(ang) * 0.7;
       host.setParam('siteCount', Math.min(160, siteCount));
       host.setReadout('sites', String(siteCount), 'yellow');
+      return true;
     }
 
     function applyPreset(id: string): void {
@@ -733,9 +743,10 @@ const delaunayVoronoiPlugin: SandboxPlugin = {
           const nearest = findNearestSite(p.x, p.y);
           if (nearest >= 0 && Math.hypot(sx[nearest] - p.x, sy[nearest] - p.y) < 24) {
             draggedSite = nearest;
-          } else {
-            addSiteAt(p.x, p.y);
+          } else if (addSiteAt(p.x, p.y)) {
             draggedSite = siteCount - 1;
+          } else {
+            draggedSite = -1;
           }
         } else if (tool === 'add') {
           addSiteAt(p.x, p.y);

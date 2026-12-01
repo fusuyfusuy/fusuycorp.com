@@ -323,6 +323,7 @@ function createPoincareInstance(host: SandboxHostApi): SandboxPluginInstance {
   let dualEdges: Array<[number, number]> = [];
   const geodesics: UserGeodesic[] = [];
   const horocycles: UserHorocycle[] = [];
+  const transformedBuf: Complex[] = [];
 
   let viewW = 0;
   let viewH = 0;
@@ -440,19 +441,19 @@ function createPoincareInstance(host: SandboxHostApi): SandboxPluginInstance {
     // Render hyperbolic polygons
     for (let i = 0; i < polygons.length; i++) {
       const poly = polygons[i];
-      const transformed: Complex[] = new Array(poly.verts.length);
+      const vCount = poly.verts.length;
       let visible = false;
-      for (let v = 0; v < poly.verts.length; v++) {
+      for (let v = 0; v < vCount; v++) {
         const tz = mobiusApply(poly.verts[v], camA, rc, rs);
-        transformed[v] = tz;
+        transformedBuf[v] = tz;
         if (cNormSq(tz) < 0.996) visible = true;
       }
       if (!visible) continue;
 
       ctx.beginPath();
-      for (let v = 0; v < transformed.length; v++) {
-        const z1 = transformed[v];
-        const z2 = transformed[(v + 1) % transformed.length];
+      for (let v = 0; v < vCount; v++) {
+        const z1 = transformedBuf[v];
+        const z2 = transformedBuf[(v + 1) % vCount];
         drawGeodesicArc(ctx, z1, z2, diskCx, diskCy, diskR, v === 0);
       }
       ctx.closePath();
@@ -556,8 +557,12 @@ function createPoincareInstance(host: SandboxHostApi): SandboxPluginInstance {
 
       if (autoDrift && !dragging) {
         driftPhase += safeDt * 0.42;
-        camA.re = Math.cos(driftPhase) * 0.42;
-        camA.im = Math.sin(driftPhase * 0.7) * 0.42;
+        const targetRe = Math.cos(driftPhase) * 0.42;
+        const targetIm = Math.sin(driftPhase * 0.7) * 0.42;
+        const blend = 1 - Math.exp(-safeDt * 1.5);
+        camA.re += (targetRe - camA.re) * blend;
+        camA.im += (targetIm - camA.im) * blend;
+        clampCamA();
         camRot += safeDt * 0.14;
       } else if (!dragging && (Math.abs(velRe) > 1e-4 || Math.abs(velIm) > 1e-4)) {
         camA.re += velRe * safeDt;
@@ -705,11 +710,17 @@ function createPoincareInstance(host: SandboxHostApi): SandboxPluginInstance {
     },
 
     onPointerUp() {
+      if (dragging) {
+        driftPhase = Math.atan2(camA.im, camA.re);
+      }
       dragging = false;
       lastDiskPt = null;
     },
 
     onPointerLeave() {
+      if (dragging) {
+        driftPhase = Math.atan2(camA.im, camA.re);
+      }
       dragging = false;
       lastDiskPt = null;
     },

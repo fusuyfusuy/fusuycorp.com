@@ -668,6 +668,7 @@ const reactionDiffusionPlugin: SandboxPlugin = {
         }
         if (!active) {
           autoMutate = false;
+          host.setParam('autoMutate', false);
           if (palette === 'prismatic' || palette === 'iridescent') {
             palette = 'bioneon';
             host.setParam('palette', palette);

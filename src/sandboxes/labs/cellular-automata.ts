@@ -566,29 +566,16 @@ const cellularAutomataPlugin: SandboxPlugin = {
     function seedLeniaSolitons(): void {
       leniaA.fill(0);
       leniaB.fill(0);
-      // Plant 5 smooth organic Orbium-like rings
-      const centers = [
-        [24, 20, 6.2],
-        [64, 24, 6.5],
-        [44, 44, 6.0],
-        [78, 46, 5.8],
-        [18, 48, 6.1],
+      // Plant 5 asymmetric Orbium-like solitons calibrated to LENIA_KERNEL (R=7, mu=0.26, sigma=0.044)
+      const centers: ReadonlyArray<readonly [number, number, number]> = [
+        [24, 20, 5.8],
+        [64, 24, 6.0],
+        [44, 44, 5.8],
+        [78, 46, 5.6],
+        [18, 48, 5.9],
       ];
       for (const [cx, cy, rad] of centers) {
-        for (let dy = -9; dy <= 9; dy++) {
-          for (let dx = -9; dx <= 9; dx++) {
-            const d = Math.hypot(dx, dy) / rad;
-            if (d < 1.15) {
-              const x = ((Math.round(cx + dx) % LENIA_W) + LENIA_W) % LENIA_W;
-              const y = ((Math.round(cy + dy) % LENIA_H) + LENIA_H) % LENIA_H;
-              const ring = Math.exp(-Math.pow((d - 0.55) / 0.34, 2));
-              const core = 0.35 * Math.exp(-Math.pow(d / 0.35, 2));
-              const val = Math.min(1, ring * 0.92 + core);
-              const idx = y * LENIA_W + x;
-              leniaA[idx] = Math.max(leniaA[idx], val);
-            }
-          }
-        }
+        paintLeniaBlob(cx, cy, rad, 0.95);
       }
       aliveCount = countLeniaMass();
     }
@@ -710,14 +697,50 @@ const cellularAutomataPlugin: SandboxPlugin = {
           for (let k = 0; k < 4; k++) {
             const rx = Math.floor(Math.random() * LENIA_W);
             const ry = Math.floor(Math.random() * LENIA_H);
-            paintLeniaBlob(rx, ry, 5.5, 0.9);
+            paintLeniaBlob(rx, ry, 5.8, 0.95);
           }
           aliveCount = countLeniaMass();
         }
-      } else if (activeRegime === 'wireworld' && !randomSoup) {
+      } else if (activeRegime === 'wireworld') {
         seedWireworldCircuit();
-      } else if (activeRegime === 'turmites' && !randomSoup) {
+        if (randomSoup) {
+          // Inject extra randomized conductor loops + randomized electron sparks on valid conductors
+          for (let k = 0; k < 3; k++) {
+            const lx = 36 + Math.floor(Math.random() * (GRID_W - 72));
+            const ly = 12 + Math.floor(Math.random() * (GRID_H - 28));
+            const lw = 10 + Math.floor(Math.random() * 14);
+            const lh = 4 + Math.floor(Math.random() * 6);
+            drawWireLine(lx, ly, lx + lw, ly);
+            drawWireLine(lx, ly + lh, lx + lw, ly + lh);
+            drawWireLine(lx, ly, lx, ly + lh);
+            drawWireLine(lx + lw, ly, lx + lw, ly + lh);
+            setDiscreteCell(lx + 3, ly, 1);
+            setDiscreteCell(lx + 2, ly, 2);
+          }
+          // Randomize additional sparks on the display ring (x=118..142, y=25..65)
+          const ringY = 26 + Math.floor(Math.random() * 36);
+          setDiscreteCell(142, ringY, 1);
+          setDiscreteCell(142, ringY - 1, 2);
+          aliveCount = countDiscreteNonZero();
+        }
+      } else if (activeRegime === 'turmites') {
         seedTurmites();
+        if (randomSoup) {
+          for (let i = 0; i < turmCount; i++) {
+            turmX[i] = Math.floor(Math.random() * GRID_W);
+            turmY[i] = Math.floor(Math.random() * GRID_H);
+            turmDir[i] = Math.floor(Math.random() * 4);
+            turmState[i] = Math.floor(Math.random() * 2);
+            turmRule[i] = Math.floor(Math.random() * 3);
+          }
+          for (let i = 0; i < GRID_N; i++) {
+            if (Math.random() < 0.04) {
+              gridA[i] = 1 + Math.floor(Math.random() * 4);
+              age[i] = 180;
+            }
+          }
+          aliveCount = countDiscreteNonZero();
+        }
       } else if (activeRegime === 'cyclic') {
         for (let i = 0; i < GRID_N; i++) {
           gridA[i] = Math.floor(Math.random() * 5);
@@ -764,19 +787,23 @@ const cellularAutomataPlugin: SandboxPlugin = {
     }
 
     function paintLeniaBlob(cx: number, cy: number, radius: number, strength: number): void {
-      const rInt = Math.ceil(radius + 2);
+      const rInt = Math.ceil(radius + 3);
       for (let dy = -rInt; dy <= rInt; dy++) {
         for (let dx = -rInt; dx <= rInt; dx++) {
           const d = Math.hypot(dx, dy) / radius;
           if (d <= 1.2) {
-            const x = ((cx + dx) % LENIA_W + LENIA_W) % LENIA_W;
-            const y = ((cy + dy) % LENIA_H + LENIA_H) % LENIA_H;
+            const x = ((Math.round(cx + dx) % LENIA_W) + LENIA_W) % LENIA_W;
+            const y = ((Math.round(cy + dy) % LENIA_H) + LENIA_H) % LENIA_H;
             const idx = y * LENIA_W + x;
             if (strength < 0) {
               leniaA[idx] = Math.max(0, leniaA[idx] - 0.5 * (1 - d / 1.2));
             } else {
-              const ring = Math.exp(-Math.pow((d - 0.5) / 0.35, 2));
-              leniaA[idx] = Math.min(1, Math.max(leniaA[idx], ring * strength));
+              // Smooth asymmetric Orbium-like density lobe matched to LENIA_KERNEL (R=7, mu=0.26, sigma=0.044)
+              const ang = Math.atan2(dy, dx);
+              const rr = Math.hypot(dx - 0.14 * radius, dy) / radius;
+              const bump = Math.exp(-Math.pow((rr - 0.34) / 0.34, 2));
+              const val = Math.min(1, bump * (0.85 + 0.15 * Math.cos(ang)) * strength);
+              leniaA[idx] = Math.max(leniaA[idx], val);
             }
           }
         }
@@ -1050,10 +1077,10 @@ const cellularAutomataPlugin: SandboxPlugin = {
 
     function stepLenia(): void {
       const { dx, dy, w, len } = LENIA_KERNEL;
-      const mu = 0.15;
-      const sigma = 0.017;
+      const mu = 0.26;
+      const sigma = 0.044;
       const inv2SigSq = 1 / (2 * sigma * sigma);
-      const dtLenia = 0.12;
+      const dtLenia = 0.1;
 
       let active = 0;
       let deltaSum = 0;
@@ -1137,6 +1164,7 @@ const cellularAutomataPlugin: SandboxPlugin = {
           paintLeniaBlob(lx, ly, 5.8, 0.95);
         }
         aliveCount = countLeniaMass();
+        updateTelemetry(true, 0);
         if (isClick) triggerBirthChime(0.055, u, true);
         return;
       }

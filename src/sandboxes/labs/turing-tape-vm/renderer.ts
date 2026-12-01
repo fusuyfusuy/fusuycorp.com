@@ -290,14 +290,15 @@ export class TuringStageRenderer {
       ctx.strokeRect(badgeX, badgeY, badgeW, badgeH);
       ctx.restore();
 
+      const isTr = opts.locale === 'tr';
       const stateLabel =
         vm.status === 'halted'
-          ? 'HALT'
+          ? isTr ? 'DURDU' : 'HALT'
           : vm.status === 'tape_overflow'
-            ? 'OVFL'
+            ? isTr ? 'TAŞMA' : 'OVFL'
             : vm.status === 'undefined_transition'
-              ? 'UNDEF'
-              : `STATE ${STATE_LABELS[activeStateIdx]}`;
+              ? isTr ? 'TANIMSIZ' : 'UNDEF'
+              : `${isTr ? 'DURUM' : 'STATE'} ${STATE_LABELS[activeStateIdx]}`;
       const dirGlyph = vm.lastDir === 1 ? '→' : '←';
 
       ctx.font = '800 11px "JetBrains Mono", ui-monospace, monospace';
@@ -317,7 +318,8 @@ export class TuringStageRenderer {
       ctx.textAlign = 'center';
       ctx.textBaseline = 'middle';
       const relH = vm.head - TAPE_ORIGIN;
-      ctx.fillText(onLeft ? `← HEAD (${relH})` : `HEAD (${relH}) →`, pillX + 53, pillY + 10);
+      const headWord = opts.locale === 'tr' ? 'KAFA' : 'HEAD';
+      ctx.fillText(onLeft ? `← ${headWord} (${relH})` : `${headWord} (${relH}) →`, pillX + 53, pillY + 10);
     }
 
     // Top-left mini tape hint
@@ -507,13 +509,20 @@ export class TuringStageRenderer {
 
     if (opts.plusActive && opts.hunterSession) {
       const hs = opts.hunterSession;
+      const isTr = opts.locale === 'tr';
       const bestS = hs.bestSteps ? `S=${hs.bestSteps.steps}` : 'S=—';
       const bestSig = hs.bestOnes ? `Σ=${hs.bestOnes.ones}` : 'Σ=—';
-      const rateStr = opts.hunterRunning ? `${formatCompactInt(Math.round(opts.hunterRate))}/s` : 'PAUSED';
+      const rateStr = opts.hunterRunning
+        ? `${formatCompactInt(Math.round(opts.hunterRate))}/s`
+        : isTr
+          ? 'DURAKLATILDI'
+          : 'PAUSED';
       ctx.textAlign = 'left';
       ctx.fillStyle = '#F59E0B';
       ctx.fillText(
-        `⚡ HUNTER [${hs.numStates}Q · ${rateStr}]  TESTED=${formatCompactInt(hs.totalTested)}  HALT=${formatCompactInt(hs.haltedCount)}  BEST ${bestS} / ${bestSig}`,
+        isTr
+          ? `⚡ AVCI [${hs.numStates}Q · ${rateStr}]  TEST=${formatCompactInt(hs.totalTested)}  DURAN=${formatCompactInt(hs.haltedCount)}  EN İYİ ${bestS} / ${bestSig}`
+          : `⚡ HUNTER [${hs.numStates}Q · ${rateStr}]  TESTED=${formatCompactInt(hs.totalTested)}  HALT=${formatCompactInt(hs.haltedCount)}  BEST ${bestS} / ${bestSig}`,
         12,
         barY + barH * 0.5
       );
@@ -523,18 +532,26 @@ export class TuringStageRenderer {
         ctx.fillText(hs.bestSteps.tnf, width - 12, barY + barH * 0.5);
       }
     } else {
+      const isTr = opts.locale === 'tr';
       const entropy = computeTapeEntropy(vm);
       const activeSpan = vm.maxHead - vm.minHead + 1;
+      const relHead = vm.head - TAPE_ORIGIN;
       ctx.textAlign = 'left';
       ctx.fillStyle = '#A1A1AA';
       ctx.fillText(
-        `H(tape)=${entropy.toFixed(3)} bits  ·  HEAD=${vm.head - TAPE_ORIGIN >= 0 ? `+${vm.head - TAPE_ORIGIN}` : vm.head - TAPE_ORIGIN}  ·  SPAN=${activeSpan.toLocaleString('en-US')}`,
+        isTr
+          ? `H(bant)=${entropy.toFixed(3)} bit  ·  KAFA=${relHead >= 0 ? `+${relHead}` : relHead}  ·  ARALIK=${activeSpan.toLocaleString('en-US')}`
+          : `H(tape)=${entropy.toFixed(3)} bits  ·  HEAD=${relHead >= 0 ? `+${relHead}` : relHead}  ·  SPAN=${activeSpan.toLocaleString('en-US')}`,
         12,
         barY + barH * 0.5
       );
       ctx.textAlign = 'right';
       ctx.fillStyle = '#71717A';
-      ctx.fillText(`65,536-CELL BOUNDED TAPE`, width - 12, barY + barH * 0.5);
+      ctx.fillText(
+        isTr ? '65.536 HÜCRELİ SINIRLI BANT' : '65,536-CELL BOUNDED TAPE',
+        width - 12,
+        barY + barH * 0.5
+      );
     }
   }
 

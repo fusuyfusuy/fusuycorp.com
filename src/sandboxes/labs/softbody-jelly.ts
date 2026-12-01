@@ -19,6 +19,7 @@ interface PressureRing {
   fillColor: string;
   strokeColor: string;
   bodyId: number;
+  broken: boolean;
 }
 
 interface MeshQuad {
@@ -27,6 +28,7 @@ interface MeshQuad {
   c: number;
   d: number;
   fillColor: string;
+  broken: boolean;
 }
 
 const MAX_NODES = 640;
@@ -308,6 +310,7 @@ const softbodyJellyPlugin: SandboxPlugin = {
         fillColor: NEON_FILLS[cIdx % NEON_FILLS.length],
         strokeColor: NEON_STROKES[cIdx % NEON_STROKES.length],
         bodyId: bId,
+        broken: false,
       });
     }
 
@@ -347,6 +350,7 @@ const softbodyJellyPlugin: SandboxPlugin = {
               c: grid[r + 1][c + 1],
               d: grid[r + 1][c],
               fillColor: fill,
+              broken: false,
             });
           }
           // Bending resistance skip-springs
@@ -399,7 +403,7 @@ const softbodyJellyPlugin: SandboxPlugin = {
           connect(bl, tl, 1.0);
           connect(tl, br, 0.9);
           connect(tr, bl, 0.9);
-          meshQuads.push({ a: tl, b: tr, c: br, d: bl, fillColor: fill });
+          meshQuads.push({ a: tl, b: tr, c: br, d: bl, fillColor: fill, broken: false });
         }
       }
 
@@ -497,6 +501,31 @@ const softbodyJellyPlugin: SandboxPlugin = {
           spBroken[s] = 1;
           activeSpringCount = Math.max(0, activeSpringCount - 1);
           cut++;
+
+          for (let r = 0; r < pressureRings.length; r++) {
+            const ring = pressureRings[r];
+            if (ring.broken) continue;
+            const pts = ring.nodeIndices;
+            const len = pts.length;
+            for (let k = 0; k < len; k++) {
+              const a = pts[k];
+              const b = pts[(k + 1) % len];
+              if ((a === i && b === j) || (a === j && b === i)) {
+                ring.broken = true;
+                break;
+              }
+            }
+          }
+
+          for (let q = 0; q < meshQuads.length; q++) {
+            const mq = meshQuads[q];
+            if (mq.broken) continue;
+            const hasI = i === mq.a || i === mq.b || i === mq.c || i === mq.d;
+            const hasJ = j === mq.a || j === mq.b || j === mq.c || j === mq.d;
+            if (hasI && hasJ) {
+              mq.broken = true;
+            }
+          }
         }
       }
       if (cut > 0) {
@@ -516,11 +545,25 @@ const softbodyJellyPlugin: SandboxPlugin = {
           if (prevW > 0 && prevH > 0) {
             const sx = width / prevW;
             const sy = height / prevH;
+            const uniformScale = Math.sqrt(sx * sy);
+            for (let s = 0; s < springCount; s++) {
+              const a = spA[s];
+              const b = spB[s];
+              const dx = x[b] - x[a];
+              const dy = y[b] - y[a];
+              const prevD = Math.hypot(dx, dy);
+              const scale = prevD > 1e-4 ? Math.hypot(dx * sx, dy * sy) / prevD : uniformScale;
+              spRest[s] = Math.max(2, spRest[s] * scale);
+            }
             for (let i = 0; i < nodeCount; i++) {
               x[i] = clampFinite(x[i] * sx, NODE_RADIUS, width - NODE_RADIUS, width * 0.5);
               y[i] = clampFinite(y[i] * sy, NODE_RADIUS, height - NODE_RADIUS, height * 0.5);
               ox[i] = clampFinite(ox[i] * sx, NODE_RADIUS, width - NODE_RADIUS, x[i]);
               oy[i] = clampFinite(oy[i] * sy, NODE_RADIUS, height - NODE_RADIUS, y[i]);
+            }
+            const areaScale = sx * sy;
+            for (let r = 0; r < pressureRings.length; r++) {
+              pressureRings[r].restArea = Math.max(16, pressureRings[r].restArea * areaScale);
             }
           }
         }
@@ -683,13 +726,12 @@ const softbodyJellyPlugin: SandboxPlugin = {
         if (pressure > 0.01 && pressureRings.length > 0) {
           for (let r = 0; r < pressureRings.length; r++) {
             const ring = pressureRings[r];
+            if (ring.broken) continue;
             const pts = ring.nodeIndices;
             const len = pts.length;
             if (len < 3) continue;
             const signedArea = polygonSignedArea(pts);
-            const curArea = Math.abs(signedArea);
-            const sign = signedArea >= 0 ? 1 : -1;
-            const areaRatio = clampFinite((ring.restArea - curArea) / Math.max(100, ring.restArea), -0.65, 1.4, 0);
+            const areaRatio = clampFinite((ring.restArea - signedArea) / Math.max(100, ring.restArea), -0.65, 1.4, 0);
             const pStrength = areaRatio * pressure * 18.5;
 
             for (let k = 0; k < len; k++) {
@@ -698,9 +740,9 @@ const softbodyJellyPlugin: SandboxPlugin = {
               const ex = x[b] - x[a];
               const ey = y[b] - y[a];
               const eLen = Math.hypot(ex, ey) + 0.001;
-              // Outward edge normal
-              const nx = (ey / eLen) * sign;
-              const ny = (-ex / eLen) * sign;
+              // Fixed positive orientation outward normal (+1) so inverted blobs self-right
+              const nx = ey / eLen;
+              const ny = -ex / eLen;
               const pushX = nx * pStrength * 0.5;
               const pushY = ny * pStrength * 0.5;
               if (!pinned[a]) {
@@ -873,6 +915,7 @@ const softbodyJellyPlugin: SandboxPlugin = {
         // Fill lattice mesh quads
         for (let q = 0; q < meshQuads.length; q++) {
           const mq = meshQuads[q];
+          if (mq.broken) continue;
           ctx.fillStyle = mq.fillColor;
           ctx.beginPath();
           ctx.moveTo(x[mq.a], y[mq.a]);
@@ -886,6 +929,7 @@ const softbodyJellyPlugin: SandboxPlugin = {
         // Fill pressurized jelly blobs
         for (let r = 0; r < pressureRings.length; r++) {
           const ring = pressureRings[r];
+          if (ring.broken) continue;
           const pts = ring.nodeIndices;
           if (pts.length < 3) continue;
           ctx.fillStyle = ring.fillColor;

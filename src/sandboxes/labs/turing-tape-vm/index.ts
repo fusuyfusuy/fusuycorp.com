@@ -215,6 +215,7 @@ function createTuringInstance(host: SandboxHostApi): SandboxPluginInstance {
   let hunterRate = 0;
   let hunterRateSamples = 0;
   let hunterRateWindowStart = 0;
+  let pausedHunterInterval: number | null = null;
 
   // Mount collapsible brutalist TNF inspector + Plus Hunter into host.stageSlot
   const panel =
@@ -230,14 +231,10 @@ function createTuringInstance(host: SandboxHostApi): SandboxPluginInstance {
             camera.centerCell = TAPE_ORIGIN;
             prevStatus = vm.status;
             syncTelemetry();
+            renderCurrentFrame();
           },
           onHunterToggle() {
-            hunterRunning = !hunterRunning;
-            hunterRateSamples = 0;
-            hunterRateWindowStart = performance.now();
-            if (hunterRunning) {
-              host.setStatus(host.locale === 'tr' ? 'AVCI AKTİF' : 'HUNTER LIVE', 'yellow');
-            }
+            toggleHunter();
           },
           onHunterReset(numStates: number, stepLimit: number) {
             const nextSeed = (hunterSession.rngState ^ 0x9e3779b9) >>> 0;
@@ -245,6 +242,7 @@ function createTuringInstance(host: SandboxHostApi): SandboxPluginInstance {
             hunterRate = 0;
             hunterRateSamples = 0;
             hunterRateWindowStart = performance.now();
+            renderCurrentFrame();
           },
           onLoadHunterTnf(tnf: string) {
             const parsed = parseTnfString(tnf);
@@ -263,6 +261,7 @@ function createTuringInstance(host: SandboxHostApi): SandboxPluginInstance {
             host.setPaused(false);
             prevStatus = vm.status;
             syncTelemetry();
+            renderCurrentFrame();
           },
         })
       : null;
@@ -372,6 +371,112 @@ function createTuringInstance(host: SandboxHostApi): SandboxPluginInstance {
     }
   }
 
+  function tickHunterBatch(): void {
+    const trialsPerFrame = hunterSession.numStates >= 5 ? 48 : 96;
+    const brokeRecord = stepBbHunterBatch(hunterSession, trialsPerFrame);
+    hunterRateSamples += trialsPerFrame;
+    const nowMs = performance.now();
+    if (hunterRateWindowStart === 0) hunterRateWindowStart = nowMs;
+    const elapsedMs = nowMs - hunterRateWindowStart;
+    if (elapsedMs >= 350) {
+      hunterRate = (hunterRateSamples * 1000) / elapsedMs;
+      hunterRateSamples = 0;
+      hunterRateWindowStart = nowMs;
+    }
+    if (brokeRecord) {
+      playStepPulse(3, true, true);
+    }
+  }
+
+  function renderCurrentFrame(): void {
+    const ctx = host.ctx2d;
+    const size = host.getSize();
+    if (ctx && size.width >= 32 && size.height >= 32) {
+      lastLayout = renderer.render(ctx, size.width, size.height, vm, spacetime, camera, hover, {
+        locale: host.locale,
+        warping,
+        expectedSteps: currentPreset?.expectedSteps ?? null,
+        plusActive: host.isPlus(),
+        hunterRunning,
+        hunterSession: host.isPlus() ? hunterSession : null,
+        hunterRate,
+      });
+    }
+
+    if (panel) {
+      panel.update({
+        vm,
+        locale: host.locale,
+        plusActive: host.isPlus(),
+        hunterRunning,
+        hunterSession,
+        hunterRate,
+      });
+    }
+  }
+
+  function stopHunterTimer(): void {
+    if (pausedHunterInterval !== null) {
+      if (typeof host.clearInterval === 'function') {
+        host.clearInterval(pausedHunterInterval);
+      }
+      pausedHunterInterval = null;
+    }
+  }
+
+  function syncHunterTimer(): void {
+    if (hunterRunning && host.isPlus()) {
+      if (pausedHunterInterval === null && typeof host.setInterval === 'function') {
+        // Keep Plus Hunter running live while main VM is paused (even when engine skips paused rAF renders)
+        pausedHunterInterval = host.setInterval(() => {
+          if (!hunterRunning || !host.isPlus()) {
+            stopHunterTimer();
+            return;
+          }
+          if (!host.isPaused()) return;
+          tickHunterBatch();
+          renderCurrentFrame();
+        }, 33);
+      }
+    } else {
+      stopHunterTimer();
+    }
+  }
+
+  function toggleHunter(): void {
+    hunterRunning = !hunterRunning;
+    hunterRateSamples = 0;
+    hunterRateWindowStart = performance.now();
+    if (!hunterRunning) {
+      hunterRate = 0;
+    }
+    syncHunterTimer();
+    if (hunterRunning) {
+      host.setStatus(host.locale === 'tr' ? 'AVCI AKTİF' : 'HUNTER LIVE', 'yellow');
+    } else {
+      syncTelemetry();
+    }
+    renderCurrentFrame();
+  }
+
+  function startWarp(toggleIfActive: boolean): void {
+    if (toggleIfActive && warping) {
+      warping = false;
+      syncTelemetry();
+      return;
+    }
+    if (vm.status === 'halted' || vm.status === 'tape_overflow' || vm.status === 'undefined_transition') {
+      resetTuringVm(vm, undefined, currentInitialTape);
+      resetSpacetimeBuffer(spacetime, 16);
+      appendSpacetimeRow(spacetime, vm);
+      prevStatus = vm.status;
+    }
+    warpTargetCap = Math.min(WARP_HARD_CAP, vm.stepCount + WARP_HARD_CAP);
+    warping = true;
+    host.setPaused(false);
+    syncTelemetry();
+  }
+
   function runVmSteps(stepBudget: number): void {
     if (vm.status === 'halted' || vm.status === 'tape_overflow' || vm.status === 'undefined_transition') {
       warping = false;
@@ -379,6 +484,9 @@ function createTuringInstance(host: SandboxHostApi): SandboxPluginInstance {
     }
 
     const res = stepTuringBatch(vm, stepBudget);
+    if (res.status === 'halted' || res.status === 'tape_overflow' || res.status === 'undefined_transition') {
+      warping = false;
+    }
     if (res.stepsExecuted > 0) {
       appendSpacetimeRow(spacetime, vm);
       if (res.writesCount > 0) {
@@ -386,14 +494,11 @@ function createTuringInstance(host: SandboxHostApi): SandboxPluginInstance {
       }
       if (res.status === 'halted' && prevStatus !== 'halted') {
         playStepPulse(res.lastState, true, true);
-        warping = false;
-      } else if (res.status === 'tape_overflow' || res.status === 'undefined_transition') {
-        warping = false;
-      } else {
+      } else if (res.status !== 'tape_overflow' && res.status !== 'undefined_transition') {
         playStepPulse(res.lastState, res.lastWrite === 1, false);
       }
-      prevStatus = vm.status;
     }
+    prevStatus = vm.status;
   }
 
   // Initial telemetry sync
@@ -410,20 +515,7 @@ function createTuringInstance(host: SandboxHostApi): SandboxPluginInstance {
 
       // Run Plus Mode Busy Beaver Hunter live in background frames when active
       if (host.isPlus() && hunterRunning) {
-        const trialsPerFrame = hunterSession.numStates >= 5 ? 48 : 96;
-        const brokeRecord = stepBbHunterBatch(hunterSession, trialsPerFrame);
-        hunterRateSamples += trialsPerFrame;
-        const nowMs = performance.now();
-        if (hunterRateWindowStart === 0) hunterRateWindowStart = nowMs;
-        const elapsedMs = nowMs - hunterRateWindowStart;
-        if (elapsedMs >= 350) {
-          hunterRate = (hunterRateSamples * 1000) / elapsedMs;
-          hunterRateSamples = 0;
-          hunterRateWindowStart = nowMs;
-        }
-        if (brokeRecord) {
-          playStepPulse(3, true, true);
-        }
+        tickHunterBatch();
       }
 
       // Advance main Turing VM.
@@ -478,30 +570,7 @@ function createTuringInstance(host: SandboxHostApi): SandboxPluginInstance {
     },
 
     render() {
-      const ctx = host.ctx2d;
-      const size = host.getSize();
-      if (ctx && size.width >= 32 && size.height >= 32) {
-        lastLayout = renderer.render(ctx, size.width, size.height, vm, spacetime, camera, hover, {
-          locale: host.locale,
-          warping,
-          expectedSteps: currentPreset?.expectedSteps ?? null,
-          plusActive: host.isPlus(),
-          hunterRunning,
-          hunterSession: host.isPlus() ? hunterSession : null,
-          hunterRate,
-        });
-      }
-
-      if (panel) {
-        panel.update({
-          vm,
-          locale: host.locale,
-          plusActive: host.isPlus(),
-          hunterRunning,
-          hunterSession,
-          hunterRate,
-        });
-      }
+      renderCurrentFrame();
     },
 
     onControl(id: string, value: ControlValue) {
@@ -531,16 +600,7 @@ function createTuringInstance(host: SandboxHostApi): SandboxPluginInstance {
 
     onAction(id: string) {
       if (id === 'warp') {
-        if (vm.status === 'halted' || vm.status === 'tape_overflow' || vm.status === 'undefined_transition') {
-          resetTuringVm(vm, undefined, currentInitialTape);
-          resetSpacetimeBuffer(spacetime, 16);
-          appendSpacetimeRow(spacetime, vm);
-          prevStatus = vm.status;
-        }
-        warpTargetCap = Math.min(WARP_HARD_CAP, vm.stepCount + WARP_HARD_CAP);
-        warping = true;
-        host.setPaused(false);
-        syncTelemetry();
+        startWarp(false);
       } else if (id === 'center') {
         camera.followHead = true;
         camera.centerCell = vm.head;
@@ -548,9 +608,7 @@ function createTuringInstance(host: SandboxHostApi): SandboxPluginInstance {
       } else if (id === 'toggleInspector') {
         if (panel) panel.setCollapsed(!panel.isCollapsed());
       } else if (id === 'hunterToggle') {
-        hunterRunning = !hunterRunning;
-        hunterRateSamples = 0;
-        hunterRateWindowStart = performance.now();
+        toggleHunter();
       }
     },
 
@@ -569,12 +627,15 @@ function createTuringInstance(host: SandboxHostApi): SandboxPluginInstance {
     onPlusChange(active: boolean) {
       if (!active) {
         hunterRunning = false;
+        hunterRate = 0;
       } else {
         // Auto-start a snappy race when user enters Plus Mode so they see live action immediately
         hunterRunning = true;
         hunterRateSamples = 0;
         hunterRateWindowStart = performance.now();
       }
+      syncHunterTimer();
+      renderCurrentFrame();
     },
 
     onPointerDown(p: PointerInput) {
@@ -646,10 +707,7 @@ function createTuringInstance(host: SandboxHostApi): SandboxPluginInstance {
       const lower = k.key.toLowerCase();
       if (lower === 'w') {
         k.preventDefault();
-        warpTargetCap = Math.min(WARP_HARD_CAP, vm.stepCount + WARP_HARD_CAP);
-        warping = !warping;
-        if (warping) host.setPaused(false);
-        syncTelemetry();
+        startWarp(true);
       } else if (lower === 'c') {
         k.preventDefault();
         camera.followHead = true;
@@ -672,6 +730,7 @@ function createTuringInstance(host: SandboxHostApi): SandboxPluginInstance {
     dispose() {
       warping = false;
       hunterRunning = false;
+      stopHunterTimer();
       pulseOsc = null;
       pulseEnv = null;
       voiceCtx = null;
@@ -692,7 +751,7 @@ const turingTapeVmPlugin: SandboxPlugin = {
     tr: 'Banta tıkla: 0↔1 · Sürükle/tekerlek: kaydır/yakınlaştır · [W] Işınla · [T] TNF Tablosu · [C] Ortala',
     en: 'Click tape: 0↔1 · Drag/wheel: pan/zoom · [W] Warp · [T] TNF Matrix · [C] Center',
   },
-  accentColor: '#F59E0B',
+  accentColor: '#ffe600',
   controls: TURING_CONTROLS,
   context2dOptions: { alpha: false },
   maxDpr: 2,

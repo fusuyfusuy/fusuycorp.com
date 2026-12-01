@@ -27,6 +27,17 @@ const MAX_STRING_LEN = 120_000;
 const MAX_SEGMENTS = 32_000;
 const MAX_STACK = 64;
 const MAX_ITERS = 11;
+const RENDER_BUCKETS = 12;
+
+const BOTANICAL_COLORS: readonly string[] = Array.from({ length: RENDER_BUCKETS }, (_, b) => {
+  const ratio = b / (RENDER_BUCKETS - 1);
+  return `hsl(${Math.round(84 + ratio * 56)}, 72%, ${Math.round(32 + ratio * 34)}%)`;
+});
+
+const GEOMETRIC_COLORS: readonly string[] = Array.from({ length: RENDER_BUCKETS }, (_, b) => {
+  const ratio = b / (RENDER_BUCKETS - 1);
+  return `hsl(${Math.round(110 + ratio * 180)}, 88%, 58%)`;
+});
 
 interface FloraPreset {
   id: string;
@@ -294,6 +305,9 @@ function createLSystemInstance(host: SandboxHostApi): SandboxPluginInstance {
   const segY1 = new Float32Array(MAX_SEGMENTS);
   const segDepth = new Uint8Array(MAX_SEGMENTS);
   const segIsLeaf = new Uint8Array(MAX_SEGMENTS);
+  const bucketHead = new Int32Array(RENDER_BUCKETS);
+  const bucketNext = new Int32Array(MAX_SEGMENTS);
+  const leafNext = new Int32Array(MAX_SEGMENTS);
 
   let segCount = 0;
   let maxDepth = 1;
@@ -318,7 +332,6 @@ function createLSystemInstance(host: SandboxHostApi): SandboxPluginInstance {
   let dragging = false;
 
   // Compact stageSlot footer summary
-  const ac = new AbortController();
   let slotSummaryEl: HTMLDivElement | null = null;
 
   function playGrowthChime(progress: number): void {
@@ -404,6 +417,7 @@ function createLSystemInstance(host: SandboxHostApi): SandboxPluginInstance {
     const stackA = new Float64Array(MAX_STACK);
     const stackD = new Uint8Array(MAX_STACK);
     let sp = 0;
+    let overflowDepth = 0;
 
     for (let i = 0; i < str.length; i++) {
       const ch = str[i];
@@ -434,7 +448,7 @@ function createLSystemInstance(host: SandboxHostApi): SandboxPluginInstance {
       } else if (ch === '-') {
         ang -= turnRad;
       } else if (ch === '[') {
-        if (sp < MAX_STACK) {
+        if (overflowDepth === 0 && sp < MAX_STACK) {
           stackX[sp] = x;
           stackY[sp] = y;
           stackA[sp] = ang;
@@ -442,9 +456,14 @@ function createLSystemInstance(host: SandboxHostApi): SandboxPluginInstance {
           sp++;
           depth++;
           if (depth > maxDepth) maxDepth = depth;
+        } else {
+          overflowDepth++;
+          wasCapped = true;
         }
       } else if (ch === ']') {
-        if (sp > 0) {
+        if (overflowDepth > 0) {
+          overflowDepth--;
+        } else if (sp > 0) {
           sp--;
           x = stackX[sp];
           y = stackY[sp];
@@ -503,50 +522,108 @@ function createLSystemInstance(host: SandboxHostApi): SandboxPluginInstance {
     const visibleCount = Math.max(1, Math.min(segCount, Math.floor(segCount * growth)));
     const invMaxDepth = 1 / Math.max(1, maxDepth);
     const gust = Math.sin(windTime * 1.45) + 0.45 * Math.sin(windTime * 3.1);
+    const sqrtZoom = Math.sqrt(zoom);
+    const tipIndex = growth < 1 ? visibleCount - 1 : -1;
+    const tipFrac = tipIndex >= 0 ? segCount * growth - Math.floor(segCount * growth) : 1;
 
     ctx.lineCap = 'round';
 
-    for (let i = 0; i < visibleCount; i++) {
-      const d = segDepth[i];
-      const depthRatio = d * invMaxDepth;
-      const swayFactor = botanical ? windStrength * gust * Math.pow(depthRatio, 1.55) * 18 * zoom : 0;
+    if (botanical) {
+      bucketHead.fill(-1);
+      let limeLeafHead = -1;
+      let yellowLeafHead = -1;
 
-      const x0 = cx + (segX0[i] - midX) * scale + swayFactor * 0.7;
-      const y0 = cy + (segY0[i] - midY) * scale;
-      const x1 = cx + (segX1[i] - midX) * scale + swayFactor;
-      const y1 = cy + (segY1[i] - midY) * scale;
+      for (let i = 0; i < visibleCount; i++) {
+        const depthRatio = segDepth[i] * invMaxDepth;
+        const b = Math.min(RENDER_BUCKETS - 1, Math.floor(depthRatio * RENDER_BUCKETS));
+        bucketNext[i] = bucketHead[b];
+        bucketHead[b] = i;
 
-      // Partial growth interpolation on tip segment
-      let tx = x1;
-      let ty = y1;
-      if (i === visibleCount - 1 && growth < 1) {
-        const frac = segCount * growth - Math.floor(segCount * growth);
-        tx = x0 + (x1 - x0) * frac;
-        ty = y0 + (y1 - y0) * frac;
+        if (segIsLeaf[i] === 1 && depthRatio > 0.35) {
+          if (depthRatio > 0.72) {
+            leafNext[i] = yellowLeafHead;
+            yellowLeafHead = i;
+          } else {
+            leafNext[i] = limeLeafHead;
+            limeLeafHead = i;
+          }
+        }
       }
 
-      if (botanical) {
-        const hue = 84 + depthRatio * 56;
-        const light = 32 + depthRatio * 34;
-        ctx.strokeStyle = `hsl(${hue.toFixed(0)}, 72%, ${light.toFixed(0)}%)`;
-        ctx.lineWidth = Math.max(0.8, (1 - depthRatio * 0.72) * 3.4 * Math.sqrt(zoom));
-      } else {
-        const ratio = i / Math.max(1, segCount);
-        const hue = 110 + ratio * 180;
-        ctx.strokeStyle = `hsl(${hue.toFixed(0)}, 88%, 58%)`;
-        ctx.lineWidth = Math.max(1.0, Math.min(2.6, 1.5 * Math.sqrt(zoom)));
-      }
-
-      ctx.beginPath();
-      ctx.moveTo(x0, y0);
-      ctx.lineTo(tx, ty);
-      ctx.stroke();
-
-      if (botanical && segIsLeaf[i] === 1 && depthRatio > 0.35) {
-        ctx.fillStyle = depthRatio > 0.72 ? '#ffe600' : '#a3e635';
+      const swayBase = windStrength * gust * 18 * zoom;
+      for (let b = 0; b < RENDER_BUCKETS; b++) {
+        let idx = bucketHead[b];
+        if (idx === -1) continue;
+        const bucketRatio = b / (RENDER_BUCKETS - 1);
+        ctx.strokeStyle = BOTANICAL_COLORS[b];
+        ctx.lineWidth = Math.max(0.8, (1 - bucketRatio * 0.72) * 3.4 * sqrtZoom);
         ctx.beginPath();
-        ctx.arc(tx, ty, Math.max(1.6, 2.5 * Math.sqrt(zoom)), 0, Math.PI * 2);
+        while (idx !== -1) {
+          const depthRatio = segDepth[idx] * invMaxDepth;
+          const swayFactor = swayBase * Math.pow(depthRatio, 1.55);
+          const x0 = cx + (segX0[idx] - midX) * scale + swayFactor * 0.7;
+          const y0 = cy + (segY0[idx] - midY) * scale;
+          let tx = cx + (segX1[idx] - midX) * scale + swayFactor;
+          let ty = cy + (segY1[idx] - midY) * scale;
+          if (idx === tipIndex) {
+            tx = x0 + (tx - x0) * tipFrac;
+            ty = y0 + (ty - y0) * tipFrac;
+          }
+          ctx.moveTo(x0, y0);
+          ctx.lineTo(tx, ty);
+          idx = bucketNext[idx];
+        }
+        ctx.stroke();
+      }
+
+      const leafR = Math.max(1.6, 2.5 * sqrtZoom);
+      const drawLeafBatch = (head: number, fillStyle: string): void => {
+        if (head === -1) return;
+        ctx.fillStyle = fillStyle;
+        ctx.beginPath();
+        let idx = head;
+        while (idx !== -1) {
+          const depthRatio = segDepth[idx] * invMaxDepth;
+          const swayFactor = swayBase * Math.pow(depthRatio, 1.55);
+          const x0 = cx + (segX0[idx] - midX) * scale + swayFactor * 0.7;
+          const y0 = cy + (segY0[idx] - midY) * scale;
+          let tx = cx + (segX1[idx] - midX) * scale + swayFactor;
+          let ty = cy + (segY1[idx] - midY) * scale;
+          if (idx === tipIndex) {
+            tx = x0 + (tx - x0) * tipFrac;
+            ty = y0 + (ty - y0) * tipFrac;
+          }
+          ctx.moveTo(tx + leafR, ty);
+          ctx.arc(tx, ty, leafR, 0, Math.PI * 2);
+          idx = leafNext[idx];
+        }
         ctx.fill();
+      };
+      drawLeafBatch(limeLeafHead, '#a3e635');
+      drawLeafBatch(yellowLeafHead, '#ffe600');
+    } else {
+      ctx.lineWidth = Math.max(1.0, Math.min(2.6, 1.5 * sqrtZoom));
+      for (let b = 0; b < RENDER_BUCKETS; b++) {
+        const start = Math.floor((b * segCount) / RENDER_BUCKETS);
+        if (start >= visibleCount) break;
+        const end = Math.min(visibleCount, Math.floor(((b + 1) * segCount) / RENDER_BUCKETS));
+        if (end <= start) continue;
+
+        ctx.strokeStyle = GEOMETRIC_COLORS[b];
+        ctx.beginPath();
+        for (let i = start; i < end; i++) {
+          const x0 = cx + (segX0[i] - midX) * scale;
+          const y0 = cy + (segY0[i] - midY) * scale;
+          let tx = cx + (segX1[i] - midX) * scale;
+          let ty = cy + (segY1[i] - midY) * scale;
+          if (i === tipIndex) {
+            tx = x0 + (tx - x0) * tipFrac;
+            ty = y0 + (ty - y0) * tipFrac;
+          }
+          ctx.moveTo(x0, y0);
+          ctx.lineTo(tx, ty);
+        }
+        ctx.stroke();
       }
     }
   }
@@ -692,7 +769,6 @@ function createLSystemInstance(host: SandboxHostApi): SandboxPluginInstance {
     },
 
     dispose() {
-      ac.abort();
       if (host.stageSlot) {
         host.stageSlot.innerHTML = '';
       }

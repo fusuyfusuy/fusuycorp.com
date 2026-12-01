@@ -99,8 +99,8 @@ const SAFE_MATH_FUNCS: Record<string, (...args: number[]) => number> = {
   sqrt: (x) => Math.sqrt(Math.max(0, x)),
   cbrt: (x) => Math.cbrt(x),
   log: (x) => (x > 0 ? Math.log(x) : 0),
-  min: (a, b) => Math.min(a, b ?? a),
-  max: (a, b) => Math.max(a, b ?? a),
+  min: (...args) => Math.min(...args),
+  max: (...args) => Math.max(...args),
   pow: (a, b) => Math.pow(a, clampFinite(b, -16, 16, 1)),
   atan2: (a, b) => Math.atan2(a, b ?? 1),
   imul: (a, b) => Math.imul(a | 0, (b ?? 1) | 0),
@@ -557,9 +557,20 @@ function compileBytebeatFormula(rawInput: string): CompileResult | CompileError 
           const a0 = args[0];
           return (t) => mathFn(a0(t));
         }
-        const a0 = args[0];
-        const a1 = args[1];
-        return (t) => mathFn(a0(t), a1(t));
+        if (args.length === 2) {
+          const a0 = args[0];
+          const a1 = args[1];
+          return (t) => mathFn(a0(t), a1(t));
+        }
+        if (fnName === 'min' || fnName === 'max') {
+          if (args.length === 3) {
+            const [a0, a1, a2] = args;
+            return (t) => mathFn(a0(t), a1(t), a2(t));
+          }
+          const [a0, a1, a2, a3] = args;
+          return (t) => mathFn(a0(t), a1(t), a2(t), a3(t));
+        }
+        throw new Error(`Function "${fnName}" accepts at most 2 arguments`);
       }
 
       throw new Error(`Unknown identifier "${fnName}" at col ${tok.pos + 1}`);
@@ -777,6 +788,7 @@ const bytebeatPlugin: SandboxPlugin = {
 
     let outFilter: BiquadFilterNode | null = null;
     let activeSources = new Set<AudioBufferSourceNode>();
+    const pendingBlobUrls = new Set<string>();
 
     // Ring buffer for live waveform + 2D bitplot carpet
     const scopeRing = new Float32Array(512);
@@ -961,12 +973,15 @@ const bytebeatPlugin: SandboxPlugin = {
       try {
         const blob = buildWavBlob(compiledFn, mode, sampleRate, 8);
         const url = URL.createObjectURL(blob);
+        pendingBlobUrls.add(url);
         const a = document.createElement('a');
         a.href = url;
         a.download = `bytebeat-${sampleRate}hz.wav`;
         a.click();
         host.setTimeout(() => {
-          URL.revokeObjectURL(url);
+          if (pendingBlobUrls.delete(url)) {
+            URL.revokeObjectURL(url);
+          }
         }, 2000);
         host.setStatus('WAV SAVED', 'yellow');
       } catch (err) {
@@ -1046,6 +1061,7 @@ const bytebeatPlugin: SandboxPlugin = {
       },
 
       onKeyDown(k: KeyInput) {
+        if (k.ctrlKey || k.metaKey || k.altKey) return;
         if (k.repeat) return;
         if (k.code === 'Space') {
           k.preventDefault();
@@ -1208,6 +1224,10 @@ const bytebeatPlugin: SandboxPlugin = {
       dispose() {
         playing = false;
         stopAllScheduledChunks();
+        for (const url of pendingBlobUrls) {
+          URL.revokeObjectURL(url);
+        }
+        pendingBlobUrls.clear();
         outFilter = null;
       },
     };

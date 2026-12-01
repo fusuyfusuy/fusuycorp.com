@@ -203,18 +203,34 @@ function createAsciiCamInstance(host: SandboxHostApi): SandboxPluginInstance {
     }
   }
 
+  function detachVideo(v: HTMLVideoElement | null): void {
+    if (!v) return;
+    try {
+      v.pause();
+      v.srcObject = null;
+    } catch (err) {
+      warnOnce('ascii-cam:video-detach', 'Failed detaching webcam video element', err);
+    }
+  }
+
+  function releaseLocalSession(stream: MediaStream, video: HTMLVideoElement | null): void {
+    detachVideo(video);
+    stopTracks(stream);
+    if (video && videoEl === video) {
+      videoEl = null;
+    }
+    if (activeStream === stream) {
+      activeStream = null;
+    }
+  }
+
   function stopCamera(nextState: SourceState = 'test'): void {
     camRequestId++;
     const stream = activeStream;
     activeStream = null;
     stopTracks(stream);
     if (videoEl) {
-      try {
-        videoEl.pause();
-        videoEl.srcObject = null;
-      } catch (err) {
-        warnOnce('ascii-cam:video-detach', 'Failed detaching webcam video element', err);
-      }
+      detachVideo(videoEl);
       videoEl = null;
     }
     sourceState = nextState;
@@ -273,22 +289,34 @@ function createAsciiCamInstance(host: SandboxHostApi): SandboxPluginInstance {
       }
 
       activeStream = host.trackMediaStream(stream);
+      let localVideo: HTMLVideoElement | null = null;
       if (typeof document !== 'undefined') {
         const video = document.createElement('video');
         video.muted = true;
         video.playsInline = true;
         video.autoplay = true;
         video.srcObject = stream;
+        localVideo = video;
         videoEl = video;
         try {
           await video.play();
         } catch (playErr) {
+          if (disposed || reqId !== camRequestId || !cameraWanted) {
+            releaseLocalSession(stream, localVideo);
+            return;
+          }
           warnOnce('ascii-cam:video-play', 'Webcam video.play() rejected', playErr);
+          releaseLocalSession(stream, localVideo);
+          cameraWanted = false;
+          host.setParam('camera', false);
+          sourceState = 'denied';
+          syncStatus();
+          return;
         }
       }
 
       if (disposed || reqId !== camRequestId || !cameraWanted) {
-        stopCamera('test');
+        releaseLocalSession(stream, localVideo);
         return;
       }
 
@@ -336,26 +364,29 @@ function createAsciiCamInstance(host: SandboxHostApi): SandboxPluginInstance {
     const actx = auxCanvas.ctx;
     try {
       actx.save();
-      if (mirror) {
-        actx.translate(cols, 0);
-        actx.scale(-1, 1);
+      try {
+        if (mirror) {
+          actx.translate(cols, 0);
+          actx.scale(-1, 1);
+        }
+        // Cover-crop video cleanly onto sampling grid
+        const srcAspect = vw / vh;
+        const dstAspect = (cols / rows) * 0.56;
+        let sx = 0;
+        let sy = 0;
+        let sw = vw;
+        let sh = vh;
+        if (srcAspect > dstAspect) {
+          sw = vh * dstAspect;
+          sx = (vw - sw) * 0.5;
+        } else {
+          sh = vw / dstAspect;
+          sy = (vh - sh) * 0.5;
+        }
+        actx.drawImage(videoEl, sx, sy, sw, sh, 0, 0, cols, rows);
+      } finally {
+        actx.restore();
       }
-      // Cover-crop video cleanly onto sampling grid
-      const srcAspect = vw / vh;
-      const dstAspect = (cols / rows) * 0.56;
-      let sx = 0;
-      let sy = 0;
-      let sw = vw;
-      let sh = vh;
-      if (srcAspect > dstAspect) {
-        sw = vh * dstAspect;
-        sx = (vw - sw) * 0.5;
-      } else {
-        sh = vw / dstAspect;
-        sy = (vh - sh) * 0.5;
-      }
-      actx.drawImage(videoEl, sx, sy, sw, sh, 0, 0, cols, rows);
-      actx.restore();
 
       const img = actx.getImageData(0, 0, cols, rows);
       const data = img.data;
