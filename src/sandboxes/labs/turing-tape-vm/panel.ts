@@ -62,9 +62,12 @@ export class TuringInspectorPanel {
   private lastActiveSlot = -1;
   private lastHunterTested = -1;
   private lastHunterRunning = false;
+  private lastRecordsSig = '__init__';
   private lastPlusActive = false;
   private lastHitsFrame = 0;
 
+  private currentTable: TuringMachineTable | null = null;
+  private lastInlineEditTnf = '';
   private editingSlot: { stateIdx: number; sym: 0 | 1 } | null = null;
 
   constructor(container: HTMLElement, locale: 'tr' | 'en', callbacks: TuringPanelCallbacks) {
@@ -230,14 +233,66 @@ export class TuringInspectorPanel {
     tbl.appendChild(thead);
 
     this.tableBody = document.createElement('tbody');
+    this.tableBody.addEventListener(
+      'click',
+      (e) => {
+        const target = e.target as HTMLElement | null;
+        const td = target?.closest<HTMLTableCellElement>('td[data-slot]');
+        if (!td || !this.currentTable) return;
+        const slot = Number(td.dataset.slot);
+        if (!Number.isInteger(slot) || slot < 0) return;
+        const stateIdx = slot >> 1;
+        const sym = (slot & 1) as 0 | 1;
+        if (stateIdx >= this.currentTable.numStates) return;
+        this.editingSlot = { stateIdx, sym };
+        this.renderInlineEditor(this.currentTable);
+      },
+      { signal }
+    );
     tbl.appendChild(this.tableBody);
     tableWrap.appendChild(tbl);
     this.bodyEl.appendChild(tableWrap);
 
-    // Inline rule mutation editor bar
+    // Inline rule mutation editor bar (single delegated change + click listeners bound once)
     this.editorBar = document.createElement('div');
     this.editorBar.style.cssText =
       'display:none;flex-wrap:wrap;align-items:center;gap:5px;padding:5px 6px;background:#18181B;border:2px solid #F59E0B;';
+    this.editorBar.addEventListener(
+      'change',
+      () => {
+        if (!this.editingSlot || !this.currentTable) return;
+        const { stateIdx, sym } = this.editingSlot;
+        if (stateIdx >= this.currentTable.numStates) return;
+        const selW = this.editorBar.querySelector<HTMLSelectElement>('select[data-role="write"]');
+        const selD = this.editorBar.querySelector<HTMLSelectElement>('select[data-role="dir"]');
+        const selN = this.editorBar.querySelector<HTMLSelectElement>('select[data-role="next"]');
+        if (!selW || !selD || !selN) return;
+        const nextTable = mutateTransition(
+          this.currentTable,
+          stateIdx,
+          sym,
+          (Number(selW.value) === 1 ? 1 : 0) as 0 | 1,
+          (Number(selD.value) === 1 ? 1 : -1) as MoveDir,
+          Number(selN.value)
+        );
+        this.currentTable = nextTable;
+        this.lastInlineEditTnf = formatTnfString(nextTable);
+        this.cb.onApplyTable(nextTable);
+        this.renderInlineEditor(nextTable);
+      },
+      { signal }
+    );
+    this.editorBar.addEventListener(
+      'click',
+      (e) => {
+        const target = e.target as HTMLElement | null;
+        if (target?.closest('button[data-role="close"]')) {
+          this.editingSlot = null;
+          this.editorBar.style.display = 'none';
+        }
+      },
+      { signal }
+    );
     this.bodyEl.appendChild(this.editorBar);
 
     // 3. Plus Mode Live Busy Beaver Hunter panel
@@ -302,6 +357,18 @@ export class TuringInspectorPanel {
 
     this.hunterList = document.createElement('div');
     this.hunterList.style.cssText = 'display:flex;flex-wrap:wrap;gap:4px;';
+    this.hunterList.addEventListener(
+      'click',
+      (e) => {
+        const target = e.target as HTMLElement | null;
+        const btn = target?.closest<HTMLButtonElement>('button[data-tnf]');
+        const tnf = btn?.dataset.tnf;
+        if (tnf) {
+          this.cb.onLoadHunterTnf(tnf);
+        }
+      },
+      { signal }
+    );
 
     this.hunterBox.append(hunterHeader, this.hunterStats, this.hunterList);
     this.bodyEl.appendChild(this.hunterBox);
@@ -313,6 +380,7 @@ export class TuringInspectorPanel {
 
   public update(view: TuringPanelViewState): void {
     const { vm, plusActive, hunterRunning, hunterSession, hunterRate } = view;
+    this.currentTable = vm.table;
     const tnf = formatTnfString(vm.table);
 
     if (tnf !== this.lastTableSig) {
@@ -327,6 +395,14 @@ export class TuringInspectorPanel {
           : `${vm.table.numStates}Q · CLICK ANY CELL TO MUTATE`;
       this.tnfStatus.style.color = '#A1A1AA';
       this.rebuildTable(vm);
+      if (this.editingSlot) {
+        if (tnf === this.lastInlineEditTnf && this.editingSlot.stateIdx < vm.table.numStates) {
+          this.renderInlineEditor(vm.table);
+        } else {
+          this.editingSlot = null;
+          this.editorBar.style.display = 'none';
+        }
+      }
     }
 
     const activeSlot =
@@ -398,15 +474,6 @@ export class TuringInspectorPanel {
           <span style="font-weight:800;color:${nxt === HALT_STATE ? '#4ADE80' : nxt === UNDEF_STATE ? '#F472B6' : '#FAFAFA'};">${ruleStr}</span>
           <span data-hits="${slot}" style="font-size:9px;color:#71717A;">0</span>
         </div>`;
-
-        td.addEventListener(
-          'click',
-          () => {
-            this.editingSlot = { stateIdx: s, sym };
-            this.renderInlineEditor(vm.table);
-          },
-          { signal: this.ac.signal }
-        );
         tr.appendChild(td);
       }
 
@@ -440,14 +507,17 @@ export class TuringInspectorPanel {
     lbl.style.cssText = 'color:#F59E0B;font-weight:800;font-size:10px;';
 
     const selW = document.createElement('select');
+    selW.dataset.role = 'write';
     selW.style.cssText = 'background:#09090B;color:#FAFAFA;border:1px solid #52525B;padding:2px 4px;font-family:inherit;font-size:10px;';
     selW.innerHTML = `<option value="0"${curW === 0 ? ' selected' : ''}>W:0</option><option value="1"${curW === 1 ? ' selected' : ''}>W:1</option>`;
 
     const selD = document.createElement('select');
+    selD.dataset.role = 'dir';
     selD.style.cssText = 'background:#09090B;color:#FAFAFA;border:1px solid #52525B;padding:2px 4px;font-family:inherit;font-size:10px;';
     selD.innerHTML = `<option value="-1"${curD === -1 ? ' selected' : ''}>←L</option><option value="1"${curD === 1 ? ' selected' : ''}>R→</option>`;
 
     const selN = document.createElement('select');
+    selN.dataset.role = 'next';
     selN.style.cssText = 'background:#09090B;color:#FAFAFA;border:1px solid #52525B;padding:2px 4px;font-family:inherit;font-size:10px;';
     for (let i = 0; i < table.numStates; i++) {
       const opt = document.createElement('option');
@@ -468,36 +538,12 @@ export class TuringInspectorPanel {
     if (curN === UNDEF_STATE) optU.selected = true;
     selN.appendChild(optU);
 
-    const commit = () => {
-      const nextTable = mutateTransition(
-        table,
-        stateIdx,
-        sym,
-        (Number(selW.value) === 1 ? 1 : 0) as 0 | 1,
-        (Number(selD.value) === 1 ? 1 : -1) as MoveDir,
-        Number(selN.value)
-      );
-      this.cb.onApplyTable(nextTable);
-      this.renderInlineEditor(nextTable);
-    };
-
-    selW.addEventListener('change', commit, { signal: this.ac.signal });
-    selD.addEventListener('change', commit, { signal: this.ac.signal });
-    selN.addEventListener('change', commit, { signal: this.ac.signal });
-
     const closeBtn = document.createElement('button');
     closeBtn.type = 'button';
+    closeBtn.dataset.role = 'close';
     closeBtn.textContent = '✕';
     closeBtn.style.cssText =
       'margin-left:auto;background:#27272A;color:#FAFAFA;border:1px solid #52525B;padding:1px 5px;cursor:pointer;font-size:10px;';
-    closeBtn.addEventListener(
-      'click',
-      () => {
-        this.editingSlot = null;
-        this.editorBar.style.display = 'none';
-      },
-      { signal: this.ac.signal }
-    );
 
     this.editorBar.append(lbl, selW, selD, selN, closeBtn);
   }
@@ -535,22 +581,20 @@ export class TuringInspectorPanel {
       <span style="color:#38BDF8;"><b>${bestSig}</b></span>
     `;
 
-    this.hunterList.innerHTML = '';
-    for (const rec of session.recentRecords) {
-      const btn = document.createElement('button');
-      btn.type = 'button';
-      btn.textContent = `S=${rec.steps} · Σ=${rec.ones} · ${rec.tnf}`;
-      btn.title = tr ? 'Ana Turing bandına yükle' : 'Load onto main Turing tape';
-      btn.style.cssText =
-        'background:#18181B;color:#E4E4E7;border:1px solid #3F3F46;padding:2px 5px;font-family:inherit;font-size:9px;cursor:pointer;';
-      btn.addEventListener(
-        'click',
-        () => {
-          this.cb.onLoadHunterTnf(rec.tnf);
-        },
-        { signal: this.ac.signal }
-      );
-      this.hunterList.appendChild(btn);
+    const recordsSig = session.recentRecords.map((r) => `${r.tnf}:${r.steps}:${r.ones}`).join('|');
+    if (recordsSig !== this.lastRecordsSig) {
+      this.lastRecordsSig = recordsSig;
+      this.hunterList.innerHTML = '';
+      for (const rec of session.recentRecords) {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.dataset.tnf = rec.tnf;
+        btn.textContent = `S=${rec.steps} · Σ=${rec.ones} · ${rec.tnf}`;
+        btn.title = tr ? 'Ana Turing bandına yükle' : 'Load onto main Turing tape';
+        btn.style.cssText =
+          'background:#18181B;color:#E4E4E7;border:1px solid #3F3F46;padding:2px 5px;font-family:inherit;font-size:9px;cursor:pointer;';
+        this.hunterList.appendChild(btn);
+      }
     }
   }
 

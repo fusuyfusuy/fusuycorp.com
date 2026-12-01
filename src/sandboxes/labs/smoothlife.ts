@@ -414,13 +414,20 @@ const smoothlifePlugin: SandboxPlugin = {
               const cut = Math.max(0, Math.min(1, (d - (radius - 1)) / 2));
               field[idx] *= cut;
             } else if (kind === 'blob') {
-              const val = Math.max(0, Math.min(1, radius + 0.8 - d));
+              // Filled colony disc with tapered core so outer annulus stays inside [d1, d2]
+              const outer = Math.max(0, Math.min(1, radius + 0.6 - d));
+              const coreMod = d < radius * 0.42 ? 0.52 + 0.48 * (d / (radius * 0.42)) : 1.0;
+              const val = outer * coreMod;
               field[idx] = Math.max(field[idx], val);
             } else {
-              // Organic ring/amoeba nucleus with slight azimuthal asymmetry to spark motility
-              const ringVal = Math.exp(-Math.pow((d - radius * 0.62) / (radius * 0.28), 2));
-              const coreVal = 0.82 * Math.exp(-Math.pow(d / (radius * 0.45), 2));
-              const val = Math.min(1, Math.max(ringVal, coreVal));
+              // Annulus-matched SmoothLife organism (outer radius ~ ra, cavity ~ ri)
+              // with subtle azimuthal asymmetry to spark motility & division
+              const ang = Math.atan2(dy, dx);
+              const effR = radius * (1 + 0.05 * Math.cos(ang));
+              const innerR = effR * 0.32;
+              const outer = Math.max(0, Math.min(1, effR + 0.5 - d));
+              const inner = Math.max(0, Math.min(1, d - (innerR - 0.5)));
+              const val = outer * inner;
               field[idx] = Math.max(field[idx], val);
             }
           }
@@ -433,21 +440,21 @@ const smoothlifePlugin: SandboxPlugin = {
       stepCount = 0;
 
       if (preset === 'gliders') {
-        // Seed asymmetric crescent nuclei that evolve into swimming SmoothLife gliders
+        // Seed asymmetric crescent nuclei matched to (ri, ra) that evolve into swimming SmoothLife gliders
         const spots = [
-          [32, 36], [88, 32], [58, 78], [102, 92], [28, 96],
+          [32, 36], [90, 34], [60, 80], [100, 94], [28, 96],
         ];
         for (const [cx, cy] of spots) {
-          paintOrganism(cx, cy, ri * 1.9, 'blob');
-          // Carve off-center notch to break radial symmetry
-          paintOrganism(cx + ri * 1.15, cy - ri * 0.35, ri * 1.05, 'erase');
+          paintOrganism(cx, cy, ri * 3.0, 'blob');
+          // Carve off-center notch to break radial symmetry without starving the annulus
+          paintOrganism(cx + ri * 2.1, cy - ri * 0.45, ri * 0.9, 'erase');
         }
       } else if (preset === 'mitosis') {
-        const count = 9;
+        const count = 6;
         for (let k = 0; k < count; k++) {
           const ang = (k / count) * Math.PI * 2;
-          const dist = 22 + (k % 2) * 18;
-          paintOrganism(N * 0.5 + Math.cos(ang) * dist, N * 0.5 + Math.sin(ang) * dist, ri * 1.85, 'ring');
+          const dist = 34 + (k % 2) * 10;
+          paintOrganism(N * 0.5 + Math.cos(ang) * dist, N * 0.5 + Math.sin(ang) * dist, ri * 3.0, 'ring');
         }
       } else if (preset === 'coral') {
         // Seed noisy band in center for Turing/coral filament expansion
@@ -455,19 +462,18 @@ const smoothlifePlugin: SandboxPlugin = {
           for (let x = 26; x < N - 26; x++) {
             const d = Math.hypot(x - N * 0.5, y - N * 0.5);
             if (d < 36 && Math.random() < 0.28) {
-              paintOrganism(x, y, ri * 0.9, 'blob');
+              paintOrganism(x, y, ri * 1.1, 'blob');
             }
           }
         }
       } else {
-        // Classic amoeba colony
+        // Classic amoeba colony matched to Rafler SmoothLifeL (ri, ra = 3*ri)
         const rings = [
-          [40, 40, ri * 2.0],
-          [86, 44, ri * 2.1],
-          [64, 78, ri * 2.2],
-          [34, 92, ri * 1.8],
-          [94, 90, ri * 1.9],
-          [64, 30, ri * 1.7],
+          [34, 36, ri * 3.0],
+          [92, 40, ri * 3.05],
+          [64, 78, ri * 3.0],
+          [32, 96, ri * 2.95],
+          [96, 94, ri * 3.0],
         ];
         for (const [cx, cy, r] of rings) {
           paintOrganism(cx, cy, r, 'ring');
@@ -562,7 +568,8 @@ const smoothlifePlugin: SandboxPlugin = {
       const gx = clampFinite(p.u, 0, 0.9999, 0.5) * N;
       const gy = clampFinite(p.v, 0, 0.9999, 0.5) * N;
       const effectiveBrush: BrushTool = p.shiftKey ? 'erase' : brush;
-      paintOrganism(gx, gy, ri * 1.9, effectiveBrush);
+      paintOrganism(gx, gy, effectiveBrush === 'erase' ? ri * 2.2 : ri * 3.0, effectiveBrush);
+      updateTelemetry(true, 0);
     }
 
     rebuildKernels();
@@ -633,7 +640,7 @@ const smoothlifePlugin: SandboxPlugin = {
             paintOrganism(
               18 + Math.random() * (N - 36),
               18 + Math.random() * (N - 36),
-              ri * 1.9,
+              ri * 3.0,
               'ring'
             );
           }
@@ -706,7 +713,8 @@ const smoothlifePlugin: SandboxPlugin = {
 
         // Brush cursor ring preview
         if (pointer.inside) {
-          const pxR = ((ri * 1.9) / N) * Math.min(width, height);
+          const brushGridR = pointer.shiftKey || brush === 'erase' ? ri * 2.2 : ri * 3.0;
+          const pxR = (brushGridR / N) * Math.min(width, height);
           ctx.beginPath();
           ctx.arc(pointer.x, pointer.y, Math.max(8, pxR), 0, Math.PI * 2);
           ctx.strokeStyle = pointer.shiftKey || brush === 'erase' ? '#ff2a85' : '#00f0ff';

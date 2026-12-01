@@ -369,8 +369,13 @@ const rule110Plugin: SandboxPlugin = {
       classifyAndStoreRow(currentRow);
     }
 
+    function getRuleBarHeight(): number {
+      return Math.min(RULE_BAR_H, Math.floor(height * 0.28));
+    }
+
     function getRuleBitAtPointer(p: PointerInput): number {
-      if (width <= 0 || p.y < 0 || p.y > RULE_BAR_H) return -1;
+      const barH = getRuleBarHeight();
+      if (width <= 0 || height <= 0 || p.y < 0 || p.y > barH) return -1;
       const pad = 8;
       const usableW = Math.max(1, width - pad * 2);
       const slotW = usableW / 8;
@@ -475,13 +480,14 @@ const rule110Plugin: SandboxPlugin = {
         }
 
         // Click in spacetime region injects a glider / impulse at X
-        if (width > 0 && p.y > RULE_BAR_H) {
+        if (width > 0 && height > 0 && p.y > getRuleBarHeight()) {
           const gx = Math.min(TAPE_W - 1, Math.max(0, Math.floor(clampFinite(p.u, 0, 0.9999, 0.5) * TAPE_W)));
           if (rule === 110) {
             injectGliderPacket(gx, p.shiftKey ? 1 : 0);
           } else {
             currentRow[gx] = currentRow[gx] ? 0 : 1;
             if (gx + 1 < TAPE_W) currentRow[gx + 1] = 1;
+            classifyAndStoreRow(currentRow);
           }
           triggerEntropyTone(p.u, 0.45, true);
         }
@@ -540,7 +546,7 @@ const rule110Plugin: SandboxPlugin = {
         ctx.fillStyle = '#07090f';
         ctx.fillRect(0, 0, width, height);
 
-        const stageY = Math.min(RULE_BAR_H, Math.floor(height * 0.28));
+        const stageY = getRuleBarHeight();
         const stageH = Math.max(1, height - stageY);
 
         // 1. Render spacetime scrolling history via Uint32Array ImageData

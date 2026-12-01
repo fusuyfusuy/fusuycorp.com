@@ -1042,14 +1042,29 @@ export function stepBbHunterBatch(session: BbHunterSession, trialsRaw: number): 
         if (isStepRec) {
           session.bestSteps = cand;
           newRecord = true;
-          session.recentRecords.unshift(cand);
-          if (session.recentRecords.length > MAX_RECENT_RECORDS) {
-            session.recentRecords.length = MAX_RECENT_RECORDS;
-          }
         }
         if (isOnesRec) {
           session.bestOnes = cand;
           newRecord = true;
+        }
+        if (isStepRec || isOnesRec) {
+          const dupIdx = session.recentRecords.findIndex((r) => r.tnf === cand.tnf);
+          if (dupIdx !== -1) {
+            session.recentRecords.splice(dupIdx, 1);
+          }
+          session.recentRecords.unshift(cand);
+          if (session.recentRecords.length > MAX_RECENT_RECORDS) {
+            // Evict oldest entry that is neither current S(n) nor Σ(n) champion
+            let evictIdx = session.recentRecords.length - 1;
+            while (
+              evictIdx > 0 &&
+              (session.recentRecords[evictIdx].tnf === session.bestSteps?.tnf ||
+                session.recentRecords[evictIdx].tnf === session.bestOnes?.tnf)
+            ) {
+              evictIdx--;
+            }
+            session.recentRecords.splice(evictIdx, 1);
+          }
         }
       }
     } else if (outcome === 'overflow') {

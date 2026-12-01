@@ -280,6 +280,7 @@ const physarumPlugin: SandboxPlugin = {
 
     function applyPreset(presetId: string): void {
       nodes.length = 0;
+      repelFieldDirty = true;
       if (presetId === 'tokyo') {
         speciesCount = 1;
         senseAngleDeg = 30;
@@ -358,7 +359,8 @@ const physarumPlugin: SandboxPlugin = {
             const falloff = 1 - Math.sqrt(d2) / (radius + 0.001);
             for (let s = 0; s < speciesCount; s++) {
               if (clearMode) {
-                trails[s][idx] *= 0.15;
+                const v = trails[s][idx] * 0.15;
+                trails[s][idx] = v < 0.002 ? 0 : v;
               } else {
                 const v = trails[s][idx] + amount * falloff;
                 trails[s][idx] = v > 1.8 ? 1.8 : v;
@@ -382,29 +384,226 @@ const physarumPlugin: SandboxPlugin = {
       }
     }
 
-    function sampleTrail(sp: number, sx: number, sy: number): number {
-      const ix = ((sx | 0) % MAP_W + MAP_W) % MAP_W;
-      const iy = ((sy | 0) % MAP_H + MAP_H) % MAP_H;
-      const idx = iy * MAP_W + ix;
-      if (speciesCount === 1) {
-        return trails[0][idx];
+    // Pre-baked O(1) spatial repulsion lookup field (rebuilt only when nodes change)
+    const repelMask = new Uint8Array(MAP_N);
+    const repelAng = new Float32Array(MAP_N);
+    let repelFieldDirty = true;
+    let hasRepellers = false;
+
+    function bakeRepelField(): void {
+      repelFieldDirty = false;
+      repelMask.fill(0);
+      hasRepellers = false;
+      for (let k = 0; k < nodes.length; k++) {
+        const nd = nodes[k];
+        if (nd.kind !== 'repel') continue;
+        hasRepellers = true;
+        const rr = nd.radius * 2.2;
+        const rSq = rr * rr;
+        const rInt = Math.ceil(rr);
+        const cx = Math.round(nd.x);
+        const cy = Math.round(nd.y);
+        for (let dy = -rInt; dy <= rInt; dy++) {
+          const y = cy + dy;
+          if (y < 0 || y >= MAP_H) continue;
+          const rowOff = y * MAP_W;
+          const fdy = y + 0.5 - nd.y;
+          for (let dx = -rInt; dx <= rInt; dx++) {
+            const x = cx + dx;
+            if (x < 0 || x >= MAP_W) continue;
+            const fdx = x + 0.5 - nd.x;
+            const d2 = fdx * fdx + fdy * fdy;
+            if (d2 < rSq) {
+              const idx = rowOff + x;
+              repelMask[idx] = 1;
+              repelAng[idx] = Math.atan2(fdy, fdx);
+            }
+          }
+        }
       }
-      let score = trails[sp][idx];
-      for (let other = 0; other < speciesCount; other++) {
-        if (other !== sp) score -= trails[other][idx] * 0.45;
+    }
+
+    function applyRepelAngles(n: number): void {
+      for (let i = 0; i < n; i++) {
+        const idx = (ay[i] | 0) * MAP_W + (ax[i] | 0);
+        if (repelMask[idx]) {
+          angle[i] = repelAng[idx];
+        }
       }
-      return score;
+    }
+
+    function stepAgents(
+      n: number,
+      spCount: number,
+      sd: number,
+      step: number,
+      cosSa: number,
+      sinSa: number,
+      ra: number,
+      cosRa: number,
+      sinRa: number,
+      depositAmt: number
+    ): void {
+      const t0 = trails[0];
+      const t1 = trails[1];
+      const t2 = trails[2];
+
+      for (let i = 0; i < n; i++) {
+        const x = ax[i];
+        const y = ay[i];
+        let h = angle[i];
+        const sp = spCount === 1 ? 0 : species[i] % spCount;
+
+        let ch = Math.cos(h);
+        let sh = Math.sin(h);
+
+        // Forward, Left (h - sa), Right (h + sa) sensor coordinates via trig addition identities
+        let fx = x + ch * sd;
+        let fy = y + sh * sd;
+        if (fx < 0) fx += MAP_W;
+        else if (fx >= MAP_W) fx -= MAP_W;
+        if (fy < 0) fy += MAP_H;
+        else if (fy >= MAP_H) fy -= MAP_H;
+        const fIdx = (fy | 0) * MAP_W + (fx | 0);
+
+        let lx = x + (ch * cosSa + sh * sinSa) * sd;
+        let ly = y + (sh * cosSa - ch * sinSa) * sd;
+        if (lx < 0) lx += MAP_W;
+        else if (lx >= MAP_W) lx -= MAP_W;
+        if (ly < 0) ly += MAP_H;
+        else if (ly >= MAP_H) ly -= MAP_H;
+        const lIdx = (ly | 0) * MAP_W + (lx | 0);
+
+        let rx = x + (ch * cosSa - sh * sinSa) * sd;
+        let ry = y + (sh * cosSa + ch * sinSa) * sd;
+        if (rx < 0) rx += MAP_W;
+        else if (rx >= MAP_W) rx -= MAP_W;
+        if (ry < 0) ry += MAP_H;
+        else if (ry >= MAP_H) ry -= MAP_H;
+        const rIdx = (ry | 0) * MAP_W + (rx | 0);
+
+        let wF: number;
+        let wL: number;
+        let wR: number;
+        if (spCount === 1) {
+          wF = t0[fIdx];
+          wL = t0[lIdx];
+          wR = t0[rIdx];
+        } else if (spCount === 2) {
+          const own = sp === 0 ? t0 : t1;
+          const oth = sp === 0 ? t1 : t0;
+          wF = own[fIdx] - oth[fIdx] * 0.45;
+          wL = own[lIdx] - oth[lIdx] * 0.45;
+          wR = own[rIdx] - oth[rIdx] * 0.45;
+        } else {
+          const own = sp === 0 ? t0 : sp === 1 ? t1 : t2;
+          const o1 = sp === 0 ? t1 : t0;
+          const o2 = sp === 2 ? t1 : t2;
+          wF = own[fIdx] - (o1[fIdx] + o2[fIdx]) * 0.45;
+          wL = own[lIdx] - (o1[lIdx] + o2[lIdx]) * 0.45;
+          wR = own[rIdx] - (o1[rIdx] + o2[rIdx]) * 0.45;
+        }
+
+        let turnDir = 0;
+        if (wF > wL && wF > wR) {
+          // Keep heading
+        } else if (wF < wL && wF < wR) {
+          turnDir = Math.random() < 0.5 ? -1 : 1;
+        } else if (wL > wR) {
+          turnDir = -1;
+        } else if (wR > wL) {
+          turnDir = 1;
+        }
+
+        if (turnDir === -1) {
+          h -= ra;
+          const nch = ch * cosRa + sh * sinRa;
+          sh = sh * cosRa - ch * sinRa;
+          ch = nch;
+        } else if (turnDir === 1) {
+          h += ra;
+          const nch = ch * cosRa - sh * sinRa;
+          sh = sh * cosRa + ch * sinRa;
+          ch = nch;
+        }
+
+        let nx = x + ch * step;
+        let ny = y + sh * step;
+
+        // Toroidal wrap
+        if (nx < 0) nx += MAP_W;
+        else if (nx >= MAP_W) nx -= MAP_W;
+        if (ny < 0) ny += MAP_H;
+        else if (ny >= MAP_H) ny -= MAP_H;
+
+        ax[i] = nx;
+        ay[i] = ny;
+        angle[i] = h;
+
+        const idx = (ny | 0) * MAP_W + (nx | 0);
+        const ownTrail = sp === 0 ? t0 : sp === 1 ? t1 : t2;
+        const cur = ownTrail[idx] + depositAmt;
+        ownTrail[idx] = cur > 1.6 ? 1.6 : cur;
+      }
+    }
+
+    function diffuseTrails(spCount: number, decayVal: number): void {
+      const decayFactor = decayVal * (1 / 9);
+      const lastX = MAP_W - 1;
+      for (let s = 0; s < spCount; s++) {
+        const src = trails[s];
+        const dst = nextTrails[s];
+
+        for (let y = 0; y < MAP_H; y++) {
+          const ym = (y === 0 ? MAP_H - 1 : y - 1) * MAP_W;
+          const yc = y * MAP_W;
+          const yp = (y === MAP_H - 1 ? 0 : y + 1) * MAP_W;
+
+          const v0 = (
+            src[ym + lastX] + src[ym] + src[ym + 1] +
+            src[yc + lastX] + src[yc] + src[yc + 1] +
+            src[yp + lastX] + src[yp] + src[yp + 1]
+          ) * decayFactor;
+          dst[yc] = v0 < 0.002 ? 0 : v0;
+
+          for (let x = 1; x < lastX; x++) {
+            const sum =
+              src[ym + x - 1] + src[ym + x] + src[ym + x + 1] +
+              src[yc + x - 1] + src[yc + x] + src[yc + x + 1] +
+              src[yp + x - 1] + src[yp + x] + src[yp + x + 1];
+            const val = sum * decayFactor;
+            dst[yc + x] = val < 0.002 ? 0 : val;
+          }
+
+          const vLast = (
+            src[ym + lastX - 1] + src[ym + lastX] + src[ym] +
+            src[yc + lastX - 1] + src[yc + lastX] + src[yc] +
+            src[yp + lastX - 1] + src[yp + lastX] + src[yp]
+          ) * decayFactor;
+          dst[yc + lastX] = vLast < 0.002 ? 0 : vLast;
+        }
+
+        trails[s] = dst;
+        nextTrails[s] = src;
+      }
     }
 
     function stepSimulation(): void {
       const n = Math.min(agentCount, MAX_AGENTS);
       const sa = (senseAngleDeg * Math.PI) / 180;
       const ra = (turnAngleDeg * Math.PI) / 180;
+      const cosSa = Math.cos(sa);
+      const sinSa = Math.sin(sa);
+      const cosRa = Math.cos(ra);
+      const sinRa = Math.sin(ra);
       const sd = senseDist;
       const step = moveSpeed;
       const depositAmt = 0.24;
 
       // 1. Apply persistent food attractors & repellers to trail field
+      if (repelFieldDirty) {
+        bakeRepelField();
+      }
       for (let k = 0; k < nodes.length; k++) {
         const node = nodes[k];
         if (node.kind === 'food') {
@@ -427,83 +626,16 @@ const physarumPlugin: SandboxPlugin = {
         }
       }
 
-      // 2. Sense -> Rotate -> Move -> Deposit for all active agents
-      for (let i = 0; i < n; i++) {
-        const x = ax[i];
-        const y = ay[i];
-        let h = angle[i];
-        const sp = speciesCount === 1 ? 0 : species[i] % speciesCount;
+      // 2. Sense -> Rotate -> Move -> Deposit for all active agents (2 trig calls/agent)
+      stepAgents(n, speciesCount, sd, step, cosSa, sinSa, ra, cosRa, sinRa, depositAmt);
 
-        const wF = sampleTrail(sp, x + Math.cos(h) * sd, y + Math.sin(h) * sd);
-        const wL = sampleTrail(sp, x + Math.cos(h - sa) * sd, y + Math.sin(h - sa) * sd);
-        const wR = sampleTrail(sp, x + Math.cos(h + sa) * sd, y + Math.sin(h + sa) * sd);
-
-        if (wF > wL && wF > wR) {
-          // Keep heading
-        } else if (wF < wL && wF < wR) {
-          h += (Math.random() < 0.5 ? -ra : ra);
-        } else if (wL > wR) {
-          h -= ra;
-        } else if (wR > wL) {
-          h += ra;
-        }
-
-        // Mild repulsion from toxic repeller nodes
-        for (let k = 0; k < nodes.length; k++) {
-          const nd = nodes[k];
-          if (nd.kind !== 'repel') continue;
-          const dx = x - nd.x;
-          const dy = y - nd.y;
-          const rr = nd.radius * 2.2;
-          if (dx * dx + dy * dy < rr * rr) {
-            h = Math.atan2(dy, dx);
-          }
-        }
-
-        let nx = x + Math.cos(h) * step;
-        let ny = y + Math.sin(h) * step;
-
-        // Toroidal wrap
-        if (nx < 0) nx += MAP_W;
-        else if (nx >= MAP_W) nx -= MAP_W;
-        if (ny < 0) ny += MAP_H;
-        else if (ny >= MAP_H) ny -= MAP_H;
-
-        ax[i] = nx;
-        ay[i] = ny;
-        angle[i] = h;
-
-        const idx = (ny | 0) * MAP_W + (nx | 0);
-        const cur = trails[sp][idx] + depositAmt;
-        trails[sp][idx] = cur > 1.6 ? 1.6 : cur;
+      // 2b. O(1) spatial repulsion pass (completely skipped when hasRepellers === false)
+      if (hasRepellers) {
+        applyRepelAngles(n);
       }
 
       // 3. Diffuse (3x3 box blur) + Decay on active species trail maps
-      const decayFactor = decay * (1 / 9);
-      for (let s = 0; s < speciesCount; s++) {
-        const src = trails[s];
-        const dst = nextTrails[s];
-
-        for (let y = 0; y < MAP_H; y++) {
-          const ym = (y === 0 ? MAP_H - 1 : y - 1) * MAP_W;
-          const yc = y * MAP_W;
-          const yp = (y === MAP_H - 1 ? 0 : y + 1) * MAP_W;
-
-          for (let x = 0; x < MAP_W; x++) {
-            const xm = x === 0 ? MAP_W - 1 : x - 1;
-            const xp = x === MAP_W - 1 ? 0 : x + 1;
-            const sum =
-              src[ym + xm] + src[ym + x] + src[ym + xp] +
-              src[yc + xm] + src[yc + x] + src[yc + xp] +
-              src[yp + xm] + src[yp + x] + src[yp + xp];
-            const val = sum * decayFactor;
-            dst[yc + x] = val < 0.002 ? 0 : val;
-          }
-        }
-
-        trails[s] = dst;
-        nextTrails[s] = src;
-      }
+      diffuseTrails(speciesCount, decay);
     }
 
     applyPreset('tokyo');
@@ -574,6 +706,7 @@ const physarumPlugin: SandboxPlugin = {
       onAction(id) {
         if (id === 'clearNodes') {
           nodes.length = 0;
+          repelFieldDirty = true;
           updateReadouts();
         }
       },
@@ -594,6 +727,7 @@ const physarumPlugin: SandboxPlugin = {
             kind: tool === 'attract' ? 'food' : 'repel',
             radius: tool === 'attract' ? 6 : 8,
           });
+          repelFieldDirty = true;
           updateReadouts();
         } else if (tool === 'spawn') {
           spawnAgentBurst(gx, gy);
@@ -620,6 +754,7 @@ const physarumPlugin: SandboxPlugin = {
           seedAgents('ring');
         } else if (k.key === 'c' || k.key === 'C') {
           nodes.length = 0;
+          repelFieldDirty = true;
           updateReadouts();
         }
       },
