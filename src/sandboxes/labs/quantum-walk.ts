@@ -162,6 +162,14 @@ function createQuantumWalkInstance(host: SandboxHostApi): SandboxPluginInstance 
   const nxt2Im = new Float64Array(SITES_2D * 4);
   const prob2D = new Float64Array(SITES_2D);
 
+  // Hoisted zero-GC scratch arrays for step2D coin/decoherence transforms
+  const step2TmpRe = new Float64Array(4);
+  const step2TmpIm = new Float64Array(4);
+  const step2MidRe = new Float64Array(4);
+  const step2MidIm = new Float64Array(4);
+  const step2DecRe = new Float64Array(4);
+  const step2DecIm = new Float64Array(4);
+
   let stepCount = 0;
   let totalNorm = 1.0;
   let sigmaQ = 0;
@@ -323,15 +331,15 @@ function createQuantumWalkInstance(host: SandboxHostApi): SandboxPluginInstance 
 
   function computeObservables2D(): void {
     let norm = 0;
-    let meanR2 = 0;
+    let sumX = 0;
+    let sumY = 0;
     let sumRe = 0;
     let sumIm = 0;
 
     for (let y = 0; y < G2D; y++) {
-      const dy = y - CENTER_2D;
+      const row = y * G2D;
       for (let x = 0; x < G2D; x++) {
-        const dx = x - CENTER_2D;
-        const idx = y * G2D + x;
+        const idx = row + x;
         const b = idx * 4;
         let p = 0;
         for (let k = 0; k < 4; k++) {
@@ -343,12 +351,33 @@ function createQuantumWalkInstance(host: SandboxHostApi): SandboxPluginInstance 
         }
         prob2D[idx] = p;
         norm += p;
-        meanR2 += (dx * dx + dy * dy) * p;
+        sumX += x * p;
+        sumY += y * p;
       }
     }
 
+    let var2D = 0;
+    if (norm > 0) {
+      const invNorm = 1 / norm;
+      const meanX = sumX * invNorm;
+      const meanY = sumY * invNorm;
+      for (let y = 0; y < G2D; y++) {
+        const dy = y - meanY;
+        const dy2 = dy * dy;
+        const row = y * G2D;
+        for (let x = 0; x < G2D; x++) {
+          const p = prob2D[row + x];
+          if (p > 0) {
+            const dx = x - meanX;
+            var2D += (dx * dx + dy2) * p;
+          }
+        }
+      }
+      var2D *= invNorm;
+    }
+
     totalNorm = norm;
-    sigmaQ = Math.sqrt(Math.max(0, meanR2));
+    sigmaQ = Math.sqrt(Math.max(0, var2D));
     sigmaC = Math.sqrt(stepCount);
     meanPhase = Math.atan2(sumIm, sumRe);
   }
@@ -445,6 +474,30 @@ function createQuantumWalkInstance(host: SandboxHostApi): SandboxPluginInstance 
     computeObservables1D();
   }
 
+  function mixPairInto(
+    ar: number,
+    ai: number,
+    br: number,
+    bi: number,
+    cTh: number,
+    sTh: number,
+    cPh: number,
+    sPh: number,
+    outRe: Float64Array,
+    outIm: Float64Array,
+    idxA: number,
+    idxB: number
+  ): void {
+    const ebR = cPh * br - sPh * bi;
+    const ebI = cPh * bi + sPh * br;
+    const eaR = cPh * ar + sPh * ai;
+    const eaI = cPh * ai - sPh * ar;
+    outRe[idxA] = cTh * ar + sTh * ebR;
+    outIm[idxA] = cTh * ai + sTh * ebI;
+    outRe[idxB] = sTh * eaR - cTh * br;
+    outIm[idxB] = sTh * eaI - cTh * bi;
+  }
+
   function step2D(): void {
     nxt2Re.fill(0);
     nxt2Im.fill(0);
@@ -453,9 +506,6 @@ function createQuantumWalkInstance(host: SandboxHostApi): SandboxPluginInstance 
     const sTh = Math.sin(coinAngle);
     const cPh = Math.cos(coinPhase);
     const sPh = Math.sin(coinPhase);
-
-    const tmpRe = new Float64Array(4);
-    const tmpIm = new Float64Array(4);
 
     for (let y = 0; y < G2D; y++) {
       for (let x = 0; x < G2D; x++) {
@@ -474,74 +524,61 @@ function createQuantumWalkInstance(host: SandboxHostApi): SandboxPluginInstance 
         }
 
         if (decoherence > 0.001) {
-          const ampsRe = [r0, r1, r2, r3];
-          const ampsIm = [i0, i1, i2, i3];
+          step2DecRe[0] = r0;
+          step2DecRe[1] = r1;
+          step2DecRe[2] = r2;
+          step2DecRe[3] = r3;
+          step2DecIm[0] = i0;
+          step2DecIm[1] = i1;
+          step2DecIm[2] = i2;
+          step2DecIm[3] = i3;
           for (let k = 0; k < 4; k++) {
             const ph = (Math.random() * 2 - 1) * Math.PI * decoherence;
             const c = Math.cos(ph);
             const s = Math.sin(ph);
-            const nr = ampsRe[k] * c - ampsIm[k] * s;
-            const ni = ampsRe[k] * s + ampsIm[k] * c;
-            ampsRe[k] = nr;
-            ampsIm[k] = ni;
+            const ar = step2DecRe[k];
+            const ai = step2DecIm[k];
+            step2DecRe[k] = ar * c - ai * s;
+            step2DecIm[k] = ar * s + ai * c;
           }
-          [r0, r1, r2, r3] = ampsRe;
-          [i0, i1, i2, i3] = ampsIm;
+          r0 = step2DecRe[0];
+          r1 = step2DecRe[1];
+          r2 = step2DecRe[2];
+          r3 = step2DecRe[3];
+          i0 = step2DecIm[0];
+          i1 = step2DecIm[1];
+          i2 = step2DecIm[2];
+          i3 = step2DecIm[3];
         }
 
         if (coin === 'grover') {
           // 4x4 Grover diffusion: G_{jk} = 0.5 - delta_{jk}
           const avgRe = 0.5 * (r0 + r1 + r2 + r3);
           const avgIm = 0.5 * (i0 + i1 + i2 + i3);
-          tmpRe[0] = avgRe - r0;
-          tmpIm[0] = avgIm - i0;
-          tmpRe[1] = avgRe - r1;
-          tmpIm[1] = avgIm - i1;
-          tmpRe[2] = avgRe - r2;
-          tmpIm[2] = avgIm - i2;
-          tmpRe[3] = avgRe - r3;
-          tmpIm[3] = avgIm - i3;
+          step2TmpRe[0] = avgRe - r0;
+          step2TmpIm[0] = avgIm - i0;
+          step2TmpRe[1] = avgRe - r1;
+          step2TmpIm[1] = avgIm - i1;
+          step2TmpRe[2] = avgRe - r2;
+          step2TmpIm[2] = avgIm - i2;
+          step2TmpRe[3] = avgRe - r3;
+          step2TmpIm[3] = avgIm - i3;
         } else if (coin === 'hadamard') {
           // 4x4 Tensor Hadamard H ⊗ H
-          tmpRe[0] = 0.5 * (r0 + r1 + r2 + r3);
-          tmpIm[0] = 0.5 * (i0 + i1 + i2 + i3);
-          tmpRe[1] = 0.5 * (r0 - r1 + r2 - r3);
-          tmpIm[1] = 0.5 * (i0 - i1 + i2 - i3);
-          tmpRe[2] = 0.5 * (r0 + r1 - r2 - r3);
-          tmpIm[2] = 0.5 * (i0 + i1 - i2 - i3);
-          tmpRe[3] = 0.5 * (r0 - r1 - r2 + r3);
-          tmpIm[3] = 0.5 * (i0 - i1 - i2 + i3);
+          step2TmpRe[0] = 0.5 * (r0 + r1 + r2 + r3);
+          step2TmpIm[0] = 0.5 * (i0 + i1 + i2 + i3);
+          step2TmpRe[1] = 0.5 * (r0 - r1 + r2 - r3);
+          step2TmpIm[1] = 0.5 * (i0 - i1 + i2 - i3);
+          step2TmpRe[2] = 0.5 * (r0 + r1 - r2 - r3);
+          step2TmpIm[2] = 0.5 * (i0 + i1 - i2 - i3);
+          step2TmpRe[3] = 0.5 * (r0 - r1 - r2 + r3);
+          step2TmpIm[3] = 0.5 * (i0 - i1 - i2 + i3);
         } else {
           // Unitary SU(2) ⊗ SU(2) via two sequential 2x2 rotations (exact unitary!)
-          const mixPair = (
-            ar: number,
-            ai: number,
-            br: number,
-            bi: number
-          ): [number, number, number, number] => {
-            const ebR = cPh * br - sPh * bi;
-            const ebI = cPh * bi + sPh * br;
-            const eaR = cPh * ar + sPh * ai;
-            const eaI = cPh * ai - sPh * ar;
-            return [
-              cTh * ar + sTh * ebR,
-              cTh * ai + sTh * ebI,
-              sTh * eaR - cTh * br,
-              sTh * eaI - cTh * bi,
-            ];
-          };
-          const [m0r, m0i, m1r, m1i] = mixPair(r0, i0, r1, i1);
-          const [m2r, m2i, m3r, m3i] = mixPair(r2, i2, r3, i3);
-          const [f0r, f0i, f2r, f2i] = mixPair(m0r, m0i, m2r, m2i);
-          const [f1r, f1i, f3r, f3i] = mixPair(m1r, m1i, m3r, m3i);
-          tmpRe[0] = f0r;
-          tmpIm[0] = f0i;
-          tmpRe[1] = f1r;
-          tmpIm[1] = f1i;
-          tmpRe[2] = f2r;
-          tmpIm[2] = f2i;
-          tmpRe[3] = f3r;
-          tmpIm[3] = f3i;
+          mixPairInto(r0, i0, r1, i1, cTh, sTh, cPh, sPh, step2MidRe, step2MidIm, 0, 1);
+          mixPairInto(r2, i2, r3, i3, cTh, sTh, cPh, sPh, step2MidRe, step2MidIm, 2, 3);
+          mixPairInto(step2MidRe[0], step2MidIm[0], step2MidRe[2], step2MidIm[2], cTh, sTh, cPh, sPh, step2TmpRe, step2TmpIm, 0, 2);
+          mixPairInto(step2MidRe[1], step2MidIm[1], step2MidRe[3], step2MidIm[3], cTh, sTh, cPh, sPh, step2TmpRe, step2TmpIm, 1, 3);
         }
 
         // Shift: 0=Up (y-1), 1=Down (y+1), 2=Left (x-1), 3=Right (x+1)
@@ -550,14 +587,14 @@ function createQuantumWalkInstance(host: SandboxHostApi): SandboxPluginInstance 
         const ltIdx = (y * G2D + ((x - 1 + G2D) % G2D)) * 4 + 2;
         const rtIdx = (y * G2D + ((x + 1) % G2D)) * 4 + 3;
 
-        nxt2Re[upIdx] += tmpRe[0];
-        nxt2Im[upIdx] += tmpIm[0];
-        nxt2Re[dnIdx] += tmpRe[1];
-        nxt2Im[dnIdx] += tmpIm[1];
-        nxt2Re[ltIdx] += tmpRe[2];
-        nxt2Im[ltIdx] += tmpIm[2];
-        nxt2Re[rtIdx] += tmpRe[3];
-        nxt2Im[rtIdx] += tmpIm[3];
+        nxt2Re[upIdx] += step2TmpRe[0];
+        nxt2Im[upIdx] += step2TmpIm[0];
+        nxt2Re[dnIdx] += step2TmpRe[1];
+        nxt2Im[dnIdx] += step2TmpIm[1];
+        nxt2Re[ltIdx] += step2TmpRe[2];
+        nxt2Im[ltIdx] += step2TmpIm[2];
+        nxt2Re[rtIdx] += step2TmpRe[3];
+        nxt2Im[rtIdx] += step2TmpIm[3];
       }
     }
 

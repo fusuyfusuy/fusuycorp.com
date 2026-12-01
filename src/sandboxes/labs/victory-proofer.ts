@@ -76,7 +76,7 @@ const VICTORY_CONTROLS: readonly ControlSpec[] = [
   {
     kind: 'button',
     id: 'verify',
-    label: { tr: '🔍 KANITI DOĞRULA', en: '🔍 VERIFY PROOF' },
+    label: { tr: '🔍 JETONU DOĞRULA', en: '🔍 VERIFY TOKEN' },
     variant: 'primary',
   },
   {
@@ -424,7 +424,7 @@ function createVictoryProoferInstance(host: SandboxHostApi): SandboxPluginInstan
   }
 
   function runVerification(rawToken: string): void {
-    const val = rawToken.trim();
+    const val = rawToken.trim().slice(0, 160);
     currentToken = val;
     if (inputEl && inputEl.value !== val) inputEl.value = val;
     host.setParam('token', val);
@@ -456,7 +456,7 @@ function createVictoryProoferInstance(host: SandboxHostApi): SandboxPluginInstan
 
       currentCertText = [
         '╔════════════════════════════════════════════════════════════╗',
-        '║          YUSUF.OS VICTORY CERTIFICATE (SELF-REPORTED)      ║',
+        '║         FUSUYCORP VICTORY CERTIFICATE (SELF-REPORTED)      ║',
         '╠════════════════════════════════════════════════════════════╣',
         '║ SCOPE:      FORMAT + CHECKSUM ONLY (TAMPER-EVIDENT)        ║',
         `║ DATE LOCAL: ${dateLocal.padEnd(46)} ║`,
@@ -575,6 +575,7 @@ function createVictoryProoferInstance(host: SandboxHostApi): SandboxPluginInstan
 
     inputEl = document.createElement('input');
     inputEl.type = 'text';
+    inputEl.maxLength = 160;
     inputEl.placeholder = 'RABBITHOLE-XXXXXXXX-XXXXXXXX-XXXXXXXX';
     inputEl.spellcheck = false;
     inputEl.autocomplete = 'off';
@@ -594,7 +595,7 @@ function createVictoryProoferInstance(host: SandboxHostApi): SandboxPluginInstan
 
     const verifyBtn = document.createElement('button');
     verifyBtn.type = 'button';
-    verifyBtn.textContent = tr ? '🔍 KANITI DOĞRULA' : '🔍 VERIFY PROOF';
+    verifyBtn.textContent = tr ? '🔍 JETONU DOĞRULA' : '🔍 VERIFY TOKEN';
     verifyBtn.style.cssText =
       'padding:9px 14px;background:#ffe600;color:#000;border:2px solid #000;font-weight:900;font-size:12px;cursor:pointer;';
     verifyBtn.addEventListener(
@@ -633,7 +634,8 @@ function createVictoryProoferInstance(host: SandboxHostApi): SandboxPluginInstan
         try {
           if (typeof navigator !== 'undefined' && navigator.clipboard?.readText) {
             const txt = await navigator.clipboard.readText();
-            if (!disposed && txt.trim()) runVerification(txt.trim());
+            const trimmed = txt.trim().slice(0, 160);
+            if (!disposed && trimmed) runVerification(trimmed);
           } else {
             showNotice(tr ? 'Pano okuma izni yok.' : 'Clipboard API unavailable.');
           }
@@ -703,10 +705,14 @@ function createVictoryProoferInstance(host: SandboxHostApi): SandboxPluginInstan
             host.setTimeout(() => {
               if (!disposed && copyCertBtn) copyCertBtn.textContent = orig;
             }, 1600);
+          } else if (!disposed) {
+            showNotice(tr ? 'Pano yazma API\'si kullanılamıyor.' : 'Clipboard write API unavailable.');
           }
         } catch (err) {
           warnOnce('victory-proofer:copy-cert', 'Clipboard writeText denied for certificate', err);
-          showNotice(tr ? 'Pano yazma izni reddedildi.' : 'Clipboard write permission denied.');
+          if (!disposed) {
+            showNotice(tr ? 'Pano yazma izni reddedildi.' : 'Clipboard write permission denied.');
+          }
         }
       },
       { signal }

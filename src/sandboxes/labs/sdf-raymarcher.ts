@@ -212,9 +212,10 @@ float sdMandelbulb(vec3 p) {
     r = length(z);
     if (r > 2.2) break;
     float theta = acos(clamp(z.z / max(r, 1e-4), -1.0, 1.0));
-    float phi = atan(z.y, z.x);
-    dr = pow(max(r, 1e-4), power - 1.0) * power * dr + 1.0;
-    float zr = pow(r, power);
+    float phi = length(z.xy) < 1e-6 ? 0.0 : atan(z.y, z.x);
+    float safeR = max(r, 1e-6);
+    dr = pow(safeR, power - 1.0) * power * dr + 1.0;
+    float zr = pow(safeR, power);
     theta *= power;
     phi *= power;
     z = zr * vec3(sin(theta) * cos(phi), sin(phi) * sin(theta), cos(theta)) + p;
@@ -458,13 +459,24 @@ void main() {
 `;
 
 const FS_GL1 = `
+#ifdef GL_FRAGMENT_PRECISION_HIGH
 precision highp float;
+#else
+precision mediump float;
+#endif
 varying vec2 vUv;
 ${FS_BODY}
 void main() {
   gl_FragColor = shadePixel(gl_FragCoord.xy);
 }
 `;
+
+const CPU_PALETTES: readonly (readonly [number, number, number, number, number, number])[] = [
+  [255, 42, 133, 0, 240, 255],
+  [255, 110, 28, 255, 220, 48],
+  [48, 170, 255, 200, 245, 255],
+  [30, 40, 48, 16, 220, 140],
+];
 
 /* -------------------------------------------------------------------------- */
 /* CPU Fallback SDF Engine (exact same 5 scenes for Canvas2D fallback)        */
@@ -493,8 +505,9 @@ function cpuMapScene(
   t: number,
   sceneIdx: number,
   morph: number,
-  smoothK: number
-): [number, number] {
+  smoothK: number,
+  out: Float64Array
+): number {
   let d = 100;
   let matId = 1;
 
@@ -595,7 +608,9 @@ function cpuMapScene(
       matId = 0;
     }
   }
-  return [d, matId];
+  out[0] = d;
+  out[1] = matId;
+  return d;
 }
 
 interface GlState {
@@ -606,6 +621,7 @@ interface GlState {
   fs: WebGLShader;
   vbo: WebGLBuffer;
   vao: WebGLVertexArrayObject | null;
+  posLoc: number;
   uRes: WebGLUniformLocation | null;
   uTime: WebGLUniformLocation | null;
   uOrbit: WebGLUniformLocation | null;
@@ -640,7 +656,7 @@ function compileShader(
 function initWebGlPipeline(host: SandboxHostApi): GlState | null {
   const gl = host.gl;
   const version = host.glVersion;
-  if (!gl || (version !== 1 && version !== 2)) return null;
+  if (!gl || (version !== 1 && version !== 2) || gl.isContextLost()) return null;
 
   const vsSrc = version === 2 ? VS_GL2 : VS_GL1;
   const fsSrc = version === 2 ? FS_GL2 : FS_GL1;
@@ -713,6 +729,7 @@ function initWebGlPipeline(host: SandboxHostApi): GlState | null {
     fs,
     vbo,
     vao,
+    posLoc,
     uRes: gl.getUniformLocation(program, 'uRes'),
     uTime: gl.getUniformLocation(program, 'uTime'),
     uOrbit: gl.getUniformLocation(program, 'uOrbit'),
@@ -749,19 +766,61 @@ function createSdfRaymarcherInstance(host: SandboxHostApi): SandboxPluginInstanc
   let pixelH = 0;
 
   let glState: GlState | null = initWebGlPipeline(host);
+  let contextLost = false;
   let fallbackCtx: CanvasRenderingContext2D | null = null;
   let cpuAux: AuxCanvasHandle | null = null;
+  let cpuImg: ImageData | null = null;
+  const cpuHit = new Float64Array(2);
+  const ac = new AbortController();
   const CPU_W = 144;
   const CPU_H = 90;
 
+  function activateFallback2d(): void {
+    if (!fallbackCtx) {
+      fallbackCtx = host.requestFallback2d();
+    }
+    if (fallbackCtx && !cpuAux) {
+      cpuAux = host.createAuxCanvas(CPU_W, CPU_H);
+      cpuImg = null;
+    }
+  }
+
   if (!glState) {
-    fallbackCtx = host.requestFallback2d();
-    cpuAux = host.createAuxCanvas(CPU_W, CPU_H);
+    activateFallback2d();
+  }
+
+  if (host.canvas && typeof host.canvas.addEventListener === 'function' && host.gl) {
+    host.canvas.addEventListener(
+      'webglcontextlost',
+      (e: Event) => {
+        e.preventDefault();
+        contextLost = true;
+        glState = null;
+        syncTelemetry();
+      },
+      { signal: ac.signal }
+    );
+
+    host.canvas.addEventListener(
+      'webglcontextrestored',
+      () => {
+        contextLost = false;
+        glState = initWebGlPipeline(host);
+        if (glState) {
+          if (pixelW > 0 && pixelH > 0) {
+            glState.gl.viewport(0, 0, pixelW, pixelH);
+          }
+        } else {
+          warnOnce('sdf-raymarcher:context-restore-failed', 'WebGL context restore failed; switching to 2D CPU fallback');
+          activateFallback2d();
+        }
+        syncTelemetry();
+      },
+      { signal: ac.signal }
+    );
   }
 
   function syncTelemetry(): void {
-    const backendLabel = glState ? (glState.version === 2 ? 'GL2' : 'GL1') : '2D-CPU';
-    host.setReadout('backend', backendLabel, glState ? 'pink' : 'yellow');
     const shortMap: Record<SceneId, string> = {
       'alien-core': 'CORE',
       'torus-gyroid': 'GYROID',
@@ -771,6 +830,13 @@ function createSdfRaymarcherInstance(host: SandboxHostApi): SandboxPluginInstanc
     };
     host.setReadout('sceneTag', shortMap[scene], 'cyan');
     host.setReadout('stepsTag', String(Math.round(maxSteps)), 'yellow');
+    if (contextLost) {
+      host.setReadout('backend', 'GL-LOST', 'yellow');
+      host.setStatus(host.locale === 'tr' ? 'WEBGL BAĞLAMI KAYBOLDU' : 'WEBGL CONTEXT LOST', 'yellow');
+      return;
+    }
+    const backendLabel = glState ? (glState.version === 2 ? 'GL2' : 'GL1') : '2D-CPU';
+    host.setReadout('backend', backendLabel, glState ? 'pink' : 'yellow');
     host.setStatus(
       glState
         ? host.locale === 'tr'
@@ -809,18 +875,12 @@ function createSdfRaymarcherInstance(host: SandboxHostApi): SandboxPluginInstanc
     const vvy = uuz * wwx - uux * wwz;
     const vvz = uux * wwy;
 
-    const paletteRgb: [number, number, number, number, number, number] =
-      palIdx === 0
-        ? [255, 42, 133, 0, 240, 255]
-        : palIdx === 1
-          ? [255, 110, 28, 255, 220, 48]
-          : palIdx === 2
-            ? [48, 170, 255, 200, 245, 255]
-            : [30, 40, 48, 16, 220, 140];
+    const paletteRgb = CPU_PALETTES[palIdx] ?? CPU_PALETTES[0];
 
-    const img = cpuAux && typeof cpuAux.ctx.createImageData === 'function'
-      ? cpuAux.ctx.createImageData(CPU_W, CPU_H)
-      : null;
+    if (!cpuImg && cpuAux && typeof cpuAux.ctx.createImageData === 'function') {
+      cpuImg = cpuAux.ctx.createImageData(CPU_W, CPU_H);
+    }
+    const img = cpuImg;
     const data = img ? img.data : null;
 
     const cw = viewW / CPU_W;
@@ -842,9 +902,9 @@ function createSdfRaymarcherInstance(host: SandboxHostApi): SandboxPluginInstanc
         let t = 0;
         let mat = -1;
         for (let i = 0; i < stepCap; i++) {
-          const [d, m] = cpuMapScene(rox + rdx * t, roy + rdy * t, roz + rdz * t, simTime, scIdx, morph, smoothK);
+          const d = cpuMapScene(rox + rdx * t, roy + rdy * t, roz + rdz * t, simTime, scIdx, morph, smoothK, cpuHit);
           if (d < 0.012) {
-            mat = m;
+            mat = cpuHit[1];
             break;
           }
           t += d;
@@ -860,12 +920,15 @@ function createSdfRaymarcherInstance(host: SandboxHostApi): SandboxPluginInstanc
           const hy = roy + rdy * t;
           const hz = roz + rdz * t;
           const eps = 0.01;
-          const dx = cpuMapScene(hx + eps, hy, hz, simTime, scIdx, morph, smoothK)[0] -
-            cpuMapScene(hx - eps, hy, hz, simTime, scIdx, morph, smoothK)[0];
-          const dy = cpuMapScene(hx, hy + eps, hz, simTime, scIdx, morph, smoothK)[0] -
-            cpuMapScene(hx, hy - eps, hz, simTime, scIdx, morph, smoothK)[0];
-          const dz = cpuMapScene(hx, hy, hz + eps, simTime, scIdx, morph, smoothK)[0] -
-            cpuMapScene(hx, hy, hz - eps, simTime, scIdx, morph, smoothK)[0];
+          const dx =
+            cpuMapScene(hx + eps, hy, hz, simTime, scIdx, morph, smoothK, cpuHit) -
+            cpuMapScene(hx - eps, hy, hz, simTime, scIdx, morph, smoothK, cpuHit);
+          const dy =
+            cpuMapScene(hx, hy + eps, hz, simTime, scIdx, morph, smoothK, cpuHit) -
+            cpuMapScene(hx, hy - eps, hz, simTime, scIdx, morph, smoothK, cpuHit);
+          const dz =
+            cpuMapScene(hx, hy, hz + eps, simTime, scIdx, morph, smoothK, cpuHit) -
+            cpuMapScene(hx, hy, hz - eps, simTime, scIdx, morph, smoothK, cpuHit);
           const nl = Math.hypot(dx, dy, dz) || 1;
           const nnx = dx / nl;
           const nny = dy / nl;
@@ -914,7 +977,7 @@ function createSdfRaymarcherInstance(host: SandboxHostApi): SandboxPluginInstanc
       viewH = size.height;
       pixelW = size.pixelWidth;
       pixelH = size.pixelHeight;
-      if (glState && pixelW > 0 && pixelH > 0) {
+      if (glState && !contextLost && !glState.gl.isContextLost() && pixelW > 0 && pixelH > 0) {
         glState.gl.viewport(0, 0, pixelW, pixelH);
       }
     },
@@ -928,9 +991,11 @@ function createSdfRaymarcherInstance(host: SandboxHostApi): SandboxPluginInstanc
     },
 
     render() {
+      if (contextLost) return;
       if (glState) {
         if (pixelW <= 0 || pixelH <= 0) return;
         const g = glState.gl;
+        if (g.isContextLost()) return;
         g.viewport(0, 0, pixelW, pixelH);
         g.useProgram(glState.program);
         g.uniform2f(glState.uRes, pixelW, pixelH);
@@ -951,10 +1016,9 @@ function createSdfRaymarcherInstance(host: SandboxHostApi): SandboxPluginInstanc
           (g as WebGL2RenderingContext).bindVertexArray(null);
         } else {
           g.bindBuffer(g.ARRAY_BUFFER, glState.vbo);
-          const posLoc = g.getAttribLocation(glState.program, 'aPos');
-          if (posLoc >= 0) {
-            g.enableVertexAttribArray(posLoc);
-            g.vertexAttribPointer(posLoc, 2, g.FLOAT, false, 0, 0);
+          if (glState.posLoc >= 0) {
+            g.enableVertexAttribArray(glState.posLoc);
+            g.vertexAttribPointer(glState.posLoc, 2, g.FLOAT, false, 0, 0);
           }
           g.drawArrays(g.TRIANGLES, 0, 3);
           g.bindBuffer(g.ARRAY_BUFFER, null);
@@ -1042,26 +1106,31 @@ function createSdfRaymarcherInstance(host: SandboxHostApi): SandboxPluginInstanc
     },
 
     dispose() {
+      ac.abort();
       if (glState) {
         const g = glState.gl;
-        try {
-          g.useProgram(null);
-          g.bindBuffer(g.ARRAY_BUFFER, null);
-          if (glState.version === 2 && glState.vao) {
-            (g as WebGL2RenderingContext).bindVertexArray(null);
-            (g as WebGL2RenderingContext).deleteVertexArray(glState.vao);
+        if (!g.isContextLost()) {
+          try {
+            g.useProgram(null);
+            g.bindBuffer(g.ARRAY_BUFFER, null);
+            if (glState.version === 2 && glState.vao) {
+              (g as WebGL2RenderingContext).bindVertexArray(null);
+              (g as WebGL2RenderingContext).deleteVertexArray(glState.vao);
+            }
+            g.deleteBuffer(glState.vbo);
+            g.deleteProgram(glState.program);
+            g.deleteShader(glState.vs);
+            g.deleteShader(glState.fs);
+          } catch (err) {
+            warnOnce('sdf-raymarcher:gl-dispose', 'Error disposing WebGL resources', err);
           }
-          g.deleteBuffer(glState.vbo);
-          g.deleteProgram(glState.program);
-          g.deleteShader(glState.vs);
-          g.deleteShader(glState.fs);
-        } catch (err) {
-          warnOnce('sdf-raymarcher:gl-dispose', 'Error disposing WebGL resources', err);
         }
         glState = null;
       }
+      contextLost = false;
       fallbackCtx = null;
       cpuAux = null;
+      cpuImg = null;
     },
   };
 }

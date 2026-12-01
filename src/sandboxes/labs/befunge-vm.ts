@@ -203,6 +203,8 @@ function createBefungeVmInstance(host: SandboxHostApi): SandboxPluginInstance {
   let offsetY = 0;
   let activeCols = 40;
   let activeRows = 14;
+  let colsToShow = 40;
+  let rowsToShow = 14;
 
   // Custom stageSlot DOM inspector refs + AbortController for clean teardown
   const ac = new AbortController();
@@ -331,6 +333,7 @@ function createBefungeVmInstance(host: SandboxHostApi): SandboxPluginInstance {
     if (stringMode) {
       if (op === 34) {
         stringMode = false;
+        syncStatus();
       } else {
         pushStack(op);
       }
@@ -344,6 +347,7 @@ function createBefungeVmInstance(host: SandboxHostApi): SandboxPluginInstance {
         break;
       case 34: // "
         stringMode = true;
+        syncStatus();
         break;
       case 62: // >
         dx = 1;
@@ -504,8 +508,23 @@ function createBefungeVmInstance(host: SandboxHostApi): SandboxPluginInstance {
       syncStageInspector();
       return false;
     }
-    hitBreakpoint = false;
+    if (hitBreakpoint) {
+      hitBreakpoint = false;
+      syncStatus();
+    }
     return true;
+  }
+
+  function stepSingleInstruction(): void {
+    void host.audio.unlock();
+    if (hitBreakpoint) {
+      hitBreakpoint = false;
+      syncStatus();
+    }
+    executeSingleInstruction();
+    syncStatus();
+    syncReadouts();
+    syncStageInspector();
   }
 
   function syncStatus(): void {
@@ -657,8 +676,8 @@ function createBefungeVmInstance(host: SandboxHostApi): SandboxPluginInstance {
     const padY = 16;
     const availW = Math.max(100, viewW - padX * 2);
     const availH = Math.max(80, viewH - padY * 2);
-    const colsToShow = Math.max(activeCols, ipX + 2, 30);
-    const rowsToShow = Math.max(activeRows, ipY + 2, 12);
+    colsToShow = Math.min(GRID_W, Math.max(activeCols, ipX + 2, 30));
+    rowsToShow = Math.min(GRID_H, Math.max(activeRows, ipY + 2, 12));
     const cw = Math.floor(availW / colsToShow);
     const ch = Math.floor(availH / rowsToShow);
     cellW = Math.max(10, Math.min(34, Math.min(cw, Math.floor(ch * 0.78))));
@@ -676,8 +695,8 @@ function createBefungeVmInstance(host: SandboxHostApi): SandboxPluginInstance {
     ctx.fillStyle = '#07090f';
     ctx.fillRect(0, 0, viewW, viewH);
 
-    const visCols = Math.min(GRID_W, Math.max(activeCols, ipX + 2, 30));
-    const visRows = Math.min(GRID_H, Math.max(activeRows, ipY + 2, 12));
+    const visCols = colsToShow;
+    const visRows = rowsToShow;
 
     // Subtle toroidal grid backdrop
     ctx.strokeStyle = 'rgba(255, 255, 255, 0.05)';
@@ -823,11 +842,7 @@ function createBefungeVmInstance(host: SandboxHostApi): SandboxPluginInstance {
 
     onAction(id: string) {
       if (id === 'stepBtn') {
-        void host.audio.unlock();
-        hitBreakpoint = false;
-        executeSingleInstruction();
-        syncReadouts();
-        syncStageInspector();
+        stepSingleInstruction();
       } else if (id === 'clearBp') {
         breakpoints.fill(0);
         hitBreakpoint = false;
@@ -843,9 +858,11 @@ function createBefungeVmInstance(host: SandboxHostApi): SandboxPluginInstance {
 
     onPointerDown(pointer: PointerInput) {
       void host.audio.unlock();
+      if (viewW <= 0 || viewH <= 0) return;
+      computeLayout();
       const gx = Math.floor((pointer.x - offsetX) / Math.max(1, cellW));
       const gy = Math.floor((pointer.y - offsetY) / Math.max(1, cellH));
-      if (gx >= 0 && gx < GRID_W && gy >= 0 && gy < GRID_H) {
+      if (gx >= 0 && gx < colsToShow && gy >= 0 && gy < rowsToShow) {
         const idx = gy * GRID_W + gx;
         breakpoints[idx] = breakpoints[idx] === 1 ? 0 : 1;
       }
@@ -853,10 +870,7 @@ function createBefungeVmInstance(host: SandboxHostApi): SandboxPluginInstance {
 
     onKeyDown(key: KeyInput) {
       if (key.key === 'n' || key.key === 'N') {
-        void host.audio.unlock();
-        executeSingleInstruction();
-        syncReadouts();
-        syncStageInspector();
+        stepSingleInstruction();
       }
     },
 
