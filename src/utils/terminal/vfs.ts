@@ -2,7 +2,7 @@ import { RABBITHOLE_STORAGE_KEYS } from "./rabbithole.ts";
 import { warnOnce } from "./diagnostics.ts";
 import { SITE } from "../../config.ts";
 import { AGENT_MASCOTS } from "../../data/agentMascots.ts";
-import { SANDBOX_COUNT } from "../../sandboxes/registry.ts";
+import { SANDBOX_COUNT } from "../../sandboxes/constants.ts";
 
 const ARENA_MODEL_COUNT = Object.keys(AGENT_MASCOTS).length;
 const ARENA_HARNESS_COUNT = new Set(

@@ -445,6 +445,22 @@ export const sandboxResources: Record<string, SandboxLearningData> = {
         expectedResult:
           "The pendulum launches instantly into the corresponding phase trajectory with matching flip time.",
       },
+      {
+        label: "⚡ 100-Pendulum Lyapunov Divergence Ribbon",
+        instruction:
+          "Unlock Plus Mode and select '100-Pendulum Lyapunov Ribbon' in the Plus Chaos Regime selector.",
+        expectedResult:
+          "Watch 100 coupled pendulums separated by $\\Delta\\theta_0 = 2\\times 10^{-5}$ rad stay synchronized briefly before tearing apart exponentially into a neon phase ribbon.",
+        isPlus: true,
+      },
+      {
+        label: "⚡ Harmonic Chaos Sonification",
+        instruction:
+          "Switch the Plus Chaos Regime to 'Harmonic Chaos Sonification' and enable HUD Audio.",
+        expectedResult:
+          "Angular velocities $(\\omega_1, \\omega_2)$ and sudden arm flips modulate dual WebAudio oscillators, turning deterministic chaos into reactive polyphonic timbre.",
+        isPlus: true,
+      },
     ],
     resources: [
       {
@@ -754,6 +770,22 @@ export const sandboxResources: Record<string, SandboxLearningData> = {
         expectedResult:
           "Generate haunting, evolving pentatonic ambient soundscapes with analog-style delay trails.",
       },
+      {
+        label: "⚡ Choir Vowel Formant Sweep",
+        instruction:
+          "Activate Plus Mode, choose 'Choir Vowel Formant' in Plus DSP Regime, and sweep vertically while holding a pitch.",
+        expectedResult:
+          "Dual resonant bandpass filters morph smoothly across A-E-I-O-U vocal formants along the Y axis.",
+        isPlus: true,
+      },
+      {
+        label: "⚡ Cyber FM Lead & Vibrato Modulation",
+        instruction:
+          "Select 'Cyber FM Lead' in Plus DSP Regime and raise the Plus Vibrato rate above 12 Hz.",
+        expectedResult:
+          "Carrier-modulator phase modulation paired with high-rate LFO vibrato produces metallic sci-fi leads and glassy sidebands.",
+        isPlus: true,
+      },
     ],
     resources: [
       {
@@ -987,6 +1019,22 @@ export const sandboxResources: Record<string, SandboxLearningData> = {
           "Select 'Mitosis Division' preset and drag across the canvas.",
         expectedResult:
           "Watch individual chemical spots grow, elongate, pinch in the middle, and divide into daughter cells.",
+      },
+      {
+        label: "⚡ Spiral Waves with 3D Sobel Relief",
+        instruction:
+          "Unlock Plus Mode, select '⚡ SPIRALS', switch palette to '⚡ Live Prismatic Spectrum', and enable '⚡ 3D SOBEL RELIEF'.",
+        expectedResult:
+          "Rotating Belousov-Zhabotinsky-like chemical spirals emerge with real-time normal-mapped surface relief and shifting prismatic color bands.",
+        isPlus: true,
+      },
+      {
+        label: "⚡ Auto-Mutating Morphogenesis Drift",
+        instruction:
+          "Enable '⚡ AUTO-MUTATE (F, k)' and set Mutation Speed near 1.2 while seeding '⚡ CRYSTAL' clusters.",
+        expectedResult:
+          "Continuous traversal across the Gray-Scott $(F, k)$ phase diagram smoothly morphs labyrinths into dividing spots, solitons, and crystalline networks.",
+        isPlus: true,
       },
     ],
     resources: [

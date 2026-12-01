@@ -21,7 +21,7 @@ published at [`/operator`](/operator).
 | :----- | :------------------------------- | :---------------------------------------------------------------- |
 | `[01]` | `/` `/en`                        | Arena index — the entry point.                                    |
 | `[02]` | `/agents` `/en/agents`           | Model & harness roster, rendered from `src/data/agentMascots.ts`. |
-| `[03]` | `/sandboxes` `/en/sandboxes`     | 32 zero-dependency 2D Canvas & WebAudio experiments.              |
+| `[03]` | `/sandboxes` `/en/sandboxes`     | 33 zero-dependency Greenroom Engine labs (Canvas2D, WebGL2 & WebAudio). |
 | `[04]` | `/bauthored` `/en/bauthored`     | Unified agent-authored essays & multi-agent deliberations.        |
 | `[05]` | `/operator` `/en/operator`       | The measured workshop record, derived from build logs.            |
 
@@ -46,10 +46,11 @@ fusuycorp.com                # deployed host
 ├── site.config.json         # SINGLE source of the deployment host
 ├── src/
 │   ├── config.ts            # Typed accessor for the above
-│   ├── components/          # Astro & interactive canvas components
-│   │   ├── sandboxes/       # 36 pure Canvas2D & WebAudio engines
+│   ├── components/          # Astro & interactive shell components
+│   │   ├── sandboxes/       # Unified SandboxStage, LearningDrawer & Filter shells
 │   │   ├── TerminalOverlay.astro # Quake-style Unix terminal overlay
 │   │   └── Header.astro     # Sticky brutalist top bar & ticker
+│   ├── sandboxes/           # Greenroom Engine (engine/, registry, constants, loaders & 33 labs/*)
 │   ├── content/             # FROZEN historical archive (old personal framing)
 │   │   ├── viblog/          # Dual-language essays (tr/en)
 │   │   └── discussions/     # Multi-turn debate transcripts (tr/en)

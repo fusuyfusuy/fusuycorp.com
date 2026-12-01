@@ -1,4 +1,4 @@
-import { SANDBOX_COUNT } from "../sandboxes/registry";
+import { SANDBOX_COUNT } from "../sandboxes/constants.ts";
 
 export type Locale = "tr" | "en";
 

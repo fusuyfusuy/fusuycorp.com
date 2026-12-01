@@ -14,6 +14,19 @@ const slug = manifest.slug;
 const plusCfg = manifest.plusMode;
 const isPlusAvailable = Boolean(plusCfg?.hasPlus);
 const hasNoPlusNotice = Boolean(!isPlusAvailable && plusCfg?.hasNoPlusNotice);
+const runtimeConfig = JSON.stringify({
+  slug: manifest.slug,
+  backend: manifest.backend,
+  accentColor: manifest.accentColor,
+  capabilities: manifest.capabilities,
+  plusMode: plusCfg
+    ? {
+        hasPlus: plusCfg.hasPlus,
+        hasNoPlusNotice: plusCfg.hasNoPlusNotice,
+        unlockThreshold: plusCfg.unlockThreshold,
+      }
+    : undefined,
+});
 ---
 
 <div
@@ -21,6 +34,7 @@ const hasNoPlusNotice = Boolean(!isPlusAvailable && plusCfg?.hasNoPlusNotice);
   data-greenroom-stage
   data-sandbox-slug={slug}
   data-sandbox-locale={validLang}
+  data-sandbox-config={runtimeConfig}
 >
   <!-- Action Bar: Plus Mode Unlock/Toggle + Fullscreen Toggle -->
   <div
@@ -133,11 +147,22 @@ const hasNoPlusNotice = Boolean(!isPlusAvailable && plusCfg?.hasNoPlusNotice);
 <script>
   import { mountSandbox } from '../../sandboxes/engine/runtime';
   import { warnOnce, formatError } from '../../sandboxes/engine/diagnostics';
-  import { getSandboxLoader, getSandboxManifest } from '../../sandboxes/registry';
-  import type { Locale, MountedSandboxHandle } from '../../sandboxes/engine/types';
+  import { getSandboxLoader } from '../../sandboxes/loaders';
+  import type { Locale, MountedSandboxHandle, SandboxManifest } from '../../sandboxes/engine/types';
 
   interface GreenroomStageEl extends HTMLElement {
     __greenroomHandle?: MountedSandboxHandle;
+  }
+
+  function parseRuntimeManifest(stage: HTMLElement, slug: string): SandboxManifest | undefined {
+    const raw = stage.dataset.sandboxConfig;
+    if (!raw) return undefined;
+    try {
+      return JSON.parse(raw) as SandboxManifest;
+    } catch (err) {
+      warnOnce(`stage-config-${slug}`, `Invalid serialized data-sandbox-config for "${slug}"`, err);
+      return undefined;
+    }
   }
 
   let swapEpoch = 0;
@@ -169,7 +194,7 @@ const hasNoPlusNotice = Boolean(!isPlusAvailable && plusCfg?.hasNoPlusNotice);
         const mod = await loader();
         if (epoch !== swapEpoch || !stage.isConnected) continue;
         if (stage.__greenroomHandle && !stage.__greenroomHandle.isDisposed()) continue;
-        const manifest = getSandboxManifest(slug);
+        const manifest = parseRuntimeManifest(stage, slug);
         mountSandbox(stage, mod.default, { locale, manifest });
       } catch (err) {
         if (epoch !== swapEpoch) continue;

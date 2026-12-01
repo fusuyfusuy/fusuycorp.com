@@ -1,5 +1,5 @@
 import { warnOnce } from "./terminal/diagnostics.ts";
-import { SANDBOX_COUNT } from "../sandboxes/registry.ts";
+import { SANDBOX_COUNT } from "../sandboxes/constants.ts";
 
 export interface TourStep {
   id: string;

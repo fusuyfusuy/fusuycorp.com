@@ -421,6 +421,22 @@ export const trSandboxResources: Record<string, SandboxLearningData> = {
         expectedResult:
           "Sarkaç seçilen faz açılarından başlayarak anında kaotik yörüngesine girer.",
       },
+      {
+        label: "⚡ 100-Sarkaç Lyapunov Şerit Ayrışması",
+        instruction:
+          "Plus Modu açın ve '⚡ PLUS KAOS REJİMİ' menüsünden '100-Sarkaç Lyapunov Şeridi' seçeneğini etkinleştirin.",
+        expectedResult:
+          "Aralarında yalnızca $\\Delta\\theta_0 = 2\\times 10^{-5}$ radyan fark olan 100 sarkacın kısa süre eşzamanlı salınıp ardından üssel olarak parlak bir faz şeridine ayrıştığını izleyin.",
+        isPlus: true,
+      },
+      {
+        label: "⚡ Harmonik Kaos Sonifikasyonu",
+        instruction:
+          "Plus Kaos Rejimini 'Harmonik Kaos Sonifikasyonu' yapın ve HUD üzerinden sesi açın.",
+        expectedResult:
+          "Açısal hızlar $(\\omega_1, \\omega_2)$ ve ani kol ters dönmeleri çift WebAudio osilatörünü modüle ederek deterministik kaosu canlı polifonik tınılara dönüştürür.",
+        isPlus: true,
+      },
     ],
     resources: [
       {
@@ -731,6 +747,22 @@ export const trSandboxResources: Record<string, SandboxLearningData> = {
         expectedResult:
           "Analog tarzı gecikme kuyruklarıyla büyüleyici bir ambient ses manzarası üretin.",
       },
+      {
+        label: "⚡ Koro Ünlü Formantı Taraması",
+        instruction:
+          "Plus Modu etkinleştirip '⚡ PLUS DSP REJİMİ' içinden 'Koro Ünlü Formantı' seçin ve perdeyi sabit tutarken dikey eksende gezinin.",
+        expectedResult:
+          "Çift rezonanslı bant geçiren filtreler Y ekseni boyunca A-E-I-O-U vokal formantları arasında akıcı biçimde geçiş yapar.",
+        isPlus: true,
+      },
+      {
+        label: "⚡ Siber FM Kurşun & Hızlı Vibrato",
+        instruction:
+          "Plus DSP Rejiminde 'Siber FM Kurşun' seçip Plus Vibrato hızını 12 Hz üzerine çıkarın.",
+        expectedResult:
+          "Taşıyıcı-modülatör faz modülasyonu yüksek hızlı LFO vibrato ile birleşerek metalik bilim-kurgu tonları ve yan bant harmonikleri üretir.",
+        isPlus: true,
+      },
     ],
     resources: [
       {
@@ -961,6 +993,22 @@ export const trSandboxResources: Record<string, SandboxLearningData> = {
           "'Mitosis Division' ön ayarını seçin ve tuval üzerinde fırça çekin.",
         expectedResult:
           "Tekil kimyasal beneklerin uzayıp ortadan boğumlanarak yavru hücrelere bölündüğünü görün.",
+      },
+      {
+        label: "⚡ 3D Sobel Kabartmalı Spiral Dalgalar",
+        instruction:
+          "Plus Modu açın, '⚡ SPİRAL DALGA' ön ayarını ve '⚡ Canlı Prizma Spektrumu' paletini seçip '⚡ 3D YÜZEY KABARTMASI'nı açık tutun.",
+        expectedResult:
+          "Dönen kimyasal spiral dalgalar gerçek zamanlı normal haritalı yüzey kabartması ve kayan prizma renk bantlarıyla canlanır.",
+        isPlus: true,
+      },
+      {
+        label: "⚡ Oto-Kimyasal Morfogenez Sürüklenmesi",
+        instruction:
+          "'⚡ OTO-KİMYASAL MUTASYON'u açın, Mutasyon Hızını 1.2 civarına ayarlayın ve '⚡ KRİSTAL AĞ' kültürleri ekin.",
+        expectedResult:
+          "Gray-Scott $(F, k)$ faz diyagramı boyunca sürekli gezinme; labirentleri kendiliğinden bölünen beneklere, solitonlara ve kristal ağlara dönüştürür.",
+        isPlus: true,
       },
     ],
     resources: [

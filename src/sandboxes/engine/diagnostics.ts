@@ -35,7 +35,8 @@ export function formatError(error: unknown): string {
   if (typeof error === 'string') return error;
   try {
     return String(error);
-  } catch {
+  } catch (err) {
+    warnOnce('format-error', 'Failed to stringify thrown error value', err);
     return 'unknown error';
   }
 }

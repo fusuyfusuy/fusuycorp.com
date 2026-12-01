@@ -73,6 +73,12 @@ export function createAudioKit(slug: string, initialVolume = 0.7): AudioKit {
 
   function ensureGraph(): AudioContext | null {
     if (disposed) return null;
+    if (ctx && ctx.state === 'closed') {
+      ctx = null;
+      masterGain = null;
+      limiter = null;
+      analyser = null;
+    }
     if (ctx) return ctx;
 
     const Ctor = getAudioContextCtor();
@@ -81,8 +87,10 @@ export function createAudioKit(slug: string, initialVolume = 0.7): AudioKit {
       return null;
     }
 
+    let createdCtx: AudioContext | null = null;
     try {
-      ctx = new Ctor();
+      createdCtx = new Ctor();
+      ctx = createdCtx;
       masterGain = ctx.createGain();
       masterGain.gain.value = muted ? 0 : masterVolume;
 
@@ -103,10 +111,16 @@ export function createAudioKit(slug: string, initialVolume = 0.7): AudioKit {
       return ctx;
     } catch (err) {
       warnOnce(`audio-init-${slug}`, 'Failed to construct AudioContext graph', err);
+      const closingCtx = createdCtx ?? ctx;
       ctx = null;
       masterGain = null;
       limiter = null;
       analyser = null;
+      if (closingCtx && closingCtx.state !== 'closed') {
+        closingCtx.close().catch((closeErr) => {
+          warnOnce(`audio-init-close-${slug}`, 'Partial AudioContext.close() rejected', closeErr);
+        });
+      }
       return null;
     }
   }
@@ -145,7 +159,8 @@ export function createAudioKit(slug: string, initialVolume = 0.7): AudioKit {
       const audioCtx = ensureGraph();
       if (!audioCtx) return null;
 
-      if (audioCtx.state === 'suspended') {
+      const state = audioCtx.state as AudioContextState | 'interrupted';
+      if (state === 'suspended' || state === 'interrupted') {
         try {
           await audioCtx.resume();
         } catch (err) {
@@ -294,12 +309,13 @@ export function createAudioKit(slug: string, initialVolume = 0.7): AudioKit {
       }
       trackedNodes.clear();
 
-      try {
-        masterGain?.disconnect();
-        limiter?.disconnect();
-        analyser?.disconnect();
-      } catch (err) {
-        warnOnce(`audio-master-disconnect-${slug}`, 'Master bus disconnect failed during dispose', err);
+      for (const busNode of [masterGain, limiter, analyser]) {
+        if (!busNode) continue;
+        try {
+          busNode.disconnect();
+        } catch (err) {
+          warnOnce(`audio-master-disconnect-${slug}`, 'Master bus disconnect failed during dispose', err);
+        }
       }
 
       const closingCtx = ctx;

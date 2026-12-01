@@ -1,6 +1,6 @@
 import type { ProjectItem } from "../data/projects";
-import type { Locale } from "./ui";
-import { SANDBOX_REGISTRY } from "../sandboxes/registry";
+import type { Locale } from "./ui.ts";
+import { SANDBOX_REGISTRY } from "../sandboxes/registry.ts";
 
 function buildSandboxProjects(locale: Locale): ProjectItem[] {
   const prefix = locale === "en" ? "/en/sandboxes/" : "/sandboxes/";

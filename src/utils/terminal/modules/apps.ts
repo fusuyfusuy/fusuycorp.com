@@ -5,7 +5,7 @@ import { runRabbithole2, RABBITHOLE_STORAGE_KEYS } from "../rabbithole.ts";
 import { parseCliArgs } from "../parser.ts";
 import { getTerminalI18n } from "../i18n.ts";
 import { SITE } from "../../../config.ts";
-import { SANDBOX_COUNT } from "../../../sandboxes/registry.ts";
+import { SANDBOX_COUNT } from "../../../sandboxes/constants.ts";
 
 function stopActiveModals(c: CommandContext): void {
   c.stopAllModals?.();

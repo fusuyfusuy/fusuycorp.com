@@ -19,9 +19,11 @@ if (data?.mathFormula) {
   try {
     renderedFormulaHtml = katex.renderToString(data.mathFormula, {
       throwOnError: false,
-      displayMode: true
+      displayMode: true,
+      trust: false,
     });
   } catch (err) {
+    console.warn(`[learning-drawer:${sandboxId}] KaTeX block render failed:`, err);
     renderedFormulaHtml = null;
   }
 }
@@ -35,6 +37,10 @@ function escapeHtml(str: string): string {
     .replace(/'/g, '&#039;');
 }
 
+function safeExternalUrl(url: string): string {
+  return /^https?:\/\//i.test(url) ? url : '#';
+}
+
 function renderWithMath(text: string): string {
   if (!text) return '';
   const parts = text.split(/(\$[^\$]+\$)/g);
@@ -44,9 +50,11 @@ function renderWithMath(text: string): string {
       try {
         return katex.renderToString(math, {
           throwOnError: false,
-          displayMode: false
+          displayMode: false,
+          trust: false,
         });
-      } catch {
+      } catch (err) {
+        console.warn(`[learning-drawer:${sandboxId}] KaTeX inline render failed:`, err);
         return escapeHtml(part);
       }
     }
@@ -177,7 +185,7 @@ function renderWithMath(text: string): string {
         <div class="space-y-2.5">
           {data.resources.map((res) => (
             <a 
-              href={res.url} 
+              href={safeExternalUrl(res.url)} 
               target="_blank" 
               rel="noopener noreferrer"
               class="p-3 bg-white hover:bg-[#ffe600] border-2 border-black shadow-[2px_2px_0px_0px_#000] transition-colors block group/res"
@@ -217,8 +225,12 @@ function renderWithMath(text: string): string {
       const sandboxId = drawer.getAttribute('data-sandbox-id');
       if (!sandboxId) return;
 
-      const sandboxContainer = document.querySelector(`.brutal-border-thick[data-sandbox-container="${sandboxId}"]`) ||
-                               document.querySelector(`.brutal-border-thick[id*="${sandboxId}"]`) ||
+      const escapedId =
+        typeof CSS !== 'undefined' && typeof CSS.escape === 'function'
+          ? CSS.escape(sandboxId)
+          : sandboxId.replace(/[^a-zA-Z0-9_-]/g, '');
+      const sandboxContainer = document.querySelector(`.brutal-border-thick[data-sandbox-container="${escapedId}"]`) ||
+                               document.querySelector(`.brutal-border-thick[id*="${escapedId}"]`) ||
                                document.querySelector('.brutal-border-thick[id$="-container"]');
 
       const teaser = document.getElementById(`exp-teaser-${sandboxId}`);

@@ -1,5 +1,5 @@
 import { SITE } from "../../config.ts";
-import { SANDBOX_COUNT } from "../../sandboxes/registry.ts";
+import { SANDBOX_COUNT } from "../../sandboxes/constants.ts";
 export type GameState =
   "idle" | "stage1_cipher" | "stage2_interrogation" | "stage3_ast_breach";
 import { getTerminalDifficulty } from "./difficulty.ts";
