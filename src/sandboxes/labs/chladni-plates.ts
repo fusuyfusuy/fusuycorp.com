@@ -309,11 +309,11 @@ const chladniPlatesPlugin: SandboxPlugin = {
     }
 
     async function ensureAudioRig(): Promise<void> {
-      if (rig || audioStarting || host.audio.isDisposed) return;
+      if (rig || audioStarting || host.audio.isDisposed || host.audio.isMuted) return;
       audioStarting = true;
       try {
         const ctx = await host.audio.unlock();
-        if (!ctx || !host.audio.masterGain || host.audio.isDisposed) return;
+        if (!ctx || !host.audio.masterGain || host.audio.isDisposed || host.audio.isMuted) return;
 
         const baseHz = computeEigenFreqHz();
         const fundOsc = host.audio.createOscillator('sine', baseHz);
@@ -456,7 +456,9 @@ const chladniPlatesPlugin: SandboxPlugin = {
 
       onPointerDown(p) {
         pointerSnapshot = p;
-        void ensureAudioRig();
+        if (!host.audio.isMuted) {
+          void ensureAudioRig();
+        }
       },
 
       onPointerMove(p) {

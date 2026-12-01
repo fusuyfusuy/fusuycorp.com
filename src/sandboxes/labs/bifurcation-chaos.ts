@@ -543,7 +543,9 @@ const bifurcationChaosPlugin: SandboxPlugin = {
       const rMax = clampFinite(next.rMax, def.rMin, def.rMax, def.rMax);
       const xMin = clampFinite(next.xMin, def.xMin, def.xMax, def.xMin);
       const xMax = clampFinite(next.xMax, def.xMin, def.xMax, def.xMax);
-      if (rMax - rMin < 1e-13 || xMax - xMin < 1e-13) return;
+      const minRSpan = Math.max(1, bufW) * Number.EPSILON * Math.max(1, Math.abs(rMax), Math.abs(rMin)) * 2;
+      const minXSpan = Math.max(1, bufH) * Number.EPSILON * Math.max(1, Math.abs(xMax), Math.abs(xMin)) * 2;
+      if (rMax - rMin < minRSpan || xMax - xMin < minXSpan) return;
       if (pushHistory) {
         if (zoomStack.length >= 24) zoomStack.shift();
         zoomStack.push({ ...view });
@@ -617,7 +619,7 @@ const bifurcationChaosPlugin: SandboxPlugin = {
             break;
           case 'autoSweep':
             autoSweep = Boolean(value);
-            if (autoSweep) {
+            if (autoSweep && !host.audio.isMuted) {
               void host.audio.unlock();
             }
             break;
@@ -647,7 +649,9 @@ const bifurcationChaosPlugin: SandboxPlugin = {
 
       onPointerDown(p: PointerInput) {
         pointerSnapshot = p;
-        void host.audio.unlock();
+        if (!host.audio.isMuted) {
+          void host.audio.unlock();
+        }
         if (stageW <= 0 || stageH <= 0) return;
         const plotH = getPlotHeight();
         if (p.y <= plotH) {
@@ -706,8 +710,10 @@ const bifurcationChaosPlugin: SandboxPlugin = {
         const xFocus = view.xMax - v * (view.xMax - view.xMin);
 
         const def = MAPS[mapId];
-        const newRSpan = clampFinite((view.rMax - view.rMin) * factor, 1e-12, def.rMax - def.rMin, def.rMax - def.rMin);
-        const newXSpan = clampFinite((view.xMax - view.xMin) * factor, 1e-12, def.xMax - def.xMin, def.xMax - def.xMin);
+        const minRSpan = Math.max(1, bufW) * Number.EPSILON * Math.max(1, Math.abs(view.rMax), Math.abs(view.rMin)) * 2;
+        const minXSpan = Math.max(1, bufH) * Number.EPSILON * Math.max(1, Math.abs(view.xMax), Math.abs(view.xMin)) * 2;
+        const newRSpan = clampFinite((view.rMax - view.rMin) * factor, minRSpan, def.rMax - def.rMin, def.rMax - def.rMin);
+        const newXSpan = clampFinite((view.xMax - view.xMin) * factor, minXSpan, def.xMax - def.xMin, def.xMax - def.xMin);
 
         let rMin = rFocus - u * newRSpan;
         let rMax = rMin + newRSpan;
@@ -856,7 +862,11 @@ const bifurcationChaosPlugin: SandboxPlugin = {
           ctx.fillStyle = 'rgba(255, 255, 255, 0.72)';
           ctx.font = '700 10px "JetBrains Mono", monospace';
           ctx.textAlign = 'left';
-          ctx.fillText('LYAPUNOV λ(r)  [+ CHAOS / − PERIODIC]', 12, lyapY + 15);
+          ctx.fillText(
+            host.locale === 'tr' ? 'LYAPUNOV λ(r)  (+KAOS / −PERİYODİK)' : 'LYAPUNOV λ(r)  (+CHAOS / −PERIODIC)',
+            12,
+            lyapY + 15
+          );
         }
 
         // 3. Synchronized Cobweb Phase-Portrait Inset (top-left)
@@ -919,7 +929,8 @@ const bifurcationChaosPlugin: SandboxPlugin = {
           ctx.fillStyle = '#00f0ff';
           ctx.font = '700 9px "JetBrains Mono", monospace';
           ctx.textAlign = 'left';
-          ctx.fillText(`COBWEB r=${probeR.toFixed(4)}`, bx + 6, by + 13);
+          const cobwebPrefix = host.locale === 'tr' ? 'ÖRÜMCEK AĞI' : 'COBWEB';
+          ctx.fillText(`${cobwebPrefix} · r = ${probeR.toFixed(4)}`, bx + 6, by + 13);
         }
 
         // 4. Box-Zoom Selection Marquee

@@ -365,7 +365,7 @@ const strangeAttractorsPlugin: SandboxPlugin = {
         state[0] = def.init[0];
         state[1] = def.init[1];
         state[2] = def.init[2];
-        return 0;
+        return -1;
       }
 
       state[0] = nx;
@@ -410,25 +410,33 @@ const strangeAttractorsPlugin: SandboxPlugin = {
     }
 
     function advanceOneStep(def: AttractorDef, h: number): void {
-      const spdA = rk4Step(stA, def, h);
-      const spdB = rk4Step(stB, def, h);
-      rk4Step(stS, def, h);
+      const rawSpdA = rk4Step(stA, def, h);
+      const rawSpdB = rk4Step(stB, def, h);
+      const rawSpdS = rk4Step(stS, def, h);
+      const spdA = rawSpdA < 0 ? 0 : rawSpdA;
+      const spdB = rawSpdB < 0 ? 0 : rawSpdB;
 
       // Benettin tangent renormalization for accurate maximal Lyapunov exponent
-      const dxS = stS[0] - stA[0];
-      const dyS = stS[1] - stA[1];
-      const dzS = stS[2] - stA[2];
-      const dS = Math.hypot(dxS, dyS, dzS);
       const tanEps = 1e-6;
-      if (dS > 1e-12 && Number.isFinite(dS)) {
-        lyapLogSum += Math.log(dS / tanEps);
-        lyapTimeSum += h;
-        const scale = tanEps / dS;
-        stS[0] = stA[0] + dxS * scale;
-        stS[1] = stA[1] + dyS * scale;
-        stS[2] = stA[2] + dzS * scale;
-        if (lyapTimeSum > 0.1) {
-          lyapEstimate = lyapLogSum / lyapTimeSum;
+      if (rawSpdA < 0 || rawSpdS < 0) {
+        stS[0] = stA[0] + tanEps;
+        stS[1] = stA[1];
+        stS[2] = stA[2];
+      } else {
+        const dxS = stS[0] - stA[0];
+        const dyS = stS[1] - stA[1];
+        const dzS = stS[2] - stA[2];
+        const dS = Math.hypot(dxS, dyS, dzS);
+        if (dS > 1e-12 && Number.isFinite(dS)) {
+          lyapLogSum += Math.log(dS / tanEps);
+          lyapTimeSum += h;
+          const scale = tanEps / dS;
+          stS[0] = stA[0] + dxS * scale;
+          stS[1] = stA[1] + dyS * scale;
+          stS[2] = stA[2] + dzS * scale;
+          if (lyapTimeSum > 0.1) {
+            lyapEstimate = lyapLogSum / lyapTimeSum;
+          }
         }
       }
 
@@ -451,11 +459,11 @@ const strangeAttractorsPlugin: SandboxPlugin = {
     }
 
     async function ensureAudioRig(): Promise<void> {
-      if (rig || audioStarting || host.audio.isDisposed) return;
+      if (rig || audioStarting || host.audio.isDisposed || host.audio.isMuted) return;
       audioStarting = true;
       try {
         const ctx = await host.audio.unlock();
-        if (!ctx || !host.audio.masterGain || host.audio.isDisposed) return;
+        if (!ctx || !host.audio.masterGain || host.audio.isDisposed || host.audio.isMuted) return;
 
         const oscA = host.audio.createOscillator('sine', 165);
         const oscB = host.audio.createOscillator('triangle', 247.5);
@@ -584,7 +592,9 @@ const strangeAttractorsPlugin: SandboxPlugin = {
         dragging = true;
         lastDragX = p.x;
         lastDragY = p.y;
-        void ensureAudioRig();
+        if (!host.audio.isMuted) {
+          void ensureAudioRig();
+        }
       },
 
       onPointerMove(p: PointerInput) {
@@ -671,59 +681,61 @@ const strangeAttractorsPlugin: SandboxPlugin = {
         const oz = def.center[2];
         const sc = def.scale;
 
-        function projectPoint(wx: number, wy: number, wz: number): [number, number, number] {
-          const x0 = (wx - ox) * sc;
-          const y0 = (wy - oy) * sc;
-          const z0 = (wz - oz) * sc;
-
-          const rx = x0 * cosY - z0 * sinY;
-          const rz1 = x0 * sinY + z0 * cosY;
-          const ry = y0 * cosP - rz1 * sinP;
-          const rz = y0 * sinP + rz1 * cosP + camDist;
-
-          const invZ = fov / Math.max(0.25, rz);
-          return [cx + rx * invZ, cy - ry * invZ, rz];
-        }
-
-        // Optional 3D axes triad & subtle equatorial reference ring
+        // Optional 3D axes triad & subtle equatorial reference ring (zero heap alloc)
         if (showAxes) {
-          const [px0, py0] = projectPoint(ox, oy, oz);
-          const axisLen = 1.25 / sc;
-          const axes: ReadonlyArray<readonly [number, number, number, string, string]> = [
-            [ox + axisLen, oy, oz, 'rgba(255, 42, 133, 0.45)', 'X'],
-            [ox, oy + axisLen, oz, 'rgba(163, 230, 53, 0.45)', 'Y'],
-            [ox, oy, oz + axisLen, 'rgba(0, 240, 255, 0.45)', 'Z'],
-          ];
-          ctx.lineWidth = 1.1;
-          ctx.font = '700 10px "JetBrains Mono", monospace';
-          for (const [ax, ay, az, col, lbl] of axes) {
-            const [px1, py1] = projectPoint(ax, ay, az);
+          const drawAxis = (x0: number, y0: number, z0: number, col: string, lbl: string): void => {
+            const rx = x0 * cosY - z0 * sinY;
+            const rz1 = x0 * sinY + z0 * cosY;
+            const ry = y0 * cosP - rz1 * sinP;
+            const rz = y0 * sinP + rz1 * cosP + camDist;
+            const invZ = fov / Math.max(0.25, rz);
+            const px1 = cx + rx * invZ;
+            const py1 = cy - ry * invZ;
             ctx.strokeStyle = col;
             ctx.beginPath();
-            ctx.moveTo(px0, py0);
+            ctx.moveTo(cx, cy);
             ctx.lineTo(px1, py1);
             ctx.stroke();
             ctx.fillStyle = col;
             ctx.fillText(lbl, px1 + 4, py1 + 3);
-          }
+          };
+          ctx.lineWidth = 1.1;
+          ctx.font = '700 10px "JetBrains Mono", monospace';
+          drawAxis(1.25, 0, 0, 'rgba(255, 42, 133, 0.45)', 'X');
+          drawAxis(0, 1.25, 0, 'rgba(163, 230, 53, 0.45)', 'Y');
+          drawAxis(0, 0, 1.25, 'rgba(0, 240, 255, 0.45)', 'Z');
         }
 
         const count = Math.min(ringCount, trailLen);
         if (count < 2) return;
         const startIdx = (ringHead - count + MAX_TRAIL) % MAX_TRAIL;
 
-        // Pre-project active ring segments into flat Float32Arrays
+        // Pre-project active ring segments directly into flat Float32Arrays (zero per-frame alloc)
         for (let i = 0; i < count; i++) {
           const ri = (startIdx + i) % MAX_TRAIL;
-          const [sxA, syA, szA] = projectPoint(axBuf[ri], ayBuf[ri], azBuf[ri]);
-          projAX[i] = sxA;
-          projAY[i] = syA;
-          projAZ[i] = szA;
+          const ax0 = (axBuf[ri] - ox) * sc;
+          const ay0 = (ayBuf[ri] - oy) * sc;
+          const az0 = (azBuf[ri] - oz) * sc;
+          const arx = ax0 * cosY - az0 * sinY;
+          const arz1 = ax0 * sinY + az0 * cosY;
+          const ary = ay0 * cosP - arz1 * sinP;
+          const arz = ay0 * sinP + arz1 * cosP + camDist;
+          const aInvZ = fov / Math.max(0.25, arz);
+          projAX[i] = cx + arx * aInvZ;
+          projAY[i] = cy - ary * aInvZ;
+          projAZ[i] = arz;
 
           if (showTwin) {
-            const [sxB, syB] = projectPoint(bxBuf[ri], byBuf[ri], bzBuf[ri]);
-            projBX[i] = sxB;
-            projBY[i] = syB;
+            const bx0 = (bxBuf[ri] - ox) * sc;
+            const by0 = (byBuf[ri] - oy) * sc;
+            const bz0 = (bzBuf[ri] - oz) * sc;
+            const brx = bx0 * cosY - bz0 * sinY;
+            const brz1 = bx0 * sinY + bz0 * cosY;
+            const bry = by0 * cosP - brz1 * sinP;
+            const brz = by0 * sinP + brz1 * cosP + camDist;
+            const bInvZ = fov / Math.max(0.25, brz);
+            projBX[i] = cx + brx * bInvZ;
+            projBY[i] = cy - bry * bInvZ;
           }
         }
 

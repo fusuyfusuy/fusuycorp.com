@@ -453,6 +453,7 @@ const gravityNbodyPlugin: SandboxPlugin = {
             mergerCount++;
             mergedAny = true;
             spawnFlash(x[keep], y[keep], radius[keep] * 1.3);
+            if (drop === i) break;
           }
         }
       }

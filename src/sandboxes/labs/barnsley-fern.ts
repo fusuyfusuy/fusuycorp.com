@@ -710,7 +710,7 @@ const barnsleyFernPlugin: SandboxPlugin = {
       onWheel(w: WheelInput) {
         if (stageW <= 0 || stageH <= 0) return;
         const factor = w.deltaY < 0 ? 1.18 : 1 / 1.18;
-        const nextZoom = clampFinite(viewZoom * factor, 0.25, 25000, viewZoom);
+        const nextZoom = clampFinite(viewZoom * factor, 0.25, 250, viewZoom);
         if (Math.abs(nextZoom - viewZoom) < 1e-6) return;
 
         const oldSpanY = worldSpanY();
@@ -736,10 +736,10 @@ const barnsleyFernPlugin: SandboxPlugin = {
         } else if (k.key === 'r' || k.key === 'R') {
           resetCamera();
         } else if (k.key === '+' || k.key === '=') {
-          viewZoom = clampFinite(viewZoom * 1.25, 0.25, 25000, viewZoom);
+          viewZoom = clampFinite(viewZoom * 1.25, 0.25, 250, viewZoom);
           clearAccumulation();
         } else if (k.key === '-' || k.key === '_') {
-          viewZoom = clampFinite(viewZoom / 1.25, 0.25, 25000, viewZoom);
+          viewZoom = clampFinite(viewZoom / 1.25, 0.25, 250, viewZoom);
           clearAccumulation();
         } else {
           const digit = Number(k.key);

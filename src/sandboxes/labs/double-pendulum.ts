@@ -629,7 +629,11 @@ const doublePendulumPlugin: SandboxPlugin = {
         switch (id) {
           case 'pendulumCount': {
             const cap = host.isPlus() ? MAX_PENDULUMS : STD_MAX_PENDULUMS;
-            pendulumCount = Math.round(clampFinite(value, 1, cap, host.isPlus() ? 100 : 8));
+            const clamped = Math.round(clampFinite(value, 1, cap, host.isPlus() ? 100 : 8));
+            pendulumCount = clamped;
+            if (Number(value) !== clamped) {
+              host.setParam('pendulumCount', clamped);
+            }
             break;
           }
           case 'gravity':
@@ -1058,7 +1062,11 @@ const doublePendulumPlugin: SandboxPlugin = {
 
           ctx.fillStyle = '#a1a1aa';
           ctx.font = 'bold 11px monospace';
-          ctx.fillText('POINCARÉ (θ₂, ω₂)', bx + 10, by + 18);
+          ctx.fillText(
+            host.locale === 'tr' ? 'POINCARÉ KESİTİ (θ₂, ω₂)' : 'POINCARÉ SECTION (θ₂, ω₂)',
+            bx + 10,
+            by + 18
+          );
           ctx.restore();
         }
 
@@ -1087,7 +1095,10 @@ const doublePendulumPlugin: SandboxPlugin = {
 
           ctx.fillStyle = '#ffffff';
           ctx.font = 'bold 11px monospace';
-          ctx.fillText(`FLIP BASIN (θ₁, θ₂) ${Math.round((basinRowCursor / BASIN_RES) * 100)}%`, bx + 10, by + 18);
+          const basinPct = Math.round((basinRowCursor / BASIN_RES) * 100);
+          const basinTitle =
+            host.locale === 'tr' ? `TAKLA HAVZASI (θ₁, θ₂) ${basinPct}%` : `FLIP-TIME BASIN (θ₁, θ₂) ${basinPct}%`;
+          ctx.fillText(basinTitle, bx + 10, by + 18);
           ctx.restore();
         }
 

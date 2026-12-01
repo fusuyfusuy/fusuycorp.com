@@ -562,7 +562,11 @@ const fluidDynamicsPlugin: SandboxPlugin = {
 
     function rebuildSurface(): void {
       const n = grid.n;
-      aux = host.createAuxCanvas(n, n);
+      if (aux) {
+        aux.resize(n, n);
+      } else {
+        aux = host.createAuxCanvas(n, n);
+      }
       if (aux && typeof aux.ctx.createImageData === 'function') {
         imgData = aux.ctx.createImageData(n, n);
         pixels32 = new Uint32Array(imgData.data.buffer);
@@ -611,12 +615,14 @@ const fluidDynamicsPlugin: SandboxPlugin = {
         viscosity = 0.00005;
         dyeFade = 0.005;
         grid.clear();
+        if (activeRegime === 'karman') grid.setObstacleCircle(0.28, 0.5, 0.085);
         injectCrossJets();
       } else if (presetId === 'smoke') {
         vorticity = 8;
         viscosity = 0.0008;
         dyeFade = 0.003;
         grid.clear();
+        if (activeRegime === 'karman') grid.setObstacleCircle(0.28, 0.5, 0.085);
         const n = grid.n;
         grid.addImpulse(n * 0.5, n * 0.85, n * 0.08, 0, -14, 1.2, 1.25, 1.4);
       } else if (presetId === 'turbulent') {
@@ -624,6 +630,7 @@ const fluidDynamicsPlugin: SandboxPlugin = {
         viscosity = 0;
         dyeFade = 0.008;
         grid.clear();
+        if (activeRegime === 'karman') grid.setObstacleCircle(0.28, 0.5, 0.085);
         injectCrossJets();
       }
       host.setParam('vorticity', vorticity);
