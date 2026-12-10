@@ -61,7 +61,7 @@ export class TmuxManager {
         <span>TMUX PANE 2 // ACTIVE SUB-SHELL</span>
         <span class="text-neutral-500">TYPE 'tmux kill-pane' TO CLOSE</span>
       </div>
-      <div class="text-[#00f0ff]">[yusufsh sub-session attached: pts/2]</div>
+      <div class="text-[#00f0ff]">[pirate-sh sub-session attached: pts/2]</div>
       <div class="text-neutral-400">Ready for telemetry, monitoring, or concurrent execution.</div>
     `;
 
@@ -77,7 +77,7 @@ export class TmuxManager {
     status.className = 'w-full bg-[#10b981] text-black px-2 py-0.5 text-[11px] font-bold font-mono flex items-center justify-between select-none shrink-0';
     status.innerHTML = `
       <div class="flex items-center space-x-2">
-        <span class="bg-black text-[#10b981] px-1.5 py-0.2">[yusufos]</span>
+        <span class="bg-black text-[#10b981] px-1.5 py-0.2">[pirate-press]</span>
         <span>0:zsh*</span>
         <span class="text-neutral-800">1:sub-pane-</span>
       </div>
