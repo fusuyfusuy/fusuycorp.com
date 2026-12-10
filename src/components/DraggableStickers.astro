@@ -53,19 +53,30 @@ const initialSlaps = isEn
         var board = document.getElementById('sticker-board');
         if (!board) return;
 
+        var items = board.querySelectorAll('.sticker-item');
+        var byId = Object.create(null);
+        for (var j = 0; j < items.length; j++) {
+          var itemId = items[j].getAttribute('data-id');
+          if (itemId) byId[itemId] = items[j];
+        }
+
         if (Array.isArray(state.deleted)) {
           for (var i = 0; i < state.deleted.length; i++) {
-            var dead = board.querySelector('.sticker-item[data-id="' + state.deleted[i] + '"]');
-            if (dead) dead.remove();
+            var delId = String(state.deleted[i]);
+            var dead = byId[delId];
+            if (dead) {
+              dead.remove();
+              delete byId[delId];
+            }
           }
         }
 
         if (state.positions && typeof state.positions === 'object') {
           for (var id in state.positions) {
+            if (!Object.prototype.hasOwnProperty.call(state.positions, id)) continue;
             var pos = state.positions[id];
-            if (!pos) continue;
-            var el = board.querySelector('.sticker-item[data-id="' + id + '"]');
-            if (!el) continue;
+            var el = byId[id];
+            if (!pos || !el) continue;
             var leftVal = parseFloat(pos.left);
             var topVal = parseFloat(pos.top);
             if (!isNaN(leftVal) && !isNaN(topVal)) {

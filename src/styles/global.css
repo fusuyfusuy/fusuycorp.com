@@ -13,6 +13,7 @@
     --ink-muted: #3f3f46;
     --volt: #d7ff00;
     --crimson: #ff1e42;
+    --crimson-ink: #b80f2e;
     --signal: #00f0ff;
     --acid-green: #00e676;
 
@@ -45,7 +46,8 @@
     --paper-card: #15151a;
     --paper-tint: #1f1f27;
     --ink: #ebe4d1;
-    --ink-muted: #a8a29e;
+    --ink-muted: #bdb7ae;
+    --crimson-ink: #ff4d6d;
     --bg-main: var(--paper);
     --bg-card: var(--paper-card);
     --fg-main: var(--ink);
@@ -85,13 +87,17 @@
   }
 }
 
-/* Display headline helper */
+/* Display headline & AA crimson ink helpers */
 .font-display,
 .zine-headline {
   font-family: var(--font-display);
   font-weight: 900;
   letter-spacing: -0.04em;
   text-transform: uppercase;
+}
+
+.text-crimson-ink {
+  color: var(--crimson-ink);
 }
 
 /* =========================================================
@@ -440,7 +446,7 @@ html[data-zine-mode="neg"] .zine-tape::before {
 }
 
 .viblog-prose a:hover {
-  color: var(--crimson);
+  color: var(--crimson-ink);
 }
 
 .viblog-prose strong {
@@ -568,6 +574,94 @@ html[data-zine-mode="neg"] .zine-tape::before {
 @media print {
   body::after {
     display: none;
+  }
+}
+
+/* Defensive Xerox Negative safety net for legacy detail pages & hardcoded light utilities.
+   Placed in @layer utilities so explicit hover states remain crisp, bright accent surfaces
+   retain dark ink, and <canvas> / fixed overlays are never touched by filter: invert(). */
+@layer utilities {
+  html[data-zine-mode="neg"] .bg-white,
+  html[data-zine-mode="neg"] .bg-neutral-50,
+  html[data-zine-mode="neg"] .bg-neutral-100,
+  html[data-zine-mode="neg"] .bg-\[\#f5f4ef\],
+  html[data-zine-mode="neg"] .bg-\[\#f7f3e8\] {
+    background-color: var(--bg-card);
+    color: var(--fg-main);
+  }
+
+  html[data-zine-mode="neg"] .bg-\[\#ebe4d1\] {
+    background-color: var(--paper);
+    color: var(--fg-main);
+  }
+
+  html[data-zine-mode="neg"] .bg-white\/95 {
+    background-color: rgba(21, 21, 26, 0.95);
+    color: var(--fg-main);
+  }
+
+  html[data-zine-mode="neg"] .brutal-box:not(.bg-\[\#ffe600\]):not(.bg-\[\#d7ff00\]):not(.bg-\[\#00f0ff\]):not(.bg-\[\#ff1e42\]):not(.bg-\[\#ff2a85\]):not(.bg-\[\#09090b\]):not(.bg-black) {
+    background-color: var(--bg-card);
+    color: var(--fg-main);
+    border-color: var(--border-color);
+  }
+
+  html[data-zine-mode="neg"] .border-black,
+  html[data-zine-mode="neg"] .border-\[\#09090b\] {
+    border-color: var(--border-color);
+  }
+
+  html[data-zine-mode="neg"] :is(.text-black, .text-\[\#09090b\]):not(.bg-\[\#d7ff00\]):not(.bg-\[\#ffe600\]):not(.bg-\[\#00f0ff\]):not(.bg-\[\#00e676\]):not(.bg-\[\#a3e635\]):not(.bg-\[\#10b981\]) {
+    color: var(--fg-main);
+  }
+
+  html[data-zine-mode="neg"] :is(.text-neutral-600, .text-neutral-700, .text-neutral-800) {
+    color: var(--fg-muted);
+  }
+
+  html[data-zine-mode="neg"] :is(.bg-\[\#d7ff00\], .bg-\[\#ffe600\], .bg-\[\#00f0ff\], .bg-\[\#00e676\], .bg-\[\#a3e635\], .bg-\[\#10b981\]) {
+    color: #09090b;
+  }
+
+  html[data-zine-mode="neg"] :is(.bg-\[\#d7ff00\], .bg-\[\#ffe600\], .bg-\[\#00f0ff\], .bg-\[\#00e676\], .bg-\[\#a3e635\], .bg-\[\#10b981\]) :is(.text-black, .text-\[\#09090b\], .text-neutral-600, .text-neutral-700, .text-neutral-800) {
+    color: #09090b;
+  }
+
+  html[data-zine-mode="neg"] .hover\:bg-\[\#ffe600\]:hover {
+    background-color: #ffe600;
+    color: #09090b;
+  }
+
+  html[data-zine-mode="neg"] .hover\:bg-\[\#d7ff00\]:hover {
+    background-color: #d7ff00;
+    color: #09090b;
+  }
+
+  html[data-zine-mode="neg"] .hover\:bg-\[\#00f0ff\]:hover {
+    background-color: #00f0ff;
+    color: #09090b;
+  }
+
+  html[data-zine-mode="neg"] :is(.hover\:bg-\[\#ffe600\], .hover\:bg-\[\#d7ff00\], .hover\:bg-\[\#00f0ff\]):hover :is(.text-black, .text-\[\#09090b\], .text-neutral-500, .text-neutral-600, .text-neutral-700, .text-neutral-800) {
+    color: #09090b;
+  }
+
+  html[data-zine-mode="neg"] .hover\:bg-neutral-100:hover {
+    background-color: var(--paper-tint);
+    color: var(--fg-main);
+  }
+
+  /* Guarantee >=5.0:1 AA contrast for small crimson text on both newsprint and dark slabs */
+  html:not([data-zine-mode="neg"]) :where(main, header) .text-\[\#ff1e42\] {
+    color: var(--crimson-ink);
+  }
+
+  html:not([data-zine-mode="neg"]) :where(.zine-slab, .bg-\[\#09090b\], .bg-black, .bg-neutral-900, .bg-neutral-950) .text-\[\#ff1e42\] {
+    color: #ff4d6d;
+  }
+
+  html[data-zine-mode="neg"] .text-\[\#ff1e42\] {
+    color: var(--crimson-ink);
   }
 }
 
