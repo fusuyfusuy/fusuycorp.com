@@ -1,51 +1,252 @@
 @import "tailwindcss";
 @import "katex/dist/katex.min.css";
 
-@custom-variant dark (&:where(.dark, .dark *));
+@custom-variant dark (&:where(.dark, .dark *, [data-zine-mode="neg"], [data-zine-mode="neg"] *));
 
 @layer base {
   :root {
-    --bg-main: #f5f4ef;
-    --bg-card: #ffffff;
-    --fg-main: #0f0f11;
-    --fg-muted: #52525b;
-    --border-color: #0f0f11;
-    --accent-yellow: #ffe600;
-    --accent-cyan: #00f0ff;
-    --accent-lime: #10b981;
-    --accent-pink: #ff2a85;
+    /* Photocopied Punk Zine / Risograph Newsprint Tokens */
+    --paper: #ebe4d1;
+    --paper-card: #f7f3e8;
+    --paper-tint: #dfd6be;
+    --ink: #09090b;
+    --ink-muted: #3f3f46;
+    --volt: #d7ff00;
+    --crimson: #ff1e42;
+    --signal: #00f0ff;
+    --acid-green: #00e676;
+
+    /* Zero-Network Typography Stacks */
+    --font-display: 'Arial Black', 'Impact', 'Helvetica Neue', system-ui, -apple-system, sans-serif;
+    --font-mono: 'JetBrains Mono', ui-monospace, 'SFMono-Regular', 'Cascadia Mono', 'DejaVu Sans Mono', Menlo, Consolas, monospace;
+
+    /* Preserved Legacy Aliases (keeps all 33 /sandboxes/* and /viblog/* sharp) */
+    --bg-main: var(--paper);
+    --bg-card: var(--paper-card);
+    --fg-main: var(--ink);
+    --fg-muted: var(--ink-muted);
+    --border-color: var(--ink);
+    --accent-yellow: var(--volt);
+    --accent-cyan: var(--signal);
+    --accent-lime: var(--acid-green);
+    --accent-pink: var(--crimson);
     --accent-purple: #9d4edd;
-    --shadow-solid: 4px 4px 0px 0px #0f0f11;
-    --shadow-solid-lg: 8px 8px 0px 0px #0f0f11;
-    --shadow-solid-sm: 2px 2px 0px 0px #0f0f11;
+    --shadow-solid: 4px 4px 0px 0px var(--ink);
+    --shadow-solid-lg: 7px 7px 0px 0px var(--ink);
+    --shadow-solid-sm: 2px 2px 0px 0px var(--ink);
+    --grid-line: rgba(9, 9, 11, 0.085);
+    --dot-ink: rgba(9, 9, 11, 0.22);
   }
 
+  /* Xerox Negative Mode: Pure Token Swap (NEVER filter: invert(), protects fixed overlays & canvases) */
+  html[data-zine-mode="neg"],
   .dark {
-    --bg-main: #0c0d10;
-    --bg-card: #15171c;
-    --fg-main: #f3f4f6;
-    --fg-muted: #a1a1aa;
-    --border-color: #f3f4f6;
-    --shadow-solid: 4px 4px 0px 0px #ffffff;
-    --shadow-solid-lg: 8px 8px 0px 0px #ffffff;
-    --shadow-solid-sm: 2px 2px 0px 0px #ffffff;
+    --paper: #0b0b0e;
+    --paper-card: #15151a;
+    --paper-tint: #1f1f27;
+    --ink: #ebe4d1;
+    --ink-muted: #a8a29e;
+    --bg-main: var(--paper);
+    --bg-card: var(--paper-card);
+    --fg-main: var(--ink);
+    --fg-muted: var(--ink-muted);
+    --border-color: var(--ink);
+    --shadow-solid: 4px 4px 0px 0px var(--volt);
+    --shadow-solid-lg: 7px 7px 0px 0px var(--volt);
+    --shadow-solid-sm: 2px 2px 0px 0px var(--volt);
+    --grid-line: rgba(235, 228, 209, 0.08);
+    --dot-ink: rgba(215, 255, 0, 0.2);
   }
 
   body {
     background-color: var(--bg-main);
     color: var(--fg-main);
-    font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    font-family: var(--font-mono);
     overflow-x: hidden;
     min-height: 100vh;
+    position: relative;
+  }
+
+  /* Zero-network inline SVG xerox paper grain overlay */
+  body::after {
+    content: "";
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    z-index: 60;
+    opacity: 0.045;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='120' height='120' filter='url(%23n)' opacity='1'/%3E%3C/svg%3E");
+    background-repeat: repeat;
   }
 
   ::selection {
-    background-color: var(--fg-main);
-    color: var(--bg-main);
+    background-color: var(--ink);
+    color: var(--volt);
   }
 }
 
-/* Brutalist utility components */
+/* Display headline helper */
+.font-display,
+.zine-headline {
+  font-family: var(--font-display);
+  font-weight: 900;
+  letter-spacing: -0.04em;
+  text-transform: uppercase;
+}
+
+/* =========================================================
+   Shared Punk Zine Design System Contracts
+   (Consumed by BootlegDeck, ProjectCard, Home, Crew, Pit)
+   ========================================================= */
+
+/* Heavy toner-black underground signal deck container */
+.zine-slab {
+  background-color: #09090b;
+  color: #f4efe0;
+  border: 3px solid var(--border-color);
+  box-shadow: 6px 6px 0px 0px var(--border-color);
+  position: relative;
+}
+
+html[data-zine-mode="neg"] .zine-slab {
+  border-color: var(--volt);
+  box-shadow: 6px 6px 0px 0px var(--volt);
+}
+
+/* Photocopied newsprint / flyer card */
+.zine-card {
+  background-color: var(--bg-card);
+  color: var(--fg-main);
+  border: 2px solid var(--border-color);
+  box-shadow: var(--shadow-solid);
+  position: relative;
+}
+
+/* Rubber-stamp badge */
+.zine-stamp {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  border: 2px solid currentColor;
+  padding: 0.125rem 0.5rem;
+  font-family: var(--font-mono);
+  font-weight: 900;
+  font-size: 0.6875rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  line-height: 1.15;
+  white-space: nowrap;
+}
+
+/* Masking-tape cut-and-paste accent strip */
+.zine-tape {
+  position: relative;
+}
+
+.zine-tape::before {
+  content: "";
+  position: absolute;
+  top: -8px;
+  left: 50%;
+  width: 64px;
+  height: 14px;
+  transform: translateX(-50%) rotate(-1.5deg);
+  background: rgba(215, 255, 0, 0.8);
+  border: 1px dashed rgba(9, 9, 11, 0.45);
+  pointer-events: none;
+  z-index: 2;
+}
+
+html[data-zine-mode="neg"] .zine-tape::before {
+  background: rgba(255, 30, 66, 0.85);
+  border-color: rgba(235, 228, 209, 0.55);
+}
+
+/* Risograph halftone dot screentone */
+.zine-halftone {
+  background-image: radial-gradient(var(--dot-ink) 1.25px, transparent 1.25px);
+  background-size: 7px 7px;
+}
+
+/* Defaced corporate strikethrough slash */
+.zine-slash {
+  position: relative;
+  display: inline-block;
+}
+
+.zine-slash::after {
+  content: "";
+  position: absolute;
+  left: -3px;
+  right: -3px;
+  top: 52%;
+  height: 3px;
+  background-color: var(--crimson);
+  transform: translateY(-50%) rotate(-4deg);
+  pointer-events: none;
+}
+
+/* Snappy 80ms mechanical stamp press button */
+.zine-btn {
+  border: 2px solid var(--border-color);
+  box-shadow: 3px 3px 0px 0px var(--border-color);
+  transition: transform 80ms steps(2), box-shadow 80ms steps(2), background-color 80ms linear, color 80ms linear;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-family: var(--font-mono);
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  user-select: none;
+}
+
+.zine-btn.hidden,
+.zine-btn[hidden] {
+  display: none !important;
+}
+
+.zine-btn:hover {
+  transform: translate(-2px, -2px);
+  box-shadow: 5px 5px 0px 0px var(--border-color);
+}
+
+.zine-btn:active {
+  transform: translate(2px, 2px);
+  box-shadow: 1px 1px 0px 0px var(--border-color);
+}
+
+/* Anti-slop xerox horizontal tear / chromatic split */
+@keyframes zineTearJitter {
+  0% {
+    transform: translate(0, 0) skewX(0deg);
+    text-shadow: 2px 0 var(--crimson), -2px 0 var(--signal);
+  }
+  33% {
+    transform: translate(-3px, 0) skewX(-2deg);
+    text-shadow: -3px 0 var(--crimson), 3px 0 var(--signal);
+  }
+  66% {
+    transform: translate(3px, 1px) skewX(2deg);
+    text-shadow: 3px 0 var(--volt), -2px 0 var(--crimson);
+  }
+  100% {
+    transform: translate(0, 0) skewX(0deg);
+    text-shadow: none;
+  }
+}
+
+.zine-tear:hover,
+.zine-tear:focus-visible,
+.zine-tear-active {
+  animation: zineTearJitter 180ms steps(2, end) 2;
+}
+
+/* =========================================================
+   Preserved Brutalist Utility Contracts (Upgraded to Zine Tokens)
+   ========================================================= */
+
 .brutal-border {
   border: 2px solid var(--border-color);
 }
@@ -68,6 +269,7 @@
 
 .brutal-box {
   background-color: var(--bg-card);
+  color: var(--fg-main);
   border: 2px solid var(--border-color);
   box-shadow: var(--shadow-solid);
 }
@@ -75,12 +277,12 @@
 .brutal-btn {
   border: 2px solid var(--border-color);
   box-shadow: var(--shadow-solid);
-  transition: transform 0.1s ease, box-shadow 0.1s ease, background-color 0.1s ease, color 0.1s ease;
+  transition: transform 80ms steps(2), box-shadow 80ms steps(2), background-color 80ms linear, color 80ms linear;
   cursor: pointer;
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  font-weight: 700;
+  font-weight: 800;
   text-transform: uppercase;
   letter-spacing: 0.05em;
   user-select: none;
@@ -101,34 +303,24 @@
   box-shadow: 2px 2px 0px 0px var(--border-color);
 }
 
-/* Halftone and grid patterns */
+/* Drafting grid & halftone patterns */
 .pattern-grid {
   background-size: 24px 24px;
-  background-image: 
-    linear-gradient(to right, rgba(0, 0, 0, 0.07) 1px, transparent 1px),
-    linear-gradient(to bottom, rgba(0, 0, 0, 0.07) 1px, transparent 1px);
-}
-
-.dark .pattern-grid {
-  background-image: 
-    linear-gradient(to right, rgba(255, 255, 255, 0.08) 1px, transparent 1px),
-    linear-gradient(to bottom, rgba(255, 255, 255, 0.08) 1px, transparent 1px);
+  background-image:
+    linear-gradient(to right, var(--grid-line) 1px, transparent 1px),
+    linear-gradient(to bottom, var(--grid-line) 1px, transparent 1px);
 }
 
 .pattern-dots {
-  background-image: radial-gradient(rgba(0, 0, 0, 0.15) 1px, transparent 1px);
+  background-image: radial-gradient(var(--dot-ink) 1px, transparent 1px);
   background-size: 16px 16px;
-}
-
-.dark .pattern-dots {
-  background-image: radial-gradient(rgba(255, 255, 255, 0.18) 1px, transparent 1px);
 }
 
 /* Scanlines overlay */
 .scanlines {
   background: linear-gradient(
-    rgba(18, 16, 16, 0) 50%, 
-    rgba(0, 0, 0, 0.15) 50%
+    rgba(18, 16, 16, 0) 50%,
+    rgba(0, 0, 0, 0.16) 50%
   ), linear-gradient(
     90deg,
     rgba(255, 0, 0, 0.03),
@@ -148,16 +340,16 @@
 .animate-marquee {
   display: inline-flex;
   white-space: nowrap;
-  animation: marquee 20s linear infinite;
+  animation: marquee 24s linear infinite;
 }
 
 .animate-marquee:hover {
   animation-play-state: paused;
 }
 
-/* Glitch text effect */
+/* Glitch text hover */
 .glitch-hover:hover {
-  text-shadow: 2px 2px #ff2a85, -2px -2px #00f0ff;
+  text-shadow: 2px 1px var(--crimson), -2px -1px var(--signal);
 }
 
 /* Custom scrollbar */
@@ -177,7 +369,7 @@
 }
 
 ::-webkit-scrollbar-thumb:hover {
-  background: var(--accent-pink);
+  background: var(--crimson);
 }
 
 /* Scrollbar suppression utility */
@@ -188,52 +380,50 @@
 }
 
 .no-scrollbar {
-  -ms-overflow-style: none !important; /* IE and Edge */
-  scrollbar-width: none !important; /* Firefox */
+  -ms-overflow-style: none !important;
+  scrollbar-width: none !important;
 }
 
-/* Viblog Prose Typography */
+/* Viblog Prose Typography (Preserves frozen back-issue archive legibility) */
 .viblog-prose {
-  font-family: 'JetBrains Mono', ui-monospace, monospace;
+  font-family: var(--font-mono);
   font-size: 0.875rem;
-  line-height: 1.7;
-  color: #171717;
-}
-
-.dark .viblog-prose {
-  color: #e5e5e5;
+  line-height: 1.72;
+  color: var(--fg-main);
 }
 
 .viblog-prose h1 {
+  font-family: var(--font-display);
   font-size: 1.875rem;
   font-weight: 900;
   text-transform: uppercase;
-  letter-spacing: -0.025em;
-  margin-top: 2.5rem;
-  margin-bottom: 1.25rem;
-  color: #000;
+  letter-spacing: -0.03em;
+  margin-top: 2.25rem;
+  margin-bottom: 1rem;
+  color: var(--fg-main);
 }
 
 .viblog-prose h2 {
-  font-size: 1.5rem;
+  font-family: var(--font-display);
+  font-size: 1.45rem;
   font-weight: 900;
   text-transform: uppercase;
-  letter-spacing: -0.025em;
+  letter-spacing: -0.03em;
   margin-top: 2rem;
   margin-bottom: 1rem;
-  padding-bottom: 0.5rem;
-  border-bottom: 2px solid #000;
-  color: #000;
+  padding-bottom: 0.45rem;
+  border-bottom: 2px solid var(--border-color);
+  color: var(--fg-main);
 }
 
 .viblog-prose h3 {
-  font-size: 1.25rem;
+  font-size: 1.15rem;
   font-weight: 900;
   text-transform: uppercase;
-  letter-spacing: -0.025em;
+  letter-spacing: -0.02em;
   margin-top: 1.5rem;
   margin-bottom: 0.75rem;
-  color: #000;
+  color: var(--fg-main);
 }
 
 .viblog-prose p {
@@ -245,17 +435,17 @@
   font-weight: 700;
   text-decoration: underline;
   text-decoration-thickness: 2px;
-  color: #000;
-  transition: color 0.15s ease;
+  color: var(--fg-main);
+  transition: color 80ms linear;
 }
 
 .viblog-prose a:hover {
-  color: #ff2a85;
+  color: var(--crimson);
 }
 
 .viblog-prose strong {
   font-weight: 900;
-  color: #000;
+  color: var(--fg-main);
 }
 
 .viblog-prose em {
@@ -263,16 +453,12 @@
 }
 
 .viblog-prose blockquote {
-  border-left: 4px solid #ff2a85;
-  background-color: #f5f5f5;
-  padding: 1rem;
+  border-left: 4px solid var(--crimson);
+  background-color: var(--paper-tint);
+  padding: 0.9rem 1rem;
   margin-top: 1rem;
   margin-bottom: 1rem;
   font-style: italic;
-}
-
-.dark .viblog-prose blockquote {
-  background-color: #1f222a;
 }
 
 .viblog-prose ul {
@@ -296,33 +482,33 @@
 }
 
 .viblog-prose hr {
-  border-top: 2px solid #000;
+  border-top: 2px solid var(--border-color);
   margin-top: 2rem;
   margin-bottom: 2rem;
 }
 
 .viblog-prose code:not(pre code) {
-  background-color: #e5e5e5;
+  background-color: var(--paper-tint);
   padding: 0.125rem 0.375rem;
   font-size: 0.75rem;
   font-weight: 700;
-  color: #000;
-  border: 1px solid #d4d4d4;
+  color: var(--fg-main);
+  border: 1px solid var(--border-color);
 }
 
 .viblog-prose pre {
-  background-color: #171717 !important;
-  color: #00f0ff;
+  background-color: #09090b !important;
+  color: var(--signal);
   padding: 1rem;
   font-size: 0.75rem;
   overflow-x: auto;
-  border: 2px solid #000;
+  border: 2px solid var(--border-color);
   margin-top: 1rem;
   margin-bottom: 1rem;
-  box-shadow: 4px 4px 0px 0px #000;
+  box-shadow: var(--shadow-solid);
 }
 
-/* Sandbox Fullscreen Styles */
+/* Sandbox Fullscreen Styles (100% preserved) */
 :fullscreen,
 ::backdrop {
   background-color: #050608;
@@ -345,7 +531,6 @@
   background-color: #050608 !important;
 }
 
-/* Responsive Docked Sandbox Fullscreen Transitions */
 :fullscreen .sandbox-canvas-wrapper,
 .sandbox-fullscreen-fallback .sandbox-canvas-wrapper {
   height: auto !important;
@@ -361,8 +546,8 @@
   width: auto !important;
   max-width: calc(100% - 2rem) !important;
   max-height: 85% !important;
-  border: 2px solid black !important;
-  box-shadow: 4px 4px 0px 0px #000 !important;
+  border: 2px solid #09090b !important;
+  box-shadow: 4px 4px 0px 0px #09090b !important;
   border-top-width: 2px !important;
 }
 
@@ -373,10 +558,16 @@
 
 @keyframes plusPulse {
   0%, 100% {
-    box-shadow: 0 0 0 0 rgba(255, 42, 133, 0.7);
+    box-shadow: 0 0 0 0 rgba(255, 30, 66, 0.7);
   }
   50% {
-    box-shadow: 0 0 0 8px rgba(255, 42, 133, 0);
+    box-shadow: 0 0 0 8px rgba(255, 30, 66, 0);
+  }
+}
+
+@media print {
+  body::after {
+    display: none;
   }
 }
 
@@ -387,8 +578,10 @@
     transition-duration: 0.01ms !important;
     scroll-behavior: auto !important;
   }
-  .plus-mode-pulse {
+  .plus-mode-pulse,
+  .zine-tear:hover,
+  .zine-tear:focus-visible,
+  .zine-tear-active {
     animation: none !important;
   }
 }
-

@@ -1,5 +1,5 @@
 ---
-// Interactive draggable stickers with trash drop-zone, shredding animations, and localStorage persistence
+// Desktop-only punk slap-stickers with PointerEvent drag, shredder drop-zone, and localStorage persistence
 import type { Locale } from '../i18n/ui';
 
 interface Props {
@@ -7,38 +7,46 @@ interface Props {
 }
 
 const { lang = 'tr' } = Astro.props;
+const isEn = lang === 'en';
 
-const initialStickers = lang === 'tr' ? [
-  { id: "stk-1", text: "✨ %100 VIBE CODED", bg: "bg-[#ffe600] text-black", rotate: "-3deg", top: "12%", right: "4%" },
-  { id: "stk-2", text: "⚡ SIFIR JANK & SAF KOD", bg: "bg-[#00f0ff] text-black", rotate: "4deg", top: "32%", right: "2%" },
-  { id: "stk-3", text: "🧬 DENEYSEL OYUN ALANI", bg: "bg-[#ff2a85] text-white", rotate: "-6deg", top: "54%", right: "5%" },
-  { id: "stk-4", text: "🪐 DİJİTAL ATÖLYE", bg: "bg-[#10b981] text-black", rotate: "2deg", top: "74%", right: "3%" }
-] : [
-  { id: "stk-1", text: "✨ 100% VIBE CODED", bg: "bg-[#ffe600] text-black", rotate: "-3deg", top: "12%", right: "4%" },
-  { id: "stk-2", text: "⚡ NO FRAMEWORK JANK", bg: "bg-[#00f0ff] text-black", rotate: "4deg", top: "32%", right: "2%" },
-  { id: "stk-3", text: "🧬 EXPERIMENTAL ZONE", bg: "bg-[#ff2a85] text-white", rotate: "-6deg", top: "54%", right: "5%" },
-  { id: "stk-4", text: "🪐 TOYBOX PROTOCOL", bg: "bg-[#10b981] text-black", rotate: "2deg", top: "74%", right: "3%" }
-];
+const initialSlaps = isEn
+  ? [
+      { id: 'slap-1', code: '[!]', text: 'VIEW SOURCE', bg: 'bg-[#d7ff00] text-[#09090b]', rotate: '-3deg', top: '16%', right: '16px' },
+      { id: 'slap-2', code: '[0]', text: 'TRACKERS', bg: 'bg-[#09090b] text-[#d7ff00]', rotate: '3deg', top: '38%', right: '14px' },
+      { id: 'slap-3', code: '[>_]', text: 'HIT ~ FOR SHELL', bg: 'bg-[#ff1e42] text-[#f7f3e8]', rotate: '-4deg', top: '60%', right: '18px' },
+      { id: 'slap-4', code: '[#]', text: 'FORK THIS NOISE', bg: 'bg-[#00f0ff] text-[#09090b]', rotate: '2deg', top: '80%', right: '14px' },
+    ]
+  : [
+      { id: 'slap-1', code: '[!]', text: 'KAYNAĞA BAK', bg: 'bg-[#d7ff00] text-[#09090b]', rotate: '-3deg', top: '16%', right: '16px' },
+      { id: 'slap-2', code: '[0]', text: 'TAKİPÇİ', bg: 'bg-[#09090b] text-[#d7ff00]', rotate: '3deg', top: '38%', right: '14px' },
+      { id: 'slap-3', code: '[>_]', text: 'KABUK İÇİN ~', bg: 'bg-[#ff1e42] text-[#f7f3e8]', rotate: '-4deg', top: '60%', right: '18px' },
+      { id: 'slap-4', code: '[#]', text: 'GÜRÜLTÜYÜ ÇATALLA', bg: 'bg-[#00f0ff] text-[#09090b]', rotate: '2deg', top: '80%', right: '14px' },
+    ];
 ---
 
-<div class="hidden xl:block pointer-events-none fixed inset-0 z-30 overflow-hidden" id="sticker-board" data-total-count={initialStickers.length}>
-  {initialStickers.map((stk) => (
+<div
+  class="hidden lg:block pointer-events-none fixed inset-0 z-30 overflow-hidden"
+  id="sticker-board"
+  data-total-count={initialSlaps.length}
+  aria-label={isEn ? 'Interactive punk slap stickers' : 'Etkileşimli fanzin çıkartmaları'}
+>
+  {initialSlaps.map((slap) => (
     <div
-      class={`sticker-item pointer-events-auto absolute cursor-grab active:cursor-grabbing px-3.5 py-2 text-xs font-mono font-black border-2 border-black shadow-[4px_4px_0px_0px_#000] select-none uppercase transition-transform hover:scale-105 active:scale-95 ${stk.bg}`}
-      style={`top: ${stk.top}; right: ${stk.right}; transform: rotate(${stk.rotate});`}
-      data-id={stk.id}
+      class={`sticker-item pointer-events-auto absolute cursor-grab active:cursor-grabbing px-3 py-1.5 text-[11px] font-mono font-black border-2 border-[#09090b] shadow-[4px_4px_0px_0px_#09090b] select-none uppercase touch-none transition-transform hover:scale-105 ${slap.bg}`}
+      style={`top: ${slap.top}; right: ${slap.right}; transform: rotate(${slap.rotate});`}
+      data-id={slap.id}
     >
-      <span class="mr-1.5">📌</span>
-      <span>{stk.text}</span>
+      <span class="mr-1.5 opacity-85">{slap.code}</span>
+      <span>{slap.text}</span>
     </div>
   ))}
 
-  <!-- Instant pre-paint hydration script (zero visual teleport / zero layout flash) -->
+  <!-- Pre-paint hydration from localStorage (zero visual teleport) -->
   <script is:inline>
     (function () {
       try {
         if (typeof localStorage === 'undefined') return;
-        var raw = localStorage.getItem('yusuf_stickers_state');
+        var raw = localStorage.getItem('fusuy_slaps_v1');
         if (!raw) return;
         var state = JSON.parse(raw);
         if (!state) return;
@@ -47,8 +55,8 @@ const initialStickers = lang === 'tr' ? [
 
         if (Array.isArray(state.deleted)) {
           for (var i = 0; i < state.deleted.length; i++) {
-            var el = board.querySelector('.sticker-item[data-id="' + state.deleted[i] + '"]');
-            if (el) el.remove();
+            var dead = board.querySelector('.sticker-item[data-id="' + state.deleted[i] + '"]');
+            if (dead) dead.remove();
           }
         }
 
@@ -57,86 +65,92 @@ const initialStickers = lang === 'tr' ? [
             var pos = state.positions[id];
             if (!pos) continue;
             var el = board.querySelector('.sticker-item[data-id="' + id + '"]');
-            if (el) {
-              var numLeft = parseFloat(pos.left);
-              var numTop = parseFloat(pos.top);
-              if (!isNaN(numLeft) && !isNaN(numTop)) {
-                var maxLeft = Math.max(10, window.innerWidth - 140);
-                var maxTop = Math.max(10, window.innerHeight - 60);
-                var clampedLeft = Math.max(10, Math.min(numLeft, maxLeft));
-                var clampedTop = Math.max(10, Math.min(numTop, maxTop));
-                el.style.left = clampedLeft + 'px';
-                el.style.top = clampedTop + 'px';
-                el.style.right = 'auto';
-                el.style.bottom = 'auto';
-              }
+            if (!el) continue;
+            var leftVal = parseFloat(pos.left);
+            var topVal = parseFloat(pos.top);
+            if (!isNaN(leftVal) && !isNaN(topVal)) {
+              var maxLeft = Math.max(10, window.innerWidth - 150);
+              var maxTop = Math.max(60, window.innerHeight - 50);
+              el.style.left = Math.max(10, Math.min(leftVal, maxLeft)) + 'px';
+              el.style.top = Math.max(60, Math.min(topVal, maxTop)) + 'px';
+              el.style.right = 'auto';
+              el.style.bottom = 'auto';
             }
           }
         }
 
-        var headerBtn = document.getElementById('header-restore-stickers-btn');
-        if (headerBtn && (state.deleted?.length > 0 || Object.keys(state.positions || {}).length > 0)) {
-          headerBtn.classList.remove('hidden');
-          headerBtn.classList.add('inline-flex');
+        var restoreBtn = document.getElementById('header-restore-stickers-btn');
+        if (restoreBtn && ((state.deleted && state.deleted.length > 0) || Object.keys(state.positions || {}).length > 0)) {
+          restoreBtn.classList.remove('hidden');
+          restoreBtn.classList.add('inline-flex');
         }
       } catch (e) {}
     })();
   </script>
 
-  <!-- Trash Zone (Peeks and slides up when dragging stickers) -->
-  <div 
-    id="sticker-trash-zone" 
-    class="pointer-events-auto fixed bottom-6 right-6 transform translate-y-32 opacity-0 transition-all duration-200 ease-out bg-[#ff2a85] text-white border-3 border-black shadow-[6px_6px_0px_0px_#000] px-5 py-3.5 font-mono font-black text-xs flex items-center space-x-3 select-none z-40"
-    data-active-text={lang === 'tr' ? 'ÖĞÜTME PROTOKOLÜ AKTİF 🔥' : 'SHREDDING PROTOCOL ACTIVE 🔥'}
-    data-default-text={lang === 'tr' ? 'İMHA İÇİN BURAYA BIRAKIN' : 'DROP HERE TO TRASH'}
+  <!-- Shredder Drop Zone -->
+  <div
+    id="sticker-trash-zone"
+    class="pointer-events-auto fixed bottom-6 right-6 transform translate-y-32 opacity-0 transition-all duration-150 bg-[#ff1e42] text-[#f7f3e8] border-2 border-[#09090b] shadow-[5px_5px_0px_0px_#09090b] px-4 py-3 font-mono font-black text-xs flex items-center gap-3 select-none z-40"
+    data-active-text={isEn ? '[X] SHRED ACTIVE // RELEASE' : '[X] ÖĞÜTÜCÜ AKTİF // BIRAK'}
+    data-default-text={isEn ? '[X] DROP HERE TO SHRED' : '[X] ÖĞÜTMEK İÇİN BIRAK'}
   >
-    <span id="trash-icon" class="text-2xl transition-transform">🗑️</span>
+    <span id="trash-icon" class="px-1.5 py-0.5 bg-[#09090b] text-[#d7ff00] text-xs font-black transition-transform">[X]</span>
     <div>
       <div id="trash-title" class="uppercase tracking-wider">
-        {lang === 'tr' ? 'İMHA İÇİN BURAYA BIRAKIN' : 'DROP HERE TO TRASH'}
+        {isEn ? '[X] DROP HERE TO SHRED' : '[X] ÖĞÜTMEK İÇİN BIRAK'}
       </div>
-      <div id="trash-subtitle" class="text-[10px] text-pink-200 font-normal">
-        {lang === 'tr' ? 'Öğütmek için çıkartmayı bırakın' : 'Release sticker to shred'}
+      <div class="text-[10px] opacity-85 font-normal">
+        {isEn ? 'Release slap to destroy' : 'Çıkartmayı imha etmek için bırak'}
       </div>
     </div>
   </div>
 </div>
 
 <script>
-  interface StickerStorageState {
+  interface SlapStorageState {
     positions: Record<string, { left: string; top: string }>;
     deleted: string[];
   }
 
-  const STICKER_STORAGE_KEY = 'yusuf_stickers_state';
+  const SLAP_STORAGE_KEY = 'fusuy_slaps_v1';
+  let slapsAbort: AbortController | null = null;
+  const shredTimers = new Set<number>();
 
-  function loadStickersState(): StickerStorageState {
+  function loadSlapsState(): SlapStorageState {
     try {
       if (typeof localStorage === 'undefined') return { positions: {}, deleted: [] };
-      const raw = localStorage.getItem(STICKER_STORAGE_KEY);
+      const raw = localStorage.getItem(SLAP_STORAGE_KEY);
       if (!raw) return { positions: {}, deleted: [] };
       const parsed = JSON.parse(raw);
       return {
-        positions: (typeof parsed.positions === 'object' && parsed.positions) ? parsed.positions : {},
-        deleted: Array.isArray(parsed.deleted) ? parsed.deleted : []
+        positions: typeof parsed?.positions === 'object' && parsed.positions ? parsed.positions : {},
+        deleted: Array.isArray(parsed?.deleted) ? parsed.deleted : [],
       };
     } catch {
       return { positions: {}, deleted: [] };
     }
   }
 
-  function saveStickersState(state: StickerStorageState) {
+  function saveSlapsState(state: SlapStorageState) {
     try {
       if (typeof localStorage === 'undefined') return;
-      localStorage.setItem(STICKER_STORAGE_KEY, JSON.stringify(state));
+      localStorage.setItem(SLAP_STORAGE_KEY, JSON.stringify(state));
     } catch {
-      // Ignore localStorage write quota or security errors
+      // Ignore storage quota / security errors
     }
   }
 
-  function hydrateStickers(board: HTMLElement, savedState: StickerStorageState) {
-    const stickers = board.querySelectorAll<HTMLElement>('.sticker-item');
-    stickers.forEach((el) => {
+  function teardownSlaps() {
+    slapsAbort?.abort();
+    slapsAbort = null;
+    shredTimers.forEach((id) => window.clearTimeout(id));
+    shredTimers.clear();
+  }
+
+  function hydrateSlaps(board: HTMLElement, savedState: SlapStorageState) {
+    const slaps = board.querySelectorAll<HTMLElement>('.sticker-item');
+    slaps.forEach((el) => {
       const id = el.getAttribute('data-id');
       if (!id) return;
 
@@ -145,19 +159,15 @@ const initialStickers = lang === 'tr' ? [
         return;
       }
 
-      if (savedState.positions[id]) {
-        const pos = savedState.positions[id];
-        const numLeft = parseFloat(pos.left);
-        const numTop = parseFloat(pos.top);
-        if (!isNaN(numLeft) && !isNaN(numTop)) {
-          // Clamp safely within viewport bounds
-          const maxLeft = Math.max(10, window.innerWidth - 140);
-          const maxTop = Math.max(10, window.innerHeight - 60);
-          const clampedLeft = Math.max(10, Math.min(numLeft, maxLeft));
-          const clampedTop = Math.max(10, Math.min(numTop, maxTop));
-
-          el.style.left = `${clampedLeft}px`;
-          el.style.top = `${clampedTop}px`;
+      const pos = savedState.positions[id];
+      if (pos) {
+        const leftVal = parseFloat(pos.left);
+        const topVal = parseFloat(pos.top);
+        if (!Number.isNaN(leftVal) && !Number.isNaN(topVal)) {
+          const maxLeft = Math.max(10, window.innerWidth - 150);
+          const maxTop = Math.max(60, window.innerHeight - 50);
+          el.style.left = `${Math.max(10, Math.min(leftVal, maxLeft))}px`;
+          el.style.top = `${Math.max(60, Math.min(topVal, maxTop))}px`;
           el.style.right = 'auto';
           el.style.bottom = 'auto';
         }
@@ -165,197 +175,176 @@ const initialStickers = lang === 'tr' ? [
     });
   }
 
-  function initDraggableStickers() {
+  function initSlaps() {
+    teardownSlaps();
+
     const board = document.getElementById('sticker-board');
-    const rawTrashZone = document.getElementById('sticker-trash-zone');
-    const trashTitle = document.getElementById('trash-title');
+    const trashZone = document.getElementById('sticker-trash-zone');
     const trashIcon = document.getElementById('trash-icon');
+    const trashTitle = document.getElementById('trash-title');
     const headerRestoreBtn = document.getElementById('header-restore-stickers-btn');
 
-    if (!board || !rawTrashZone || (board as any).__initialized) return;
-    (board as any).__initialized = true;
+    if (!board || !trashZone) return;
 
-    const trashZone: HTMLElement = rawTrashZone;
-    const defaultTrashText = trashZone.getAttribute('data-default-text') || 'DROP HERE TO TRASH';
-    const activeTrashText = trashZone.getAttribute('data-active-text') || 'SHREDDING PROTOCOL ACTIVE 🔥';
+    slapsAbort = new AbortController();
+    const { signal } = slapsAbort;
 
-    // Hydrate saved state from localStorage
-    const savedState = loadStickersState();
-    hydrateStickers(board, savedState);
-    const totalCount = parseInt(board.getAttribute('data-total-count') || '4', 10);
+    const savedState = loadSlapsState();
+    hydrateSlaps(board, savedState);
 
-    function checkStickerCount() {
-      const remaining = board?.querySelectorAll('.sticker-item').length || 0;
-      const curState = loadStickersState();
-      const hasCustom = (remaining < totalCount || curState.deleted.length > 0 || Object.keys(curState.positions).length > 0);
-      if (headerRestoreBtn) {
-        if (hasCustom) {
-          headerRestoreBtn.classList.remove('hidden');
-          headerRestoreBtn.classList.add('inline-flex');
-        } else {
-          headerRestoreBtn.classList.add('hidden');
-          headerRestoreBtn.classList.remove('inline-flex');
-        }
-      }
-    }
+    const activeTrashText = trashZone.getAttribute('data-active-text') || '[X] SHRED ACTIVE';
+    const defaultTrashText = trashZone.getAttribute('data-default-text') || '[X] DROP HERE TO SHRED';
 
-    checkStickerCount();
+    const syncRestoreButton = () => {
+      if (!headerRestoreBtn) return;
+      const curState = loadSlapsState();
+      const hasChanges = curState.deleted.length > 0 || Object.keys(curState.positions).length > 0;
+      headerRestoreBtn.classList.toggle('hidden', !hasChanges);
+      headerRestoreBtn.classList.toggle('inline-flex', hasChanges);
+    };
 
-    const stickers = board.querySelectorAll('.sticker-item');
-    stickers.forEach((sticker) => {
-      let isDragging = false;
+    syncRestoreButton();
+
+    let currentZ = 35;
+    const slaps = board.querySelectorAll<HTMLElement>('.sticker-item');
+
+    slaps.forEach((el) => {
+      let dragging = false;
+      let pointerId: number | null = null;
       let startX = 0;
       let startY = 0;
       let initialLeft = 0;
       let initialTop = 0;
-      let currentZ = 30;
 
-      const el = sticker as HTMLElement;
+      const isOverlappingTrash = () => {
+        const sr = el.getBoundingClientRect();
+        const tr = trashZone.getBoundingClientRect();
+        return !(sr.right < tr.left || sr.left > tr.right || sr.bottom < tr.top || sr.top > tr.bottom);
+      };
 
-      el.addEventListener('mousedown', (e) => {
-        isDragging = true;
-        startX = e.clientX;
-        startY = e.clientY;
+      const hideTrash = () => {
+        trashZone.classList.remove('translate-y-0', 'opacity-100', 'bg-[#09090b]', 'text-[#d7ff00]');
+        trashZone.classList.add('translate-y-32', 'opacity-0', 'bg-[#ff1e42]', 'text-[#f7f3e8]');
+        if (trashIcon) trashIcon.style.transform = 'scale(1)';
+        if (trashTitle) trashTitle.textContent = defaultTrashText;
+      };
 
-        const rect = el.getBoundingClientRect();
-        initialLeft = rect.left;
-        initialTop = rect.top;
+      el.addEventListener(
+        'pointerdown',
+        (e: PointerEvent) => {
+          if (e.button !== 0) return;
+          e.preventDefault();
 
-        el.style.left = `${initialLeft}px`;
-        el.style.top = `${initialTop}px`;
-        el.style.right = 'auto';
-        el.style.bottom = 'auto';
-        el.style.zIndex = '100';
+          dragging = true;
+          pointerId = e.pointerId;
+          el.setPointerCapture(pointerId);
 
-        // Slide up trash zone
-        trashZone.classList.remove('translate-y-32', 'opacity-0');
-        trashZone.classList.add('translate-y-0', 'opacity-100');
+          currentZ += 1;
+          el.style.zIndex = String(currentZ + 10);
 
-        document.addEventListener('mousemove', onMouseMove);
-        document.addEventListener('mouseup', onMouseUp);
-      });
+          const rect = el.getBoundingClientRect();
+          initialLeft = rect.left;
+          initialTop = rect.top;
+          startX = e.clientX;
+          startY = e.clientY;
 
-      function onMouseMove(e: MouseEvent) {
-        if (!isDragging) return;
-        const dx = e.clientX - startX;
-        const dy = e.clientY - startY;
+          el.style.right = 'auto';
+          el.style.bottom = 'auto';
+          el.style.left = `${initialLeft}px`;
+          el.style.top = `${initialTop}px`;
 
-        el.style.left = `${initialLeft + dx}px`;
-        el.style.top = `${initialTop + dy}px`;
+          trashZone.classList.remove('translate-y-32', 'opacity-0');
+          trashZone.classList.add('translate-y-0', 'opacity-100');
+        },
+        { signal }
+      );
 
-        // Check trash collision
-        const stickerRect = el.getBoundingClientRect();
-        const trashRect = trashZone.getBoundingClientRect();
+      el.addEventListener(
+        'pointermove',
+        (e: PointerEvent) => {
+          if (!dragging || e.pointerId !== pointerId) return;
+          const dx = e.clientX - startX;
+          const dy = e.clientY - startY;
 
-        const isOverTrash = !(
-          stickerRect.right < trashRect.left ||
-          stickerRect.left > trashRect.right ||
-          stickerRect.bottom < trashRect.top ||
-          stickerRect.top > trashRect.bottom
-        );
+          el.style.left = `${initialLeft + dx}px`;
+          el.style.top = `${initialTop + dy}px`;
 
-        if (isOverTrash) {
-          trashZone.classList.add('bg-black', 'text-[#ffe600]');
-          trashZone.classList.remove('bg-[#ff2a85]', 'text-white');
-          if (trashIcon) trashIcon.style.transform = 'scale(1.4) rotate(15deg)';
-          if (trashTitle) trashTitle.textContent = activeTrashText;
-        } else {
-          trashZone.classList.remove('bg-black', 'text-[#ffe600]');
-          trashZone.classList.add('bg-[#ff2a85]', 'text-white');
-          if (trashIcon) trashIcon.style.transform = 'scale(1) rotate(0deg)';
-          if (trashTitle) trashTitle.textContent = defaultTrashText;
+          if (isOverlappingTrash()) {
+            trashZone.classList.add('bg-[#09090b]', 'text-[#d7ff00]');
+            trashZone.classList.remove('bg-[#ff1e42]', 'text-[#f7f3e8]');
+            if (trashIcon) trashIcon.style.transform = 'scale(1.25)';
+            if (trashTitle) trashTitle.textContent = activeTrashText;
+          } else {
+            trashZone.classList.remove('bg-[#09090b]', 'text-[#d7ff00]');
+            trashZone.classList.add('bg-[#ff1e42]', 'text-[#f7f3e8]');
+            if (trashIcon) trashIcon.style.transform = 'scale(1)';
+            if (trashTitle) trashTitle.textContent = defaultTrashText;
+          }
+        },
+        { signal }
+      );
+
+      const finishDrag = (e: PointerEvent) => {
+        if (!dragging || e.pointerId !== pointerId) return;
+        dragging = false;
+
+        try {
+          el.releasePointerCapture(pointerId);
+        } catch {
+          // Ignore if already released
         }
-      }
+        pointerId = null;
 
-      function onMouseUp() {
-        if (!isDragging) return;
-        isDragging = false;
-
-        document.removeEventListener('mousemove', onMouseMove);
-        document.removeEventListener('mouseup', onMouseUp);
-
-        // Check if dropped inside trash zone
-        const stickerRect = el.getBoundingClientRect();
-        const trashRect = trashZone.getBoundingClientRect();
         const id = el.getAttribute('data-id');
-
-        const isOverTrash = !(
-          stickerRect.right < trashRect.left ||
-          stickerRect.left > trashRect.right ||
-          stickerRect.bottom < trashRect.top ||
-          stickerRect.top > trashRect.bottom
-        );
-
-        if (isOverTrash) {
-          // Play shredder effect
-          el.style.transition = 'all 0.3s cubic-bezier(0.4, 0, 1, 1)';
-          el.style.transform = 'scale(0.1) rotate(180deg)';
+        if (isOverlappingTrash()) {
+          el.style.transition = 'transform 220ms steps(4), opacity 220ms linear';
+          el.style.transform = 'scale(0.1) rotate(90deg)';
           el.style.opacity = '0';
-          setTimeout(() => {
+          const timerId = window.setTimeout(() => {
+            shredTimers.delete(timerId);
             el.remove();
             if (id) {
-              const curState = loadStickersState();
-              if (!curState.deleted.includes(id)) {
-                curState.deleted.push(id);
-              }
+              const curState = loadSlapsState();
+              if (!curState.deleted.includes(id)) curState.deleted.push(id);
               delete curState.positions[id];
-              saveStickersState(curState);
+              saveSlapsState(curState);
             }
-            checkStickerCount();
-          }, 300);
+            syncRestoreButton();
+          }, 220);
+          shredTimers.add(timerId);
         } else {
-          el.style.zIndex = `${currentZ}`;
-          // Persist new position
+          el.style.zIndex = String(currentZ);
           if (id) {
-            const curState = loadStickersState();
-            curState.positions[id] = {
-              left: el.style.left,
-              top: el.style.top
-            };
-            saveStickersState(curState);
+            const curState = loadSlapsState();
+            curState.positions[id] = { left: el.style.left, top: el.style.top };
+            saveSlapsState(curState);
+            syncRestoreButton();
           }
         }
 
-        // Hide trash zone
-        trashZone.classList.remove('translate-y-0', 'opacity-100', 'bg-black', 'text-[#ffe600]');
-        trashZone.classList.add('translate-y-32', 'opacity-0', 'bg-[#ff2a85]', 'text-white');
-        if (trashIcon) trashIcon.style.transform = 'scale(1) rotate(0deg)';
-        if (trashTitle) trashTitle.textContent = defaultTrashText;
-      }
+        hideTrash();
+      };
+
+      el.addEventListener('pointerup', finishDrag, { signal });
+      el.addEventListener('pointercancel', finishDrag, { signal });
     });
 
     if (headerRestoreBtn) {
-      headerRestoreBtn.addEventListener('click', () => {
-        try {
-          if (typeof localStorage !== 'undefined') {
-            localStorage.removeItem(STICKER_STORAGE_KEY);
-          }
-        } catch {
-          // Ignore error
-        }
-        window.location.reload();
-      });
+      headerRestoreBtn.addEventListener(
+        'click',
+        () => {
+          try {
+            if (typeof localStorage !== 'undefined') {
+              localStorage.removeItem(SLAP_STORAGE_KEY);
+            }
+          } catch {}
+          window.location.reload();
+        },
+        { signal }
+      );
     }
   }
 
-  // Init on DOM ready and Astro page navigation
-  document.addEventListener('DOMContentLoaded', initDraggableStickers);
-  document.addEventListener('astro:after-swap', () => {
-    const board = document.getElementById('sticker-board');
-    if (board) {
-      (board as any).__initialized = false;
-      const state = loadStickersState();
-      hydrateStickers(board, state);
-      initDraggableStickers();
-    }
-  });
-  document.addEventListener('astro:page-load', () => {
-    const board = document.getElementById('sticker-board');
-    if (board) {
-      (board as any).__initialized = false;
-      initDraggableStickers();
-    }
-  });
-  initDraggableStickers();
+  document.addEventListener('astro:before-swap', teardownSlaps);
+  document.addEventListener('astro:page-load', initSlaps);
 </script>
-

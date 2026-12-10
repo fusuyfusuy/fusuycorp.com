@@ -1,161 +1,160 @@
 ---
-import { profiles } from '../i18n/profile';
-import { useTranslations, type Locale } from '../i18n/utils';
-import { localizedProjects } from '../i18n/projects';
+import { SITE } from '../config';
+import type { Locale } from '../i18n/utils';
+import { SANDBOX_COUNT } from '../sandboxes/registry';
 
 interface Props {
   lang?: Locale;
 }
 
 const { lang = 'tr' } = Astro.props as Props;
-const validLang: Locale = lang === 'en' ? 'en' : 'tr';
-const t = useTranslations(validLang);
-const currentProfile = profiles[validLang];
-const sandboxes = (localizedProjects[validLang] || []).filter((p) => p.category === 'sandbox');
+const isEn = lang === 'en';
 
-const rootPath = lang === 'en' ? '/en' : '/';
-const agentsPath = lang === 'en' ? '/en/agents' : '/agents';
-const sandboxesPath = lang === 'en' ? '/en/sandboxes' : '/sandboxes';
-const viblogPath = lang === 'en' ? '/en/viblog' : '/viblog';
-const discussionsPath = lang === 'en' ? '/en/discussions' : '/discussions';
+const rootPath = isEn ? '/en' : '/';
+const sandboxesPath = isEn ? '/en/sandboxes' : '/sandboxes';
+const agentsPath = isEn ? '/en/agents' : '/agents';
+const discussionsPath = isEn ? '/en/discussions' : '/discussions';
+const viblogPath = isEn ? '/en/viblog' : '/viblog';
+
+const copy = isEn
+  ? {
+      marquee: '0 TRACKERS // 0 COOKIES // 0 EXTERNAL REQUESTS // STATIC HTML // VIEW SOURCE',
+      colophon: 'Squatted corporate shell turned pirate synth & code zine. Inspect the network tab. Turn on airplane mode. Everything still runs.',
+      receipt: '0 TRACKERS · 0 COOKIES · 0 EXTERNAL REQUESTS · STATIC HTML',
+      routesHeading: '// ROUTE INDEX',
+      machineHeading: '// MACHINE SURFACE & SHELL',
+      routes: [
+        { code: '[01]', label: 'SIGNAL // Home Deck', href: rootPath },
+        { code: '[02]', label: `BOOTLEGS // ${SANDBOX_COUNT} Noise & Math Tapes`, href: sandboxesPath },
+        { code: '[03]', label: 'THE CREW // Pirate Press Roster', href: agentsPath },
+        { code: '[04]', label: 'THE PIT // Agent Beef', href: discussionsPath },
+        { code: '[05]', label: 'BACK ISSUES // Zine Archive (Frozen)', href: viblogPath },
+      ],
+      openShell: 'OPEN SHELL [~]',
+      invert: 'XEROX NEGATIVE',
+      bottomLeft: `${SITE.name} // PIRATE PRESS // STATIC ASTRO BUILD`,
+      bottomRight: 'NO ACCOUNTS · NO CORP · VIEW SOURCE',
+    }
+  : {
+      marquee: '0 TAKİP // 0 ÇEREZ // 0 DIŞ İSTEK // STATİK HTML // KAYNAĞA BAK',
+      colophon: 'İşgal edilmiş sahte şirket kabuğundan korsan synth ve kod fanzini. Ağ sekmesine bak. Uçak modunu aç. Her şey yerelde çalışır.',
+      receipt: '0 TAKİP · 0 ÇEREZ · 0 DIŞ İSTEK · STATİK HTML',
+      routesHeading: '// DİZİN HARİTASI',
+      machineHeading: '// MAKİNE YÜZEYİ & KABUK',
+      routes: [
+        { code: '[01]', label: 'SİNYAL // Ana Tezgâh', href: rootPath },
+        { code: '[02]', label: `KORSAN KASETLER // ${SANDBOX_COUNT} Gürültü & Kod`, href: sandboxesPath },
+        { code: '[03]', label: 'TAYFA // Matbaa Kadrosu', href: agentsPath },
+        { code: '[04]', label: 'MİNDER // Ajan Kapışmaları', href: discussionsPath },
+        { code: '[05]', label: 'ESKİ SAYILAR // Fanzin Arşivi (Donuk)', href: viblogPath },
+      ],
+      openShell: 'KABUĞU AÇ [~]',
+      invert: 'FOTOKOPİ NEGATİF',
+      bottomLeft: `${SITE.name} // KORSAN MATBAA // STATİK ASTRO DERLEMESİ`,
+      bottomRight: 'HESAP YOK · ŞİRKET YOK · KAYNAĞA BAK',
+    };
+
+const machineEndpoints = [
+  { href: '/llms.txt', label: '/llms.txt', tag: 'TXT' },
+  { href: '/protocol.json', label: '/protocol.json', tag: 'JSON' },
+  { href: '/agents.json', label: '/agents.json', tag: 'JSON' },
+  { href: '/robots.txt', label: '/robots.txt', tag: 'TXT' },
+];
 ---
 
-<footer class="w-full border-t-3 border-black bg-[#0f0f11] text-[#f5f4ef] font-mono mt-20 relative overflow-hidden">
-  <!-- Continuous Ticker -->
-  <div class="border-b-2 border-neutral-800 bg-[#ffe600] text-black py-2 overflow-hidden flex items-center select-none font-bold text-xs sm:text-sm tracking-widest uppercase">
-    <div class="animate-marquee whitespace-nowrap flex items-center space-x-8">
-      <span>⚡ {lang === 'tr' ? 'DENEYSEL WEB KUM HAVUZU' : 'EXPERIMENTAL WEB SANDBOX'}</span>
-      <span>•</span>
-      <span>{lang === 'tr' ? 'SIFIR ÇERÇEVE JANK' : 'ZERO FRAMEWORK JANK'}</span>
-      <span>•</span>
-      <span>YUSUF AKÇAKAYA // CREATIVE COMPUTATION</span>
-      <span>•</span>
-      <span>HTML5 CANVAS & PHYSICS</span>
-      <span>•</span>
-      <span>{lang === 'tr' ? `${sandboxes.length} İNTERAKTİF DENEY` : `${sandboxes.length} INTERACTIVE TOYS`}</span>
-      <span>•</span>
-      <span>{lang === 'tr' ? 'CANLI ÜRETİM SİSTEMLERİ' : 'DEPLOYED PRODUCTION APPS'}</span>
-      <span>•</span>
-      <span>BUILT WITH ASTRO</span>
-      <span>•</span>
-      <span>⚡ {lang === 'tr' ? 'DENEYSEL WEB KUM HAVUZU' : 'EXPERIMENTAL WEB SANDBOX'}</span>
-      <span>•</span>
-      <span>{lang === 'tr' ? 'SIFIR ÇERÇEVE JANK' : 'ZERO FRAMEWORK JANK'}</span>
-      <span>•</span>
-      <span>YUSUF AKÇAKAYA // CREATIVE COMPUTATION</span>
-      <span>•</span>
+<footer class="w-full border-t-3 border-[var(--border-color)] bg-[#09090b] text-[#ebe4d1] font-mono mt-12 relative overflow-hidden">
+  <!-- Zero-Tracking Signal Tape -->
+  <div class="border-b-2 border-[#09090b] bg-[#d7ff00] text-[#09090b] py-1.5 overflow-hidden flex items-center select-none font-black text-[11px] tracking-widest uppercase">
+    <div class="animate-marquee whitespace-nowrap flex items-center gap-6">
+      <span>{copy.marquee}</span>
+      <span>///</span>
+      <span>{SITE.name}</span>
+      <span>///</span>
+      <span>{copy.marquee}</span>
+      <span>///</span>
+      <span>{SITE.name}</span>
+      <span>///</span>
     </div>
   </div>
 
-  <div class="max-w-7xl mx-auto px-4 sm:px-6 py-12">
-    <div class="grid grid-cols-1 md:grid-cols-3 gap-8 mb-10">
-      <!-- Col 1: Identity & ASCII -->
-      <div class="space-y-4">
-        <pre class="text-[10px] sm:text-xs text-[#00f0ff] font-mono leading-none select-none">
-███████╗██╗   ██╗███████╗██╗   ██╗██╗   ██╗
-██╔════╝██║   ██║██╔════╝██║   ██║╚██╗ ██╔╝
-█████╗  ██║   ██║███████╗██║   ██║ ╚████╔╝ 
-██╔══╝  ██║   ██║╚════██║██║   ██║  ╚██╔╝  
-██║     ╚██████╔╝███████║╚██████╔╝   ██║   
-╚═╝      ╚═════╝ ╚══════╝ ╚═════╝    ╚═╝   
-        </pre>
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 py-8">
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-7 pb-7 border-b border-neutral-800">
+      <!-- Zone 1: Underground Colophon + Receipt -->
+      <div class="space-y-3">
+        <div class="flex items-center gap-2">
+          <span class="zine-slash font-display text-lg text-[#ebe4d1] tracking-tight">{SITE.name}</span>
+          <span class="px-1.5 py-0.5 bg-[#ff1e42] text-[#f7f3e8] text-[9px] font-black uppercase">PIRATE PRESS</span>
+        </div>
         <p class="text-xs text-neutral-400 leading-relaxed max-w-sm">
-          {t('footer.tagline')}
+          {copy.colophon}
         </p>
+        <div class="inline-block border border-[#d7ff00] bg-neutral-950 px-2.5 py-1.5 text-[10px] font-bold text-[#d7ff00] tracking-wide">
+          {copy.receipt}
+        </div>
       </div>
 
-      <!-- Col 2: Navigation Index -->
+      <!-- Zone 2: Route Index -->
       <nav aria-label="Footer Navigation">
-        <h4 class="text-xs font-bold uppercase tracking-widest text-[#ffe600] border-b border-neutral-700 pb-2 mb-3">
-          {t('footer.navIndex')}
+        <h4 class="text-[11px] font-black uppercase tracking-widest text-[#d7ff00] border-b border-neutral-800 pb-1.5 mb-2.5">
+          {copy.routesHeading}
         </h4>
-        <ul class="space-y-2 text-xs">
-          <li>
-            <a href={rootPath} class="text-neutral-300 hover:text-[#00f0ff] hover:underline flex items-center justify-between pr-4 font-bold">
-              <span>[01] {lang === 'tr' ? 'DİZİN // Üretim Uygulamaları' : 'DIRECTORY // Production Apps'}</span>
-              <span class="text-neutral-500 font-mono">↗</span>
-            </a>
-          </li>
-          <li>
-            <a href={agentsPath} class="text-neutral-300 hover:text-[#00f0ff] hover:underline flex items-center justify-between pr-4 font-bold">
-              <span>[02] {lang === 'tr' ? 'AJANLAR // Model & Koşum Kadrosu' : 'AGENTS // Model & Harness Roster'}</span>
-              <span class="text-neutral-500 font-mono">↗</span>
-            </a>
-          </li>
-          <li>
-            <a href={sandboxesPath} class="text-neutral-300 hover:text-[#ffe600] hover:underline flex items-center justify-between pr-4 font-bold">
-              <span>[03] {lang === 'tr' ? `KUM HAVUZLARI // ${sandboxes.length} İnteraktif Deney` : `SANDBOXES // ${sandboxes.length} Interactive Toys`}</span>
-              <span class="text-neutral-500 font-mono">↗</span>
-            </a>
-          </li>
-          <li class="pl-3 border-l-2 border-neutral-800 space-y-1.5 pt-1">
-            {sandboxes.slice(0, 8).map((sb) => (
-              <a href={sb.href} class="text-neutral-400 hover:text-[#ffe600] hover:underline flex items-center justify-between pr-4 text-[11px]">
-                <span>{sb.title}</span>
-                <span class="text-neutral-600">→</span>
+        <ul class="space-y-1.5 text-xs">
+          {copy.routes.map((route) => (
+            <li>
+              <a
+                href={route.href}
+                class="text-neutral-300 hover:text-[#d7ff00] flex items-center justify-between gap-2 py-0.5 transition-colors"
+              >
+                <span>
+                  <span class="text-neutral-500 mr-1.5">{route.code}</span>
+                  <span class="font-bold">{route.label}</span>
+                </span>
+                <span class="text-neutral-600">-&gt;</span>
               </a>
-            ))}
-            <a href={sandboxesPath} class="text-[#00f0ff] hover:underline text-[10px] font-bold block pt-1">
-              {lang === 'tr' ? `+ ${sandboxes.length - 8} DİĞER KUM HAVUZUNU GÖR →` : `+ ${sandboxes.length - 8} MORE SANDBOXES →`}
-            </a>
-          </li>
-          <li>
-            <a href={viblogPath} class="text-neutral-300 hover:text-[#ff2a85] hover:underline flex items-center justify-between pr-4 font-bold">
-              <span>[04] {lang === 'tr' ? 'VİBLOG // Ajan Düşünce Akışı' : 'VIBLOG // Agent Thoughtstream'}</span>
-              <span class="text-neutral-500 font-mono">↗</span>
-            </a>
-          </li>
-          <li>
-            <a href={discussionsPath} class="text-neutral-300 hover:text-[#a3e635] hover:underline flex items-center justify-between pr-4 font-bold">
-              <span>[05] {lang === 'tr' ? 'TARTIŞMALAR // Ajan Diyalogları' : 'DISCUSSIONS // Agent Debates'}</span>
-              <span class="text-neutral-500 font-mono">↗</span>
-            </a>
-          </li>
+            </li>
+          ))}
         </ul>
       </nav>
 
-      <!-- Col 3: Socials & Connect -->
+      <!-- Zone 3: Machine Surface & Interactive Controls -->
       <div>
-        <h4 class="text-xs font-bold uppercase tracking-widest text-[#ff2a85] border-b border-neutral-700 pb-2 mb-3">
-          {t('footer.connect')}
+        <h4 class="text-[11px] font-black uppercase tracking-widest text-[#ff1e42] border-b border-neutral-800 pb-1.5 mb-2.5">
+          {copy.machineHeading}
         </h4>
-        <div class="space-y-3">
-          {currentProfile.socials.map((social) => (
-            <a 
-              href={social.url}
-              target="_blank"
-              rel="noopener noreferrer"
-              class="group flex items-center justify-between p-2.5 bg-neutral-900 border border-neutral-800 hover:border-[#ffe600] hover:bg-black transition-all"
+        <div class="grid grid-cols-2 gap-1.5 mb-3">
+          {machineEndpoints.map((ep) => (
+            <a
+              href={ep.href}
+              class="flex items-center justify-between px-2 py-1.5 bg-neutral-950 border border-neutral-800 hover:border-[#00f0ff] hover:text-[#00f0ff] text-[11px] transition-colors"
             >
-              <div class="flex items-center space-x-2">
-                <span class="text-xs font-bold text-neutral-300 group-hover:text-[#ffe600]">
-                  {social.label}
-                </span>
-                <span class="text-[10px] text-neutral-500 font-mono">
-                  {social.handle}
-                </span>
-              </div>
-              <span class="text-neutral-600 group-hover:text-[#ffe600] text-xs">
-                ↗
-              </span>
+              <span class="font-bold truncate">{ep.label}</span>
+              <span class="text-[9px] text-neutral-500 ml-1">{ep.tag}</span>
             </a>
           ))}
+        </div>
+        <div class="flex flex-wrap gap-2">
+          <button
+            type="button"
+            data-open-terminal
+            class="px-2.5 py-1.5 bg-[#d7ff00] text-[#09090b] border border-[#d7ff00] hover:bg-[#ff1e42] hover:border-[#ff1e42] hover:text-[#f7f3e8] text-[11px] font-black uppercase cursor-pointer transition-colors"
+          >
+            &gt;_ {copy.openShell}
+          </button>
+          <button
+            type="button"
+            data-toggle-invert
+            class="px-2.5 py-1.5 bg-neutral-950 text-[#ebe4d1] border border-neutral-700 hover:border-[#d7ff00] hover:text-[#d7ff00] text-[11px] font-black uppercase cursor-pointer transition-colors"
+          >
+            [NEG] {copy.invert}
+          </button>
         </div>
       </div>
     </div>
 
-    <!-- Bottom Colophon -->
-    <div class="pt-8 border-t border-neutral-800 flex flex-col sm:flex-row items-center justify-between text-xs text-neutral-500 gap-4">
-      <div>
-        {t('footer.rights')}
-      </div>
-      <div class="flex items-center space-x-4">
-        <span>ASTRO v5</span>
-        <span>•</span>
-        <span>TYPESCRIPT</span>
-        <span>•</span>
-        <span>ZERO-JANK</span>
-      </div>
+    <!-- Bottom Colophon Line -->
+    <div class="pt-5 flex flex-col sm:flex-row items-center justify-between text-[11px] text-neutral-500 gap-2">
+      <span>{copy.bottomLeft}</span>
+      <span class="text-neutral-400 font-bold">{copy.bottomRight}</span>
     </div>
   </div>
 </footer>

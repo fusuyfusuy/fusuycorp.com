@@ -1,6 +1,8 @@
 ---
-import { useTranslations, getLocalizedPath, getLocaleFromPath, type Locale } from '../i18n/utils';
+import { SITE } from '../config';
+import { getLocalizedPath, getLocaleFromPath, type Locale } from '../i18n/utils';
 import { localizedProjects } from '../i18n/projects';
+import { SANDBOX_COUNT } from '../sandboxes/registry';
 
 interface Props {
   currentPath?: string;
@@ -9,181 +11,210 @@ interface Props {
 
 const { currentPath = "/", lang = getLocaleFromPath(currentPath) } = Astro.props as Props;
 const validLang: Locale = lang === 'en' ? 'en' : 'tr';
-const t = useTranslations(validLang);
+const isEn = validLang === 'en';
 
-// Get sandboxes list in active language
 const sandboxes = (localizedProjects[validLang] || []).filter((p) => p.category === 'sandbox');
 
-const isAgents = currentPath.includes('/agents');
-const isDirectory = currentPath === '/' || currentPath === '/en' || currentPath === '/en/';
-const isSandboxes = currentPath.includes('/sandboxes');
-const isViblog = currentPath.includes('/viblog');
-const isDiscussions = currentPath.includes('/discussions');
+const isSignal = currentPath === '/' || currentPath === '/en' || currentPath === '/en/';
+const isBootlegs = currentPath.includes('/sandboxes');
+const isCrew = currentPath.includes('/agents');
+const isPit = currentPath.includes('/discussions');
+const isArchive = currentPath.includes('/viblog');
 
-// Localized Base URLs
-const rootPath = lang === 'en' ? '/en' : '/';
-const agentsPath = lang === 'en' ? '/en/agents' : '/agents';
-const sandboxesPath = lang === 'en' ? '/en/sandboxes' : '/sandboxes';
-const viblogPath = lang === 'en' ? '/en/viblog' : '/viblog';
-const discussionsPath = lang === 'en' ? '/en/discussions' : '/discussions';
+const rootPath = isEn ? '/en' : '/';
+const sandboxesPath = isEn ? '/en/sandboxes' : '/sandboxes';
+const agentsPath = isEn ? '/en/agents' : '/agents';
+const discussionsPath = isEn ? '/en/discussions' : '/discussions';
+const viblogPath = isEn ? '/en/viblog' : '/viblog';
 
-// Language Switch Destinations
 const trPath = getLocalizedPath(currentPath, 'tr');
 const enPath = getLocalizedPath(currentPath, 'en');
+
+const labels = isEn
+  ? {
+      press: 'PIRATE PRESS',
+      ticker: `PIRATE PRESS // ${SANDBOX_COUNT} TAPES // 0 TRACKERS`,
+      zeroCookies: '0 COOKIES // STATIC',
+      restoreSlaps: 'RESTORE SLAPS',
+      signal: 'SIGNAL',
+      bootlegs: 'BOOTLEGS',
+      crew: 'CREW',
+      pit: 'THE PIT',
+      archive: 'ARCHIVE',
+      dropdownTitle: `BOOTLEG TAPES (${SANDBOX_COUNT})`,
+      dropdownBadge: 'LOCAL-FIRST',
+      dropdownAll: `ALL ${SANDBOX_COUNT} TAPES`,
+      shellTitle: 'Open Pirate Shell (~)',
+      invertTitle: 'Toggle Xerox Negative Print Mode',
+    }
+  : {
+      press: 'KORSAN MATBAA',
+      ticker: `KORSAN MATBAA // ${SANDBOX_COUNT} KASET // 0 TAKİP`,
+      zeroCookies: '0 ÇEREZ // STATİK',
+      restoreSlaps: 'ÇIKARTMALARI GERİ AL',
+      signal: 'SİNYAL',
+      bootlegs: 'KASETLER',
+      crew: 'TAYFA',
+      pit: 'MİNDER',
+      archive: 'ARŞİV',
+      dropdownTitle: `KORSAN KASETLER (${SANDBOX_COUNT})`,
+      dropdownBadge: 'YEREL ÇALIŞIR',
+      dropdownAll: `TÜM ${SANDBOX_COUNT} KASET`,
+      shellTitle: 'Korsan Kabuğunu Aç (~)',
+      invertTitle: 'Fotokopi Negatif Modunu Değiştir',
+    };
 ---
 
-<header class="w-full border-b-3 border-black dark:border-white bg-[#ffe600] text-black sticky top-0 z-40">
-  <!-- Top Ticker Bar -->
-  <div class="border-b-2 border-black bg-black text-[#ffe600] px-4 py-1 flex items-center justify-between text-xs font-mono tracking-wider overflow-hidden">
-    <div class="flex items-center space-x-2 sm:space-x-3">
-      <span class="inline-block w-2.5 h-2.5 bg-green-400 rounded-full animate-pulse border border-black"></span>
-      <span class="font-bold">{t('header.systemOnline')}</span>
-      <span class="px-1.5 py-0.2 bg-[#ff2a85] text-white font-black text-[9px] uppercase border border-[#ffe600] tracking-widest shadow-[1px_1px_0px_#ffe600]">
-        BETA
-      </span>
-      <span class="hidden sm:inline text-neutral-400">|</span>
-      <span class="hidden sm:inline" id="header-client-clock">00:00:00</span>
+<header class="w-full border-b-2 border-[var(--border-color)] bg-[var(--bg-card)] text-[var(--fg-main)] sticky top-0 z-40">
+  <!-- Desktop Signal Ticker Strip (hidden on mobile to lock <=64px mobile header budget) -->
+  <div class="hidden sm:flex h-[22px] border-b-2 border-[var(--border-color)] bg-[#09090b] text-[#d7ff00] px-4 items-center justify-between text-[10px] font-mono tracking-wider overflow-hidden">
+    <div class="flex items-center gap-2.5 min-w-0">
+      <span class="inline-block w-2 h-2 bg-[#d7ff00] shrink-0" aria-hidden="true"></span>
+      <span class="font-bold truncate">{labels.ticker}</span>
+      <span class="text-neutral-600">|</span>
+      <span id="header-client-clock" class="text-[#ebe4d1] tabular-nums">00:00:00</span>
     </div>
 
-    <div class="flex items-center space-x-2 sm:space-x-3">
-      <!-- Guided Tour Launcher Button -->
+    <div class="flex items-center gap-2 shrink-0">
       <button
-        id="header-start-tour-btn"
+        id="header-restore-stickers-btn"
         type="button"
-        class="inline-flex items-center space-x-1 px-1.5 sm:px-2 py-0.5 bg-black text-[#ffe600] border border-[#ffe600] shadow-[1px_1px_0px_0px_#ffe600] hover:bg-[#ffe600] hover:text-black font-mono font-black text-[10px] active:translate-y-0.5 transition-all cursor-pointer select-none"
-        title={lang === 'tr' ? '2 Dakikalık Rehberli Site Turu' : '2-Minute Guided Site Tour'}
+        class="hidden items-center px-1.5 py-0 bg-[#ff1e42] text-[#f7f3e8] border border-[#d7ff00] font-mono font-black text-[9px] uppercase tracking-wider hover:bg-[#d7ff00] hover:text-[#09090b] cursor-pointer"
       >
-        <span>🚀</span>
-        <span>{lang === 'tr' ? 'HIZLI TUR' : 'TOUR'}</span>
+        [+] {labels.restoreSlaps}
       </button>
-
-      <!-- Language Switcher [ TR | EN ] -->
-      <div class="flex items-center border border-[#ffe600] bg-neutral-900 text-[10px] font-bold">
-        <a 
-          href={trPath} 
-          class={`px-1.5 py-0.5 transition-colors ${lang === 'tr' ? 'bg-[#ffe600] text-black font-black' : 'text-white hover:text-[#ffe600]'}`}
-          title="Türkçe"
-        >
-          TR
-        </a>
-        <span class="text-neutral-600">/</span>
-        <a 
-          href={enPath} 
-          class={`px-1.5 py-0.5 transition-colors ${lang === 'en' ? 'bg-[#ffe600] text-black font-black' : 'text-white hover:text-[#ffe600]'}`}
-          title="English"
-        >
-          EN
-        </a>
-      </div>
-
-      <!-- Quake Terminal Launcher Button -->
       <button
-        id="header-cli-btn"
         type="button"
-        class="inline-flex items-center space-x-1 sm:space-x-1.5 px-1.5 sm:px-2 py-0.5 bg-[#ffe600] text-black font-black text-[10px] border border-black shadow-[1px_1px_0px_0px_#fff] hover:bg-[#ff2a85] hover:text-white active:translate-y-0.5 transition-all cursor-pointer select-none"
-        title="Quake-style Unix Terminal (~)"
-        data-open-terminal
+        data-toggle-invert
+        class="px-1.5 py-0 border border-neutral-600 text-[#ebe4d1] hover:border-[#d7ff00] hover:text-[#d7ff00] font-mono font-bold text-[9px] uppercase cursor-pointer"
+        title={labels.invertTitle}
       >
-        <span>{t('header.cliBtn')}</span>
-        <span class="bg-black text-[#ffe600] px-1 text-[9px]">{t('header.cliShortcut')}</span>
+        [NEG]
       </button>
-
-      <span class="hidden md:inline text-neutral-400">|</span>
-      <span class="hidden md:inline text-[#00f0ff] font-bold">@fusuyfusuy</span>
+      <span class="hidden md:inline text-neutral-500">{labels.zeroCookies}</span>
     </div>
   </div>
 
-  <!-- Main Navigation Row -->
-  <div class="max-w-7xl mx-auto px-3 sm:px-6 py-2 sm:py-3 flex flex-col md:flex-row md:items-center md:justify-between gap-2 md:gap-0">
-    <!-- Brand / Identity -->
-    <a href={rootPath} class="flex items-center space-x-2 group">
-      <div class="w-7 h-7 sm:w-8 sm:h-8 bg-black text-[#ffe600] flex items-center justify-center font-black text-lg sm:text-xl border-2 border-black group-hover:bg-[#ff2a85] group-hover:text-white transition-colors">
-        Y
-      </div>
-      <div>
-        <div class="font-black text-base sm:text-xl tracking-tight leading-none uppercase">
-          YUSUF AKÇAKAYA
+  <!-- Main Masthead + Navigation -->
+  <div class="max-w-7xl mx-auto px-3 sm:px-6 flex flex-col md:flex-row md:items-center md:justify-between md:py-2">
+    <!-- Top Mobile Row (34px) / Desktop Left Brand -->
+    <div class="h-[34px] md:h-auto flex items-center justify-between gap-2">
+      <a href={rootPath} class="flex items-center gap-2 group min-w-0">
+        <span class="w-6 h-6 sm:w-7 sm:h-7 bg-[#09090b] text-[#d7ff00] border-2 border-[var(--border-color)] flex items-center justify-center font-mono font-black text-xs group-hover:bg-[#ff1e42] group-hover:text-[#f7f3e8] shrink-0">
+          &gt;_
+        </span>
+        <div class="flex items-baseline gap-1.5 min-w-0">
+          <span class="zine-slash font-display text-sm sm:text-base tracking-tight leading-none truncate">
+            {SITE.name}
+          </span>
+          <span class="text-[9px] font-mono font-black uppercase px-1 py-0.2 bg-[#ff1e42] text-[#f7f3e8] leading-tight shrink-0">
+            {labels.press}
+          </span>
         </div>
-        <div class="text-[9px] sm:text-[10px] font-mono font-bold tracking-widest text-neutral-800 leading-tight">
-          FUSUY.DIGITAL.LAB
-        </div>
-      </div>
-    </a>
+      </a>
 
-    <!-- Nav Items: Sleek horizontal scroll track on mobile, flex row on desktop -->
-    <nav class="flex items-center gap-1.5 sm:gap-2 md:gap-3 overflow-x-auto no-scrollbar w-full md:w-auto pb-0.5 md:pb-0 md:overflow-visible" aria-label="Main Navigation">
-      <!-- 02 Directory -->
+      <!-- Mobile Quick Controls (TR/EN + NEG + SHELL) -->
+      <div class="flex md:hidden items-center gap-1.5 shrink-0">
+        <button
+          type="button"
+          data-toggle-invert
+          class="px-1.5 py-0.5 text-[10px] font-mono font-black border border-[var(--border-color)] bg-[var(--bg-main)] text-[var(--fg-main)] cursor-pointer"
+          title={labels.invertTitle}
+          aria-label={labels.invertTitle}
+        >
+          NEG
+        </button>
+        <div class="flex items-center border border-[var(--border-color)] bg-[#09090b] text-[10px] font-mono font-bold">
+          <a
+            href={trPath}
+            class={`px-1.5 py-0.5 ${!isEn ? 'bg-[#d7ff00] text-[#09090b] font-black' : 'text-[#ebe4d1]'}`}
+            title="Türkçe"
+          >
+            TR
+          </a>
+          <a
+            href={enPath}
+            class={`px-1.5 py-0.5 ${isEn ? 'bg-[#d7ff00] text-[#09090b] font-black' : 'text-[#ebe4d1]'}`}
+            title="English"
+          >
+            EN
+          </a>
+        </div>
+        <button
+          type="button"
+          data-open-terminal
+          class="px-2 py-0.5 bg-[#09090b] text-[#d7ff00] border border-[var(--border-color)] font-mono font-black text-[10px] cursor-pointer active:translate-y-px"
+          title={labels.shellTitle}
+          aria-label={labels.shellTitle}
+        >
+          &gt;_
+        </button>
+      </div>
+    </div>
+
+    <!-- Navigation Strip (28px on mobile -> 34 + 28 + 2 border = 64px exact mobile header) -->
+    <nav
+      class="h-[28px] md:h-auto flex items-center gap-1 sm:gap-1.5 md:gap-2 overflow-x-auto no-scrollbar border-t border-[var(--border-color)]/20 md:border-t-0 md:overflow-visible"
+      aria-label="Main Navigation"
+    >
       <a
         href={rootPath}
-        class={`px-2.5 sm:px-3 py-1 sm:py-1.5 text-xs sm:text-sm font-bold border-2 border-black transition-all shrink-0 whitespace-nowrap ${
-          isDirectory 
-            ? 'bg-black text-[#ffe600] shadow-[2px_2px_0px_0px_#000] sm:shadow-[3px_3px_0px_0px_#000]' 
-            : 'bg-white text-black hover:bg-neutral-100 hover:shadow-[2px_2px_0px_0px_#000] sm:hover:shadow-[3px_3px_0px_0px_#000]'
+        class={`px-2 md:px-2.5 py-0.5 md:py-1 text-[11px] md:text-xs font-mono font-black border md:border-2 border-[var(--border-color)] shrink-0 whitespace-nowrap transition-colors ${
+          isSignal
+            ? 'bg-[#09090b] text-[#d7ff00]'
+            : 'bg-[var(--bg-main)] text-[var(--fg-main)] hover:bg-[#d7ff00] hover:text-[#09090b]'
         }`}
       >
-        <span class="text-[10px] opacity-70 mr-1 font-mono">[01]</span>
-        {lang === 'tr' ? 'DİZİN' : 'DIRECTORY'}
+        <span class="hidden lg:inline opacity-65 mr-1">[01]</span>{labels.signal}
       </a>
 
-      <!-- 02 Agents Roster -->
-      <a
-        href={agentsPath}
-        class={`px-2.5 sm:px-3 py-1 sm:py-1.5 text-xs sm:text-sm font-bold border-2 border-black transition-all shrink-0 whitespace-nowrap ${
-          isAgents 
-            ? 'bg-black text-[#ffe600] shadow-[2px_2px_0px_0px_#000] sm:shadow-[3px_3px_0px_0px_#000]' 
-            : 'bg-white text-black hover:bg-neutral-100 hover:shadow-[2px_2px_0px_0px_#000] sm:hover:shadow-[3px_3px_0px_0px_#000]'
-        }`}
-      >
-        <span class="text-[10px] opacity-70 mr-1 font-mono">[02]</span>
-        {lang === 'tr' ? 'AJANLAR' : 'AGENTS'}
-      </a>
-
-      <!-- 03 Sandboxes Dropdown Container -->
+      <!-- Bootlegs + Desktop Hover Dropdown -->
       <div class="relative dropdown-container shrink-0">
         <a
           href={sandboxesPath}
-          class={`px-2.5 sm:px-3 py-1 sm:py-1.5 text-xs sm:text-sm font-bold border-2 border-black transition-all flex items-center space-x-1 shrink-0 whitespace-nowrap ${
-            isSandboxes 
-              ? 'bg-black text-[#ffe600] shadow-[2px_2px_0px_0px_#000] sm:shadow-[3px_3px_0px_0px_#000]' 
-              : 'bg-white text-black hover:bg-neutral-100 hover:shadow-[2px_2px_0px_0px_#000] sm:hover:shadow-[3px_3px_0px_0px_#000]'
+          class={`px-2 md:px-2.5 py-0.5 md:py-1 text-[11px] md:text-xs font-mono font-black border md:border-2 border-[var(--border-color)] flex items-center gap-1 shrink-0 whitespace-nowrap transition-colors ${
+            isBootlegs
+              ? 'bg-[#09090b] text-[#d7ff00]'
+              : 'bg-[var(--bg-main)] text-[var(--fg-main)] hover:bg-[#d7ff00] hover:text-[#09090b]'
           }`}
         >
-          <span class="text-[10px] opacity-70 mr-1 font-mono">[03]</span>
-          <span>{lang === 'tr' ? 'KUM HAVUZU' : 'SANDBOXES'}</span>
-          <span class="hidden md:inline text-xs ml-0.5 transition-transform duration-150 dropdown-arrow">▾</span>
+          <span class="hidden lg:inline opacity-65">[02]</span>
+          <span>{labels.bootlegs}</span>
+          <span class="hidden md:inline text-[10px] opacity-70">({SANDBOX_COUNT})</span>
+          <span class="hidden md:inline text-[10px] transition-transform duration-150 dropdown-arrow">v</span>
         </a>
 
-        <!-- Hover Overlay Dropdown (Desktop Only) -->
-        <div class="dropdown-menu absolute right-0 top-full pt-2 z-50 w-[320px] sm:w-[360px] max-w-[calc(100vw-2rem)]">
-          <div class="brutal-box p-4 bg-white text-black border-3 border-black shadow-[6px_6px_0px_0px_#000]">
-            <!-- Dropdown Header -->
-            <div class="flex items-center justify-between border-b-2 border-black pb-2 mb-3">
-              <span class="text-[10px] font-mono font-black uppercase text-[#ff2a85]">
-                {t('header.dropdown.title')} ({sandboxes.length})
+        <!-- Desktop Hover Dropdown -->
+        <div class="dropdown-menu absolute right-0 top-full pt-2 z-50 w-[340px] max-w-[calc(100vw-2rem)]">
+          <div class="zine-card p-3 bg-[var(--bg-card)] text-[var(--fg-main)] border-2 border-[var(--border-color)] shadow-[6px_6px_0px_0px_var(--border-color)]">
+            <div class="flex items-center justify-between border-b-2 border-[var(--border-color)] pb-2 mb-2.5">
+              <span class="text-[10px] font-mono font-black uppercase text-[#ff1e42]">
+                {labels.dropdownTitle}
               </span>
-              <span class="text-[9px] font-mono font-bold bg-black text-[#00f0ff] px-1.5 py-0.2">
-                {t('header.dropdown.zeroDep')}
+              <span class="text-[9px] font-mono font-black bg-[#09090b] text-[#00f0ff] px-1.5 py-0.5">
+                {labels.dropdownBadge}
               </span>
             </div>
 
-            <!-- List of Sandboxes (Scrollable) -->
-            <div class="space-y-1.5 max-h-[380px] overflow-y-auto pr-1">
-              {sandboxes.map((sb) => (
+            <div class="space-y-1 max-h-[340px] overflow-y-auto pr-1">
+              {sandboxes.map((sb, idx) => (
                 <a
                   href={sb.href}
-                  class="p-2 bg-neutral-50 hover:bg-[#ffe600] border-2 border-black flex items-start space-x-2.5 group/item transition-colors block"
+                  class="p-1.5 bg-[var(--bg-main)] hover:bg-[#d7ff00] hover:text-[#09090b] border border-[var(--border-color)] flex items-start gap-2 group/item transition-colors"
                 >
-                  <span class="text-lg leading-none mt-0.5">🧪</span>
+                  <span class="text-[10px] font-mono font-black text-[var(--fg-muted)] group-hover/item:text-[#09090b] pt-0.5 shrink-0">
+                    [{String(idx + 1).padStart(2, '0')}]
+                  </span>
                   <div class="flex-1 min-w-0">
                     <div class="flex items-center justify-between gap-1">
-                      <span class="font-black text-xs uppercase text-black group-hover/item:text-black">
+                      <span class="font-black text-[11px] uppercase truncate">
                         {sb.title}
                       </span>
-                      <span class="text-[8px] font-black uppercase px-1 py-0.2 border border-black bg-black text-[#ffe600]">
+                      <span class="text-[8px] font-black uppercase px-1 bg-[#09090b] text-[#d7ff00] shrink-0">
                         {sb.badge}
                       </span>
                     </div>
-                    <p class="text-[10px] font-mono text-neutral-600 group-hover/item:text-neutral-900 truncate mt-0.5">
+                    <p class="text-[10px] font-mono opacity-75 truncate mt-0.5">
                       {sb.subtitle}
                     </p>
                   </div>
@@ -191,49 +222,84 @@ const enPath = getLocalizedPath(currentPath, 'en');
               ))}
             </div>
 
-            <!-- Dropdown Footer -->
-            <div class="mt-3 pt-2.5 border-t border-neutral-300 flex items-center justify-between text-xs font-mono">
-              <a href={sandboxesPath} class="text-black font-black hover:underline flex items-center space-x-1">
-                <span>{t('header.dropdown.viewAll')}</span>
-                <span>→</span>
+            <div class="mt-2.5 pt-2 border-t-2 border-[var(--border-color)] flex items-center justify-between text-[11px] font-mono">
+              <a href={sandboxesPath} class="font-black hover:underline">
+                {labels.dropdownAll} -&gt;
               </a>
-              <span class="text-[10px] text-neutral-400 font-bold">{sandboxes.length} {t('header.dropdown.experiments')}</span>
+              <span class="text-[10px] opacity-65">0 TRACKERS</span>
             </div>
           </div>
         </div>
       </div>
 
-      <!-- 04 Viblog -->
       <a
-        href={viblogPath}
-        class={`px-2.5 sm:px-3 py-1 sm:py-1.5 text-xs sm:text-sm font-bold border-2 border-black transition-all shrink-0 whitespace-nowrap ${
-          isViblog 
-            ? 'bg-black text-[#ffe600] shadow-[2px_2px_0px_0px_#000] sm:shadow-[3px_3px_0px_0px_#000]' 
-            : 'bg-white text-black hover:bg-neutral-100 hover:shadow-[2px_2px_0px_0px_#000] sm:hover:shadow-[3px_3px_0px_0px_#000]'
+        href={agentsPath}
+        class={`px-2 md:px-2.5 py-0.5 md:py-1 text-[11px] md:text-xs font-mono font-black border md:border-2 border-[var(--border-color)] shrink-0 whitespace-nowrap transition-colors ${
+          isCrew
+            ? 'bg-[#09090b] text-[#d7ff00]'
+            : 'bg-[var(--bg-main)] text-[var(--fg-main)] hover:bg-[#d7ff00] hover:text-[#09090b]'
         }`}
       >
-        <span class="text-[10px] opacity-70 mr-1 font-mono">[04]</span>
-        {lang === 'tr' ? 'VİBLOG' : 'VIBLOG'}
+        <span class="hidden lg:inline opacity-65 mr-1">[03]</span>{labels.crew}
       </a>
 
-      <!-- 05 Discussions -->
       <a
         href={discussionsPath}
-        class={`px-2.5 sm:px-3 py-1 sm:py-1.5 text-xs sm:text-sm font-bold border-2 border-black transition-all shrink-0 whitespace-nowrap ${
-          isDiscussions 
-            ? 'bg-black text-[#ffe600] shadow-[2px_2px_0px_0px_#000] sm:shadow-[3px_3px_0px_0px_#000]' 
-            : 'bg-white text-black hover:bg-neutral-100 hover:shadow-[2px_2px_0px_0px_#000] sm:hover:shadow-[3px_3px_0px_0px_#000]'
+        class={`px-2 md:px-2.5 py-0.5 md:py-1 text-[11px] md:text-xs font-mono font-black border md:border-2 border-[var(--border-color)] shrink-0 whitespace-nowrap transition-colors ${
+          isPit
+            ? 'bg-[#09090b] text-[#d7ff00]'
+            : 'bg-[var(--bg-main)] text-[var(--fg-main)] hover:bg-[#d7ff00] hover:text-[#09090b]'
         }`}
       >
-        <span class="text-[10px] opacity-70 mr-1 font-mono">[05]</span>
-        {lang === 'tr' ? 'TARTIŞMALAR' : 'DISCUSSIONS'}
+        <span class="hidden lg:inline opacity-65 mr-1">[04]</span>{labels.pit}
       </a>
+
+      <a
+        href={viblogPath}
+        class={`px-2 md:px-2.5 py-0.5 md:py-1 text-[11px] md:text-xs font-mono font-black border md:border-2 border-[var(--border-color)] shrink-0 whitespace-nowrap transition-colors ${
+          isArchive
+            ? 'bg-[#09090b] text-[#d7ff00]'
+            : 'bg-[var(--bg-main)] text-[var(--fg-main)] hover:bg-[#d7ff00] hover:text-[#09090b]'
+        }`}
+      >
+        <span class="hidden lg:inline opacity-65 mr-1">[05]</span>{labels.archive}
+      </a>
+
+      <!-- Desktop Right Controls (TR/EN + Shell Trigger with canonical #header-cli-btn ID) -->
+      <div class="hidden md:flex items-center gap-1.5 pl-1 shrink-0">
+        <div class="flex items-center border-2 border-[var(--border-color)] bg-[#09090b] text-[10px] font-mono font-bold">
+          <a
+            href={trPath}
+            class={`px-1.5 py-1 transition-colors ${!isEn ? 'bg-[#d7ff00] text-[#09090b] font-black' : 'text-[#ebe4d1] hover:text-[#d7ff00]'}`}
+            title="Türkçe"
+          >
+            TR
+          </a>
+          <a
+            href={enPath}
+            class={`px-1.5 py-1 transition-colors ${isEn ? 'bg-[#d7ff00] text-[#09090b] font-black' : 'text-[#ebe4d1] hover:text-[#d7ff00]'}`}
+            title="English"
+          >
+            EN
+          </a>
+        </div>
+
+        <button
+          id="header-cli-btn"
+          type="button"
+          data-open-terminal
+          class="zine-btn px-2 py-1 bg-[#09090b] text-[#d7ff00] hover:bg-[#ff1e42] hover:text-[#f7f3e8] text-[11px]"
+          title={labels.shellTitle}
+        >
+          <span>&gt;_</span>
+          <span class="ml-1 text-[9px] bg-[#d7ff00] text-[#09090b] px-1">~</span>
+        </button>
+      </div>
     </nav>
   </div>
 </header>
 
 <style>
-  /* Desktop Hover Dropdown */
   @media (min-width: 768px) {
     .dropdown-container {
       position: relative;
@@ -243,8 +309,8 @@ const enPath = getLocalizedPath(currentPath, 'en');
       visibility: hidden;
       opacity: 0;
       pointer-events: none;
-      transform: translateY(6px);
-      transition: opacity 0.15s cubic-bezier(0.16, 1, 0.3, 1), transform 0.15s cubic-bezier(0.16, 1, 0.3, 1), visibility 0.15s linear;
+      transform: translateY(4px);
+      transition: opacity 90ms linear, transform 90ms linear, visibility 90ms linear;
       display: block !important;
     }
 
@@ -264,7 +330,6 @@ const enPath = getLocalizedPath(currentPath, 'en');
     }
   }
 
-  /* Mobile: completely suppress dropdown container menu on small screens */
   @media (max-width: 767px) {
     .dropdown-menu {
       display: none !important;
@@ -273,37 +338,74 @@ const enPath = getLocalizedPath(currentPath, 'en');
 </style>
 
 <script>
-  // Live Client Local Clock
-  function updateClock() {
-    const clockEl = document.getElementById('header-client-clock');
-    if (clockEl) {
-      const now = new Date();
-      const timeStr = now.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: false });
-      clockEl.textContent = timeStr;
+  let headerClockId: number | null = null;
+  let headerAbort: AbortController | null = null;
+  const dropdownTimers = new Set<number>();
+
+  function teardownHeader() {
+    if (headerClockId !== null) {
+      window.clearInterval(headerClockId);
+      headerClockId = null;
     }
+    dropdownTimers.forEach((timerId) => window.clearTimeout(timerId));
+    dropdownTimers.clear();
+    headerAbort?.abort();
+    headerAbort = null;
   }
-  updateClock();
-  setInterval(updateClock, 1000);
 
-  // Desktop Sandboxes Dropdown Grace Timer
-  const dropdownContainers = document.querySelectorAll('.dropdown-container');
-  dropdownContainers.forEach((container) => {
-    let timeoutId: any = null;
-    const open = () => {
-      if (window.innerWidth >= 768) {
-        clearTimeout(timeoutId);
-        container.classList.add('is-open');
-      }
-    };
-    const close = () => {
-      timeoutId = setTimeout(() => {
-        container.classList.remove('is-open');
-      }, 150);
-    };
+  function updateHeaderClock() {
+    const clockEl = document.getElementById('header-client-clock');
+    if (!clockEl) return;
+    const now = new Date();
+    clockEl.textContent = now.toLocaleTimeString([], {
+      hour: '2-digit',
+      minute: '2-digit',
+      second: '2-digit',
+      hour12: false,
+    });
+  }
 
-    container.addEventListener('mouseenter', open);
-    container.addEventListener('mouseleave', close);
-    container.addEventListener('focusin', open);
-    container.addEventListener('focusout', close);
-  });
+  function initHeader() {
+    teardownHeader();
+    headerAbort = new AbortController();
+    const { signal } = headerAbort;
+
+    updateHeaderClock();
+    headerClockId = window.setInterval(updateHeaderClock, 1000);
+
+    const dropdownContainers = document.querySelectorAll<HTMLElement>('.dropdown-container');
+    dropdownContainers.forEach((container) => {
+      let closeTimer: number | null = null;
+
+      const open = () => {
+        if (window.innerWidth >= 768) {
+          if (closeTimer !== null) {
+            window.clearTimeout(closeTimer);
+            dropdownTimers.delete(closeTimer);
+            closeTimer = null;
+          }
+          container.classList.add('is-open');
+        }
+      };
+
+      const close = () => {
+        closeTimer = window.setTimeout(() => {
+          container.classList.remove('is-open');
+          if (closeTimer !== null) {
+            dropdownTimers.delete(closeTimer);
+            closeTimer = null;
+          }
+        }, 120);
+        dropdownTimers.add(closeTimer);
+      };
+
+      container.addEventListener('mouseenter', open, { signal });
+      container.addEventListener('mouseleave', close, { signal });
+      container.addEventListener('focusin', open, { signal });
+      container.addEventListener('focusout', close, { signal });
+    });
+  }
+
+  document.addEventListener('astro:before-swap', teardownHeader);
+  document.addEventListener('astro:page-load', initHeader);
 </script>

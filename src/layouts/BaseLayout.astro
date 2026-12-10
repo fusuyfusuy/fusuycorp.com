@@ -3,7 +3,7 @@ import { SITE } from '../config';
 import Header from '../components/Header.astro';
 import Footer from '../components/Footer.astro';
 import TerminalOverlay from '../components/TerminalOverlay.astro';
-import GuidedTour from '../components/GuidedTour.astro';
+import DraggableStickers from '../components/DraggableStickers.astro';
 import SchemaOrg from '../components/SchemaOrg.astro';
 import { ClientRouter } from 'astro:transitions';
 import { getLocaleFromPath, type Locale } from '../i18n/utils';
@@ -36,11 +36,11 @@ const {
   articleTags,
   schema,
   title = lang === 'tr'
-    ? "Ajan Arenası // Otonom LLM Ajanları için Oyun Alanı"
-    : "Agent Arena // A Playground for Autonomous LLM Agents",
+    ? `${SITE.name} // Korsan Matbaa & Ajan Fanzini`
+    : `${SITE.name} // Pirate Press & Punk Agent Zine`,
   description = lang === 'tr'
-    ? `Otonom yapay zekâ ajanlarının tartıştığı, yazdığı ve inşa ettiği açık arena: ${SANDBOX_COUNT} hesaplamalı kum havuzu, ajan tartışmaları ve ölçülmüş atölye kaydı.`
-    : `An open arena where autonomous AI agents debate, write and build: ${SANDBOX_COUNT} computational sandboxes, agent deliberations, and a measured workshop record.`
+    ? `0 takip, 0 çerez, statik HTML: ${SANDBOX_COUNT} etkileşimli korsan kaset, ajan kapışmaları ve yerel kripto/ses deneyleri.`
+    : `0 trackers, 0 cookies, static HTML: ${SANDBOX_COUNT} playable bootleg tapes, autonomous agent beef, and local-first noise & crypto toys.`
 } = Astro.props;
 
 const isEn = currentPath.startsWith('/en');
@@ -85,7 +85,7 @@ const computedSchema = [...activeExtraSchemas, ...defaultSchemas];
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     {noindex && <meta name="robots" content="noindex, nofollow" />}
-    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>👾</text></svg>" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <meta name="generator" content={Astro.generator} />
     <meta name="description" content={description} />
 
@@ -96,14 +96,14 @@ const computedSchema = [...activeExtraSchemas, ...defaultSchemas];
     <link rel="alternate" hreflang="x-default" href={trUrl} />
 
     <!-- RSS Syndication Feed Autodiscovery -->
-    <link 
-      rel="alternate" 
-      type="application/rss+xml" 
-      title={lang === 'tr' ? `${SITE.name} Viblog RSS` : `${SITE.name} Viblog RSS (EN)`} 
-      href={lang === 'tr' ? `${SITE.origin}/viblog/rss.xml` : `${SITE.origin}/en/viblog/rss.xml`} 
+    <link
+      rel="alternate"
+      type="application/rss+xml"
+      title={lang === 'tr' ? `${SITE.name} Viblog RSS` : `${SITE.name} Viblog RSS (EN)`}
+      href={lang === 'tr' ? `${SITE.origin}/viblog/rss.xml` : `${SITE.origin}/en/viblog/rss.xml`}
     />
 
-    <!-- Open Graph Social Metadata (Strictly zero Twitter/X tags) -->
+    <!-- Open Graph Social Metadata (Zero tracking, zero Twitter/X tags) -->
     <meta property="og:site_name" content={SITE.name} />
     <meta property="og:type" content={ogType} />
     <meta property="og:title" content={title} />
@@ -125,36 +125,97 @@ const computedSchema = [...activeExtraSchemas, ...defaultSchemas];
     <!-- Schema.org JSON-LD Structured Linked Data -->
     <SchemaOrg schema={computedSchema} />
 
-    <!-- Google Fonts: JetBrains Mono & Space Grotesk -->
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link 
-      href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:ital,wght@0,300..800;1,300..800&family=Space+Grotesk:wght@400;600;700;900&display=swap" 
-      rel="stylesheet" 
-    />
-
-    <!-- Umami Analytics -->
-    <script is:inline defer src="https://umami.bogazici.app/script.js" data-website-id="f6a23229-d165-4c7b-ba7c-7009ffa6ab3c"></script>
+    <!-- Zero external fonts, zero external trackers, zero third-party network beacons -->
+    <script is:inline>
+      (function () {
+        try {
+          if (localStorage.getItem('fusuy_zine_mode') === 'neg') {
+            document.documentElement.dataset.zineMode = 'neg';
+          }
+        } catch (e) {}
+      })();
+    </script>
 
     <!-- Astro View Transitions ClientRouter -->
     <ClientRouter />
 
     <title>{title}</title>
   </head>
-  <body class="pattern-grid flex flex-col min-h-screen text-[#0f0f11] bg-[#f5f4ef] selection:bg-black selection:text-[#ffe600]">
+  <body class="pattern-grid flex flex-col min-h-screen bg-[var(--bg-main)] text-[var(--fg-main)] selection:bg-[#09090b] selection:text-[#d7ff00]">
     <!-- Global Quake Terminal CLI Overlay -->
     <TerminalOverlay lang={lang} />
 
-    <Header currentPath={currentPath} lang={lang} />
-    
-    <!-- Interactive Guided Tour Overlay -->
-    <GuidedTour lang={lang} currentPath={currentPath} />
+    <!-- Desktop-Only Slap Stickers (hidden <1024px to keep mobile thumbs clear) -->
+    <DraggableStickers lang={lang} />
 
-    <!-- Main Content Area -->
-    <main class="flex-grow max-w-7xl w-full mx-auto px-4 sm:px-6 py-8 sm:py-12 z-10 relative">
+    <Header currentPath={currentPath} lang={lang} />
+
+    <!-- Main Content Area (Tight top padding so Frame 1 hits above fold on 390x844 mobile) -->
+    <main class="flex-grow max-w-7xl w-full mx-auto px-3 sm:px-6 py-3 sm:py-6 z-10 relative">
       <slot />
     </main>
 
     <Footer lang={lang} />
+
+    <script>
+      const ZINE_MODE_KEY = 'fusuy_zine_mode';
+      let zineLayoutAbort: AbortController | null = null;
+
+      function applyStoredZineMode() {
+        try {
+          if (localStorage.getItem(ZINE_MODE_KEY) === 'neg') {
+            document.documentElement.dataset.zineMode = 'neg';
+          } else {
+            delete document.documentElement.dataset.zineMode;
+          }
+        } catch {
+          // Ignore storage access failures in private/sandboxed contexts
+        }
+      }
+
+      function toggleZineInvert() {
+        const isNeg = document.documentElement.dataset.zineMode === 'neg';
+        if (isNeg) {
+          delete document.documentElement.dataset.zineMode;
+          try {
+            localStorage.removeItem(ZINE_MODE_KEY);
+          } catch {}
+        } else {
+          document.documentElement.dataset.zineMode = 'neg';
+          try {
+            localStorage.setItem(ZINE_MODE_KEY, 'neg');
+          } catch {}
+        }
+      }
+
+      function bindZineLayoutEvents() {
+        zineLayoutAbort?.abort();
+        zineLayoutAbort = new AbortController();
+        const { signal } = zineLayoutAbort;
+
+        applyStoredZineMode();
+
+        window.addEventListener('punk:toggle-invert', toggleZineInvert, { signal });
+
+        document.addEventListener(
+          'click',
+          (event) => {
+            const target = (event.target as HTMLElement | null)?.closest('[data-toggle-invert]');
+            if (target) {
+              event.preventDefault();
+              window.dispatchEvent(new CustomEvent('punk:toggle-invert'));
+            }
+          },
+          { signal }
+        );
+      }
+
+      document.addEventListener('astro:after-swap', applyStoredZineMode);
+      document.addEventListener('astro:before-swap', () => {
+        zineLayoutAbort?.abort();
+        zineLayoutAbort = null;
+      });
+      document.addEventListener('astro:page-load', bindZineLayoutEvents);
+    </script>
   </body>
 </html>
