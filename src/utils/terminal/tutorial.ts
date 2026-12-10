@@ -74,7 +74,7 @@ function tutorialAskHtml(lang: TutorialLang): string {
   const tr = lang === "tr";
   return `
 <div class="p-3 bg-neutral-900 border border-[#ffe600] font-mono text-xs space-y-1.5 my-1">
-  <div class="text-[#ffe600] font-bold">👋 Welcome to FUSUY OS v2.6. Would you like a quick interactive tutorial? [y/N]</div>
+  <div class="text-[#d7ff00] font-bold">[&gt;_] PIRATE PRESS SHELL. Quick interactive walkthrough? [y/N]</div>
   ${tr ? '<div class="text-neutral-400 text-[11px]">Hızlı bir interaktif tur ister misiniz? [y/N]</div>' : ""}
 </div>`;
 }

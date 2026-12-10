@@ -668,7 +668,15 @@ const { lang = 'tr' } = Astro.props;
     window.addEventListener('keydown', (e) => {
       if (!isOpen) {
         if (e.key === '`' || e.key === '~' || e.code === 'Backquote') {
-          if (e.target !== input) {
+          const tgt = e.target as HTMLElement | null;
+          const isFormField = Boolean(
+            tgt &&
+              (tgt.tagName === 'INPUT' ||
+                tgt.tagName === 'TEXTAREA' ||
+                tgt.tagName === 'SELECT' ||
+                tgt.isContentEditable)
+          );
+          if (!isFormField && e.target !== input) {
             e.preventDefault();
             toggleTerminal();
           }
@@ -755,6 +763,10 @@ const { lang = 'tr' } = Astro.props;
       if (chip && chip.dataset.command && dispatcher) {
         e.preventDefault();
         e.stopPropagation();
+        if (tutorial.status === 'asking') {
+          tutorial = { status: 'dismissed', step: 0 };
+          persistTutorialChoice('dismissed');
+        }
         const cmdToRun = chip.dataset.command;
         terminalSound.playKeyClick(true);
         appendOutput(`<div class="text-neutral-400 font-mono"><span class="text-[#10b981]">${escapeHtml(promptLabel.textContent || '')}</span> ${escapeHtml(cmdToRun)}</div>`);
@@ -800,6 +812,10 @@ const { lang = 'tr' } = Astro.props;
       openTerminal();
       const cmdToRun = detail?.cmd?.trim();
       if (cmdToRun && dispatcher) {
+        if (tutorial.status === 'asking') {
+          tutorial = { status: 'dismissed', step: 0 };
+          persistTutorialChoice('dismissed');
+        }
         setTimeout(() => {
           if (!dispatcher) return;
           appendOutput(

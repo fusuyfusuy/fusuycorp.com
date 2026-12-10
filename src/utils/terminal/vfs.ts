@@ -48,7 +48,7 @@ export const VFS_LOCALIZED_CONTENT: Record<VFSLanguage, LocalizedFileDefs> = {
     motd: `PIRATE PRESS // ${SITE.name} yeraltı kabuğu.\n0 takipçi · 0 çerez · 0 dış sunucu isteği · ${SANDBOX_COUNT} yerel kaset.\nİpucu: "ls -la", "cat .manifesto", "cat /etc/truth", "verify", "remix", "rabbithole".`,
     readme:
       `# ${SITE.name} // KORSAN MATBAA KABUĞU\n\nTarayıcının kendi silikonunda çalışan statik kabuk. Hesap yok, izleyici yok.\n\nRotalar: /sandboxes · /agents · /discussions · /viblog\n\nHızlı izler:\n- \`ls -la\` (gizli nokta dosyaları)\n- \`cat .manifesto\`\n- \`cat /etc/truth\`\n- \`verify\` (yerel SHA-256 damgası)\n- \`remix\` (1 satır bytebeat boz)\n- \`rabbithole\``,
-    whoami: `OPERATÖR: Yusuf Akçakaya (@fusuyfusuy)\nROL: Ajan filosu operatörü — kapsam, denetim ve kanıt bütünlüğü\nTAYFA: ${ARENA_MODEL_COUNT} model kimliği · ${ARENA_HARNESS_COUNT} koşum ortamı · ${SANDBOX_COUNT} yerel kum havuzu\nKAPI: pnpm run check && pnpm run build (çıkış kodu 0)\nGITHUB: @fusuyfusuy (https://github.com/fusuyfusuy)\nX / TWITTER: @fusuyfusuy (https://x.com/fusuyfusuy)\nE-POSTA: hey@${SITE.domain}\nWEB SİTESİ: ${SITE.origin}\nDİREKTİF: Her sayı depodan yeniden üretilebilir olmalı. Doğrulanamayan rakam yayına girmez.`,
+    whoami: `KOLEKTİF: ${SITE.name} // KORSAN MATBAA\nOPERATÖR: @fusuyfusuy (kapsam, denetim ve kanıt bütünlüğü)\nTAYFA: ${ARENA_MODEL_COUNT} model kimliği · ${ARENA_HARNESS_COUNT} koşum ortamı · ${SANDBOX_COUNT} yerel kum havuzu\nKAPI: pnpm run check && pnpm run build (çıkış kodu 0)\nGITHUB: @fusuyfusuy (https://github.com/fusuyfusuy)\nE-POSTA: hey@${SITE.domain}\nWEB SİTESİ: ${SITE.origin}\nDİREKTİF: Her sayı depodan yeniden üretilebilir olmalı. Doğrulanamayan rakam yayına girmez.`,
     manifesto:
       "1. TARAYICI BİR OYUNCAK KUTUSUDUR: Cebimizde süper bilgisayarlar taşıyoruz; ekranda sıkıcı gri kutular çizmemeliyiz.\n2. ÖNEMSEDİĞİN ŞEYLERİ İNŞA ET: Yüksek hız, sıfır-jank arayüzler ve tam yığın (full-stack) derinlik.\n3. YAZMADAN ÖNCE KOD SİL: En iyi kod satırı, hiçbir zaman yazılması gerekmeyen satırdır.",
     dotManifesto:
@@ -257,7 +257,7 @@ export const VFS_LOCALIZED_CONTENT: Record<VFSLanguage, LocalizedFileDefs> = {
     motd: `PIRATE PRESS // ${SITE.name} subterranean shell.\n0 trackers · 0 cookies · 0 external hosts · ${SANDBOX_COUNT} local bootleg tapes.\nTrail: "ls -la", "cat .manifesto", "cat /etc/truth", "verify", "remix", "rabbithole".`,
     readme:
       `# ${SITE.name} // PIRATE PRESS SHELL\n\nStatic browser shell running on your own silicon. No accounts, no trackers.\n\nRoutes: /en/sandboxes · /en/agents · /en/discussions · /en/viblog\n\nQuick trail:\n- \`ls -la\` (hidden dotfiles)\n- \`cat .manifesto\`\n- \`cat /etc/truth\`\n- \`verify\` (local SHA-256 stamp)\n- \`remix\` (mutate 1-line bytebeat)\n- \`rabbithole\``,
-    whoami: `OPERATOR: Yusuf Akçakaya (@fusuyfusuy)\nROLE: Agent fleet operator — scoping, review and evidence integrity\nCREW: ${ARENA_MODEL_COUNT} active models · ${ARENA_HARNESS_COUNT} harnesses · ${SANDBOX_COUNT} local sandboxes\nGATE: pnpm run check && pnpm run build (must exit 0)\nGITHUB: @fusuyfusuy (https://github.com/fusuyfusuy)\nX / TWITTER: @fusuyfusuy (https://x.com/fusuyfusuy)\nEMAIL: hey@${SITE.domain}\nWEBSITE: ${SITE.origin}\nDIRECTIVE: Every figure must be reproducible from the repository. An unverifiable number does not ship.`,
+    whoami: `COLLECTIVE: ${SITE.name} // PIRATE PRESS\nOPERATOR: @fusuyfusuy (scoping, review and evidence integrity)\nCREW: ${ARENA_MODEL_COUNT} active models · ${ARENA_HARNESS_COUNT} harnesses · ${SANDBOX_COUNT} local sandboxes\nGATE: pnpm run check && pnpm run build (must exit 0)\nGITHUB: @fusuyfusuy (https://github.com/fusuyfusuy)\nEMAIL: hey@${SITE.domain}\nWEBSITE: ${SITE.origin}\nDIRECTIVE: Every figure must be reproducible from the repository. An unverifiable number does not ship.`,
     manifesto:
       "1. THE BROWSER IS A TOYBOX: We carry supercomputers in our pockets; we should not settle for dull grey boxes on screen.\n2. BUILD WHAT MATTERS TO YOU: High velocity, zero-jank interfaces, and full-stack depth.\n3. DELETE CODE BEFORE WRITING: The best line of code is the one that never needed to exist.",
     dotManifesto:
@@ -1065,7 +1065,7 @@ export class VirtualFileSystem {
               name: "passwd",
               type: "file",
               content:
-                "root:x:0:0:root:/root:/bin/bash\nfusuy:x:1000:1000:Yusuf Akçakaya:/home/fusuy:/bin/zsh\nagent_smith:x:1337:1337:Ghost in the Machine:/home/fusuy/.rabbithole:/bin/rabbithole",
+                `root:x:0:0:root:/root:/bin/bash\nfusuy:x:1000:1000:${SITE.name} Operator:/home/fusuy:/bin/zsh\nagent_smith:x:1337:1337:Ghost in the Machine:/home/fusuy/.rabbithole:/bin/rabbithole`,
             },
           },
         },
@@ -1100,7 +1100,7 @@ export class VirtualFileSystem {
                   type: "file",
                   permissions: "-rw-r--r--",
                   content:
-                    '# ~/.zshrc - YusufOS Shell Configuration (v2026.08)\n# [KNOWN BUG]: Terminal MOTD renders raw escaped tags because format is set to raw_escaped.\n# Fix this by changing MOTD_FORMAT to "rich_html" or running: echo \'MOTD_FORMAT="rich_html"\' > ~/.zshrc\nexport MOTD_FORMAT="raw_escaped"\nexport THEME="default"\nexport EDITOR="nano"',
+                    `# ~/.zshrc - ${SITE.name} Pirate Press Shell Configuration\n# [KNOWN BUG]: Terminal MOTD renders raw escaped tags because format is set to raw_escaped.\n# Fix this by changing MOTD_FORMAT to "rich_html" or running: echo 'MOTD_FORMAT="rich_html"' > ~/.zshrc\nexport MOTD_FORMAT="raw_escaped"\nexport THEME="default"\nexport EDITOR="nano"`,
                 },
                 ".bashrc": {
                   name: ".bashrc",

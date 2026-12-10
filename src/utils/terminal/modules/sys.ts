@@ -717,7 +717,7 @@ MiB Mem :  16384.0 total,  12140.0 free,   3240.0 used,   1004.0 buff/cache
       > = {
         "127.0.0.1": {
           ip: "127.0.0.1",
-          name: "localhost (YusufOS Neural Node)",
+          name: "localhost (Pirate Press Local Node)",
           latency: "0.04ms",
           ports: [
             {

@@ -46,7 +46,7 @@ export const coreCommands: CommandDef[] = [
     man: {
       name: "man - an interface to the system reference manuals",
       synopsis: "man [command]",
-      desc: "man is the system's manual pager. Format and display on-line manual pages for all YusufOS built-in utilities and tools.",
+      desc: "man is the system's manual pager. Format and display on-line manual pages for all Pirate Press built-in utilities and tools.",
       examples: ["man ls", "man cat", "man cp", "man mv", "man diff", "man nano", "man vim", "man less", "man rabbithole", "man rtfm"]
     },
     execute: (args, ctx) => {
@@ -86,7 +86,7 @@ export const coreCommands: CommandDef[] = [
 <div class="p-4 bg-black border-2 border-neutral-700 text-neutral-200 font-mono space-y-3 my-1">
   <div class="flex items-center justify-between border-b border-neutral-800 pb-1.5 text-xs text-neutral-400">
     <span class="font-bold text-[#ffe600] uppercase">${escapeHtml(query)}(1)</span>
-    <span>YusufOS Reference Manual</span>
+    <span>Pirate Press Reference Manual</span>
     <span class="font-bold text-[#ffe600] uppercase">${escapeHtml(query)}(1)</span>
   </div>
   <div class="space-y-1 text-xs"><div class="text-[#10b981] font-bold">NAME</div><div class="pl-4 text-neutral-300">${escapeHtml(page.name)}</div></div>
