@@ -87,143 +87,7 @@
   }
 }
 
-/* Display headline & AA crimson ink helpers */
-.font-display,
-.zine-headline {
-  font-family: var(--font-display);
-  font-weight: 900;
-  letter-spacing: -0.04em;
-  text-transform: uppercase;
-}
-
-.text-crimson-ink {
-  color: var(--crimson-ink);
-}
-
-/* =========================================================
-   Shared Punk Zine Design System Contracts
-   (Consumed by BootlegDeck, ProjectCard, Home, Crew, Pit)
-   ========================================================= */
-
-/* Heavy toner-black underground signal deck container */
-.zine-slab {
-  background-color: #09090b;
-  color: #f4efe0;
-  border: 3px solid var(--border-color);
-  box-shadow: 6px 6px 0px 0px var(--border-color);
-  position: relative;
-}
-
-html[data-zine-mode="neg"] .zine-slab {
-  border-color: var(--volt);
-  box-shadow: 6px 6px 0px 0px var(--volt);
-}
-
-/* Photocopied newsprint / flyer card */
-.zine-card {
-  background-color: var(--bg-card);
-  color: var(--fg-main);
-  border: 2px solid var(--border-color);
-  box-shadow: var(--shadow-solid);
-  position: relative;
-}
-
-/* Rubber-stamp badge */
-.zine-stamp {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.3rem;
-  border: 2px solid currentColor;
-  padding: 0.125rem 0.5rem;
-  font-family: var(--font-mono);
-  font-weight: 900;
-  font-size: 0.6875rem;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  line-height: 1.15;
-  white-space: nowrap;
-}
-
-/* Masking-tape cut-and-paste accent strip */
-.zine-tape {
-  position: relative;
-}
-
-.zine-tape::before {
-  content: "";
-  position: absolute;
-  top: -8px;
-  left: 50%;
-  width: 64px;
-  height: 14px;
-  transform: translateX(-50%) rotate(-1.5deg);
-  background: rgba(215, 255, 0, 0.8);
-  border: 1px dashed rgba(9, 9, 11, 0.45);
-  pointer-events: none;
-  z-index: 2;
-}
-
-html[data-zine-mode="neg"] .zine-tape::before {
-  background: rgba(255, 30, 66, 0.85);
-  border-color: rgba(235, 228, 209, 0.55);
-}
-
-/* Risograph halftone dot screentone */
-.zine-halftone {
-  background-image: radial-gradient(var(--dot-ink) 1.25px, transparent 1.25px);
-  background-size: 7px 7px;
-}
-
-/* Defaced corporate strikethrough slash */
-.zine-slash {
-  position: relative;
-  display: inline-block;
-}
-
-.zine-slash::after {
-  content: "";
-  position: absolute;
-  left: -3px;
-  right: -3px;
-  top: 52%;
-  height: 3px;
-  background-color: var(--crimson);
-  transform: translateY(-50%) rotate(-4deg);
-  pointer-events: none;
-}
-
-/* Snappy 80ms mechanical stamp press button */
-.zine-btn {
-  border: 2px solid var(--border-color);
-  box-shadow: 3px 3px 0px 0px var(--border-color);
-  transition: transform 80ms steps(2), box-shadow 80ms steps(2), background-color 80ms linear, color 80ms linear;
-  cursor: pointer;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  font-family: var(--font-mono);
-  font-weight: 800;
-  text-transform: uppercase;
-  letter-spacing: 0.05em;
-  user-select: none;
-}
-
-.zine-btn.hidden,
-.zine-btn[hidden] {
-  display: none !important;
-}
-
-.zine-btn:hover {
-  transform: translate(-2px, -2px);
-  box-shadow: 5px 5px 0px 0px var(--border-color);
-}
-
-.zine-btn:active {
-  transform: translate(2px, 2px);
-  box-shadow: 1px 1px 0px 0px var(--border-color);
-}
-
-/* Anti-slop xerox horizontal tear / chromatic split */
+/* Anti-slop xerox horizontal tear / chromatic split & marquee keyframes */
 @keyframes zineTearJitter {
   0% {
     transform: translate(0, 0) skewX(0deg);
@@ -243,119 +107,266 @@ html[data-zine-mode="neg"] .zine-tape::before {
   }
 }
 
-.zine-tear:hover,
-.zine-tear:focus-visible,
-.zine-tear-active {
-  animation: zineTearJitter 180ms steps(2, end) 2;
-}
-
-/* =========================================================
-   Preserved Brutalist Utility Contracts (Upgraded to Zine Tokens)
-   ========================================================= */
-
-.brutal-border {
-  border: 2px solid var(--border-color);
-}
-
-.brutal-border-thick {
-  border: 3px solid var(--border-color);
-}
-
-.brutal-shadow {
-  box-shadow: var(--shadow-solid);
-}
-
-.brutal-shadow-sm {
-  box-shadow: var(--shadow-solid-sm);
-}
-
-.brutal-shadow-lg {
-  box-shadow: var(--shadow-solid-lg);
-}
-
-.brutal-box {
-  background-color: var(--bg-card);
-  color: var(--fg-main);
-  border: 2px solid var(--border-color);
-  box-shadow: var(--shadow-solid);
-}
-
-.brutal-btn {
-  border: 2px solid var(--border-color);
-  box-shadow: var(--shadow-solid);
-  transition: transform 80ms steps(2), box-shadow 80ms steps(2), background-color 80ms linear, color 80ms linear;
-  cursor: pointer;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  font-weight: 800;
-  text-transform: uppercase;
-  letter-spacing: 0.05em;
-  user-select: none;
-}
-
-.brutal-btn.hidden,
-.brutal-btn[hidden] {
-  display: none !important;
-}
-
-.brutal-btn:hover {
-  transform: translate(-2px, -2px);
-  box-shadow: 6px 6px 0px 0px var(--border-color);
-}
-
-.brutal-btn:active {
-  transform: translate(2px, 2px);
-  box-shadow: 2px 2px 0px 0px var(--border-color);
-}
-
-/* Drafting grid & halftone patterns */
-.pattern-grid {
-  background-size: 24px 24px;
-  background-image:
-    linear-gradient(to right, var(--grid-line) 1px, transparent 1px),
-    linear-gradient(to bottom, var(--grid-line) 1px, transparent 1px);
-}
-
-.pattern-dots {
-  background-image: radial-gradient(var(--dot-ink) 1px, transparent 1px);
-  background-size: 16px 16px;
-}
-
-/* Scanlines overlay */
-.scanlines {
-  background: linear-gradient(
-    rgba(18, 16, 16, 0) 50%,
-    rgba(0, 0, 0, 0.16) 50%
-  ), linear-gradient(
-    90deg,
-    rgba(255, 0, 0, 0.03),
-    rgba(0, 255, 0, 0.01),
-    rgba(0, 0, 255, 0.03)
-  );
-  background-size: 100% 3px, 6px 100%;
-  pointer-events: none;
-}
-
-/* Continuous Marquee */
 @keyframes marquee {
   0% { transform: translateX(0%); }
   100% { transform: translateX(-50%); }
 }
 
-.animate-marquee {
-  display: inline-flex;
-  white-space: nowrap;
-  animation: marquee 24s linear infinite;
-}
+/* =========================================================
+   Layered Component System (@layer components)
+   Guaranteed lower cascade priority than Tailwind @layer utilities
+   so bg-*, border-*, text-*, and [data-zine-mode="neg"] always win.
+   ========================================================= */
+@layer components {
+  /* Display headline & AA crimson ink helpers */
+  .font-display,
+  .zine-headline {
+    font-family: var(--font-display);
+    font-weight: 900;
+    letter-spacing: -0.04em;
+    text-transform: uppercase;
+  }
 
-.animate-marquee:hover {
-  animation-play-state: paused;
-}
+  .text-crimson-ink {
+    color: var(--crimson-ink);
+  }
 
-/* Glitch text hover */
-.glitch-hover:hover {
-  text-shadow: 2px 1px var(--crimson), -2px -1px var(--signal);
+  /* Preserved Brutalist Utility Contracts (declared BEFORE .zine-slab) */
+  .brutal-border {
+    border: 2px solid var(--border-color);
+  }
+
+  .brutal-border-thick {
+    border: 3px solid var(--border-color);
+  }
+
+  .brutal-shadow {
+    box-shadow: var(--shadow-solid);
+  }
+
+  .brutal-shadow-sm {
+    box-shadow: var(--shadow-solid-sm);
+  }
+
+  .brutal-shadow-lg {
+    box-shadow: var(--shadow-solid-lg);
+  }
+
+  .brutal-box {
+    background-color: var(--bg-card);
+    color: var(--fg-main);
+    border: 2px solid var(--border-color);
+    box-shadow: var(--shadow-solid);
+  }
+
+  .brutal-btn {
+    border: 2px solid var(--border-color);
+    box-shadow: var(--shadow-solid);
+    transition: transform 80ms steps(2), box-shadow 80ms steps(2), background-color 80ms linear, color 80ms linear;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    user-select: none;
+  }
+
+  .brutal-btn.hidden,
+  .brutal-btn[hidden] {
+    display: none !important;
+  }
+
+  .brutal-btn:hover {
+    transform: translate(-2px, -2px);
+    box-shadow: 6px 6px 0px 0px var(--border-color);
+  }
+
+  .brutal-btn:active {
+    transform: translate(2px, 2px);
+    box-shadow: 2px 2px 0px 0px var(--border-color);
+  }
+
+  /* Photocopied newsprint / flyer card */
+  .zine-card {
+    background-color: var(--bg-card);
+    color: var(--fg-main);
+    border: 2px solid var(--border-color);
+    box-shadow: var(--shadow-solid);
+    position: relative;
+  }
+
+  /* Heavy toner-black underground signal deck container (ordered AFTER .brutal-box) */
+  .zine-slab {
+    background-color: #09090b;
+    color: #f4efe0;
+    border: 3px solid var(--border-color);
+    box-shadow: 6px 6px 0px 0px var(--border-color);
+    position: relative;
+  }
+
+  html[data-zine-mode="neg"] .zine-slab {
+    border-color: var(--volt);
+    box-shadow: 6px 6px 0px 0px var(--volt);
+  }
+
+  /* Rubber-stamp badge */
+  .zine-stamp {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.3rem;
+    border: 2px solid currentColor;
+    padding: 0.125rem 0.5rem;
+    font-family: var(--font-mono);
+    font-weight: 900;
+    font-size: 0.6875rem;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    line-height: 1.15;
+    white-space: nowrap;
+  }
+
+  /* Masking-tape cut-and-paste accent strip */
+  .zine-tape {
+    position: relative;
+  }
+
+  .zine-tape::before {
+    content: "";
+    position: absolute;
+    top: -8px;
+    left: 50%;
+    width: 64px;
+    height: 14px;
+    transform: translateX(-50%) rotate(-1.5deg);
+    background: rgba(215, 255, 0, 0.8);
+    border: 1px dashed rgba(9, 9, 11, 0.45);
+    pointer-events: none;
+    z-index: 2;
+  }
+
+  html[data-zine-mode="neg"] .zine-tape::before {
+    background: rgba(255, 30, 66, 0.85);
+    border-color: rgba(235, 228, 209, 0.55);
+  }
+
+  /* Risograph halftone dot screentone */
+  .zine-halftone {
+    background-image: radial-gradient(var(--dot-ink) 1.25px, transparent 1.25px);
+    background-size: 7px 7px;
+  }
+
+  /* Defaced corporate strikethrough slash */
+  .zine-slash {
+    position: relative;
+    display: inline-block;
+  }
+
+  .zine-slash::after {
+    content: "";
+    position: absolute;
+    left: -3px;
+    right: -3px;
+    top: 52%;
+    height: 3px;
+    background-color: var(--crimson);
+    transform: translateY(-50%) rotate(-4deg);
+    pointer-events: none;
+  }
+
+  /* Snappy 80ms mechanical stamp press button */
+  .zine-btn {
+    border: 2px solid var(--border-color);
+    box-shadow: 3px 3px 0px 0px var(--border-color);
+    transition: transform 80ms steps(2), box-shadow 80ms steps(2), background-color 80ms linear, color 80ms linear;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-family: var(--font-mono);
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    user-select: none;
+  }
+
+  .zine-btn.hidden,
+  .zine-btn[hidden] {
+    display: none !important;
+  }
+
+  .zine-btn:hover {
+    transform: translate(-2px, -2px);
+    box-shadow: 5px 5px 0px 0px var(--border-color);
+  }
+
+  .zine-btn:active {
+    transform: translate(2px, 2px);
+    box-shadow: 1px 1px 0px 0px var(--border-color);
+  }
+
+  .zine-tear:hover,
+  .zine-tear:focus-visible,
+  .zine-tear-active {
+    animation: zineTearJitter 180ms steps(2, end) 2;
+  }
+
+  /* Drafting grid & halftone patterns */
+  .pattern-grid {
+    background-size: 24px 24px;
+    background-image:
+      linear-gradient(to right, var(--grid-line) 1px, transparent 1px),
+      linear-gradient(to bottom, var(--grid-line) 1px, transparent 1px);
+  }
+
+  .pattern-dots {
+    background-image: radial-gradient(var(--dot-ink) 1px, transparent 1px);
+    background-size: 16px 16px;
+  }
+
+  /* Scanlines overlay */
+  .scanlines {
+    background: linear-gradient(
+      rgba(18, 16, 16, 0) 50%,
+      rgba(0, 0, 0, 0.16) 50%
+    ), linear-gradient(
+      90deg,
+      rgba(255, 0, 0, 0.03),
+      rgba(0, 255, 0, 0.01),
+      rgba(0, 0, 255, 0.03)
+    );
+    background-size: 100% 3px, 6px 100%;
+    pointer-events: none;
+  }
+
+  /* Continuous Marquee */
+  .animate-marquee {
+    display: inline-flex;
+    white-space: nowrap;
+    animation: marquee 24s linear infinite;
+  }
+
+  .animate-marquee:hover {
+    animation-play-state: paused;
+  }
+
+  /* Glitch text hover */
+  .glitch-hover:hover {
+    text-shadow: 2px 1px var(--crimson), -2px -1px var(--signal);
+  }
+
+  /* Scrollbar suppression utility */
+  .no-scrollbar::-webkit-scrollbar {
+    display: none !important;
+    width: 0 !important;
+    height: 0 !important;
+  }
+
+  .no-scrollbar {
+    -ms-overflow-style: none !important;
+    scrollbar-width: none !important;
+  }
 }
 
 /* Custom scrollbar */
@@ -376,18 +387,6 @@ html[data-zine-mode="neg"] .zine-tape::before {
 
 ::-webkit-scrollbar-thumb:hover {
   background: var(--crimson);
-}
-
-/* Scrollbar suppression utility */
-.no-scrollbar::-webkit-scrollbar {
-  display: none !important;
-  width: 0 !important;
-  height: 0 !important;
-}
-
-.no-scrollbar {
-  -ms-overflow-style: none !important;
-  scrollbar-width: none !important;
 }
 
 /* Viblog Prose Typography (Preserves frozen back-issue archive legibility) */
@@ -600,7 +599,7 @@ html[data-zine-mode="neg"] .zine-tape::before {
     color: var(--fg-main);
   }
 
-  html[data-zine-mode="neg"] .brutal-box:not(.bg-\[\#ffe600\]):not(.bg-\[\#d7ff00\]):not(.bg-\[\#00f0ff\]):not(.bg-\[\#ff1e42\]):not(.bg-\[\#ff2a85\]):not(.bg-\[\#09090b\]):not(.bg-black) {
+  html[data-zine-mode="neg"] .brutal-box:not(.zine-slab):not(.bg-\[\#ffe600\]):not(.bg-\[\#d7ff00\]):not(.bg-\[\#00f0ff\]):not(.bg-\[\#ff1e42\]):not(.bg-\[\#ff2a85\]):not(.bg-\[\#09090b\]):not(.bg-black) {
     background-color: var(--bg-card);
     color: var(--fg-main);
     border-color: var(--border-color);
@@ -624,6 +623,11 @@ html[data-zine-mode="neg"] .zine-tape::before {
   }
 
   html[data-zine-mode="neg"] :is(.bg-\[\#d7ff00\], .bg-\[\#ffe600\], .bg-\[\#00f0ff\], .bg-\[\#00e676\], .bg-\[\#a3e635\], .bg-\[\#10b981\]) :is(.text-black, .text-\[\#09090b\], .text-neutral-600, .text-neutral-700, .text-neutral-800) {
+    color: #09090b;
+  }
+
+  html[data-zine-mode="neg"] [data-bright-surface],
+  html[data-zine-mode="neg"] [data-bright-surface] :is(.text-black, .text-\[\#09090b\], .text-\[\#09090b\]\/85, .text-neutral-600, .text-neutral-700, .text-neutral-800) {
     color: #09090b;
   }
 
