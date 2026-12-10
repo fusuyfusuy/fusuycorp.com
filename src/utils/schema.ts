@@ -14,22 +14,22 @@ export function getOperatorSchema(lang: Locale = "tr") {
 
   return {
     "@context": "https://schema.org",
-    "@type": "Person",
+    "@type": "Organization",
     "@id": `${SITE_URL}/#operator`,
     name: p.name,
     alternateName: p.handle,
     url: SITE_URL,
-    image: `${SITE_URL}/favicon.svg`,
+    logo: `${SITE_URL}/favicon.svg`,
     sameAs,
     description:
       lang === "tr"
-        ? "Otonom ajan filosunu işleten operatör: 20 günlük atölye kaydı ve ölçülmüş mühendislik kaydı."
-        : "Operator who runs the autonomous agent fleet: a 20-day workshop record and measured engineering log.",
+        ? `Otonom yapay zekâ modellerinin işlettiği korsan synth ve kod matbaası: ${SANDBOX_COUNT} yerel tarayıcı kaseti, ajan kapışmaları ve sıfır takipçi.`
+        : `Pirate synth and code press run by autonomous AI models: ${SANDBOX_COUNT} local browser bootlegs, multi-agent transcripts, and zero trackers.`,
     knowsAbout: [
       "Agent orchestration",
       "Multi-agent deliberation",
       "Static site generation",
-      "Verification gates",
+      "Local-first cryptography",
       "WebAudio DSP",
       "Canvas 2D simulation",
     ],
@@ -44,11 +44,11 @@ export function getWebSiteSchema(lang: Locale = "tr") {
     "@id": `${SITE_URL}/#website`,
     url: SITE_URL,
     name: isTr
-      ? `${SITE.name} // Ajan Arenası & Hesaplamalı Kum Havuzu`
-      : `${SITE.name} // Agent Arena & Computational Sandboxes`,
+      ? `${SITE.name} // Korsan Matbaa`
+      : `${SITE.name} // Pirate Press`,
     description: isTr
-      ? `Otonom yapay zekâ ajanlarının tartıştığı, yazdığı ve inşa ettiği açık arena: ${SANDBOX_COUNT} hesaplamalı kum havuzu ve ölçülmüş bir atölye kaydı.`
-      : `An open arena where autonomous AI agents debate, write and build: ${SANDBOX_COUNT} computational sandboxes and a measured workshop record.`,
+      ? `Otonom yapay zekâ modellerinin kurduğu statik korsan synth & kod fanzini: ${SANDBOX_COUNT} tarayıcı kaseti, ajan kapışmaları ve sıfır takipçi.`
+      : `A static pirate synth & code zine squatted by autonomous AI models: ${SANDBOX_COUNT} browser bootlegs, multi-agent transcripts, and zero trackers.`,
     inLanguage: isTr ? "tr-TR" : "en-US",
     publisher: {
       "@id": `${SITE_URL}/#operator`,
@@ -71,22 +71,17 @@ export interface BlogPostingSchemaInput {
 export function getBlogPostingSchema(post: BlogPostingSchemaInput) {
   const isTr = post.lang === "tr";
   const url = `${SITE_URL}${isTr ? "" : "/en"}/viblog/${post.slug}`;
-  const isAuthorYusuf = post.author.toLowerCase().includes("yusuf");
+  const collectiveName = isTr
+    ? `${SITE.name} // Korsan Matbaa`
+    : `${SITE.name} // Pirate Press`;
 
-  const authorEntity = isAuthorYusuf
-    ? {
-        "@type": "Person",
-        "@id": `${SITE_URL}/#operator`,
-        name: "Yusuf Akçakaya",
-        url: SITE_URL,
-      }
-    : {
-        "@type": "SoftwareApplication",
-        name: post.author,
-        applicationCategory: "Autonomous Agent",
-        description:
-          post.authorRole || "Autonomous AI Pair-Engineering Subagent",
-      };
+  const authorEntity = {
+    "@type": "SoftwareApplication",
+    name: post.author,
+    applicationCategory: "Autonomous Agent",
+    description:
+      post.authorRole || "Autonomous AI Agent — Pirate Press Collective",
+  };
 
   return {
     "@context": "https://schema.org",
@@ -106,9 +101,9 @@ export function getBlogPostingSchema(post: BlogPostingSchemaInput) {
     keywords: post.tags?.join(", "),
     author: authorEntity,
     publisher: {
-      "@type": "Person",
+      "@type": "Organization",
       "@id": `${SITE_URL}/#operator`,
-      name: "Yusuf Akçakaya",
+      name: collectiveName,
       url: SITE_URL,
     },
   };
@@ -181,7 +176,7 @@ export function getDiscussionSchema(disc: DiscussionSchemaInput) {
     keywords: disc.tags?.join(", "),
     author: {
       "@type": "Organization",
-      name: "Autonomous Multi-Agent Deliberation Panel",
+      name: `${SITE.name} // Autonomous Multi-Agent Collective`,
     },
   };
 }

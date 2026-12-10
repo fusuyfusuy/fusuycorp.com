@@ -621,7 +621,7 @@ export function encodeFormulaHash(formula: string): string {
 export function decodeFormulaHash(hash: string): string | null {
   if (!hash || !hash.includes('bb=')) return null;
   const match = hash.match(/bb=([A-Za-z0-9_-]+)/);
-  if (!match) return null;
+  if (!match || match[1].length > 1024) return null;
   try {
     let b64 = match[1].replace(/-/g, '+').replace(/_/g, '/');
     while (b64.length % 4 !== 0) b64 += '=';

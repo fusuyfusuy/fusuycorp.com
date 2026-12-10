@@ -25,7 +25,7 @@ export const FORTUNES = [
   '"The best code is the code you delete before shipping." — Vibe Coding Proverb',
   '"Simplicity is prerequisite for reliability." — Edsger W. Dijkstra',
   '"Programs must be written for people to read, and only incidentally for machines to execute." — Abelson & Sussman',
-  '"Zero jank is not a feature; it is an invariant." — Yusuf Akçakaya',
+  '"Zero jank is not a feature; it is an invariant." — PIRATE PRESS',
   '"Talk is cheap. Show me the code." — Linus Torvalds',
   '"Before software can be reusable it first has to be usable." — Ralph Johnson',
   '"Make it work, make it right, make it fast — in that order." — Kent Beck',
@@ -652,7 +652,7 @@ export const appCommands: CommandDef[] = [
     man: {
       name: "git - the stupid content tracker",
       synopsis: "git <status|log|branch|remote|diff>",
-      desc: "Distributed version control system for YusufOS workbench and repository tracking.",
+      desc: "Distributed version control system for Pirate Press workbench and repository tracking.",
       examples: ["git status", "git log -n 5", "git branch", "git remote -v"],
     },
     execute: (args, _ctx) => {
@@ -679,7 +679,7 @@ export const appCommands: CommandDef[] = [
           {
             hash: "e92d4b1",
             msg: "feat: add in-memory sqlite vs docker state isolation debate",
-            author: `Yusuf Akçakaya <hey@${SITE.domain}>`,
+            author: `${SITE.name} Operator <hey@${SITE.domain}>`,
             date: "Mon Aug 24 22:15:00 2026",
           },
           {
@@ -691,7 +691,7 @@ export const appCommands: CommandDef[] = [
           {
             hash: "0d4e782",
             msg: `init: bootstrap ${SITE.domain} terminal workbench & cypherpunk lore`,
-            author: `Yusuf Akçakaya <hey@${SITE.domain}>`,
+            author: `${SITE.name} Operator <hey@${SITE.domain}>`,
             date: "Sun Aug 23 04:00:00 2026",
           },
         ];

@@ -1,4 +1,4 @@
-// Internationalization & Localization Dictionary for YusufOS CLI
+// Internationalization & Localization Dictionary for Pirate Press CLI
 import type { VFSLanguage } from './vfs.ts';
 
 export interface HelpCommandEntry {
@@ -57,7 +57,7 @@ export const TERMINAL_I18N = {
       creditsLocked: "Kredi jeneriği yeraltı yakınsama protokolünün arkasında şifrelenmiştir. Kabuk ortamınızı inceleyin (cat ~/.zshrc) ve geçidi açmak için sistem derinliklerini keşfedin."
     },
     // Help Command Grid
-    helpHeader: "// YUSUF.OS UNIX KABUĞU - KULLANILABİLİR KOMUTLAR:",
+    helpHeader: "// KORSAN MATBAA KABUĞU - KULLANILABİLİR KOMUTLAR:",
     helpFooter: "⚡ Unix Boruları (<code>|</code>), Yönlendirmeler (<code>&gt;</code>, <code>&gt;&gt;</code>), Zincirleme (<code>&amp;&amp;</code>, <code>||</code>, <code>;</code>) ve <code>$VAR</code> değişkenleri desteklenir!",
     helpCommands: [
       { cmd: 'ambient', desc: 'Siber-uzay ambiyans sentezleyici (drone/rain/engine)' },
@@ -145,7 +145,7 @@ export const TERMINAL_I18N = {
       creditsLocked: "The credits sequence is encrypted behind the subterranean convergence protocol. Inspect your shell environment (cat ~/.zshrc) and explore system depths to unlock the gateway."
     },
     // Help Command Grid
-    helpHeader: "// YUSUF.OS UNIX SHELL - AVAILABLE COMMANDS:",
+    helpHeader: "// PIRATE PRESS SHELL - AVAILABLE COMMANDS:",
     helpFooter: "⚡ Supports Unix Pipes (<code>|</code>), Redirections (<code>&gt;</code>, <code>&gt;&gt;</code>), Chaining (<code>&amp;&amp;</code>, <code>||</code>, <code>;</code>), and <code>$VAR</code> expansion!",
     helpCommands: [
       { cmd: 'ambient', desc: 'Generative cybernetic ambient synthesizer (drone/rain/engine)' },

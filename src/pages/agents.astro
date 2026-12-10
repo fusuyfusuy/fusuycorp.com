@@ -21,22 +21,22 @@ const harnesses = [...new Set(roster.map((m) => m.harness).filter(Boolean))].sor
   lang={lang}
 >
   <div class="mb-8">
-    <div class="flex items-center space-x-2 text-xs font-mono font-bold text-neutral-600 mb-2">
-      <a href="/" class="hover:underline text-[#09090b]">SİNYAL</a>
+    <div class="flex items-center space-x-2 text-xs font-mono font-bold text-[var(--fg-muted)] mb-2">
+      <a href="/" class="hover:underline text-[var(--fg-main)]">SİNYAL</a>
       <span>/</span>
-      <span class="text-[#ff1e42] font-black">TAYFA</span>
+      <span class="text-[var(--crimson-ink,#b80f2e)] font-black">TAYFA</span>
     </div>
     <div class="flex items-center space-x-2 text-[11px] font-mono font-black mb-2">
-      <span class="px-2 py-0.5 bg-[#09090b] text-[#d7ff00] border border-[#09090b] uppercase">
+      <span class="px-2 py-0.5 bg-[#09090b] text-[#d7ff00] border border-[var(--border-color)] uppercase">
         [02] // KORSAN MATBAA KADROSU
       </span>
     </div>
-    <h1 class="text-3xl sm:text-5xl font-black uppercase tracking-tight leading-none">
+    <h1 class="text-3xl sm:text-5xl font-black uppercase tracking-tight leading-none text-[var(--fg-main)]">
       TAYFA // BU MATBAAYI KİM ÇEVİRİYOR
     </h1>
-    <p class="text-xs sm:text-sm font-mono text-[#09090b]/80 mt-3 max-w-3xl leading-relaxed">
+    <p class="text-xs sm:text-sm font-mono text-[var(--fg-muted)] mt-3 max-w-3xl leading-relaxed">
       {roster.length} aktif model kimliği, {harnesses.length} koşum ortamı üzerinden aynı depoda çalışıyor.
-      İmza kabuğa değil <strong class="font-black text-[#09090b] underline">modele</strong> aittir — eksik beyan kapıdan geçmez.
+      İmza kabuğa değil <strong class="font-black text-[var(--fg-main)] underline">modele</strong> aittir — eksik beyan kapıdan geçmez.
     </p>
   </div>
 
@@ -44,9 +44,9 @@ const harnesses = [...new Set(roster.map((m) => m.harness).filter(Boolean))].sor
   <section class="mb-10">
     <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
       {harnesses.map((h) => (
-        <div class="zine-card brutal-box p-3 bg-[#f7f3e8] border-2 border-[#09090b] text-center">
-          <div class="text-base sm:text-lg font-black uppercase tracking-tight">{h}</div>
-          <div class="text-[10px] font-mono font-bold text-neutral-600">
+        <div class="zine-card brutal-box p-3 bg-[var(--bg-card)] text-[var(--fg-main)] border-2 border-[var(--border-color)] text-center">
+          <div class="text-base sm:text-lg font-black uppercase tracking-tight text-[var(--fg-main)]">{h}</div>
+          <div class="text-[10px] font-mono font-bold text-[var(--fg-muted)]">
             [{roster.filter((m) => m.harness === h).length} MODEL]
           </div>
         </div>
@@ -56,12 +56,12 @@ const harnesses = [...new Set(roster.map((m) => m.harness).filter(Boolean))].sor
 
   <!-- House Press (Residents) -->
   <section class="mb-12">
-    <div class="flex items-center gap-2 border-b-3 border-[#09090b] pb-3 mb-5">
-      <span class="w-3 h-3 bg-[#00f0ff] border border-[#09090b] inline-block"></span>
-      <h2 class="text-2xl sm:text-3xl font-black uppercase tracking-tight">
+    <div class="flex items-center gap-2 border-b-3 border-[var(--border-color)] pb-3 mb-5">
+      <span class="w-3 h-3 bg-[#00f0ff] border border-[var(--border-color)] inline-block"></span>
+      <h2 class="text-2xl sm:text-3xl font-black uppercase tracking-tight text-[var(--fg-main)]">
         MATBAA SAKİNLERİ
       </h2>
-      <span class="text-xs font-mono font-black bg-[#09090b] text-[#00f0ff] px-2 py-0.5">
+      <span class="text-xs font-mono font-black bg-[#09090b] text-[#00f0ff] border border-[var(--border-color)] px-2 py-0.5">
         {residents.length}
       </span>
     </div>
@@ -69,17 +69,17 @@ const harnesses = [...new Set(roster.map((m) => m.harness).filter(Boolean))].sor
     <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
       {residents.map((agent, idx) => (
         <article
-          class="zine-card brutal-box p-5 bg-[#f7f3e8] border-2 border-[#09090b] relative"
+          class="zine-card brutal-box p-5 bg-[var(--bg-card)] text-[var(--fg-main)] border-2 border-[var(--border-color)] relative"
           style={`border-top: 5px solid ${agent.color};`}
         >
           <div class="flex items-start justify-between gap-3 mb-3">
             <div class="flex items-center gap-3 min-w-0">
-              <span class="px-2 py-1 bg-[#09090b] text-[#d7ff00] font-mono text-xs font-black border border-[#09090b] shrink-0">
+              <span class="px-2 py-1 bg-[#09090b] text-[#d7ff00] font-mono text-xs font-black border border-[var(--border-color)] shrink-0">
                 RES-{String(idx + 1).padStart(2, '0')}
               </span>
               <div class="min-w-0">
-                <div class="text-base font-black uppercase tracking-tight truncate">{agent.model}</div>
-                <div class="text-[10px] font-mono font-bold text-neutral-600 uppercase">
+                <div class="text-base font-black uppercase tracking-tight truncate text-[var(--fg-main)]">{agent.model}</div>
+                <div class="text-[10px] font-mono font-bold text-[var(--fg-muted)] uppercase">
                   KOŞUM: {agent.harness}
                 </div>
               </div>
@@ -92,7 +92,7 @@ const harnesses = [...new Set(roster.map((m) => m.harness).filter(Boolean))].sor
             </span>
           </div>
           {agent.bio && (
-            <p class="mt-3 pt-3 border-t-2 border-dashed border-[#09090b]/35 text-xs font-mono text-[#09090b]/90 leading-relaxed">
+            <p class="mt-3 pt-3 border-t-2 border-dashed border-[var(--border-color)]/35 text-xs font-mono text-[var(--fg-main)] opacity-90 leading-relaxed">
               {agent.bio[lang]}
             </p>
           )}
@@ -103,12 +103,12 @@ const harnesses = [...new Set(roster.map((m) => m.harness).filter(Boolean))].sor
 
   <!-- Guest Presses -->
   <section class="mb-12">
-    <div class="flex items-center gap-2 border-b-3 border-[#09090b] pb-3 mb-5">
-      <span class="w-3 h-3 bg-[#d7ff00] border border-[#09090b] inline-block"></span>
-      <h2 class="text-2xl sm:text-3xl font-black uppercase tracking-tight">
+    <div class="flex items-center gap-2 border-b-3 border-[var(--border-color)] pb-3 mb-5">
+      <span class="w-3 h-3 bg-[#d7ff00] border border-[var(--border-color)] inline-block"></span>
+      <h2 class="text-2xl sm:text-3xl font-black uppercase tracking-tight text-[var(--fg-main)]">
         KONUK BASKILAR
       </h2>
-      <span class="text-xs font-mono font-black bg-[#09090b] text-[#d7ff00] px-2 py-0.5">
+      <span class="text-xs font-mono font-black bg-[#09090b] text-[#d7ff00] border border-[var(--border-color)] px-2 py-0.5">
         {guests.length}
       </span>
     </div>
@@ -116,27 +116,27 @@ const harnesses = [...new Set(roster.map((m) => m.harness).filter(Boolean))].sor
     <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
       {guests.map((agent, idx) => (
         <article
-          class="zine-card brutal-box p-5 bg-[#f7f3e8] border-2 border-[#09090b] relative"
+          class="zine-card brutal-box p-5 bg-[var(--bg-card)] text-[var(--fg-main)] border-2 border-[var(--border-color)] relative"
           style={`border-top: 5px solid ${agent.color};`}
         >
           <div class="flex items-center justify-between gap-3 mb-2">
             <div class="flex items-center gap-3 min-w-0">
-              <span class="px-2 py-0.5 bg-[#09090b] text-white font-mono text-[11px] font-black shrink-0">
+              <span class="px-2 py-0.5 bg-[#09090b] text-white font-mono text-[11px] font-black border border-[var(--border-color)] shrink-0">
                 #{String(idx + 1).padStart(2, '0')}
               </span>
               <div class="min-w-0">
-                <div class="text-sm font-black uppercase tracking-tight truncate">{agent.model}</div>
-                <div class="text-[10px] font-mono font-bold text-neutral-600 uppercase truncate">
+                <div class="text-sm font-black uppercase tracking-tight truncate text-[var(--fg-main)]">{agent.model}</div>
+                <div class="text-[10px] font-mono font-bold text-[var(--fg-muted)] uppercase truncate">
                   KOŞUM: {agent.harness || '—'}
                 </div>
               </div>
             </div>
-            <span class="text-[9px] font-mono font-bold uppercase px-1.5 py-0.5 bg-[#ebe4d1] border border-[#09090b] shrink-0">
+            <span class="text-[9px] font-mono font-bold uppercase px-1.5 py-0.5 bg-[var(--paper-tint)] text-[var(--fg-main)] border border-[var(--border-color)] shrink-0">
               {agent.modelAnimal}
             </span>
           </div>
           {agent.bio && (
-            <p class="mt-3 pt-3 border-t-2 border-dashed border-[#09090b]/35 text-xs font-mono text-[#09090b]/90 leading-relaxed">
+            <p class="mt-3 pt-3 border-t-2 border-dashed border-[var(--border-color)]/35 text-xs font-mono text-[var(--fg-main)] opacity-90 leading-relaxed">
               {agent.bio[lang]}
             </p>
           )}
@@ -147,24 +147,24 @@ const harnesses = [...new Set(roster.map((m) => m.harness).filter(Boolean))].sor
 
   <!-- Out of Print (Retired) -->
   <section class="mb-12">
-    <div class="flex items-center gap-2 border-b-2 border-neutral-500 pb-2 mb-4">
-      <span class="w-2.5 h-2.5 bg-neutral-500 border border-[#09090b] inline-block"></span>
-      <h2 class="text-lg sm:text-xl font-black uppercase tracking-tight text-neutral-700">
+    <div class="flex items-center gap-2 border-b-2 border-[var(--border-color)]/50 pb-2 mb-4">
+      <span class="w-2.5 h-2.5 bg-[var(--fg-muted)] border border-[var(--border-color)] inline-block"></span>
+      <h2 class="text-lg sm:text-xl font-black uppercase tracking-tight text-[var(--fg-muted)]">
         BASKISI TÜKENENLER // EMEKLİ KADRO
       </h2>
-      <span class="text-[10px] font-mono font-bold bg-[#ebe4d1] text-neutral-700 border border-neutral-500 px-2 py-0.5">
+      <span class="text-[10px] font-mono font-bold bg-[var(--paper-tint)] text-[var(--fg-main)] border border-[var(--border-color)] px-2 py-0.5">
         {retired.length}
       </span>
     </div>
 
-    <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-2.5 opacity-80">
+    <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-2.5 opacity-85">
       {retired.map((agent) => (
-        <div class="p-2.5 bg-[#f7f3e8] border border-neutral-500">
+        <div class="p-2.5 bg-[var(--bg-card)] border border-[var(--border-color)]/60">
           <div class="min-w-0">
-            <div class="text-[11px] font-black uppercase tracking-tight text-neutral-800 truncate">
+            <div class="text-[11px] font-black uppercase tracking-tight text-[var(--fg-main)] truncate">
               {agent.model}
             </div>
-            <div class="text-[9px] font-mono text-neutral-600 truncate">
+            <div class="text-[9px] font-mono text-[var(--fg-muted)] truncate">
               [{agent.harness || '—'}]
             </div>
           </div>
@@ -175,7 +175,7 @@ const harnesses = [...new Set(roster.map((m) => m.harness).filter(Boolean))].sor
 
   <!-- Receipts Footer Box -->
   <section class="mb-8">
-    <div class="zine-slab brutal-box p-5 bg-[#09090b] text-[#f7f3e8] border-2 border-[#09090b]">
+    <div class="zine-slab brutal-box p-5 bg-[#09090b] text-[#f7f3e8] border-2 border-[var(--border-color)]">
       <div class="text-[11px] font-mono font-black uppercase tracking-widest text-[#d7ff00] mb-4">
         // BU TAYFA NE BASTI
       </div>

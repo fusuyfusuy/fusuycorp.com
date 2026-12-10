@@ -87,7 +87,7 @@ export const SANDBOX_REGISTRY: readonly SandboxManifest[] = [
     "tr": {
       "title": "Parçacık Fiziği Laboratuvarı",
       "subtitle": "Yerçekimi Kuyuları & Girdap Kuvvetleri",
-      "pageTitle": "Parçacık Fiziği Simülatörü // Yusuf Akçakaya",
+      "pageTitle": "Parçacık Fiziği Simülatörü",
       "h1": "PARÇACIK FİZİĞİ SİMÜLATÖRÜ",
       "lead": "Sıfır bağımlılıklı HTML5 2D Canvas vektör fiziği ve kinetik etkileşim motoru.",
       "description": "3.000 parçacığı Newton-Euler entegrasyonu, çekim kuyuları, itici şok dalgaları ve girdap vektörleriyle gerçek zamanlı simüle eden 2D Canvas fizik laboratuvarı.",
@@ -116,7 +116,7 @@ export const SANDBOX_REGISTRY: readonly SandboxManifest[] = [
     "en": {
       "title": "Particle Physics Lab",
       "subtitle": "Gravity Wells & Vortex Forces",
-      "pageTitle": "Particle Physics Simulator // Yusuf Akçakaya",
+      "pageTitle": "Particle Physics Simulator",
       "h1": "PARTICLE PHYSICS SIMULATOR",
       "lead": "Zero-dependency HTML5 2D Canvas vector mechanics running at full 60 FPS frame rate.",
       "description": "2D Canvas vector kinetic playground with 3,000 particles, Newton-Euler integration, gravity wells, repulsors, and drag friction.",
@@ -211,7 +211,7 @@ export const SANDBOX_REGISTRY: readonly SandboxManifest[] = [
     "tr": {
       "title": "Hücresel Otomat & Üretken Sanat",
       "subtitle": "Conway's Life & Çoklu Kural Evreni",
-      "pageTitle": "Hücresel Otomata Simülatörü // Yusuf Akçakaya",
+      "pageTitle": "Hücresel Otomata Simülatörü",
       "h1": "HÜCRESEL OTOMATA SİMÜLATÖRÜ",
       "lead": "Ayrık ızgara üzerinde deterministik evrim, planör tabancaları ve kaos desenleri.",
       "description": "Conway's Game of Life, HighLife ve Seeds algoritmalarını destekleyen, toroidal 2D ızgara üzerinde hazır desen damgalama ve renk gradyanları sunan hücresel otomat motoru.",
@@ -240,7 +240,7 @@ export const SANDBOX_REGISTRY: readonly SandboxManifest[] = [
     "en": {
       "title": "Cellular Automata & Generative Art",
       "subtitle": "Conway's Life & Multi-Rule Emergence",
-      "pageTitle": "Cellular Automata Simulator // Yusuf Akçakaya",
+      "pageTitle": "Cellular Automata Simulator",
       "h1": "CELLULAR AUTOMATA SIMULATOR",
       "lead": "Discrete grid deterministic evolution, glider guns, and emergent complex chaos patterns.",
       "description": "Toroidal 2D grid cellular automata supporting Conway's Game of Life, HighLife, and Seeds with pattern library and color aging.",
@@ -335,7 +335,7 @@ export const SANDBOX_REGISTRY: readonly SandboxManifest[] = [
     "tr": {
       "title": "Boids Sürü Zekâsı",
       "subtitle": "Craig Reynolds Yapay Yaşam Simülasyonu",
-      "pageTitle": "Boids Sürü Algoritması // Yusuf Akçakaya",
+      "pageTitle": "Boids Sürü Algoritması",
       "h1": "BOIDS SÜRÜ DİNAMİĞİ",
       "lead": "Craig Reynolds'ın ACM SIGGRAPH 1987 sürü zekası algoritması ve yırtıcı kaçınma vektörleri.",
       "description": "Ayrılma, Yönelme ve Bütünleşme otonom yönlendirme kuralları ve avcıdan kaçış mekaniği ile organik kuş sürüsü ve balık okulu simülasyonu.",
@@ -364,7 +364,7 @@ export const SANDBOX_REGISTRY: readonly SandboxManifest[] = [
     "en": {
       "title": "Boids Swarm Intelligence",
       "subtitle": "Craig Reynolds Artificial Life Flocking",
-      "pageTitle": "Boids Flocking Algorithm // Yusuf Akçakaya",
+      "pageTitle": "Boids Flocking Algorithm",
       "h1": "BOIDS FLOCKING DYNAMICS",
       "lead": "Craig Reynolds' ACM SIGGRAPH 1987 swarm intelligence artificial life algorithm and predator avoidance.",
       "description": "Autonomous agent simulation demonstrating Separation, Alignment, and Cohesion steering behaviors with dynamic predator avoidance.",
@@ -460,7 +460,7 @@ export const SANDBOX_REGISTRY: readonly SandboxManifest[] = [
     "tr": {
       "title": "8-Bit Chiptune Adım Tracker",
       "subtitle": "WebAudio Polifonik Ritim & QWERTY Piyano",
-      "pageTitle": "8-Bit Chiptune Sentezleyici // Yusuf Akçakaya",
+      "pageTitle": "8-Bit Chiptune Sentezleyici",
       "h1": "8-BİT CHIPTUNE SENTEZLEYİCİ",
       "lead": "Web Audio API ile sıfırdan oluşturulan osilatörler, arpejler ve retro ses dalgaları.",
       "description": "16 adımlı çok kanallı polifonik WebAudio ritim sekanslayıcı; pulse/saw/triangle/noise dalga formları, canlı QWERTY klavye ve cyberpunk presetleri.",
@@ -489,7 +489,7 @@ export const SANDBOX_REGISTRY: readonly SandboxManifest[] = [
     "en": {
       "title": "8-Bit Chiptune Step Tracker",
       "subtitle": "WebAudio Polyphonic Sequencer & Piano",
-      "pageTitle": "8-Bit Chiptune Synthesizer // Yusuf Akçakaya",
+      "pageTitle": "8-Bit Chiptune Synthesizer",
       "h1": "8-BIT CHIPTUNE SYNTHESIZER",
       "lead": "Hardware-style synthesis using custom Web Audio API oscillator nodes and step sequencer.",
       "description": "In-browser 16-step polyphonic WebAudio rhythm sequencer with pulse/saw waveforms, live QWERTY keyboard, and cyberpunk presets.",
@@ -548,7 +548,7 @@ export const SANDBOX_REGISTRY: readonly SandboxManifest[] = [
     "tr": {
       "title": "Bytebeat Kod Sentezleyici",
       "subtitle": "Tek Satır Matematik Formülü ile 8-Bit Müzik",
-      "pageTitle": "Bytebeat Matematiksel Müzik // Yusuf Akçakaya",
+      "pageTitle": "Bytebeat Matematiksel Müzik",
       "h1": "BYTEBEAT MATEMATİKSEL MÜZİK",
       "lead": "Viznut'un keşfettiği tek satırlık aritmetik C ifadeleriyle saf algoritmik ses üretimi.",
       "description": "Tek satırlık C ve JavaScript bitwise aritmetik formüllerini gerçek zamanlı ses sinyaline dönüştüren, interaktif osiloskop ve spektrum analizörü içeren bytebeat motoru.",
@@ -577,7 +577,7 @@ export const SANDBOX_REGISTRY: readonly SandboxManifest[] = [
     "en": {
       "title": "Bytebeat Code Synthesizer",
       "subtitle": "One-Line Formula Algorithmic Music",
-      "pageTitle": "Bytebeat Code Music Synth // Yusuf Akçakaya",
+      "pageTitle": "Bytebeat Code Music Synth",
       "h1": "BYTEBEAT CODE MUSIC SYNTH",
       "lead": "Viznut's generative one-liner arithmetic C expressions producing raw algorithmic 8-bit audio.",
       "description": "One-line C/JS bitwise formula music generator compiling mathematical byte streams into real-time audio with live oscilloscope.",
@@ -672,7 +672,7 @@ export const SANDBOX_REGISTRY: readonly SandboxManifest[] = [
     "tr": {
       "title": "Lagrange Çift Sarkaç",
       "subtitle": "Kaos Teorisi & 4. Derece Runge-Kutta",
-      "pageTitle": "Çift Sarkaç Kaos Dinamiği // Yusuf Akçakaya",
+      "pageTitle": "Çift Sarkaç Kaos Dinamiği",
       "h1": "ÇİFT SARKAÇ KAOS DİNAMİĞİ",
       "lead": "Başlangıç koşullarına aşırı duyarlı 4. Derece Runge-Kutta kaotik hareket dinamiği.",
       "description": "Nonlinear diferansiyel hareket denklemlerini RK4 sayısal entegrasyonuyla çözen, 20 sarkaçlık divergent başlangıç farkı görselleştirmesi ve fosforlu ışık izleri sunan kaos simülasyonu.",
@@ -701,7 +701,7 @@ export const SANDBOX_REGISTRY: readonly SandboxManifest[] = [
     "en": {
       "title": "Lagrangian Double Pendulum",
       "subtitle": "Chaos Theory & 4th-Order Runge-Kutta",
-      "pageTitle": "Double Pendulum Chaos Dynamics // Yusuf Akçakaya",
+      "pageTitle": "Double Pendulum Chaos Dynamics",
       "h1": "DOUBLE PENDULUM CHAOS DYNAMICS",
       "lead": "Extreme sensitivity to initial conditions simulated via 4th-order Runge-Kutta numerical integration.",
       "description": "Nonlinear coupled motion simulation solved via RK4 sub-stepping with 20-pendulum divergence visualization and phosphorescent trails.",
@@ -750,7 +750,7 @@ export const SANDBOX_REGISTRY: readonly SandboxManifest[] = [
     "tr": {
       "title": "Öklid Poliritim Çarkı",
       "subtitle": "Bjorklund Dağılım Algoritması ile Dünya Ritimleri",
-      "pageTitle": "Öklid Poliritim Çarkı // Yusuf Akçakaya",
+      "pageTitle": "Öklid Poliritim Çarkı",
       "h1": "ÖKLİD POLİRİTİM ÇARKI",
       "lead": "Antik Öklid algoritması E(k, n) ile üretilen geleneksel dünya poliritimleri.",
       "description": "Nükleer fizik zamanlama algoritmasını geleneksel dünya müzik ritimlerine dönüştüren, 4 eşmerkezli poliritmik halka sekanslayıcısı ve WebAudio perküsyon sentezi.",
@@ -779,7 +779,7 @@ export const SANDBOX_REGISTRY: readonly SandboxManifest[] = [
     "en": {
       "title": "Euclidean Polyrhythm Wheel",
       "subtitle": "Bjorklund Distribution of World Rhythms",
-      "pageTitle": "Euclidean Polyrhythm Wheel // Yusuf Akçakaya",
+      "pageTitle": "Euclidean Polyrhythm Wheel",
       "h1": "EUCLIDEAN POLYRHYTHM WHEEL",
       "lead": "Ancient Euclidean algorithm E(k, n) distributing hit pulses evenly across polyrhythmic rings.",
       "description": "Nuclear physics timing algorithm generating traditional world musical polyrhythms across 4 concentric tracks with WebAudio percussion.",
@@ -828,7 +828,7 @@ export const SANDBOX_REGISTRY: readonly SandboxManifest[] = [
     "tr": {
       "title": "ASCII Kamera & Video Raycaster",
       "subtitle": "60 FPS Monospace & Braille Karakter Dönüştürücü",
-      "pageTitle": "ASCII Kamera & Video Raycaster // Yusuf Akçakaya",
+      "pageTitle": "ASCII Kamera & Video Raycaster",
       "h1": "ASCII KAMERA // RAYCASTER",
       "lead": "Luminans örnekleme ve kontrast eşleme ile tarayıcıda çalışan gerçek zamanlı ASCII rasterizasyonu.",
       "description": "Webcam görüntüsünü ve video sinyalini gerçek zamanlı BT.601 algısal parlaklık filtreleriyle monospace ASCII ve Braille karakter dizilerine dönüştüren video dönüştürücü.",
@@ -857,7 +857,7 @@ export const SANDBOX_REGISTRY: readonly SandboxManifest[] = [
     "en": {
       "title": "ASCII Webcam Raycaster",
       "subtitle": "60 FPS Monospace & Braille Rasterizer",
-      "pageTitle": "ASCII Webcam & Video Raycaster // Yusuf Akçakaya",
+      "pageTitle": "ASCII Webcam & Video Raycaster",
       "h1": "ASCII CAM // RAYCASTER",
       "lead": "Real-time video luminance sampling and monochrome matrix rasterization in pure browser canvas.",
       "description": "Real-time webcam and video stream converter mapping BT.601 perceptual luminance to monospace ASCII and Braille glyph arrays.",
@@ -951,7 +951,7 @@ export const SANDBOX_REGISTRY: readonly SandboxManifest[] = [
     "tr": {
       "title": "Euler Akışkanlar Dinamiği",
       "subtitle": "Jos Stam Navier-Stokes Hız & Boya Simülasyonu",
-      "pageTitle": "Eulerian Akışkan Dinamiği // Yusuf Akçakaya",
+      "pageTitle": "Eulerian Akışkan Dinamiği",
       "h1": "EULERİAN AKIŞKAN DİNAMİĞİ",
       "lead": "Float32Array bellek tamponlarında Navier-Stokes momentum adveksiyonu ve difüzyon.",
       "description": "Jos Stam'ın kararlı akışkanlar algoritması ile gerçek zamanlı 2D sıkıştırılamaz Navier-Stokes momentum denklemlerini çözen neon boya girdap mikseri.",
@@ -980,7 +980,7 @@ export const SANDBOX_REGISTRY: readonly SandboxManifest[] = [
     "en": {
       "title": "Eulerian Fluid Dynamics",
       "subtitle": "Jos Stam Navier-Stokes Velocity & Dye Solver",
-      "pageTitle": "Eulerian Fluid Dynamics // Yusuf Akçakaya",
+      "pageTitle": "Eulerian Fluid Dynamics",
       "h1": "EULERIAN FLUID DYNAMICS",
       "lead": "Navier-Stokes momentum conservation and dye diffusion calculated in typed Float32Array buffers.",
       "description": "Real-time 2D incompressible Navier-Stokes fluid velocity grid simulation with semi-Lagrangian advection and neon dye mixing.",
@@ -1028,7 +1028,7 @@ export const SANDBOX_REGISTRY: readonly SandboxManifest[] = [
     "tr": {
       "title": "Physarum Cıvık Mantar Kolonisi",
       "subtitle": "Biyolojik Taşıma Ağı & Kemotaksi Simülasyonu",
-      "pageTitle": "Physarum Slime Mold // Yusuf Akçakaya",
+      "pageTitle": "Physarum Slime Mold",
       "h1": "PHYSARUM SLİME MOLD",
       "lead": "Jeff Jones'un çoklu ajan kemotaksi modeliyle oluşan organik taşıma ağları.",
       "description": "Tokyo tren ağını optimize eden tek hücreli Physarum polycephalum organizmasından esinlenen, 30.000 sensörlü ajanın besin arayışını modelleyen biyolojik simülasyon.",
@@ -1057,7 +1057,7 @@ export const SANDBOX_REGISTRY: readonly SandboxManifest[] = [
     "en": {
       "title": "Physarum Slime Mold Colony",
       "subtitle": "Chemotaxis & Transport Network Emergence",
-      "pageTitle": "Physarum Slime Mold // Yusuf Akçakaya",
+      "pageTitle": "Physarum Slime Mold",
       "h1": "PHYSARUM SLIME MOLD",
       "lead": "Jeff Jones' multi-agent chemotaxis model producing self-optimizing organic transport networks.",
       "description": "Biological transport network emergence simulation modeling 30,000 chemo-attractant foraging agents inspired by Physarum polycephalum.",
@@ -1105,7 +1105,7 @@ export const SANDBOX_REGISTRY: readonly SandboxManifest[] = [
     "tr": {
       "title": "Abelian Kum Yığını Çığı",
       "subtitle": "Öz-Örgütlü Kritiklik & Fraktal Çemberler",
-      "pageTitle": "Abelian Kum Yığını // Yusuf Akçakaya",
+      "pageTitle": "Abelian Kum Yığını",
       "h1": "ABELIAN KUM YIĞINI",
       "lead": "Bak-Tang-Wiesenfeld öz-örgütlü kritiklik ve güç yasası fraktal çığ dağılımı.",
       "description": "Bak-Tang-Wiesenfeld Abelian kum yığını modelini simüle eden, 1/f güç yasası çığ dağılımları ve kendiliğinden oluşan Apollonian fraktal çemberleri üreten fizik labı.",
@@ -1134,7 +1134,7 @@ export const SANDBOX_REGISTRY: readonly SandboxManifest[] = [
     "en": {
       "title": "Abelian Sandpile Avalanche",
       "subtitle": "Self-Organized Criticality & Fractal Gaskets",
-      "pageTitle": "Abelian Sandpile Model // Yusuf Akçakaya",
+      "pageTitle": "Abelian Sandpile Model",
       "h1": "ABELIAN SANDPILE MODEL",
       "lead": "Bak-Tang-Wiesenfeld self-organized criticality exhibiting power-law fractal avalanche distributions.",
       "description": "Bak-Tang-Wiesenfeld Abelian sandpile model showing self-organized criticality (SOC) and spontaneous Apollonian fractal formation.",
@@ -1182,7 +1182,7 @@ export const SANDBOX_REGISTRY: readonly SandboxManifest[] = [
     "tr": {
       "title": "Langton Karıncası Çoklu Evreni",
       "subtitle": "2D Evrensel Turing Makinesi & Özel Kural Derleyicisi",
-      "pageTitle": "Langton Karıncası Otomatası // Yusuf Akçakaya",
+      "pageTitle": "Langton Karıncası Otomatası",
       "h1": "LANGTON KARINCASI OTOMATASI",
       "lead": "Deterministik 2D Turing makinesi ve 104 adımlı periyodik otoyol evrimi.",
       "description": "Keyfi kural dizilerini (RL, LLRR, LRRRRRLLR) destekleyen, 10.000 adım kaos ardından kendiliğinden otoyol inşa eden 2D evrensel Turing otomatı.",
@@ -1211,7 +1211,7 @@ export const SANDBOX_REGISTRY: readonly SandboxManifest[] = [
     "en": {
       "title": "Langton's Ant Multiverse",
       "subtitle": "2D Universal Turing Machine & Rule Compiler",
-      "pageTitle": "Langton's Ant Automaton // Yusuf Akçakaya",
+      "pageTitle": "Langton's Ant Automaton",
       "h1": "LANGTON'S ANT AUTOMATON",
       "lead": "Deterministic 2D Turing machine building an emergent recurring 104-step highway pattern.",
       "description": "2D universal Turing machine automaton simulation supporting generalized multi-state rule strings (RL, LLRR, LRRRRRLLR) and highway builders.",
@@ -1259,7 +1259,7 @@ export const SANDBOX_REGISTRY: readonly SandboxManifest[] = [
     "tr": {
       "title": "SmoothLife Sürekli Otomat",
       "subtitle": "Stephan Rafler Sürekli Uzay & Zaman Amip Simülasyonu",
-      "pageTitle": "SmoothLife Sürekli Otomata // Yusuf Akçakaya",
+      "pageTitle": "SmoothLife Sürekli Otomata",
       "h1": "SMOOTHLIFE SÜREKLİ OTOMATA",
       "lead": "Rafler'ın sürekli uzay ve zaman genelleştirmesiyle amip benzeri organik yaşam formları.",
       "description": "Conway's Life'ı sürekli uzay ve zamana taşıyan, eşmerkezli dairesel integrallerle canlı amip zarlarını ve kendi kendini onaran yüzücüleri simüle eden hücresel otomat.",
@@ -1288,7 +1288,7 @@ export const SANDBOX_REGISTRY: readonly SandboxManifest[] = [
     "en": {
       "title": "SmoothLife Continuous Automata",
       "subtitle": "Stephan Rafler Continuous Space & Time Amoeba",
-      "pageTitle": "SmoothLife Continuous CA // Yusuf Akçakaya",
+      "pageTitle": "SmoothLife Continuous CA",
       "h1": "SMOOTHLIFE CONTINUOUS CA",
       "lead": "Rafler's continuous space-time generalization of Conway's Life yielding organic amoeba structures.",
       "description": "Stephan Rafler's continuous 2D cellular automata modeling organic amoeba-like membranes and self-organizing gliders via concentric integrals.",
@@ -1336,7 +1336,7 @@ export const SANDBOX_REGISTRY: readonly SandboxManifest[] = [
     "tr": {
       "title": "Esnek Jöle & Yay Fiziği",
       "subtitle": "Verlet Entegrasyonu & Hooke Elastik Ağı",
-      "pageTitle": "Yumuşak Doku Jöle Fiziği // Yusuf Akçakaya",
+      "pageTitle": "Yumuşak Doku Jöle Fiziği",
       "h1": "YUMUŞAK DOKU // JÖLE FİZİĞİ",
       "lead": "Verlet entegrasyonu, iç basınç ve Hooke yasası ile esnek kütle deformasyonu.",
       "description": "Parçacık yay ağları ve sınır çarpışmaları içeren, fare ile tutulup fırlatılabilen FUSUY harfleri ve geometrik jöle kütleleri sunan 2D elastik fizik motoru.",
@@ -1365,7 +1365,7 @@ export const SANDBOX_REGISTRY: readonly SandboxManifest[] = [
     "en": {
       "title": "Soft-Body Jelly Mesh Physics",
       "subtitle": "Verlet Integration & Hooke's Elastic Lattice",
-      "pageTitle": "Softbody Jelly Physics // Yusuf Akçakaya",
+      "pageTitle": "Softbody Jelly Physics",
       "h1": "SOFTBODY JELLY PHYSICS",
       "lead": "Verlet numerical integration, volume preservation pressure, and Hooke's spring mass dynamics.",
       "description": "Interactive 2D deformable soft-body elastic mesh physics simulation with Verlet numerical integration and grabbable flingable FUSUY letters.",
@@ -1460,7 +1460,7 @@ export const SANDBOX_REGISTRY: readonly SandboxManifest[] = [
     "tr": {
       "title": "Optik Delay Teremin",
       "subtitle": "Sürekli Mikrotonal Frekans & Bant Yankısı",
-      "pageTitle": "Optik WebAudio Theremin // Yusuf Akçakaya",
+      "pageTitle": "Optik WebAudio Theremin",
       "h1": "OPTİK WEBAUDIO THEREMİN",
       "lead": "Leon Theremin'in 1920 enstrümanının WebAudio API ile modern optik yorumu.",
       "description": "İmleç hareketlerini üstel frekanslara ve rezonans filtrelerine eşleyen, teyp yankı döngüsü ve neon dalga halkaları sunan gestural elektronik enstrüman.",
@@ -1489,7 +1489,7 @@ export const SANDBOX_REGISTRY: readonly SandboxManifest[] = [
     "en": {
       "title": "Optical Delay Theremin",
       "subtitle": "Continuous Microtonal Pitch & Tape Echo",
-      "pageTitle": "Optical WebAudio Theremin // Yusuf Akçakaya",
+      "pageTitle": "Optical WebAudio Theremin",
       "h1": "OPTICAL WEBAUDIO THEREMIN",
       "lead": "Modern optical reinterpretation of Leon Theremin's 1920 instrument powered by Web Audio API.",
       "description": "Continuous pitch and filter frequency synthesizer with pointer velocity feedback delay and haunting microtonal scales.",
@@ -1538,7 +1538,7 @@ export const SANDBOX_REGISTRY: readonly SandboxManifest[] = [
     "tr": {
       "title": "Granüler Örnek Parçalayıcı",
       "subtitle": "Mikro Ses Bulutları & Zaman Genişletme",
-      "pageTitle": "Granüler Ses Parçalayıcı // Yusuf Akçakaya",
+      "pageTitle": "Granüler Ses Parçalayıcı",
       "h1": "GRANÜLER SES PARÇALAYICI",
       "lead": "Ses tamponlarını milisaniyelik mikro taneciklere bölerek bulut sentezi yapan DSP motoru.",
       "description": "Ses dalgalarını 15ms-250ms mikro taneciklere ayıran, Hanning pencereli zarflar ve stereo yayılma ile eterik ortam bulutları üreten granüler sentezleyici.",
@@ -1567,7 +1567,7 @@ export const SANDBOX_REGISTRY: readonly SandboxManifest[] = [
     "en": {
       "title": "Granular Audio Sample Shredder",
       "subtitle": "Micro-Grain Clouds & Time Stretching",
-      "pageTitle": "Granular Audio Shredder // Yusuf Akçakaya",
+      "pageTitle": "Granular Audio Shredder",
       "h1": "GRANULAR AUDIO SHREDDER",
       "lead": "Microsound cloud synthesis slicing audio buffers into millisecond grains with pitch dispersion.",
       "description": "Granular sound synthesis sandbox slicing audio buffers into 15ms-250ms micro-grains with Hanning window envelopes and pitch spray.",
@@ -1615,7 +1615,7 @@ export const SANDBOX_REGISTRY: readonly SandboxManifest[] = [
     "tr": {
       "title": "3D SDF Shader Raymarcher",
       "subtitle": "İşaretsel Mesafe Fonksiyonları & WebGL Işın Yürütme",
-      "pageTitle": "3D SDF Raymarcher // Yusuf Akçakaya",
+      "pageTitle": "3D SDF Raymarcher",
       "h1": "3D SDF RAYMARCHER (WEBGL)",
       "lead": "İmzalı mesafe alanları (SDF) ve ışın yürütme (Sphere Tracing) ile gerçek zamanlı 3D fraktallar.",
       "description": "Sıfır 3D model ve poligon ile çalışan; tamamen matematiksel mesafe fonksiyonları (SDF) üzerinden küre yürütme ile hesaplanan 3D prosedürel WebGL shader labı.",
@@ -1645,7 +1645,7 @@ export const SANDBOX_REGISTRY: readonly SandboxManifest[] = [
     "en": {
       "title": "3D SDF Shader Raymarcher",
       "subtitle": "Signed Distance Functions & Sphere Tracing in WebGL",
-      "pageTitle": "3D SDF Raymarcher // Yusuf Akçakaya",
+      "pageTitle": "3D SDF Raymarcher",
       "h1": "3D SDF RAYMARCHER (WEBGL)",
       "lead": "Signed distance fields and sphere tracing rendering real-time mathematical 3D geometry.",
       "description": "Mathematical 3D procedural shader playground evaluating Signed Distance Functions (SDF) in WebGL with zero 3D models or polygons.",
@@ -1694,7 +1694,7 @@ export const SANDBOX_REGISTRY: readonly SandboxManifest[] = [
     "tr": {
       "title": "Relativistik N-Cisim Yerçekimi",
       "subtitle": "Yörünge Mekaniği & 3-Cisim Koreografisi",
-      "pageTitle": "Rölativistik N-Cisim Çekimi // Yusuf Akçakaya",
+      "pageTitle": "Rölativistik N-Cisim Çekimi",
       "h1": "RÖLATİVİSTİK N-CİSİM ÇEKİMİ",
       "lead": "Newton çekimi, genel görelilik düzeltmeleri ve kararlı 3-cisim koreografileri.",
       "description": "Çiftler arası yerçekimi vektörlerini ve Plummer yumuşatmasını hesaplayan, kararlı sekiz şekli 3-cisim koreografisi ve kara delik yığılması sunan orbital simülatör.",
@@ -1723,7 +1723,7 @@ export const SANDBOX_REGISTRY: readonly SandboxManifest[] = [
     "en": {
       "title": "Relativistic N-Body Gravity",
       "subtitle": "Orbital Mechanics & Figure-8 Choreography",
-      "pageTitle": "Relativistic N-Body Gravity // Yusuf Akçakaya",
+      "pageTitle": "Relativistic N-Body Gravity",
       "h1": "RELATIVISTIC N-BODY GRAVITY",
       "lead": "Newtonian gravity, relativistic softening, and stable figure-8 celestial choreographies.",
       "description": "Gravitational orbital mechanics and chaotic N-body simulation featuring black hole accretion and stable 3-body choreography.",
@@ -1772,7 +1772,7 @@ export const SANDBOX_REGISTRY: readonly SandboxManifest[] = [
     "tr": {
       "title": "V.90 56k Modem & QAM",
       "subtitle": "Akustik El Sıkışma & Takımyıldızı",
-      "pageTitle": "Akustik FSK / V.34 Modem // Yusuf Akçakaya",
+      "pageTitle": "Akustik FSK / V.34 Modem",
       "h1": "AKUSTİK FSK // V.34 MODEM",
       "lead": "Bell 202 frekans kaydırmalı anahtarlama (FSK) ve gerçek zamanlı spektrum sonifikasyonu.",
       "description": "Tarihi ITU-T V.90 56k çevirmeli ağ sesli el sıkışma sentezleyicisi, Bell 202 FSK taşıyıcı metin iletimi ve QAM faz dağılım görselleştiricisi.",
@@ -1801,7 +1801,7 @@ export const SANDBOX_REGISTRY: readonly SandboxManifest[] = [
     "en": {
       "title": "V.90 56k Modem & QAM",
       "subtitle": "Acoustic Handshake & Constellation",
-      "pageTitle": "Acoustic FSK / V.34 Modem // Yusuf Akçakaya",
+      "pageTitle": "Acoustic FSK / V.34 Modem",
       "h1": "ACOUSTIC FSK // V.34 MODEM",
       "lead": "Frequency-shift keying (FSK) modulation and acoustic telecommunication handshakes in Web Audio.",
       "description": "Historical ITU-T V.90 56k dial-up audio handshake synthesizer, Bell 202 FSK carrier text transmitter, and QAM phase scatter visualizer.",
@@ -1849,7 +1849,7 @@ export const SANDBOX_REGISTRY: readonly SandboxManifest[] = [
     "tr": {
       "title": "Barnsley Eğrelti Otu & IFS Fraktalları",
       "subtitle": "Kaos Oyunu & Afin Dönüşüm Matrisleri",
-      "pageTitle": "Barnsley Eğrelti Otu Fraktalı // Yusuf Akçakaya",
+      "pageTitle": "Barnsley Eğrelti Otu Fraktalı",
       "h1": "BARNSLEY EĞRELTİ OTU",
       "lead": "Michael Barnsley'nin afin dönüşüm matrisleri ve stokastik kaos oyunu dinamikleri.",
       "description": "Michael Barnsley'in 4 matrisli İterasyonlu Fonksiyon Sistemi (IFS) kaos oyunu simülatörü; saniyede 300.000 nokta ile biyolojik fraktal bitki geometrisi üretir.",
@@ -1878,7 +1878,7 @@ export const SANDBOX_REGISTRY: readonly SandboxManifest[] = [
     "en": {
       "title": "Barnsley Fern & IFS Fractals",
       "subtitle": "Chaos Game & Affine Transformations",
-      "pageTitle": "Barnsley Fractal Fern // Yusuf Akçakaya",
+      "pageTitle": "Barnsley Fractal Fern",
       "h1": "BARNSLEY FRACTAL FERN",
       "lead": "Michael Barnsley's affine transformation matrices and stochastic chaos game attractor dynamics.",
       "description": "Michael Barnsley's 4-matrix Iterated Function System chaos game simulator rendering biological self-similar fractal flora in real-time.",
@@ -1927,7 +1927,7 @@ export const SANDBOX_REGISTRY: readonly SandboxManifest[] = [
     "tr": {
       "title": "Akustik Chladni Plakaları",
       "subtitle": "2D Harmonik Durgun Dalga Düğüm Çizgileri",
-      "pageTitle": "Chladni Akustik Rezonans Plakaları // Yusuf Akçakaya",
+      "pageTitle": "Chladni Akustik Rezonans Plakaları",
       "h1": "CHLADNİ REZONANS PLAKALARI",
       "lead": "Ernst Chladni'nin 1787 plakalarının 2D duran dalga denklemleri ve kum düğüm çizgileri.",
       "description": "Ernst Chladni'nin 1787 tarihli titreşen metal levhalar üzerindeki akustik rezonans dalga simülasyonu ve senkronize WebAudio osilatör tonları.",
@@ -1956,7 +1956,7 @@ export const SANDBOX_REGISTRY: readonly SandboxManifest[] = [
     "en": {
       "title": "Acoustic Chladni Plates",
       "subtitle": "2D Harmonic Nodal Line Cymatics",
-      "pageTitle": "Chladni Resonant Plates // Yusuf Akçakaya",
+      "pageTitle": "Chladni Resonant Plates",
       "h1": "CHLADNI RESONANT PLATES",
       "lead": "Ernst Chladni's 1787 acoustic standing wave equations driving sand particles to nodal lines.",
       "description": "Ernst Chladni's 1787 acoustic standing wave resonance simulation on vibrating metal plates with synchronized WebAudio oscillator tones.",
@@ -2050,7 +2050,7 @@ export const SANDBOX_REGISTRY: readonly SandboxManifest[] = [
     "tr": {
       "title": "Reaksiyon-Difüzyon Turing Desenleri",
       "subtitle": "Gray-Scott Kimyasal Morfogenez",
-      "pageTitle": "Gray-Scott Kimyasal Morfogenez // Yusuf Akçakaya",
+      "pageTitle": "Gray-Scott Kimyasal Morfogenez",
       "h1": "GRAY-SCOTT KİMYASAL TEPKİME",
       "lead": "Alan Turing'in 1952 morfogenez modeli ve doğrusal olmayan kimyasal reaksiyon-difüzyon.",
       "description": "Alan Turing'in 1952 kimyasal morfogenez formülü üzerinden hayvan postlarındaki leopar benekleri, zebra çizgileri ve hücre bölünmesini simüle eden kimya labı.",
@@ -2079,7 +2079,7 @@ export const SANDBOX_REGISTRY: readonly SandboxManifest[] = [
     "en": {
       "title": "Reaction-Diffusion Turing Patterns",
       "subtitle": "Gray-Scott Chemical Morphogenesis",
-      "pageTitle": "Gray-Scott Morphogenesis // Yusuf Akçakaya",
+      "pageTitle": "Gray-Scott Morphogenesis",
       "h1": "GRAY-SCOTT MORPHOGENESIS",
       "lead": "Alan Turing's 1952 morphogenesis equations driving chemical reaction-diffusion spot and stripe patterns.",
       "description": "Alan Turing's 1952 mathematical formulation for biological pattern formation simulating animal coat spots, zebra stripes, and mitosis.",
@@ -2127,7 +2127,7 @@ export const SANDBOX_REGISTRY: readonly SandboxManifest[] = [
     "tr": {
       "title": "Delaunay & Voronoi Mozaikleme",
       "subtitle": "İnteraktif İkili Geometrik Ağ",
-      "pageTitle": "Delaunay ve Voronoi İkili Ağı // Yusuf Akçakaya",
+      "pageTitle": "Delaunay ve Voronoi İkili Ağı",
       "h1": "DELAUNAY // VORONOİ AĞI",
       "lead": "Boş çevre çember kriteriyle hesaplanan Bowyer-Watson Delaunay ve dual Voronoi poligonları.",
       "description": "Boş çevreleyen çember kriterini kullanan Bowyer-Watson Delaunay üçgenlemesi ve ikili Dirichlet Voronoi hücre bölünmelerini 60 FPS'te hesaplayan geometri labı.",
@@ -2156,7 +2156,7 @@ export const SANDBOX_REGISTRY: readonly SandboxManifest[] = [
     "en": {
       "title": "Delaunay & Voronoi Tessellation",
       "subtitle": "Interactive Dual Geometric Mesh",
-      "pageTitle": "Delaunay & Voronoi Dual Mesh // Yusuf Akçakaya",
+      "pageTitle": "Delaunay & Voronoi Dual Mesh",
       "h1": "DELAUNAY // VORONOI MESH",
       "lead": "Empty circumcircle criterion computing Bowyer-Watson Delaunay triangulation and dual Voronoi cells.",
       "description": "Computational geometry sandbox computing Bowyer-Watson Delaunay triangulations and dual Dirichlet Voronoi cell partitions at 60 FPS.",
@@ -2205,7 +2205,7 @@ export const SANDBOX_REGISTRY: readonly SandboxManifest[] = [
     "tr": {
       "title": "3D Ses Şelalesi & Lissajous Skopu",
       "subtitle": "3D FFT Spektrum Arazisi & Faz Analizörü",
-      "pageTitle": "3D FFT Spektrum Görselleştirici // Yusuf Akçakaya",
+      "pageTitle": "3D FFT Spektrum Görselleştirici",
       "h1": "3D FFT SPEKTRUM GÖRSELLEŞTİRİCİ",
       "lead": "Web Audio AnalyserNode ve 3D izometrik perspektif ile frekans spektrumu şelalesi.",
       "description": "Hızlı Fourier Dönüşümü (FFT) ile ses sinyalini frekans spektrumuna ayıran, 3D perspektifte akan şelale arazisi ve stereo Lissajous faz skopu.",
@@ -2234,7 +2234,7 @@ export const SANDBOX_REGISTRY: readonly SandboxManifest[] = [
     "en": {
       "title": "3D Audio Waterfall & Lissajous Scope",
       "subtitle": "3D FFT Spectrum Terrain & Phase",
-      "pageTitle": "3D FFT Audio Spectrum // Yusuf Akçakaya",
+      "pageTitle": "3D FFT Audio Spectrum",
       "h1": "3D FFT SPECTRUM VISUALIZER",
       "lead": "Real-time Web Audio AnalyserNode frequency waterfall rendered across an isometric 3D grid.",
       "description": "Real-time 3D Fast Fourier Transform (FFT) waterfall spectrum terrain visualizer and stereo Lissajous phase oscilloscope with synth generators.",
@@ -2283,7 +2283,7 @@ export const SANDBOX_REGISTRY: readonly SandboxManifest[] = [
     "tr": {
       "title": "Garip Çekiciler 3D Faz Manifoldları",
       "subtitle": "Kaotik Diferansiyel Faz Uzayları",
-      "pageTitle": "3D Strange Attractors // Yusuf Akçakaya",
+      "pageTitle": "3D Strange Attractors",
       "h1": "3D STRANGE ATTRACTORS",
       "lead": "Kaotik diferansiyel denklem sistemleri, fraktal boyutlar ve faz uzayı sonifikasyonu.",
       "description": "Aizawa, Lorenz, Thomas ve Rössler manifoldları içeren, parçacık hızlarını WebAudio frekanslarına eşleyen 3D kaotik faz uzayı görselleştiricisi.",
@@ -2313,7 +2313,7 @@ export const SANDBOX_REGISTRY: readonly SandboxManifest[] = [
     "en": {
       "title": "Strange Attractors 3D Manifolds",
       "subtitle": "Chaotic Differential Phase Spaces",
-      "pageTitle": "3D Strange Attractors // Yusuf Akçakaya",
+      "pageTitle": "3D Strange Attractors",
       "h1": "STRANGE ATTRACTORS 3D",
       "lead": "Chaotic differential equations, fractal dimensions, and orbital phase-space sonification.",
       "description": "Interactive continuous non-linear differential flow visualizer with Aizawa, Lorenz, Thomas, and Rössler manifolds and Lyapunov audio sonification.",
@@ -2364,7 +2364,7 @@ export const SANDBOX_REGISTRY: readonly SandboxManifest[] = [
     "tr": {
       "title": "Befunge-93 2D Mekânsal VM",
       "subtitle": "Kendi Kodunu Değiştiren Izgara Bilgisayar",
-      "pageTitle": "Befunge-93 2D Sanal Makine // Yusuf Akçakaya",
+      "pageTitle": "Befunge-93 2D Sanal Makine",
       "h1": "BEFUNGE-93 2D SANAL MAKİNE",
       "lead": "Chris Pressey'nin 1993 2D torus ızgara komut göstericisi ve yığın mimarisi.",
       "description": "80x25 toroidal ızgara üzerinde 4 yöne hareket eden komut imleci, yığıt metrikleri ve çalışma anında kendi kodunu değiştiren 'p'/'g' bellekli ezoterik sanal makine.",
@@ -2393,7 +2393,7 @@ export const SANDBOX_REGISTRY: readonly SandboxManifest[] = [
     "en": {
       "title": "Befunge-93 2D Spatial VM",
       "subtitle": "Self-Modifying Grid Computer",
-      "pageTitle": "Befunge-93 2D Virtual Machine // Yusuf Akçakaya",
+      "pageTitle": "Befunge-93 2D Virtual Machine",
       "h1": "BEFUNGE-93 2D VM",
       "lead": "Chris Pressey's 1993 2D toroidal instruction pointer grid and stack-based esoteric VM.",
       "description": "A 2D esoteric programming virtual machine on an 80x25 toroidal grid with instruction pointer routing, stack metrics, and live self-modification.",
@@ -2442,7 +2442,7 @@ export const SANDBOX_REGISTRY: readonly SandboxManifest[] = [
     "tr": {
       "title": "Poincaré Hiperbolik Disk",
       "subtitle": "Öklid-Dışı Poincaré Mozaikleri",
-      "pageTitle": "Poincaré Hiperbolik Disk Kaplaması // Yusuf Akçakaya",
+      "pageTitle": "Poincaré Hiperbolik Disk Kaplaması",
       "h1": "POINCARÉ HİPERBOLİK DİSK",
       "lead": "Negatif Gauss eğriliği, Möbius dönüşümleri ve M.C. Escher tarzı hiperbolik mozaikler.",
       "description": "Gerçek zamanlı Möbius dönüşümleri ve düzenli {p, q} Schläfli mozaikleri sunan Poincaré konformal disk modeli hiperbolik geometri laboratuvarı.",
@@ -2471,7 +2471,7 @@ export const SANDBOX_REGISTRY: readonly SandboxManifest[] = [
     "en": {
       "title": "Poincaré Hyperbolic Disk",
       "subtitle": "Non-Euclidean Poincaré Tesselations",
-      "pageTitle": "Poincaré Hyperbolic Disk // Yusuf Akçakaya",
+      "pageTitle": "Poincaré Hyperbolic Disk",
       "h1": "POINCARÉ HYPERBOLIC DISK",
       "lead": "Negative Gaussian curvature, Möbius transformations, and M.C. Escher hyperbolic tessellations.",
       "description": "Interactive hyperbolic geometry in the Poincaré conformal disk model with real-time Möbius transformations and regular {p, q} Schläfli tilings.",
@@ -2520,7 +2520,7 @@ export const SANDBOX_REGISTRY: readonly SandboxManifest[] = [
     "tr": {
       "title": "Kuantum Yürüyüş & Süperpozisyon",
       "subtitle": "Dalga Fonksiyonu Girişimi & Çökmesi",
-      "pageTitle": "1D Kuantum Yürüyüşü // Yusuf Akçakaya",
+      "pageTitle": "1D Kuantum Yürüyüşü",
       "h1": "1D KUANTUM YÜRÜYÜŞÜ",
       "lead": "Kuantum para operatörü, üniter durum evrimi ve balistik kuantum yayılımı.",
       "description": "Hadamard kuantum para operatörü, O(t) balistik yayılma hızı ve tıklamayla tek bir özdeğere çöken dalga fonksiyonu simülatörü.",
@@ -2549,7 +2549,7 @@ export const SANDBOX_REGISTRY: readonly SandboxManifest[] = [
     "en": {
       "title": "Quantum Walk & Superposition",
       "subtitle": "Wavefunction Interference & Collapse",
-      "pageTitle": "1D Quantum Random Walk // Yusuf Akçakaya",
+      "pageTitle": "1D Quantum Random Walk",
       "h1": "1D QUANTUM RANDOM WALK",
       "lead": "Hadamard coin operator, unitary state evolution, and ballistic quantum wave propagation.",
       "description": "Discrete-time quantum random walk with Hadamard coin operator, ballistic O(t) speedup, and click-to-measure wavefunction collapse.",
@@ -2599,7 +2599,7 @@ export const SANDBOX_REGISTRY: readonly SandboxManifest[] = [
     "tr": {
       "title": "L-Sistem Üretken Botaniği",
       "subtitle": "Lindenmayer Fraktal Bitki & Rüzgâr",
-      "pageTitle": "L-System Botanik Flora Oluşturucu // Yusuf Akçakaya",
+      "pageTitle": "L-System Botanik Flora Oluşturucu",
       "h1": "L-SYSTEM BOTANİK FLORA",
       "lead": "Aristid Lindenmayer'in paralel yeniden yazma kuralları ve botanik bitki fraktalları.",
       "description": "Aksiyom yeniden yazım kurallarıyla fraktal bitkiler ve eğriler yetiştiren, rüzgâr fiziği ve harmonik Fibonacci çan sesleri içeren biyolojik gramer labı.",
@@ -2629,7 +2629,7 @@ export const SANDBOX_REGISTRY: readonly SandboxManifest[] = [
     "en": {
       "title": "L-System Generative Flora",
       "subtitle": "Lindenmayer Botany & Grammar",
-      "pageTitle": "L-System Botanical Flora // Yusuf Akçakaya",
+      "pageTitle": "L-System Botanical Flora",
       "h1": "L-SYSTEM BOTANICAL FLORA",
       "lead": "Aristid Lindenmayer's parallel rewriting grammars and biological fractal plant growth.",
       "description": "Formal rewriting string grammars simulating fractal plants, dragon curves, and botanical growth with wind dynamics and harmonic Fibonacci chimes.",
@@ -2679,7 +2679,7 @@ export const SANDBOX_REGISTRY: readonly SandboxManifest[] = [
     "tr": {
       "title": "Rule 110 Turing Çarpıştırıcı",
       "subtitle": "Wolfram 1D Evrensel Otomata",
-      "pageTitle": "Kural 110 Turing Otomatası // Yusuf Akçakaya",
+      "pageTitle": "Kural 110 Turing Otomatası",
       "h1": "KURAL 110 TURING OTOMATASI",
       "lead": "Stephen Wolfram'ın 110 numaralı temel kuralı ve Turing-tam hesaplama parçacıkları.",
       "description": "Stephen Wolfram'ın 256 temel kuralı, Rule 110 evrensel Turing hesaplaması, planör çarpışmaları ve eter arka plan filtresi.",
@@ -2708,7 +2708,7 @@ export const SANDBOX_REGISTRY: readonly SandboxManifest[] = [
     "en": {
       "title": "Rule 110 Turing Collider",
       "subtitle": "Wolfram 1D Elementary Automata",
-      "pageTitle": "Rule 110 Turing Automaton // Yusuf Akçakaya",
+      "pageTitle": "Rule 110 Turing Automaton",
       "h1": "RULE 110 TURING AUTOMATON",
       "lead": "Stephen Wolfram's Rule 110 elementary cellular automaton and universal computation particles.",
       "description": "Stephen Wolfram's 256 elementary cellular automata with Rule 110 universal Turing computation, glider collisions, and background ether filtering.",
@@ -2757,7 +2757,7 @@ export const SANDBOX_REGISTRY: readonly SandboxManifest[] = [
     "tr": {
       "title": "Feigenbaum Çatallanma Ağacı",
       "subtitle": "Evrensel Kaos & Sonsuz Yakınlaştırma",
-      "pageTitle": "Feigenbaum Bifürkasyon Ağacı // Yusuf Akçakaya",
+      "pageTitle": "Feigenbaum Bifürkasyon Ağacı",
       "h1": "FEIGENBAUM BİFÜRKASYON AĞACI",
       "lead": "Düzenden kaosa geçişin evrensel matematiği, 10¹⁴x derin fraktal zoom ve akor sonifikasyonu.",
       "description": "Lojistik haritanın periyot ikiye katlanma şelalesi, sonsuz derinlikte fraktal zoom, Lyapunov katsayısı ve akor sonifikasyonu.",
@@ -2786,7 +2786,7 @@ export const SANDBOX_REGISTRY: readonly SandboxManifest[] = [
     "en": {
       "title": "Feigenbaum Bifurcation Tree",
       "subtitle": "Universal Chaos & Infinite Zoom",
-      "pageTitle": "Feigenbaum Bifurcation Tree // Yusuf Akçakaya",
+      "pageTitle": "Feigenbaum Bifurcation Tree",
       "h1": "FEIGENBAUM BIFURCATION TREE",
       "lead": "Universal transition from order to chaos, 10¹⁴x deep fractal zoom, and polyphonic chord sonification.",
       "description": "The Logistic map period-doubling bifurcation cascade to deterministic chaos with infinite zoom, Lyapunov exponent overlay, and chord sonification.",
@@ -2836,7 +2836,7 @@ export const SANDBOX_REGISTRY: readonly SandboxManifest[] = [
     "tr": {
       "title": "Victory Proofer",
       "subtitle": "Jeton Biçimi + Özet Denetleyici",
-      "pageTitle": "Victory Proofer // Yusuf Akçakaya",
+      "pageTitle": "Victory Proofer",
       "h1": "VICTORY PROOFER",
       "lead": "Jeton biçimi + HMAC-SHA256 özet denetleyicisi (öz-beyan).",
       "description": "Subterranean Easter Egg jetonlarının biçimini ve HMAC-SHA256 özetini yerel olarak denetleyen, öz-beyana dayalı törensel zafer sertifikası üreten kasa. İmzalama anahtarı sayfa paketiyle geldiği için bu bir yazarlık kanıtı değildir.",
@@ -2866,7 +2866,7 @@ export const SANDBOX_REGISTRY: readonly SandboxManifest[] = [
     "en": {
       "title": "Victory Proofer",
       "subtitle": "Token Format + Checksum Checker",
-      "pageTitle": "Victory Proofer // Yusuf Akçakaya",
+      "pageTitle": "Victory Proofer",
       "h1": "VICTORY PROOFER",
       "lead": "Token format + HMAC-SHA256 checksum checker (self-reported).",
       "description": "Locally validates the format and HMAC-SHA256 checksum of subterranean Easter Egg tokens and mints a self-reported ceremonial certificate. The signing key ships with the page bundle, so this verifies structure — never authorship.",
@@ -2963,7 +2963,7 @@ export const SANDBOX_REGISTRY: readonly SandboxManifest[] = [
     "tr": {
       "title": "Evrensel Turing Makinesi & Busy Beaver",
       "subtitle": "Sonsuz Şerit, Uzay-Zaman Diyagramı & BB(5)",
-      "pageTitle": "Turing Makinesi & Busy Beaver VM // Yusuf Akçakaya",
+      "pageTitle": "Turing Makinesi & Busy Beaver VM",
       "h1": "TURİNG MAKİNESİ // BUSY BEAVER",
       "lead": "Alan Turing’in 1936 evrensel şerit modeli, Tibor Radó’nun hesaplanamaz Busy Beaver fonksiyonu ve 2024 Coq-onaylı BB(5) şampiyonu.",
       "description": "Sonsuz ikili şerit, 2B uzay-zaman fraktal diyagramı, canlı TNF geçiş tablosu düzenleyicisi ve 47.17 milyon adımlı BB(5) şampiyonu ile evrensel Turing makinesi laboratuvarı.",
@@ -2992,7 +2992,7 @@ export const SANDBOX_REGISTRY: readonly SandboxManifest[] = [
     "en": {
       "title": "Universal Turing Machine & Busy Beaver",
       "subtitle": "Infinite Tape, Space-Time Diagram & BB(5)",
-      "pageTitle": "Turing Machine & Busy Beaver VM // Yusuf Akçakaya",
+      "pageTitle": "Turing Machine & Busy Beaver VM",
       "h1": "TURING MACHINE // BUSY BEAVER",
       "lead": "Alan Turing’s 1936 universal tape machine, Tibor Radó’s uncomputable Busy Beaver function, and the 2024 Coq-verified BB(5) champion.",
       "description": "Universal 1D Turing machine lab featuring an infinite binary tape, 2D space-time fractal diagram, live TNF transition table editor, and the 47.17M-step BB(5) champion.",

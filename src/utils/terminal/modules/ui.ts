@@ -391,7 +391,11 @@ export const uiCommands: CommandDef[] = [
         };
       }
       if (!dest.startsWith("/")) dest = "/" + dest;
-      dest = dest.toLowerCase();
+      const splitIdx = dest.search(/[?#]/);
+      dest =
+        splitIdx === -1
+          ? dest.toLowerCase()
+          : dest.slice(0, splitIdx).toLowerCase() + dest.slice(splitIdx);
 
       if (typeof window !== "undefined") {
         setTimeout(() => {
@@ -403,7 +407,8 @@ export const uiCommands: CommandDef[] = [
         }, 300);
       }
       return {
-        html: `<div class="text-[#10b981] font-mono text-xs">🚀 Navigating to <strong class="underline">${escapeHtml(dest)}</strong>...</div>`,
+        html: `<div class="text-[#10b981] font-mono text-xs">[&gt;] Navigating to <strong class="underline">${escapeHtml(dest)}</strong>...</div>`,
+        rawText: dest,
         exitCode: 0,
       };
     },
@@ -856,28 +861,28 @@ export const uiCommands: CommandDef[] = [
     execute: () => {
       const html = `
 <div class="font-mono text-xs flex flex-col sm:flex-row gap-4 p-3 bg-black border-2 border-neutral-700 text-neutral-200">
-  <div class="text-[#ffe600] font-black leading-none shrink-0 select-none">
+  <div class="text-[#d7ff00] font-black leading-none shrink-0 select-none">
     <pre>
   █████████
   █       █
-  █ █   █ █   FUSUY.OS
-  █       █   2026.08
+  █ █   █ █   PIRATE PRESS
+  █       █   ${SITE.name}
   █████████
     </pre>
   </div>
   <div class="space-y-0.5 text-xs">
-    <div><span class="text-[#ff2a85] font-bold">OS:</span> YusufOS 2026.08 (Zero-Jank Edition)</div>
-    <div><span class="text-[#ff2a85] font-bold">Host:</span> ${SITE.domain} Browser Engine</div>
-    <div><span class="text-[#ff2a85] font-bold">Kernel:</span> Astro 5 SSG / WebAudio DSP</div>
-    <div><span class="text-[#ff2a85] font-bold">Uptime:</span> 7 hours, 2 users</div>
-    <div><span class="text-[#ff2a85] font-bold">Shell:</span> Zsh 5.9 (in-memory VFS)</div>
-    <div><span class="text-[#ff2a85] font-bold">Resolution:</span> 60 FPS Locked</div>
-    <div><span class="text-[#ff2a85] font-bold">Memory:</span> 0 MB Daemon (Zero-Daemon Pure AST)</div>
+    <div><span class="text-[#ff1e42] font-bold">OS:</span> PIRATE-PRESS // Subterranean Shell (0 Trackers)</div>
+    <div><span class="text-[#ff1e42] font-bold">Host:</span> ${SITE.domain} Local Browser Engine</div>
+    <div><span class="text-[#ff1e42] font-bold">Kernel:</span> Astro Static SSG / WebAudio DSP</div>
+    <div><span class="text-[#ff1e42] font-bold">Network:</span> 0 Third-Party Hosts · Airplane-Mode Ready</div>
+    <div><span class="text-[#ff1e42] font-bold">Shell:</span> Zsh 5.9 (in-memory VFS)</div>
+    <div><span class="text-[#ff1e42] font-bold">Resolution:</span> 60 FPS Locked</div>
+    <div><span class="text-[#ff1e42] font-bold">Memory:</span> 0 MB Daemon (Pure Client AST)</div>
   </div>
 </div>`;
       return {
         html,
-        rawText: "YusufOS 2026.08 (Zero-Jank Edition)",
+        rawText: "PIRATE-PRESS // Subterranean Shell (0 Trackers)",
         exitCode: 0,
       };
     },
@@ -941,7 +946,7 @@ export const uiCommands: CommandDef[] = [
   <div class="text-neutral-400">HTTP/2 200 OK</div>
   <div class="text-neutral-500">server: Cloudflare</div>
   <div class="text-neutral-500">content-type: text/html; charset=utf-8</div>
-  <div class="text-[#ffe600] pt-2 whitespace-pre-wrap">&lt;!DOCTYPE html&gt; &lt;!-- YusufOS Static SSG Engine v2026.08 --&gt;</div>
+  <div class="text-[#d7ff00] pt-2 whitespace-pre-wrap">&lt;!DOCTYPE html&gt; &lt;!-- PIRATE-PRESS Static SSG Engine (0 Trackers) --&gt;</div>
 </div>`,
           exitCode: 0,
         };

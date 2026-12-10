@@ -82,7 +82,7 @@ const copy = isTr
         role="tab"
         aria-selected="true"
         aria-controls="deck-panel-noise"
-        class="zine-btn min-h-[34px] px-2.5 py-1 text-[11px] font-black tracking-wider bg-[#d7ff00] text-[#09090b] border border-[#d7ff00] cursor-pointer transition-colors"
+        class="zine-btn min-h-[44px] px-2.5 py-1 text-[11px] font-black tracking-wider bg-[#d7ff00] text-[#09090b] border border-[#d7ff00] cursor-pointer transition-colors"
       >
         {copy.tabNoise}
       </button>
@@ -92,7 +92,7 @@ const copy = isTr
         role="tab"
         aria-selected="false"
         aria-controls="deck-panel-seal"
-        class="zine-btn min-h-[34px] px-2.5 py-1 text-[11px] font-black tracking-wider bg-[#18181b] text-[#a1a1aa] border border-[#3f3f46] hover:text-[#f7f3e8] cursor-pointer transition-colors"
+        class="zine-btn min-h-[44px] px-2.5 py-1 text-[11px] font-black tracking-wider bg-[#18181b] text-[#a1a1aa] border border-[#3f3f46] hover:text-[#f7f3e8] cursor-pointer transition-colors"
       >
         {copy.tabSeal}
       </button>
@@ -253,7 +253,7 @@ const copy = isTr
     <button
       id="deck-panic-btn"
       type="button"
-      class="zine-btn min-h-[34px] px-2.5 py-1 bg-[#ff1e42] hover:bg-[#f7f3e8] text-[#f7f3e8] hover:text-[#09090b] border border-[#ff1e42] text-[10px] font-black tracking-widest cursor-pointer shrink-0 active:translate-x-[1px] active:translate-y-[1px]"
+      class="zine-btn min-h-[44px] px-2.5 py-1 bg-[#ff1e42] hover:bg-[#f7f3e8] text-[#f7f3e8] hover:text-[#09090b] border border-[#ff1e42] text-[10px] font-black tracking-widest cursor-pointer shrink-0 active:translate-x-[1px] active:translate-y-[1px]"
     >
       {copy.doNotPress}
     </button>
@@ -729,10 +729,10 @@ const copy = isTr
           openShell();
           return;
         }
-        document.documentElement.classList.add('zine-tear');
+        root.classList.add('zine-tear-active');
         if (panicTimer !== null) clearTimeout(panicTimer);
         panicTimer = window.setTimeout(() => {
-          document.documentElement.classList.remove('zine-tear');
+          root.classList.remove('zine-tear-active');
           openShell();
         }, 220);
       },
@@ -762,7 +762,7 @@ const copy = isTr
       if (panicTimer !== null) clearTimeout(panicTimer);
       if (copyResetTimer !== null) clearTimeout(copyResetTimer);
       if (hashResetTimer !== null) clearTimeout(hashResetTimer);
-      document.documentElement.classList.remove('zine-tear');
+      root.classList.remove('zine-tear-active');
       if (audioCtx) {
         audioCtx.close().catch(() => {});
         audioCtx = null;

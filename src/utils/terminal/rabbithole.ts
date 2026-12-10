@@ -689,7 +689,7 @@ export class RabbitholeGame {
       },
       {
         title: "SORU 5 (Canvas & WebAudio DSP Zero-Jank)",
-        q: `YusufOS içindeki ${SANDBOX_COUNT} kum havuzu simülasyonu nasıl takılmasız 60 FPS performans sağlar?`,
+        q: `Bu tezgâhtaki ${SANDBOX_COUNT} kum havuzu simülasyonu nasıl takılmasız 60 FPS performans sağlar?`,
         opts: [
           "[A] Her 16 milisaniyede bir çalışan ağır React DOM güncellemeleriyle",
           "[B] Ham TypedArray'ler (Float32Array), saf Canvas2D/WebGL döngüleri ve sıcak karelerde sıfır çöp toplama (GC)",
@@ -755,7 +755,7 @@ export class RabbitholeGame {
       },
       {
         title: "QUESTION 5 (Canvas & WebAudio DSP Zero-Jank)",
-        q: `How do the ${SANDBOX_COUNT} sandbox simulations in YusufOS achieve stutter-free 60 FPS performance?`,
+        q: `How do the ${SANDBOX_COUNT} sandbox simulations in this workbench achieve stutter-free 60 FPS performance?`,
         opts: [
           "[A] Heavy React DOM reconciliation cycles every 16ms",
           "[B] Raw TypedArrays (Float32Array), pure Canvas2D/WebGL loops, and zero GC allocations in hot frames",
@@ -1097,7 +1097,7 @@ export function runRabbithole2(): {
           — THE ARCHITECTS & PAIR —
         </div>
         <div class="flex justify-between border-b border-neutral-900 pb-1 text-xs">
-          <span class="text-white font-bold">Yusuf Akçakaya (@fusuyfusuy)</span>
+          <span class="text-white font-bold">PIRATE PRESS (@fusuyfusuy)</span>
           <span class="text-[#ffe600]">System Creator, Architect & Digital Craftsman</span>
         </div>
         <div class="flex justify-between border-b border-neutral-900 pb-1 text-xs">
