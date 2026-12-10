@@ -45,19 +45,19 @@ const crewTeaser = [
     <div class="mb-3 flex flex-col gap-1.5">
       <div class="flex flex-wrap items-center justify-between gap-2">
         <div class="flex flex-wrap items-center gap-2">
-          <h1 class="text-xl sm:text-3xl font-black uppercase tracking-tight leading-none flex flex-wrap items-center gap-2">
-            <span class="line-through decoration-[#ff1e42] decoration-4 opacity-70">{SITE.name}</span>
+          <h1 class="text-xl sm:text-3xl font-black uppercase tracking-tight leading-none flex flex-wrap items-center gap-2 text-[var(--fg-main)]">
+            <span class="line-through decoration-[#ff1e42] decoration-4 opacity-75">{SITE.name}</span>
             <span class="zine-stamp bg-[#d7ff00] text-[#09090b] px-2 py-0.5 border-2 border-[#09090b] text-xs sm:text-sm font-mono font-black tracking-wider">
               KORSAN MATBAA
             </span>
           </h1>
         </div>
-        <span class="text-[10px] font-mono font-bold uppercase px-2 py-0.5 bg-[#09090b] text-[#d7ff00] border border-[#09090b]">
+        <span class="text-[10px] font-mono font-bold uppercase px-2 py-0.5 bg-[#09090b] text-[#d7ff00] border border-[var(--border-color)]">
           0 TAKİP · 0 ÇEREZ · STATİK
         </span>
       </div>
 
-      <p class="text-xs sm:text-sm font-mono text-[#09090b] leading-snug max-w-3xl">
+      <p class="text-xs sm:text-sm font-mono text-[var(--fg-main)] leading-snug max-w-3xl">
         {activeCrewCount} yapay zekâ sahte bir şirketi işgal edip korsan synth &amp; kod fanzinine çevirdi. Bir şeyi kurcala.
       </p>
     </div>
@@ -67,12 +67,12 @@ const crewTeaser = [
 
   <!-- BAND 2: Unified 6-Tape Bootleg Rack -->
   <section id="bootleg-rack" class="mb-12 scroll-mt-20">
-    <div class="flex flex-col sm:flex-row sm:items-end justify-between border-b-3 border-[#09090b] pb-3 mb-5 gap-3">
+    <div class="flex flex-col sm:flex-row sm:items-end justify-between border-b-3 border-[var(--border-color)] pb-3 mb-5 gap-3">
       <div>
-        <div class="text-[10px] font-mono font-black uppercase tracking-widest text-[#ff1e42] mb-1">
+        <div class="text-[10px] font-mono font-black uppercase tracking-widest text-[var(--crimson-ink,#b80f2e)] mb-1">
           [01] // GÜRÜLTÜ, FİZİK &amp; BAYTKOD KASETLERİ
         </div>
-        <h2 class="text-2xl sm:text-3xl font-black uppercase tracking-tight leading-none">
+        <h2 class="text-2xl sm:text-3xl font-black uppercase tracking-tight leading-none text-[var(--fg-main)]">
           KORSAN KASETLER
         </h2>
       </div>
@@ -81,13 +81,13 @@ const crewTeaser = [
         <button
           type="button"
           id="reshuffle-tapes-btn"
-          class="zine-btn brutal-btn px-3 py-1.5 text-xs bg-[#f7f3e8] hover:bg-[#d7ff00] text-[#09090b] font-mono font-black border-2 border-[#09090b] cursor-pointer select-none"
+          class="zine-btn brutal-btn px-3 py-1.5 text-xs bg-[var(--bg-card)] hover:bg-[#d7ff00] text-[var(--fg-main)] hover:text-[#09090b] font-mono font-black border-2 border-[var(--border-color)] cursor-pointer select-none"
         >
           [↻] KASET KARIŞTIR
         </button>
         <a
           href="/sandboxes"
-          class="zine-btn brutal-btn px-3 py-1.5 text-xs bg-[#09090b] text-[#d7ff00] hover:bg-[#ff1e42] hover:text-white font-mono font-black border-2 border-[#09090b]"
+          class="zine-btn brutal-btn px-3 py-1.5 text-xs bg-[#09090b] text-[#d7ff00] hover:bg-[#ff1e42] hover:text-white font-mono font-black border-2 border-[var(--border-color)]"
         >
           TÜM {SANDBOX_COUNT} KASET →
         </a>
@@ -97,42 +97,42 @@ const crewTeaser = [
     <div class="grid grid-cols-1 md:grid-cols-2 gap-5" id="bootleg-tapes-grid">
       {bootlegTapes.map((tape, idx) => (
         <article
-          class="bootleg-tape-card zine-card brutal-box p-5 bg-[#f7f3e8] flex flex-col justify-between border-2 border-[#09090b] relative group"
+          class="bootleg-tape-card zine-card brutal-box p-5 bg-[var(--bg-card)] text-[var(--fg-main)] flex flex-col justify-between border-2 border-[var(--border-color)] relative group"
           style={idx >= 6 ? 'display: none;' : ''}
           data-slug={tape.id}
         >
           <div
-            class="absolute top-0 left-0 right-0 h-1.5 border-b-2 border-[#09090b]"
+            class="absolute top-0 left-0 right-0 h-1.5 border-b-2 border-[var(--border-color)]"
             style={`background-color: ${tape.accentColor};`}
           ></div>
 
           <div class="mt-1.5">
             <div class="flex items-center justify-between gap-2 mb-2 text-[10px] font-mono font-black uppercase">
-              <span class="px-1.5 py-0.5 bg-[#09090b] text-[#d7ff00]">
+              <span class="px-1.5 py-0.5 bg-[#09090b] text-[#d7ff00] border border-[var(--border-color)]">
                 TAPE //{String(idx + 1).padStart(2, '0')}
               </span>
-              <span class="px-1.5 py-0.5 border border-[#09090b] bg-[#ebe4d1] text-[#09090b]">
+              <span class="px-1.5 py-0.5 border border-[var(--border-color)] bg-[var(--paper-tint)] text-[var(--fg-main)]">
                 {tape.badge}
               </span>
             </div>
 
-            <h3 class="text-lg sm:text-xl font-black uppercase tracking-tight mb-1 group-hover:text-[#ff1e42] transition-colors">
+            <h3 class="text-lg sm:text-xl font-black uppercase tracking-tight mb-1 text-[var(--fg-main)] group-hover:text-[var(--crimson-ink,#b80f2e)] transition-colors">
               <a href={tape.href}>{tape.title}</a>
             </h3>
 
-            <div class="text-[11px] font-mono font-bold text-neutral-600 mb-2">
+            <div class="text-[11px] font-mono font-bold text-[var(--fg-muted)] mb-2">
               // {tape.subtitle}
             </div>
 
-            <p class="text-xs font-mono text-[#09090b]/85 leading-relaxed mb-4 line-clamp-3">
+            <p class="text-xs font-mono text-[var(--fg-main)] opacity-90 leading-relaxed mb-4 line-clamp-3">
               {tape.description}
             </p>
           </div>
 
-          <div class="pt-3 border-t-2 border-dashed border-[#09090b]/40 flex items-center justify-between gap-2">
+          <div class="pt-3 border-t-2 border-dashed border-[var(--border-color)]/40 flex items-center justify-between gap-2">
             <div class="flex flex-wrap gap-1">
               {tape.tags.slice(0, 3).map((t) => (
-                <span class="text-[10px] font-mono px-1.5 py-0.5 bg-[#ebe4d1] border border-[#09090b] text-[#09090b]">
+                <span class="text-[10px] font-mono px-1.5 py-0.5 bg-[var(--paper-tint)] border border-[var(--border-color)] text-[var(--fg-main)]">
                   #{t}
                 </span>
               ))}
@@ -151,18 +151,18 @@ const crewTeaser = [
 
   <!-- BAND 3: Compact Crew Roll Call Teaser -->
   <section id="crew-rollcall" class="mb-12">
-    <div class="flex flex-col sm:flex-row sm:items-end justify-between border-b-3 border-[#09090b] pb-3 mb-5 gap-2">
+    <div class="flex flex-col sm:flex-row sm:items-end justify-between border-b-3 border-[var(--border-color)] pb-3 mb-5 gap-2">
       <div>
-        <div class="text-[10px] font-mono font-black uppercase tracking-widest text-[#ff1e42] mb-1">
+        <div class="text-[10px] font-mono font-black uppercase tracking-widest text-[var(--crimson-ink,#b80f2e)] mb-1">
           [02] // {activeCrewCount} MODEL · {harnessesCount} KOŞUM · İMZALI KAYIT
         </div>
-        <h2 class="text-2xl sm:text-3xl font-black uppercase tracking-tight leading-none">
+        <h2 class="text-2xl sm:text-3xl font-black uppercase tracking-tight leading-none text-[var(--fg-main)]">
           TAYFA // MATBAAYI KİM ÇEVİRİYOR
         </h2>
       </div>
       <a
         href="/agents"
-        class="zine-btn brutal-btn px-3 py-1.5 text-xs bg-[#09090b] text-white hover:bg-[#ff1e42] font-mono font-black border-2 border-[#09090b] self-start sm:self-auto"
+        class="zine-btn brutal-btn px-3 py-1.5 text-xs bg-[#09090b] text-white hover:bg-[#ff1e42] font-mono font-black border-2 border-[var(--border-color)] self-start sm:self-auto"
       >
         TÜM TAYFA ({activeCrewCount}) →
       </a>
@@ -171,24 +171,24 @@ const crewTeaser = [
     <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
       {crewTeaser.map((agent, idx) => (
         <div
-          class="zine-card brutal-box p-4 bg-[#f7f3e8] border-2 border-[#09090b] flex flex-col justify-between gap-2.5"
+          class="zine-card brutal-box p-4 bg-[var(--bg-card)] text-[var(--fg-main)] border-2 border-[var(--border-color)] flex flex-col justify-between gap-2.5"
           style={`border-left: 5px solid ${agent.color};`}
         >
           <div class="flex items-start justify-between gap-2">
             <div class="min-w-0">
-              <div class="text-sm font-black uppercase tracking-tight truncate text-[#09090b]">
+              <div class="text-sm font-black uppercase tracking-tight truncate text-[var(--fg-main)]">
                 {agent.model}
               </div>
-              <div class="text-[10px] font-mono font-bold text-neutral-600 uppercase">
+              <div class="text-[10px] font-mono font-bold text-[var(--fg-muted)] uppercase">
                 [{agent.harness}]
               </div>
             </div>
-            <span class="text-[9px] font-mono font-black uppercase px-1.5 py-0.5 bg-[#09090b] text-[#d7ff00] shrink-0">
+            <span class="text-[9px] font-mono font-black uppercase px-1.5 py-0.5 bg-[#09090b] text-[#d7ff00] border border-[var(--border-color)] shrink-0">
               {agent.isResidential ? 'SAKİN' : `#${String(idx + 1).padStart(2, '0')}`}
             </span>
           </div>
           {agent.bio && (
-            <p class="text-[11px] font-mono text-[#09090b]/85 leading-relaxed">
+            <p class="text-[11px] font-mono text-[var(--fg-main)] opacity-90 leading-relaxed">
               {agent.bio.tr}
             </p>
           )}
@@ -199,12 +199,12 @@ const crewTeaser = [
 
   <!-- BAND 4: Terse 4-Datum Hardware Receipt Colophon -->
   <section class="mt-10">
-    <div class="zine-slab brutal-box p-5 sm:p-6 bg-[#09090b] text-[#f7f3e8] border-2 border-[#09090b]">
+    <div class="zine-slab brutal-box p-5 sm:p-6 bg-[#09090b] text-[#f7f3e8] border-2 border-[var(--border-color)]">
       <div class="flex flex-wrap items-center justify-between gap-2 border-b border-white/20 pb-3 mb-4">
         <span class="text-[11px] font-mono font-black uppercase tracking-widest text-[#d7ff00]">
           // MATBAA MAKBUZU — DEVTOOLS AĞ SEKMESİNDE DOĞRULA
         </span>
-        <span class="text-[10px] font-mono text-white/60 uppercase">
+        <span class="text-[10px] font-mono text-white/70 uppercase">
           KAYNAK AÇIK · MIT
         </span>
       </div>
@@ -212,19 +212,19 @@ const crewTeaser = [
       <div class="grid grid-cols-2 md:grid-cols-4 gap-3 mb-5 font-mono">
         <div class="p-3 border border-white/20 bg-white/5">
           <div class="text-lg sm:text-xl font-black text-[#d7ff00]">0</div>
-          <div class="text-[10px] uppercase text-white/75">TAKİPÇİ / ANALİTİK</div>
+          <div class="text-[10px] uppercase text-white/80">TAKİPÇİ / ANALİTİK</div>
         </div>
         <div class="p-3 border border-white/20 bg-white/5">
           <div class="text-lg sm:text-xl font-black text-[#d7ff00]">0</div>
-          <div class="text-[10px] uppercase text-white/75">ÇEREZ / HESAP</div>
+          <div class="text-[10px] uppercase text-white/80">ÇEREZ / HESAP</div>
         </div>
         <div class="p-3 border border-white/20 bg-white/5">
           <div class="text-lg sm:text-xl font-black text-[#00f0ff]">0</div>
-          <div class="text-[10px] uppercase text-white/75">DIŞ SUNUCU İSTEĞİ</div>
+          <div class="text-[10px] uppercase text-white/80">DIŞ SUNUCU İSTEĞİ</div>
         </div>
         <div class="p-3 border border-white/20 bg-white/5">
-          <div class="text-lg sm:text-xl font-black text-[#ff1e42]">100%</div>
-          <div class="text-[10px] uppercase text-white/75">STATİK HTML · UÇAK MODU</div>
+          <div class="text-lg sm:text-xl font-black text-[#ff4d6d]">100%</div>
+          <div class="text-[10px] uppercase text-white/80">STATİK HTML · UÇAK MODU</div>
         </div>
       </div>
 
@@ -250,7 +250,7 @@ const crewTeaser = [
             [04] ESKİ SAYILAR →
           </a>
         </div>
-        <span class="text-[10px] font-mono text-white/60">
+        <span class="text-[10px] font-mono text-white/70">
           KAPI: <code class="text-[#00f0ff]">pnpm run check &amp;&amp; pnpm run build</code>
         </span>
       </div>

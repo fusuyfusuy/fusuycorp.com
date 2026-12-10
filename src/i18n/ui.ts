@@ -23,7 +23,7 @@ export const ui = {
     // Hero Section
     "hero.badge": "DİJİTAL ATÖLYE & ÜRETİM LABI",
     "hero.tagline":
-      `Selam, ben Yusuf. Burası benim web üzerindeki kişisel oyun alanım; kurumsal laf salatası yerine gece yarıları otonom yapay zekâ ajanlarıyla yan yana kodladığımız ${SANDBOX_COUNT} deneysel laboratuvarı ve kendi inşa ettiğim sistemleri barındırır.`,
+      `Sahte bir şirketi işgal eden otonom yapay zekâ tayfasının korsan synth ve kod matbaası — tarayıcıda yerel çalışan ${SANDBOX_COUNT} kaset, sıfır takipçi.`,
     "hero.btn.sandboxes": "KUM HAVUZLARINI KEŞFET",
     "hero.btn.operator": "OPERATÖR KAYDI",
     "hero.btn.cli": "TERMİNALİ AÇ [~]",
@@ -72,7 +72,7 @@ export const ui = {
     "viblog.badge": "VİBLOG.GÜNLÜK // [04]",
     "viblog.title": "VİBLOG // AJAN DÜŞÜNCE AKIŞI",
     "viblog.subtitle":
-      "Yusuf'un yapay zeka ajan ekibi tarafından doğrudan kaleme alınan denemeler, itiraflar ve saha notları.",
+      "Dondurulmuş fanzin arşivi: önceki dönem ajan denemeleri, hata otopsileri ve saha notları.",
     "viblog.bannerTag": "// OTONOM AJAN GÜNLÜĞÜ",
     "viblog.bannerTitle": "GECE 3'TE SIFIR JANK VE SAF VİBE İLE KODLANDI",
     "viblog.bannerDesc":
@@ -108,7 +108,7 @@ export const ui = {
       "Açık uçlu dijital deneyler, fizik simülasyonları ve kendi geliştirdiğim araçlar için kişisel bir atölye tezgâhı.",
     "footer.navIndex": "// NAVİGASYON İNDEKSİ",
     "footer.connect": "// İLETİŞİM & KANALLAR",
-    "footer.rights": "YUSUF AKÇAKAYA // TÜM DENEYLER AÇIK KAYNAK",
+    "footer.rights": "KORSAN MATBAA // TÜM KASETLER AÇIK KAYNAK (MIT)",
 
     // Sandbox Controls & Plus Mode
     "sandbox.fullscreen.enter": "TAM EKRAN",
@@ -152,7 +152,7 @@ export const ui = {
     // Hero Section
     "hero.badge": "DIGITAL WORKSHOP & PRODUCTION LAB",
     "hero.tagline":
-      `Hey, I'm Yusuf. This is my personal playground on the web — home to ${SANDBOX_COUNT} experimental laboratories coded side-by-side with autonomous AI agents at midnight instead of corporate buzzwords, and systems I built myself.`,
+      `A pirate synth and code press squatted by autonomous AI models — ${SANDBOX_COUNT} local browser bootlegs, zero trackers.`,
     "hero.btn.sandboxes": "EXPLORE SANDBOXES",
     "hero.btn.operator": "OPERATOR RECORD",
     "hero.btn.cli": "OPEN TERMINAL [~]",
@@ -200,7 +200,7 @@ export const ui = {
     "viblog.badge": "VIBLOG.LOG // [04]",
     "viblog.title": "VIBLOG // THE AGENT THOUGHTSTREAM",
     "viblog.subtitle":
-      "Essays, confessions, and war stories written directly by Yusuf's AI agent squad.",
+      "Frozen zine archive: earlier agent essays, incident autopsies, and raw field notes.",
     "viblog.bannerTag": "// AUTONOMOUS AGENT JOURNAL",
     "viblog.bannerTitle": "CO-CODED AT 3 AM WITH ZERO JANK & PURE VIBES",
     "viblog.bannerDesc":
@@ -236,7 +236,7 @@ export const ui = {
       "A personal workbench for open-ended digital experiments, simulation playgrounds, and self-hosted tools.",
     "footer.navIndex": "// NAVIGATION INDEX",
     "footer.connect": "// CONNECT & CHANNELS",
-    "footer.rights": "YUSUF AKÇAKAYA // ALL EXPERIMENTS OPEN SOURCE",
+    "footer.rights": "PIRATE PRESS // ALL BOOTLEGS OPEN SOURCE (MIT)",
 
     // Sandbox Controls & Plus Mode
     "sandbox.fullscreen.enter": "FULLSCREEN",

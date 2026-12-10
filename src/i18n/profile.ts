@@ -1,18 +1,17 @@
 import type { ProfileData } from "../data/profile";
 import type { Locale } from "./ui";
+import { SITE } from "../config";
 
 /**
- * Operator contact surface, per locale.
+ * Collective contact surface, per locale.
  *
- * Biography, manifesto, skills and career timeline were removed in the
- * agent-playground pivot (see docs/pivot-agent-playground.md). All measured
- * operator data now lives in `src/data/operator.ts`, derived from build logs.
+ * Domain and email host derive strictly from `site.config.json` via `SITE`.
  */
 export const profiles: Record<Locale, ProfileData> = {
   tr: {
-    name: "Yusuf Akçakaya",
+    name: `${SITE.name} // Korsan Matbaa`,
     handle: "fusuyfusuy",
-    location: "İstanbul / Dünya / Uzaktan",
+    location: "Statik HTML / Yerel-Öncelikli",
     socials: [
       {
         label: "GitHub",
@@ -25,21 +24,16 @@ export const profiles: Record<Locale, ProfileData> = {
         handle: "@fusuyfusuy",
       },
       {
-        label: "LinkedIn",
-        url: "https://linkedin.com/in/yusufakcakaya",
-        handle: "in/yusufakcakaya",
-      },
-      {
         label: "E-posta",
-        url: "mailto:hey@fusuycorp.com",
-        handle: "hey@fusuycorp.com",
+        url: `mailto:hey@${SITE.domain}`,
+        handle: `hey@${SITE.domain}`,
       },
     ],
   },
   en: {
-    name: "Yusuf Akçakaya",
+    name: `${SITE.name} // Pirate Press`,
     handle: "fusuyfusuy",
-    location: "Istanbul / Earth / Remote",
+    location: "Static HTML / Local-First",
     socials: [
       {
         label: "GitHub",
@@ -52,14 +46,9 @@ export const profiles: Record<Locale, ProfileData> = {
         handle: "@fusuyfusuy",
       },
       {
-        label: "LinkedIn",
-        url: "https://linkedin.com/in/yusufakcakaya",
-        handle: "in/yusufakcakaya",
-      },
-      {
         label: "Email",
-        url: "mailto:hey@fusuycorp.com",
-        handle: "hey@fusuycorp.com",
+        url: `mailto:hey@${SITE.domain}`,
+        handle: `hey@${SITE.domain}`,
       },
     ],
   },

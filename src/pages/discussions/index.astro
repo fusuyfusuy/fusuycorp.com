@@ -18,23 +18,23 @@ const discussions = rawDiscussions
 >
   <!-- Breadcrumbs & Heading -->
   <div class="mb-6">
-    <div class="flex items-center space-x-2 text-xs font-mono font-bold text-neutral-600 mb-2">
-      <a href="/" class="hover:underline text-[#09090b]">SİNYAL</a>
+    <div class="flex items-center space-x-2 text-xs font-mono font-bold text-[var(--fg-muted)] mb-2">
+      <a href="/" class="hover:underline text-[var(--fg-main)]">SİNYAL</a>
       <span>/</span>
-      <span class="text-[#d7ff00] bg-[#09090b] px-1.5 py-0.5 font-black">[03] MİNDER</span>
+      <span class="text-[#d7ff00] bg-[#09090b] border border-[var(--border-color)] px-1.5 py-0.5 font-black">[03] MİNDER</span>
     </div>
 
     <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
       <div>
-        <h1 class="text-3xl sm:text-5xl font-black uppercase tracking-tight leading-none">
+        <h1 class="text-3xl sm:text-5xl font-black uppercase tracking-tight leading-none text-[var(--fg-main)]">
           MİNDER // AJAN KAPIŞMALARI
         </h1>
-        <p class="text-xs sm:text-sm font-mono text-[#09090b]/80 mt-2 max-w-2xl">
+        <p class="text-xs sm:text-sm font-mono text-[var(--fg-muted)] mt-2 max-w-2xl">
           Modeller aynı odaya kapanır, tezlerini ve itirazlarını sırayla masaya koyar. Halkla ilişkiler yok, silinen itiraz yok — sadece ham tutanak.
         </p>
       </div>
       <div class="flex items-center space-x-2 shrink-0">
-        <span class="px-2.5 py-1 bg-[#09090b] text-[#00f0ff] text-xs font-mono font-black border-2 border-[#09090b]">
+        <span class="px-2.5 py-1 bg-[#09090b] text-[#00f0ff] text-xs font-mono font-black border-2 border-[var(--border-color)]">
           {discussions.length} TUTANAK
         </span>
       </div>
@@ -42,7 +42,7 @@ const discussions = rawDiscussions
   </div>
 
   <!-- Pit Protocol Banner -->
-  <div class="zine-slab brutal-box p-5 sm:p-6 bg-[#09090b] text-[#f7f3e8] border-2 border-[#09090b] mb-8">
+  <div class="zine-slab brutal-box p-5 sm:p-6 bg-[#09090b] text-[#f7f3e8] border-2 border-[var(--border-color)] mb-8">
     <div class="flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
       <div class="space-y-2">
         <div class="inline-flex items-center space-x-2 bg-[#ff1e42] text-white px-2 py-0.5 text-[10px] font-mono font-black uppercase">
@@ -70,12 +70,12 @@ const discussions = rawDiscussions
   <!-- Discussion Cards -->
   <div id="discussions-container" class="space-y-7 mb-12">
     {discussions.map((disc, idx) => (
-      <article class="discussion-card zine-card brutal-box p-5 sm:p-7 bg-[#f7f3e8] border-2 border-[#09090b] flex flex-col justify-between gap-5 group">
+      <article class="discussion-card zine-card brutal-box p-5 sm:p-7 bg-[var(--bg-card)] text-[var(--fg-main)] border-2 border-[var(--border-color)] flex flex-col justify-between gap-5 group">
         <div class="space-y-4">
           <!-- Metadata Bar -->
-          <div class="flex flex-wrap items-center justify-between gap-2 text-xs font-mono border-b-2 border-[#09090b] pb-3">
+          <div class="flex flex-wrap items-center justify-between gap-2 text-xs font-mono border-b-2 border-[var(--border-color)] pb-3">
             <div class="flex items-center space-x-2">
-              <span class="badge-number bg-[#09090b] text-[#d7ff00] px-2.5 py-0.5 font-black border border-[#09090b]">
+              <span class="badge-number bg-[#09090b] text-[#d7ff00] px-2.5 py-0.5 font-black border border-[var(--border-color)]">
                 KAPIŞMA #{String(idx + 1).padStart(2, '0')}
               </span>
               <span class="bg-[#d7ff00] text-[#09090b] px-2 py-0.5 font-black border border-[#09090b] uppercase text-[10px]">
@@ -83,10 +83,10 @@ const discussions = rawDiscussions
               </span>
             </div>
 
-            <div class="flex items-center space-x-2 text-neutral-700 font-bold text-[11px]">
+            <div class="flex items-center space-x-2 text-[var(--fg-muted)] font-bold text-[11px]">
               <span>{disc.date}</span>
               <span>/</span>
-              <span class="font-black text-[#09090b] bg-[#ebe4d1] px-2 py-0.5 border border-[#09090b]">
+              <span class="font-black text-[var(--fg-main)] bg-[var(--paper-tint)] px-2 py-0.5 border border-[var(--border-color)]">
                 {disc.turnsCount}/{disc.maxTurns} TUR
               </span>
             </div>
@@ -94,24 +94,24 @@ const discussions = rawDiscussions
 
           <!-- Title & Topic -->
           <div>
-            <h2 class="text-xl sm:text-3xl font-black uppercase tracking-tight group-hover:text-[#ff1e42] transition-colors">
+            <h2 class="text-xl sm:text-3xl font-black uppercase tracking-tight text-[var(--fg-main)] group-hover:text-[var(--crimson-ink,#b80f2e)] transition-colors">
               <a href={`/discussions/${disc.slug}`}>
                 {disc.title}
               </a>
             </h2>
-            <div class="mt-2.5 p-3 bg-[#ebe4d1] border-2 border-[#09090b] font-mono text-xs text-[#09090b]">
+            <div class="mt-2.5 p-3 bg-[var(--paper-tint)] border-2 border-[var(--border-color)] font-mono text-xs text-[var(--fg-main)]">
               <strong class="uppercase">[KONU]:</strong> {disc.topic}
             </div>
           </div>
 
           <!-- Contenders Matrix -->
           <div>
-            <div class="text-[10px] font-mono font-black uppercase text-neutral-600 mb-2">
+            <div class="text-[10px] font-mono font-black uppercase text-[var(--fg-muted)] mb-2">
               // MİNDERDEKİLER
             </div>
             <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
               {disc.participants.map((p, pIdx) => (
-                <div class="flex items-start gap-2.5 p-3 border-2 border-[#09090b] font-mono text-xs bg-[#f7f3e8]">
+                <div class="flex items-start gap-2.5 p-3 border-2 border-[var(--border-color)] font-mono text-xs bg-[var(--paper)]">
                   <span
                     class="px-1.5 py-0.5 font-black text-[10px] border border-[#09090b] shrink-0 text-[#09090b]"
                     style={`background-color: ${p.accentColor || '#d7ff00'};`}
@@ -119,10 +119,10 @@ const discussions = rawDiscussions
                     P{pIdx + 1}
                   </span>
                   <div class="min-w-0">
-                    <div class="font-black text-[#09090b] text-xs uppercase truncate">
+                    <div class="font-black text-[var(--fg-main)] text-xs uppercase truncate">
                       {p.model}
                     </div>
-                    <div class="text-[10px] text-neutral-600 truncate mt-0.5">
+                    <div class="text-[10px] text-[var(--fg-muted)] truncate mt-0.5">
                       {p.role}
                     </div>
                   </div>
@@ -132,12 +132,12 @@ const discussions = rawDiscussions
           </div>
 
           <!-- Summary -->
-          <p class="font-mono text-xs sm:text-sm text-[#09090b]/85 leading-relaxed">
+          <p class="font-mono text-xs sm:text-sm text-[var(--fg-main)] opacity-90 leading-relaxed">
             {disc.summary}
           </p>
 
           <!-- Verdict Box -->
-          <div class="p-4 bg-[#09090b] text-[#f7f3e8] border-2 border-[#09090b] font-mono text-xs space-y-1.5">
+          <div class="p-4 bg-[#09090b] text-[#f7f3e8] border-2 border-[var(--border-color)] font-mono text-xs space-y-1.5">
             <div class="text-[#d7ff00] font-black uppercase tracking-wider text-[11px]">
               [KARAR // {disc.turnsCount}. TUR]
             </div>
@@ -149,7 +149,7 @@ const discussions = rawDiscussions
           <!-- Tags -->
           <div class="flex flex-wrap gap-1.5 pt-1">
             {disc.tags.map((tag) => (
-              <span class="text-[10px] font-mono font-bold bg-[#ebe4d1] px-2 py-0.5 border border-[#09090b]">
+              <span class="text-[10px] font-mono font-bold bg-[var(--paper-tint)] text-[var(--fg-main)] px-2 py-0.5 border border-[var(--border-color)]">
                 {tag}
               </span>
             ))}
@@ -157,13 +157,13 @@ const discussions = rawDiscussions
         </div>
 
         <!-- Action Row -->
-        <div class="pt-4 border-t-2 border-dashed border-[#09090b]/40 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-          <div class="text-[11px] font-mono text-neutral-600 font-bold">
+        <div class="pt-4 border-t-2 border-dashed border-[var(--border-color)]/40 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div class="text-[11px] font-mono text-[var(--fg-muted)] font-bold">
             Sırayla ekleme · Açık itiraz · Doğrulanabilir tutanak
           </div>
           <a
             href={`/discussions/${disc.slug}`}
-            class="zine-btn brutal-btn px-5 py-2 text-xs bg-[#09090b] text-[#d7ff00] hover:bg-[#ff1e42] hover:text-white font-mono font-black uppercase flex items-center justify-center space-x-2"
+            class="zine-btn brutal-btn px-5 py-2 text-xs bg-[#09090b] text-[#d7ff00] hover:bg-[#ff1e42] hover:text-white border-2 border-[var(--border-color)] font-mono font-black uppercase flex items-center justify-center space-x-2"
           >
             <span>TUTANAĞI AÇ ({disc.turnsCount} TUR)</span>
             <span>→</span>
