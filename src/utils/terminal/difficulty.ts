@@ -19,7 +19,7 @@ export const DIFFICULTY_CONFIGS: Record<TerminalDifficulty, DifficultyConfig> =
   {
     new: {
       id: "new",
-      icon: "🌱",
+      icon: "[*]",
       badgeTr: "YENİ",
       badgeEn: "NEW",
       descriptionTr:
@@ -29,9 +29,9 @@ export const DIFFICULTY_CONFIGS: Record<TerminalDifficulty, DifficultyConfig> =
     },
     experienced: {
       id: "experienced",
-      icon: "💀",
-      badgeTr: "DENEYİMLİ",
-      badgeEn: "EXPERIENCED",
+      icon: "[>_]",
+      badgeTr: "HAM",
+      badgeEn: "RAW",
       descriptionTr:
         "Tavizsiz hacker modu: Saf Unix gerçekçiliği, minimalist hata çıktıları ve yardımsız 3 aşamalı ARG meydan okumaları.",
       descriptionEn:
@@ -78,15 +78,15 @@ const TIER_PROMPTS: Record<TerminalDifficulty, TierPromptConfig> = {
     placeholderTr:
       "komut yazın veya butonlara tıklayın... (örn: whoami, projects, ls)",
     placeholderEn: "type command or click chips... (e.g. whoami, projects, ls)",
-    label: (ctx) => `🌱 new${ctx.badge}@workbench:${ctx.path}$`,
+    label: (ctx) => `[*] new${ctx.badge}@press:${ctx.path}$`,
   },
   experienced: {
     tier: "experienced",
-    className: "text-[#ff2a85] font-black text-xs sm:text-sm whitespace-nowrap",
-    placeholderTr: "komut yazın... (örn: help, ls, rabbithole, vim)",
-    placeholderEn: "type command... (e.g. help, ls, rabbithole, vim)",
+    className: "text-[#ff1e42] font-black text-xs sm:text-sm whitespace-nowrap",
+    placeholderTr: "komut yazın... (örn: ls -la, cat .manifesto, verify, remix)",
+    placeholderEn: "type command... (e.g. ls -la, cat .manifesto, verify, remix)",
     label: (ctx) =>
-      `${ctx.icon} ${ctx.user}${ctx.badge}@${ctx.host}:${ctx.path}$`,
+      `[>_] ${ctx.user}${ctx.badge}@${ctx.host}:${ctx.path}$`,
   },
 };
 
@@ -277,9 +277,12 @@ function renderExperiencedBanner(
   return `
 <div class="text-[#00f0ff] font-mono leading-relaxed">
   ========================================================================<br/>
-  ⚡ YUSUF.OS // SUBTERRANEAN UNIX ENVIRONMENT (EXPERIENCED MODE)<br/>
+  [&gt;_] PIRATE PRESS // SUBTERRANEAN UNIX SHELL (RAW MODE)<br/>
   <span class="text-neutral-400">
     ${motdLine}
+  </span><br/>
+  <span class="text-[#d7ff00] text-[11px]">
+    ${isTr ? 'Sinyal ipucu: ls -la | cat .manifesto | cat /etc/truth | verify | remix' : 'Signal trail: ls -la | cat .manifesto | cat /etc/truth | verify | remix'}
   </span><br/>
   ========================================================================
 </div>`;
@@ -288,45 +291,45 @@ function renderExperiencedBanner(
 function renderNewBanner(isTr: boolean): string {
   const chips = isTr
     ? [
-        { cmd: "whoami", label: "👤 Hakkımda" },
-        { cmd: "projects", label: "🚀 Projeler" },
-        { cmd: "ls", label: "📁 Dosyaları Listele" },
-        { cmd: "cat manifesto.md", label: "📜 Manifesto" },
-        { cmd: "rabbithole", label: "🐇 Gizem Oyunu" },
-        { cmd: "snake", label: "🐍 Yılan Oyunu" },
-        { cmd: "help", label: "❓ Tüm Komutlar" },
-        { cmd: "clear", label: "🧹 Temizle" },
+        { cmd: "ls -la", label: "[*] Gizli Dosyalar" },
+        { cmd: "cat .manifesto", label: "[!] Manifesto" },
+        { cmd: "cat /etc/truth", label: "[#] Gerçekler" },
+        { cmd: "verify", label: "[+] SHA-256 Doğrula" },
+        { cmd: "remix", label: "[~] Gürültü Boz" },
+        { cmd: "invert", label: "[X] Xerox Tersle" },
+        { cmd: "rabbithole", label: "[?] ARG Görevi" },
+        { cmd: "help", label: "[?] Komutlar" },
       ]
     : [
-        { cmd: "whoami", label: "👤 Whoami" },
-        { cmd: "projects", label: "🚀 Projects" },
-        { cmd: "ls", label: "📁 List Files" },
-        { cmd: "cat manifesto.md", label: "📜 Manifesto" },
-        { cmd: "rabbithole", label: "🐇 Rabbithole ARG" },
-        { cmd: "snake", label: "🐍 Snake Game" },
-        { cmd: "help", label: "❓ All Commands" },
-        { cmd: "clear", label: "🧹 Clear Screen" },
+        { cmd: "ls -la", label: "[*] Dotfiles" },
+        { cmd: "cat .manifesto", label: "[!] Manifesto" },
+        { cmd: "cat /etc/truth", label: "[#] /etc/truth" },
+        { cmd: "verify", label: "[+] SHA-256 Verify" },
+        { cmd: "remix", label: "[~] Mutate Beat" },
+        { cmd: "invert", label: "[X] Xerox Invert" },
+        { cmd: "rabbithole", label: "[?] Rabbithole ARG" },
+        { cmd: "help", label: "[?] All Commands" },
       ];
 
   const chipButtons = chips
     .map(
       (c) =>
-        `<button type="button" class="term-chip px-2 py-0.5 bg-neutral-900 border border-[#10b981] hover:bg-[#10b981] hover:text-black text-[#10b981] text-xs font-mono rounded cursor-pointer transition-colors duration-150" data-command="${c.cmd}">${c.label} (<code class="font-bold">${c.cmd}</code>)</button>`,
+        `<button type="button" class="term-chip px-2 py-0.5 bg-neutral-900 border border-[#d7ff00] hover:bg-[#d7ff00] hover:text-black text-[#d7ff00] text-xs font-mono cursor-pointer transition-colors duration-150" data-command="${c.cmd}">${c.label} (<code class="font-bold">${c.cmd}</code>)</button>`,
     )
     .join(" ");
 
   return `
-<div class="p-3 bg-neutral-950 border-2 border-[#10b981] text-neutral-200 font-mono space-y-2.5 my-1 shadow-[0_0_20px_rgba(16,185,129,0.15)]">
+<div class="p-3 bg-neutral-950 border-2 border-[#d7ff00] text-neutral-200 font-mono space-y-2.5 my-1">
   <div class="flex items-center justify-between border-b border-neutral-800 pb-1.5 text-xs">
     <div class="flex items-center space-x-2">
-      <span class="text-[#10b981] font-bold">🌱 YUSUF.OS // ${isTr ? "HOŞ GELDİNİZ" : "WELCOME"}</span>
-      <span class="px-1.5 py-0.2 bg-[#10b981] text-black text-[10px] font-black">${isTr ? "YENİ MOD" : "NEW MODE"}</span>
+      <span class="text-[#d7ff00] font-bold">[&gt;_] PIRATE PRESS // ${isTr ? "AÇIK KABUK" : "OPEN SHELL"}</span>
+      <span class="px-1.5 py-0.2 bg-[#d7ff00] text-black text-[10px] font-black">${isTr ? "YENİ MOD" : "NEW MODE"}</span>
     </div>
-    <span class="text-[11px] text-neutral-400">${isTr ? "Mod değiştirmek için: " : "To change mode: "}<code class="text-[#ffe600]">difficulty experienced</code></span>
+    <span class="text-[11px] text-neutral-400">${isTr ? "Ham mod: " : "Raw mode: "}<code class="text-[#00f0ff]">difficulty experienced</code></span>
   </div>
 
   <p class="text-xs text-neutral-300 leading-relaxed">
-    ${isTr ? "Bu etkileşimli terminalde doğrudan komut yazabilir ya da aşağıdaki butonlara tıklayarak anında çalıştırabilirsiniz:" : "You can type shell commands directly into this terminal or click the quick-launch buttons below:"}
+    ${isTr ? "Komut yazabilir ya da aşağıdaki fişlere dokunup anında çalıştırabilirsiniz:" : "Type commands directly or tap a chip below to run it locally:"}
   </p>
 
   <div class="flex flex-wrap gap-1.5 pt-1">
@@ -334,7 +337,7 @@ function renderNewBanner(isTr: boolean): string {
   </div>
 
   <div class="text-[11px] text-neutral-500 pt-1 border-t border-neutral-900 flex items-center justify-between">
-    <span>💡 ${isTr ? "İpucu: Komutları otomatik tamamlamak için [TAB] tuşunu kullanabilirsiniz." : "Tip: Press [TAB] anytime to auto-complete commands and file paths."}</span>
+    <span>[*] ${isTr ? "[TAB] ile komut ve dosya yollarını tamamlayın." : "Press [TAB] anytime to auto-complete commands and paths."}</span>
     <span>[${isTr ? "Yardım:" : "Help:"} <strong class="text-white">help</strong>]</span>
   </div>
 </div>`;

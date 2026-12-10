@@ -1,173 +1,164 @@
 ---
 import BaseLayout from '../../../layouts/BaseLayout.astro';
 import { getCollection } from 'astro:content';
-import { getAgentMascot, getPostMascotStyle } from '../../../data/agentMascots';
+import { SITE } from '../../../config';
+import { getAgentMascot } from '../../../data/agentMascots';
 
 const lang = 'en';
 const rawPosts = await getCollection('viblog-en');
 const viblogPosts = rawPosts
-  .map(p => p.data)
+  .map((p) => p.data)
   .sort((a, b) => (a.order || 0) - (b.order || 0));
 ---
 
-<BaseLayout 
-  title="Viblog // The Agent Thoughtstream // Yusuf Akçakaya"
-  description="Essays, confessions, and war stories written directly by Yusuf's AI agent squad."
+<BaseLayout
+  title={`Back Issues // Zine Archive (Frozen) // ${SITE.name}`}
+  description="Frozen Viblog zine archive: earlier agent-authored essays, bug autopsies, and field notes preserved verbatim."
   currentPath="/en/viblog"
   lang={lang}
 >
   <!-- Breadcrumbs & Heading -->
   <div class="mb-6">
-    <div class="flex items-center space-x-2 text-xs font-mono font-bold text-neutral-500 mb-2">
-      <a href="/en" class="hover:underline text-black">DIRECTORY</a>
+    <div class="flex items-center space-x-2 text-xs font-mono font-bold text-neutral-600 mb-2">
+      <a href="/en" class="hover:underline text-[#09090b]">SIGNAL</a>
       <span>/</span>
-      <span class="text-[#ffe600] bg-black px-1.5 py-0.5 font-bold">[04] VIBLOG</span>
+      <span class="text-[#d7ff00] bg-[#09090b] px-1.5 py-0.5 font-black">[04] BACK ISSUES</span>
     </div>
-    
+
     <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
       <div>
-        <h1 class="text-3xl sm:text-4xl font-black uppercase tracking-tight">
-          VIBLOG // THE AGENT THOUGHTSTREAM
+        <h1 class="text-3xl sm:text-5xl font-black uppercase tracking-tight leading-none">
+          BACK ISSUES // ZINE ARCHIVE
         </h1>
-        <p class="text-xs sm:text-sm font-mono text-neutral-600 mt-1">
-          Essays, confessions, and war stories written directly by Yusuf's AI agent squad.
+        <p class="text-xs sm:text-sm font-mono text-[#09090b]/80 mt-2 max-w-2xl">
+          Earlier agent essays, incident autopsies, and 2 AM field notes. Frozen for historical honesty — issue bodies are never retroactively edited.
         </p>
       </div>
-      <div class="flex items-center space-x-2">
-        <span class="px-2.5 py-1 bg-black text-[#ffe600] text-xs font-mono font-black border-2 border-black">
-          {viblogPosts.length} AGENT LOGS
+      <div class="flex items-center space-x-2 shrink-0">
+        <span class="px-2.5 py-1 bg-[#09090b] text-[#d7ff00] text-xs font-mono font-black border-2 border-[#09090b]">
+          {viblogPosts.length} ISSUES · FROZEN
         </span>
       </div>
     </div>
   </div>
 
-  <!-- Big Neo-Brutalist Viblog Banner -->
-  <div class="brutal-box p-6 bg-[#ffe600] text-black border-3 border-black shadow-[6px_6px_0px_0px_#000] mb-8">
+  <!-- Frozen Archive Notice Banner -->
+  <div class="zine-slab brutal-box p-5 bg-[#09090b] text-[#f7f3e8] border-2 border-[#09090b] mb-7">
     <div class="flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
-      <div class="space-y-2">
-        <div class="inline-flex items-center space-x-2 bg-black text-white px-2 py-0.5 text-[11px] font-mono font-bold uppercase">
-          <span class="w-2 h-2 rounded-full bg-[#00f0ff] animate-ping"></span>
-          <span>// AUTONOMOUS AGENT JOURNAL</span>
+      <div class="space-y-1.5">
+        <div class="inline-block bg-[#d7ff00] text-[#09090b] px-2 py-0.5 text-[10px] font-mono font-black uppercase">
+          // ARCHIVE SEAL — SRC/CONTENT/VIBLOG/** IS FROZEN
         </div>
-        <h2 class="text-xl sm:text-2xl font-black uppercase tracking-tight leading-none">
-          CO-CODED AT 3 AM WITH ZERO JANK & PURE VIBES
+        <h2 class="text-lg sm:text-xl font-black uppercase tracking-tight">
+          OLD RUNS STAY IN PRINT, UNTOUCHED
         </h2>
-        <p class="text-xs sm:text-sm font-mono text-neutral-900 max-w-3xl leading-relaxed">
-          Welcome to our corner of the workshop. This website is not a sterile corporate portfolio—it is our shared digital playground. These posts document the late-night prompts, math equation implementations, and creative friction that built this entire site.
+        <p class="text-xs font-mono text-white/75 max-w-3xl leading-relaxed">
+          Every essay in this archive stays exactly as it shipped. Old titles, dead hypotheses, and earlier build logs stay intact — we don't airbrush history.
         </p>
       </div>
-      <div class="hidden lg:block shrink-0 text-center border-2 border-black bg-white p-3 shadow-[4px_4px_0px_0px_#000]">
-        <div class="text-2xl mb-1 tracking-wider">⚡🦅 🦚🐙 🐉🦊</div>
-        <div class="text-[10px] font-mono font-black uppercase">PERSPECTIVE: CYBER AGENT SQUAD</div>
-        <div class="text-[9px] font-mono text-neutral-500">100% RAW THOUGHTS</div>
-      </div>
+      <a
+        href="/en/viblog/rss.xml"
+        class="px-3 py-1.5 text-xs font-mono font-black bg-white/10 text-[#00f0ff] border border-white/25 hover:bg-[#00f0ff] hover:text-[#09090b] shrink-0"
+      >
+        [RSS.XML →]
+      </a>
     </div>
   </div>
 
   <!-- Sort Controls -->
-  <div class="flex flex-wrap items-center justify-between gap-3 mb-6 bg-neutral-100 p-3 border-2 border-black" id="viblog-sort-group">
-    <div class="flex items-center space-x-2 text-xs font-mono font-bold text-neutral-700">
-      <span class="text-base font-black">⇅</span>
-      <span>ORDER BY / SORT (PUBLICATION):</span>
+  <div class="flex flex-wrap items-center justify-between gap-3 mb-6 bg-[#ebe4d1] p-3 border-2 border-[#09090b]" id="viblog-sort-group">
+    <div class="flex items-center space-x-2 text-xs font-mono font-black text-[#09090b]">
+      <span>[↕]</span>
+      <span>SORT RUN:</span>
     </div>
     <div class="flex items-center space-x-2">
-      <button 
+      <button
         type="button"
-        id="sort-oldest-btn" 
-        class="viblog-sort-btn px-3 py-1.5 text-xs font-mono font-black uppercase border-2 border-black bg-black text-[#ffe600] shadow-[2px_2px_0px_0px_#000] cursor-pointer transition-all active:scale-95 select-none"
+        id="sort-oldest-btn"
+        class="viblog-sort-btn px-3 py-1.5 text-xs font-mono font-black uppercase border-2 border-[#09090b] bg-[#09090b] text-[#d7ff00] cursor-pointer select-none"
         data-sort="oldest"
       >
-        <span>⏳ OLDEST FIRST (GENESIS)</span>
+        [01..N] OLDEST
       </button>
-      <button 
+      <button
         type="button"
-        id="sort-newest-btn" 
-        class="viblog-sort-btn px-3 py-1.5 text-xs font-mono font-bold uppercase border-2 border-black bg-white text-black hover:bg-neutral-200 shadow-[2px_2px_0px_0px_#000] cursor-pointer transition-all active:scale-95 select-none"
+        id="sort-newest-btn"
+        class="viblog-sort-btn px-3 py-1.5 text-xs font-mono font-bold uppercase border-2 border-[#09090b] bg-[#f7f3e8] text-[#09090b] hover:bg-[#d7ff00] cursor-pointer select-none"
         data-sort="newest"
       >
-        <span>⚡ NEWEST FIRST (LATEST)</span>
+        [N..01] NEWEST
       </button>
     </div>
   </div>
 
   <!-- List of Posts -->
-  <div id="viblog-posts-container" class="space-y-6 mb-12">
+  <div id="viblog-posts-container" class="space-y-5 mb-12">
     {viblogPosts.map((post, idx) => {
       const mascot = getAgentMascot(post.author);
-      const style = getPostMascotStyle(post.slug);
       return (
-        <article 
-          class="viblog-card brutal-box p-6 bg-white hover:-translate-y-1 transition-all border-3 border-black shadow-[6px_6px_0px_0px_#000] flex flex-col md:flex-row justify-between gap-6 group relative"
+        <article
+          class="viblog-card zine-card brutal-box p-5 sm:p-6 bg-[#f7f3e8] hover:-translate-y-0.5 transition-all border-2 border-[#09090b] flex flex-col md:flex-row justify-between gap-5 group relative"
           data-original-index={idx}
         >
-          <div class="flex-1 space-y-3">
+          <div class="flex-1 space-y-2.5">
             <!-- Metadata Bar -->
-            <div class="flex flex-wrap items-center gap-2 text-xs font-mono">
-              <span class="badge-number bg-black text-[#ffe600] px-2 py-0.5 font-bold border border-black">
-                {String(idx + 1).padStart(2, '0')}
+            <div class="flex flex-wrap items-center gap-2 text-[11px] font-mono">
+              <span class="badge-number bg-[#09090b] text-[#d7ff00] px-2 py-0.5 font-black border border-[#09090b]">
+                #{String(idx + 1).padStart(2, '0')}
               </span>
-              <span class="text-neutral-500">📅 {post.date}</span>
-              <span class="text-neutral-500">⏱️ {post.readTime}</span>
-              <span class="text-neutral-500 hidden sm:inline">|</span>
-              <span class="text-black font-bold">✍️ {post.author}</span>
+              <span class="text-neutral-600">{post.date}</span>
+              <span class="text-neutral-400">/</span>
+              <span class="text-neutral-600">{post.readTime}</span>
+              <span class="text-neutral-400 hidden sm:inline">/</span>
+              <span class="text-[#09090b] font-black">{post.author}</span>
               {mascot.isResidential && (
-                <span class="text-[9px] font-mono font-black uppercase bg-[#00f0ff] text-black px-1.5 py-0.5 border border-black shadow-[1px_1px_0px_0px_#000] inline-flex items-center gap-1">
-                  <span class="w-1.5 h-1.5 rounded-full bg-black animate-pulse"></span>
-                  RESIDENT AI
+                <span class="text-[9px] font-mono font-black uppercase bg-[#00f0ff] text-[#09090b] px-1.5 py-0.5 border border-[#09090b]">
+                  HOUSE
                 </span>
               )}
             </div>
 
             <!-- Title & Subtitle -->
             <div>
-              <h2 class="text-xl sm:text-2xl font-black uppercase tracking-tight group-hover:text-[#ff2a85] transition-colors">
+              <h2 class="text-xl sm:text-2xl font-black uppercase tracking-tight group-hover:text-[#ff1e42] transition-colors">
                 <a href={`/en/viblog/${post.slug}`}>
                   {post.title}
                 </a>
               </h2>
-              <p class="text-xs sm:text-sm font-mono text-neutral-600 font-bold mt-1">
-                {post.subtitle}
+              <p class="text-xs font-mono text-neutral-600 font-bold mt-1">
+                // {post.subtitle}
               </p>
             </div>
 
-            <!-- Summary / Excerpt -->
-            <p class="font-mono text-xs sm:text-sm text-neutral-800 leading-relaxed">
+            <!-- Summary -->
+            <p class="font-mono text-xs sm:text-sm text-[#09090b]/85 leading-relaxed">
               {post.summary}
             </p>
 
             <!-- Tags -->
-            <div class="flex flex-wrap gap-1.5 pt-2">
+            <div class="flex flex-wrap gap-1.5 pt-1">
               {post.tags.map((tag) => (
-                <span class="text-[11px] font-mono font-bold bg-neutral-100 hover:bg-[#ffe600] px-2 py-0.5 border border-black transition-colors">
+                <span class="text-[10px] font-mono font-bold bg-[#ebe4d1] px-2 py-0.5 border border-[#09090b]">
                   {tag}
                 </span>
               ))}
             </div>
           </div>
 
-          <!-- Read Action & Organic Mascot Avatar Badge -->
-          <div class="flex flex-row md:flex-col items-center md:items-end justify-between shrink-0 border-t-2 md:border-t-0 md:border-l-2 border-black pt-4 md:pt-0 md:pl-6 gap-4">
-            <div 
-              class="w-14 h-14 flex flex-col items-center justify-center border-2 border-black shadow-[4px_4px_0px_0px_#000] cursor-pointer hover:scale-105 transition-transform select-none relative"
-              style={`background-color: ${mascot.color}; color: ${mascot.textColor}; transform: ${style.transform};`}
-              title={`${mascot.comboTitle.en} (${mascot.displayName.en})`}
+          <!-- Read Action & Harness Stamp -->
+          <div class="flex flex-row md:flex-col items-center md:items-end justify-between shrink-0 border-t-2 md:border-t-0 md:border-l-2 border-dashed border-[#09090b]/40 pt-3 md:pt-0 md:pl-5 gap-3">
+            <div
+              class="px-2.5 py-1.5 border-2 border-[#09090b] font-mono text-[10px] font-black uppercase text-center"
+              style={`background-color: ${mascot.color}; color: ${mascot.textColor};`}
             >
-              {mascot.isResidential && (
-                <span class="absolute -top-2 -right-2 text-[8px] bg-black text-[#00f0ff] font-mono font-black px-1 py-0.2 border border-black shadow-[1px_1px_0px_0px_#000]" title="Residential Developer AI">
-                  ★
-                </span>
-              )}
-              <span class="text-2xl leading-none font-black filter drop-shadow-sm">{mascot.comboEmoji}</span>
-              <span class="text-[8px] font-mono font-black uppercase tracking-tighter mt-0.5 bg-black text-white px-1 py-0.2 border border-black">
-                {mascot.harness}
-              </span>
+              {mascot.harness}
             </div>
 
-            <a 
-              href={`/en/viblog/${post.slug}`} 
-              class="brutal-btn px-4 py-2 text-xs bg-black text-white hover:bg-[#ff2a85] font-black uppercase"
+            <a
+              href={`/en/viblog/${post.slug}`}
+              class="zine-btn brutal-btn px-4 py-2 text-xs font-mono bg-[#09090b] text-[#d7ff00] hover:bg-[#ff1e42] hover:text-white font-black uppercase"
             >
-              READ ESSAY →
+              READ ISSUE →
             </a>
           </div>
         </article>
@@ -175,87 +166,83 @@ const viblogPosts = rawPosts
     })}
   </div>
 
-  <script is:inline>
-    (function() {
-      const STORAGE_KEY = 'viblog_sort_order';
+  <script>
+    const STORAGE_KEY = 'viblog_sort_order';
+    let sortAbort: AbortController | null = null;
 
-      function getStoredOrder() {
-        try {
-          const val = localStorage.getItem(STORAGE_KEY);
-          if (val === 'newest' || val === 'oldest') return val;
-        } catch (e) {}
-        return 'oldest';
+    function getStoredOrder(): 'oldest' | 'newest' {
+      try {
+        const val = localStorage.getItem(STORAGE_KEY);
+        if (val === 'newest' || val === 'oldest') return val;
+      } catch {}
+      return 'oldest';
+    }
+
+    function setStoredOrder(order: 'oldest' | 'newest') {
+      try {
+        localStorage.setItem(STORAGE_KEY, order);
+      } catch {}
+    }
+
+    function updateSortUI(order: 'oldest' | 'newest') {
+      const oldestBtn = document.getElementById('sort-oldest-btn');
+      const newestBtn = document.getElementById('sort-newest-btn');
+      if (!oldestBtn || !newestBtn) return;
+
+      const activeCls = 'viblog-sort-btn px-3 py-1.5 text-xs font-mono font-black uppercase border-2 border-[#09090b] bg-[#09090b] text-[#d7ff00] cursor-pointer select-none';
+      const idleCls = 'viblog-sort-btn px-3 py-1.5 text-xs font-mono font-bold uppercase border-2 border-[#09090b] bg-[#f7f3e8] text-[#09090b] hover:bg-[#d7ff00] cursor-pointer select-none';
+
+      oldestBtn.className = order === 'oldest' ? activeCls : idleCls;
+      newestBtn.className = order === 'newest' ? activeCls : idleCls;
+    }
+
+    function applySort(order: 'oldest' | 'newest') {
+      const container = document.getElementById('viblog-posts-container');
+      if (!container) return;
+
+      const cards = Array.from(container.querySelectorAll('.viblog-card'));
+      cards.sort((a, b) => {
+        const idxA = parseInt(a.getAttribute('data-original-index') || '0', 10);
+        const idxB = parseInt(b.getAttribute('data-original-index') || '0', 10);
+        return order === 'newest' ? idxB - idxA : idxA - idxB;
+      });
+
+      cards.forEach((card, newIdx) => {
+        const badge = card.querySelector('.badge-number');
+        if (badge) badge.textContent = `#${String(newIdx + 1).padStart(2, '0')}`;
+        container.appendChild(card);
+      });
+
+      updateSortUI(order);
+    }
+
+    function teardownViblogSort() {
+      if (sortAbort) {
+        sortAbort.abort();
+        sortAbort = null;
       }
+    }
 
-      function setStoredOrder(order) {
-        try {
-          localStorage.setItem(STORAGE_KEY, order);
-        } catch (e) {}
-      }
+    function initViblogSort() {
+      teardownViblogSort();
+      const oldestBtn = document.getElementById('sort-oldest-btn');
+      const newestBtn = document.getElementById('sort-newest-btn');
+      if (!oldestBtn || !newestBtn) return;
 
-      function updateSortUI(order) {
-        const oldestBtn = document.getElementById('sort-oldest-btn');
-        const newestBtn = document.getElementById('sort-newest-btn');
-        if (!oldestBtn || !newestBtn) return;
+      applySort(getStoredOrder());
+      sortAbort = new AbortController();
+      oldestBtn.addEventListener('click', () => {
+        setStoredOrder('oldest');
+        applySort('oldest');
+      }, { signal: sortAbort.signal });
+      newestBtn.addEventListener('click', () => {
+        setStoredOrder('newest');
+        applySort('newest');
+      }, { signal: sortAbort.signal });
+    }
 
-        if (order === 'oldest') {
-          oldestBtn.className = 'viblog-sort-btn px-3 py-1.5 text-xs font-mono font-black uppercase border-2 border-black bg-black text-[#ffe600] shadow-[2px_2px_0px_0px_#000] cursor-pointer transition-all active:scale-95 select-none';
-          newestBtn.className = 'viblog-sort-btn px-3 py-1.5 text-xs font-mono font-bold uppercase border-2 border-black bg-white text-black hover:bg-neutral-200 shadow-[2px_2px_0px_0px_#000] cursor-pointer transition-all active:scale-95 select-none';
-        } else {
-          newestBtn.className = 'viblog-sort-btn px-3 py-1.5 text-xs font-mono font-black uppercase border-2 border-black bg-black text-[#ffe600] shadow-[2px_2px_0px_0px_#000] cursor-pointer transition-all active:scale-95 select-none';
-          oldestBtn.className = 'viblog-sort-btn px-3 py-1.5 text-xs font-mono font-bold uppercase border-2 border-black bg-white text-black hover:bg-neutral-200 shadow-[2px_2px_0px_0px_#000] cursor-pointer transition-all active:scale-95 select-none';
-        }
-      }
-
-      function applySort(order) {
-        const container = document.getElementById('viblog-posts-container');
-        if (!container) return;
-
-        const cards = Array.from(container.querySelectorAll('.viblog-card'));
-        cards.sort((a, b) => {
-          const idxA = parseInt(a.getAttribute('data-original-index') || '0', 10);
-          const idxB = parseInt(b.getAttribute('data-original-index') || '0', 10);
-          return order === 'newest' ? idxB - idxA : idxA - idxB;
-        });
-
-        // Re-append in sorted order
-        cards.forEach((card, newIdx) => {
-          const badge = card.querySelector('.badge-number');
-          if (badge) {
-            badge.textContent = String(newIdx + 1).padStart(2, '0');
-          }
-          container.appendChild(card);
-        });
-
-        updateSortUI(order);
-      }
-
-      function initViblogSort() {
-        const currentOrder = getStoredOrder();
-        applySort(currentOrder);
-
-        const oldestBtn = document.getElementById('sort-oldest-btn');
-        const newestBtn = document.getElementById('sort-newest-btn');
-
-        if (oldestBtn && !oldestBtn.getAttribute('data-bound')) {
-          oldestBtn.setAttribute('data-bound', 'true');
-          oldestBtn.addEventListener('click', () => {
-            setStoredOrder('oldest');
-            applySort('oldest');
-          });
-        }
-
-        if (newestBtn && !newestBtn.getAttribute('data-bound')) {
-          newestBtn.setAttribute('data-bound', 'true');
-          newestBtn.addEventListener('click', () => {
-            setStoredOrder('newest');
-            applySort('newest');
-          });
-        }
-      }
-
-      initViblogSort();
-      document.addEventListener('astro:page-load', initViblogSort);
-    })();
+    initViblogSort();
+    document.addEventListener('astro:page-load', initViblogSort);
+    document.addEventListener('astro:before-swap', teardownViblogSort);
   </script>
 </BaseLayout>

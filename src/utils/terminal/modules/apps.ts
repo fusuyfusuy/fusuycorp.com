@@ -679,7 +679,7 @@ export const appCommands: CommandDef[] = [
           {
             hash: "e92d4b1",
             msg: "feat: add in-memory sqlite vs docker state isolation debate",
-            author: "Yusuf Akçakaya <hey@fusuycorp.com>",
+            author: `Yusuf Akçakaya <hey@${SITE.domain}>`,
             date: "Mon Aug 24 22:15:00 2026",
           },
           {
@@ -691,7 +691,7 @@ export const appCommands: CommandDef[] = [
           {
             hash: "0d4e782",
             msg: `init: bootstrap ${SITE.domain} terminal workbench & cypherpunk lore`,
-            author: "Yusuf Akçakaya <hey@fusuycorp.com>",
+            author: `Yusuf Akçakaya <hey@${SITE.domain}>`,
             date: "Sun Aug 23 04:00:00 2026",
           },
         ];
@@ -723,8 +723,7 @@ export const appCommands: CommandDef[] = [
       }
 
       if (sub === "remote") {
-        const out =
-          "origin\thttps://github.com/fusuyfusuy/fusuycorp.com (fetch)\norigin\thttps://github.com/fusuyfusuy/fusuycorp.com (push)";
+        const out = `origin\thttps://github.com/fusuyfusuy/${SITE.domain} (fetch)\norigin\thttps://github.com/fusuyfusuy/${SITE.domain} (push)`;
         return {
           rawText: out,
           html: `<div class="font-mono text-xs text-neutral-300 whitespace-pre-wrap">${escapeHtml(out)}</div>`,

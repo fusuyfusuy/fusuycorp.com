@@ -1,99 +1,108 @@
 ---
 import BaseLayout from '../../../layouts/BaseLayout.astro';
 import SandboxFilter from '../../../components/sandboxes/SandboxFilter.astro';
+import { SITE } from '../../../config';
 import { SANDBOX_REGISTRY, SANDBOX_COUNT } from '../../../sandboxes/registry';
 
 const lang = 'en';
 ---
 
-<BaseLayout 
-  title="Computational Sandboxes & Creative Labs // Yusuf Akçakaya"
-  description="Zero-dependency, high frame-rate 2D Canvas and Web Audio API synthesizer toys executing natively in your browser."
+<BaseLayout
+  title={`Bootlegs // Noise & Math Tapes // ${SITE.name}`}
+  description={`${SANDBOX_COUNT} local-only Canvas 2D, WebAudio DSP, and computational browser bootlegs — zero servers, zero trackers.`}
   currentPath="/en/sandboxes"
   lang={lang}
 >
   <div class="mb-8">
-    <div class="flex items-center space-x-2 text-xs font-mono font-bold text-neutral-500 mb-2">
-      <a href="/en" class="hover:underline text-black">DIRECTORY</a>
+    <div class="flex items-center space-x-2 text-xs font-mono font-bold text-neutral-600 mb-2">
+      <a href="/en" class="hover:underline text-[#09090b]">SIGNAL</a>
       <span>/</span>
-      <span class="text-[#10b981]">SANDBOXES</span>
+      <span class="text-[#d7ff00] bg-[#09090b] px-1.5 py-0.5 font-black">[01] BOOTLEGS</span>
     </div>
     <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-      <h1 class="text-3xl sm:text-5xl font-black uppercase tracking-tight">
-        COMPUTATIONAL SANDBOXES
+      <h1 class="text-3xl sm:text-5xl font-black uppercase tracking-tight leading-none">
+        BOOTLEGS // NOISE &amp; MATH TAPES
       </h1>
-      <span class="px-3 py-1 bg-black text-[#ffe600] font-mono font-black text-xs border-2 border-black self-start sm:self-auto">
-        {SANDBOX_COUNT} ACTIVE EXPERIMENTS
+      <span class="px-3 py-1 bg-[#09090b] text-[#d7ff00] font-mono font-black text-xs border-2 border-[#09090b] self-start sm:self-auto shrink-0">
+        {SANDBOX_COUNT} LOCAL TAPES
       </span>
     </div>
-    <p class="text-xs sm:text-sm font-mono text-neutral-600 mt-2 max-w-2xl">
-      Zero-dependency, high frame-rate 2D Canvas and Web Audio API synthesizer toys executing natively in your browser.
+    <p class="text-xs sm:text-sm font-mono text-[#09090b]/80 mt-2 max-w-2xl">
+      Everything executes locally inside your browser: raw Canvas 2D physics, cellular automata, bytecode VMs, and WebAudio DSP. No server, no login — load a tape and break it.
     </p>
   </div>
 
   <!-- Category Filters -->
   <SandboxFilter lang="en" />
 
-  <!-- Sandbox Cards Grid -->
-  <div class="grid grid-cols-1 md:grid-cols-2 gap-8 mb-12" id="sandboxes-grid">
-    {SANDBOX_REGISTRY.map((entry) => {
+  <!-- Bootleg Tapes Grid -->
+  <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-12" id="sandboxes-grid">
+    {SANDBOX_REGISTRY.map((entry, idx) => {
       const slug = entry.slug;
       const sandbox = entry.en;
       const href = `/en/sandboxes/${slug}`;
       return (
-        <div 
-          class="sandbox-card brutal-box p-6 bg-white flex flex-col justify-between border-3 border-black shadow-[6px_6px_0px_0px_#000] transition-all"
+        <article
+          class="sandbox-card zine-card brutal-box p-5 sm:p-6 bg-[#f7f3e8] flex flex-col justify-between border-2 border-[#09090b] relative transition-all group"
           data-toy-category={entry.category}
           data-slug={slug}
         >
-          <div>
-            <div class="flex items-center justify-between mb-3">
-              <span class="text-xs font-black uppercase px-2.5 py-1 bg-[#10b981] text-black border-2 border-black">
-                {sandbox.badge}
-              </span>
-              <span class="text-xs font-mono font-bold text-neutral-400">
-                {entry.year}
-              </span>
+          <div
+            class="absolute top-0 left-0 right-0 h-1.5 border-b-2 border-[#09090b]"
+            style={`background-color: ${entry.accentColor};`}
+          ></div>
+
+          <div class="mt-1.5">
+            <div class="flex items-center justify-between mb-3 font-mono text-[10px] font-black uppercase">
+              <div class="flex items-center gap-1.5">
+                <span class="px-1.5 py-0.5 bg-[#09090b] text-[#d7ff00]">
+                  TAPE //{String(idx + 1).padStart(2, '0')}
+                </span>
+                <span class="px-2 py-0.5 bg-[#ebe4d1] text-[#09090b] border border-[#09090b]">
+                  {sandbox.badge}
+                </span>
+              </div>
+              <span class="text-neutral-600">{entry.year}</span>
             </div>
 
-            <h2 class="text-2xl font-black uppercase tracking-tight mb-1">
-              <a href={href} class="hover:text-[#ff2a85]">
+            <h2 class="text-xl sm:text-2xl font-black uppercase tracking-tight mb-1 group-hover:text-[#ff1e42] transition-colors">
+              <a href={href}>
                 {sandbox.title}
               </a>
             </h2>
-            <div class="text-xs font-mono font-bold text-neutral-500 mb-4">
+            <div class="text-xs font-mono font-bold text-neutral-600 mb-3">
               // {sandbox.subtitle}
             </div>
 
-            <p class="text-xs sm:text-sm font-mono text-neutral-700 leading-relaxed mb-6">
+            <p class="text-xs sm:text-sm font-mono text-[#09090b]/85 leading-relaxed mb-5">
               {sandbox.description}
             </p>
 
             {sandbox.stats && (
-              <div class="grid grid-cols-3 gap-2 p-3 bg-neutral-100 border-2 border-black text-xs font-mono mb-6">
-                {sandbox.stats.map(st => (
+              <div class="grid grid-cols-3 gap-2 p-2.5 bg-[#ebe4d1] border border-[#09090b] text-xs font-mono mb-5">
+                {sandbox.stats.map((st) => (
                   <div>
-                    <span class="text-neutral-500 block text-[9px] uppercase">{st.label}</span>
-                    <span class="font-bold text-black">{st.value}</span>
+                    <span class="text-neutral-600 block text-[9px] uppercase">{st.label}</span>
+                    <span class="font-bold text-[#09090b]">{st.value}</span>
                   </div>
                 ))}
               </div>
             )}
           </div>
 
-          <div class="pt-4 border-t-2 border-black flex items-center justify-between">
+          <div class="pt-4 border-t-2 border-dashed border-[#09090b]/40 flex items-center justify-between gap-2">
             <div class="flex flex-wrap gap-1">
-              {sandbox.tags.map(t => (
-                <span class="text-xs font-mono px-2 py-0.5 bg-neutral-200 border border-black">
+              {sandbox.tags.slice(0, 3).map((t) => (
+                <span class="text-[10px] font-mono px-2 py-0.5 bg-[#ebe4d1] border border-[#09090b]">
                   #{t}
                 </span>
               ))}
             </div>
-            <a href={href} class="brutal-btn py-2 px-5 text-xs bg-[#ffe600] text-black hover:bg-[#ff2a85] hover:text-white">
-              RUN EXPERIMENT →
+            <a href={href} class="zine-btn brutal-btn py-1.5 px-4 text-xs font-mono font-black bg-[#d7ff00] text-[#09090b] hover:bg-[#09090b] hover:text-[#d7ff00] shrink-0">
+              OPEN TAPE →
             </a>
           </div>
-        </div>
+        </article>
       );
     })}
   </div>

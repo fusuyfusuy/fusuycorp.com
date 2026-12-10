@@ -12,8 +12,8 @@ const { lang = 'tr' } = Astro.props;
 <div 
   id="quake-terminal-overlay" 
   transition:persist="quake-terminal-overlay"
-  class="fixed inset-x-0 top-0 z-[99999] bg-[#0c0d10]/95 backdrop-blur-md border-b-4 border-[#ffe600] text-neutral-200 font-mono shadow-[0px_10px_30px_rgba(0,0,0,0.8)] select-none flex flex-col pointer-events-auto transition-all duration-200 overscroll-contain"
-  style="height: 65vh; max-height: 580px; transform: translateY(-100%); display: none;"
+  class="fixed inset-x-0 top-0 z-[99999] bg-[#09090b]/97 backdrop-blur-md border-b-4 border-[#d7ff00] text-neutral-200 font-mono shadow-[0px_10px_30px_rgba(0,0,0,0.85)] select-none flex flex-col pointer-events-auto transition-all duration-200 overscroll-contain"
+  style="height: 68vh; max-height: 600px; transform: translateY(-100%); display: none;"
   data-lang={lang}
   data-theme="cyberpunk"
 >
@@ -21,68 +21,68 @@ const { lang = 'tr' } = Astro.props;
   <div id="terminal-crt-layer" class="pointer-events-none absolute inset-0 z-10 opacity-30 mix-blend-overlay hidden" style="background: linear-gradient(rgba(18, 16, 16, 0) 50%, rgba(0, 0, 0, 0.4) 50%), linear-gradient(90deg, rgba(255, 0, 0, 0.03), rgba(0, 255, 0, 0.01), rgba(0, 0, 255, 0.03)); background-size: 100% 3px, 6px 100%;"></div>
 
   <!-- Terminal Top Bar -->
-  <div class="bg-black text-[#ffe600] px-4 py-2 flex items-center justify-between border-b-2 border-neutral-800 text-xs font-bold shrink-0 select-none z-20">
-    <div class="flex items-center space-x-2.5">
-      <span class="w-2.5 h-2.5 bg-[#ff2a85] inline-block animate-pulse"></span>
-      <span class="tracking-wide">YUSUF.OS // UNIX CLI TERMINAL</span>
-      <span class="text-neutral-500 font-normal hidden md:inline">
-        {lang === 'tr' ? '| "help" yazın | Borular (|), Vim, Less, Pipes desteklenir' : '| Type "help" | Pipes (|), Vim, Less, Pipes supported'}
+  <div class="bg-black text-[#d7ff00] px-3 sm:px-4 py-2 flex items-center justify-between border-b-2 border-neutral-800 text-xs font-bold shrink-0 select-none z-20 gap-2">
+    <div class="flex items-center space-x-2 min-w-0">
+      <span class="w-2 h-2 bg-[#ff1e42] inline-block animate-pulse shrink-0"></span>
+      <span class="tracking-wide truncate">[&gt;_] PIRATE PRESS // SHELL</span>
+      <span class="text-neutral-500 font-normal hidden md:inline truncate">
+        {lang === 'tr' ? '| ls -la | cat .manifesto | verify | remix | rabbithole' : '| ls -la | cat .manifesto | verify | remix | rabbithole'}
       </span>
     </div>
 
-    <!-- Quick Toolbar Controls -->
-    <div class="flex items-center space-x-2 text-[11px]">
+    <!-- Quick Toolbar Controls (Crisp ASCII, zero emoji chrome) -->
+    <div class="flex items-center space-x-1.5 text-[11px] shrink-0">
       <button 
         id="term-difficulty-btn" 
         type="button" 
-        title="Toggle Difficulty Mode (Experienced / New)"
-        class="px-2 py-0.5 border border-[#ff2a85] bg-neutral-900 hover:border-[#ffe600] hover:text-[#ffe600] text-[#ff2a85] font-mono cursor-pointer transition-colors font-bold">
-        💀 EXPERIENCED
+        title="Toggle Difficulty Mode (Raw / New)"
+        class="px-2 py-0.5 border border-[#ff1e42] bg-neutral-900 hover:border-[#d7ff00] hover:text-[#d7ff00] text-[#ff1e42] font-mono cursor-pointer transition-colors font-bold">
+        [&gt;_] RAW
       </button>
 
       <button 
         id="term-sound-btn" 
         type="button" 
         title="Toggle Mechanical Key Sound"
-        class="px-2 py-0.5 border border-neutral-700 bg-neutral-900 hover:border-[#ffe600] hover:text-[#ffe600] text-neutral-300 font-mono cursor-pointer transition-colors">
-        🔊 AUDIO
+        class="px-2 py-0.5 border border-neutral-700 bg-neutral-900 hover:border-[#d7ff00] hover:text-[#d7ff00] text-neutral-300 font-mono cursor-pointer transition-colors">
+        [AUDIO]
       </button>
 
       <button 
         id="term-crt-btn" 
         type="button" 
         title="Toggle CRT Scanlines"
-        class="px-2 py-0.5 border border-neutral-700 bg-neutral-900 hover:border-[#00f0ff] hover:text-[#00f0ff] text-neutral-300 font-mono cursor-pointer transition-colors">
-        📺 CRT
+        class="hidden sm:inline-block px-2 py-0.5 border border-neutral-700 bg-neutral-900 hover:border-[#00f0ff] hover:text-[#00f0ff] text-neutral-300 font-mono cursor-pointer transition-colors">
+        [CRT]
       </button>
 
       <button 
         id="term-fullscreen-btn" 
         type="button" 
         title="Toggle Fullscreen"
-        class="px-2 py-0.5 border border-neutral-700 bg-neutral-900 hover:border-[#10b981] hover:text-[#10b981] text-neutral-300 font-mono cursor-pointer transition-colors">
-        ⛶ FULL
+        class="hidden sm:inline-block px-2 py-0.5 border border-neutral-700 bg-neutral-900 hover:border-[#10b981] hover:text-[#10b981] text-neutral-300 font-mono cursor-pointer transition-colors">
+        [FULL]
       </button>
 
       <button 
         id="close-terminal-btn" 
         type="button" 
-        class="text-white hover:text-[#ff2a85] text-sm font-black px-2 py-0.5 border border-neutral-700 bg-neutral-900 cursor-pointer transition-colors">
-        ✕
+        class="text-white hover:text-[#ff1e42] text-xs font-black px-2 py-0.5 border border-neutral-700 bg-neutral-900 cursor-pointer transition-colors">
+        [X]
       </button>
     </div>
   </div>
 
   <!-- Terminal Output Window -->
-  <div id="terminal-output" class="flex-1 p-4 overflow-y-auto space-y-2 text-xs leading-relaxed font-mono z-20 select-text">
+  <div id="terminal-output" class="flex-1 p-3 sm:p-4 overflow-y-auto space-y-2 text-xs leading-relaxed font-mono z-20 select-text">
     <div id="terminal-welcome-msg">
       <div class="text-[#00f0ff] font-mono leading-relaxed">
         ========================================================================<br/>
-        ⚡ YUSUF.OS // SUBTERRANEAN UNIX ENVIRONMENT (EXPERT HACKER MODE)<br/>
+        [&gt;_] PIRATE PRESS // SUBTERRANEAN UNIX SHELL (RAW MODE)<br/>
         <span class="text-neutral-400">
           {lang === 'tr' 
-            ? 'Doğrudan POSIX kabuğu devrede. Komut kılavuzları için "help", dosya sistemi için "ls", ARG görevi için "rabbithole".'
-            : 'Direct POSIX shell active. Type "help" for commands, "ls" for VFS, "rabbithole" for ARG mission.'
+            ? 'Doğrudan POSIX kabuğu devrede. Komutlar için "help", gizli dosyalar için "ls -la", yerel kanıt için "verify".'
+            : 'Direct POSIX shell active. Type "help" for commands, "ls -la" for dotfiles, "verify" for local SHA-256.'
           }
         </span><br/>
         ========================================================================
@@ -93,14 +93,29 @@ const { lang = 'tr' } = Astro.props;
   <!-- Dynamic Game & Modal Mounting Container (Snake, Less, Vim, Pipes) -->
   <div id="terminal-game-mount" class="px-4 empty:hidden shrink-0 z-20"></div>
 
+  <!-- Tappable Quick-Command Chip Rail (Mobile & Thumb Friendly) -->
+  <div
+    id="terminal-quick-chips"
+    class="border-t border-neutral-800 bg-[#050507] px-3 py-1.5 flex items-center gap-1.5 overflow-x-auto shrink-0 z-20"
+    aria-label="Quick terminal commands"
+  >
+    <button type="button" class="term-chip min-h-[30px] px-2 py-0.5 bg-neutral-900 border border-neutral-700 hover:border-[#d7ff00] hover:text-[#d7ff00] text-neutral-300 text-[11px] font-mono whitespace-nowrap cursor-pointer shrink-0" data-command="ls -la">ls -la</button>
+    <button type="button" class="term-chip min-h-[30px] px-2 py-0.5 bg-neutral-900 border border-[#d7ff00]/60 hover:bg-[#d7ff00] hover:text-black text-[#d7ff00] text-[11px] font-mono whitespace-nowrap cursor-pointer shrink-0" data-command="cat .manifesto">cat .manifesto</button>
+    <button type="button" class="term-chip min-h-[30px] px-2 py-0.5 bg-neutral-900 border border-neutral-700 hover:border-[#00f0ff] hover:text-[#00f0ff] text-neutral-300 text-[11px] font-mono whitespace-nowrap cursor-pointer shrink-0" data-command="cat /etc/truth">cat /etc/truth</button>
+    <button type="button" class="term-chip min-h-[30px] px-2 py-0.5 bg-neutral-900 border border-neutral-700 hover:border-[#d7ff00] hover:text-[#d7ff00] text-neutral-300 text-[11px] font-mono whitespace-nowrap cursor-pointer shrink-0" data-command="verify">verify</button>
+    <button type="button" class="term-chip min-h-[30px] px-2 py-0.5 bg-neutral-900 border border-neutral-700 hover:border-[#00f0ff] hover:text-[#00f0ff] text-neutral-300 text-[11px] font-mono whitespace-nowrap cursor-pointer shrink-0" data-command="remix">remix</button>
+    <button type="button" class="term-chip min-h-[30px] px-2 py-0.5 bg-neutral-900 border border-neutral-700 hover:border-[#ff1e42] hover:text-[#ff1e42] text-neutral-300 text-[11px] font-mono whitespace-nowrap cursor-pointer shrink-0" data-command="invert">invert</button>
+    <button type="button" class="term-chip min-h-[30px] px-2 py-0.5 bg-neutral-900 border border-[#ff1e42]/60 hover:bg-[#ff1e42] hover:text-white text-[#ff1e42] text-[11px] font-mono whitespace-nowrap cursor-pointer shrink-0" data-command="rabbithole">rabbithole</button>
+  </div>
+
   <!-- Terminal Input Bar -->
-  <div id="terminal-input-bar" class="border-t-2 border-neutral-800 bg-[#0c0d10] p-3 flex items-center space-x-2 shrink-0 z-20 transition-opacity duration-150">
-    <span id="terminal-prompt-label" class="text-[#ff2a85] font-black text-xs sm:text-sm whitespace-nowrap">💀 anonymous@quantum-relay:~$</span>
+  <div id="terminal-input-bar" class="border-t-2 border-neutral-800 bg-[#09090b] p-3 flex items-center space-x-2 shrink-0 z-20 transition-opacity duration-150">
+    <span id="terminal-prompt-label" class="text-[#ff1e42] font-black text-xs sm:text-sm whitespace-nowrap">[&gt;_] anon@press:~$</span>
     <input 
       type="text" 
       id="terminal-input" 
-      class="flex-1 bg-transparent border-none text-[#ffe600] font-mono text-xs sm:text-sm focus:outline-none placeholder-neutral-600"
-      placeholder={lang === 'tr' ? "komut yazın... (örn: help, ls, rabbithole, vim)" : "type command... (e.g. help, ls, rabbithole, vim)"}
+      class="flex-1 bg-transparent border-none text-[#d7ff00] font-mono text-xs sm:text-sm focus:outline-none placeholder-neutral-600"
+      placeholder={lang === 'tr' ? "komut yazın... (örn: ls -la, cat .manifesto, verify, remix)" : "type command... (e.g. ls -la, cat .manifesto, verify, remix)"}
       autocomplete="off"
       spellcheck="false"
     />
@@ -215,7 +230,17 @@ const { lang = 'tr' } = Astro.props;
     const tmux = new TmuxManager(overlay, output);
 
     if (typeof localStorage !== 'undefined' && localStorage.getItem('_sys_k_c9')) {
-      promptBadge = '👑';
+      promptBadge = '[ROOT]';
+    }
+
+    // One-time DevTools Console Signal (guarded across ClientRouter swaps)
+    if (!(window as any).__FUSUY_SIGNAL_LOGGED__) {
+      (window as any).__FUSUY_SIGNAL_LOGGED__ = true;
+      console.log(
+        '%c[>_] PIRATE PRESS // VIEW-SOURCE IS THE ORIGINAL OPEN SOURCE\n%c0 trackers · 0 cookies · 0 external hosts · static HTML\nPress ` or run window.fusuyTerminal.open() -> ls -la | cat ~/.manifesto | cat /etc/truth | verify | remix',
+        'background:#09090b;color:#d7ff00;font-weight:900;padding:4px 8px;font-family:monospace;',
+        'color:#00f0ff;font-family:monospace;'
+      );
     }
 
     // Load saved CRT & Sound states
@@ -232,12 +257,12 @@ const { lang = 'tr' } = Astro.props;
     function updateSoundButtonState() {
       if (!soundBtn) return;
       if (terminalSound.enabled) {
-        const ambientTag = terminalSound.ambientType !== 'off' ? ` (${terminalSound.ambientType})` : '';
-        soundBtn.textContent = `🔊 AUDIO${ambientTag}`;
-        soundBtn.classList.add('border-[#ffe600]', 'text-[#ffe600]');
+        const ambientTag = terminalSound.ambientType !== 'off' ? `:${terminalSound.ambientType}` : '';
+        soundBtn.textContent = `[AUDIO${ambientTag}]`;
+        soundBtn.classList.add('border-[#d7ff00]', 'text-[#d7ff00]');
       } else {
-        soundBtn.textContent = '🔇 MUTED';
-        soundBtn.classList.remove('border-[#ffe600]', 'text-[#ffe600]');
+        soundBtn.textContent = '[MUTED]';
+        soundBtn.classList.remove('border-[#d7ff00]', 'text-[#d7ff00]');
       }
     }
 
@@ -765,11 +790,30 @@ const { lang = 'tr' } = Astro.props;
       }
     });
 
-    // Support trigger events
+    // Support trigger events (including locked `punk:open-terminal` contract)
     window.addEventListener('open-terminal', openTerminal);
     window.addEventListener('close-terminal', closeTerminal);
     window.addEventListener('toggle-terminal', toggleTerminal);
     window.addEventListener('toggle-fusuy-terminal', toggleTerminal);
+    window.addEventListener('punk:open-terminal', (e: Event) => {
+      const detail = (e as CustomEvent<{ cmd?: string }>).detail;
+      openTerminal();
+      const cmdToRun = detail?.cmd?.trim();
+      if (cmdToRun && dispatcher) {
+        setTimeout(() => {
+          if (!dispatcher) return;
+          appendOutput(
+            `<div class="text-neutral-400 font-mono"><span class="text-[#d7ff00]">${escapeHtml(promptLabel.textContent || '')}</span> ${escapeHtml(cmdToRun)}</div>`
+          );
+          history.push(cmdToRun);
+          if (history.length > 60) history.shift();
+          dispatcher.execute(cmdToRun);
+          updatePrompt();
+          persistSession();
+          output.scrollTop = output.scrollHeight;
+        }, 120);
+      }
+    });
 
     // Delegate click on any [data-open-terminal]
     document.addEventListener('click', (e) => {

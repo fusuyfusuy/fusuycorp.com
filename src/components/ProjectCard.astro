@@ -10,46 +10,44 @@ interface Props {
 const { project, lang = 'tr' } = Astro.props;
 
 const statusStyles: Record<string, { bg: string; text: string; label: string }> = {
-  live: { bg: "bg-[#10b981]", text: "text-black", label: lang === 'tr' ? "CANLI" : "LIVE" },
-  experimental: { bg: "bg-[#ff2a85]", text: "text-white", label: lang === 'tr' ? "DENEYSEL" : "EXPERIMENTAL" },
-  wip: { bg: "bg-[#ffe600]", text: "text-black", label: lang === 'tr' ? "YAPIMDA" : "IN PROGRESS" },
-  archived: { bg: "bg-neutral-300", text: "text-black", label: lang === 'tr' ? "ARŞİV" : "ARCHIVED" }
+  live: { bg: "bg-[#d7ff00]", text: "text-[#09090b]", label: lang === 'tr' ? "CANLI" : "LIVE" },
+  experimental: { bg: "bg-[#ff1e42]", text: "text-white", label: lang === 'tr' ? "DENEYSEL" : "EXPERIMENTAL" },
+  wip: { bg: "bg-[#00f0ff]", text: "text-[#09090b]", label: lang === 'tr' ? "TEZGAHTA" : "ON BENCH" },
+  archived: { bg: "bg-neutral-300", text: "text-[#09090b]", label: lang === 'tr' ? "ARŞİV" : "ARCHIVED" }
 };
 
 const status = statusStyles[project.status] || statusStyles.live;
 ---
 
-<article 
-  class="project-card brutal-box p-5 sm:p-6 flex flex-col justify-between transition-all duration-150 hover:-translate-y-1 hover:-translate-x-1 hover:shadow-[7px_7px_0px_0px_#0f0f11] relative group"
+<article
+  class="project-card zine-card brutal-box p-5 sm:p-6 bg-[#f7f3e8] flex flex-col justify-between transition-all duration-100 hover:-translate-y-0.5 hover:-translate-x-0.5 relative group"
   data-category={project.category}
   data-tags={project.tags.join(',').toLowerCase()}
   data-title={project.title.toLowerCase()}
 >
-  <!-- Top Accent Stripe -->
-  <div 
-    class="absolute top-0 left-0 right-0 h-2 border-b-2 border-black" 
+  <div
+    class="absolute top-0 left-0 right-0 h-1.5 border-b-2 border-[#09090b]"
     style={`background-color: ${project.accentColor};`}
   ></div>
 
-  <!-- Header Info -->
   <div class="mt-2">
     <div class="flex items-center justify-between gap-2 mb-3">
-      <div class="flex items-center space-x-2">
-        <span class={`text-[10px] font-black uppercase px-2 py-0.5 border border-black ${status.bg} ${status.text}`}>
-          {status.label}
+      <div class="flex items-center gap-1.5 font-mono">
+        <span class={`text-[10px] font-black uppercase px-2 py-0.5 border border-[#09090b] ${status.bg} ${status.text}`}>
+          [{status.label}]
         </span>
         {project.badge && (
-          <span class="text-[10px] font-bold uppercase px-2 py-0.5 bg-neutral-100 text-neutral-800 border border-black">
+          <span class="text-[10px] font-bold uppercase px-2 py-0.5 bg-[#ebe4d1] text-[#09090b] border border-[#09090b]">
             {project.badge}
           </span>
         )}
       </div>
-      <span class="text-xs font-mono font-bold text-neutral-500">
+      <span class="text-[11px] font-mono font-bold text-neutral-600">
         {project.year}
       </span>
     </div>
 
-    <h3 class="text-lg sm:text-xl font-black tracking-tight uppercase group-hover:text-[#ff2a85] transition-colors">
+    <h3 class="text-lg sm:text-xl font-black tracking-tight uppercase group-hover:text-[#ff1e42] transition-colors">
       <a href={project.href} target={project.isExternal ? "_blank" : undefined} rel={project.isExternal ? "noopener noreferrer" : undefined}>
         {project.title}
         {project.isExternal && <span class="inline-block text-xs ml-1 font-mono">↗</span>}
@@ -60,46 +58,42 @@ const status = statusStyles[project.status] || statusStyles.live;
       // {project.subtitle}
     </div>
 
-    <p class="text-xs sm:text-sm text-neutral-700 leading-relaxed mb-4">
+    <p class="text-xs sm:text-sm font-mono text-[#09090b]/85 leading-relaxed mb-4">
       {project.description}
     </p>
 
-    <!-- Stats Matrix if present -->
     {project.stats && project.stats.length > 0 && (
-      <div class="grid grid-cols-2 sm:grid-cols-3 gap-2 mb-4 p-2 bg-neutral-100 border border-black text-[11px] font-mono">
+      <div class="grid grid-cols-2 sm:grid-cols-3 gap-2 mb-4 p-2 bg-[#ebe4d1] border border-[#09090b] text-[11px] font-mono">
         {project.stats.map(st => (
           <div>
-            <span class="text-neutral-500 block text-[9px] uppercase">{st.label}</span>
-            <span class="font-bold text-black">{st.value}</span>
+            <span class="text-neutral-600 block text-[9px] uppercase">{st.label}</span>
+            <span class="font-bold text-[#09090b]">{st.value}</span>
           </div>
         ))}
       </div>
     )}
   </div>
 
-  <!-- Footer Actions & Tags -->
-  <div class="mt-4 pt-4 border-t-2 border-neutral-200 flex flex-col gap-3">
-    <!-- Tag Cloud -->
+  <div class="mt-4 pt-3 border-t-2 border-dashed border-[#09090b]/40 flex flex-col gap-3">
     <div class="flex flex-wrap gap-1.5">
       {project.tags.map(tag => (
-        <span class="text-[10px] font-mono px-1.5 py-0.5 bg-neutral-200 text-neutral-800 border border-neutral-400">
+        <span class="text-[10px] font-mono px-1.5 py-0.5 bg-[#ebe4d1] text-[#09090b] border border-[#09090b]">
           #{tag}
         </span>
       ))}
     </div>
 
-    <!-- Action Buttons -->
-    <div class="flex items-center justify-between gap-2 pt-2">
+    <div class="flex items-center justify-between gap-2 pt-1">
       <a
         href={project.href}
         target={project.isExternal ? "_blank" : undefined}
         rel={project.isExternal ? "noopener noreferrer" : undefined}
-        class="brutal-btn flex-1 py-1.5 px-3 text-xs bg-[#ffe600] text-black hover:bg-[#00f0ff]"
+        class="zine-btn brutal-btn flex-1 py-1.5 px-3 text-xs font-mono font-black bg-[#d7ff00] text-[#09090b] hover:bg-[#09090b] hover:text-[#d7ff00]"
       >
         <span>
-          {project.category === 'sandbox' 
-            ? (lang === 'tr' ? 'KUM HAVUZUNA GİR' : 'ENTER SANDBOX') 
-            : (lang === 'tr' ? 'SİTEYİ AÇ' : 'LAUNCH PROJECT')}
+          {project.category === 'sandbox'
+            ? (lang === 'tr' ? 'KASETİ TAK' : 'OPEN TAPE')
+            : (lang === 'tr' ? 'AÇ' : 'LAUNCH')}
         </span>
         <span class="ml-1 font-mono">{project.isExternal ? '↗' : '→'}</span>
       </a>
@@ -109,11 +103,10 @@ const status = statusStyles[project.status] || statusStyles.live;
           href={project.repoUrl}
           target="_blank"
           rel="noopener noreferrer"
-          class="brutal-btn py-1.5 px-3 text-xs bg-white text-black hover:bg-neutral-100"
+          class="zine-btn brutal-btn py-1.5 px-3 text-xs font-mono font-bold bg-[#f7f3e8] text-[#09090b] hover:bg-[#09090b] hover:text-white"
           title="View Source Repository"
         >
-          <span>SRC</span>
-          <span class="ml-0.5 font-mono">⌥</span>
+          <span>SRC [/]</span>
         </a>
       )}
     </div>

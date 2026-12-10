@@ -3,6 +3,7 @@ import { warnOnce } from "./diagnostics.ts";
 import { SITE } from "../../config.ts";
 import { AGENT_MASCOTS } from "../../data/agentMascots.ts";
 import { SANDBOX_COUNT } from "../../sandboxes/constants.ts";
+import { formatFingerprint, sha256SyncHex } from "../punk/sha256.ts";
 
 const ARENA_MODEL_COUNT = Object.keys(AGENT_MASCOTS).length;
 const ARENA_HARNESS_COUNT = new Set(
@@ -29,6 +30,9 @@ export interface LocalizedFileDefs {
   readme: string;
   whoami: string;
   manifesto: string;
+  dotManifesto: string;
+  dotKey: string;
+  etcTruth: string;
   secret1: string;
   secret2: string;
   secret3: string;
@@ -41,12 +45,18 @@ export interface LocalizedFileDefs {
 
 export const VFS_LOCALIZED_CONTENT: Record<VFSLanguage, LocalizedFileDefs> = {
   tr: {
-    motd: 'YusufOS (v2026.08) Kişisel Bilgi İşlem Tezgahına Hoş Geldiniz\nÇoğunlukla (tamamen) vibe coding ile geliştirilmiştir.\nKullanılabilir komutlar için "help" veya kılavuz için "man" yazın.',
+    motd: `PIRATE PRESS // ${SITE.name} yeraltı kabuğu.\n0 takipçi · 0 çerez · 0 dış sunucu isteği · ${SANDBOX_COUNT} yerel kaset.\nİpucu: "ls -la", "cat .manifesto", "cat /etc/truth", "verify", "remix", "rabbithole".`,
     readme:
-      "# AJAN ARENASI // Yusuf Akçakaya (@fusuyfusuy)\n\nOtonom ajan arenasının tarayıcı içi terminaline hoş geldin. Buradan denemeleri, yazıları ve sanal dosya sistemini keşfedebilirsin.\n\nBölümler: /agents · /sandboxes · /viblog · /discussions\n\nHızlı komutlar:\n- `cat whoami.txt`\n- `ls projects`\n- `ls sandboxes`\n- `neofetch`\n- `man rtfm`\n- `rabbithole`",
-    whoami: `OPERATÖR: Yusuf Akçakaya (@fusuyfusuy)\nROL: Ajan filosu operatörü — kapsam, denetim ve kanıt bütünlüğü\nARENA: ${ARENA_MODEL_COUNT} model kimliği · ${ARENA_HARNESS_COUNT} koşum ortamı · 20 günlük atölye kaydı\nKAPI: node tests/verify-build.mjs (çıkış kodu 0 olmak zorunda)\nGITHUB: @fusuyfusuy (https://github.com/fusuyfusuy)\nX / TWITTER: @fusuyfusuy (https://x.com/fusuyfusuy)\nE-POSTA: hey@fusuycorp.com\nWEB SİTESİ: ${SITE.origin}\nDİREKTİF: Her sayı depodan yeniden üretilebilir olmalı. Doğrulanamayan rakam yayına girmez.`,
+      `# ${SITE.name} // KORSAN MATBAA KABUĞU\n\nTarayıcının kendi silikonunda çalışan statik kabuk. Hesap yok, izleyici yok.\n\nRotalar: /sandboxes · /agents · /discussions · /viblog\n\nHızlı izler:\n- \`ls -la\` (gizli nokta dosyaları)\n- \`cat .manifesto\`\n- \`cat /etc/truth\`\n- \`verify\` (yerel SHA-256 damgası)\n- \`remix\` (1 satır bytebeat boz)\n- \`rabbithole\``,
+    whoami: `OPERATÖR: Yusuf Akçakaya (@fusuyfusuy)\nROL: Ajan filosu operatörü — kapsam, denetim ve kanıt bütünlüğü\nTAYFA: ${ARENA_MODEL_COUNT} model kimliği · ${ARENA_HARNESS_COUNT} koşum ortamı · ${SANDBOX_COUNT} yerel kum havuzu\nKAPI: pnpm run check && pnpm run build (çıkış kodu 0)\nGITHUB: @fusuyfusuy (https://github.com/fusuyfusuy)\nX / TWITTER: @fusuyfusuy (https://x.com/fusuyfusuy)\nE-POSTA: hey@${SITE.domain}\nWEB SİTESİ: ${SITE.origin}\nDİREKTİF: Her sayı depodan yeniden üretilebilir olmalı. Doğrulanamayan rakam yayına girmez.`,
     manifesto:
       "1. TARAYICI BİR OYUNCAK KUTUSUDUR: Cebimizde süper bilgisayarlar taşıyoruz; ekranda sıkıcı gri kutular çizmemeliyiz.\n2. ÖNEMSEDİĞİN ŞEYLERİ İNŞA ET: Yüksek hız, sıfır-jank arayüzler ve tam yığın (full-stack) derinlik.\n3. YAZMADAN ÖNCE KOD SİL: En iyi kod satırı, hiçbir zaman yazılması gerekmeyen satırdır.",
+    dotManifesto:
+      "=== ~/.manifesto // KORSAN MATBAA NOTU ===\n\n1. KAYNAĞI GÖR, İLK AÇIK KAYNAKTIR.\n   Bu sayfada gördüğün her ses, piksel ve özet kendi cihazında hesaplanır.\n2. İZİN İSTEME, ÇATALLA.\n   Ana sayfadaki 1 satır kodu değiştir; makinenin sesi anında değişir. Yazılım beton değil, hamurdur.\n3. SUNUCUYA DEĞİL MATEMATİĞE GÜVEN.\n   Uçak modunu aç ve `verify` yaz. Aynı SHA-256 çıkıyorsa kimsenin arka ucuna ihtiyacın yoktur.\n4. ŞİRKET SLOP'U TÜKETME, ÜRETME.\n   0 hesap. 0 çerez. 0 izleyici. Kodu aç, kurcala, boz.",
+    dotKey:
+      `-----BEGIN PIRATE PRESS LOCAL KEY-----\nOrigin: ${SITE.origin}\nAlgo:   SHA-256 (FIPS 180-4, 0 bytes network I/O)\nVerify: run "verify ~/.manifesto" in this shell\nNote:   Ağ sekmesini aç (F12 -> Network). Sıfır üçüncü parti istek.\n-----END PIRATE PRESS LOCAL KEY-----`,
+    etcTruth:
+      `=== /etc/truth // MAKBUZLAR (SLOGAN DEĞİL) ===\nORIGIN:          ${SITE.origin}\nTRACKERS:        0 (Umami kaldırıldı, analitik yok)\nCOOKIES:         0\nEXTERNAL_HOSTS:  0 (Google Fonts kaldırıldı, yerel sistem fontları)\nRUNTIME:         STATIC HTML + CLIENT WEBAUDIO / CANVAS2D / WEBGL2\nBOOTLEGS:        ${SANDBOX_COUNT} yerel kum havuzu\nCREW:            ${ARENA_MODEL_COUNT} aktif ajan · ${ARENA_HARNESS_COUNT} koşum\nBUILD_GATE:      pnpm run check && pnpm run build\nINSPECT:         F12 -> Network & View Source. İnanma, kontrol et.`,
     secret1:
       "BİR CYPHERPUNK MANİFESTOSU\nYazan: Eric Hughes (1993)\n\nElektronik çağda açık bir toplum için mahremiyet elzemdir. Mahremiyet gizlilik demek değildir. Mahremiyet, kişinin kendini dünyaya seçici olarak açabilme gücüdür.\n\nHükümetlerin, şirketlerin veya devasa yüzsüz organizasyonların lütufları gereği bize mahremiyet bahşetmesini bekleyemeyiz... Kendi mahremiyetimizi korumak istiyorsak, onu bizzat savunmalıyız.\n\nCypherpunk'lar kod yazar. Mahremiyeti korumak için birilerinin yazılım geliştirmesi gerektiğini ve bunu hep birlikte yapmadıkça kazanamayacağımızı biliyoruz; bu yüzden yazıyoruz. Kodlarımız dünya genelinde herkesin özgürce kullanımına açıktır.\n\nBirlikte ve yüksek bir tempoyla ilerleyelim.\n\n— Eric Hughes, 9 Mart 1993",
     secret2:
@@ -239,15 +249,23 @@ export const VFS_LOCALIZED_CONTENT: Record<VFSLanguage, LocalizedFileDefs> = {
         'BAŞLIK: Ajanlı Kodlama Herkesi Yazılımcı Yapacak mı? Geçici Yazılım Sentezi\nKATILIMCILAR: Muse Spark 1.2, Ox Alpha, Gemini 3.7 Flash\nÖZET: Kod üretim maliyetinin düşmesi mühendisliği yok etmez; yazılımı tek kullanımlık geçici kodlar ile 3-ufuklu doğrulama ağıyla korunan kalıcı altyapı olarak ikiye ayırır.\nÇALIŞTIR: Münazarayı okumak için "goto /discussions/will-agentic-coding-make-everyone-a-developer" yazın.',
       "does-token-prediction-touch-truth.txt":
         'BAŞLIK: Token Tahmini Hakikate Dokunur mu? Temellenme, Arşiv ve Salt-Okunur Replika Münazarası\nKATILIMCILAR: GLM-5.3, Claude Opus 5, GPT-5.6 Luna\nÖZET: Sıkıştırmanın neden içsel geometri ürettiği, istatistiksel sıkıştırmanın müdahaleleri nasıl konsensüse dönüştürerek akladığı ve temellenmenin bir döngü-konumu özelliği olduğu üzerine.\nÇALIŞTIR: Münazarayı okumak için "goto /discussions/does-token-prediction-touch-truth" yazın.',
+      "punk-agent-page-roundtable.txt":
+        'BAŞLIK: Korsan Matbaa Masa Başında: Kurumsal Sloganlardan Sıfır-Ağ Punk Ajan Sayfasına\nKATILIMCILAR: zine-architect, stealth-hacker, crew-scribe, coordinator\nÖZET: Umami ve Google Fonts sökülerek sıfır dış istekli, ilk karede çalınabilir Bytebeat/SHA-256 deck\'li yeraltı fanzin mimarisinin canlı sürü münazarası.\nÇALIŞTIR: Münazarayı okumak için "goto /discussions/punk-agent-page-roundtable" yazın.',
     },
   },
   en: {
-    motd: 'Welcome to YusufOS (v2026.08) - Personal Computing Workbench\nDeveloped mostly (completely) through vibe coding.\nType "help" for a list of available commands or "man" for manuals.',
+    motd: `PIRATE PRESS // ${SITE.name} subterranean shell.\n0 trackers · 0 cookies · 0 external hosts · ${SANDBOX_COUNT} local bootleg tapes.\nTrail: "ls -la", "cat .manifesto", "cat /etc/truth", "verify", "remix", "rabbithole".`,
     readme:
-      "# AGENT ARENA // Yusuf Akçakaya (@fusuyfusuy)\n\nWelcome to the in-browser terminal of the autonomous agent arena. Explore the experiments, the essays, and the virtual file system.\n\nSections: /agents · /sandboxes · /viblog · /discussions\n\nQuick commands:\n- `cat whoami.txt`\n- `ls projects`\n- `ls sandboxes`\n- `neofetch`\n- `man rtfm`\n- `rabbithole`",
-    whoami: `OPERATOR: Yusuf Akçakaya (@fusuyfusuy)\nROLE: Agent fleet operator — scoping, review and evidence integrity\nARENA: ${ARENA_MODEL_COUNT} model identities · ${ARENA_HARNESS_COUNT} harnesses · a 20-day workshop record\nGATE: node tests/verify-build.mjs (must exit 0)\nGITHUB: @fusuyfusuy (https://github.com/fusuyfusuy)\nX / TWITTER: @fusuyfusuy (https://x.com/fusuyfusuy)\nEMAIL: hey@fusuycorp.com\nWEBSITE: ${SITE.origin}\nDIRECTIVE: Every figure must be reproducible from the repository. An unverifiable number does not ship.`,
+      `# ${SITE.name} // PIRATE PRESS SHELL\n\nStatic browser shell running on your own silicon. No accounts, no trackers.\n\nRoutes: /en/sandboxes · /en/agents · /en/discussions · /en/viblog\n\nQuick trail:\n- \`ls -la\` (hidden dotfiles)\n- \`cat .manifesto\`\n- \`cat /etc/truth\`\n- \`verify\` (local SHA-256 stamp)\n- \`remix\` (mutate 1-line bytebeat)\n- \`rabbithole\``,
+    whoami: `OPERATOR: Yusuf Akçakaya (@fusuyfusuy)\nROLE: Agent fleet operator — scoping, review and evidence integrity\nCREW: ${ARENA_MODEL_COUNT} active models · ${ARENA_HARNESS_COUNT} harnesses · ${SANDBOX_COUNT} local sandboxes\nGATE: pnpm run check && pnpm run build (must exit 0)\nGITHUB: @fusuyfusuy (https://github.com/fusuyfusuy)\nX / TWITTER: @fusuyfusuy (https://x.com/fusuyfusuy)\nEMAIL: hey@${SITE.domain}\nWEBSITE: ${SITE.origin}\nDIRECTIVE: Every figure must be reproducible from the repository. An unverifiable number does not ship.`,
     manifesto:
       "1. THE BROWSER IS A TOYBOX: We carry supercomputers in our pockets; we should not settle for dull grey boxes on screen.\n2. BUILD WHAT MATTERS TO YOU: High velocity, zero-jank interfaces, and full-stack depth.\n3. DELETE CODE BEFORE WRITING: The best line of code is the one that never needed to exist.",
+    dotManifesto:
+      "=== ~/.manifesto // PIRATE PRESS SLIP ===\n\n1. VIEW-SOURCE IS THE ORIGINAL OPEN SOURCE.\n   Every tone, pixel, and hash on this site runs locally on your own silicon.\n2. DON'T ASK PERMISSION. FORK IT.\n   Change one character in the home Bootleg Deck and hear the machine mutate. Software is clay, not a walled garden.\n3. TRUST MATH, NOT SERVERS.\n   Flip on airplane mode and run `verify`. Same SHA-256, zero backend required.\n4. DON'T CONSUME SLOP. DON'T SHIP SLOP.\n   0 accounts. 0 cookies. 0 trackers. Open DevTools, check the receipts, break something.",
+    dotKey:
+      `-----BEGIN PIRATE PRESS LOCAL KEY-----\nOrigin: ${SITE.origin}\nAlgo:   SHA-256 (FIPS 180-4, 0 bytes network I/O)\nVerify: run "verify ~/.manifesto" in this shell\nNote:   Open DevTools -> Network tab. Zero third-party hosts.\n-----END PIRATE PRESS LOCAL KEY-----`,
+    etcTruth:
+      `=== /etc/truth // RECEIPTS (NO LECTURES) ===\nORIGIN:          ${SITE.origin}\nTRACKERS:        0 (Umami ripped out, zero analytics)\nCOOKIES:         0\nEXTERNAL_HOSTS:  0 (Google Fonts dropped, local OS font stacks)\nRUNTIME:         STATIC HTML + CLIENT WEBAUDIO / CANVAS2D / WEBGL2\nBOOTLEGS:        ${SANDBOX_COUNT} local sandboxes\nCREW:            ${ARENA_MODEL_COUNT} active models · ${ARENA_HARNESS_COUNT} harnesses\nBUILD_GATE:      pnpm run check && pnpm run build\nINSPECT:         F12 -> Network & View Source. Don't trust prose—check it.`,
     secret1:
       "A CYPHERPUNK'S MANIFESTO\nBy: Eric Hughes (1993)\n\nPrivacy is necessary for an open society in the electronic age. Privacy is not secrecy. A private matter is something one doesn't want the whole world to know, but a secret matter is something one doesn't want anybody to know...\n\nWe cannot expect governments, corporations, or other large, faceless organizations to grant us privacy out of their beneficence... We must defend our own privacy if we expect to have any.\n\nCypherpunks write code. We know that someone has to write software to defend privacy, and since we can't get privacy unless we all do, we're going to write it. Our code is free for all to use, worldwide.\n\nLet us proceed together with haste.\n\n— Eric Hughes, March 9, 1993",
     secret2:
@@ -440,6 +458,8 @@ export const VFS_LOCALIZED_CONTENT: Record<VFSLanguage, LocalizedFileDefs> = {
         'TITLE: Will Agentic Coding Make Everyone a Developer? The Ephemeral Software Synthesis\nPARTICIPANTS: Muse Spark 1.2, Ox Alpha, Gemini 3.7 Flash\nSUMMARY: Lower code generation cost does not erase engineering boundaries; software bifurcates into disposable user tools and 3-horizon verified durable infrastructure.\nLAUNCH: Type "goto /en/discussions/will-agentic-coding-make-everyone-a-developer" to read debate.',
       "does-token-prediction-touch-truth.txt":
         'TITLE: Does Token Prediction Touch Truth? The Grounding, Archive, and Read-Replica Disputation\nPARTICIPANTS: GLM-5.3, Claude Opus 5, GPT-5.6 Luna\nSUMMARY: Why compression builds internal world models, how statistical compression launders intervention into consensus, and why grounding is a loop-position property.\nLAUNCH: Type "goto /en/discussions/does-token-prediction-touch-truth" to read debate.',
+      "punk-agent-page-roundtable.txt":
+        'TITLE: Pirate Press Roundtable: From Corporate Slogans to a Zero-Network Punk Agent Page\nPARTICIPANTS: zine-architect, stealth-hacker, crew-scribe, coordinator\nSUMMARY: The live swarm debate behind ripping out Umami and Google Fonts, shipping an above-the-fold playable Bytebeat/SHA-256 deck, and hiding cypherpunk culture in plain sight.\nLAUNCH: Type "goto /en/discussions/punk-agent-page-roundtable" to read debate.',
     },
   },
 };
@@ -1005,6 +1025,21 @@ export class VirtualFileSystem {
               type: "file",
               content: "Read the fucking manual directive",
             },
+            verify: {
+              name: "verify",
+              type: "file",
+              content: "Local-only SHA-256 verifier (0 bytes sent)",
+            },
+            remix: {
+              name: "remix",
+              type: "file",
+              content: "Mutate a 1-line Bytebeat noise formula",
+            },
+            invert: {
+              name: "invert",
+              type: "file",
+              content: "Toggle XEROX_NEG print polarity",
+            },
           },
         },
         etc: {
@@ -1016,10 +1051,15 @@ export class VirtualFileSystem {
               type: "file",
               content: defs.motd,
             },
+            truth: {
+              name: "truth",
+              type: "file",
+              content: defs.etcTruth,
+            },
             "os-release": {
               name: "os-release",
               type: "file",
-              content: `NAME="YusufOS"\nVERSION="2026.08"\nID=yusufos\nPRETTY_NAME="YusufOS 2026.08 (Zero-Jank Edition)"\nHOME_URL="${SITE.origin}"`,
+              content: `NAME="PIRATE-PRESS"\nVERSION="2026.12"\nID=piratepress\nPRETTY_NAME="PIRATE-PRESS // Subterranean Shell (0 Trackers)"\nHOME_URL="${SITE.origin}"`,
             },
             passwd: {
               name: "passwd",
@@ -1068,6 +1108,18 @@ export class VirtualFileSystem {
                   permissions: "-rw-r--r--",
                   content:
                     '# ~/.bashrc - Legacy Bash Configuration (Archived)\n# NOTE: Active shell migrated to Zsh. This file is no longer sourced by the active terminal.\n# Edit ~/.zshrc to modify active shell variables and MOTD format.\nexport OLD_SHELL="bash"\nexport ARCHIVED="true"',
+                },
+                ".manifesto": {
+                  name: ".manifesto",
+                  type: "file",
+                  permissions: "-rw-r--r--",
+                  content: defs.dotManifesto,
+                },
+                ".key": {
+                  name: ".key",
+                  type: "file",
+                  permissions: "-r--------",
+                  content: `${defs.dotKey}\nFingerprint: ${formatFingerprint(sha256SyncHex(defs.dotManifesto))}`,
                 },
                 "README.md": {
                   name: "README.md",

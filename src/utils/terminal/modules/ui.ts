@@ -12,6 +12,7 @@ import {
   type SciFiIdentity,
 } from "../identities.ts";
 import { RABBITHOLE_STORAGE_KEYS } from "../rabbithole.ts";
+import { formatFingerprint, sha256SyncHex } from "../../punk/sha256.ts";
 
 export const uiCommands: CommandDef[] = [
   {
@@ -434,10 +435,9 @@ export const uiCommands: CommandDef[] = [
         localStorage.getItem(RABBITHOLE_STORAGE_KEYS.RABBITHOLE_CLEARED) ===
           "true";
       const clearance = isRoot
-        ? "👑 [MATRIX ROOT CLEARANCE]"
-        : ctx?.env?.CLEARANCE || "⚡ [NETRUNNER CLASS-3]";
+        ? "[ROOT CLEARANCE]"
+        : ctx?.env?.CLEARANCE || "[NETRUNNER CLASS-3]";
       const universe = ctx?.env?.UNIVERSE || "Sci-Fi";
-      const universeIcon = ctx?.env?.UNIVERSE_ICON || "⚡";
       const homeworld = ctx?.env?.HOMEWORLD || "Subterranean Sector";
       const threatRating =
         ctx?.env?.THREAT_RATING || "Class-3 Active Netrunner";
@@ -448,31 +448,35 @@ export const uiCommands: CommandDef[] = [
         .split(",")
         .map((s) => s.trim())
         .filter(Boolean);
+      const sessionFp = formatFingerprint(
+        sha256SyncHex(`${user}:${token}:${host}`),
+      );
 
       const html = `
 <div class="p-3.5 bg-black border-2 border-[#00f0ff] text-neutral-200 font-mono text-xs space-y-2.5 my-1 shadow-[0_0_20px_rgba(0,240,255,0.18)] select-text">
   <div class="flex items-center justify-between border-b border-neutral-800 pb-2">
     <div class="flex items-center space-x-2">
-      <span class="text-base select-none">${universeIcon}</span>
+      <span class="text-xs text-[#d7ff00] font-black select-none">[ID]</span>
       <span class="font-black text-sm text-[#00f0ff] uppercase tracking-wide">${escapeHtml(user)}</span>
       <span class="text-[11px] text-neutral-400">// ${escapeHtml(alias)}</span>
     </div>
     <div class="flex items-center space-x-1.5">
       <span class="text-[10px] bg-neutral-900 text-[#10b981] border border-neutral-700 px-1.5 py-0.5 font-bold uppercase">${escapeHtml(universe)}</span>
-      <span class="text-[10px] ${isRoot ? "bg-[#ffe600] text-black" : "bg-neutral-900 text-[#ffe600] border border-[#ffe600]/40"} px-2 py-0.5 font-bold uppercase">${escapeHtml(clearance)}</span>
+      <span class="text-[10px] ${isRoot ? "bg-[#d7ff00] text-black" : "bg-neutral-900 text-[#d7ff00] border border-[#d7ff00]/40"} px-2 py-0.5 font-bold uppercase">${escapeHtml(clearance)}</span>
     </div>
   </div>
 
-  <div class="p-2 bg-neutral-950/80 border-l-2 border-[#ffe600] text-neutral-300 italic text-[11px] font-mono leading-relaxed">
+  <div class="p-2 bg-neutral-950/80 border-l-2 border-[#d7ff00] text-neutral-300 italic text-[11px] font-mono leading-relaxed">
     "${escapeHtml(quote)}"
   </div>
 
   <div class="grid grid-cols-1 sm:grid-cols-2 gap-x-4 gap-y-1.5 text-[11px] text-neutral-300 pt-0.5">
-    <div><span class="text-neutral-500">Crypto Token:</span> <span class="text-[#ff2a85] font-bold font-mono">${escapeHtml(token)}</span></div>
+    <div><span class="text-neutral-500">Crypto Token:</span> <span class="text-[#ff1e42] font-bold font-mono">${escapeHtml(token)}</span></div>
     <div><span class="text-neutral-500">Identity:</span> <span class="text-white">uid=${escapeHtml(uid)}(${escapeHtml(user)}) gid=${escapeHtml(gid)}(${escapeHtml(group)})</span></div>
+    <div class="sm:col-span-2"><span class="text-neutral-500">Session SHA-256:</span> <span class="text-[#d7ff00] font-bold font-mono">${escapeHtml(sessionFp)}</span></div>
     <div><span class="text-neutral-500">Homeworld:</span> <span class="text-neutral-200">${escapeHtml(homeworld)}</span></div>
     <div><span class="text-neutral-500">Grid Node:</span> <span class="text-white">${escapeHtml(host)}</span></div>
-    <div><span class="text-neutral-500">Neural Link:</span> <span class="text-[#ffe600]">${escapeHtml(neuralLink)}</span></div>
+    <div><span class="text-neutral-500">Neural Link:</span> <span class="text-[#d7ff00]">${escapeHtml(neuralLink)}</span></div>
     <div><span class="text-neutral-500">Threat Rating:</span> <span class="text-[#00f0ff] font-semibold">${escapeHtml(threatRating)}</span></div>
     <div><span class="text-neutral-500">Specialty:</span> <span class="text-neutral-300">${escapeHtml(specialty)}</span></div>
     <div><span class="text-neutral-500">Security Groups:</span> <span class="text-[#00f0ff]">${escapeHtml(groups)}</span></div>
@@ -481,13 +485,13 @@ export const uiCommands: CommandDef[] = [
   <div class="border-t border-neutral-900 pt-2 space-y-1">
     <div class="text-[10px] text-neutral-500 font-bold uppercase">Equipped Inventory:</div>
     <div class="flex flex-wrap gap-1.5">
-      ${invItems.map((item) => `<span class="px-2 py-0.5 bg-neutral-900 border border-neutral-700 text-neutral-200 text-[10px] rounded flex items-center space-x-1 font-mono"><span>📦</span><span>${escapeHtml(item)}</span></span>`).join("")}
+      ${invItems.map((item) => `<span class="px-2 py-0.5 bg-neutral-900 border border-neutral-700 text-neutral-200 text-[10px] flex items-center space-x-1 font-mono"><span>[*]</span><span>${escapeHtml(item)}</span></span>`).join("")}
     </div>
   </div>
 </div>`;
       return {
         html,
-        rawText: `[${universe}] ${user} [${token}] - ${alias}`,
+        rawText: `[${universe}] ${user} [${token}] FP:${sessionFp} - ${alias}`,
         exitCode: 0,
       };
     },
