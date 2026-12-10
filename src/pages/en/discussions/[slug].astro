@@ -125,6 +125,7 @@ const hasJudges = judges.length > 0;
         {data.participants.map((p, idx) => (
           <div class="p-3 border-2 border-[var(--border-color)] bg-[var(--paper)] flex items-start space-x-3 relative overflow-hidden">
             <div
+              data-bright-surface="true"
               class="px-2 py-1 flex items-center justify-center font-black text-xs border-2 border-[#09090b] text-[#09090b] shrink-0"
               style={`background-color: ${p.accentColor || '#d7ff00'};`}
             >
@@ -496,6 +497,7 @@ const hasJudges = judges.length > 0;
           const turnPhase = slugPhases[turnNum] || (isJudge ? `OFFICIAL JUDGE BALLOT #${judgeIdx}` : `TURN ${turnNumPadded}`);
 
           const cardHeader = document.createElement('div');
+          cardHeader.dataset.brightSurface = 'true';
           cardHeader.className = 'p-4 border-b-2 border-[var(--border-color)] flex flex-wrap items-center justify-between gap-3 text-[#09090b]';
           cardHeader.style.backgroundColor = headerBg;
 
