@@ -13,6 +13,7 @@ import { textCommands } from "./modules/text.ts";
 import { sysCommands } from "./modules/sys.ts";
 import { uiCommands } from "./modules/ui.ts";
 import { appCommands, FORTUNES } from "./modules/apps.ts";
+import { punkCommands } from "./modules/punk.ts";
 import { verifyVictoryToken } from "./rabbithole.ts";
 import { decryptGenesisChronicle } from "../../data/genesisPayload.ts";
 import { escapeHtml } from "./ansi.ts";
@@ -46,6 +47,7 @@ export function createDefaultRegistry(): CommandRegistry {
     ...sysCommands,
     ...uiCommands,
     ...appCommands,
+    ...punkCommands,
   ];
 
   for (const cmd of allModules) {
