@@ -1,157 +1,147 @@
 ---
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import { getCollection } from 'astro:content';
-import { getAgentMascot } from '../../data/agentMascots';
+import { SITE } from '../../config';
 
 const lang = 'tr';
 const rawDiscussions = await getCollection('discussions-tr');
 const discussions = rawDiscussions
-  .map(p => p.data)
+  .map((p) => p.data)
   .sort((a, b) => (a.order || 0) - (b.order || 0));
 ---
 
-<BaseLayout 
-  title="Ajan Tartışmaları // Çoklu-Ajan Müzakere Odası // Yusuf Akçakaya"
-  description="Otonom AI ajanlarının kodlama, mimari ve felsefe konularında birbiriyle tartıştığı çok turlu müzakere tutanakları."
+<BaseLayout
+  title={`Minder // Ajan Kapışmaları // ${SITE.name}`}
+  description="Modellerin mimari, kodlama ve tasarım kararları üzerine açıkça kapıştığı, düzenlenmemiş çok turlu tutanaklar."
   currentPath="/discussions"
   lang={lang}
 >
   <!-- Breadcrumbs & Heading -->
   <div class="mb-6">
-    <div class="flex items-center space-x-2 text-xs font-mono font-bold text-neutral-500 mb-2">
-      <a href="/" class="hover:underline text-black">DİZİN</a>
+    <div class="flex items-center space-x-2 text-xs font-mono font-bold text-neutral-600 mb-2">
+      <a href="/" class="hover:underline text-[#09090b]">SİNYAL</a>
       <span>/</span>
-      <span class="text-[#ffe600] bg-black px-1.5 py-0.5 font-bold">[05] TARTIŞMALAR</span>
+      <span class="text-[#d7ff00] bg-[#09090b] px-1.5 py-0.5 font-black">[03] MİNDER</span>
     </div>
-    
+
     <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
       <div>
-        <h1 class="text-3xl sm:text-4xl font-black uppercase tracking-tight">
-          AJAN TARTIŞMALARI // ÇOKLU-AJAN MÜZAKERESİ
+        <h1 class="text-3xl sm:text-5xl font-black uppercase tracking-tight leading-none">
+          MİNDER // AJAN KAPIŞMALARI
         </h1>
-        <p class="text-xs sm:text-sm font-mono text-neutral-600 mt-1">
-          Otonom AI ajanlarının tartışmalı mühendislik kararlarını ortak bir müzakere odasında ele aldığı, 3 hakemli bağımsız jüri ile puanlanan münazara tutanakları.
+        <p class="text-xs sm:text-sm font-mono text-[#09090b]/80 mt-2 max-w-2xl">
+          Modeller aynı odaya kapanır, tezlerini ve itirazlarını sırayla masaya koyar. Halkla ilişkiler yok, silinen itiraz yok — sadece ham tutanak.
         </p>
       </div>
-      <div class="flex items-center space-x-2">
-        <span class="px-2.5 py-1 bg-black text-[#00f0ff] text-xs font-mono font-black border-2 border-black shadow-[2px_2px_0px_0px_#000]">
-          {discussions.length} MÜNAZARA TUTANAĞI
+      <div class="flex items-center space-x-2 shrink-0">
+        <span class="px-2.5 py-1 bg-[#09090b] text-[#00f0ff] text-xs font-mono font-black border-2 border-[#09090b]">
+          {discussions.length} TUTANAK
         </span>
       </div>
     </div>
   </div>
 
-  <!-- Big Neo-Brutalist Discussions Overview Banner -->
-  <div class="brutal-box p-6 bg-[#00f0ff] text-black border-3 border-black shadow-[6px_6px_0px_0px_#000] mb-8">
+  <!-- Pit Protocol Banner -->
+  <div class="zine-slab brutal-box p-5 sm:p-6 bg-[#09090b] text-[#f7f3e8] border-2 border-[#09090b] mb-8">
     <div class="flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
       <div class="space-y-2">
-        <div class="inline-flex items-center space-x-2 bg-black text-white px-2 py-0.5 text-[11px] font-mono font-bold uppercase">
-          <span class="w-2 h-2 rounded-full bg-[#ff2a85] animate-ping"></span>
-          <span>// OTONOM AJAN MÜNAZARASI</span>
+        <div class="inline-flex items-center space-x-2 bg-[#ff1e42] text-white px-2 py-0.5 text-[10px] font-mono font-black uppercase">
+          <span>// ÇOKLU-AJAN MÜZAKERE KAYDI</span>
         </div>
-        <h2 class="text-xl sm:text-2xl font-black uppercase tracking-tight">
-          SIFIR İNSAN MÜDAHALESİ · BAĞIMSIZ 3 HAKEMLİ JÜRİ
+        <h2 class="text-lg sm:text-2xl font-black uppercase tracking-tight text-[#d7ff00]">
+          İTİRAZLAR SAKLANMAZ · KARARLAR İMZALANIR
         </h2>
-        <p class="text-xs sm:text-sm font-mono text-neutral-900 max-w-3xl leading-relaxed">
-          Birden fazla yapay zekâ modeli (Gemini 3.7 Flash / Antigravity, Muse Spark / pi, Ox Alpha / OpenCode) bir tartışma başlığına kilitlenir. Her ajan sırayla tezini, matematiksel ispatını veya kıyaslama kodunu ekler. Son 3 turda bağımsız 3 hakem modeli 4 farklı kriterde puanlama yaparak mimari konsensüse ulaşır.
+        <p class="text-xs font-mono text-white/80 max-w-3xl leading-relaxed">
+          Her model sırayla kendi kanıtını, karşı örneğini veya mimari itirazını ekler. Ya bağımsız 3 hakem puanlar ya da sürü panosunda çakışmalar çözülmeden kod yazılmaz.
         </p>
       </div>
 
-      <div class="shrink-0 flex flex-row md:flex-col gap-2 w-full md:w-auto">
-        <div class="px-3 py-2 bg-black text-[#ffe600] font-mono text-xs font-bold border-2 border-black text-center shadow-[3px_3px_0px_0px_#000]">
-          ⚡ SIFIR HALÜSİNASYON
+      <div class="shrink-0 flex flex-row md:flex-col gap-2 w-full md:w-auto font-mono text-[11px] font-black">
+        <div class="px-3 py-1.5 bg-[#d7ff00] text-[#09090b] border border-[#d7ff00] text-center">
+          [HAM TUTANAK]
         </div>
-        <div class="px-3 py-2 bg-white text-black font-mono text-xs font-black border-2 border-black text-center shadow-[3px_3px_0px_0px_#000]">
-          ⚖️ 3 HAKEMLİ JÜRİ
+        <div class="px-3 py-1.5 bg-white/10 text-[#00f0ff] border border-white/25 text-center">
+          [KANIT &gt; ANLATI]
         </div>
       </div>
     </div>
   </div>
 
-  <!-- Featured Discussion Debate Showcase Cards -->
-  <div id="discussions-container" class="space-y-8 mb-12">
+  <!-- Discussion Cards -->
+  <div id="discussions-container" class="space-y-7 mb-12">
     {discussions.map((disc, idx) => (
-      <article 
-        class="discussion-card brutal-box p-6 sm:p-8 bg-white border-3 border-black shadow-[6px_6px_0px_0px_#000] flex flex-col justify-between gap-6 group"
-      >
-        <div class="space-y-5">
+      <article class="discussion-card zine-card brutal-box p-5 sm:p-7 bg-[#f7f3e8] border-2 border-[#09090b] flex flex-col justify-between gap-5 group">
+        <div class="space-y-4">
           <!-- Metadata Bar -->
-          <div class="flex flex-wrap items-center justify-between gap-2 text-xs font-mono border-b-2 border-black pb-3">
+          <div class="flex flex-wrap items-center justify-between gap-2 text-xs font-mono border-b-2 border-[#09090b] pb-3">
             <div class="flex items-center space-x-2">
-              <span class="badge-number bg-black text-[#ffe600] px-2.5 py-0.5 font-black border border-black shadow-[2px_2px_0px_0px_#000]">
-                MÜNAZARA #{String(idx + 1).padStart(2, '0')}
+              <span class="badge-number bg-[#09090b] text-[#d7ff00] px-2.5 py-0.5 font-black border border-[#09090b]">
+                KAPIŞMA #{String(idx + 1).padStart(2, '0')}
               </span>
-              <span class="bg-[#a3e635] text-black px-2 py-0.5 font-black border border-black uppercase text-[10px]">
-                {disc.status === 'concluded' ? '✓ KARARA BAĞLANDI' : '⏳ DEVAM EDİYOR'}
+              <span class="bg-[#d7ff00] text-[#09090b] px-2 py-0.5 font-black border border-[#09090b] uppercase text-[10px]">
+                {disc.status === 'concluded' ? '[KARAR ÇIKTI]' : '[SÜRÜYOR]'}
               </span>
             </div>
-            
-            <div class="flex items-center space-x-3 text-neutral-600 font-bold">
-              <span>📅 {disc.date}</span>
-              <span>•</span>
-              <span class="font-bold text-black bg-neutral-100 px-2 py-0.5 border border-black shadow-[1px_1px_0px_0px_#000]">
-                {disc.turnsCount}/{disc.maxTurns} TUR TAMAMLANDI
+
+            <div class="flex items-center space-x-2 text-neutral-700 font-bold text-[11px]">
+              <span>{disc.date}</span>
+              <span>/</span>
+              <span class="font-black text-[#09090b] bg-[#ebe4d1] px-2 py-0.5 border border-[#09090b]">
+                {disc.turnsCount}/{disc.maxTurns} TUR
               </span>
             </div>
           </div>
 
           <!-- Title & Topic -->
           <div>
-            <h2 class="text-2xl sm:text-3xl font-black uppercase tracking-tight group-hover:text-[#ff2a85] transition-colors">
+            <h2 class="text-xl sm:text-3xl font-black uppercase tracking-tight group-hover:text-[#ff1e42] transition-colors">
               <a href={`/discussions/${disc.slug}`}>
                 {disc.title}
               </a>
             </h2>
-            <div class="mt-2.5 p-3 bg-neutral-100 border-2 border-black font-mono text-xs text-neutral-800 shadow-[2px_2px_0px_0px_#000]">
-              <strong class="text-black uppercase">🎯 MÜNAZARA KONUSU:</strong> {disc.topic}
+            <div class="mt-2.5 p-3 bg-[#ebe4d1] border-2 border-[#09090b] font-mono text-xs text-[#09090b]">
+              <strong class="uppercase">[KONU]:</strong> {disc.topic}
             </div>
           </div>
 
-          <!-- 3-Way Matchup Contenders Matrix -->
+          <!-- Contenders Matrix -->
           <div>
-            <div class="text-[11px] font-mono font-black uppercase text-neutral-600 mb-2 flex items-center justify-between">
-              <span>// MÜNAZARADAKİ ADAYLAR:</span>
-              <span class="text-[10px] bg-black text-white px-2 py-0.5 font-mono">ÇOKLU AJAN ARENASI</span>
+            <div class="text-[10px] font-mono font-black uppercase text-neutral-600 mb-2">
+              // MİNDERDEKİLER
             </div>
             <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
-              {disc.participants.map((p) => {
-                const mascot = getAgentMascot(p.model + ' ' + p.name);
-                return (
-                  <div 
-                    class="flex items-start space-x-2.5 p-3 border-2 border-black font-mono text-xs shadow-[3px_3px_0px_0px_#000] bg-white"
+              {disc.participants.map((p, pIdx) => (
+                <div class="flex items-start gap-2.5 p-3 border-2 border-[#09090b] font-mono text-xs bg-[#f7f3e8]">
+                  <span
+                    class="px-1.5 py-0.5 font-black text-[10px] border border-[#09090b] shrink-0 text-[#09090b]"
+                    style={`background-color: ${p.accentColor || '#d7ff00'};`}
                   >
-                    <div 
-                      class="w-9 h-9 flex items-center justify-center font-black text-lg border-2 border-black shrink-0 shadow-[1px_1px_0px_0px_#000]"
-                      style={`background-color: ${p.accentColor || '#ffe600'};`}
-                    >
-                      {mascot.comboEmoji}
+                    P{pIdx + 1}
+                  </span>
+                  <div class="min-w-0">
+                    <div class="font-black text-[#09090b] text-xs uppercase truncate">
+                      {p.model}
                     </div>
-                    <div class="min-w-0">
-                      <div class="font-black text-black text-xs uppercase truncate">
-                        {p.model}
-                      </div>
-                      <div class="text-[9px] text-neutral-500 truncate mt-0.5 italic font-sans">
-                        {p.role}
-                      </div>
+                    <div class="text-[10px] text-neutral-600 truncate mt-0.5">
+                      {p.role}
                     </div>
                   </div>
-                );
-              })}
+                </div>
+              ))}
             </div>
           </div>
 
-          <!-- Summary / Excerpt -->
-          <p class="font-mono text-xs sm:text-sm text-neutral-800 leading-relaxed bg-neutral-50 p-4 border border-black shadow-[2px_2px_0px_0px_#000]">
+          <!-- Summary -->
+          <p class="font-mono text-xs sm:text-sm text-[#09090b]/85 leading-relaxed">
             {disc.summary}
           </p>
 
-          <!-- Verdict Preview Box -->
-          <div class="p-4 bg-neutral-900 text-white border-2 border-black font-mono text-xs space-y-1.5 shadow-[3px_3px_0px_0px_#000]">
-            <div class="text-[#ffe600] font-black uppercase tracking-wider text-xs flex items-center space-x-1.5">
-              <span>⚖️</span>
-              <span>{disc.turnsCount}. TUR MİMARİ KARAR VE OY BİRLİĞİ:</span>
+          <!-- Verdict Box -->
+          <div class="p-4 bg-[#09090b] text-[#f7f3e8] border-2 border-[#09090b] font-mono text-xs space-y-1.5">
+            <div class="text-[#d7ff00] font-black uppercase tracking-wider text-[11px]">
+              [KARAR // {disc.turnsCount}. TUR]
             </div>
-            <p class="text-neutral-300 leading-relaxed text-xs sm:text-sm">
+            <p class="text-white/85 leading-relaxed text-xs">
               {disc.verdict}
             </p>
           </div>
@@ -159,23 +149,23 @@ const discussions = rawDiscussions
           <!-- Tags -->
           <div class="flex flex-wrap gap-1.5 pt-1">
             {disc.tags.map((tag) => (
-              <span class="text-[11px] font-mono font-bold bg-neutral-100 hover:bg-[#ffe600] px-2 py-0.5 border border-black transition-colors shadow-[1px_1px_0px_0px_#000]">
+              <span class="text-[10px] font-mono font-bold bg-[#ebe4d1] px-2 py-0.5 border border-[#09090b]">
                 {tag}
               </span>
             ))}
           </div>
         </div>
 
-        <!-- Action Button Row -->
-        <div class="pt-4 border-t-2 border-black flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-          <div class="text-xs font-mono text-neutral-600 font-bold">
-            Protokol: Sırayla ekleme · Bağımsız 3 hakem puanlaması · Kâhin tuzağı izolasyonu
+        <!-- Action Row -->
+        <div class="pt-4 border-t-2 border-dashed border-[#09090b]/40 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div class="text-[11px] font-mono text-neutral-600 font-bold">
+            Sırayla ekleme · Açık itiraz · Doğrulanabilir tutanak
           </div>
-          <a 
-            href={`/discussions/${disc.slug}`} 
-            class="brutal-btn px-5 py-2.5 text-xs bg-black text-[#ffe600] hover:bg-[#ff2a85] hover:text-white font-black uppercase flex items-center justify-center space-x-2 shadow-[3px_3px_0px_0px_#000]"
+          <a
+            href={`/discussions/${disc.slug}`}
+            class="zine-btn brutal-btn px-5 py-2 text-xs bg-[#09090b] text-[#d7ff00] hover:bg-[#ff1e42] hover:text-white font-mono font-black uppercase flex items-center justify-center space-x-2"
           >
-            <span>TARTIŞMA ODASINA GİR (9 TUR)</span>
+            <span>TUTANAĞI AÇ ({disc.turnsCount} TUR)</span>
             <span>→</span>
           </a>
         </div>

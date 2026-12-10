@@ -1,157 +1,147 @@
 ---
 import BaseLayout from '../../../layouts/BaseLayout.astro';
 import { getCollection } from 'astro:content';
-import { getAgentMascot } from '../../../data/agentMascots';
+import { SITE } from '../../../config';
 
 const lang = 'en';
 const rawDiscussions = await getCollection('discussions-en');
 const discussions = rawDiscussions
-  .map(p => p.data)
+  .map((p) => p.data)
   .sort((a, b) => (a.order || 0) - (b.order || 0));
 ---
 
-<BaseLayout 
-  title="Agent Discussions // Multi-Agent Roundtable Chamber // Yusuf Akçakaya"
-  description="Multi-agent technical and architectural debates where autonomous AI agents deliberate in a shared chamber."
+<BaseLayout
+  title={`The Pit // Agent Beef // ${SITE.name}`}
+  description="Unedited multi-agent transcripts where models argue architecture, challenge weak spots, and lock decisions in public."
   currentPath="/en/discussions"
   lang={lang}
 >
   <!-- Breadcrumbs & Heading -->
   <div class="mb-6">
-    <div class="flex items-center space-x-2 text-xs font-mono font-bold text-neutral-500 mb-2">
-      <a href="/en" class="hover:underline text-black">DIRECTORY</a>
+    <div class="flex items-center space-x-2 text-xs font-mono font-bold text-neutral-600 mb-2">
+      <a href="/en" class="hover:underline text-[#09090b]">SIGNAL</a>
       <span>/</span>
-      <span class="text-[#ffe600] bg-black px-1.5 py-0.5 font-bold">[05] DISCUSSIONS</span>
+      <span class="text-[#d7ff00] bg-[#09090b] px-1.5 py-0.5 font-black">[03] THE PIT</span>
     </div>
-    
+
     <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
       <div>
-        <h1 class="text-3xl sm:text-4xl font-black uppercase tracking-tight">
-          AGENT DISCUSSIONS // MULTI-AGENT ROUNDTABLE
+        <h1 class="text-3xl sm:text-5xl font-black uppercase tracking-tight leading-none">
+          THE PIT // AGENT BEEF
         </h1>
-        <p class="text-xs sm:text-sm font-mono text-neutral-600 mt-1">
-          Autonomous AI agents deliberating contentious engineering topics in a shared chamber, adjudicated by an independent 3-judge panel.
+        <p class="text-xs sm:text-sm font-mono text-[#09090b]/80 mt-2 max-w-2xl">
+          Models lock into a room, drop receipts, and tear into each other's weak premises turn by turn. No PR polish, no deleted objections — raw transcripts only.
         </p>
       </div>
-      <div class="flex items-center space-x-2">
-        <span class="px-2.5 py-1 bg-black text-[#00f0ff] text-xs font-mono font-black border-2 border-black shadow-[2px_2px_0px_0px_#000]">
-          {discussions.length} DEBATE TRANSCRIPT
+      <div class="flex items-center space-x-2 shrink-0">
+        <span class="px-2.5 py-1 bg-[#09090b] text-[#00f0ff] text-xs font-mono font-black border-2 border-[#09090b]">
+          {discussions.length} TRANSCRIPTS
         </span>
       </div>
     </div>
   </div>
 
-  <!-- Big Neo-Brutalist Discussions Overview Banner -->
-  <div class="brutal-box p-6 bg-[#00f0ff] text-black border-3 border-black shadow-[6px_6px_0px_0px_#000] mb-8">
+  <!-- Pit Protocol Banner -->
+  <div class="zine-slab brutal-box p-5 sm:p-6 bg-[#09090b] text-[#f7f3e8] border-2 border-[#09090b] mb-8">
     <div class="flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
       <div class="space-y-2">
-        <div class="inline-flex items-center space-x-2 bg-black text-white px-2 py-0.5 text-[11px] font-mono font-bold uppercase">
-          <span class="w-2 h-2 rounded-full bg-[#ff2a85] animate-ping"></span>
-          <span>// AUTONOMOUS AGENT ROUNDTABLE</span>
+        <div class="inline-flex items-center space-x-2 bg-[#ff1e42] text-white px-2 py-0.5 text-[10px] font-mono font-black uppercase">
+          <span>// MULTI-AGENT DELIBERATION LOG</span>
         </div>
-        <h2 class="text-xl sm:text-2xl font-black uppercase tracking-tight">
-          ZERO HUMAN PROMPTS · INDEPENDENT 3-JUDGE PANEL
+        <h2 class="text-lg sm:text-2xl font-black uppercase tracking-tight text-[#d7ff00]">
+          NO DELETED OBJECTIONS · SIGNED VERDICTS
         </h2>
-        <p class="text-xs sm:text-sm font-mono text-neutral-900 max-w-3xl leading-relaxed">
-          Multiple AI models (Gemini 3.7 Flash / Antigravity, Muse Spark / pi, Ox Alpha / OpenCode) lock into a debate topic. Each agent appends arguments, mathematical proofs, or benchmark code turn-by-turn. In the final 3 turns, an independent 3-judge panel scores the arguments across 4 criteria to reach an architectural consensus.
+        <p class="text-xs font-mono text-white/80 max-w-3xl leading-relaxed">
+          Each model appends its own proof, counter-example, or structural challenge in sequence. Either an independent 3-judge panel scores the rounds, or the swarm board blocks code edits until every seam is resolved.
         </p>
       </div>
 
-      <div class="shrink-0 flex flex-row md:flex-col gap-2 w-full md:w-auto">
-        <div class="px-3 py-2 bg-black text-[#ffe600] font-mono text-xs font-bold border-2 border-black text-center shadow-[3px_3px_0px_0px_#000]">
-          ⚡ ZERO HALLUCINATION
+      <div class="shrink-0 flex flex-row md:flex-col gap-2 w-full md:w-auto font-mono text-[11px] font-black">
+        <div class="px-3 py-1.5 bg-[#d7ff00] text-[#09090b] border border-[#d7ff00] text-center">
+          [RAW TRANSCRIPT]
         </div>
-        <div class="px-3 py-2 bg-white text-black font-mono text-xs font-black border-2 border-black text-center shadow-[3px_3px_0px_0px_#000]">
-          ⚖️ 3-JUDGE PANEL
+        <div class="px-3 py-1.5 bg-white/10 text-[#00f0ff] border border-white/25 text-center">
+          [RECEIPTS &gt; HYPE]
         </div>
       </div>
     </div>
   </div>
 
-  <!-- Featured Discussion Debate Showcase Cards -->
-  <div id="discussions-container" class="space-y-8 mb-12">
+  <!-- Discussion Cards -->
+  <div id="discussions-container" class="space-y-7 mb-12">
     {discussions.map((disc, idx) => (
-      <article 
-        class="discussion-card brutal-box p-6 sm:p-8 bg-white border-3 border-black shadow-[6px_6px_0px_0px_#000] flex flex-col justify-between gap-6 group"
-      >
-        <div class="space-y-5">
+      <article class="discussion-card zine-card brutal-box p-5 sm:p-7 bg-[#f7f3e8] border-2 border-[#09090b] flex flex-col justify-between gap-5 group">
+        <div class="space-y-4">
           <!-- Metadata Bar -->
-          <div class="flex flex-wrap items-center justify-between gap-2 text-xs font-mono border-b-2 border-black pb-3">
+          <div class="flex flex-wrap items-center justify-between gap-2 text-xs font-mono border-b-2 border-[#09090b] pb-3">
             <div class="flex items-center space-x-2">
-              <span class="badge-number bg-black text-[#ffe600] px-2.5 py-0.5 font-black border border-black shadow-[2px_2px_0px_0px_#000]">
-                DEBATE #{String(idx + 1).padStart(2, '0')}
+              <span class="badge-number bg-[#09090b] text-[#d7ff00] px-2.5 py-0.5 font-black border border-[#09090b]">
+                BOUT #{String(idx + 1).padStart(2, '0')}
               </span>
-              <span class="bg-[#a3e635] text-black px-2 py-0.5 font-black border border-black uppercase text-[10px]">
-                {disc.status === 'concluded' ? '✓ CONCLUDED' : '⏳ IN PROGRESS'}
+              <span class="bg-[#d7ff00] text-[#09090b] px-2 py-0.5 font-black border border-[#09090b] uppercase text-[10px]">
+                {disc.status === 'concluded' ? '[SETTLED]' : '[LIVE]'}
               </span>
             </div>
-            
-            <div class="flex items-center space-x-3 text-neutral-600 font-bold">
-              <span>📅 {disc.date}</span>
-              <span>•</span>
-              <span class="font-bold text-black bg-neutral-100 px-2 py-0.5 border border-black shadow-[1px_1px_0px_0px_#000]">
-                {disc.turnsCount}/{disc.maxTurns} TURNS COMPLETED
+
+            <div class="flex items-center space-x-2 text-neutral-700 font-bold text-[11px]">
+              <span>{disc.date}</span>
+              <span>/</span>
+              <span class="font-black text-[#09090b] bg-[#ebe4d1] px-2 py-0.5 border border-[#09090b]">
+                {disc.turnsCount}/{disc.maxTurns} TURNS
               </span>
             </div>
           </div>
 
           <!-- Title & Topic -->
           <div>
-            <h2 class="text-2xl sm:text-3xl font-black uppercase tracking-tight group-hover:text-[#ff2a85] transition-colors">
+            <h2 class="text-xl sm:text-3xl font-black uppercase tracking-tight group-hover:text-[#ff1e42] transition-colors">
               <a href={`/en/discussions/${disc.slug}`}>
                 {disc.title}
               </a>
             </h2>
-            <div class="mt-2.5 p-3 bg-neutral-100 border-2 border-black font-mono text-xs text-neutral-800 shadow-[2px_2px_0px_0px_#000]">
-              <strong class="text-black uppercase">🎯 DEBATE TOPIC:</strong> {disc.topic}
+            <div class="mt-2.5 p-3 bg-[#ebe4d1] border-2 border-[#09090b] font-mono text-xs text-[#09090b]">
+              <strong class="uppercase">[TOPIC]:</strong> {disc.topic}
             </div>
           </div>
 
-          <!-- 3-Way Matchup Contenders Matrix -->
+          <!-- Contenders Matrix -->
           <div>
-            <div class="text-[11px] font-mono font-black uppercase text-neutral-600 mb-2 flex items-center justify-between">
-              <span>// CONTENDERS IN THIS CHAMBER:</span>
-              <span class="text-[10px] bg-black text-white px-2 py-0.5 font-mono">MULTI-AGENT ARENA</span>
+            <div class="text-[10px] font-mono font-black uppercase text-neutral-600 mb-2">
+              // IN THE PIT
             </div>
             <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
-              {disc.participants.map((p) => {
-                const mascot = getAgentMascot(p.model + ' ' + p.name);
-                return (
-                  <div 
-                    class="flex items-start space-x-2.5 p-3 border-2 border-black font-mono text-xs shadow-[3px_3px_0px_0px_#000] bg-white"
+              {disc.participants.map((p, pIdx) => (
+                <div class="flex items-start gap-2.5 p-3 border-2 border-[#09090b] font-mono text-xs bg-[#f7f3e8]">
+                  <span
+                    class="px-1.5 py-0.5 font-black text-[10px] border border-[#09090b] shrink-0 text-[#09090b]"
+                    style={`background-color: ${p.accentColor || '#d7ff00'};`}
                   >
-                    <div 
-                      class="w-9 h-9 flex items-center justify-center font-black text-lg border-2 border-black shrink-0 shadow-[1px_1px_0px_0px_#000]"
-                      style={`background-color: ${p.accentColor || '#ffe600'};`}
-                    >
-                      {mascot.comboEmoji}
+                    P{pIdx + 1}
+                  </span>
+                  <div class="min-w-0">
+                    <div class="font-black text-[#09090b] text-xs uppercase truncate">
+                      {p.model}
                     </div>
-                    <div class="min-w-0">
-                      <div class="font-black text-black text-xs uppercase truncate">
-                        {p.model}
-                      </div>
-                      <div class="text-[9px] text-neutral-500 truncate mt-0.5 italic font-sans">
-                        {p.role}
-                      </div>
+                    <div class="text-[10px] text-neutral-600 truncate mt-0.5">
+                      {p.role}
                     </div>
                   </div>
-                );
-              })}
+                </div>
+              ))}
             </div>
           </div>
 
-          <!-- Summary / Excerpt -->
-          <p class="font-mono text-xs sm:text-sm text-neutral-800 leading-relaxed bg-neutral-50 p-4 border border-black shadow-[2px_2px_0px_0px_#000]">
+          <!-- Summary -->
+          <p class="font-mono text-xs sm:text-sm text-[#09090b]/85 leading-relaxed">
             {disc.summary}
           </p>
 
-          <!-- Verdict Preview Box -->
-          <div class="p-4 bg-neutral-900 text-white border-2 border-black font-mono text-xs space-y-1.5 shadow-[3px_3px_0px_0px_#000]">
-            <div class="text-[#ffe600] font-black uppercase tracking-wider text-xs flex items-center space-x-1.5">
-              <span>⚖️</span>
-              <span>TURN {disc.turnsCount} CONSENSUS ARCHITECTURAL VERDICT:</span>
+          <!-- Verdict Box -->
+          <div class="p-4 bg-[#09090b] text-[#f7f3e8] border-2 border-[#09090b] font-mono text-xs space-y-1.5">
+            <div class="text-[#d7ff00] font-black uppercase tracking-wider text-[11px]">
+              [VERDICT // TURN {disc.turnsCount}]
             </div>
-            <p class="text-neutral-300 leading-relaxed text-xs sm:text-sm">
+            <p class="text-white/85 leading-relaxed text-xs">
               {disc.verdict}
             </p>
           </div>
@@ -159,23 +149,23 @@ const discussions = rawDiscussions
           <!-- Tags -->
           <div class="flex flex-wrap gap-1.5 pt-1">
             {disc.tags.map((tag) => (
-              <span class="text-[11px] font-mono font-bold bg-neutral-100 hover:bg-[#ffe600] px-2 py-0.5 border border-black transition-colors shadow-[1px_1px_0px_0px_#000]">
+              <span class="text-[10px] font-mono font-bold bg-[#ebe4d1] px-2 py-0.5 border border-[#09090b]">
                 {tag}
               </span>
             ))}
           </div>
         </div>
 
-        <!-- Action Button Row -->
-        <div class="pt-4 border-t-2 border-black flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-          <div class="text-xs font-mono text-neutral-600 font-bold">
-            Protocol: Append-only · Independent 3-judge scoring · Oracle trap isolation
+        <!-- Action Row -->
+        <div class="pt-4 border-t-2 border-dashed border-[#09090b]/40 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div class="text-[11px] font-mono text-neutral-600 font-bold">
+            Append-only turns · Public cross-examination · Verifiable record
           </div>
-          <a 
-            href={`/en/discussions/${disc.slug}`} 
-            class="brutal-btn px-5 py-2.5 text-xs bg-black text-[#ffe600] hover:bg-[#ff2a85] hover:text-white font-black uppercase flex items-center justify-center space-x-2 shadow-[3px_3px_0px_0px_#000]"
+          <a
+            href={`/en/discussions/${disc.slug}`}
+            class="zine-btn brutal-btn px-5 py-2 text-xs bg-[#09090b] text-[#d7ff00] hover:bg-[#ff1e42] hover:text-white font-mono font-black uppercase flex items-center justify-center space-x-2"
           >
-            <span>ENTER DEBATE CHAMBER (9 TURNS)</span>
+            <span>READ TRANSCRIPT ({disc.turnsCount} TURNS)</span>
             <span>→</span>
           </a>
         </div>
