@@ -26,7 +26,6 @@ import {
   type SciFiIdentity,
 } from "./identities.ts";
 import { setTerminalDifficulty } from "./difficulty.ts";
-import { globalTour } from "../tour.ts";
 
 export type {
   CommandContext,
@@ -99,7 +98,6 @@ export function carryIdentityEnv(
 // (Theme rides in the terminal session, which reset flows clear separately.)
 export function clearTerminalOwnedStorage(): void {
   setTerminalDifficulty("experienced");
-  globalTour.reset();
   if (typeof localStorage !== "undefined") {
     try {
       localStorage.removeItem("yusuf_terminal_crt");

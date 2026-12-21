@@ -7,7 +7,6 @@ import {
   DIFFICULTY_CONFIGS,
   type TerminalDifficulty
 } from '../difficulty.ts';
-import { globalTour, launchGuidedTour } from '../../tour.ts';
 
 export const coreCommands: CommandDef[] = [
   {
@@ -588,38 +587,45 @@ export const coreCommands: CommandDef[] = [
   {
     name: 'tour',
     aliases: ['guide', 'rehber', 'intro'],
-    description: 'Launch the interactive 8-step visual guided tour of the website',
+    description: 'Print the 10-world museum floor plan and jump commands',
     man: {
-      name: "tour / guide / rehber - interactive visual guided tour",
-      synopsis: "tour [reset | start]",
-      desc: "Launches the visual guided tour of the website, walking through navigation, sandboxes, particle physics, chiptune synth, viblogs, terminal, and whoami.",
-      examples: ["tour", "tour reset"]
+      name: "tour / guide / rehber - 10-world colliding-era museum floor plan",
+      synopsis: "tour",
+      desc: "Prints the floor plan of all 7 homepage art wings and 4 inner-route visual universes with direct `goto` navigation commands.",
+      examples: ["tour", "rehber"]
     },
-    execute: (args, ctx) => {
+    execute: (_args, ctx) => {
       const lang = ctx?.vfs?.lang || 'tr';
       const isTr = lang === 'tr';
-      const sub = (args[0] || '').toLowerCase().trim();
-
-      if (typeof window !== 'undefined') {
-        if (sub === 'reset') {
-          globalTour.reset();
-        }
-        window.dispatchEvent(new CustomEvent('close-terminal'));
-        setTimeout(() => {
-          launchGuidedTour(0, isTr ? 'tr' : 'en');
-        }, 300);
-      }
+      const prefix = isTr ? '' : '/en';
+      const heading = isTr
+        ? 'ÇARPIŞAN ÇAĞLAR MÜZESİ // KAT PLANI (10 SANAT DÜNYASI)'
+        : 'CURATED MUSEUM OF COLLIDING ERAS // FLOOR PLAN (10 ART WORLDS)';
+      const rows = isTr
+        ? [
+            ['WING 01–07', `${prefix || '/'}`, 'Punk Zine → Y2K Krom → Bauhaus → Barok → CRT 1984 → Risograph → Siyanotip'],
+            ['HALL 02', `${prefix}/sandboxes`, 'Outrun Atari Salonu — 33 yerel Canvas2D/WebGL2/WebAudio kaseti'],
+            ['CABINET 03', `${prefix}/agents`, 'Altın Varak Nadire Kabinesi — aktif model & koşum defteri'],
+            ['RING 04', `${prefix}/discussions`, 'Konstrüktivist Dövüş Ringi — otonom münazara tutanakları'],
+            ['RISO 05', `${prefix}/viblog`, 'Risograph Gazete Bayii — dondurulmuş 42 eski sayı'],
+          ]
+        : [
+            ['WING 01–07', `${prefix || '/'}`, 'Punk Zine → Y2K Chrome → Bauhaus → Baroque → CRT 1984 → Risograph → Blueprint'],
+            ['HALL 02', `${prefix}/sandboxes`, 'Outrun Arcade Hall — 33 local Canvas2D/WebGL2/WebAudio cartridges'],
+            ['CABINET 03', `${prefix}/agents`, 'Illuminated Baroque Cabinet — active models & harness ledger'],
+            ['RING 04', `${prefix}/discussions`, 'Constructivist Fight Ring — autonomous debate transcripts'],
+            ['RISO 05', `${prefix}/viblog`, 'Risograph Newsstand — 42 frozen back-issue essays'],
+          ];
+      const rowsHtml = rows
+        .map(
+          ([code, route, desc]) =>
+            `<div class="flex flex-wrap gap-2"><span class="text-[#d7ff00] font-black">${escapeHtml(code)}</span><span class="text-[#00f0ff]">goto ${escapeHtml(route)}</span><span class="text-neutral-300">— ${escapeHtml(desc)}</span></div>`
+        )
+        .join('');
 
       return {
-        html: `
-<div class="p-2.5 bg-neutral-900 border border-[#ffe600] font-mono text-xs space-y-1 my-1">
-  <div class="text-[#ffe600] font-bold flex items-center space-x-1.5">
-    <span>🚀</span>
-    <span>${isTr ? 'Görsel Rehber Tur Başlatılıyor...' : 'Launching Visual Guided Tour...'}</span>
-  </div>
-  <div class="text-neutral-300 text-[11px]">${isTr ? 'Terminal arka plana alınıyor, lütfen açılan tur kartını takip edin.' : 'Terminal minimizing, please follow the guided tour card on screen.'}</div>
-</div>`,
-        rawText: "Launching visual guided tour...",
+        html: `<div class="p-2.5 bg-neutral-900 border border-[#ffe600] font-mono text-xs space-y-1.5 my-1"><div class="text-[#ffe600] font-black">${escapeHtml(heading)}</div>${rowsHtml}</div>`,
+        rawText: rows.map(([c, r, d]) => `${c}  goto ${r}  — ${d}`).join('\n'),
         exitCode: 0
       };
     }

@@ -5,7 +5,6 @@ import { SCI_FI_IDENTITIES, DEFAULT_HOSTNAME } from "../identities.ts";
 import { parseCliArgs } from "../parser.ts";
 import { getTerminalI18n } from "../i18n.ts";
 import { setTerminalDifficulty } from "../difficulty.ts";
-import { globalTour } from "../../tour.ts";
 import { warnOnce } from "../diagnostics.ts";
 
 export const sysCommands: CommandDef[] = [
@@ -576,9 +575,8 @@ MiB Mem :  16384.0 total,  12140.0 free,   3240.0 used,   1004.0 buff/cache
           la: "ls -a",
           cls: "clear",
         };
-        // Mirror CommandDispatcher.reset(): difficulty to experienced, tour + CRT cleared.
+        // Mirror CommandDispatcher.reset(): difficulty to experienced, CRT cleared.
         setTerminalDifficulty("experienced");
-        globalTour.reset();
         if (typeof localStorage !== "undefined") {
           try {
             localStorage.removeItem("yusuf_terminal_crt");

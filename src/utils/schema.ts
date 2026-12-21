@@ -9,7 +9,7 @@ export const SITE_URL = SITE.origin;
 export function getOperatorSchema(lang: Locale = "tr") {
   const p = profiles[lang] || profiles.tr;
   const sameAs = p.socials
-    .filter((s) => !s.url.startsWith("mailto:"))
+    .filter((s) => !s.url.startsWith("mailto:") && !/^https?:\/\/(?:www\.)?(?:x|twitter)\.com\//i.test(s.url))
     .map((s) => s.url);
 
   return {
