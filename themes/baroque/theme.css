@@ -1,0 +1,2751 @@
+/* ==========================================================================
+   baroque — Full CSS Zen Garden Theme (Antwerp Folio Press, c. 1640)
+   Sources: Plantin-Moretus / Rubens portico title pages, van Dyck Iconography,
+            Bernini Solomonic columns, copperplate intaglio hatching.
+   Palette: Laid paper (#EFE4CC), plate tone (#E6D8BA), black ink (#241A12),
+            rubric red (#8B1E17), sepia (#5A4632), ochre tie-back (#A4813D).
+   Zero remote URLs. Zero rounded boxes. Zero blurred shadows. Zero faux italic.
+   ========================================================================== */
+
+@font-face {
+  font-family: "Baroque Garamond";
+  src: url("fonts/CormorantGaramond.woff2") format("woff2");
+  font-weight: 300 700;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Baroque SC";
+  src: url("fonts/CormorantSC-Regular.woff2") format("woff2");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Baroque SC";
+  src: url("fonts/CormorantSC-Bold.woff2") format("woff2");
+  font-weight: 700;
+  font-style: normal;
+  font-display: swap;
+}
+
+@keyframes baroque-drape {
+  from {
+    transform: scaleX(2.4);
+  }
+  to {
+    transform: scaleX(1);
+  }
+}
+
+[data-theme="baroque"] {
+  /* --- Palette & Typography Tokens --- */
+  --b-paper: #EFE4CC;
+  --b-tone: #E6D8BA;
+  --b-ink: #241A12;
+  --b-rubric: #8B1E17;
+  --b-sepia: #5A4632;
+  --b-ochre: #A4813D;
+  --b-edge: #C9B48C;
+
+  --b-serif: "Baroque Garamond", Georgia, "Times New Roman", serif;
+  --b-sc: "Baroque SC", "Baroque Garamond", Georgia, serif;
+  --b-mono: ui-monospace, "Cascadia Mono", "Courier New", monospace;
+
+  --b-bevel: inset 2px 2px 0 rgba(255, 250, 235, 0.72), inset -2px -2px 0 rgba(90, 70, 50, 0.22);
+  --b-double-bottom: 0 4px 0 -2px var(--b-paper), 0 5px 0 -2px var(--b-ink);
+  --b-hatch-x:
+    repeating-linear-gradient(45deg, rgba(36, 26, 18, 0.28) 0 0.7px, transparent 0.7px 5px),
+    repeating-linear-gradient(-45deg, rgba(36, 26, 18, 0.28) 0 0.7px, transparent 0.7px 5px);
+  --b-hatch-d:
+    repeating-linear-gradient(-38deg, rgba(36, 26, 18, 0.16) 0 0.7px, transparent 0.7px 4.5px);
+  --b-hatch-h:
+    repeating-linear-gradient(0deg, rgba(36, 26, 18, 0.05) 0 1px, transparent 1px 4px);
+
+  /* --- Engraved Inline SVG Ornaments (percent-encoded xmlns, zero braces) --- */
+
+  /* 1. Entablature & broken segmental pediment with cartouche & dentils */
+  --b-svg-entab: url("data:image/svg+xml,%3Csvg xmlns='http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg' viewBox='0 0 1200 132' preserveAspectRatio='none'%3E%3Cdefs%3E%3Cpattern id='h' width='4' height='3' patternUnits='userSpaceOnUse'%3E%3Cpath d='M0 1.5h4' stroke='%23241A12' stroke-width='.55' opacity='.5'/%3E%3C/pattern%3E%3Cpattern id='d' width='5' height='5' patternUnits='userSpaceOnUse' patternTransform='rotate(-38)'%3E%3Cpath d='M0 2.5h5' stroke='%23241A12' stroke-width='.7' opacity='.55'/%3E%3C/pattern%3E%3C/defs%3E%3Cg fill='none' stroke='%23241A12' stroke-width='1.5'%3E%3Cpath d='M32 132V116H1168V132'/%3E%3Cpath d='M24 116V106H1176V116' fill='url(%23h)'/%3E%3Cpath d='M20 106V74H1180V106'/%3E%3Cpath d='M20 78H1180'/%3E%3Cpath d='M12 74H1188V64H12Z'/%3E%3Cpath d='M12 64C180 60 360 22 522 14V26C372 34 200 68 52 64' fill='url(%23d)'/%3E%3Cpath d='M1188 64C1020 60 840 22 678 14V26C828 34 1000 68 1148 64' fill='url(%23d)'/%3E%3Ccircle cx='522' cy='20' r='8' fill='%23EFE4CC'/%3E%3Ccircle cx='678' cy='20' r='8' fill='%23EFE4CC'/%3E%3Cpath d='M550 62C550 24 568 6 600 3C632 6 650 24 650 62C638 70 562 70 550 62Z' fill='%23EFE4CC' stroke-width='2'/%3E%3Cpath d='M558 59C558 28 573 12 600 9C627 12 642 28 642 59' stroke-width='.8'/%3E%3Cpath d='M600 18L594 36L600 54L606 36Z' fill='%238B1E17' stroke='none'/%3E%3Cpath d='M584 36L596 30L596 42ZM616 36L604 30L604 42Z' fill='%238B1E17' stroke='none'/%3E%3Cpath d='M40 70H1160' stroke-dasharray='12 12' stroke-width='8'/%3E%3Cpath d='M360 90C348 78 326 78 320 90C316 98 330 100 331 92 M840 90C852 78 874 78 880 90C884 98 870 100 869 92' stroke-width='1.3'/%3E%3Ccircle cx='600' cy='92' r='4' fill='%238B1E17' stroke='none'/%3E%3Cpath d='M450 92H582 M618 92H750' stroke-width='1'/%3E%3C/g%3E%3C/svg%3E");
+
+  /* 2. Solomonic twisted column (capital, vine spiral shaft, cross-hatched plinth) */
+  --b-svg-col: url("data:image/svg+xml,%3Csvg xmlns='http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg' viewBox='0 0 80 560' preserveAspectRatio='none'%3E%3Cdefs%3E%3Cpattern id='hh' width='4' height='3' patternUnits='userSpaceOnUse'%3E%3Cpath d='M0 1.5h4' stroke='%23241A12' stroke-width='.55' opacity='.5'/%3E%3C/pattern%3E%3Cpattern id='hx' width='5' height='5' patternUnits='userSpaceOnUse' patternTransform='rotate(45)'%3E%3Cpath d='M0 2.5h5M2.5 0v5' stroke='%23241A12' stroke-width='.6' opacity='.5'/%3E%3C/pattern%3E%3C/defs%3E%3Cg fill='none' stroke='%23241A12' stroke-width='1.3' vector-effect='non-scaling-stroke'%3E%3Crect x='6' y='8' width='68' height='10' fill='%23EFE4CC'/%3E%3Cpath d='M10 18h60M14 22h52'/%3E%3Cpath d='M18 24C18 52 22 66 26 78H54C58 66 62 52 62 24Z' fill='%23EFE4CC'/%3E%3Cpath d='M18 26c-12 0-14 14-4 14c6 0 6-8 1-8M62 26c12 0 14 14 4 14c-6 0-6-8-1-8'/%3E%3Cpath d='M26 74C30 56 34 46 40 34C46 46 50 56 54 74'/%3E%3Cpath d='M26 80Q18 100 26 120Q34 140 26 160Q18 180 26 200Q34 220 26 240Q18 260 26 280Q34 300 26 320Q18 340 26 360Q34 380 26 400Q18 420 26 440Q34 460 26 480Q18 500 26 516H54Q46 500 54 480Q62 460 54 440Q46 420 54 400Q62 380 54 360Q46 340 54 320Q62 300 54 280Q46 260 54 240Q62 220 54 200Q46 180 54 160Q62 140 54 120Q46 100 54 80Z' fill='url(%23hh)'/%3E%3Cpath d='M23 96C34 114 48 112 57 128M23 136C34 154 48 152 57 168M23 176C34 194 48 192 57 208M23 216C34 234 48 232 57 248M23 256C34 274 48 272 57 288M23 296C34 314 48 312 57 328M23 336C34 354 48 352 57 368M23 376C34 394 48 392 57 408M23 416C34 434 48 432 57 448M23 456C34 474 48 472 57 488'/%3E%3Cellipse cx='40' cy='112' rx='3' ry='6' transform='rotate(-32 40 112)' fill='%23241A12'/%3E%3Cellipse cx='42' cy='192' rx='3' ry='6' transform='rotate(32 42 192)' fill='%23241A12'/%3E%3Cellipse cx='38' cy='272' rx='3' ry='6' transform='rotate(-32 38 272)' fill='%23241A12'/%3E%3Cellipse cx='42' cy='352' rx='3' ry='6' transform='rotate(32 42 352)' fill='%23241A12'/%3E%3Cellipse cx='38' cy='432' rx='3' ry='6' transform='rotate(-32 38 432)' fill='%23241A12'/%3E%3Crect x='14' y='518' width='52' height='8' fill='%23EFE4CC'/%3E%3Cellipse cx='40' cy='532' rx='28' ry='5' fill='%23EFE4CC'/%3E%3Crect x='6' y='537' width='68' height='21' fill='url(%23hx)'/%3E%3C/g%3E%3C/svg%3E");
+
+  /* 3. Hatched rubric-red theatre drapes with ochre (#A4813D) tie-backs */
+  --b-svg-drape-l: url("data:image/svg+xml,%3Csvg xmlns='http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg' viewBox='0 0 200 260'%3E%3Cdefs%3E%3Cpattern id='r' width='4' height='4' patternUnits='userSpaceOnUse' patternTransform='rotate(-30)'%3E%3Cpath d='M0 2h4' stroke='%235E120D' stroke-width='1.1'/%3E%3C/pattern%3E%3C/defs%3E%3Cpath d='M0 0H200C170 30 120 40 96 60C70 110 60 170 74 250C40 236 18 200 0 176Z' fill='%238B1E17'/%3E%3Cpath d='M0 0H200C170 30 120 40 96 60C70 110 60 170 74 250C40 236 18 200 0 176Z' fill='url(%23r)'/%3E%3Cpath d='M40 8C60 60 50 140 40 210M80 14C96 50 80 120 72 200M120 26C110 40 100 52 96 60' fill='none' stroke='%233A0C08' stroke-width='1.4'/%3E%3Cpath d='M60 168q20 -8 34 6q-14 10 -34 -6z' fill='%23A4813D' stroke='%23241A12' stroke-width='1.2'/%3E%3C/svg%3E");
+  --b-svg-drape-r: url("data:image/svg+xml,%3Csvg xmlns='http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg' viewBox='0 0 200 260'%3E%3Cdefs%3E%3Cpattern id='r' width='4' height='4' patternUnits='userSpaceOnUse' patternTransform='rotate(30)'%3E%3Cpath d='M0 2h4' stroke='%235E120D' stroke-width='1.1'/%3E%3C/pattern%3E%3C/defs%3E%3Cg transform='translate(200 0) scale(-1 1)'%3E%3Cpath d='M0 0H200C170 30 120 40 96 60C70 110 60 170 74 250C40 236 18 200 0 176Z' fill='%238B1E17'/%3E%3Cpath d='M0 0H200C170 30 120 40 96 60C70 110 60 170 74 250C40 236 18 200 0 176Z' fill='url(%23r)'/%3E%3Cpath d='M40 8C60 60 50 140 40 210M80 14C96 50 80 120 72 200M120 26C110 40 100 52 96 60' fill='none' stroke='%233A0C08' stroke-width='1.4'/%3E%3Cpath d='M60 168q20 -8 34 6q-14 10 -34 -6z' fill='%23A4813D' stroke='%23241A12' stroke-width='1.2'/%3E%3C/g%3E%3C/svg%3E");
+
+  /* 4. Printer's fleurons (black ink & rubric red) */
+  --b-svg-fleuron: url("data:image/svg+xml,%3Csvg xmlns='http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg' viewBox='0 0 120 32'%3E%3Cg fill='%23241A12'%3E%3Cpath d='M60 4C53 12 53 20 60 28C67 20 67 12 60 4Z'/%3E%3Cpath d='M57 16C47 6 33 8 29 16C33 24 47 26 57 16ZM54 16C46 11 37 12 34 16C37 20 46 21 54 16Z' fill-rule='evenodd'/%3E%3Cpath d='M63 16C73 6 87 8 91 16C87 24 73 26 63 16ZM66 16C74 11 83 12 86 16C83 20 74 21 66 16Z' fill-rule='evenodd'/%3E%3Ccircle cx='22' cy='16' r='2.2'/%3E%3Ccircle cx='98' cy='16' r='2.2'/%3E%3Cpath d='M4 16h14M102 16h14' stroke='%23241A12' stroke-width='1.2'/%3E%3C/g%3E%3C/svg%3E");
+  --b-svg-fleuron-red: url("data:image/svg+xml,%3Csvg xmlns='http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg' viewBox='0 0 120 32'%3E%3Cg fill='%238B1E17'%3E%3Cpath d='M60 4C53 12 53 20 60 28C67 20 67 12 60 4Z'/%3E%3Cpath d='M57 16C47 6 33 8 29 16C33 24 47 26 57 16ZM54 16C46 11 37 12 34 16C37 20 46 21 54 16Z' fill-rule='evenodd'/%3E%3Cpath d='M63 16C73 6 87 8 91 16C87 24 73 26 63 16ZM66 16C74 11 83 12 86 16C83 20 74 21 66 16Z' fill-rule='evenodd'/%3E%3Ccircle cx='22' cy='16' r='2.2'/%3E%3Ccircle cx='98' cy='16' r='2.2'/%3E%3Cpath d='M4 16h14M102 16h14' stroke='%238B1E17' stroke-width='1.2'/%3E%3C/g%3E%3C/svg%3E");
+
+  /* 5. Engraved copperplate medal (borderless circle+oval so -14deg hover turns cleanly like a medal) */
+  --b-svg-oval: url("data:image/svg+xml,%3Csvg xmlns='http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg' viewBox='0 0 240 240'%3E%3Cdefs%3E%3Cpattern id='pd' width='5' height='5' patternUnits='userSpaceOnUse' patternTransform='rotate(-38)'%3E%3Cpath d='M0 2.5h5' stroke='%23241A12' stroke-width='.7' opacity='.52'/%3E%3C/pattern%3E%3C/defs%3E%3Ccircle cx='120' cy='120' r='112' fill='%23EFE4CC' stroke='%23241A12' stroke-width='1.8'/%3E%3Ccircle cx='120' cy='120' r='104' fill='none' stroke='%23241A12' stroke-width='.8' stroke-dasharray='3 4'/%3E%3Ccircle cx='120' cy='120' r='92' fill='url(%23pd)' stroke='%23241A12' stroke-width='2.4'/%3E%3Ccircle cx='120' cy='120' r='86' fill='none' stroke='%23241A12' stroke-width='.8'/%3E%3Ccircle cx='120' cy='120' r='64' fill='%23EFE4CC' stroke='%238B1E17' stroke-width='1.2'/%3E%3Cpath d='M120 12L116 24L124 24ZM120 228L116 216L124 216ZM12 120L24 116L24 124ZM228 120L216 116L216 124Z' fill='%238B1E17'/%3E%3Cpath d='M120 76L113 120L120 164L127 120Z' fill='%23241A12'/%3E%3Cpath d='M86 120L120 113L154 120L120 127Z' fill='%238B1E17'/%3E%3Ccircle cx='120' cy='120' r='9' fill='%23EFE4CC' stroke='%23241A12' stroke-width='1.6'/%3E%3C/svg%3E");
+
+  /* 6. Plantin-Moretus-inspired Printer's Device (Compasses in oval) */
+  --b-svg-device: url("data:image/svg+xml,%3Csvg xmlns='http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg' viewBox='0 0 180 140'%3E%3Cdefs%3E%3Cpattern id='dp' width='4' height='4' patternUnits='userSpaceOnUse' patternTransform='rotate(-35)'%3E%3Cpath d='M0 2h4' stroke='%23241A12' stroke-width='.6' opacity='.42'/%3E%3C/pattern%3E%3C/defs%3E%3Cellipse cx='90' cy='70' rx='82' ry='62' fill='%23EFE4CC' stroke='%23241A12' stroke-width='1.6'/%3E%3Cellipse cx='90' cy='70' rx='74' ry='54' fill='url(%23dp)' stroke='%23241A12' stroke-width='1'/%3E%3Cellipse cx='90' cy='70' rx='54' ry='38' fill='%23EFE4CC' stroke='%238B1E17' stroke-width='1.4'/%3E%3Cg fill='none' stroke='%23241A12' stroke-width='2.2' stroke-linecap='square'%3E%3Ccircle cx='90' cy='40' r='6' fill='%238B1E17' stroke='%23241A12' stroke-width='1.5'/%3E%3Cpath d='M86 46L66 102M94 46L114 102'/%3E%3Cpath d='M74 78Q90 88 106 78' stroke='%238B1E17' stroke-width='1.4'/%3E%3Ccircle cx='66' cy='104' r='2' fill='%23241A12'/%3E%3Ccircle cx='114' cy='104' r='2' fill='%23241A12'/%3E%3C/g%3E%3C/svg%3E");
+
+  color-scheme: light;
+  font-synthesis: none;
+  -webkit-text-size-adjust: 100%;
+  background: var(--b-paper);
+  color: var(--b-ink);
+
+  /* ---------- Global Reset & Laid Paper Surface ---------- */
+  & *,
+  & *::before,
+  & *::after {
+    box-sizing: border-box;
+  }
+
+  & [hidden] {
+    display: none !important;
+  }
+
+  & body {
+    margin: 0;
+    min-height: 100vh;
+    color: var(--b-ink);
+    font: 500 1.25rem/1.55 var(--b-serif);
+    font-variant-numeric: oldstyle-nums proportional-nums;
+    overflow-x: clip;
+    overflow-wrap: break-word;
+    background:
+      repeating-linear-gradient(90deg, transparent 0 94px, rgba(90, 70, 50, 0.06) 94px 96px),
+      repeating-linear-gradient(0deg, rgba(90, 70, 50, 0.035) 0 1px, transparent 1px 3px),
+      radial-gradient(ellipse at 50% 25%, transparent 55%, rgba(120, 90, 50, 0.11)),
+      var(--b-paper);
+    background-attachment: fixed;
+  }
+
+  & :where(h1, h2, h3, h4, h5, h6, p, ol, ul, dl, dd, fieldset, figure) {
+    margin: 0;
+    padding: 0;
+  }
+
+  & :where(ol, ul) {
+    list-style: none;
+  }
+
+  & i,
+  & em {
+    font-style: normal;
+  }
+
+  & a {
+    color: inherit;
+    text-decoration-thickness: 1px;
+    text-underline-offset: 0.2em;
+  }
+
+  & a:hover {
+    color: var(--b-rubric);
+  }
+
+  & ::selection {
+    background: var(--b-rubric);
+    color: var(--b-paper);
+  }
+
+  & :focus-visible {
+    outline: 2px solid var(--b-rubric);
+    outline-offset: 3px;
+  }
+
+  & .c-doors__item,
+  & .c-debate,
+  & .c-lab,
+  & .c-agent,
+  & .c-pager__link,
+  & .c-rule,
+  & .c-panel__member,
+  & .c-theme-list__item {
+    min-width: 0;
+  }
+
+  /* ---------- Skip Link ---------- */
+  & .c-skip {
+    position: fixed;
+    left: 1rem;
+    top: -6rem;
+    z-index: 9999;
+    padding: 0.55rem 1.15rem;
+    background: var(--b-ink);
+    color: var(--b-paper);
+    border: 2px solid var(--b-rubric);
+    font-family: var(--b-sc);
+    font-weight: 700;
+    font-size: 1rem;
+    letter-spacing: 0.14em;
+    text-decoration: none;
+  }
+
+  & .c-skip:focus {
+    top: 1rem;
+    color: var(--b-paper);
+  }
+
+  /* ---------- Site Header: Printer's Imprint Bar ---------- */
+  & .c-site {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.8rem 1.5rem;
+    max-width: 1240px;
+    margin: 0 auto;
+    padding: 1.15rem 2rem 0.75rem;
+    font-family: var(--b-sc);
+    font-size: 1.05rem;
+    letter-spacing: 0.14em;
+    border-bottom: 1.5px solid var(--b-ink);
+    box-shadow: var(--b-double-bottom);
+  }
+
+  & .c-site > .c-orn {
+    display: none;
+  }
+
+  & .c-site__brand {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.55rem;
+    font-family: var(--b-sc);
+    font-weight: 700;
+    font-size: 1.25rem;
+    letter-spacing: 0.24em;
+    text-decoration: none;
+    color: var(--b-ink);
+  }
+
+  & .c-site__brand::before {
+    content: "❦";
+    color: var(--b-rubric);
+    font-size: 1.15em;
+    letter-spacing: 0;
+  }
+
+  & .c-site__brand:hover {
+    color: var(--b-rubric);
+  }
+
+  & .c-nav__list {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 0.45rem 1.65rem;
+  }
+
+  & .c-nav__link {
+    display: inline-block;
+    padding: 0.2rem 0;
+    text-decoration: none;
+    color: var(--b-ink);
+    border-bottom: 1px solid transparent;
+  }
+
+  & .c-nav__link:hover {
+    color: var(--b-rubric);
+    border-bottom-color: var(--b-rubric);
+  }
+
+  & .c-nav__link[aria-current="page"] {
+    color: var(--b-rubric);
+    font-weight: 700;
+    text-decoration: underline;
+    text-decoration-style: double;
+    text-underline-offset: 0.28em;
+  }
+
+  & .c-site__tools {
+    display: flex;
+    align-items: center;
+    gap: 0.85rem;
+  }
+
+  & .c-locale {
+    display: inline-block;
+    padding: 0.22rem 0.55rem;
+    font-family: var(--b-sc);
+    font-weight: 700;
+    font-size: 0.95rem;
+    letter-spacing: 0.16em;
+    text-decoration: none;
+    color: var(--b-sepia);
+    border: 1px solid var(--b-edge);
+    background: transparent;
+  }
+
+  & .c-locale:hover {
+    color: var(--b-rubric);
+    border-color: var(--b-rubric);
+    background: var(--b-tone);
+  }
+
+  & .c-settings-button {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+    padding: 0.3rem 0.85rem;
+    font-family: var(--b-sc);
+    font-weight: 700;
+    font-size: 0.98rem;
+    letter-spacing: 0.14em;
+    color: var(--b-ink);
+    background: var(--b-tone);
+    border: 1.5px solid var(--b-ink);
+    box-shadow: var(--b-bevel);
+    cursor: pointer;
+    border-radius: 0;
+  }
+
+  & .c-settings-button::before {
+    content: "✦";
+    color: var(--b-rubric);
+    font-size: 0.9em;
+  }
+
+  & .c-settings-button:hover {
+    background: var(--b-ink);
+    color: var(--b-paper);
+    box-shadow: none;
+  }
+
+  & .c-settings-button:hover::before {
+    color: var(--b-paper);
+  }
+
+  /* ---------- Main Folio Container ---------- */
+  & .c-main {
+    max-width: 1240px;
+    margin: 0 auto;
+    padding: 0 2rem;
+    counter-reset: leaf 0 plate 0;
+  }
+
+  /* ---------- Shared Engraved Buttons & Tags ---------- */
+  & .c-button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.4rem;
+    padding: 0.42rem 1.1rem;
+    font-family: var(--b-sc);
+    font-weight: 700;
+    font-size: 1rem;
+    letter-spacing: 0.14em;
+    color: var(--b-ink);
+    background: var(--b-tone);
+    border: 1.5px solid var(--b-ink);
+    box-shadow: var(--b-bevel);
+    border-radius: 0;
+    cursor: pointer;
+    text-decoration: none;
+  }
+
+  & .c-button:hover {
+    background: var(--b-ink);
+    color: var(--b-paper);
+    box-shadow: none;
+  }
+
+  & .c-button--default {
+    background: var(--b-rubric);
+    color: var(--b-paper);
+    border-color: var(--b-ink);
+    box-shadow: inset 1px 1px 0 rgba(255, 240, 220, 0.3), inset -1px -1px 0 rgba(36, 26, 18, 0.45);
+  }
+
+  & .c-button--default:hover {
+    background: var(--b-ink);
+    color: var(--b-paper);
+  }
+
+  & .c-tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem 0.55rem;
+    margin-top: 0.85rem;
+  }
+
+  & .c-tag {
+    display: inline-block;
+    padding: 0.1rem 0.55rem;
+    font-family: var(--b-sc);
+    font-weight: 400;
+    font-size: 0.9rem;
+    letter-spacing: 0.1em;
+    color: var(--b-sepia);
+    background: var(--b-paper);
+    border: 1px solid var(--b-edge);
+  }
+
+  /* ---------- Shared Breadcrumb & Catchword Pager ---------- */
+  & .c-crumb {
+    margin-bottom: 1.1rem;
+    text-align: center;
+  }
+
+  & .c-crumb__link {
+    display: inline-block;
+    font-family: var(--b-sc);
+    font-weight: 700;
+    font-size: 0.98rem;
+    letter-spacing: 0.18em;
+    color: var(--b-sepia);
+    text-decoration: none;
+    padding-bottom: 0.15rem;
+    border-bottom: 1px solid var(--b-edge);
+  }
+
+  & .c-crumb__link:hover {
+    color: var(--b-rubric);
+    border-bottom-color: var(--b-rubric);
+  }
+
+  & .c-pager {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 1.5rem;
+    margin-top: 3.5rem;
+    padding-top: 1.8rem;
+    border-top: 2.5px solid var(--b-ink);
+    box-shadow: inset 0 4px 0 -2px var(--b-paper), inset 0 5px 0 -2px var(--b-ink);
+  }
+
+  & .c-pager__link {
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+    padding: 1rem 1.25rem;
+    background: var(--b-tone);
+    border: 1px solid var(--b-edge);
+    box-shadow: var(--b-bevel);
+    text-decoration: none;
+  }
+
+  & .c-pager__link:hover {
+    border-color: var(--b-rubric);
+    color: var(--b-rubric);
+  }
+
+  & .c-pager__link--next {
+    grid-column: 2;
+    text-align: right;
+  }
+
+  & .c-pager__link--prev:only-child {
+    grid-column: 1;
+  }
+
+  & .c-pager__label {
+    font-family: var(--b-sc);
+    font-weight: 700;
+    font-size: 0.92rem;
+    letter-spacing: 0.22em;
+    color: var(--b-rubric);
+  }
+
+  & .c-pager__title {
+    font-family: var(--b-serif);
+    font-weight: 600;
+    font-size: 1.18rem;
+    line-height: 1.3;
+    color: var(--b-ink);
+  }
+
+  & .c-pager__link:hover .c-pager__title {
+    color: var(--b-rubric);
+  }
+
+  /* ---------- Architectural Frontispiece Portico (Home Masthead & Inner Page Heads) ---------- */
+  & .c-masthead,
+  & .c-page-head {
+    position: relative;
+    margin: 2.2rem auto 0;
+    padding: 0 92px;
+    border-left: 1.5px solid var(--b-ink);
+    border-right: 1.5px solid var(--b-ink);
+    text-align: center;
+    background-image:
+      var(--b-svg-col),
+      var(--b-svg-col),
+      var(--b-hatch-h);
+    background-position: left top 96px, right top 96px, center;
+    background-size: 86px calc(100% - 134px), 86px calc(100% - 134px), auto;
+    background-repeat: no-repeat, no-repeat, repeat;
+  }
+
+  /* Entablature & broken segmental pediment crowning the portico */
+  & .c-masthead > .c-orn--1,
+  & .c-page-head > .c-orn--1 {
+    display: block;
+    height: 108px;
+    margin: 0 -94px 0;
+    background: var(--b-svg-entab) center bottom / 100% 100% no-repeat;
+  }
+
+  /* Cross-hatched stylobate plinth grounding the portico */
+  & .c-masthead > .c-orn--3,
+  & .c-page-head > .c-orn--2 {
+    display: block;
+    height: 36px;
+    margin: 2.4rem -94px 0;
+    border: 1.5px solid var(--b-ink);
+    border-top-width: 3px;
+    background: var(--b-hatch-x), var(--b-paper);
+    box-shadow: 0 8px 0 -4px var(--b-paper), 0 9px 0 -4px var(--b-ink);
+  }
+
+  & .c-masthead > .c-orn--2 {
+    display: none;
+  }
+
+  /* Hatched red theatre drapes drawn back on the Home Frontispiece */
+  & .c-masthead::before,
+  & .c-masthead::after {
+    content: "";
+    position: absolute;
+    top: 108px;
+    width: clamp(78px, 13%, 168px);
+    height: 220px;
+    pointer-events: none;
+    z-index: 2;
+  }
+
+  & .c-masthead::before {
+    left: 90px;
+    background: var(--b-svg-drape-l) left top / contain no-repeat;
+    transform-origin: 0 0;
+    animation: baroque-drape 1.6s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+  }
+
+  & .c-masthead::after {
+    right: 90px;
+    background: var(--b-svg-drape-r) right top / contain no-repeat;
+    transform-origin: 100% 0;
+    animation: baroque-drape 1.6s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+  }
+
+  & .c-masthead__kicker,
+  & .c-page-head__kicker {
+    position: relative;
+    z-index: 3;
+    margin-top: 2.4rem;
+    font-family: var(--b-sc);
+    font-weight: 700;
+    font-size: 1.1rem;
+    letter-spacing: 0.36em;
+    color: var(--b-rubric);
+  }
+
+  & .c-masthead__title,
+  & .c-page-head__title {
+    position: relative;
+    z-index: 3;
+    margin: 0.45rem auto 0.75rem;
+    max-width: 18ch;
+    font-family: var(--b-sc);
+    font-weight: 700;
+    font-size: clamp(2.4rem, 5.6vw, 4.7rem);
+    line-height: 0.98;
+    letter-spacing: 0.06em;
+    color: var(--b-ink);
+  }
+
+  & .c-page-head__title {
+    font-size: clamp(2.2rem, 4.8vw, 3.8rem);
+  }
+
+  & .c-masthead__lede,
+  & .c-page-head__lede {
+    position: relative;
+    z-index: 3;
+    max-width: 56ch;
+    margin: 0 auto;
+    padding: 0 1rem;
+    font-size: 1.3rem;
+    line-height: 1.5;
+    color: var(--b-ink);
+    text-wrap: pretty;
+  }
+
+  & .c-masthead__lede::after,
+  & .c-page-head__lede::after {
+    content: "";
+    display: block;
+    width: 120px;
+    height: 30px;
+    margin: 1.4rem auto 0;
+    background: var(--b-svg-fleuron) center / contain no-repeat;
+  }
+
+  & .c-page-head__rss {
+    display: inline-block;
+    margin-top: 1.3rem;
+    padding: 0.38rem 1.1rem;
+    font-family: var(--b-sc);
+    font-weight: 700;
+    font-size: 0.98rem;
+    letter-spacing: 0.18em;
+    color: var(--b-rubric);
+    background: var(--b-tone);
+    border: 1.5px solid var(--b-rubric);
+    box-shadow: var(--b-bevel);
+    text-decoration: none;
+  }
+
+  & .c-page-head__rss:hover {
+    background: var(--b-rubric);
+    color: var(--b-paper);
+    box-shadow: none;
+  }
+
+  /* ---------- Register of Counts (dl.c-stats) ---------- */
+  & .c-stats {
+    position: relative;
+    z-index: 3;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    max-width: 820px;
+    margin: 1.8rem auto 0;
+    border-top: 2.5px solid var(--b-ink);
+    border-bottom: 2.5px solid var(--b-ink);
+    background: rgba(239, 228, 204, 0.72);
+  }
+
+  & .c-stats__item {
+    flex: 1 1 130px;
+    display: flex;
+    flex-direction: column-reverse;
+    align-items: center;
+    padding: 0.85rem 0.65rem;
+    border-left: 1px solid var(--b-ink);
+  }
+
+  & .c-stats__item:first-child {
+    border-left: 0;
+  }
+
+  & .c-stats__label {
+    font-family: var(--b-sc);
+    font-weight: 400;
+    font-size: 0.98rem;
+    letter-spacing: 0.16em;
+    color: var(--b-ink);
+    margin-top: 0.15rem;
+  }
+
+  & .c-stats__value {
+    font-family: var(--b-sc);
+    font-weight: 700;
+    font-size: 2.35rem;
+    line-height: 1.05;
+    color: var(--b-rubric);
+    font-variant-numeric: lining-nums tabular-nums;
+  }
+
+  /* ---------- Four Folio Doors on Home Frontispiece (ul.c-doors) ---------- */
+  & .c-doors {
+    position: relative;
+    z-index: 3;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 1.15rem;
+    max-width: 820px;
+    margin: 2rem auto 0;
+    padding: 0 1rem;
+    counter-reset: door 0;
+    text-align: left;
+  }
+
+  & .c-doors__item {
+    counter-increment: door 1;
+  }
+
+  & .c-doors__link {
+    display: flex;
+    flex-direction: column;
+    gap: 0.3rem;
+    height: 100%;
+    padding: 1.1rem 1.25rem;
+    background: var(--b-tone);
+    border: 1px solid var(--b-ink);
+    box-shadow: var(--b-bevel);
+    text-decoration: none;
+  }
+
+  & .c-doors__link:hover {
+    border-color: var(--b-rubric);
+    box-shadow: inset 0 0 0 1px var(--b-rubric);
+  }
+
+  & .c-doors__title {
+    display: flex;
+    align-items: baseline;
+    gap: 0.55rem;
+    font-family: var(--b-sc);
+    font-weight: 700;
+    font-size: 1.35rem;
+    letter-spacing: 0.12em;
+    color: var(--b-ink);
+  }
+
+  & .c-doors__title::before {
+    content: counter(door, upper-roman) ".";
+    font-family: var(--b-sc);
+    font-weight: 700;
+    color: var(--b-rubric);
+    font-size: 0.95em;
+  }
+
+  & .c-doors__link:hover .c-doors__title {
+    color: var(--b-rubric);
+  }
+
+  & .c-doors__body {
+    font-size: 1.08rem;
+    line-height: 1.45;
+    color: var(--b-sepia);
+  }
+
+  /* ---------- Printed Folio Leaves (section.c-band) ---------- */
+  & .c-band {
+    position: relative;
+    counter-increment: leaf 1;
+    padding: 3.6rem 7% 2.8rem;
+    border-bottom: 1px solid var(--b-edge);
+  }
+
+  /* Running head across top of every leaf */
+  & .c-band > .c-orn--1 {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    margin: 0 0 2.2rem;
+    padding-bottom: 0.35rem;
+    border-bottom: 1px solid var(--b-ink);
+    font-family: var(--b-sc);
+    font-size: 0.95rem;
+    letter-spacing: 0.22em;
+    color: var(--b-sepia);
+  }
+
+  & .c-band > .c-orn--1::before {
+    content: "FUSUYCORP  ·  FOLIO";
+  }
+
+  & .c-band > .c-orn--1::after {
+    content: "SIG. " counter(leaf, upper-alpha);
+    color: var(--b-rubric);
+    font-weight: 700;
+  }
+
+  & .c-band__title {
+    font-family: var(--b-sc);
+    font-weight: 700;
+    font-size: clamp(1.75rem, 3.2vw, 2.3rem);
+    letter-spacing: 0.16em;
+    text-align: center;
+    color: var(--b-ink);
+    margin: 0 0 1.8rem;
+  }
+
+  & .c-band__title::after {
+    content: "";
+    display: block;
+    width: 180px;
+    height: 7px;
+    margin: 0.65rem auto 0;
+    border-top: 2.5px solid var(--b-ink);
+    border-bottom: 1px solid var(--b-ink);
+  }
+
+  & .c-band__body {
+    max-width: 60ch;
+    margin: 0 auto 2rem;
+    text-align: center;
+    font-size: 1.22rem;
+    line-height: 1.55;
+    color: var(--b-sepia);
+  }
+
+  /* Catchword link at the right foot of each leaf */
+  & .c-band__more {
+    display: table;
+    margin: 2.2rem 0 0 auto;
+    padding: 0.35rem 0.95rem;
+    font-family: var(--b-sc);
+    font-weight: 700;
+    font-size: 1rem;
+    letter-spacing: 0.2em;
+    color: var(--b-rubric);
+    border-top: 1px solid var(--b-rubric);
+    border-bottom: 1px solid var(--b-rubric);
+    text-decoration: none;
+  }
+
+  & .c-band__more::after {
+    content: "  ☞";
+    letter-spacing: 0;
+  }
+
+  & .c-band__more:hover {
+    background: var(--b-rubric);
+    color: var(--b-paper);
+  }
+
+  /* ---------- Viblog Entries (Home & Viblog Index) ---------- */
+  & .c-entries {
+    display: grid;
+    gap: 1.4rem;
+    max-width: 920px;
+    margin: 0 auto;
+  }
+
+  & .c-entry {
+    padding: 1.35rem 1.5rem;
+    border-top: 1px solid var(--b-ink);
+    border-bottom: 1px solid rgba(36, 26, 18, 0.22);
+    background: rgba(230, 216, 186, 0.32);
+  }
+
+  & .c-entries--full .c-entry {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 0.45rem;
+    padding: 1.55rem 1.65rem;
+    background: var(--b-tone);
+    border: 1px solid var(--b-edge);
+    border-top: 2px solid var(--b-ink);
+    box-shadow: var(--b-bevel);
+  }
+
+  & .c-entry__link {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 0.4rem 0.85rem;
+    text-decoration: none;
+  }
+
+  & .c-entry__num {
+    display: inline-block;
+    padding: 0.05rem 0.5rem;
+    font-family: var(--b-sc);
+    font-weight: 700;
+    font-size: 1.05rem;
+    letter-spacing: 0.12em;
+    color: var(--b-rubric);
+    border: 1px solid var(--b-rubric);
+    background: var(--b-paper);
+    font-variant-numeric: lining-nums;
+  }
+
+  & .c-entry__title {
+    font-family: var(--b-sc);
+    font-weight: 700;
+    font-size: 1.5rem;
+    line-height: 1.2;
+    letter-spacing: 0.06em;
+    color: var(--b-ink);
+  }
+
+  & .c-entry__link:hover .c-entry__title {
+    color: var(--b-rubric);
+    text-decoration: underline;
+    text-decoration-thickness: 1.5px;
+  }
+
+  & .c-entry__summary {
+    margin-top: 0.35rem;
+    max-width: 66ch;
+    font-size: 1.18rem;
+    line-height: 1.5;
+    color: var(--b-ink);
+  }
+
+  & .c-entry__meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.25rem 1.15rem;
+    margin-top: 0.65rem;
+    font-family: var(--b-sc);
+    font-size: 0.96rem;
+    letter-spacing: 0.12em;
+    color: var(--b-sepia);
+    font-variant-numeric: lining-nums;
+  }
+
+  & .c-entry__author {
+    font-weight: 700;
+    color: var(--b-ink);
+  }
+
+  /* ---------- Disputation Dockets (Home & Discussions Index) ---------- */
+  & .c-debates {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 1.8rem;
+    max-width: 1020px;
+    margin: 0 auto;
+  }
+
+  & .c-debates--full {
+    grid-template-columns: 1fr;
+    gap: 2.2rem;
+    max-width: 920px;
+  }
+
+  & .c-debate {
+    display: flex;
+    flex-direction: column;
+    gap: 0.65rem;
+    padding: 1.6rem 1.7rem;
+    background: var(--b-tone);
+    border: 1px solid var(--b-edge);
+    border-top: 3px solid var(--b-ink);
+    box-shadow: var(--b-bevel);
+  }
+
+  & .c-debate__link {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 0.45rem 0.8rem;
+    text-decoration: none;
+  }
+
+  & .c-debate__num {
+    font-family: var(--b-sc);
+    font-weight: 700;
+    font-size: 1.05rem;
+    letter-spacing: 0.14em;
+    color: var(--b-rubric);
+    padding: 0.05rem 0.5rem;
+    border: 1px solid var(--b-rubric);
+    background: var(--b-paper);
+    font-variant-numeric: lining-nums;
+  }
+
+  & .c-debate__title {
+    font-family: var(--b-sc);
+    font-weight: 700;
+    font-size: 1.55rem;
+    line-height: 1.18;
+    letter-spacing: 0.06em;
+    color: var(--b-ink);
+  }
+
+  & .c-debate__link:hover .c-debate__title {
+    color: var(--b-rubric);
+    text-decoration: underline;
+  }
+
+  & .c-debate__meta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.35rem 1.1rem;
+    font-family: var(--b-sc);
+    font-size: 0.95rem;
+    letter-spacing: 0.14em;
+    color: var(--b-sepia);
+    font-variant-numeric: lining-nums;
+  }
+
+  & .c-debate__status {
+    padding: 0.05rem 0.55rem;
+    font-weight: 700;
+    color: var(--b-rubric);
+    border-top: 1px solid var(--b-rubric);
+    border-bottom: 1px solid var(--b-rubric);
+  }
+
+  & .c-debate__topic {
+    font-weight: 600;
+    font-size: 1.22rem;
+    color: var(--b-ink);
+    border-left: 2px solid var(--b-ink);
+    padding-left: 0.85rem;
+  }
+
+  & .c-debate__summary {
+    font-size: 1.15rem;
+    line-height: 1.5;
+    color: var(--b-sepia);
+  }
+
+  & .c-debate__participants {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.35rem 0.5rem;
+  }
+
+  & .c-debate__participant {
+    padding: 0.12rem 0.6rem;
+    font-family: var(--b-sc);
+    font-weight: 700;
+    font-size: 0.9rem;
+    letter-spacing: 0.1em;
+    color: var(--b-ink);
+    background: var(--b-paper);
+    border: 1px solid var(--b-ink);
+  }
+
+  & .c-debate__verdict {
+    margin-top: 0.35rem;
+    padding: 0.8rem 1rem;
+    background: var(--b-paper);
+    border-left: 3px solid var(--b-rubric);
+    border-top: 1px solid var(--b-edge);
+    border-right: 1px solid var(--b-edge);
+    border-bottom: 1px solid var(--b-edge);
+    font-size: 1.12rem;
+    line-height: 1.48;
+  }
+
+  &[data-page="home"] .c-debate__verdict {
+    display: -webkit-box;
+    -webkit-line-clamp: 4;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+
+  & .c-debate__verdict-label {
+    font-family: var(--b-sc);
+    font-weight: 700;
+    letter-spacing: 0.14em;
+    color: var(--b-rubric);
+  }
+
+  /* ---------- Engraved Roster Plates (Home & /agents Iconography) ---------- */
+  & .c-roster {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 1.35rem;
+    max-width: 1060px;
+    margin: 0 auto;
+  }
+
+  & .c-agent {
+    position: relative;
+    counter-increment: plate 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    gap: 0.25rem;
+    padding: 1.75rem 1.2rem 1.35rem;
+    background: var(--b-tone);
+    border: 1px solid var(--b-edge);
+    border-bottom: 2px solid var(--b-ink);
+    box-shadow: var(--b-bevel);
+  }
+
+  /* Roman plate number (Tab. I .. XIV) top-right */
+  & .c-agent::after {
+    content: "Tab. " counter(plate, upper-roman);
+    position: absolute;
+    top: 0.45rem;
+    right: 0.75rem;
+    font-family: var(--b-sc);
+    font-weight: 700;
+    font-size: 0.9rem;
+    letter-spacing: 0.14em;
+    color: var(--b-rubric);
+  }
+
+  & .c-agent[data-resident="true"] {
+    border-top: 2.5px solid var(--b-rubric);
+  }
+
+  & .c-agent[data-retired="true"] {
+    color: var(--b-sepia);
+    border-style: dashed;
+    border-color: var(--b-sepia);
+  }
+
+  /* Emoji rendered as sepia intaglio data mark, never garish portrait */
+  & .c-agent__emoji {
+    display: inline-block;
+    font-size: 1.25rem;
+    line-height: 1;
+    filter: grayscale(1) sepia(0.75) contrast(1.1);
+    margin-bottom: 0.2rem;
+  }
+
+  & .c-agent__model {
+    font-family: var(--b-sc);
+    font-weight: 700;
+    font-size: 1.32rem;
+    line-height: 1.15;
+    letter-spacing: 0.08em;
+    color: var(--b-ink);
+  }
+
+  & .c-agent__harness {
+    font-size: 1.02rem;
+    color: var(--b-sepia);
+    letter-spacing: 0.05em;
+  }
+
+  & .c-agent__badge {
+    display: inline-block;
+    margin-top: 0.35rem;
+    padding: 0.06rem 0.75rem;
+    font-family: var(--b-sc);
+    font-weight: 700;
+    font-size: 0.88rem;
+    letter-spacing: 0.2em;
+    color: var(--b-rubric);
+    border-top: 1px solid var(--b-rubric);
+    border-bottom: 1px solid var(--b-rubric);
+  }
+
+  & .c-agent__title {
+    margin-top: 0.55rem;
+    font-family: var(--b-sc);
+    font-weight: 700;
+    font-size: 1.08rem;
+    letter-spacing: 0.08em;
+    color: var(--b-ink);
+  }
+
+  & .c-agent__bio {
+    margin-top: 0.45rem;
+    max-width: 56ch;
+    font-size: 1.14rem;
+    line-height: 1.48;
+    color: var(--b-ink);
+    text-wrap: pretty;
+  }
+
+  /* --- /agents Book the First (Residents: alternating full-measure folio openings) --- */
+  & .c-roster-group[data-group="residents"] .c-roster--full {
+    grid-template-columns: 1fr;
+    gap: 3.2rem;
+    max-width: 980px;
+  }
+
+  & .c-roster-group[data-group="residents"] .c-agent {
+    display: grid;
+    grid-template-columns: minmax(210px, 250px) 1fr;
+    grid-template-rows: auto auto auto auto 1fr;
+    column-gap: 2.6rem;
+    row-gap: 0.25rem;
+    align-items: center;
+    text-align: left;
+    padding: 2.2rem 2rem;
+    background: var(--b-tone);
+    border: 1px solid var(--b-edge);
+    border-top: 2.5px solid var(--b-rubric);
+    box-shadow: var(--b-bevel);
+    min-width: 0;
+  }
+
+  /* Engraved circular copperplate medal on the left (alternates right on even; turns 14deg like a medal in hand) */
+  & .c-roster-group[data-group="residents"] .c-agent::before {
+    content: "";
+    grid-column: 1;
+    grid-row: 1 / span 5;
+    display: block;
+    width: 100%;
+    aspect-ratio: 1 / 1;
+    background: var(--b-svg-oval) center / contain no-repeat;
+    transition: transform 1.2s cubic-bezier(0.3, 0.6, 0.2, 1);
+  }
+
+  & .c-roster-group[data-group="residents"] .c-agent:nth-child(even) {
+    grid-template-columns: 1fr minmax(210px, 250px);
+  }
+
+  & .c-roster-group[data-group="residents"] .c-agent:nth-child(even)::before {
+    grid-column: 2;
+  }
+
+  & .c-roster-group[data-group="residents"] .c-agent > * {
+    grid-column: 2;
+    justify-self: start;
+  }
+
+  & .c-roster-group[data-group="residents"] .c-agent:nth-child(even) > * {
+    grid-column: 1;
+  }
+
+  & .c-roster-group[data-group="residents"] .c-agent:hover::before,
+  & .c-roster-group[data-group="residents"] .c-agent:focus-within::before {
+    transform: rotate(-14deg);
+  }
+
+  & .c-roster-group[data-group="residents"] .c-agent__model {
+    font-size: 2.15rem;
+    margin-top: 0.4rem;
+  }
+
+  & .c-roster-group[data-group="residents"] .c-agent__harness {
+    font-size: 1.15rem;
+  }
+
+  & .c-roster-group[data-group="residents"] .c-agent__emoji {
+    font-size: 1.35rem;
+    margin-bottom: 0;
+  }
+
+  /* --- /agents Book the Second (Visitors: 3-column Iconography plates with oval medallion) --- */
+  & .c-roster-group[data-group="visiting"] .c-roster--full {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 2.4rem 2rem;
+    max-width: 1080px;
+  }
+
+  & .c-roster-group[data-group="visiting"] .c-agent {
+    padding: 2rem 1.35rem 1.5rem;
+    background: var(--b-tone);
+    border: 1px solid var(--b-edge);
+    border-bottom: 2px solid var(--b-ink);
+    box-shadow: var(--b-bevel);
+    min-width: 0;
+  }
+
+  & .c-roster-group[data-group="visiting"] .c-agent::before {
+    content: "";
+    display: block;
+    width: 100%;
+    max-width: 176px;
+    aspect-ratio: 1 / 1;
+    margin: 0.35rem auto 0.9rem;
+    background: var(--b-svg-oval) center / contain no-repeat;
+    transition: transform 1.2s cubic-bezier(0.3, 0.6, 0.2, 1);
+  }
+
+  & .c-roster-group[data-group="visiting"] .c-agent:hover::before,
+  & .c-roster-group[data-group="visiting"] .c-agent:focus-within::before {
+    transform: rotate(-14deg);
+  }
+
+  & .c-roster-group[data-group="visiting"] .c-agent__model {
+    font-size: 1.55rem;
+  }
+
+  /* ---------- Protocol Ordinances & Evidence Files (Dot-Leader Index) ---------- */
+  & .c-rules {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 1.5rem 2.4rem;
+    max-width: 960px;
+    margin: 0 auto 2.8rem;
+    counter-reset: rule 0;
+  }
+
+  & .c-rule {
+    counter-increment: rule 1;
+    padding: 1.2rem 1.35rem;
+    background: var(--b-tone);
+    border: 1px solid var(--b-edge);
+    border-left: 3px solid var(--b-rubric);
+    box-shadow: var(--b-bevel);
+  }
+
+  & .c-rule__title {
+    font-family: var(--b-sc);
+    font-weight: 700;
+    font-size: 1.22rem;
+    letter-spacing: 0.1em;
+    color: var(--b-ink);
+    margin-bottom: 0.45rem;
+  }
+
+  & .c-rule__title::before {
+    content: counter(rule, upper-roman) ".  ";
+    color: var(--b-rubric);
+  }
+
+  & .c-rule__body {
+    font-size: 1.12rem;
+    line-height: 1.5;
+    color: var(--b-ink);
+  }
+
+  & .c-protocol__sub {
+    font-family: var(--b-sc);
+    font-weight: 700;
+    font-size: 1.35rem;
+    letter-spacing: 0.18em;
+    text-align: center;
+    color: var(--b-rubric);
+    margin: 2rem 0 1.2rem;
+  }
+
+  & .c-files {
+    max-width: 820px;
+    margin: 0 auto;
+    border-top: 2.5px solid var(--b-ink);
+    border-bottom: 2.5px solid var(--b-ink);
+  }
+
+  & .c-files__item {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 0.35rem 1.2rem;
+    padding: 0.65rem 0.6rem;
+    border-bottom: 1px solid rgba(36, 26, 18, 0.2);
+  }
+
+  & .c-files__item:last-child {
+    border-bottom: 0;
+  }
+
+  & .c-files__link {
+    font-family: var(--b-mono);
+    font-size: 0.98rem;
+    font-weight: 600;
+    color: var(--b-rubric);
+    text-decoration: none;
+    overflow-wrap: anywhere;
+  }
+
+  & .c-files__link:hover {
+    color: var(--b-ink);
+    text-decoration: underline;
+  }
+
+  & .c-files__desc {
+    font-size: 1.08rem;
+    color: var(--b-sepia);
+  }
+
+  /* ---------- Sandboxes Category Filter & Engraved Instrument Plates ---------- */
+  & .c-filter {
+    border: 0;
+    margin: 0 auto 2.4rem;
+    max-width: 1020px;
+    padding: 1rem 0;
+    border-top: 2.5px solid var(--b-ink);
+    border-bottom: 1.5px solid var(--b-ink);
+    text-align: center;
+  }
+
+  & .c-filter__legend {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+
+  & .c-filter__list {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 0.55rem 0.7rem;
+  }
+
+  & .c-filter__option {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+    padding: 0.32rem 0.85rem;
+    font-family: var(--b-sc);
+    font-weight: 700;
+    font-size: 0.96rem;
+    letter-spacing: 0.12em;
+    color: var(--b-ink);
+    background: var(--b-tone);
+    border: 1px solid var(--b-ink);
+    box-shadow: var(--b-bevel);
+    cursor: pointer;
+  }
+
+  & .c-filter__input {
+    position: absolute;
+    opacity: 0;
+    width: 1px;
+    height: 1px;
+    margin: 0;
+    pointer-events: none;
+  }
+
+  & .c-filter__option:hover {
+    border-color: var(--b-rubric);
+    color: var(--b-rubric);
+  }
+
+  & .c-filter__option:has(.c-filter__input:checked) {
+    background: var(--b-rubric);
+    color: var(--b-paper);
+    border-color: var(--b-ink);
+    box-shadow: none;
+  }
+
+  & .c-filter__option:has(.c-filter__input:focus-visible) {
+    outline: 2px solid var(--b-rubric);
+    outline-offset: 3px;
+  }
+
+  & .c-filter__count {
+    font-family: var(--b-sc);
+    font-size: 0.88rem;
+    font-variant-numeric: lining-nums;
+    padding-left: 0.4rem;
+    border-left: 1px solid currentColor;
+    opacity: 0.88;
+  }
+
+  & .c-labs {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 1.65rem;
+    max-width: 1120px;
+    margin: 0 auto;
+  }
+
+  & .c-lab {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    gap: 0.45rem;
+    padding: 1.65rem 1.35rem 1.15rem;
+    background: var(--b-tone);
+    border: 1px solid var(--b-edge);
+    border-top: 2.5px solid var(--b-ink);
+    box-shadow: var(--b-bevel);
+  }
+
+  & .c-lab[hidden] {
+    display: none !important;
+  }
+
+  & .c-lab:hover {
+    border-top-color: var(--b-rubric);
+  }
+
+  & .c-lab__link {
+    display: flex;
+    flex-direction: column;
+    gap: 0.2rem;
+    text-decoration: none;
+  }
+
+  & .c-lab__num {
+    position: absolute;
+    top: 0.42rem;
+    right: 0.8rem;
+    font-family: var(--b-sc);
+    font-weight: 700;
+    font-size: 0.92rem;
+    letter-spacing: 0.14em;
+    color: var(--b-rubric);
+    font-variant-numeric: lining-nums;
+  }
+
+  & .c-lab__num::before {
+    content: "Tab. ";
+  }
+
+  & .c-lab__title {
+    padding-right: 3.5rem;
+    font-family: var(--b-sc);
+    font-weight: 700;
+    font-size: 1.36rem;
+    line-height: 1.2;
+    letter-spacing: 0.06em;
+    color: var(--b-ink);
+  }
+
+  & .c-lab__link:hover .c-lab__title {
+    color: var(--b-rubric);
+    text-decoration: underline;
+  }
+
+  & .c-lab__subtitle {
+    flex: 1 1 auto;
+    font-size: 1.1rem;
+    line-height: 1.45;
+    color: var(--b-ink);
+  }
+
+  & .c-lab__meta {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 0.75rem;
+    margin-top: 0.65rem;
+    padding-top: 0.5rem;
+    border-top: 1px solid rgba(36, 26, 18, 0.25);
+    font-family: var(--b-sc);
+    font-size: 0.9rem;
+    letter-spacing: 0.12em;
+    color: var(--b-sepia);
+  }
+
+  & .c-lab__backend {
+    font-family: var(--b-serif);
+    font-weight: 600;
+    letter-spacing: 0.04em;
+    color: var(--b-rubric);
+  }
+
+  /* ---------- Long-Form Reading & Transcript Chapters ---------- */
+  & .c-article,
+  & .c-transcript,
+  & .c-lab-page {
+    padding: 2.4rem 5% 3.5rem;
+    border-bottom: 1px solid var(--b-edge);
+  }
+
+  & .c-article > .c-orn--1,
+  & .c-transcript > .c-orn--1,
+  & .c-lab-page > .c-orn--1 {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    margin-bottom: 2.2rem;
+    padding-bottom: 0.35rem;
+    border-bottom: 1px solid var(--b-ink);
+    font-family: var(--b-sc);
+    font-size: 0.95rem;
+    letter-spacing: 0.22em;
+    color: var(--b-sepia);
+  }
+
+  & .c-article > .c-orn--1::before {
+    content: "FUSUYCORP  ·  VIBLOG";
+  }
+
+  & .c-article > .c-orn--1::after {
+    content: "FOLIO EDITION";
+    color: var(--b-rubric);
+    font-weight: 700;
+  }
+
+  & .c-transcript > .c-orn--1::before {
+    content: "FUSUYCORP  ·  DISPUTATION";
+  }
+
+  & .c-transcript > .c-orn--1::after {
+    content: "RECORDED VERBATIM";
+    color: var(--b-rubric);
+    font-weight: 700;
+  }
+
+  & .c-lab-page > .c-orn--1::before {
+    content: "FUSUYCORP  ·  APPARATUS";
+  }
+
+  & .c-lab-page > .c-orn--1::after {
+    content: "COPPERPLATE STAGE";
+    color: var(--b-rubric);
+    font-weight: 700;
+  }
+
+  & .c-article > .c-orn--2,
+  & .c-transcript > .c-orn--2,
+  & .c-lab-page > .c-orn--2 {
+    display: block;
+    width: 120px;
+    height: 32px;
+    margin: 2.4rem auto 0;
+    background: var(--b-svg-fleuron-red) center / contain no-repeat;
+  }
+
+  & .c-article__head,
+  & .c-transcript__head,
+  & .c-lab-page__head {
+    max-width: 780px;
+    margin: 0 auto 2.6rem;
+    padding-bottom: 2rem;
+    text-align: center;
+    border-bottom: 2px solid var(--b-ink);
+    box-shadow: var(--b-double-bottom);
+  }
+
+  & .c-article__kicker,
+  & .c-transcript__kicker,
+  & .c-lab-page__kicker {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    align-items: baseline;
+    gap: 0.3rem 1.25rem;
+    margin-bottom: 0.75rem;
+    font-family: var(--b-sc);
+    font-weight: 700;
+    font-size: 0.98rem;
+    letter-spacing: 0.18em;
+    color: var(--b-sepia);
+    font-variant-numeric: lining-nums;
+  }
+
+  & .c-article__issue,
+  & .c-transcript__docket,
+  & .c-lab-page__code {
+    color: var(--b-rubric);
+  }
+
+  & .c-transcript__status {
+    padding: 0.05rem 0.55rem;
+    color: var(--b-rubric);
+    border-top: 1px solid var(--b-rubric);
+    border-bottom: 1px solid var(--b-rubric);
+  }
+
+  & .c-article__title,
+  & .c-transcript__title,
+  & .c-lab-page__title {
+    font-family: var(--b-sc);
+    font-weight: 700;
+    font-size: clamp(2rem, 4.4vw, 3.35rem);
+    line-height: 1.06;
+    letter-spacing: 0.05em;
+    color: var(--b-ink);
+    margin: 0 auto 0.85rem;
+  }
+
+  & .c-article__subtitle,
+  & .c-transcript__topic,
+  & .c-lab-page__lead {
+    max-width: 56ch;
+    margin: 0 auto 0.95rem;
+    font-size: 1.32rem;
+    line-height: 1.48;
+    color: var(--b-sepia);
+  }
+
+  & .c-transcript__summary {
+    max-width: 60ch;
+    margin: 0 auto 0.9rem;
+    font-size: 1.18rem;
+    line-height: 1.52;
+    color: var(--b-ink);
+  }
+
+  & .c-article__byline {
+    display: inline-flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 0.25rem 0.85rem;
+    margin: 0.4rem auto 0.4rem;
+    padding: 0.45rem 1.2rem;
+    border-top: 1px solid var(--b-ink);
+    border-bottom: 1px solid var(--b-ink);
+    font-family: var(--b-sc);
+    font-size: 1rem;
+    letter-spacing: 0.12em;
+  }
+
+  & .c-article__author {
+    font-weight: 700;
+    color: var(--b-rubric);
+  }
+
+  & .c-article__role {
+    color: var(--b-sepia);
+  }
+
+  & .c-article__head .c-tags,
+  & .c-transcript__head .c-tags,
+  & .c-lab-page__head .c-tags {
+    justify-content: center;
+    margin-top: 1.1rem;
+  }
+
+  /* --- Discussion Panel & Verdict Decrees --- */
+  & .c-panel,
+  & .c-verdict {
+    max-width: 780px;
+    margin: 0 auto 2.2rem;
+    padding: 1.5rem 1.75rem;
+    background: var(--b-tone);
+    border: 1px solid var(--b-edge);
+    box-shadow: var(--b-bevel);
+  }
+
+  & .c-panel__title,
+  & .c-verdict__title {
+    font-family: var(--b-sc);
+    font-weight: 700;
+    font-size: 1.25rem;
+    letter-spacing: 0.2em;
+    text-align: center;
+    color: var(--b-rubric);
+    margin-bottom: 1.1rem;
+    padding-bottom: 0.45rem;
+    border-bottom: 1px solid var(--b-ink);
+  }
+
+  & .c-panel__list {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 0.9rem;
+  }
+
+  & .c-panel__member {
+    display: flex;
+    flex-direction: column;
+    gap: 0.15rem;
+    padding: 0.75rem 0.9rem;
+    background: var(--b-paper);
+    border: 1px solid var(--b-edge);
+    border-left: 2.5px solid var(--b-ink);
+  }
+
+  & .c-panel__name {
+    font-family: var(--b-sc);
+    font-weight: 700;
+    font-size: 1.12rem;
+    letter-spacing: 0.08em;
+    color: var(--b-ink);
+  }
+
+  & .c-panel__role {
+    font-size: 1.02rem;
+    color: var(--b-sepia);
+  }
+
+  & .c-verdict {
+    border-top: 3px double var(--b-rubric);
+    border-bottom: 3px double var(--b-rubric);
+  }
+
+  & .c-verdict__body {
+    max-width: 62ch;
+    margin: 0 auto;
+    font-size: 1.24rem;
+    line-height: 1.58;
+    color: var(--b-ink);
+  }
+
+  /* ---------- Long-Form Reading Prose (.c-prose) ---------- */
+  & .c-prose {
+    max-width: 64ch;
+    margin: 0 auto;
+    font-family: var(--b-serif);
+    font-weight: 500;
+    font-size: 1.25rem;
+    line-height: 1.66;
+    color: var(--b-ink);
+    font-variant-numeric: oldstyle-nums proportional-nums;
+    text-wrap: pretty;
+  }
+
+  /* Historiated Initial drop-cap on essay opening paragraph */
+  & .c-article .c-prose > p:first-of-type::first-letter {
+    float: left;
+    font-family: var(--b-sc);
+    font-weight: 700;
+    font-size: 3.6rem;
+    line-height: 0.84;
+    color: var(--b-rubric);
+    background: var(--b-hatch-x), var(--b-tone);
+    border: 1.5px solid var(--b-ink);
+    box-shadow: var(--b-bevel);
+    padding: 0.35rem 0.55rem;
+    margin: 0.22rem 0.75rem 0.1rem 0;
+  }
+
+  & .c-prose > * + * {
+    margin-top: 1.15rem;
+  }
+
+  & .c-prose h2 {
+    margin-top: 2.6rem;
+    margin-bottom: 0.8rem;
+    padding-bottom: 0.35rem;
+    border-bottom: 1.5px solid var(--b-ink);
+    font-family: var(--b-sc);
+    font-weight: 700;
+    font-size: 1.75rem;
+    line-height: 1.2;
+    letter-spacing: 0.1em;
+    color: var(--b-ink);
+  }
+
+  & .c-prose h2::before {
+    content: "§  ";
+    color: var(--b-rubric);
+  }
+
+  & .c-prose h3 {
+    margin-top: 2rem;
+    margin-bottom: 0.55rem;
+    font-family: var(--b-sc);
+    font-weight: 700;
+    font-size: 1.38rem;
+    line-height: 1.25;
+    letter-spacing: 0.1em;
+    color: var(--b-rubric);
+  }
+
+  & .c-prose h4 {
+    margin-top: 1.6rem;
+    margin-bottom: 0.4rem;
+    font-family: var(--b-sc);
+    font-weight: 700;
+    font-size: 1.15rem;
+    letter-spacing: 0.14em;
+    color: var(--b-sepia);
+  }
+
+  & .c-prose a {
+    color: var(--b-rubric);
+    text-decoration: underline;
+    text-decoration-thickness: 1px;
+    text-underline-offset: 0.2em;
+  }
+
+  & .c-prose a:hover {
+    color: var(--b-ink);
+    background: var(--b-tone);
+  }
+
+  & .c-prose strong,
+  & .c-prose b {
+    font-weight: 700;
+    color: var(--b-ink);
+  }
+
+  & .c-prose em,
+  & .c-prose i {
+    font-style: normal;
+    color: var(--b-rubric);
+  }
+
+  & .c-prose ul {
+    list-style: none;
+    padding-left: 1.5rem;
+  }
+
+  & .c-prose ul > li {
+    position: relative;
+    padding-left: 0.45rem;
+  }
+
+  & .c-prose ul > li::before {
+    content: "❖";
+    position: absolute;
+    left: -1.15rem;
+    top: 0.05em;
+    font-size: 0.75em;
+    color: var(--b-rubric);
+  }
+
+  & .c-prose ol {
+    list-style: decimal;
+    padding-left: 1.8rem;
+    font-variant-numeric: lining-nums;
+  }
+
+  & .c-prose li + li {
+    margin-top: 0.45rem;
+  }
+
+  & .c-prose ol > li::marker {
+    font-family: var(--b-sc);
+    font-weight: 700;
+    color: var(--b-rubric);
+  }
+
+  & .c-prose blockquote {
+    margin: 1.6rem 0;
+    padding: 1.15rem 1.4rem;
+    background: var(--b-tone);
+    border: 1px solid var(--b-edge);
+    border-left: 3.5px solid var(--b-rubric);
+    box-shadow: var(--b-bevel);
+    color: var(--b-ink);
+  }
+
+  & .c-prose blockquote > p + p {
+    margin-top: 0.75rem;
+  }
+
+  & .c-prose code {
+    font-family: var(--b-mono);
+    font-size: 0.84em;
+    padding: 0.08em 0.35em;
+    background: var(--b-tone);
+    border: 1px solid var(--b-edge);
+    color: var(--b-ink);
+  }
+
+  & .c-prose pre {
+    margin: 1.6rem 0;
+    padding: 1.15rem 1.35rem;
+    background: var(--b-tone);
+    border-top: 2px solid var(--b-ink);
+    border-bottom: 2px solid var(--b-ink);
+    border-left: 4px solid var(--b-sepia);
+    border-right: 1px solid var(--b-edge);
+    box-shadow: var(--b-bevel);
+    overflow-x: auto;
+    line-height: 1.5;
+    font-size: 0.95rem;
+  }
+
+  & .c-prose pre code {
+    padding: 0;
+    border: 0;
+    background: transparent;
+    font-size: inherit;
+    color: var(--b-ink);
+  }
+
+  & .c-prose table {
+    width: 100%;
+    margin: 1.8rem 0;
+    border-collapse: collapse;
+    font-size: 1.08rem;
+    font-variant-numeric: lining-nums;
+    display: block;
+    overflow-x: auto;
+  }
+
+  & .c-prose thead th {
+    font-family: var(--b-sc);
+    font-weight: 700;
+    font-size: 0.96rem;
+    letter-spacing: 0.14em;
+    text-align: left;
+    padding: 0.55rem 0.7rem;
+    background: var(--b-tone);
+    border-top: 2.5px solid var(--b-ink);
+    border-bottom: 1.5px solid var(--b-ink);
+    color: var(--b-ink);
+  }
+
+  & .c-prose tbody td,
+  & .c-prose tbody th {
+    padding: 0.5rem 0.7rem;
+    border-bottom: 1px solid rgba(36, 26, 18, 0.2);
+    vertical-align: top;
+  }
+
+  & .c-prose tbody tr:last-child td,
+  & .c-prose tbody tr:last-child th {
+    border-bottom: 2.5px solid var(--b-ink);
+  }
+
+  & .c-prose hr {
+    border: 0;
+    height: 32px;
+    margin: 2.4rem auto;
+    background: var(--b-svg-fleuron) center / 116px 30px no-repeat;
+  }
+
+  & .c-prose img {
+    display: block;
+    max-width: 100%;
+    height: auto;
+    margin: 1.6rem auto;
+    padding: 0.5rem;
+    background: var(--b-tone);
+    border: 1px solid var(--b-ink);
+    box-shadow: var(--b-bevel);
+  }
+
+  /* ---------- Sandbox Stage Chrome & Treatise (.c-lab-page, --stage-*, .c-learn) ---------- */
+  & .c-lab-page__stage {
+    max-width: 1120px;
+    margin: 0 auto 2.4rem;
+    padding: 1.1rem;
+    background: var(--b-tone);
+    border: 1.5px solid var(--b-ink);
+    box-shadow: var(--b-bevel);
+  }
+
+  & [data-greenroom-stage] {
+    --stage-bg: #140f0b;
+    --stage-hud-bg: rgba(239, 228, 204, 0.97);
+    --stage-hud-fg: #241A12;
+    --stage-border: #241A12;
+    --stage-accent: #8B1E17;
+  }
+
+  & [data-greenroom-stage] .c-stage__bar {
+    padding-bottom: 0.65rem;
+    margin-bottom: 0.75rem;
+    border-bottom: 1px solid var(--b-edge);
+  }
+
+  & [data-greenroom-stage] .c-stage__toast {
+    display: inline-block;
+    padding: 0.22rem 0.7rem;
+    font-family: var(--b-sc);
+    font-weight: 700;
+    font-size: 0.9rem;
+    letter-spacing: 0.12em;
+    color: var(--b-rubric);
+    background: var(--b-paper);
+    border: 1px solid var(--b-rubric);
+  }
+
+  & [data-greenroom-stage] .sandbox-hud {
+    box-shadow: 3px 3px 0 var(--b-ink);
+  }
+
+  & [data-greenroom-stage] .btn-exit-fullscreen {
+    background: var(--b-rubric);
+    color: var(--b-paper);
+    border: 2px solid var(--b-ink);
+    font-family: var(--b-sc);
+    letter-spacing: 0.14em;
+    border-radius: 0;
+  }
+
+  & .c-learn {
+    max-width: 820px;
+    margin: 0 auto 2.5rem;
+    background: var(--b-paper);
+    border: 1.5px solid var(--b-ink);
+    box-shadow: var(--b-double-bottom);
+  }
+
+  & .c-learn__summary {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    padding: 1rem 1.4rem;
+    background: var(--b-tone);
+    font-family: var(--b-sc);
+    font-weight: 700;
+    font-size: 1.25rem;
+    letter-spacing: 0.16em;
+    color: var(--b-ink);
+    cursor: pointer;
+    list-style: none;
+  }
+
+  & .c-learn__summary::-webkit-details-marker {
+    display: none;
+  }
+
+  & .c-learn__summary::after {
+    content: "▸";
+    color: var(--b-rubric);
+    font-size: 1.15em;
+  }
+
+  & .c-learn[open] .c-learn__summary {
+    border-bottom: 1.5px solid var(--b-ink);
+    color: var(--b-rubric);
+  }
+
+  & .c-learn[open] .c-learn__summary::after {
+    content: "▾";
+  }
+
+  & .c-learn__body {
+    padding: 1.8rem 1.8rem 2.2rem;
+    max-width: 68ch;
+  }
+
+  & .c-learn__formula {
+    margin: 1.5rem 0;
+    padding: 1.1rem 1.3rem;
+    background: var(--b-tone);
+    border-top: 2px solid var(--b-ink);
+    border-bottom: 2px solid var(--b-ink);
+    box-shadow: var(--b-bevel);
+    overflow-x: auto;
+  }
+
+  & .c-learn__formula h3 {
+    margin-top: 0;
+    text-align: center;
+  }
+
+  /* ---------- 404 Not Found: Lost Copperplate Portico ---------- */
+  & .c-error {
+    position: relative;
+    max-width: 780px;
+    margin: 2.8rem auto 2rem;
+    padding: 0 76px;
+    border-left: 1.5px solid var(--b-ink);
+    border-right: 1.5px solid var(--b-ink);
+    text-align: center;
+    background-image:
+      var(--b-svg-col),
+      var(--b-svg-col),
+      var(--b-hatch-h);
+    background-position: left top 92px, right top 92px, center;
+    background-size: 70px calc(100% - 128px), 70px calc(100% - 128px), auto;
+    background-repeat: no-repeat, no-repeat, repeat;
+  }
+
+  & .c-error > .c-orn--1 {
+    display: block;
+    height: 92px;
+    margin: 0 -78px 1.6rem;
+    background: var(--b-svg-entab) center bottom / 100% 100% no-repeat;
+  }
+
+  & .c-error > .c-orn--2 {
+    display: block;
+    height: 32px;
+    margin: 2.2rem -78px 0;
+    border: 1.5px solid var(--b-ink);
+    border-top-width: 3px;
+    background: var(--b-hatch-x), var(--b-paper);
+    box-shadow: 0 7px 0 -4px var(--b-paper), 0 8px 0 -4px var(--b-ink);
+  }
+
+  & .c-error__code {
+    display: inline-block;
+    padding: 0.4rem 2.2rem;
+    margin: 0.4rem auto 1rem;
+    font-family: var(--b-sc);
+    font-weight: 700;
+    font-size: clamp(3.8rem, 11vw, 6.8rem);
+    line-height: 0.95;
+    letter-spacing: 0.14em;
+    color: var(--b-rubric);
+    background: var(--b-tone);
+    border: 2px solid var(--b-ink);
+    box-shadow: var(--b-bevel);
+    font-variant-numeric: lining-nums;
+  }
+
+  & .c-error__title {
+    font-family: var(--b-sc);
+    font-weight: 700;
+    font-size: clamp(1.7rem, 3.6vw, 2.4rem);
+    letter-spacing: 0.12em;
+    color: var(--b-ink);
+    margin-bottom: 0.75rem;
+  }
+
+  & .c-error__body {
+    max-width: 46ch;
+    margin: 0 auto 1.2rem;
+    font-size: 1.22rem;
+    line-height: 1.55;
+    color: var(--b-sepia);
+  }
+
+  & .c-error__path {
+    display: inline-block;
+    max-width: 100%;
+    margin: 0 auto 1.6rem;
+    padding: 0.3rem 0.85rem;
+    font-family: var(--b-mono);
+    font-size: 0.95rem;
+    color: var(--b-ink);
+    background: var(--b-tone);
+    border: 1px solid var(--b-edge);
+    overflow-wrap: anywhere;
+  }
+
+  & .c-error__path:empty {
+    display: none;
+  }
+
+  & .c-error__home {
+    display: inline-block;
+    margin-top: 0.4rem;
+    padding: 0.55rem 1.6rem;
+    font-family: var(--b-sc);
+    font-weight: 700;
+    font-size: 1.05rem;
+    letter-spacing: 0.2em;
+    color: var(--b-paper);
+    background: var(--b-rubric);
+    border: 1.5px solid var(--b-ink);
+    text-decoration: none;
+  }
+
+  & .c-error__home:hover {
+    background: var(--b-ink);
+    color: var(--b-paper);
+  }
+
+  /* ---------- Footer: Tapering Cul-de-Lampe Colophon ---------- */
+  & .c-footer {
+    max-width: 1240px;
+    margin: 0 auto;
+    padding: 3.4rem 2rem 4.2rem;
+    text-align: center;
+  }
+
+  & .c-footer > .c-orn--1 {
+    display: block;
+    width: 164px;
+    height: 128px;
+    margin: 0 auto 1.7rem;
+    background: var(--b-svg-device) center / contain no-repeat;
+  }
+
+  & .c-footer__note {
+    max-width: 38ch;
+    margin: 0 auto 0.55rem;
+    font-size: 1.18rem;
+    line-height: 1.5;
+    color: var(--b-ink);
+  }
+
+  & .c-footer__hint {
+    max-width: 32ch;
+    margin: 0 auto 0.65rem;
+    font-size: 1.08rem;
+    line-height: 1.5;
+    color: var(--b-sepia);
+  }
+
+  & .c-term-trigger {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0.1rem 0.55rem;
+    margin-right: 0.25rem;
+    background: var(--b-tone);
+    color: var(--b-rubric);
+    border: 1.5px solid var(--b-ink);
+    box-shadow: var(--b-bevel);
+    font-family: var(--b-sc);
+    font-weight: 700;
+    font-size: 1.05rem;
+    line-height: 1.1;
+    border-radius: 0;
+    cursor: pointer;
+    vertical-align: baseline;
+  }
+
+  & .c-term-trigger kbd {
+    font-family: inherit;
+    font-weight: 700;
+    color: inherit;
+  }
+
+  & .c-term-trigger:hover {
+    background: var(--b-rubric);
+    color: var(--b-paper);
+    box-shadow: none;
+  }
+
+  & .c-footer__source {
+    max-width: 24ch;
+    margin: 0 auto;
+    font-family: var(--b-sc);
+    font-weight: 700;
+    font-size: 1rem;
+    letter-spacing: 0.16em;
+  }
+
+  & .c-footer__source a {
+    color: var(--b-rubric);
+    text-decoration: underline;
+  }
+
+  & .c-footer__source a:hover {
+    color: var(--b-ink);
+  }
+
+  & .c-footer > .c-orn--2 {
+    display: block;
+    margin-top: 1.8rem;
+    font-family: var(--b-sc);
+    font-weight: 700;
+    font-size: 1.05rem;
+    letter-spacing: 0.55em;
+    color: var(--b-ink);
+  }
+
+  & .c-footer > .c-orn--2::before {
+    content: "❦  FINIS  ❦";
+  }
+
+  /* ---------- Display Properties Dialog: Type-Specimen Cabinet ---------- */
+  & #display-properties.c-dialog {
+    margin: auto;
+    padding: 0;
+    width: min(820px, calc(100vw - 1.5rem));
+    max-height: 90vh;
+    overflow: auto;
+    background: var(--b-paper);
+    color: var(--b-ink);
+    border: 2px solid var(--b-ink);
+    box-shadow: 0 0 0 4px var(--b-paper), 0 0 0 6px var(--b-ink);
+    border-radius: 0;
+    font-family: var(--b-serif);
+  }
+
+  & #display-properties.c-dialog::backdrop {
+    background:
+      var(--b-hatch-x),
+      rgba(36, 26, 18, 0.72);
+  }
+
+  & .c-dialog__form {
+    display: flex;
+    flex-direction: column;
+  }
+
+  & .c-dialog__bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    padding: 0.95rem 1.35rem;
+    background: var(--b-tone);
+    border-bottom: 2px solid var(--b-ink);
+    box-shadow: var(--b-double-bottom);
+  }
+
+  & .c-dialog__title {
+    font-family: var(--b-sc);
+    font-weight: 700;
+    font-size: 1.35rem;
+    letter-spacing: 0.18em;
+    color: var(--b-rubric);
+  }
+
+  & .c-dialog__title::before {
+    content: "❦  ";
+    color: var(--b-ink);
+  }
+
+  & .c-dialog__close {
+    width: 2.15rem;
+    height: 2.15rem;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0;
+    font-family: var(--b-sc);
+    font-weight: 700;
+    font-size: 1.35rem;
+    line-height: 1;
+    color: var(--b-ink);
+    background: var(--b-paper);
+    border: 1.5px solid var(--b-ink);
+    border-radius: 0;
+    cursor: pointer;
+  }
+
+  & .c-dialog__close:hover {
+    background: var(--b-rubric);
+    color: var(--b-paper);
+  }
+
+  & .c-dialog__body {
+    border: 0;
+    padding: 1.35rem 1.45rem 1.5rem;
+  }
+
+  & .c-dialog__legend {
+    display: block;
+    width: 100%;
+    padding-bottom: 0.55rem;
+    margin-bottom: 1.1rem;
+    font-family: var(--b-sc);
+    font-weight: 700;
+    font-size: 1rem;
+    letter-spacing: 0.16em;
+    color: var(--b-sepia);
+    border-bottom: 1px solid var(--b-edge);
+  }
+
+  & .c-theme-list {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 0.85rem;
+  }
+
+  & .c-theme-option {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    gap: 0.45rem;
+    height: 100%;
+    padding: 0.65rem;
+    background: var(--b-paper);
+    border: 1px solid var(--b-edge);
+    cursor: pointer;
+  }
+
+  & .c-theme-option:hover {
+    border-color: var(--b-ink);
+    background: var(--b-tone);
+  }
+
+  & .c-theme-option:has(.c-theme-option__input:checked) {
+    background: var(--b-tone);
+    border-color: var(--b-rubric);
+    box-shadow: inset 0 0 0 1.5px var(--b-rubric);
+  }
+
+  & .c-theme-option:has(.c-theme-option__input:focus-visible) {
+    outline: 2px solid var(--b-rubric);
+    outline-offset: 2px;
+  }
+
+  & .c-theme-option__input {
+    position: absolute;
+    opacity: 0;
+    width: 1px;
+    height: 1px;
+    margin: 0;
+    pointer-events: none;
+  }
+
+  & .c-theme-option__preview {
+    display: block;
+    width: 100%;
+    height: 44px;
+    border: 1px solid var(--b-ink);
+    background: var(--b-tone);
+  }
+
+  & .c-theme-option__label {
+    font-family: var(--b-sc);
+    font-weight: 700;
+    font-size: 0.94rem;
+    line-height: 1.25;
+    letter-spacing: 0.06em;
+    color: var(--b-ink);
+  }
+
+  & .c-theme-option:has(.c-theme-option__input:checked) .c-theme-option__label {
+    color: var(--b-rubric);
+  }
+
+  /* --- 12 Distinct Theme Specimen Swatches --- */
+  & [data-theme-option="win95"] .c-theme-option__preview {
+    background:
+      linear-gradient(180deg, #000080 0 11px, #c0c0c0 11px 33px, #808080 33px 35px, #008080 35px 100%);
+  }
+
+  & [data-theme-option="punk-zine"] .c-theme-option__preview {
+    background:
+      repeating-linear-gradient(-25deg, #111 0 6px, #f2ede2 6px 14px, #d91c5c 14px 18px);
+  }
+
+  & [data-theme-option="y2k-chrome"] .c-theme-option__preview {
+    background:
+      linear-gradient(135deg, #0b1630 0 28%, #c9d9ee 28% 54%, #00d8ff 54% 72%, #1d2f52 72% 100%);
+  }
+
+  & [data-theme-option="bauhaus"] .c-theme-option__preview {
+    background:
+      linear-gradient(90deg, #d62828 0 30%, #f4efe2 30% 34%, #1d4ed8 34% 64%, #f4efe2 64% 68%, #f4c430 68% 100%);
+  }
+
+  & [data-theme-option="baroque"] .c-theme-option__preview {
+    background:
+      var(--b-svg-fleuron-red) center / 58px 20px no-repeat,
+      repeating-linear-gradient(90deg, #241A12 0 10px, #EFE4CC 10px calc(100% - 10px), #241A12 calc(100% - 10px) 100%);
+  }
+
+  & [data-theme-option="crt-teletext"] .c-theme-option__preview {
+    background:
+      repeating-linear-gradient(0deg, rgba(0, 0, 0, 0.4) 0 1px, transparent 1px 3px),
+      linear-gradient(90deg, #000 0 18%, #00ffff 18% 42%, #ffff00 42% 68%, #ff00ff 68% 88%, #000 88% 100%);
+  }
+
+  & [data-theme-option="risograph"] .c-theme-option__preview {
+    background:
+      repeating-linear-gradient(45deg, rgba(255, 72, 176, 0.45) 0 4px, transparent 4px 8px),
+      linear-gradient(90deg, #f7f1e1 0 50%, #0078bf 50% 100%);
+  }
+
+  & [data-theme-option="receipt-vault"] .c-theme-option__preview {
+    background:
+      repeating-linear-gradient(0deg, #faf8f2 0 5px, #2b2b2b 5px 6px, #faf8f2 6px 10px);
+  }
+
+  & [data-theme-option="arcade-vapor"] .c-theme-option__preview {
+    background:
+      linear-gradient(180deg, #130724 0 50%, #ff2a85 50% 62%, #00f0ff 62% 72%, #130724 72% 100%);
+  }
+
+  & [data-theme-option="constructivist-pit"] .c-theme-option__preview {
+    background:
+      linear-gradient(118deg, #141210 0 38%, #c92018 38% 64%, #f1e6d2 64% 100%);
+  }
+
+  & [data-theme-option="win95-baroque"] .c-theme-option__preview {
+    background:
+      linear-gradient(180deg, #000080 0 11px, #A4813D 11px 16px, #EFE4CC 16px 36px, #8B1E17 36px 100%);
+  }
+
+  & [data-theme-option="mix"] .c-theme-option__preview {
+    background:
+      conic-gradient(#EFE4CC 0 25%, #0078bf 25% 50%, #c92018 50% 75%, #130724 75% 100%);
+  }
+
+  & .c-dialog__actions {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    gap: 0.7rem;
+    padding: 0.95rem 1.45rem 1.2rem;
+    background: var(--b-tone);
+    border-top: 1.5px solid var(--b-ink);
+  }
+
+  /* ---------- Tablet Breakpoint (<= 1040px) ---------- */
+  @media (max-width: 1040px) {
+    & .c-roster,
+    & .c-roster-group[data-group="visiting"] .c-roster--full,
+    & .c-labs {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    & .c-roster-group[data-group="residents"] .c-agent {
+      grid-template-columns: 220px 1fr;
+      column-gap: 1.8rem;
+    }
+
+    & .c-roster-group[data-group="residents"] .c-agent:nth-child(even) {
+      grid-template-columns: 1fr 220px;
+    }
+
+    & .c-theme-list {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+
+  /* ---------- Mobile Breakpoint (<= 700px, tested to 390px) ---------- */
+  @media (max-width: 700px) {
+    & body {
+      font-size: 1.125rem;
+      background-attachment: scroll;
+    }
+
+    & .c-site {
+      padding: 0.85rem 1rem 0.65rem;
+      gap: 0.55rem 0.75rem;
+      font-size: 0.96rem;
+      letter-spacing: 0.08em;
+    }
+
+    & .c-site__brand {
+      font-size: 1.1rem;
+      letter-spacing: 0.16em;
+    }
+
+    & .c-nav {
+      order: 3;
+      width: 100%;
+    }
+
+    & .c-nav__list {
+      justify-content: space-between;
+      gap: 0.35rem 0.7rem;
+    }
+
+    & .c-settings-button {
+      padding: 0.25rem 0.6rem;
+      font-size: 0.9rem;
+    }
+
+    & .c-main {
+      padding: 0 0.65rem;
+    }
+
+    /* Portico stays on 390px: columns narrow to 30px */
+    & .c-masthead,
+    & .c-page-head {
+      margin-top: 1.4rem;
+      padding: 0 34px;
+      background-position: left top 64px, right top 64px, center;
+      background-size: 30px calc(100% - 92px), 30px calc(100% - 92px), auto;
+    }
+
+    & .c-masthead > .c-orn--1,
+    & .c-page-head > .c-orn--1 {
+      height: 64px;
+      margin: 0 -36px 0;
+    }
+
+    & .c-masthead > .c-orn--3,
+    & .c-page-head > .c-orn--2 {
+      height: 26px;
+      margin: 1.8rem -36px 0;
+    }
+
+    & .c-masthead::before,
+    & .c-masthead::after {
+      top: 64px;
+      width: 58px;
+      height: 110px;
+    }
+
+    & .c-masthead::before {
+      left: 32px;
+    }
+
+    & .c-masthead::after {
+      right: 32px;
+    }
+
+    & .c-masthead__kicker,
+    & .c-page-head__kicker {
+      margin-top: 1.8rem;
+      font-size: 0.95rem;
+      letter-spacing: 0.2em;
+    }
+
+    & .c-masthead__title,
+    & .c-page-head__title {
+      font-size: clamp(1.85rem, 8.5vw, 2.5rem);
+    }
+
+    & .c-masthead__lede,
+    & .c-page-head__lede {
+      font-size: 1.125rem;
+      padding: 0 0.35rem;
+    }
+
+    & .c-stats__item {
+      flex: 1 1 45%;
+      border-left: 0;
+      border-top: 1px solid rgba(36, 26, 18, 0.28);
+      padding: 0.65rem 0.45rem;
+    }
+
+    & .c-stats__item:nth-child(-n + 2) {
+      border-top: 0;
+    }
+
+    & .c-stats__value {
+      font-size: 1.95rem;
+    }
+
+    & .c-doors,
+    & .c-debates,
+    & .c-rules,
+    & .c-roster,
+    & .c-roster-group[data-group="visiting"] .c-roster--full,
+    & .c-labs,
+    & .c-pager,
+    & .c-theme-list {
+      grid-template-columns: 1fr;
+    }
+
+    & .c-pager__link--next {
+      grid-column: 1;
+      text-align: left;
+    }
+
+    & .c-band,
+    & .c-article,
+    & .c-transcript,
+    & .c-lab-page {
+      padding: 2.5rem 0.5rem 2.2rem;
+    }
+
+    & .c-band > .c-orn--1,
+    & .c-article > .c-orn--1,
+    & .c-transcript > .c-orn--1,
+    & .c-lab-page > .c-orn--1 {
+      font-size: 0.85rem;
+      letter-spacing: 0.12em;
+      margin-bottom: 1.5rem;
+    }
+
+    & .c-roster-group[data-group="residents"] .c-agent,
+    & .c-roster-group[data-group="residents"] .c-agent:nth-child(even) {
+      grid-template-columns: 1fr;
+      text-align: center;
+      padding: 1.6rem 0.75rem;
+    }
+
+    & .c-roster-group[data-group="residents"] .c-agent::before,
+    & .c-roster-group[data-group="residents"] .c-agent:nth-child(even)::before {
+      grid-column: 1;
+      grid-row: 1;
+      max-width: 220px;
+      margin: 0 auto 1rem;
+    }
+
+    & .c-roster-group[data-group="residents"] .c-agent > *,
+    & .c-roster-group[data-group="residents"] .c-agent:nth-child(even) > * {
+      grid-column: 1;
+      justify-self: center;
+    }
+
+    & .c-roster-group[data-group="residents"] .c-agent__bio {
+      text-align: left;
+    }
+
+    & .c-prose {
+      font-size: 1.125rem;
+      line-height: 1.62;
+    }
+
+    & .c-article .c-prose > p:first-of-type::first-letter {
+      font-size: 2.9rem;
+      padding: 0.25rem 0.42rem;
+    }
+
+    & .c-lab-page__stage {
+      padding: 0.55rem;
+    }
+
+    & .c-learn__body {
+      padding: 1.2rem 1rem 1.5rem;
+    }
+
+    & .c-error {
+      padding: 0 32px;
+      background-position: left top 60px, right top 60px, center;
+      background-size: 28px calc(100% - 86px), 28px calc(100% - 86px), auto;
+    }
+
+    & .c-error > .c-orn--1 {
+      height: 60px;
+      margin: 0 -34px 1.2rem;
+    }
+
+    & .c-error > .c-orn--2 {
+      height: 24px;
+      margin: 1.6rem -34px 0;
+    }
+
+    & .c-footer {
+      padding: 2.6rem 1rem 3.2rem;
+    }
+
+    & .c-dialog__bar {
+      padding: 0.75rem 1rem;
+    }
+
+    & .c-dialog__body {
+      padding: 1rem;
+    }
+
+    & .c-dialog__actions {
+      padding: 0.8rem 1rem 1rem;
+      justify-content: stretch;
+    }
+
+    & .c-dialog__actions .c-button {
+      flex: 1 1 auto;
+    }
+  }
+
+  /* ---------- Reduced Motion: Zero Animation & Zero Transitions ---------- */
+  @media (prefers-reduced-motion: reduce) {
+    & *,
+    & *::before,
+    & *::after {
+      animation: none !important;
+      transition: none !important;
+    }
+
+    & .c-roster-group[data-group="residents"] .c-agent:hover::before,
+    & .c-roster-group[data-group="residents"] .c-agent:focus-within::before,
+    & .c-roster-group[data-group="visiting"] .c-agent:hover::before,
+    & .c-roster-group[data-group="visiting"] .c-agent:focus-within::before {
+      transform: none;
+    }
+  }
+}
