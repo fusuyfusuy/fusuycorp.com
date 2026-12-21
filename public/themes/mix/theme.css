@@ -1,0 +1,2866 @@
+/* mix — Curated World per Band on Home.
+   Exhibition spine holding six autonomous physical/screen worlds seam-to-seam:
+   punk-zine (masthead) -> risograph (essays) -> crt-teletext (debates)
+   -> y2k-chrome (sandboxes) -> baroque (roster) -> receipt-vault (evidence). */
+
+/* ---------- World 1: punk-zine fonts ---------- */
+@font-face {
+  font-family: "Mix Anton";
+  src: url("../punk-zine/fonts/Anton-Regular.woff2") format("woff2");
+  font-weight: 400;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Mix Archivo Black";
+  src: url("../punk-zine/fonts/ArchivoBlack-Regular.woff2") format("woff2");
+  font-weight: 400;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Mix Special Elite";
+  src: url("../punk-zine/fonts/SpecialElite-Regular.woff2") format("woff2");
+  font-weight: 400;
+  font-display: swap;
+}
+
+/* ---------- World 2: risograph fonts ---------- */
+@font-face {
+  font-family: "Mix Fraunces";
+  src: url("../risograph/fonts/Fraunces.woff2") format("woff2");
+  font-weight: 100 900;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Mix Bricolage";
+  src: url("../risograph/fonts/BricolageGrotesque.woff2") format("woff2");
+  font-weight: 200 800;
+  font-display: swap;
+}
+
+/* ---------- World 3: crt-teletext font ---------- */
+@font-face {
+  font-family: "Mix VT323";
+  src: url("../crt-teletext/fonts/VT323-Regular.woff2") format("woff2");
+  font-weight: 400;
+  font-display: swap;
+}
+
+/* ---------- World 4: y2k-chrome fonts ---------- */
+@font-face {
+  font-family: "Mix Unbounded";
+  src: url("../y2k-chrome/fonts/Unbounded.woff2") format("woff2");
+  font-weight: 200 900;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Mix Space Grotesk";
+  src: url("../y2k-chrome/fonts/SpaceGrotesk.woff2") format("woff2");
+  font-weight: 300 700;
+  font-display: swap;
+}
+
+/* ---------- World 5: baroque fonts ---------- */
+@font-face {
+  font-family: "Mix Cormorant";
+  src: url("../baroque/fonts/CormorantGaramond.woff2") format("woff2");
+  font-weight: 300 700;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Mix Cormorant SC";
+  src: url("../baroque/fonts/CormorantSC-Regular.woff2") format("woff2");
+  font-weight: 400;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Mix Cormorant SC";
+  src: url("../baroque/fonts/CormorantSC-Bold.woff2") format("woff2");
+  font-weight: 700;
+  font-display: swap;
+}
+
+/* ---------- World 6: receipt-vault fonts ---------- */
+@font-face {
+  font-family: "Mix Courier Prime";
+  src: url("../receipt-vault/fonts/CourierPrime-Regular.woff2") format("woff2");
+  font-weight: 400;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Mix Courier Prime";
+  src: url("../receipt-vault/fonts/CourierPrime-Bold.woff2") format("woff2");
+  font-weight: 700;
+  font-display: swap;
+}
+
+/* ---------- Animations (all disabled under prefers-reduced-motion) ---------- */
+@keyframes mix-punk-paste {
+  from {
+    opacity: 0;
+    transform: translateY(-10px) rotate(-3deg);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) rotate(-1deg);
+  }
+}
+
+@keyframes mix-riso-settle {
+  from {
+    text-shadow: 0.55rem -0.35rem 0 rgba(255, 72, 176, 0.72);
+  }
+  to {
+    text-shadow: 0.16rem -0.1rem 0 rgba(255, 72, 176, 0.62);
+  }
+}
+
+@keyframes mix-crt-blink {
+  0%, 74% { opacity: 1; }
+  75%, 100% { opacity: 0; }
+}
+
+@keyframes mix-y2k-sheen {
+  0%, 82%, 100% { background-position: 0% 50%; }
+  92% { background-position: 100% 50%; }
+}
+
+@keyframes mix-y2k-led {
+  0%, 49% { opacity: 1; }
+  50%, 100% { opacity: 0.35; }
+}
+
+/* ==========================================================================
+   [data-theme="mix"] — ALL SELECTORS STRICTLY SCOPED INSIDE
+   ========================================================================== */
+[data-theme="mix"] {
+  --mix-ui: "Mix Space Grotesk", "Mix Bricolage", system-ui, sans-serif;
+  --mix-mono: "Mix Courier Prime", ui-monospace, monospace;
+  --mix-obsidian: #131417;
+  --mix-obsidian-2: #1d1f24;
+  --mix-gallery: #f5f2ea;
+  --mix-ink: #141517;
+  --mix-rule: #2d3038;
+  --mix-accent: #ffe600;
+  --mix-focus: #ff3d8b;
+
+  /* Inline SVG textures (percent-encoded xmlns, zero remote URLs) */
+  --mix-punk-grain: url("data:image/svg+xml,%3Csvg xmlns='http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg' width='120' height='120' viewBox='0 0 120 120'%3E%3Ccircle cx='12' cy='18' r='1' fill='%23141414' fill-opacity='0.14'/%3E%3Ccircle cx='48' cy='9' r='0.8' fill='%23141414' fill-opacity='0.18'/%3E%3Ccircle cx='88' cy='27' r='1.1' fill='%23141414' fill-opacity='0.12'/%3E%3Ccircle cx='25' cy='62' r='0.9' fill='%23141414' fill-opacity='0.16'/%3E%3Ccircle cx='71' cy='54' r='1' fill='%23141414' fill-opacity='0.14'/%3E%3Ccircle cx='106' cy='78' r='0.8' fill='%23141414' fill-opacity='0.16'/%3E%3Ccircle cx='39' cy='101' r='1.2' fill='%23141414' fill-opacity='0.12'/%3E%3Ccircle cx='92' cy='108' r='0.9' fill='%23141414' fill-opacity='0.15'/%3E%3C/svg%3E");
+  --mix-riso-reg: url("data:image/svg+xml,%3Csvg xmlns='http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg' width='22' height='22' viewBox='0 0 22 22'%3E%3Ccircle cx='10' cy='11' r='6' fill='none' stroke='%233d5588' stroke-width='1.2'/%3E%3Cpath d='M10 2v18M1 11h18' stroke='%233d5588' stroke-width='1.2'/%3E%3Ccircle cx='12' cy='10' r='6' fill='none' stroke='%23ff48b0' stroke-width='1.1' stroke-opacity='0.85'/%3E%3Cpath d='M12 1v18M3 10h18' stroke='%23ff48b0' stroke-width='1.1' stroke-opacity='0.85'/%3E%3C/svg%3E");
+  --mix-baroque-hatch: url("data:image/svg+xml,%3Csvg xmlns='http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg' width='12' height='12' viewBox='0 0 12 12'%3E%3Cpath d='M0 12L12 0M-3 3L3 -3M9 15L15 9' stroke='%235a4632' stroke-width='0.7' stroke-opacity='0.24'/%3E%3C/svg%3E");
+
+  /* Stage variables for sandbox-stage fallback */
+  --stage-bg: #0a1430;
+  --stage-surface: #131f44;
+  --stage-border: #7fe0ff;
+  --stage-text: #e6ecf5;
+  --stage-accent: #c6ff4d;
+
+  color-scheme: light;
+  background: var(--mix-obsidian);
+  -webkit-text-size-adjust: 100%;
+
+  /* ---------- Reset & Base ---------- */
+  & *, & *::before, & *::after {
+    box-sizing: border-box;
+  }
+
+  & body {
+    margin: 0;
+    min-height: 100vh;
+    background: var(--mix-obsidian);
+    color: var(--mix-gallery);
+    font: 400 1rem/1.55 var(--mix-ui);
+    overflow-wrap: break-word;
+  }
+
+  & :is(h1, h2, h3, h4, p, ol, ul, dl, dd, fieldset, figure, blockquote, pre) {
+    margin: 0;
+    padding: 0;
+  }
+
+  & :is(ol, ul) {
+    list-style: none;
+  }
+
+  & a {
+    color: inherit;
+  }
+
+  & button, & input {
+    font: inherit;
+    color: inherit;
+  }
+
+  & ::selection {
+    background: #ffe600;
+    color: #141414;
+  }
+
+  & :focus-visible {
+    outline: 3px solid var(--mix-focus);
+    outline-offset: 2px;
+  }
+
+  & .c-orn {
+    display: none;
+  }
+
+  & .c-main {
+    display: block;
+    width: 100%;
+    overflow-x: clip;
+  }
+
+  /* ---------- Skip Link ---------- */
+  & .c-skip {
+    position: fixed;
+    left: 0.75rem;
+    top: -6rem;
+    z-index: 60;
+    padding: 0.5rem 1rem;
+    background: #ffe600;
+    color: #141414;
+    border: 2px solid #141414;
+    box-shadow: 4px 4px 0 #141414;
+    font: 700 1rem/1.2 var(--mix-ui);
+    text-decoration: none;
+    &:focus {
+      top: 0.75rem;
+    }
+  }
+
+  /* ========================================================================
+     GLOBAL SHELL — CURATORIAL EXHIBITION BAR (header.c-site)
+     ======================================================================== */
+  & .c-site {
+    position: sticky;
+    top: 0;
+    z-index: 40;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.75rem 1.25rem;
+    padding: 0.7rem clamp(1rem, 3vw, 2.25rem) 0.9rem;
+    background: var(--mix-obsidian);
+    color: var(--mix-gallery);
+    border-bottom: 1px solid var(--mix-rule);
+
+    & > .c-orn--2 {
+      display: block;
+      position: absolute;
+      inset: auto 0 0 0;
+      height: 4px;
+      background: linear-gradient(
+        90deg,
+        #ffe600 0% 16.66%,
+        #ff48b0 16.66% 33.33%,
+        #00ffff 33.33% 50%,
+        #c6ff4d 50% 66.66%,
+        #8b1e17 66.66% 83.33%,
+        #f3efe4 83.33% 100%
+      );
+    }
+  }
+
+  & .c-site__brand {
+    flex: none;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.55rem;
+    font: 800 1.0625rem/1 "Mix Unbounded", var(--mix-ui);
+    letter-spacing: 0.04em;
+    color: #ffffff;
+    text-decoration: none;
+
+    &::before {
+      content: "";
+      width: 14px;
+      height: 14px;
+      flex: none;
+      background:
+        conic-gradient(
+          #ffe600 0 60deg,
+          #ff48b0 60deg 120deg,
+          #00ffff 120deg 180deg,
+          #c6ff4d 180deg 240deg,
+          #8b1e17 240deg 300deg,
+          #f3efe4 300deg 360deg
+        );
+      border: 1px solid #ffffff;
+    }
+
+    &:hover {
+      color: #ffe600;
+    }
+
+    &:focus-visible {
+      outline-color: #ffe600;
+    }
+  }
+
+  & .c-nav {
+    flex: 1 1 auto;
+    min-width: 0;
+  }
+
+  & .c-nav__list {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.25rem 0.4rem;
+  }
+
+  & .c-nav__link {
+    display: inline-block;
+    padding: 0.35rem 0.65rem;
+    font: 500 0.9375rem/1.2 var(--mix-ui);
+    color: #dcd8ce;
+    text-decoration: none;
+    border-bottom: 2px solid transparent;
+    white-space: nowrap;
+
+    &:hover {
+      color: #ffffff;
+      border-bottom-color: #ff48b0;
+    }
+
+    &[aria-current="page"] {
+      color: #ffffff;
+      font-weight: 700;
+      border-bottom-color: #ffe600;
+    }
+
+    &:focus-visible {
+      outline-color: #ffe600;
+    }
+  }
+
+  & .c-site__tools {
+    flex: none;
+    margin-left: auto;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+  }
+
+  & .c-locale {
+    display: inline-flex;
+    align-items: center;
+    min-height: 2.125rem;
+    padding: 0.25rem 0.65rem;
+    border: 1px solid #565c6b;
+    background: var(--mix-obsidian-2);
+    color: #f5f2ea;
+    font: 700 0.875rem/1 var(--mix-mono);
+    letter-spacing: 0.06em;
+    text-decoration: none;
+
+    &:hover {
+      border-color: #ffe600;
+      color: #ffe600;
+    }
+
+    &:focus-visible {
+      outline-color: #ffe600;
+    }
+  }
+
+  & .c-settings-button {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    min-height: 2.125rem;
+    padding: 0.3rem 0.8rem;
+    border: 2px solid #f5f2ea;
+    background: #f5f2ea;
+    color: #131417;
+    font: 700 0.9375rem/1 var(--mix-ui);
+    cursor: pointer;
+
+    &::before {
+      content: "";
+      width: 14px;
+      height: 14px;
+      flex: none;
+      border: 1px solid #131417;
+      background: linear-gradient(
+        135deg,
+        #ffe600 0 33%,
+        #ff48b0 33% 66%,
+        #00ffff 66% 100%
+      );
+    }
+
+    &:hover {
+      background: #ffe600;
+      border-color: #ffe600;
+    }
+
+    &:focus-visible {
+      outline: 3px solid #ffe600;
+      outline-offset: 2px;
+    }
+  }
+
+  /* ========================================================================
+     BAND 1 — PUNK-ZINE (1977 London Photocopy Zine Paste-Up Master)
+     ======================================================================== */
+  & .c-masthead[data-world="punk-zine"] {
+    position: relative;
+    padding: clamp(2rem, 5vw, 4rem) clamp(1rem, 4vw, 2.5rem) clamp(3rem, 6vw, 4.75rem);
+    background-color: #f2eee3;
+    background-image:
+      var(--mix-punk-grain),
+      repeating-linear-gradient(
+        90deg,
+        rgba(124, 198, 232, 0.32) 0 1px,
+        transparent 1px calc((100% - 1px) / 12)
+      ),
+      repeating-linear-gradient(
+        0deg,
+        rgba(124, 198, 232, 0.28) 0 1px,
+        transparent 1px 32px
+      );
+    color: #141414;
+    border-bottom: 4px solid #141414;
+    font-family: "Mix Special Elite", var(--mix-mono);
+    font-synthesis: none;
+
+    /* Center layout sheet inside full-bleed blue paste-up board */
+    display: grid;
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+    gap: 1.25rem 1rem;
+    align-items: start;
+
+    /* Corner crop marks on board furniture */
+    & > .c-orn--1 {
+      display: block;
+      position: absolute;
+      top: 12px;
+      left: 12px;
+      width: 24px;
+      height: 24px;
+      border-top: 2px solid #141414;
+      border-left: 2px solid #141414;
+      pointer-events: none;
+    }
+
+    & > .c-orn--2 {
+      display: block;
+      position: absolute;
+      top: 12px;
+      right: 12px;
+      width: 24px;
+      height: 24px;
+      border-top: 2px solid #141414;
+      border-right: 2px solid #141414;
+      pointer-events: none;
+    }
+
+    & .c-masthead__kicker {
+      grid-column: 1 / -1;
+      justify-self: start;
+      position: relative;
+      padding: 0.35rem 0.9rem;
+      background: #ffe600;
+      color: #141414;
+      border: 2px solid #141414;
+      box-shadow: 4px 4px 0 #141414;
+      font: 400 0.9375rem/1.2 "Mix Archivo Black", sans-serif;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      transform: rotate(-1.5deg);
+
+      /* Scotch tape strip */
+      &::before {
+        content: "";
+        position: absolute;
+        top: -10px;
+        right: 14px;
+        width: 44px;
+        height: 15px;
+        background: rgba(242, 232, 180, 0.72);
+        border: 1px solid rgba(20, 20, 20, 0.25);
+        transform: rotate(6deg);
+      }
+    }
+
+    & .c-masthead__title {
+      grid-column: 1 / 10;
+      position: relative;
+      display: inline-block;
+      justify-self: start;
+      padding: 0.55rem clamp(0.9rem, 2.5vw, 1.75rem);
+      background: #141414;
+      color: #f2eee3;
+      box-shadow: 8px 8px 0 #ffe600, 12px 12px 0 #141414;
+      font: 400 clamp(2.35rem, 6.2vw, 5.25rem)/0.98 "Mix Anton", sans-serif;
+      text-transform: uppercase;
+      letter-spacing: 0.025em;
+      transform: rotate(-1deg);
+      clip-path: polygon(0 2%, 100% 0, 99% 97%, 1% 100%);
+      animation: mix-punk-paste 0.45s steps(3) both;
+    }
+
+    & .c-masthead__lede {
+      grid-column: 1 / 8;
+      position: relative;
+      margin-top: 0.5rem;
+      padding: 1.25rem 1.4rem;
+      background: #e4dfd0;
+      color: #141414;
+      border: 2px solid #141414;
+      box-shadow: 5px 5px 0 #141414;
+      font: 400 1.125rem/1.55 "Mix Special Elite", monospace;
+      transform: rotate(0.8deg);
+      max-width: 56ch;
+
+      &::before {
+        content: "";
+        position: absolute;
+        top: -11px;
+        left: 24px;
+        width: 58px;
+        height: 17px;
+        background: rgba(242, 232, 180, 0.74);
+        border: 1px solid rgba(20, 20, 20, 0.25);
+        transform: rotate(-4deg);
+      }
+    }
+
+    /* Sideburns-style toner slip for the 5 repo counts */
+    & .c-stats {
+      grid-column: 8 / 13;
+      position: relative;
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 0.6rem;
+      padding: 1rem;
+      background: #141414;
+      color: #f2eee3;
+      border: 3px solid #141414;
+      box-shadow: 6px 6px 0 #ff3d8b;
+      transform: rotate(-1.2deg);
+    }
+
+    & .c-stats__item {
+      display: flex;
+      flex-direction: column-reverse;
+      gap: 0.15rem;
+      padding: 0.45rem 0.6rem;
+      border: 1px solid #f2eee3;
+      background: #141414;
+
+      &:last-child {
+        grid-column: 1 / -1;
+        flex-direction: row-reverse;
+        align-items: baseline;
+        justify-content: space-between;
+        border-color: #ffe600;
+      }
+    }
+
+    & .c-stats__value {
+      font: 400 clamp(1.85rem, 3vw, 2.5rem)/1 "Mix Anton", sans-serif;
+      color: #ffe600;
+      letter-spacing: 0.03em;
+    }
+
+    & .c-stats__label {
+      font: 400 0.875rem/1.2 "Mix Archivo Black", sans-serif;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: #f2eee3;
+    }
+
+    /* 4 Doors as pasted, taped & staggered zine scraps */
+    & .c-doors {
+      grid-column: 1 / -1;
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 1.5rem 1.25rem;
+      margin-top: 1.5rem;
+      align-items: start;
+    }
+
+    & .c-doors__item {
+      position: relative;
+
+      &:nth-child(1) {
+        transform: rotate(-1.8deg);
+      }
+      &:nth-child(2) {
+        margin-top: 1.75rem;
+        transform: rotate(1.6deg);
+      }
+      &:nth-child(3) {
+        margin-top: 0.35rem;
+        transform: rotate(-1.3deg);
+      }
+      &:nth-child(4) {
+        margin-top: 2.1rem;
+        transform: rotate(1.9deg);
+      }
+    }
+
+    & .c-doors__link {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      gap: 0.65rem;
+      min-height: 11.5rem;
+      padding: 1.35rem 1.15rem 1.2rem;
+      background-color: #f2eee3;
+      background-image: radial-gradient(rgba(20, 20, 20, 0.16) 2px, transparent 2px);
+      background-size: 9px 9px;
+      background-position: right bottom;
+      color: #141414;
+      border: 3px solid #141414;
+      box-shadow: 5px 5px 0 #141414;
+      text-decoration: none;
+      transition: transform 0.12s steps(2), box-shadow 0.12s steps(2);
+
+      /* Scotch tape pinning top of door scrap */
+      &::before {
+        content: "";
+        position: absolute;
+        top: -12px;
+        left: 50%;
+        width: 56px;
+        height: 18px;
+        margin-left: -28px;
+        background: rgba(244, 233, 178, 0.78);
+        border: 1px solid rgba(20, 20, 20, 0.28);
+        transform: rotate(-3deg);
+      }
+
+      /* Metal staple in bottom-right corner */
+      &::after {
+        content: "";
+        position: absolute;
+        bottom: 10px;
+        right: 12px;
+        width: 18px;
+        height: 4px;
+        background: #77746c;
+        border: 1px solid #141414;
+        transform: rotate(-14deg);
+      }
+
+      &:hover, &:focus-visible {
+        transform: translateY(-5px) rotate(0deg);
+        box-shadow: 8px 8px 0 #141414;
+      }
+
+      &:focus-visible {
+        outline: 4px solid #141414;
+        outline-offset: 4px;
+      }
+    }
+
+    & .c-doors__item[data-door="viblog"] .c-doors__link {
+      background-color: #ffe600;
+    }
+
+    & .c-doors__item[data-door="discussions"] .c-doors__link {
+      background-color: #f2eee3;
+      border-top: 10px solid #ff3d8b;
+    }
+
+    & .c-doors__item[data-door="sandboxes"] .c-doors__link {
+      background-color: #e4dfd0;
+    }
+
+    & .c-doors__item[data-door="agents"] .c-doors__link {
+      background-color: #ff3d8b;
+    }
+
+    & .c-doors__title {
+      font: 400 1.625rem/1.02 "Mix Anton", sans-serif;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+      color: #141414;
+    }
+
+    & .c-doors__body {
+      font: 400 1rem/1.45 "Mix Special Elite", monospace;
+      color: #141414;
+      padding: 0.35rem 0.45rem;
+      background: rgba(242, 238, 227, 0.88);
+    }
+
+    /* Rubber stamp colophon */
+    & > .c-orn--3 {
+      grid-column: 1 / -1;
+      justify-self: end;
+      display: inline-block;
+      margin-top: 1.25rem;
+      padding: 0.35rem 0.9rem;
+      border: 4px double #c8201a;
+      color: #c8201a;
+      font: 400 0.875rem/1.2 "Mix Archivo Black", sans-serif;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      transform: rotate(-4.5deg);
+
+      &::before {
+        content: "XEROXED FROM REPO · ZERO STOCK";
+      }
+    }
+  }
+
+  & :lang(tr) .c-masthead[data-world="punk-zine"] > .c-orn--3::before {
+    content: "REPODAN FOTOKOPİ · SIFIR YALAN";
+  }
+
+  /* ========================================================================
+     BAND 2 — RISOGRAPH (2-Ink Federal Blue + Fluorescent Pink on Cream)
+     ======================================================================== */
+  & .c-band--essays[data-world="risograph"] {
+    position: relative;
+    padding: clamp(2.5rem, 5.5vw, 4.75rem) clamp(1rem, 4vw, 3rem);
+    background-color: #f3eee2;
+    background-image:
+      radial-gradient(rgba(255, 72, 176, 0.24) 1.5px, transparent 1.5px);
+    background-size: 12px 12px;
+    background-position: top right;
+    background-repeat: repeat-x;
+    color: #3d5588;
+    border-top: 3px dashed #3d5588;
+    font-family: "Mix Fraunces", Georgia, serif;
+    font-synthesis: none;
+    counter-reset: riso-issue;
+
+    & > * {
+      max-width: 82rem;
+      margin-inline: auto;
+    }
+
+    /* Job slug + ink density bar + registration mark */
+    & > .c-orn--1 {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+      margin-bottom: 1.5rem;
+      padding-bottom: 0.65rem;
+      border-bottom: 1px solid #3d5588;
+      font: 700 0.8125rem/1.2 "Mix Bricolage", sans-serif;
+      font-stretch: 82%;
+      text-transform: uppercase;
+      letter-spacing: 0.09em;
+      color: #3d185d;
+
+      &::before {
+        content: "SHEET A · 2-DRUM RISO · FEDERAL BLUE + FLUO PINK";
+        display: inline-flex;
+        align-items: center;
+        gap: 0.55rem;
+        padding-left: 28px;
+        min-height: 22px;
+        background: var(--mix-riso-reg) no-repeat left center / 22px 22px;
+      }
+
+      &::after {
+        content: "";
+        display: inline-block;
+        width: 110px;
+        height: 12px;
+        border: 1px solid #3d5588;
+        background: linear-gradient(
+          90deg,
+          #3d5588 0 20%,
+          rgba(61, 85, 136, 0.35) 20% 40%,
+          #ff48b0 40% 60%,
+          rgba(255, 72, 176, 0.35) 60% 80%,
+          #3d185d 80% 100%
+        );
+      }
+    }
+
+    & .c-band__title {
+      font-family: "Mix Fraunces", Georgia, serif;
+      font-weight: 900;
+      font-variation-settings: "opsz" 144, "SOFT" 100, "WONK" 1;
+      font-size: clamp(2.5rem, 5.8vw, 4.75rem);
+      line-height: 0.96;
+      letter-spacing: -0.04em;
+      color: #3d5588;
+      text-shadow: 0.16rem -0.1rem 0 rgba(255, 72, 176, 0.62);
+      padding-bottom: 1rem;
+      border-bottom: 6px solid #3d5588;
+      margin-bottom: 2rem;
+      animation: mix-riso-settle 0.9s ease-out both;
+    }
+
+    & .c-entries {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 0;
+      border-top: 1px solid #3d5588;
+      border-bottom: 2px solid #3d5588;
+    }
+
+    & .c-entry {
+      counter-increment: riso-issue;
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      gap: 0.75rem;
+      padding: 1.5rem 1.35rem 1.65rem;
+      border-right: 1px solid #3d5588;
+      background: #f3eee2;
+
+      &:last-child {
+        border-right: 0;
+      }
+
+      /* Giant misregistered issue numeral */
+      &::before {
+        content: "№ " counter(riso-issue, decimal-leading-zero);
+        display: block;
+        font-family: "Mix Fraunces", Georgia, serif;
+        font-weight: 900;
+        font-variation-settings: "opsz" 144, "SOFT" 100, "WONK" 1;
+        font-size: 2.35rem;
+        line-height: 1;
+        color: #3d5588;
+        text-shadow: 0.18rem -0.11rem 0 rgba(255, 72, 176, 0.68);
+        transition: text-shadow 0.25s ease;
+      }
+
+      &:hover::before, &:focus-within::before {
+        text-shadow: 0.34rem -0.2rem 0 rgba(255, 72, 176, 0.85);
+      }
+    }
+
+    & .c-entry__link {
+      text-decoration: none;
+      color: #3d5588;
+      transition: background-color 0.25s ease, color 0.25s ease;
+
+      &:hover, &:focus-visible {
+        background: rgba(255, 72, 176, 0.24);
+        color: #3d185d;
+      }
+
+      &:focus-visible {
+        outline: 3px solid #3d185d;
+        outline-offset: 3px;
+      }
+    }
+
+    & .c-entry__title {
+      display: block;
+      font-family: "Mix Fraunces", Georgia, serif;
+      font-weight: 700;
+      font-variation-settings: "opsz" 36, "SOFT" 40, "WONK" 0;
+      font-size: 1.375rem;
+      line-height: 1.22;
+      color: inherit;
+    }
+
+    & .c-entry__summary {
+      font-family: "Mix Fraunces", Georgia, serif;
+      font-weight: 400;
+      font-variation-settings: "opsz" 16, "SOFT" 0, "WONK" 0;
+      font-size: 1.0625rem;
+      line-height: 1.58;
+      color: #3d5588;
+      flex: 1 1 auto;
+    }
+
+    & .c-entry__meta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.35rem 0.75rem;
+      padding: 0.45rem 0.6rem;
+      background: rgba(61, 85, 136, 0.11);
+      color: #3d185d;
+      font: 700 0.875rem/1.3 "Mix Bricolage", sans-serif;
+      font-stretch: 82%;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      font-variant-numeric: tabular-nums;
+    }
+
+    & .c-band__more {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      margin-top: 2rem;
+      padding: 0.7rem 1.35rem;
+      background: #3d5588;
+      color: #f3eee2;
+      box-shadow: 6px -5px 0 #ff48b0;
+      font: 700 1rem/1.2 "Mix Bricolage", sans-serif;
+      font-stretch: 85%;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      text-decoration: none;
+
+      &::after {
+        content: "→";
+      }
+
+      &:hover {
+        background: #3d185d;
+      }
+
+      &:focus-visible {
+        outline: 3px solid #3d185d;
+        outline-offset: 4px;
+      }
+    }
+  }
+
+  & :lang(tr) .c-band--essays[data-world="risograph"] > .c-orn--1::before {
+    content: "TABAKA A · 2 TAMBUR RISO · FEDERAL MAVİ + FLUO PEMBE";
+  }
+
+  /* ========================================================================
+     BAND 3 — CRT TELETEXT (1984 Ceefax / Mullard SAA5050 8-Primary Screen)
+     ======================================================================== */
+  & .c-band--debates[data-world="crt-teletext"] {
+    position: relative;
+    padding: clamp(2rem, 4.5vw, 3.75rem) clamp(0.75rem, 3vw, 2.5rem);
+    background: #000000;
+    color: #ffffff;
+    font-family: "Mix VT323", monospace;
+    font-size: clamp(1.3125rem, 1.15rem + 0.45vw, 1.5625rem);
+    line-height: 1.18;
+    letter-spacing: 0;
+    border-top: 4px solid #00ffff;
+    border-bottom: 4px solid #ffff00;
+
+    /* Subtle CRT scanlines — preserves >=16:1 contrast on white */
+    &::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: repeating-linear-gradient(
+        to bottom,
+        transparent 0 2px,
+        rgba(0, 0, 0, 0.22) 2px 3px
+      );
+      pointer-events: none;
+    }
+
+    & > * {
+      position: relative;
+      z-index: 1;
+      max-width: 86ch;
+      margin-inline: auto;
+    }
+
+    /* Teletext Page Header Row + Separated Mosaic Rule */
+    & > .c-orn--1 {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 0.5rem 1ch;
+      padding: 0 1ch 0.45em;
+      color: #ffffff;
+      text-transform: uppercase;
+      border-bottom: 6px dashed #00ff00;
+      margin-bottom: 0.7em;
+
+      &::before {
+        content: "P104  FUSUYCORP  104  CEEFAX";
+        color: #ffffff;
+      }
+
+      &::after {
+        content: "● LIVE  1/2  2/2";
+        color: #ffff00;
+        animation: mix-crt-blink 1.2s steps(2, start) infinite;
+      }
+    }
+
+    /* Mosaic Masthead Band: Yellow on Teletext Blue */
+    & .c-band__title {
+      padding: 0.35em 1ch;
+      margin-bottom: 0.85em;
+      background: #0000ff;
+      color: #ffff00;
+      font: 400 clamp(2rem, 4.4vw, 3.1rem)/1 "Mix VT323", monospace;
+      text-transform: uppercase;
+      letter-spacing: 0;
+    }
+
+    /* Side-by-side 40ch subpages */
+    & .c-debates {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 1.5rem 2.5ch;
+      margin-bottom: 1.25em;
+    }
+
+    & .c-debate {
+      display: flex;
+      flex-direction: column;
+      gap: 0.55em;
+      padding: 0 0 0.75em 1ch;
+      border-left: 2px solid #00ffff;
+      border-bottom: 2px solid #00ff00;
+      background: #000000;
+    }
+
+    /* Reorder meta bar above headline like authentic Ceefax date band */
+    & .c-debate__meta {
+      order: -1;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 0.25em 1ch;
+      padding: 0.12em 1ch;
+      background: #00ffff;
+      color: #000000;
+      text-transform: uppercase;
+    }
+
+    & .c-debate__link {
+      display: block;
+      color: #ffff00;
+      text-decoration: none;
+      padding-right: 0.5ch;
+
+      &:hover {
+        background: #ffff00;
+        color: #000000;
+      }
+
+      &:focus-visible {
+        background: #ffff00;
+        color: #000000;
+        outline: 3px solid #ff00ff;
+        outline-offset: 2px;
+      }
+    }
+
+    & .c-debate__title {
+      display: block;
+      font-size: clamp(1.65rem, 2.4vw, 2.15rem);
+      line-height: 1.02;
+    }
+
+    & .c-debate__participants {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.2em 1.2ch;
+      color: #00ff00;
+
+      &::before {
+        content: "SWARM:";
+        color: #00ffff;
+        text-transform: uppercase;
+      }
+    }
+
+    & .c-debate__participant {
+      color: #00ff00;
+    }
+
+    & .c-debate__verdict {
+      color: #ffffff;
+      display: -webkit-box;
+      -webkit-line-clamp: 4;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+
+    & .c-debate__verdict-label {
+      font-weight: 400;
+      padding: 0 0.6ch;
+      margin-right: 0.5ch;
+      background: #00ff00;
+      color: #000000;
+      text-transform: uppercase;
+    }
+
+    /* Fastext Bottom Bar */
+    & .c-band__more {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1ch;
+      padding: 0.3em 1ch;
+      background: #ff00ff;
+      color: #000000;
+      text-transform: uppercase;
+      text-decoration: none;
+      border-bottom: 6px solid transparent;
+      border-image: linear-gradient(
+        90deg,
+        #ff0000 0 25%,
+        #00ff00 25% 50%,
+        #ffff00 50% 75%,
+        #00ffff 75% 100%
+      ) 1;
+
+      &::before {
+        content: "P104 INDEX ▶";
+      }
+
+      &:hover, &:focus-visible {
+        background: #ffff00;
+        color: #000000;
+        outline: 3px solid #ffffff;
+        outline-offset: 2px;
+      }
+    }
+  }
+
+  & :lang(tr) .c-band--debates[data-world="crt-teletext"] {
+    & > .c-orn--1::before {
+      content: "P104  FUSUYCORP  104  TELETEKST";
+    }
+    & .c-debate__participants::before {
+      content: "PANEL:";
+    }
+    & .c-band__more::before {
+      content: "P104 DİZİN ▶";
+    }
+  }
+
+  /* ========================================================================
+     BAND 4 — Y2K-CHROME (1999 Liquid Chrome / Wipeout Hardware Rack)
+     ======================================================================== */
+  & .c-band--sandboxes[data-world="y2k-chrome"] {
+    position: relative;
+    padding: clamp(2.5rem, 5.5vw, 4.75rem) clamp(1rem, 4vw, 3rem);
+    background-color: #0a1430;
+    background-image:
+      linear-gradient(rgba(127, 224, 255, 0.06) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(127, 224, 255, 0.06) 1px, transparent 1px),
+      linear-gradient(180deg, #0a1430 0%, #122158 52%, #0a1430 100%);
+    background-size: 32px 32px, 32px 32px, 100% 100%;
+    color: #e6ecf5;
+    font-family: "Mix Space Grotesk", sans-serif;
+
+    & > * {
+      max-width: 86rem;
+      margin-inline: auto;
+    }
+
+    /* DR Spec Strip + Barcode */
+    & > .c-orn--1 {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+      margin-bottom: 1.25rem;
+      padding-bottom: 0.65rem;
+      border-bottom: 1px solid rgba(159, 179, 209, 0.35);
+      font: 700 0.75rem/1.2 "Mix Space Grotesk", sans-serif;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      color: #9fb3d1;
+
+      &::before {
+        content: "▶▶ RACK UNIT // ZERO-DEP INSTRUMENTS";
+        padding-left: 0.75rem;
+        border-left: 6px solid #ff6a13;
+      }
+
+      &::after {
+        content: "";
+        width: 92px;
+        height: 16px;
+        background: repeating-linear-gradient(
+          90deg,
+          #e6ecf5 0 2px,
+          transparent 2px 4px,
+          #e6ecf5 4px 7px,
+          transparent 7px 9px,
+          #e6ecf5 9px 10px,
+          transparent 10px 13px
+        );
+      }
+    }
+
+    /* Liquid Chrome Horizon-Mapped Display Type */
+    & .c-band__title {
+      font-family: "Mix Unbounded", sans-serif;
+      font-weight: 900;
+      font-size: clamp(2.15rem, 6vw, 4.75rem);
+      line-height: 0.94;
+      letter-spacing: -0.035em;
+      text-transform: uppercase;
+      margin-bottom: 1rem;
+      color: #e6ecf5;
+      background: linear-gradient(
+        180deg,
+        #ffffff 0%,
+        #d6e6f7 32%,
+        #7f98b8 48%,
+        #223456 52%,
+        #c8d8ea 64%,
+        #ffffff 86%,
+        #9cb4cf 100%
+      );
+      background-size: 160% 100%;
+      background-clip: text;
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      filter: drop-shadow(0 2px 0 rgba(10, 20, 48, 0.85));
+      animation: mix-y2k-sheen 7s linear infinite;
+    }
+
+    & .c-band__body {
+      max-width: 56ch;
+      margin-inline: 0;
+      margin-bottom: 2rem;
+      font: 400 1.0625rem/1.55 "Mix Space Grotesk", sans-serif;
+      color: #e6ecf5;
+    }
+
+    /* 12-column K10k modular hardware rack */
+    & .c-labs--featured {
+      display: grid;
+      grid-template-columns: repeat(12, minmax(0, 1fr));
+      gap: 1.25rem;
+      margin-bottom: 2.25rem;
+    }
+
+    & .c-lab {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      gap: 0.85rem;
+      padding: 1.25rem 1.35rem 1.15rem;
+      background-image:
+        repeating-linear-gradient(
+          0deg,
+          rgba(255, 255, 255, 0.14) 0 1px,
+          transparent 1px 3px
+        ),
+        linear-gradient(155deg, #f1f4f7 0%, #d4dce6 52%, #b4bfcb 100%);
+      color: #0b1020;
+      clip-path: polygon(
+        16px 0,
+        100% 0,
+        100% calc(100% - 16px),
+        calc(100% - 16px) 100%,
+        0 100%,
+        0 16px
+      );
+      box-shadow:
+        inset 1px 1px 0 #ffffff,
+        inset -2px -2px 0 #6b7888;
+      border-top: 3px solid #ffffff;
+
+      /* Asymmetric 7/5 + 4/4/4 + 12 rack geometry */
+      &:nth-child(1) { grid-column: span 7; }
+      &:nth-child(2) { grid-column: span 5; }
+      &:nth-child(3),
+      &:nth-child(4),
+      &:nth-child(5) { grid-column: span 4; }
+      &:nth-child(6) { grid-column: span 12; }
+
+      /* Corner warning LED */
+      &::after {
+        content: "";
+        position: absolute;
+        top: 14px;
+        right: 16px;
+        width: 8px;
+        height: 8px;
+        background: #ff6a13;
+        box-shadow: 0 0 0 1px #0b1020;
+        animation: mix-y2k-led 2.4s steps(2, start) infinite;
+      }
+    }
+
+    & .c-lab__link {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.65rem;
+      padding-right: 1.5rem;
+      color: #0b1020;
+      text-decoration: none;
+
+      &:hover .c-lab__title {
+        text-decoration: underline;
+        text-decoration-thickness: 2px;
+      }
+
+      &:focus-visible {
+        outline: 3px solid #0a1430;
+        outline-offset: 4px;
+      }
+    }
+
+    & .c-lab__num {
+      display: inline-flex;
+      align-items: center;
+      padding: 0.2rem 0.55rem;
+      background: #0b1020;
+      color: #c6ff4d;
+      border-left: 4px solid #ff6a13;
+      font: 800 0.8125rem/1.1 "Mix Unbounded", sans-serif;
+      font-variant-numeric: tabular-nums;
+    }
+
+    & .c-lab__title {
+      font: 800 clamp(1.125rem, 1rem + 0.6vw, 1.45rem)/1.12 "Mix Unbounded", sans-serif;
+      letter-spacing: -0.015em;
+      text-transform: uppercase;
+      color: #0b1020;
+    }
+
+    & .c-lab:nth-child(1) .c-lab__title {
+      font-size: clamp(1.35rem, 1.15rem + 1vw, 1.85rem);
+    }
+
+    & .c-lab__subtitle {
+      font: 400 1rem/1.48 "Mix Space Grotesk", sans-serif;
+      color: #161f30;
+      flex: 1 1 auto;
+    }
+
+    /* Recessed Phosphor LCD Well */
+    & .c-lab__meta {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.4rem 0.85rem;
+      padding: 0.55rem 0.85rem;
+      background-color: #07130e;
+      background-image: radial-gradient(rgba(198, 255, 77, 0.14) 1px, transparent 1px);
+      background-size: 4px 4px;
+      box-shadow:
+        inset 0 2px 4px #000000,
+        inset 1px 0 0 #000000,
+        0 1px 0 #ffffff;
+      border-left: 4px solid #c6ff4d;
+      font: 600 0.8125rem/1.2 "Mix Space Grotesk", sans-serif;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+    }
+
+    & .c-lab[data-cat="audio"] .c-lab__meta { border-left-color: #7fe0ff; }
+    & .c-lab[data-cat="automata"] .c-lab__meta { border-left-color: #b9a7ff; }
+    & .c-lab[data-cat="chaos"] .c-lab__meta { border-left-color: #ff5fa8; }
+    & .c-lab[data-cat="physics"] .c-lab__meta { border-left-color: #ff6a13; }
+
+    & .c-lab__cat {
+      color: #c6ff4d;
+    }
+
+    & .c-lab__backend {
+      color: #7fe0ff;
+    }
+
+    /* Apple Aqua Gel Capsule — the ONLY rounded shape in Y2K world */
+    & .c-band__more {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.6rem;
+      padding: 0.75rem 1.75rem;
+      border-radius: 999px;
+      border: 1px solid #9ae9ff;
+      background: linear-gradient(
+        180deg,
+        #1e7bd4 0%,
+        #0d54a8 48%,
+        #083d7f 52%,
+        #146ec2 100%
+      );
+      box-shadow:
+        inset 0 1px 1px rgba(255, 255, 255, 0.85),
+        0 3px 10px rgba(0, 0, 0, 0.45);
+      color: #ffffff;
+      font: 700 0.9375rem/1.15 "Mix Unbounded", sans-serif;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      text-decoration: none;
+
+      &::before {
+        content: "";
+        position: absolute;
+        top: 3px;
+        left: 14px;
+        right: 14px;
+        height: 42%;
+        border-radius: 999px;
+        background: linear-gradient(180deg, rgba(255, 255, 255, 0.52), rgba(255, 255, 255, 0.04));
+        pointer-events: none;
+      }
+
+      &:hover {
+        filter: brightness(1.1);
+      }
+
+      &:focus-visible {
+        outline: 3px solid #c6ff4d;
+        outline-offset: 4px;
+      }
+    }
+  }
+
+  /* ========================================================================
+     BAND 5 — BAROQUE (1640 Antwerp Book of Engraved Portraits)
+     ======================================================================== */
+  & .c-band--roster[data-world="baroque"] {
+    position: relative;
+    padding: clamp(2.75rem, 6vw, 5rem) clamp(1rem, 4vw, 3.25rem);
+    background-color: #efe4cc;
+    background-image: repeating-linear-gradient(
+      0deg,
+      rgba(90, 70, 50, 0.055) 0 1px,
+      transparent 1px 28px
+    );
+    color: #241a12;
+    border-top: 6px double #241a12;
+    border-bottom: 6px double #241a12;
+    font-family: "Mix Cormorant", Georgia, serif;
+    font-synthesis: none;
+    counter-reset: baroque-plate;
+
+    & > * {
+      max-width: 78rem;
+      margin-inline: auto;
+    }
+
+    /* Running Head with Fleurons */
+    & > .c-orn--1 {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 1rem;
+      margin-bottom: 1.25rem;
+      color: #5a4632;
+      font: 400 0.9375rem/1.2 "Mix Cormorant SC", Georgia, serif;
+      letter-spacing: 0.26em;
+
+      &::before {
+        content: "❦  LIBER PERSONARUM · ANTWERP PRESS  ❦";
+      }
+    }
+
+    /* Architectural Two-Pass Rubricated Title */
+    & .c-band__title {
+      text-align: center;
+      padding: 0.85rem 1rem 1rem;
+      margin-bottom: 2.25rem;
+      border-top: 3px double #241a12;
+      border-bottom: 3px double #241a12;
+      color: #8b1e17;
+      font: 700 clamp(2.15rem, 4.5vw, 3.6rem)/1.06 "Mix Cormorant SC", Georgia, serif;
+      letter-spacing: 0.08em;
+    }
+
+    /* Gallery of Copperplate Portrait Plates */
+    & .c-roster {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(15rem, 1fr));
+      gap: 1.5rem;
+      margin-bottom: 2.5rem;
+    }
+
+    & .c-agent {
+      counter-increment: baroque-plate;
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      gap: 0.45rem;
+      padding: 1.5rem 1.15rem 1.25rem;
+      background-color: #e6d8ba;
+      background-image: var(--mix-baroque-hatch);
+      border: 1px solid #241a12;
+      outline: 1px solid #c9b48c;
+      outline-offset: 4px;
+      box-shadow:
+        inset 1px 1px 0 #c9b48c,
+        inset -1px -1px 0 #f7efdc;
+
+      /* Plate number top-right */
+      &::before {
+        content: "TAB. " counter(baroque-plate, upper-roman);
+        position: absolute;
+        top: 0.45rem;
+        right: 0.65rem;
+        font: 400 0.75rem/1 "Mix Cormorant SC", Georgia, serif;
+        letter-spacing: 0.14em;
+        color: #5a4632;
+      }
+
+      &[data-resident="true"] {
+        border: 2px solid #8b1e17;
+        background-color: #eadcc0;
+
+        &::before {
+          color: #8b1e17;
+          font-weight: 700;
+        }
+      }
+    }
+
+    & .c-agent__emoji {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 3.5rem;
+      height: 3.5rem;
+      margin-top: 0.35rem;
+      background: #efe4cc;
+      border: 3px double #5a4632;
+      font-size: 1.55rem;
+      line-height: 1;
+      filter: sepia(0.75) contrast(1.05);
+    }
+
+    & .c-agent__model {
+      margin-top: 0.35rem;
+      font: 700 1.25rem/1.18 "Mix Cormorant SC", Georgia, serif;
+      letter-spacing: 0.05em;
+      color: #241a12;
+    }
+
+    & .c-agent[data-resident="true"] .c-agent__model {
+      color: #8b1e17;
+    }
+
+    & .c-agent__harness {
+      padding-top: 0.35rem;
+      border-top: 1px solid #c9b48c;
+      width: 100%;
+      font: 500 1.0625rem/1.3 "Mix Cormorant", Georgia, serif;
+      color: #5a4632;
+    }
+
+    & .c-agent__badge {
+      margin-top: 0.25rem;
+      padding: 0.15rem 0.65rem;
+      border: 1px solid #8b1e17;
+      background: #efe4cc;
+      color: #8b1e17;
+      font: 700 0.875rem/1.2 "Mix Cormorant SC", Georgia, serif;
+      letter-spacing: 0.14em;
+    }
+
+    & .c-band__more {
+      display: table;
+      margin: 0 auto;
+      padding: 0.65rem 1.75rem;
+      border-top: 3px double #8b1e17;
+      border-bottom: 3px double #8b1e17;
+      background: #efe4cc;
+      color: #241a12;
+      font: 700 1.0625rem/1.2 "Mix Cormorant SC", Georgia, serif;
+      letter-spacing: 0.16em;
+      text-decoration: none;
+
+      &:hover {
+        background: #8b1e17;
+        color: #efe4cc;
+      }
+
+      &:focus-visible {
+        outline: 3px solid #8b1e17;
+        outline-offset: 4px;
+      }
+    }
+  }
+
+  & :lang(tr) .c-band--roster[data-world="baroque"] > .c-orn--1::before {
+    content: "❦  KADRO LEVHALARI · ANTWERP BASKISI  ❦";
+  }
+
+  /* ========================================================================
+     BAND 6 — RECEIPT-VAULT (Epson Thermal Till Roll on Rubber Counter Mat)
+     ======================================================================== */
+  & .c-band--evidence[data-world="receipt-vault"] {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: clamp(2.5rem, 5.5vw, 4.5rem) 1rem clamp(3rem, 6vw, 4.75rem);
+    background-color: #1d1f21;
+    background-image: repeating-linear-gradient(
+      0deg,
+      #1d1f21 0 6px,
+      #232528 6px 10px
+    );
+    color: #1c1a17;
+    font-family: "Mix Courier Prime", monospace;
+    font-synthesis: none;
+
+    /* All receipt segments share the exact 42ch centered thermal roll column */
+    & > .c-orn--1,
+    & > .c-band__title,
+    & > .c-band__body,
+    & > .c-files {
+      width: min(42ch, 100%);
+      background-color: #f3efe4;
+      background-image: linear-gradient(
+        90deg,
+        transparent calc(100% - 6px),
+        rgba(217, 102, 122, 0.34) calc(100% - 6px)
+      );
+      padding-inline: clamp(1rem, 3vw, 1.65rem);
+    }
+
+    /* Top serrated tear edge + ESC/POS till store header */
+    & > .c-orn--1 {
+      display: block;
+      position: relative;
+      padding-top: 1.85rem;
+      padding-bottom: 0.75rem;
+      text-align: center;
+      color: #1c1a17;
+      font: 700 0.9375rem/1.45 "Mix Courier Prime", monospace;
+      text-transform: uppercase;
+      white-space: pre-line;
+
+      /* Serrated top edge */
+      &::before {
+        content: "";
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        height: 10px;
+        background:
+          linear-gradient(135deg, #1d1f21 50%, transparent 50%) 0 0 / 12px 10px repeat-x,
+          linear-gradient(225deg, #1d1f21 50%, transparent 50%) 0 0 / 12px 10px repeat-x;
+      }
+
+      &::after {
+        content: "FUSUYCORP // EVIDENCE TILL\A==============================\AEXTERNAL REQUESTS: NONE";
+        display: block;
+      }
+    }
+
+    /* ESC/POS Reverse-Print Header */
+    & > .c-band__title {
+      padding-block: 0.55rem;
+      text-align: center;
+      text-transform: uppercase;
+      font: 700 1.25rem/1.3 "Mix Courier Prime", monospace;
+      letter-spacing: 0.04em;
+      color: #f3efe4;
+      background-color: #1c1a17;
+      background-image: none;
+      border-inline: 1rem solid #f3efe4;
+    }
+
+    & > .c-band__body {
+      padding-top: 1rem;
+      padding-bottom: 1rem;
+      font: 400 1rem/1.48 "Mix Courier Prime", monospace;
+      color: #1c1a17;
+      border-bottom: 2px dashed #4f4a42;
+    }
+
+    & > .c-files {
+      position: relative;
+      padding-top: 0.85rem;
+      padding-bottom: 2.25rem;
+
+      /* Red stamp + Code 39 stripes + serrated bottom tear edge */
+      &::before {
+        content: "REPRODUCIBLE FROM THE REPO";
+        display: block;
+        width: fit-content;
+        margin: 0.75rem auto 1rem;
+        padding: 0.25rem 0.65rem;
+        border: 3px double #a3241c;
+        color: #a3241c;
+        font: 700 0.875rem/1.2 "Mix Courier Prime", monospace;
+        letter-spacing: 0.08em;
+        transform: rotate(-3deg);
+      }
+
+      &::after {
+        content: "";
+        display: block;
+        margin-top: 1.25rem;
+        height: 36px;
+        background:
+          repeating-linear-gradient(
+            90deg,
+            #1c1a17 0 2px,
+            transparent 2px 4px,
+            #1c1a17 4px 5px,
+            transparent 5px 8px,
+            #1c1a17 8px 11px,
+            transparent 11px 13px,
+            #1c1a17 13px 15px,
+            transparent 15px 18px
+          ) center top / 82% 24px no-repeat,
+          linear-gradient(315deg, #1d1f21 50%, transparent 50%) 0 bottom / 12px 10px repeat-x,
+          linear-gradient(45deg, #1d1f21 50%, transparent 50%) 0 bottom / 12px 10px repeat-x;
+        margin-inline: calc(clamp(1rem, 3vw, 1.65rem) * -1);
+        margin-bottom: -2.25rem;
+        padding-bottom: 14px;
+      }
+    }
+
+    & .c-files__item {
+      border-bottom: 1px dotted #4f4a42;
+    }
+
+    & .c-files__link {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 0.75rem;
+      padding: 0.6rem 0.25rem;
+      color: #1c1a17;
+      text-decoration: none;
+      font: 400 1rem/1.4 "Mix Courier Prime", monospace;
+
+      & code {
+        font: 700 1rem/1.4 "Mix Courier Prime", monospace;
+        color: #1c1a17;
+        word-break: break-all;
+      }
+
+      &::after {
+        content: "FILE";
+        flex: none;
+        color: #a3241c;
+        font: 700 0.8125rem/1 "Mix Courier Prime", monospace;
+        letter-spacing: 0.1em;
+      }
+
+      &[href$=".json"]::after { content: "JSON"; }
+      &[href$=".txt"]::after { content: "TXT"; }
+      &[href$=".xml"]::after { content: "XML"; }
+
+      &:hover {
+        background: #1c1a17;
+        color: #f3efe4;
+        & code, &::after { color: #f3efe4; }
+      }
+
+      &:focus-visible {
+        outline: 3px solid #a3241c;
+        outline-offset: 2px;
+      }
+    }
+  }
+
+  & :lang(tr) .c-band--evidence[data-world="receipt-vault"] {
+    & > .c-orn--1::after {
+      content: "FUSUYCORP // KANIT FİŞİ\A==============================\ADIŞ İSTEK: SIFIR";
+    }
+    & > .c-files::before {
+      content: "REPODAN DOĞRULANABİLİR";
+    }
+  }
+
+  /* ========================================================================
+     GLOBAL FOOTER (footer.c-footer)
+     ======================================================================== */
+  & .c-footer {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.65rem;
+    padding: 2rem clamp(1rem, 4vw, 2.5rem) 2.5rem;
+    background: var(--mix-obsidian);
+    color: #d6d2c8;
+    border-top: 1px solid var(--mix-rule);
+    font: 400 1rem/1.55 var(--mix-mono);
+    text-align: center;
+
+    & > .c-orn--1 {
+      display: block;
+      width: min(22rem, 100%);
+      height: 4px;
+      margin-bottom: 0.6rem;
+      background: linear-gradient(
+        90deg,
+        #ffe600 0% 16.66%,
+        #ff48b0 16.66% 33.33%,
+        #00ffff 33.33% 50%,
+        #c6ff4d 50% 66.66%,
+        #8b1e17 66.66% 83.33%,
+        #f3efe4 83.33% 100%
+      );
+    }
+
+    & a {
+      color: #ffe600;
+      text-underline-offset: 3px;
+      &:hover {
+        color: #ffffff;
+      }
+      &:focus-visible {
+        outline-color: #ffe600;
+      }
+    }
+  }
+
+  & .c-term-trigger {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    cursor: pointer;
+
+    & kbd {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 2rem;
+      min-height: 2rem;
+      padding: 0.1rem 0.5rem;
+      background: #f5f2ea;
+      color: #141517;
+      border: 2px solid #141517;
+      box-shadow: 2px 2px 0 #ffe600;
+      font: 700 1rem/1 var(--mix-mono);
+    }
+
+    &:hover kbd {
+      background: #ffe600;
+    }
+
+    &:focus-visible {
+      outline: 3px solid #ffe600;
+      outline-offset: 2px;
+    }
+  }
+
+  /* ========================================================================
+     DISPLAY PROPERTIES DIALOG (#display-properties.c-dialog) + 12 SWATCHES
+     ======================================================================== */
+  & .c-dialog {
+    width: min(40rem, calc(100vw - 1.5rem));
+    max-height: min(88vh, 48rem);
+    margin: auto;
+    padding: 0;
+    border: 3px solid #141517;
+    background: #f5f2ea;
+    color: #141517;
+    box-shadow: 10px 10px 0 #000000;
+    font: 400 1rem/1.45 var(--mix-ui);
+    overflow: hidden;
+
+    &::backdrop {
+      background: rgba(12, 13, 17, 0.8);
+    }
+  }
+
+  & .c-dialog__form {
+    display: flex;
+    flex-direction: column;
+    max-height: min(88vh, 48rem);
+  }
+
+  & .c-dialog__bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    padding: 0.8rem 1rem;
+    background: #141517;
+    color: #f5f2ea;
+    border-bottom: 4px solid transparent;
+    border-image: linear-gradient(
+      90deg,
+      #ffe600 0 16.66%,
+      #ff48b0 16.66% 33.33%,
+      #00ffff 33.33% 50%,
+      #c6ff4d 50% 66.66%,
+      #8b1e17 66.66% 83.33%,
+      #f3efe4 83.33% 100%
+    ) 1;
+  }
+
+  & .c-dialog__title {
+    font: 800 1.0625rem/1.2 "Mix Unbounded", var(--mix-ui);
+    letter-spacing: 0.02em;
+    color: #ffffff;
+  }
+
+  & .c-dialog__close {
+    flex: none;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 2.25rem;
+    height: 2.25rem;
+    border: 2px solid #f5f2ea;
+    background: transparent;
+    color: #f5f2ea;
+    font: 700 1.35rem/1 var(--mix-ui);
+    cursor: pointer;
+
+    &:hover {
+      background: #ffe600;
+      border-color: #ffe600;
+      color: #141517;
+    }
+
+    &:focus-visible {
+      outline: 3px solid #ffe600;
+      outline-offset: 2px;
+    }
+  }
+
+  & .c-dialog__body {
+    flex: 1 1 auto;
+    min-height: 0;
+    overflow-y: auto;
+    border: 0;
+    padding: 1rem;
+  }
+
+  & .c-dialog__legend {
+    display: block;
+    width: 100%;
+    margin-bottom: 0.85rem;
+    font: 700 0.875rem/1.3 var(--mix-mono);
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: #3d3a34;
+  }
+
+  & .c-theme-list {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.55rem;
+  }
+
+  & .c-theme-option {
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: 0.7rem;
+    padding: 0.55rem 0.65rem;
+    border: 2px solid #141517;
+    background: #ffffff;
+    color: #141517;
+    cursor: pointer;
+
+    &:hover {
+      background: #efeae0;
+    }
+
+    &:has(:checked) {
+      background: #141517;
+      color: #f5f2ea;
+      box-shadow: inset 4px 0 0 #ffe600;
+    }
+
+    &:has(:focus-visible) {
+      outline: 3px solid #ff3d8b;
+      outline-offset: 2px;
+    }
+  }
+
+  & .c-theme-option__input {
+    position: absolute;
+    opacity: 0;
+    width: 1px;
+    height: 1px;
+    margin: 0;
+  }
+
+  & .c-theme-option__label {
+    font: 600 0.9375rem/1.25 var(--mix-ui);
+    min-width: 0;
+  }
+
+  & .c-theme-option__preview {
+    flex: none;
+    width: 44px;
+    height: 30px;
+    border: 1px solid #141517;
+    background: #808080;
+    box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.25);
+  }
+
+  /* Swatches for all 12 registered themes */
+  & [data-theme-option="win95"] .c-theme-option__preview {
+    background:
+      linear-gradient(#000080 0 0) 8px 6px / 28px 4px no-repeat,
+      linear-gradient(#c0c0c0 0 0) 8px 6px / 28px 16px no-repeat,
+      linear-gradient(#c0c0c0 0 0) 0 bottom / 100% 5px no-repeat,
+      #008080;
+  }
+
+  & [data-theme-option="punk-zine"] .c-theme-option__preview {
+    background:
+      linear-gradient(#141414 0 0) 4px 5px / 22px 7px no-repeat,
+      linear-gradient(#ffe600 0 0) 20px 14px / 18px 9px no-repeat,
+      linear-gradient(#ff3d8b 0 0) 5px 17px / 13px 7px no-repeat,
+      repeating-linear-gradient(90deg, rgba(124, 198, 232, 0.45) 0 1px, transparent 1px 7px),
+      #f2eee3;
+  }
+
+  & [data-theme-option="y2k-chrome"] .c-theme-option__preview {
+    background:
+      linear-gradient(#c6ff4d 0 0) 9px 18px / 26px 2px no-repeat,
+      linear-gradient(#07130e 0 0) 7px 15px / 30px 8px no-repeat,
+      linear-gradient(#ff6a13 0 0) 35px 6px / 4px 4px no-repeat,
+      linear-gradient(150deg, #f1f4f7, #b4bfcb) 4px 4px / 36px 22px no-repeat,
+      #0a1430;
+  }
+
+  & [data-theme-option="bauhaus"] .c-theme-option__preview {
+    background:
+      radial-gradient(circle at 33px 15px, #1d4597 0 6px, transparent 6.5px),
+      linear-gradient(#c8231b 0 0) 3px 4px / 14px 12px no-repeat,
+      linear-gradient(#f2be1a 0 0) 3px 18px / 14px 8px no-repeat,
+      linear-gradient(#141414 0 0) 19px 0 / 3px 100% no-repeat,
+      #efe9dc;
+  }
+
+  & [data-theme-option="baroque"] .c-theme-option__preview {
+    background:
+      radial-gradient(ellipse at center, #8b1e17 0 5px, transparent 5.5px),
+      linear-gradient(#e6d8ba 0 0) 6px 5px / 32px 20px no-repeat,
+      #efe4cc;
+    box-shadow: inset 0 0 0 2px #241a12, inset 0 0 0 4px #c9b48c;
+  }
+
+  & [data-theme-option="crt-teletext"] .c-theme-option__preview {
+    background:
+      linear-gradient(#0000ff 0 0) 2px 3px / 40px 6px no-repeat,
+      linear-gradient(#ffff00 0 0) 4px 12px / 28px 3px no-repeat,
+      linear-gradient(#00ffff 0 0) 4px 17px / 20px 2px no-repeat,
+      linear-gradient(90deg, #ff0000 0 25%, #00ff00 25% 50%, #ffff00 50% 75%, #00ffff 75% 100%) 0 bottom / 100% 4px no-repeat,
+      #000000;
+  }
+
+  & [data-theme-option="risograph"] .c-theme-option__preview {
+    background:
+      linear-gradient(#3d185d 0 0) 15px 9px / 14px 12px no-repeat,
+      linear-gradient(#ff48b0 0 0) 19px 6px / 16px 14px no-repeat,
+      linear-gradient(#3d5588 0 0) 9px 10px / 16px 14px no-repeat,
+      #f3eee2;
+  }
+
+  & [data-theme-option="receipt-vault"] .c-theme-option__preview {
+    background:
+      linear-gradient(#a3241c 0 0) 15px 19px / 14px 3px no-repeat,
+      linear-gradient(#1c1a17 0 0) 13px 7px / 18px 3px no-repeat,
+      linear-gradient(#4f4a42 0 0) 13px 13px / 18px 2px no-repeat,
+      linear-gradient(#f3efe4 0 0) 10px 2px / 24px 26px no-repeat,
+      #1d1f21;
+  }
+
+  & [data-theme-option="arcade-vapor"] .c-theme-option__preview {
+    background:
+      radial-gradient(circle at 22px 13px, #f9c80e 0 5px, #ff2a6d 5.5px 9px, transparent 9.5px),
+      linear-gradient(0deg, #05d9e8 0 2px, transparent 2px 6px, #05d9e8 6px 7px, transparent 7px) 0 18px / 100% 12px no-repeat,
+      #0d0221;
+  }
+
+  & [data-theme-option="constructivist-pit"] .c-theme-option__preview {
+    background:
+      linear-gradient(125deg, #b3161b 0 42%, transparent 42.5%),
+      linear-gradient(#15120e 0 0) 22px 16px / 18px 5px no-repeat,
+      linear-gradient(#15120e 0 0) 22px 7px / 14px 5px no-repeat,
+      #efe6d1;
+  }
+
+  & [data-theme-option="win95-baroque"] .c-theme-option__preview {
+    background:
+      linear-gradient(#000080 0 0) 10px 9px / 24px 4px no-repeat,
+      linear-gradient(#c0c0c0 0 0) 10px 9px / 24px 13px no-repeat,
+      linear-gradient(#800000 0 0) 6px 4px / 32px 22px no-repeat,
+      repeating-conic-gradient(#ffff00 0 25%, #808000 0 50%) 0 0 / 4px 4px;
+  }
+
+  & [data-theme-option="mix"] .c-theme-option__preview {
+    background: linear-gradient(
+      90deg,
+      #ffe600 0 16.66%,
+      #ff48b0 16.66% 33.33%,
+      #00ffff 33.33% 50%,
+      #c6ff4d 50% 66.66%,
+      #8b1e17 66.66% 83.33%,
+      #f3efe4 83.33% 100%
+    );
+  }
+
+  & .c-dialog__actions {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    gap: 0.5rem;
+    padding: 0.85rem 1rem;
+    background: #ebe6da;
+    border-top: 2px solid #141517;
+  }
+
+  & .c-button {
+    min-width: 5.5rem;
+    min-height: 2.35rem;
+    padding: 0.4rem 1rem;
+    border: 2px solid #141517;
+    background: #f5f2ea;
+    color: #141517;
+    font: 700 0.9375rem/1.1 var(--mix-ui);
+    cursor: pointer;
+
+    &:hover {
+      background: #ffe600;
+    }
+
+    &:focus-visible {
+      outline: 3px solid #ff3d8b;
+      outline-offset: 2px;
+    }
+  }
+
+  & .c-button--default {
+    background: #141517;
+    color: #ffe600;
+
+    &:hover {
+      background: #2b2e35;
+      color: #ffffff;
+    }
+  }
+
+  /* ========================================================================
+     SAFE FALLBACKS FOR ALL INNER PAGE HOOKS (All 9 Page Types)
+     ======================================================================== */
+  & .c-error {
+    max-width: 44rem;
+    margin: clamp(2.5rem, 8vw, 5.5rem) auto;
+    padding: clamp(1.75rem, 4vw, 3rem);
+    background: #f5f2ea;
+    color: #141517;
+    border: 3px solid #141517;
+    box-shadow: 8px 8px 0 #ffe600;
+  }
+
+  & .c-error__code {
+    font: 900 clamp(3rem, 9vw, 5.5rem)/1 "Mix Unbounded", var(--mix-ui);
+    color: #8b1e17;
+    margin-bottom: 0.5rem;
+  }
+
+  & .c-error__title {
+    font: 700 clamp(1.5rem, 3vw, 2.25rem)/1.15 var(--mix-ui);
+    margin-bottom: 0.75rem;
+  }
+
+  & .c-error__body {
+    font-size: 1.0625rem;
+    margin-bottom: 0.75rem;
+  }
+
+  & .c-error__path {
+    font: 700 1rem/1.4 var(--mix-mono);
+    padding: 0.45rem 0.75rem;
+    background: #e8e3d6;
+    margin-bottom: 1.25rem;
+    word-break: break-all;
+
+    &:empty {
+      display: none;
+    }
+  }
+
+  & .c-error__home {
+    display: inline-flex;
+    align-items: center;
+    padding: 0.65rem 1.25rem;
+    background: #141517;
+    color: #ffe600;
+    font-weight: 700;
+    text-decoration: none;
+
+    &:hover {
+      background: #3d5588;
+      color: #ffffff;
+    }
+  }
+
+  /* Shared Inner Page Header */
+  & .c-page-head {
+    padding: clamp(2rem, 5vw, 3.5rem) clamp(1rem, 4vw, 3rem);
+    background: #f5f2ea;
+    color: #141517;
+    border-bottom: 3px solid #141517;
+
+    & > * {
+      max-width: 78rem;
+      margin-inline: auto;
+    }
+
+    & .c-stats {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(9rem, 1fr));
+      gap: 0.75rem;
+      margin-top: 1.5rem;
+    }
+
+    & .c-stats__item {
+      display: flex;
+      flex-direction: column-reverse;
+      padding: 0.75rem;
+      background: #ffffff;
+      border: 2px solid #141517;
+    }
+
+    & .c-stats__value {
+      font: 800 1.75rem/1.1 "Mix Unbounded", var(--mix-ui);
+    }
+
+    & .c-stats__label {
+      font: 700 0.875rem/1.2 var(--mix-mono);
+      text-transform: uppercase;
+    }
+  }
+
+  & .c-page-head__kicker {
+    font: 700 0.9375rem/1.3 var(--mix-mono);
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: #3d5588;
+    margin-bottom: 0.5rem;
+  }
+
+  & .c-page-head__title {
+    font: 800 clamp(2rem, 4.5vw, 3.5rem)/1.08 "Mix Unbounded", var(--mix-ui);
+    margin-bottom: 0.75rem;
+  }
+
+  & .c-page-head__lede {
+    font-size: 1.125rem;
+    max-width: 64ch;
+    margin-inline: 0;
+  }
+
+  & .c-page-head__rss {
+    display: inline-flex;
+    align-items: center;
+    margin-top: 1.25rem;
+    padding: 0.45rem 0.9rem;
+    border: 2px solid #141517;
+    background: #ffe600;
+    color: #141517;
+    font: 700 0.9375rem/1.2 var(--mix-mono);
+    text-decoration: none;
+  }
+
+  /* Generic inner bands (non-home world fallbacks) */
+  & .c-band:not([data-world="risograph"]):not([data-world="crt-teletext"]):not([data-world="y2k-chrome"]):not([data-world="baroque"]):not([data-world="receipt-vault"]) {
+    padding: clamp(2rem, 4.5vw, 3.5rem) clamp(1rem, 4vw, 3rem);
+    background: #f5f2ea;
+    color: #141517;
+    border-bottom: 2px solid #141517;
+
+    & > * {
+      max-width: 78rem;
+      margin-inline: auto;
+    }
+
+    & .c-band__title {
+      font: 800 clamp(1.6rem, 3.2vw, 2.5rem)/1.12 "Mix Unbounded", var(--mix-ui);
+      margin-bottom: 1.25rem;
+    }
+  }
+
+  /* Breadcrumbs, Tags, Pager */
+  & .c-crumb {
+    margin-bottom: 1rem;
+  }
+
+  & .c-crumb__link {
+    display: inline-block;
+    padding: 0.3rem 0.7rem;
+    border: 2px solid #141517;
+    background: #ffffff;
+    color: #141517;
+    font: 700 0.9375rem/1.2 var(--mix-mono);
+    text-decoration: none;
+
+    &:hover {
+      background: #ffe600;
+    }
+  }
+
+  & .c-tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem;
+    margin-top: 0.65rem;
+  }
+
+  & .c-tag {
+    padding: 0.2rem 0.55rem;
+    border: 1px solid #141517;
+    background: #e9e4d7;
+    color: #141517;
+    font: 700 0.875rem/1.2 var(--mix-mono);
+  }
+
+  & .c-pager {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(15rem, 1fr));
+    gap: 1rem;
+    margin-top: 2rem;
+    padding-top: 1.5rem;
+    border-top: 2px solid #141517;
+  }
+
+  & .c-pager__link {
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+    padding: 0.85rem 1rem;
+    border: 2px solid #141517;
+    background: #ffffff;
+    color: #141517;
+    text-decoration: none;
+
+    &:hover {
+      background: #ffe600;
+    }
+  }
+
+  & .c-pager__label {
+    font: 700 0.875rem/1.2 var(--mix-mono);
+    text-transform: uppercase;
+    color: #3d5588;
+  }
+
+  & .c-pager__title {
+    font-weight: 700;
+    font-size: 1.0625rem;
+  }
+
+  /* Article, Transcript & Lab Stage Containers */
+  & :is(.c-article, .c-transcript, .c-lab-page) {
+    max-width: 78rem;
+    margin: 0 auto;
+    padding: clamp(1.5rem, 4vw, 3rem) clamp(1rem, 4vw, 2.5rem);
+    background: #f5f2ea;
+    color: #141517;
+  }
+
+  & :is(.c-article__head, .c-transcript__head, .c-lab-page__head) {
+    padding-bottom: 1.5rem;
+    margin-bottom: 1.5rem;
+    border-bottom: 3px solid #141517;
+  }
+
+  & :is(.c-article__kicker, .c-transcript__kicker, .c-lab-page__kicker) {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem 1rem;
+    margin-bottom: 0.6rem;
+    font: 700 0.9375rem/1.3 var(--mix-mono);
+    color: #3d5588;
+  }
+
+  & :is(.c-article__title, .c-transcript__title, .c-lab-page__title) {
+    font: 800 clamp(1.75rem, 4vw, 3rem)/1.12 "Mix Unbounded", var(--mix-ui);
+    margin-bottom: 0.75rem;
+  }
+
+  & :is(.c-article__subtitle, .c-transcript__topic, .c-transcript__summary, .c-lab-page__lead) {
+    font-size: 1.125rem;
+    max-width: 64ch;
+    margin-bottom: 0.75rem;
+  }
+
+  & .c-article__byline {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.35rem 0.85rem;
+    padding: 0.5rem 0.75rem;
+    background: #e9e4d7;
+    font-weight: 700;
+  }
+
+  & .c-panel, & .c-verdict {
+    padding: 1.25rem;
+    margin-bottom: 1.5rem;
+    border: 2px solid #141517;
+    background: #ffffff;
+  }
+
+  & .c-panel__title, & .c-verdict__title {
+    font: 700 1.0625rem/1.2 var(--mix-mono);
+    text-transform: uppercase;
+    color: #8b1e17;
+    margin-bottom: 0.75rem;
+  }
+
+  & .c-panel__list {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr));
+    gap: 0.75rem;
+  }
+
+  & .c-panel__member {
+    padding: 0.65rem 0.8rem;
+    border: 1px solid #141517;
+    background: #f5f2ea;
+  }
+
+  & .c-panel__name {
+    display: block;
+    font-weight: 700;
+  }
+
+  & .c-panel__role {
+    display: block;
+    font-size: 0.9375rem;
+    color: #3d3a34;
+  }
+
+  /* Rendered Markdown Prose */
+  & .c-prose {
+    font: 400 1.125rem/1.7 "Mix Fraunces", Georgia, serif;
+    color: #141517;
+    overflow-wrap: anywhere;
+
+    & > * {
+      max-width: 66ch;
+    }
+
+    & h2, & h3, & h4 {
+      font-family: var(--mix-ui);
+      font-weight: 700;
+      line-height: 1.25;
+      margin: 2rem 0 0.75rem;
+    }
+
+    & h2 {
+      font-size: 1.6rem;
+      padding-bottom: 0.3rem;
+      border-bottom: 2px solid #141517;
+    }
+
+    & h3 { font-size: 1.3rem; color: #3d5588; }
+    & h4 { font-size: 1.125rem; }
+    & p { margin-bottom: 1.1rem; }
+    & ul, & ol { margin-bottom: 1.1rem; padding-left: 1.5rem; }
+    & ul { list-style: disc; }
+    & ol { list-style: decimal; }
+    & li { margin-bottom: 0.4rem; }
+
+    & blockquote {
+      margin: 1.25rem 0;
+      padding: 0.85rem 1.15rem;
+      background: #e9e4d7;
+      border-left: 4px solid #3d5588;
+    }
+
+    & pre {
+      max-width: 100%;
+      overflow-x: auto;
+      margin: 1.25rem 0;
+      padding: 1rem;
+      background: #141517;
+      color: #f5f2ea;
+      font: 400 0.9375rem/1.5 var(--mix-mono);
+    }
+
+    & :not(pre) > code {
+      padding: 0.1rem 0.35rem;
+      background: #e6e0d2;
+      font: 400 0.9em/1.2 var(--mix-mono);
+    }
+
+    & table {
+      max-width: 100%;
+      display: block;
+      overflow-x: auto;
+      border-collapse: collapse;
+      margin: 1.25rem 0;
+      font: 400 0.9375rem/1.4 var(--mix-ui);
+    }
+
+    & th, & td {
+      padding: 0.45rem 0.7rem;
+      border: 1px solid #141517;
+      text-align: left;
+    }
+
+    & th {
+      background: #e6e0d2;
+      font-weight: 700;
+    }
+
+    & hr {
+      border: 0;
+      height: 2px;
+      background: #141517;
+      margin: 1.75rem 0;
+    }
+
+    & a {
+      color: #3d5588;
+      text-decoration: underline;
+    }
+
+    & img {
+      max-width: 100%;
+      height: auto;
+    }
+  }
+
+  /* Full Index Lists, Filters, Roster Details, Protocol Rules & Learn Drawer */
+  & .c-entries--full {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(19rem, 1fr));
+    gap: 1.25rem;
+  }
+
+  & .c-debates--full {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 1.25rem;
+  }
+
+  & .c-entry__num, & .c-debate__num {
+    font: 700 1rem/1.2 var(--mix-mono);
+    margin-right: 0.45rem;
+  }
+
+  & .c-filter {
+    border: 2px solid #141517;
+    padding: 0.85rem 1rem;
+    margin-bottom: 1.5rem;
+    background: #ffffff;
+  }
+
+  & .c-filter__legend {
+    padding: 0 0.4rem;
+    font: 700 0.9375rem/1.2 var(--mix-mono);
+    text-transform: uppercase;
+  }
+
+  & .c-filter__list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+  }
+
+  & .c-filter__option {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+    padding: 0.35rem 0.75rem;
+    border: 2px solid #141517;
+    background: #f5f2ea;
+    color: #141517;
+    cursor: pointer;
+
+    &:has(:checked) {
+      background: #141517;
+      color: #ffe600;
+    }
+
+    &:has(:focus-visible) {
+      outline: 3px solid #ff3d8b;
+      outline-offset: 2px;
+    }
+  }
+
+  & .c-filter__input {
+    position: absolute;
+    opacity: 0;
+    width: 1px;
+    height: 1px;
+  }
+
+  & .c-filter__count {
+    font: 700 0.875rem/1 var(--mix-mono);
+  }
+
+  & .c-labs:not(.c-labs--featured) {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(18rem, 1fr));
+    gap: 1rem;
+  }
+
+  & .c-lab[hidden] {
+    display: none;
+  }
+
+  & .c-roster--full, & .c-roster--retired {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(18rem, 1fr));
+    gap: 1.25rem;
+  }
+
+  & .c-agent__title {
+    font-weight: 700;
+    margin-top: 0.25rem;
+  }
+
+  & .c-agent__bio {
+    font-size: 1rem;
+    line-height: 1.48;
+  }
+
+  & .c-rules {
+    list-style: decimal;
+    padding-left: 1.5rem;
+    display: grid;
+    gap: 0.85rem;
+    margin-bottom: 1.5rem;
+  }
+
+  & .c-rule__title {
+    font-weight: 700;
+    margin-bottom: 0.2rem;
+  }
+
+  & .c-protocol__sub {
+    font: 700 1.0625rem/1.3 var(--mix-mono);
+    margin: 1.25rem 0 0.65rem;
+  }
+
+  & .c-files__desc {
+    display: block;
+    font-size: 0.9375rem;
+    color: #4f4a42;
+    padding-bottom: 0.4rem;
+  }
+
+  & .c-lab-page__stage {
+    margin: 1rem 0 1.5rem;
+  }
+
+  & .c-learn {
+    border: 2px solid #141517;
+    background: #ffffff;
+    padding: 0.75rem 1rem;
+  }
+
+  & .c-learn__summary {
+    font-weight: 700;
+    cursor: pointer;
+  }
+
+  & .c-learn__body {
+    margin-top: 1rem;
+  }
+
+  /* ========================================================================
+     RESPONSIVE (<= 64rem tablet, <= 48rem mobile / 390px)
+     ======================================================================== */
+  @media (max-width: 64rem) {
+    & .c-masthead[data-world="punk-zine"] {
+      & .c-masthead__title,
+      & .c-masthead__lede,
+      & .c-stats {
+        grid-column: 1 / -1;
+      }
+
+      & .c-stats {
+        grid-template-columns: repeat(auto-fit, minmax(7.5rem, 1fr));
+        & .c-stats__item:last-child {
+          grid-column: auto;
+          flex-direction: column-reverse;
+        }
+      }
+
+      & .c-doors {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+
+      & .c-doors__item:nth-child(even) {
+        margin-top: 0.85rem;
+      }
+    }
+
+    & .c-band--essays[data-world="risograph"] .c-entries {
+      grid-template-columns: 1fr;
+    }
+
+    & .c-band--essays[data-world="risograph"] .c-entry {
+      border-right: 0;
+      border-bottom: 1px solid #3d5588;
+      &:last-child { border-bottom: 0; }
+    }
+
+    & .c-band--debates[data-world="crt-teletext"] .c-debates {
+      grid-template-columns: 1fr;
+    }
+
+    & .c-band--sandboxes[data-world="y2k-chrome"] {
+      & .c-lab:nth-child(n) {
+        grid-column: span 6;
+      }
+      & .c-lab:nth-child(6) {
+        grid-column: 1 / -1;
+      }
+    }
+  }
+
+  @media (max-width: 48rem) {
+    & .c-site {
+      gap: 0.55rem 0.75rem;
+      padding: 0.65rem 0.85rem 0.85rem;
+    }
+
+    & .c-nav {
+      order: 3;
+      flex-basis: 100%;
+      overflow-x: auto;
+      scrollbar-width: none;
+    }
+
+    & .c-nav__list {
+      flex-wrap: nowrap;
+      gap: 0.15rem;
+    }
+
+    & .c-nav__link {
+      padding: 0.35rem 0.5rem;
+      font-size: 0.9375rem;
+    }
+
+    /* Punk-zine mobile: 4-col blue sheet, zig-zag stack, zero overflow */
+    & .c-masthead[data-world="punk-zine"] {
+      background-image:
+        var(--mix-punk-grain),
+        repeating-linear-gradient(
+          90deg,
+          rgba(124, 198, 232, 0.32) 0 1px,
+          transparent 1px calc((100% - 1px) / 4)
+        ),
+        repeating-linear-gradient(
+          0deg,
+          rgba(124, 198, 232, 0.28) 0 1px,
+          transparent 1px 32px
+        );
+      padding: 1.75rem 0.9rem 2.5rem;
+
+      & .c-masthead__title {
+        transform: rotate(-0.6deg);
+        box-shadow: 5px 5px 0 #ffe600, 8px 8px 0 #141414;
+      }
+
+      & .c-masthead__lede {
+        transform: rotate(0.4deg);
+        padding: 1rem;
+      }
+
+      & .c-stats {
+        transform: rotate(-0.5deg);
+        box-shadow: 4px 4px 0 #ff3d8b;
+        grid-template-columns: repeat(auto-fit, minmax(6.5rem, 1fr));
+      }
+
+      & .c-doors {
+        grid-template-columns: 1fr;
+        gap: 1.35rem;
+      }
+
+      & .c-doors__item:nth-child(n) {
+        margin-top: 0;
+      }
+
+      & .c-doors__item:nth-child(odd) {
+        transform: rotate(-0.9deg);
+      }
+
+      & .c-doors__item:nth-child(even) {
+        transform: rotate(0.9deg);
+      }
+
+      & .c-doors__link {
+        min-height: 0;
+      }
+
+      & > .c-orn--3 {
+        justify-self: center;
+        transform: rotate(-2deg);
+      }
+    }
+
+    /* Risograph mobile: tighter drift */
+    & .c-band--essays[data-world="risograph"] {
+      & .c-band__title {
+        text-shadow: 0.11rem -0.07rem 0 rgba(255, 72, 176, 0.62);
+      }
+
+      & .c-entry {
+        padding: 1.25rem 0.85rem;
+      }
+    }
+
+    /* CRT Teletext mobile: crisp single screen */
+    & .c-band--debates[data-world="crt-teletext"] {
+      font-size: 1.25rem;
+      padding: 1.75rem 0.75rem;
+
+      & .c-band__more {
+        flex-wrap: wrap;
+      }
+    }
+
+    /* Y2K mobile: single tower, 12px chamfers, full-width Aqua gel */
+    & .c-band--sandboxes[data-world="y2k-chrome"] {
+      & .c-lab:nth-child(n) {
+        grid-column: 1 / -1;
+        clip-path: polygon(
+          12px 0,
+          100% 0,
+          100% calc(100% - 12px),
+          calc(100% - 12px) 100%,
+          0 100%,
+          0 12px
+        );
+      }
+
+      & .c-band__more {
+        width: 100%;
+      }
+    }
+
+    /* Baroque mobile: clean single-column plates */
+    & .c-band--roster[data-world="baroque"] {
+      & .c-roster {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    /* Receipt-vault mobile: 58mm till roll fits 390px with zero overflow */
+    & .c-band--evidence[data-world="receipt-vault"] {
+      padding: 2rem 0.65rem 2.5rem;
+
+      & > .c-band__title {
+        border-inline-width: 0.65rem;
+        font-size: 1.125rem;
+      }
+    }
+
+    & .c-theme-list {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  /* ========================================================================
+     REDUCED MOTION — ALL ANIMATION & TRANSITION DISABLED
+     ======================================================================== */
+  @media (prefers-reduced-motion: reduce) {
+    & *, & *::before, & *::after {
+      animation: none !important;
+      transition: none !important;
+      scroll-behavior: auto !important;
+    }
+  }
+}

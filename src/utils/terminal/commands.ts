@@ -265,6 +265,10 @@ export class CommandDispatcher {
     };
   }
 
+  public interrupt(): void {
+    this.processManager.abortForeground();
+  }
+
   execute(rawInput: string): void {
     const trimmed = rawInput.trim();
     if (!trimmed) return;

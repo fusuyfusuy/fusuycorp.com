@@ -53,7 +53,7 @@ for (const id of THEME_IDS.filter((i) => existsSync(join(themeDir, i, 'theme.css
     } else if (m[2] === '}') depth--;
   }
   for (const u of css.matchAll(/url\(\s*["']?(https?:)?\/\//g)) themeProblems.push(`${id}: remote url() ${u[0]}`);
-  for (const f of css.matchAll(/url\(\s*["']?(fonts\/[^"')]+)/g))
+  for (const f of css.matchAll(/url\(\s*["']?((?:\.\.\/[^/"']+\/)?fonts\/[^"')]+)/g))
     if (!existsSync(join(themeDir, id, f[1]))) themeProblems.push(`${id}: missing ${f[1]}`);
 }
 check('themes registered, scoped, local', themeProblems);

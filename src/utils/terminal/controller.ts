@@ -111,8 +111,8 @@ export function mountTerminalOverlay(root: HTMLElement): () => void {
       return;
     }
     const cwd = vfs.getDisplayPath();
-    const user = processor.env.USER || 'agent';
-    const host = processor.env.HOSTNAME || 'fusuycorp';
+    const user = processor.getEnv('USER') || 'agent';
+    const host = processor.getEnv('HOSTNAME') || 'fusuycorp';
     promptEl.textContent = `${user}@${host}:${cwd}$`;
   };
 
@@ -202,7 +202,7 @@ export function mountTerminalOverlay(root: HTMLElement): () => void {
         clearOutput();
       } else if (e.key === 'c' && e.ctrlKey) {
         e.preventDefault();
-        processor.processManager.abortForeground();
+        processor.interrupt();
         inputEl.value = '';
         appendOutput('<span class="term-muted">^C</span>');
         renderPrompt();

@@ -555,6 +555,52 @@
       linear-gradient(#c0c0c0 0 0) 1px 14px / 22px 3px no-repeat,
       #008080;
   }
+  & [data-theme-option="punk-zine"] .c-theme-option__preview {
+    background: linear-gradient(135deg, #ebe4d1 0 42%, #ffec00 42% 68%, #111 68% 85%, #ff1e8e 85%);
+  }
+  & [data-theme-option="y2k-chrome"] .c-theme-option__preview {
+    background: linear-gradient(135deg, #070b18 0 38%, #c7d6ea 38% 66%, #00f5ff 66% 84%, #b8ff00 84%);
+  }
+  & [data-theme-option="bauhaus"] .c-theme-option__preview {
+    background:
+      linear-gradient(#d2232a 0 0) 1px 1px / 8px 8px no-repeat,
+      linear-gradient(#0047ab 0 0) 9px 1px / 14px 8px no-repeat,
+      linear-gradient(#f2c500 0 0) 1px 9px / 12px 8px no-repeat,
+      #f4efe4;
+  }
+  & [data-theme-option="baroque"] .c-theme-option__preview {
+    background: linear-gradient(135deg, #f3e9d2 0 45%, #8b1e24 45% 75%, #c9a227 75%);
+  }
+  & [data-theme-option="crt-teletext"] .c-theme-option__preview {
+    background:
+      linear-gradient(#ff0 0 0) 2px 3px / 10px 2px no-repeat,
+      linear-gradient(#0ff 0 0) 2px 7px / 16px 2px no-repeat,
+      linear-gradient(#0f0 0 0) 2px 11px / 14px 2px no-repeat,
+      #000;
+  }
+  & [data-theme-option="risograph"] .c-theme-option__preview {
+    background: linear-gradient(125deg, #f3eee2 0 40%, #1d4ed8 40% 72%, #ff48b0 72%);
+  }
+  & [data-theme-option="receipt-vault"] .c-theme-option__preview {
+    background:
+      linear-gradient(#f8f6f0 0 0) 5px 2px / 14px 14px no-repeat,
+      #1a1a1a;
+  }
+  & [data-theme-option="arcade-vapor"] .c-theme-option__preview {
+    background: linear-gradient(180deg, #0d0221 0 45%, #ff2a85 45% 65%, #00f0ff 65% 82%, #ffe600 82%);
+  }
+  & [data-theme-option="constructivist-pit"] .c-theme-option__preview {
+    background: linear-gradient(135deg, #efe6d1 0 46%, #b3161b 46% 74%, #15120e 74%);
+  }
+  & [data-theme-option="win95-baroque"] .c-theme-option__preview {
+    background:
+      linear-gradient(#800000 0 0) 5px 4px / 14px 3px no-repeat,
+      linear-gradient(#c0c0c0 0 0) 5px 7px / 14px 7px no-repeat,
+      repeating-conic-gradient(#ff0 0 25%, #808000 0 50%) 0 0 / 4px 4px;
+  }
+  & [data-theme-option="mix"] .c-theme-option__preview {
+    background: linear-gradient(90deg, #ffec00 0 17%, #1d4ed8 17% 34%, #0f0 34% 51%, #00f5ff 51% 68%, #c9a227 68% 85%, #f8f6f0 85%);
+  }
   & .c-dialog__actions {
     display: flex; justify-content: flex-end; gap: .375rem;
     padding: .625rem .5rem .5rem;

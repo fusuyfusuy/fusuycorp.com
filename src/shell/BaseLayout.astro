@@ -2,7 +2,7 @@
 import { SITE } from '../config';
 import { localePath, otherLocale, type Locale } from '../i18n/locale';
 import { SHELL } from '../i18n/shell';
-import { DEFAULT_THEME, STORAGE_KEY, THEME_IDS, themeHref } from '../themes/registry';
+import { DEFAULT_THEME, PAGE_WORLD, STORAGE_KEY, THEME_IDS, themeHref } from '../themes/registry';
 import { resolveTheme } from '../themes/resolve';
 import SiteHeader from './SiteHeader.astro';
 import SiteFooter from './SiteFooter.astro';
@@ -36,15 +36,19 @@ const baseLd = {
 };
 const jsonLd = schema ? [baseLd, ...(Array.isArray(schema) ? schema : [schema])] : baseLd;
 
+const pageWorld = PAGE_WORLD[page] ?? DEFAULT_THEME;
+
 // Pre-paint theme pick: the resolver source is inlined so head and runtime agree.
 const pick = `(function(){var s=null;try{s=localStorage.getItem(${JSON.stringify(STORAGE_KEY)})}catch(e){}
-var t=(${resolveTheme.toString()})(new URLSearchParams(location.search).get('theme'),s,${JSON.stringify(THEME_IDS)},${JSON.stringify(DEFAULT_THEME)});
-document.documentElement.dataset.theme=t;
-document.write('<link id="theme-css" rel="stylesheet" href="'+${JSON.stringify(themeHref('%'))}.replace('%',t)+'">');})();`;
+var c=(${resolveTheme.toString()})(new URLSearchParams(location.search).get('theme'),s,${JSON.stringify(THEME_IDS)},${JSON.stringify(DEFAULT_THEME)});
+var v=c==='mix'?${JSON.stringify(pageWorld)}:c;
+document.documentElement.dataset.themeChoice=c;
+document.documentElement.dataset.theme=v;
+document.write('<link id="theme-css" rel="stylesheet" href="'+${JSON.stringify(themeHref('%'))}.replace('%',v)+'">');})();`;
 ---
 
 <!doctype html>
-<html lang={locale} data-theme={DEFAULT_THEME} data-page={page}>
+<html lang={locale} data-theme={DEFAULT_THEME} data-theme-choice={DEFAULT_THEME} data-page={page} data-page-world={pageWorld}>
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
