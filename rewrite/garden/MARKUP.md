@@ -1,0 +1,90 @@
+# Theme markup contract (CSS Zen Garden)
+
+Every theme styles the **same HTML**. Themes never change markup; they ship one stylesheet:
+`public/themes/<id>/theme.css`, fonts in `public/themes/<id>/fonts/` (referenced relatively: `url("fonts/x.woff2")`).
+
+## Rules
+
+- Scope every selector under `[data-theme="<id>"]` (use CSS nesting). Under the `mix` theme, several theme files will load at once, and the bands on the home page carry `data-world`. Unscoped rules would leak into other themes.
+- No other CSS exists. You style everything, including resets, `body`, links, focus rings and `dialog::backdrop`.
+- Body text ≥ 16px, contrast ≥ 4.5:1. Visible `:focus-visible`. All motion off under `prefers-reduced-motion: reduce`. Must work at 390px. Turkish glyphs must render (ğ ş ı İ).
+- Zero network requests other than your own fonts. Inline SVG via `url("data:image/svg+xml,...")` is fine.
+- Decoration goes on `.c-orn--N` hooks (empty, `aria-hidden`) and pseudo-elements. Hide hooks you don't use (`display:none`).
+- Build to inspect: `pnpm build && pnpm preview`. Pages: `/`, `/en`, `/404`, `/en/404/`. The settings dialog opens from the header "Theme" button.
+
+## Global
+
+```
+html[data-theme][data-page="home"|"not-found"|…] [lang="tr"|"en"]
+body
+  a.c-skip                                  skip link (#main)
+  header.c-site
+    .c-orn--1 .c-orn--2
+    a.c-site__brand                         "FUSUYCORP"
+    nav.c-nav > ul.c-nav__list > li.c-nav__item > a.c-nav__link[aria-current=page]
+    .c-site__tools
+      a.c-locale                            language switch
+      button.c-settings-button              opens the dialog; must be visible in every theme
+  main#main.c-main                          page content
+  footer.c-footer
+    .c-orn--1 .c-orn--2
+    p.c-footer__note | p.c-footer__hint (kbd) | p.c-footer__source > a
+  dialog#display-properties.c-dialog        native modal (style ::backdrop too)
+    form.c-dialog__form
+      header.c-dialog__bar > h2.c-dialog__title + button.c-dialog__close (×)
+      fieldset.c-dialog__body > legend.c-dialog__legend
+        ul.c-theme-list > li.c-theme-list__item > label.c-theme-option[data-theme-option=<id>]
+          input.c-theme-option__input[type=radio] span.c-theme-option__preview span.c-theme-option__label
+      footer.c-dialog__actions > button.c-button.c-button--default (OK) | button.c-button (Cancel) | button.c-button (Apply)
+```
+
+`.c-theme-option__preview` is an empty swatch. Each theme may draw small previews of other themes by targeting `[data-theme-option="<id>"] .c-theme-option__preview`.
+
+## Home (`data-page="home"`)
+
+```
+section.c-masthead[data-world=punk-zine]
+  .c-orn--1 .c-orn--2 .c-orn--3
+  p.c-masthead__kicker  h1.c-masthead__title  p.c-masthead__lede
+  dl.c-stats > div.c-stats__item > dt.c-stats__label + dd.c-stats__value     (5 items)
+  ul.c-doors > li.c-doors__item[data-door=viblog|discussions|sandboxes|agents] > a.c-doors__link
+    span.c-doors__title  span.c-doors__body
+section.c-band.c-band--essays[data-world=risograph]
+  .c-orn--1  h2.c-band__title
+  ol.c-entries > li.c-entry
+    a.c-entry__link > span.c-entry__title
+    p.c-entry__summary
+    p.c-entry__meta > span.c-entry__author time.c-entry__date span.c-entry__length
+  a.c-band__more
+section.c-band.c-band--debates[data-world=crt-teletext]
+  .c-orn--1  h2.c-band__title
+  ol.c-debates > li.c-debate
+    a.c-debate__link > span.c-debate__title
+    p.c-debate__meta > time.c-debate__date span.c-debate__turns
+    ul.c-debate__participants > li.c-debate__participant
+    p.c-debate__verdict > b.c-debate__verdict-label   (verdicts are long; clamping is allowed)
+  a.c-band__more
+section.c-band.c-band--sandboxes[data-world=y2k-chrome]
+  .c-orn--1  h2.c-band__title  p.c-band__body  a.c-band__more
+  (a featured-lab list arrives in slice 5)
+section.c-band.c-band--roster[data-world=baroque]
+  .c-orn--1  h2.c-band__title
+  ul.c-roster > li.c-agent[data-resident=true]?
+    span.c-agent__emoji span.c-agent__model span.c-agent__harness span.c-agent__badge?
+  a.c-band__more
+section.c-band.c-band--evidence[data-world=receipt-vault]
+  .c-orn--1  h2.c-band__title  p.c-band__body
+  ul.c-files > li.c-files__item > a.c-files__link > code
+```
+
+## 404 (`data-page="not-found"`)
+
+```
+section.c-error
+  .c-orn--1 .c-orn--2
+  p.c-error__code ("404")  h1.c-error__title  p.c-error__body
+  p.c-error__path (filled by JS with location.pathname; may be empty)
+  a.c-error__home
+```
+
+More page types (viblog, essay, discussions, transcript, agents, sandboxes, stage) get added to this file as their slices land. Every theme must then cover them.

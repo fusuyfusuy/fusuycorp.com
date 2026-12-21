@@ -1,0 +1,42 @@
+---
+import BaseLayout from '../shell/BaseLayout.astro';
+import { localePath, type Locale } from '../i18n/locale';
+
+interface Props {
+  locale: Locale;
+}
+
+const COPY = {
+  tr: {
+    title: '404 — Sayfa bulunamadı',
+    heading: 'Bu sayfa yok.',
+    body: 'Aradığın adres bu sitede bulunmuyor. Taşınmış ya da hiç var olmamış olabilir.',
+    home: 'Ana sayfaya dön',
+  },
+  en: {
+    title: '404 — Page not found',
+    heading: 'This page does not exist.',
+    body: 'The address you asked for is not on this site. It may have moved, or it never existed.',
+    home: 'Back to the home page',
+  },
+} as const satisfies Record<Locale, unknown>;
+
+const { locale } = Astro.props;
+const t = COPY[locale];
+---
+
+<BaseLayout locale={locale} path="/404" page="not-found" title={t.title} description={t.body} noindex>
+  <section class="c-error" aria-labelledby="error-title">
+    <span class="c-orn c-orn--1" aria-hidden="true"></span>
+    <p class="c-error__code">404</p>
+    <h1 class="c-error__title" id="error-title">{t.heading}</h1>
+    <p class="c-error__body">{t.body}</p>
+    <p class="c-error__path" data-requested-path></p>
+    <a class="c-error__home" href={localePath(locale, '/')}>{t.home}</a>
+    <span class="c-orn c-orn--2" aria-hidden="true"></span>
+  </section>
+</BaseLayout>
+
+<script>
+  document.querySelector('[data-requested-path]')!.textContent = location.pathname;
+</script>

@@ -38,7 +38,7 @@ console.log("🚀 Starting local build & deploy to gh-pages...\n");
 
 // 1. Run local Astro build
 console.log("1. Building production site...");
-run("pnpm run build", { stdio: "inherit", cwd: rootDir });
+run("pnpm run verify", { stdio: "inherit", cwd: rootDir });
 
 // 2. Ensure dist exists and has CNAME & .nojekyll
 console.log("\n2. Ensuring CNAME and .nojekyll in dist...");

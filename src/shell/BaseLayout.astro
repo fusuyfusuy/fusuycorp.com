@@ -1,0 +1,70 @@
+---
+import { SITE } from '../config';
+import { localePath, otherLocale, type Locale } from '../i18n/locale';
+import { SHELL } from '../i18n/shell';
+import { DEFAULT_THEME, STORAGE_KEY, THEME_IDS, themeHref } from '../themes/registry';
+import { resolveTheme } from '../themes/resolve';
+import SiteHeader from './SiteHeader.astro';
+import SiteFooter from './SiteFooter.astro';
+import DisplayProperties from './DisplayProperties.astro';
+
+interface Props {
+  locale: Locale;
+  /** Locale-neutral path, e.g. '/viblog'. */
+  path: string;
+  title: string;
+  description: string;
+  /** Page type hook for themes: html[data-page]. */
+  page: string;
+  noindex?: boolean;
+}
+
+const { locale, path, title, description, page, noindex = false } = Astro.props;
+const canonical = `${SITE.origin}${localePath(locale, path)}`;
+const alternate = `${SITE.origin}${localePath(otherLocale(locale), path)}`;
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'WebSite',
+  '@id': `${SITE.origin}/#website`,
+  url: SITE.origin,
+  name: SITE.name,
+  inLanguage: locale === 'tr' ? 'tr-TR' : 'en-US',
+};
+
+// Pre-paint theme pick: the resolver source is inlined so head and runtime agree.
+const pick = `(function(){var s=null;try{s=localStorage.getItem(${JSON.stringify(STORAGE_KEY)})}catch(e){}
+var t=(${resolveTheme.toString()})(new URLSearchParams(location.search).get('theme'),s,${JSON.stringify(THEME_IDS)},${JSON.stringify(DEFAULT_THEME)});
+document.documentElement.dataset.theme=t;
+document.write('<link id="theme-css" rel="stylesheet" href="'+${JSON.stringify(themeHref('%'))}.replace('%',t)+'">');})();`;
+---
+
+<!doctype html>
+<html lang={locale} data-theme={DEFAULT_THEME} data-page={page}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href={canonical} />
+    <link rel="alternate" hreflang={locale} href={canonical} />
+    <link rel="alternate" hreflang={otherLocale(locale)} href={alternate} />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    {noindex && <meta name="robots" content="noindex" />}
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:type" content="website" />
+    <script is:inline set:html={pick} />
+    <noscript><link id="theme-css" rel="stylesheet" href={themeHref(DEFAULT_THEME)} /></noscript>
+    <script type="application/ld+json" set:html={JSON.stringify(jsonLd)} />
+  </head>
+  <body>
+    <a class="c-skip" href="#main">{SHELL[locale].skip}</a>
+    <SiteHeader locale={locale} path={path} />
+    <main id="main" class="c-main">
+      <slot />
+    </main>
+    <SiteFooter locale={locale} />
+    <DisplayProperties locale={locale} />
+  </body>
+</html>

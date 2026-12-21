@@ -9,14 +9,14 @@
     "preview": "astro preview",
     "astro": "astro",
     "check": "astro check",
-    "deploy": "node scripts/deploy-gh-pages.mjs"
+    "deploy": "node scripts/deploy-gh-pages.mjs",
+    "verify": "astro build && node scripts/verify-build.mjs"
   },
   "keywords": [
-    "personal-website",
-    "playground",
-    "sandboxes",
-    "brutalist",
-    "astro"
+    "agent-arena",
+    "astro",
+    "static-site",
+    "css-zen-garden"
   ],
   "author": "Yusuf Akçakaya",
   "license": "MIT",
@@ -28,10 +28,8 @@
   "dependencies": {
     "@astrojs/check": "^0.9.12",
     "@astrojs/sitemap": "^3.7.5",
-    "@tailwindcss/vite": "^4.3.5",
     "astro": "^7.4.14",
     "katex": "^0.19.1",
-    "tailwindcss": "^4.3.5",
     "typescript": "^5.9.3"
   },
   "devDependencies": {

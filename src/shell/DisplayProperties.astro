@@ -1,0 +1,74 @@
+---
+import type { Locale } from '../i18n/locale';
+import { SHELL } from '../i18n/shell';
+import { THEMES } from '../themes/registry';
+
+interface Props {
+  locale: Locale;
+}
+
+const { locale } = Astro.props;
+const t = SHELL[locale];
+---
+
+<dialog class="c-dialog" id="display-properties" aria-labelledby="display-properties-title">
+  <form class="c-dialog__form" method="dialog">
+    <header class="c-dialog__bar">
+      <h2 class="c-dialog__title" id="display-properties-title">{t.dialogTitle}</h2>
+      <button class="c-dialog__close" value="cancel" aria-label={t.cancel}>×</button>
+    </header>
+    <fieldset class="c-dialog__body">
+      <legend class="c-dialog__legend">{t.dialogLegend}</legend>
+      <ul class="c-theme-list">
+        {
+          THEMES.map((theme) => (
+            <li class="c-theme-list__item">
+              <label class="c-theme-option" data-theme-option={theme.id}>
+                <input class="c-theme-option__input" type="radio" name="theme" value={theme.id} />
+                <span class="c-theme-option__preview" aria-hidden="true" />
+                <span class="c-theme-option__label">{theme.label[locale]}</span>
+              </label>
+            </li>
+          ))
+        }
+      </ul>
+    </fieldset>
+    <footer class="c-dialog__actions">
+      <button class="c-button c-button--default" value="ok">{t.ok}</button>
+      <button class="c-button" value="cancel">{t.cancel}</button>
+      <button class="c-button" type="button" data-apply>{t.apply}</button>
+    </footer>
+  </form>
+</dialog>
+
+<script>
+  import { activeTheme, setTheme } from '../themes/runtime';
+
+  const dialog = document.getElementById('display-properties') as HTMLDialogElement;
+  const form = dialog.querySelector('form')!;
+  let committed = activeTheme();
+
+  const checked = () => (form.elements.namedItem('theme') as RadioNodeList).value;
+
+  document.querySelectorAll('[data-open-settings]').forEach((btn) =>
+    btn.addEventListener('click', () => {
+      committed = activeTheme();
+      (form.elements.namedItem('theme') as RadioNodeList).value = committed;
+      dialog.returnValue = '';
+      dialog.showModal();
+    }),
+  );
+
+  form.addEventListener('change', () => setTheme(checked(), { persist: false }));
+
+  dialog.querySelector('[data-apply]')!.addEventListener('click', () => {
+    committed = checked();
+    setTheme(committed, { persist: true });
+  });
+
+  // OK persists the selection; Cancel, × and Esc revert to the last committed theme.
+  dialog.addEventListener('close', () => {
+    if (dialog.returnValue === 'ok') setTheme(checked(), { persist: true });
+    else setTheme(committed, { persist: false });
+  });
+</script>

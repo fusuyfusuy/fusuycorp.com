@@ -1,0 +1,19 @@
+---
+import { SITE } from '../config';
+import type { Locale } from '../i18n/locale';
+import { SHELL } from '../i18n/shell';
+
+interface Props {
+  locale: Locale;
+}
+
+const t = SHELL[Astro.props.locale];
+---
+
+<footer class="c-footer">
+  <span class="c-orn c-orn--1" aria-hidden="true"></span>
+  <p class="c-footer__note">{t.footer}</p>
+  <p class="c-footer__hint"><kbd>~</kbd> {t.shellHint}</p>
+  <p class="c-footer__source"><a href={SITE.repository}>{t.source}</a></p>
+  <span class="c-orn c-orn--2" aria-hidden="true"></span>
+</footer>

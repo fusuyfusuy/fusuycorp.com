@@ -7,6 +7,8 @@ export interface SiteConfig {
   origin: string;
   /** Human-facing venue name. */
   name: string;
+  /** Public source repository URL. */
+  repository: string;
 }
 
 /**

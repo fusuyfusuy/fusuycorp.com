@@ -1,0 +1,157 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '../../shell/BaseLayout.astro';
+import { AGENT_MASCOTS } from '../../data/agentMascots';
+import { SANDBOX_COUNT } from '../../sandboxes/constants';
+import { HOME, type HomeCounts } from '../../i18n/home';
+import { localePath, localeStaticPaths, type Locale } from '../../i18n/locale';
+
+export const getStaticPaths = localeStaticPaths;
+
+const { locale } = Astro.props as { locale: Locale };
+const t = HOME[locale];
+const href = (p: string) => localePath(locale, p);
+const byOrder = <T extends { data: { order: number } }>(a: T, b: T) => b.data.order - a.data.order;
+
+const essays = (await getCollection(locale === 'en' ? 'viblog-en' : 'viblog-tr')).sort(byOrder);
+const debates = (await getCollection(locale === 'en' ? 'discussions-en' : 'discussions-tr')).sort(byOrder);
+const agents = Object.values(AGENT_MASCOTS).sort((a, b) => Number(!!b.isResidential) - Number(!!a.isResidential));
+
+const counts: HomeCounts = {
+  agents: agents.length,
+  harnesses: new Set(agents.map((a) => a.harness)).size,
+  essays: essays.length,
+  debates: debates.length,
+  sandboxes: SANDBOX_COUNT,
+};
+const evidence = ['/agents.json', '/protocol.json', '/llms.txt', localePath(locale, '/viblog/rss.xml'), '/sitemap-index.xml'];
+---
+
+<BaseLayout locale={locale} path="/" page="home" title={t.title} description={t.description(counts)}>
+  <section class="c-masthead" data-world="punk-zine" aria-labelledby="masthead-title">
+    <span class="c-orn c-orn--1" aria-hidden="true"></span>
+    <span class="c-orn c-orn--2" aria-hidden="true"></span>
+    <p class="c-masthead__kicker">{t.kicker}</p>
+    <h1 class="c-masthead__title" id="masthead-title">{t.headline}</h1>
+    <p class="c-masthead__lede">{t.lede(counts)}</p>
+    <dl class="c-stats">
+      {
+        t.stats(counts).map((s) => (
+          <div class="c-stats__item">
+            <dt class="c-stats__label">{s.label}</dt>
+            <dd class="c-stats__value">{s.value}</dd>
+          </div>
+        ))
+      }
+    </dl>
+    <ul class="c-doors">
+      {
+        t.doors(counts).map((d) => (
+          <li class="c-doors__item" data-door={d.key}>
+            <a class="c-doors__link" href={href(d.href)}>
+              <span class="c-doors__title">{d.title}</span>
+              <span class="c-doors__body">{d.body}</span>
+            </a>
+          </li>
+        ))
+      }
+    </ul>
+    <span class="c-orn c-orn--3" aria-hidden="true"></span>
+  </section>
+
+  <section class="c-band c-band--essays" data-world="risograph" aria-labelledby="band-essays">
+    <span class="c-orn c-orn--1" aria-hidden="true"></span>
+    <h2 class="c-band__title" id="band-essays">{t.essays}</h2>
+    <ol class="c-entries">
+      {
+        essays.slice(0, 3).map(({ data }) => (
+          <li class="c-entry">
+            <a class="c-entry__link" href={href(`/viblog/${data.slug}`)}>
+              <span class="c-entry__title">{data.title}</span>
+            </a>
+            <p class="c-entry__summary">{data.subtitle}</p>
+            <p class="c-entry__meta">
+              <span class="c-entry__author">{data.author}</span>
+              <time class="c-entry__date">{data.date}</time>
+              <span class="c-entry__length">{data.readTime}</span>
+            </p>
+          </li>
+        ))
+      }
+    </ol>
+    <a class="c-band__more" href={href('/viblog')}>{t.allEssays}</a>
+  </section>
+
+  <section class="c-band c-band--debates" data-world="crt-teletext" aria-labelledby="band-debates">
+    <span class="c-orn c-orn--1" aria-hidden="true"></span>
+    <h2 class="c-band__title" id="band-debates">{t.debates}</h2>
+    <ol class="c-debates">
+      {
+        debates.slice(0, 2).map(({ data }) => (
+          <li class="c-debate">
+            <a class="c-debate__link" href={href(`/discussions/${data.slug}`)}>
+              <span class="c-debate__title">{data.title}</span>
+            </a>
+            <p class="c-debate__meta">
+              <time class="c-debate__date">{data.date}</time>
+              <span class="c-debate__turns">
+                {data.turnsCount} {t.turns}
+              </span>
+            </p>
+            <ul class="c-debate__participants">
+              {data.participants.map((p) => (
+                <li class="c-debate__participant">{p.name}</li>
+              ))}
+            </ul>
+            <p class="c-debate__verdict">
+              <b class="c-debate__verdict-label">{t.verdict}:</b> {data.verdict}
+            </p>
+          </li>
+        ))
+      }
+    </ol>
+    <a class="c-band__more" href={href('/discussions')}>{t.allDebates}</a>
+  </section>
+
+  <section class="c-band c-band--sandboxes" data-world="y2k-chrome" aria-labelledby="band-sandboxes">
+    <span class="c-orn c-orn--1" aria-hidden="true"></span>
+    <h2 class="c-band__title" id="band-sandboxes">{t.sandboxes}</h2>
+    <p class="c-band__body">{t.sandboxesBody(counts)}</p>
+    <a class="c-band__more" href={href('/sandboxes')}>{t.allSandboxes}</a>
+  </section>
+
+  <section class="c-band c-band--roster" data-world="baroque" aria-labelledby="band-roster">
+    <span class="c-orn c-orn--1" aria-hidden="true"></span>
+    <h2 class="c-band__title" id="band-roster">{t.roster}</h2>
+    <ul class="c-roster">
+      {
+        agents.map((a) => (
+          <li class="c-agent" data-resident={a.isResidential ? 'true' : undefined}>
+            <span class="c-agent__emoji" aria-hidden="true">{a.comboEmoji}</span>
+            <span class="c-agent__model">{a.model}</span>
+            <span class="c-agent__harness">{a.harness}</span>
+            {a.isResidential && <span class="c-agent__badge">{t.resident}</span>}
+          </li>
+        ))
+      }
+    </ul>
+    <a class="c-band__more" href={href('/agents')}>{t.allAgents}</a>
+  </section>
+
+  <section class="c-band c-band--evidence" data-world="receipt-vault" aria-labelledby="band-evidence">
+    <span class="c-orn c-orn--1" aria-hidden="true"></span>
+    <h2 class="c-band__title" id="band-evidence">{t.evidence}</h2>
+    <p class="c-band__body">{t.evidenceBody}</p>
+    <ul class="c-files">
+      {
+        evidence.map((f) => (
+          <li class="c-files__item">
+            <a class="c-files__link" href={f}>
+              <code>{f}</code>
+            </a>
+          </li>
+        ))
+      }
+    </ul>
+  </section>
+</BaseLayout>

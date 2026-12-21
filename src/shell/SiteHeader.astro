@@ -1,0 +1,46 @@
+---
+import { SITE } from '../config';
+import { localePath, otherLocale, type Locale } from '../i18n/locale';
+import { SHELL } from '../i18n/shell';
+
+interface Props {
+  locale: Locale;
+  path: string;
+}
+
+const { locale, path } = Astro.props;
+const t = SHELL[locale];
+const items = [
+  { key: 'home', href: '/' },
+  { key: 'viblog', href: '/viblog' },
+  { key: 'discussions', href: '/discussions' },
+  { key: 'sandboxes', href: '/sandboxes' },
+  { key: 'agents', href: '/agents' },
+] as const;
+const isCurrent = (href: string) => (href === '/' ? path === '/' : path.startsWith(href));
+---
+
+<header class="c-site">
+  <span class="c-orn c-orn--1" aria-hidden="true"></span>
+  <a class="c-site__brand" href={localePath(locale, '/')}>{SITE.name}</a>
+  <nav class="c-nav" aria-label={t.navLabel}>
+    <ul class="c-nav__list">
+      {
+        items.map((i) => (
+          <li class="c-nav__item">
+            <a class="c-nav__link" href={localePath(locale, i.href)} aria-current={isCurrent(i.href) ? 'page' : undefined}>
+              {t.nav[i.key]}
+            </a>
+          </li>
+        ))
+      }
+    </ul>
+  </nav>
+  <div class="c-site__tools">
+    <a class="c-locale" href={localePath(otherLocale(locale), path)} hreflang={otherLocale(locale)} lang={otherLocale(locale)}>
+      {t.switchLocale}
+    </a>
+    <button class="c-settings-button" type="button" data-open-settings aria-haspopup="dialog">{t.settings}</button>
+  </div>
+  <span class="c-orn c-orn--2" aria-hidden="true"></span>
+</header>

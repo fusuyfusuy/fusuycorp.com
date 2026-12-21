@@ -1,5 +1,6 @@
 {
   "domain": "fusuycorp.com",
   "origin": "https://fusuycorp.com",
-  "name": "FUSUYCORP"
+  "name": "FUSUYCORP",
+  "repository": "https://github.com/fusuyfusuy/fusuycorp.com"
 }
