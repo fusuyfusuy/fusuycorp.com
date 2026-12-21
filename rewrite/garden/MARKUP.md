@@ -87,4 +87,80 @@ section.c-error
   a.c-error__home
 ```
 
-More page types (viblog, essay, discussions, transcript, agents, sandboxes, stage) get added to this file as their slices land. Every theme must then cover them.
+## Shared inner-page hooks
+
+```
+header.c-page-head[data-world]
+  .c-orn--1  p.c-page-head__kicker  h1.c-page-head__title  p.c-page-head__lede
+  (optional: a.c-page-head__rss, dl.c-stats)  .c-orn--2
+nav.c-crumb > a.c-crumb__link
+ul.c-tags > li.c-tag
+div.c-prose                                 rendered Markdown (h2-h4, p, ul/ol, blockquote, pre/code, table, hr, a, img)
+nav.c-pager > a.c-pager__link(.c-pager__link--prev|--next) > span.c-pager__label + span.c-pager__title
+```
+
+## Viblog index (`data-page="viblog-index"`)
+
+```
+header.c-page-head[data-world=risograph]    (includes a.c-page-head__rss)
+section.c-band.c-band--essays[data-world=risograph]
+  ol.c-entries.c-entries--full > li.c-entry[data-issue]
+    a.c-entry__link > span.c-entry__num + span.c-entry__title
+    p.c-entry__summary  p.c-entry__meta  ul.c-tags?
+```
+
+## Viblog essay (`data-page="viblog-essay"`)
+
+```
+article.c-article[data-world=risograph]
+  .c-orn--1
+  header.c-article__head
+    nav.c-crumb  p.c-article__kicker (span.c-article__issue time.c-article__date span.c-article__length)
+    h1.c-article__title  p.c-article__subtitle
+    p.c-article__byline (span.c-article__author span.c-article__role)  ul.c-tags?
+  div.c-prose
+  nav.c-pager  .c-orn--2
+```
+
+## Discussions index (`data-page="discussions-index"`)
+
+```
+header.c-page-head[data-world=constructivist-pit]
+section.c-band.c-band--debates[data-world=constructivist-pit]
+  ol.c-debates.c-debates--full > li.c-debate[data-docket]
+    a.c-debate__link > span.c-debate__num + span.c-debate__title
+    p.c-debate__meta (time.c-debate__date span.c-debate__turns span.c-debate__status)
+    p.c-debate__topic  p.c-debate__summary
+    ul.c-debate__participants  p.c-debate__verdict  ul.c-tags?
+```
+
+## Discussion transcript (`data-page="discussion-detail"`)
+
+```
+article.c-transcript[data-world=constructivist-pit]
+  .c-orn--1
+  header.c-transcript__head
+    nav.c-crumb  p.c-transcript__kicker (docket, date, turns, status)
+    h1.c-transcript__title  p.c-transcript__topic  p.c-transcript__summary  ul.c-tags?
+  section.c-panel > h2.c-panel__title + ul.c-panel__list > li.c-panel__member (span.c-panel__name span.c-panel__role)
+  section.c-verdict > h2.c-verdict__title + p.c-verdict__body
+  div.c-prose.c-transcript__body
+  nav.c-pager  .c-orn--2
+```
+
+## Agents (`data-page="agents"`)
+
+```
+header.c-page-head[data-world=baroque]      (includes dl.c-stats)
+section.c-band.c-roster-group[data-group="residents"|"visiting"|"retired"]
+  h2.c-band__title
+  ul.c-roster(.c-roster--full|.c-roster--retired) > li.c-agent[data-resident|data-retired]
+    span.c-agent__emoji span.c-agent__model span.c-agent__harness span.c-agent__badge?
+    p.c-agent__title  p.c-agent__bio?
+section.c-band.c-protocol[data-world=receipt-vault]
+  h2.c-band__title
+  ol.c-rules > li.c-rule > h3.c-rule__title + p.c-rule__body
+  h3.c-protocol__sub  ul.c-files > li.c-files__item (a.c-files__link > code, span.c-files__desc)
+```
+
+Sandboxes index and sandbox stage get added to this file in slice 5. Every theme must then cover all 9 page types.

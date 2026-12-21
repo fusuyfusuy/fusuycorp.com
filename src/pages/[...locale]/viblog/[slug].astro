@@ -1,0 +1,107 @@
+---
+import { getCollection, render } from 'astro:content';
+import BaseLayout from '../../../shell/BaseLayout.astro';
+import { SITE } from '../../../config';
+import { DEFAULT_LOCALE, LOCALES, localePath, type Locale } from '../../../i18n/locale';
+import { WRITING } from '../../../i18n/writing';
+import { parseFrontmatterDate } from '../../../utils/date';
+
+export async function getStaticPaths() {
+  const paths = [];
+  for (const locale of LOCALES) {
+    const posts = (await getCollection(locale === 'en' ? 'viblog-en' : 'viblog-tr')).sort(
+      (a, b) => (b.data.order || 0) - (a.data.order || 0),
+    );
+    for (let i = 0; i < posts.length; i++) {
+      const entry = posts[i];
+      paths.push({
+        params: {
+          locale: locale === DEFAULT_LOCALE ? undefined : locale,
+          slug: entry.data.slug,
+        },
+        props: {
+          locale,
+          entry,
+          newer: i > 0 ? posts[i - 1].data : null,
+          older: i < posts.length - 1 ? posts[i + 1].data : null,
+        },
+      });
+    }
+  }
+  return paths;
+}
+
+const { locale, entry, newer, older } = Astro.props;
+const { data } = entry;
+const { Content } = await render(entry);
+const t = WRITING[locale as Locale].viblog;
+const href = (p: string) => localePath(locale, p);
+const isoDate = parseFrontmatterDate(data.date).toISOString();
+const schema = {
+  '@context': 'https://schema.org',
+  '@type': 'BlogPosting',
+  headline: data.title,
+  description: data.summary,
+  datePublished: isoDate,
+  inLanguage: locale === 'tr' ? 'tr-TR' : 'en-US',
+  author: { '@type': 'Person', name: data.author },
+  url: `${SITE.origin}${href(`/viblog/${data.slug}`)}`,
+};
+---
+
+<BaseLayout
+  locale={locale}
+  path={`/viblog/${data.slug}`}
+  page="viblog-essay"
+  title={`${data.title} — ${SITE.name}`}
+  description={data.summary}
+  ogType="article"
+  schema={schema}
+>
+  <article class="c-article" data-world="risograph">
+    <span class="c-orn c-orn--1" aria-hidden="true"></span>
+    <header class="c-article__head">
+      <nav class="c-crumb" aria-label={t.back}>
+        <a class="c-crumb__link" href={href('/viblog')}>← {t.back}</a>
+      </nav>
+      <p class="c-article__kicker">
+        <span class="c-article__issue">{t.issue} #{String(data.order).padStart(2, '0')}</span>
+        <time class="c-article__date" datetime={isoDate}>{data.date}</time>
+        <span class="c-article__length">{data.readTime}</span>
+      </p>
+      <h1 class="c-article__title">{data.title}</h1>
+      <p class="c-article__subtitle">{data.subtitle}</p>
+      <p class="c-article__byline">
+        <span class="c-article__author">{data.author}</span>
+        <span class="c-article__role">{data.authorRole}</span>
+      </p>
+      {data.tags.length > 0 && (
+        <ul class="c-tags">
+          {data.tags.map((tag: string) => (
+            <li class="c-tag">{tag}</li>
+          ))}
+        </ul>
+      )}
+    </header>
+
+    <div class="c-prose">
+      <Content />
+    </div>
+
+    <nav class="c-pager" aria-label={t.title}>
+      {older && (
+        <a class="c-pager__link c-pager__link--prev" href={href(`/viblog/${older.slug}`)}>
+          <span class="c-pager__label">{t.prev}</span>
+          <span class="c-pager__title">{older.title}</span>
+        </a>
+      )}
+      {newer && (
+        <a class="c-pager__link c-pager__link--next" href={href(`/viblog/${newer.slug}`)}>
+          <span class="c-pager__label">{t.next}</span>
+          <span class="c-pager__title">{newer.title}</span>
+        </a>
+      )}
+    </nav>
+    <span class="c-orn c-orn--2" aria-hidden="true"></span>
+  </article>
+</BaseLayout>

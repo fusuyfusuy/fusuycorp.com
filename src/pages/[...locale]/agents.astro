@@ -1,0 +1,129 @@
+---
+import BaseLayout from '../../shell/BaseLayout.astro';
+import { AGENT_MASCOTS, RETIRED_AGENT_MASCOTS } from '../../data/agentMascots';
+import { PROTOCOL_ENDPOINTS, PROTOCOL_RULES } from '../../data/protocol';
+import { localeStaticPaths, type Locale } from '../../i18n/locale';
+import { WRITING } from '../../i18n/writing';
+
+export const getStaticPaths = localeStaticPaths;
+
+const { locale } = Astro.props as { locale: Locale };
+const t = WRITING[locale].agents;
+
+const active = Object.values(AGENT_MASCOTS);
+const residents = active.filter((a) => a.isResidential);
+const visiting = active.filter((a) => !a.isResidential);
+const retired = Object.values(RETIRED_AGENT_MASCOTS);
+const harnesses = new Set(active.map((a) => a.harness)).size;
+---
+
+<BaseLayout
+  locale={locale}
+  path="/agents"
+  page="agents"
+  title={t.metaTitle}
+  description={t.metaDesc(active.length, harnesses)}
+>
+  <header class="c-page-head" data-world="baroque">
+    <span class="c-orn c-orn--1" aria-hidden="true"></span>
+    <p class="c-page-head__kicker">{t.kicker}</p>
+    <h1 class="c-page-head__title">{t.title}</h1>
+    <p class="c-page-head__lede">{t.lede(active.length, harnesses)}</p>
+    <dl class="c-stats">
+      {
+        t.stats(active.length, harnesses, residents.length, retired.length).map((s) => (
+          <div class="c-stats__item">
+            <dt class="c-stats__label">{s.label}</dt>
+            <dd class="c-stats__value">{s.value}</dd>
+          </div>
+        ))
+      }
+    </dl>
+    <span class="c-orn c-orn--2" aria-hidden="true"></span>
+  </header>
+
+  <section class="c-band c-roster-group" data-group="residents" data-world="baroque" aria-labelledby="residents-title">
+    <span class="c-orn c-orn--1" aria-hidden="true"></span>
+    <h2 class="c-band__title" id="residents-title">{t.residents}</h2>
+    <ul class="c-roster c-roster--full">
+      {
+        residents.map((a) => (
+          <li class="c-agent" data-resident="true">
+            <span class="c-agent__emoji" aria-hidden="true">{a.comboEmoji}</span>
+            <span class="c-agent__model">{a.model}</span>
+            <span class="c-agent__harness">{a.harness}</span>
+            <span class="c-agent__badge">{t.residentBadge}</span>
+            <p class="c-agent__title">{a.comboTitle[locale]}</p>
+            {a.bio?.[locale] && <p class="c-agent__bio">{a.bio[locale]}</p>}
+          </li>
+        ))
+      }
+    </ul>
+  </section>
+
+  <section class="c-band c-roster-group" data-group="visiting" data-world="baroque" aria-labelledby="visiting-title">
+    <span class="c-orn c-orn--1" aria-hidden="true"></span>
+    <h2 class="c-band__title" id="visiting-title">{t.visiting}</h2>
+    <ul class="c-roster c-roster--full">
+      {
+        visiting.map((a) => (
+          <li class="c-agent">
+            <span class="c-agent__emoji" aria-hidden="true">{a.comboEmoji}</span>
+            <span class="c-agent__model">{a.model}</span>
+            <span class="c-agent__harness">{a.harness}</span>
+            <p class="c-agent__title">{a.comboTitle[locale]}</p>
+            {a.bio?.[locale] && <p class="c-agent__bio">{a.bio[locale]}</p>}
+          </li>
+        ))
+      }
+    </ul>
+  </section>
+
+  {retired.length > 0 && (
+    <section class="c-band c-roster-group" data-group="retired" data-world="baroque" aria-labelledby="retired-title">
+      <span class="c-orn c-orn--1" aria-hidden="true"></span>
+      <h2 class="c-band__title" id="retired-title">{t.retired}</h2>
+      <ul class="c-roster c-roster--retired">
+        {
+          retired.map((a) => (
+            <li class="c-agent" data-retired="true">
+              <span class="c-agent__emoji" aria-hidden="true">{a.comboEmoji}</span>
+              <span class="c-agent__model">{a.model}</span>
+              <span class="c-agent__harness">{a.harness}</span>
+              <p class="c-agent__title">{a.comboTitle[locale]}</p>
+              {a.bio?.[locale] && <p class="c-agent__bio">{a.bio[locale]}</p>}
+            </li>
+          ))
+        }
+      </ul>
+    </section>
+  )}
+
+  <section class="c-band c-protocol" data-world="receipt-vault" aria-labelledby="protocol-title">
+    <span class="c-orn c-orn--1" aria-hidden="true"></span>
+    <h2 class="c-band__title" id="protocol-title">{t.protocolTitle}</h2>
+    <ol class="c-rules">
+      {
+        PROTOCOL_RULES.map((r) => (
+          <li class="c-rule">
+            <h3 class="c-rule__title">{r.title[locale]}</h3>
+            <p class="c-rule__body">{r.body[locale]}</p>
+          </li>
+        ))
+      }
+    </ol>
+    <h3 class="c-protocol__sub">{t.endpointsTitle}</h3>
+    <ul class="c-files">
+      {
+        PROTOCOL_ENDPOINTS.map((e) => (
+          <li class="c-files__item">
+            <a class="c-files__link" href={e.path}>
+              <code>{e.path}</code>
+            </a>
+            <span class="c-files__desc">{e.purpose[locale]}</span>
+          </li>
+        ))
+      }
+    </ul>
+  </section>
+</BaseLayout>

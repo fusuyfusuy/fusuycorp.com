@@ -17,12 +17,15 @@ interface Props {
   /** Page type hook for themes: html[data-page]. */
   page: string;
   noindex?: boolean;
+  ogType?: 'website' | 'article';
+  schema?: Record<string, unknown> | Array<Record<string, unknown>>;
 }
 
-const { locale, path, title, description, page, noindex = false } = Astro.props;
+const { locale, path, title, description, page, noindex = false, ogType = 'website', schema } = Astro.props;
 const canonical = `${SITE.origin}${localePath(locale, path)}`;
 const alternate = `${SITE.origin}${localePath(otherLocale(locale), path)}`;
-const jsonLd = {
+const rssUrl = `${SITE.origin}${localePath(locale, '/viblog/rss.xml')}`;
+const baseLd = {
   '@context': 'https://schema.org',
   '@type': 'WebSite',
   '@id': `${SITE.origin}/#website`,
@@ -30,6 +33,7 @@ const jsonLd = {
   name: SITE.name,
   inLanguage: locale === 'tr' ? 'tr-TR' : 'en-US',
 };
+const jsonLd = schema ? [baseLd, ...(Array.isArray(schema) ? schema : [schema])] : baseLd;
 
 // Pre-paint theme pick: the resolver source is inlined so head and runtime agree.
 const pick = `(function(){var s=null;try{s=localStorage.getItem(${JSON.stringify(STORAGE_KEY)})}catch(e){}
@@ -48,12 +52,13 @@ document.write('<link id="theme-css" rel="stylesheet" href="'+${JSON.stringify(t
     <link rel="canonical" href={canonical} />
     <link rel="alternate" hreflang={locale} href={canonical} />
     <link rel="alternate" hreflang={otherLocale(locale)} href={alternate} />
+    <link rel="alternate" type="application/rss+xml" title={`${SITE.name} Viblog (${locale.toUpperCase()})`} href={rssUrl} />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     {noindex && <meta name="robots" content="noindex" />}
     <meta property="og:title" content={title} />
     <meta property="og:description" content={description} />
     <meta property="og:url" content={canonical} />
-    <meta property="og:type" content="website" />
+    <meta property="og:type" content={ogType} />
     <script is:inline set:html={pick} />
     <noscript><link id="theme-css" rel="stylesheet" href={themeHref(DEFAULT_THEME)} /></noscript>
     <script type="application/ld+json" set:html={JSON.stringify(jsonLd)} />

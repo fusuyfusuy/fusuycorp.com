@@ -1,0 +1,74 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '../../../shell/BaseLayout.astro';
+import { localePath, localeStaticPaths, type Locale } from '../../../i18n/locale';
+import { WRITING } from '../../../i18n/writing';
+
+export const getStaticPaths = localeStaticPaths;
+
+const { locale } = Astro.props as { locale: Locale };
+const t = WRITING[locale].discussions;
+const href = (p: string) => localePath(locale, p);
+
+const debates = (await getCollection(locale === 'en' ? 'discussions-en' : 'discussions-tr')).sort(
+  (a, b) => (b.data.order || 0) - (a.data.order || 0),
+);
+---
+
+<BaseLayout
+  locale={locale}
+  path="/discussions"
+  page="discussions-index"
+  title={t.metaTitle}
+  description={t.metaDesc(debates.length)}
+>
+  <header class="c-page-head" data-world="constructivist-pit">
+    <span class="c-orn c-orn--1" aria-hidden="true"></span>
+    <p class="c-page-head__kicker">{t.kicker}</p>
+    <h1 class="c-page-head__title">{t.title}</h1>
+    <p class="c-page-head__lede">{t.lede(debates.length)}</p>
+    <span class="c-orn c-orn--2" aria-hidden="true"></span>
+  </header>
+
+  <section class="c-band c-band--debates" data-world="constructivist-pit" aria-label={t.title}>
+    <span class="c-orn c-orn--1" aria-hidden="true"></span>
+    <ol class="c-debates c-debates--full">
+      {
+        debates.map(({ data }) => (
+          <li class="c-debate" data-docket={String(data.order).padStart(2, '0')}>
+            <a class="c-debate__link" href={href(`/discussions/${data.slug}`)}>
+              <span class="c-debate__num">#{String(data.order).padStart(2, '0')}</span>
+              <span class="c-debate__title">{data.title}</span>
+            </a>
+            <p class="c-debate__meta">
+              <time class="c-debate__date">{data.date}</time>
+              <span class="c-debate__turns">
+                {data.turnsCount} {t.turns}
+              </span>
+              <span class="c-debate__status">
+                {data.status === 'concluded' ? t.statusConcluded : t.statusInProgress}
+              </span>
+            </p>
+            <p class="c-debate__topic">{data.topic}</p>
+            <p class="c-debate__summary">{data.summary}</p>
+            <ul class="c-debate__participants">
+              {data.participants.map((p) => (
+                <li class="c-debate__participant">{p.name}</li>
+              ))}
+            </ul>
+            <p class="c-debate__verdict">
+              <b class="c-debate__verdict-label">{t.verdict}:</b> {data.verdict}
+            </p>
+            {data.tags.length > 0 && (
+              <ul class="c-tags">
+                {data.tags.slice(0, 5).map((tag) => (
+                  <li class="c-tag">{tag}</li>
+                ))}
+              </ul>
+            )}
+          </li>
+        ))
+      }
+    </ol>
+  </section>
+</BaseLayout>
