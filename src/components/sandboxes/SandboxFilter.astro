@@ -10,94 +10,92 @@ const isEn = lang === 'en';
 const categories = getCategoryDefinitions(isEn ? 'en' : 'tr');
 ---
 
-<div class="brutal-box p-4 sm:p-5 mb-8 bg-[#ffffff] border-3 border-black shadow-[6px_6px_0px_0px_#000]">
+<div class="p-4 sm:p-5 mb-8 bg-[#12072e]/95 border-2 border-[#00f0ff] shadow-[6px_6px_0px_0px_#ff00aa]">
   <div class="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-4">
-    <!-- Category Tabs -->
+    <!-- Outrun Arcade Push-Button Category Tabs (WCAG AA >= 12:1 active contrast) -->
     <div class="flex flex-wrap items-center gap-2" id="sandbox-category-group">
       {categories.map((cat, idx) => (
         <button
           type="button"
           data-category={cat.id}
-          class={`sandbox-cat-btn px-3 py-1.5 text-xs font-bold font-mono border-2 border-black transition-all cursor-pointer select-none ${
-            idx === 0 
-              ? 'bg-black text-[#ffe600] shadow-[2px_2px_0px_0px_#000]' 
-              : 'bg-white text-black hover:bg-neutral-100 hover:shadow-[2px_2px_0px_0px_#000]'
+          aria-pressed={idx === 0 ? 'true' : 'false'}
+          class={`sandbox-cat-btn px-3 py-1.5 text-xs font-black font-mono uppercase border-2 transition-all cursor-pointer select-none ${
+            idx === 0
+              ? 'bg-[#fff05a] text-[#090318] border-[#00f0ff] shadow-[3px_3px_0px_0px_#ff00aa]'
+              : 'bg-[#090318] text-[#e9d5ff] border-[#00f0ff]/60 hover:border-[#fff05a] hover:text-[#fff05a]'
           }`}
         >
-          {cat.label} <span class="opacity-60 text-[10px]">({cat.count})</span>
+          {cat.label} <span class="opacity-85 text-[10px]">({cat.count})</span>
         </button>
       ))}
     </div>
 
     <!-- Active Filter Counter Badge -->
-    <div class="flex items-center text-xs font-mono font-bold px-3 py-1.5 bg-neutral-100 border-2 border-black self-start sm:self-auto">
-      <span class="text-black" id="sandbox-results-count">{SANDBOX_COUNT}</span>
-      <span class="text-neutral-500 ml-1">/ {SANDBOX_COUNT} {isEn ? "EXPERIMENTS" : "DENEY"}</span>
+    <div
+      class="flex items-center text-xs font-mono font-black px-3 py-1.5 bg-[#090318] border-2 border-[#fff05a] self-start sm:self-auto shrink-0"
+      aria-live="polite"
+    >
+      <span class="text-[#fff05a]" id="sandbox-results-count">{SANDBOX_COUNT}</span>
+      <span class="text-[#9bf8ff] ml-1">/ {SANDBOX_COUNT} {isEn ? 'CARTRIDGES' : 'KARTUŞ'}</span>
     </div>
   </div>
 </div>
 
 <script>
-  let filterCleanup: (() => void) | null = null;
+  let filterAbort: AbortController | null = null;
 
-  function initSandboxFilter() {
-    const group = document.getElementById('sandbox-category-group');
-    const countDisplay = document.getElementById('sandbox-results-count');
-    if (!group) return;
+  const ACTIVE_CLS = ['bg-[#fff05a]', 'text-[#090318]', 'border-[#00f0ff]', 'shadow-[3px_3px_0px_0px_#ff00aa]'];
+  const IDLE_CLS = [
+    'bg-[#090318]',
+    'text-[#e9d5ff]',
+    'border-[#00f0ff]/60',
+    'hover:border-[#fff05a]',
+    'hover:text-[#fff05a]',
+  ];
 
-    // Prevent duplicate binding
-    if (group.dataset.initialized === 'true') return;
-    group.dataset.initialized = 'true';
+  function applyCategoryFilter(group: HTMLElement, target: HTMLButtonElement, countDisplay: HTMLElement | null) {
+    const category = target.getAttribute('data-category') || 'all';
+    group.querySelectorAll<HTMLButtonElement>('.sandbox-cat-btn').forEach((btn) => {
+      const isSelected = btn === target;
+      btn.setAttribute('aria-pressed', isSelected ? 'true' : 'false');
+      btn.classList.remove(...(isSelected ? IDLE_CLS : ACTIVE_CLS));
+      btn.classList.add(...(isSelected ? ACTIVE_CLS : IDLE_CLS));
+    });
 
-    const onClick = (e: Event) => {
-      const target = (e.target as HTMLElement | null)?.closest('.sandbox-cat-btn') as HTMLButtonElement | null;
-      if (!target) return;
+    let visibleCount = 0;
+    document.querySelectorAll<HTMLElement>('.sandbox-card').forEach((card) => {
+      const matches = category === 'all' || (card.getAttribute('data-toy-category') || '') === category;
+      card.style.display = matches ? '' : 'none';
+      if (matches) visibleCount++;
+    });
 
-      const category = target.getAttribute('data-category') || 'all';
-      const allButtons = group.querySelectorAll('.sandbox-cat-btn');
-
-      allButtons.forEach(btn => {
-        btn.classList.remove('bg-black', 'text-[#ffe600]', 'shadow-[2px_2px_0px_0px_#000]');
-        btn.classList.add('bg-white', 'text-black');
-      });
-
-      target.classList.remove('bg-white', 'text-black');
-      target.classList.add('bg-black', 'text-[#ffe600]', 'shadow-[2px_2px_0px_0px_#000]');
-
-      const cards = document.querySelectorAll('.sandbox-card');
-      let visibleCount = 0;
-
-      cards.forEach(cardEl => {
-        const card = cardEl as HTMLElement;
-        const cardCat = card.getAttribute('data-toy-category') || '';
-        const matches = category === 'all' || cardCat === category;
-
-        if (matches) {
-          card.style.display = '';
-          visibleCount++;
-        } else {
-          card.style.display = 'none';
-        }
-      });
-
-      if (countDisplay) {
-        countDisplay.textContent = visibleCount.toString();
-      }
-    };
-
-    group.addEventListener('click', onClick);
-    if (filterCleanup) filterCleanup();
-    const teardown = () => {
-      group.removeEventListener('click', onClick);
-      document.removeEventListener('astro:before-swap', teardown);
-      delete group.dataset.initialized;
-      if (filterCleanup === teardown) filterCleanup = null;
-    };
-    filterCleanup = teardown;
-    document.addEventListener('astro:before-swap', teardown, { once: true });
+    if (countDisplay) {
+      countDisplay.textContent = String(visibleCount);
+    }
   }
 
-  // Bind on load and view transition swap
-  initSandboxFilter();
+  function teardownSandboxFilter() {
+    filterAbort?.abort();
+    filterAbort = null;
+  }
+
+  function initSandboxFilter() {
+    teardownSandboxFilter();
+    const group = document.getElementById('sandbox-category-group');
+    if (!group) return;
+    const countDisplay = document.getElementById('sandbox-results-count');
+    filterAbort = new AbortController();
+
+    group.addEventListener(
+      'click',
+      (e) => {
+        const target = (e.target as HTMLElement | null)?.closest<HTMLButtonElement>('.sandbox-cat-btn');
+        if (target) applyCategoryFilter(group, target, countDisplay);
+      },
+      { signal: filterAbort.signal }
+    );
+  }
+
   document.addEventListener('astro:page-load', initSandboxFilter);
+  document.addEventListener('astro:before-swap', teardownSandboxFilter);
 </script>

@@ -11,28 +11,93 @@ const isEn = lang === 'en';
 
 const initialSlaps = isEn
   ? [
-      { id: 'slap-1', code: '[!]', text: 'VIEW SOURCE', bg: 'bg-[#d7ff00] text-[#09090b]', rotate: '-3deg', top: '16%', right: '16px' },
-      { id: 'slap-2', code: '[0]', text: 'TRACKERS', bg: 'bg-[#09090b] text-[#d7ff00]', rotate: '3deg', top: '38%', right: '14px' },
-      { id: 'slap-3', code: '[>_]', text: 'HIT ~ FOR SHELL', bg: 'bg-[#ff1e42] text-[#f7f3e8]', rotate: '-4deg', top: '60%', right: '18px' },
-      { id: 'slap-4', code: '[#]', text: 'FORK THIS NOISE', bg: 'bg-[#00f0ff] text-[#09090b]', rotate: '2deg', top: '80%', right: '14px' },
+      {
+        id: 'slap-1',
+        code: '[!]',
+        text: 'VIEW SOURCE',
+        bg: 'bg-[#d7ff00] text-[#09090b] border-2 border-[#09090b] shadow-[4px_4px_0px_0px_#09090b]',
+        rotate: '-3deg',
+        top: '16%',
+        right: '16px',
+      },
+      {
+        id: 'slap-2',
+        code: '✦ Y2K',
+        text: '0 TRACKERS',
+        bg: 'rounded-full bg-gradient-to-b from-[#ffffff] via-[#b8d8f8] to-[#74f4ff] text-[#060916] border-2 border-[#ffffff] shadow-[0_6px_18px_rgba(0,245,255,0.45)]',
+        rotate: '4deg',
+        top: '38%',
+        right: '14px',
+      },
+      {
+        id: 'slap-3',
+        code: '❦ XVI',
+        text: 'HIT ~ FOR SHELL',
+        bg: 'bg-[#5c0d1c] text-[#fae4a4] border-2 border-[#e5be67] shadow-[0_6px_16px_rgba(0,0,0,0.7)] font-serif tracking-widest',
+        rotate: '-4deg',
+        top: '60%',
+        right: '18px',
+      },
+      {
+        id: 'slap-4',
+        code: '[CRT]',
+        text: 'FORK THIS NOISE',
+        bg: 'bg-[#04140b] text-[#39ff88] border-2 border-[#39ff88] shadow-[0_0_16px_rgba(57,255,136,0.45)]',
+        rotate: '2deg',
+        top: '80%',
+        right: '14px',
+      },
     ]
   : [
-      { id: 'slap-1', code: '[!]', text: 'KAYNAĞA BAK', bg: 'bg-[#d7ff00] text-[#09090b]', rotate: '-3deg', top: '16%', right: '16px' },
-      { id: 'slap-2', code: '[0]', text: 'TAKİPÇİ', bg: 'bg-[#09090b] text-[#d7ff00]', rotate: '3deg', top: '38%', right: '14px' },
-      { id: 'slap-3', code: '[>_]', text: 'KABUK İÇİN ~', bg: 'bg-[#ff1e42] text-[#f7f3e8]', rotate: '-4deg', top: '60%', right: '18px' },
-      { id: 'slap-4', code: '[#]', text: 'GÜRÜLTÜYÜ ÇATALLA', bg: 'bg-[#00f0ff] text-[#09090b]', rotate: '2deg', top: '80%', right: '14px' },
+      {
+        id: 'slap-1',
+        code: '[!]',
+        text: 'KAYNAĞA BAK',
+        bg: 'bg-[#d7ff00] text-[#09090b] border-2 border-[#09090b] shadow-[4px_4px_0px_0px_#09090b]',
+        rotate: '-3deg',
+        top: '16%',
+        right: '16px',
+      },
+      {
+        id: 'slap-2',
+        code: '✦ Y2K',
+        text: '0 TAKİPÇİ',
+        bg: 'rounded-full bg-gradient-to-b from-[#ffffff] via-[#b8d8f8] to-[#74f4ff] text-[#060916] border-2 border-[#ffffff] shadow-[0_6px_18px_rgba(0,245,255,0.45)]',
+        rotate: '4deg',
+        top: '38%',
+        right: '14px',
+      },
+      {
+        id: 'slap-3',
+        code: '❦ XVI',
+        text: 'KABUK İÇİN ~',
+        bg: 'bg-[#5c0d1c] text-[#fae4a4] border-2 border-[#e5be67] shadow-[0_6px_16px_rgba(0,0,0,0.7)] font-serif tracking-widest',
+        rotate: '-4deg',
+        top: '60%',
+        right: '18px',
+      },
+      {
+        id: 'slap-4',
+        code: '[CRT]',
+        text: 'GÜRÜLTÜYÜ ÇATALLA',
+        bg: 'bg-[#04140b] text-[#39ff88] border-2 border-[#39ff88] shadow-[0_0_16px_rgba(57,255,136,0.45)]',
+        rotate: '2deg',
+        top: '80%',
+        right: '14px',
+      },
     ];
 ---
 
 <div
+  role="region"
   class="hidden lg:block pointer-events-none fixed inset-0 z-30 overflow-hidden"
   id="sticker-board"
   data-total-count={initialSlaps.length}
-  aria-label={isEn ? 'Interactive punk slap stickers' : 'Etkileşimli fanzin çıkartmaları'}
+  aria-label={isEn ? 'Interactive multi-era museum relics' : 'Etkileşimli çok-dönemli müze çıkartmaları'}
 >
   {initialSlaps.map((slap) => (
     <div
-      class={`sticker-item pointer-events-auto absolute cursor-grab active:cursor-grabbing px-3 py-1.5 text-[11px] font-mono font-black border-2 border-[#09090b] shadow-[4px_4px_0px_0px_#09090b] select-none uppercase touch-none transition-transform hover:scale-105 ${slap.bg}`}
+      class={`sticker-item pointer-events-auto absolute cursor-grab active:cursor-grabbing px-3 py-1.5 text-[11px] font-mono font-black select-none uppercase touch-none transition-transform hover:scale-105 ${slap.bg}`}
       style={`top: ${slap.top}; right: ${slap.right}; transform: rotate(${slap.rotate});`}
       data-id={slap.id}
     >
@@ -95,14 +160,16 @@ const initialSlaps = isEn
           restoreBtn.classList.remove('hidden');
           restoreBtn.classList.add('inline-flex');
         }
-      } catch (e) {}
+      } catch (err) {
+        void err;
+      }
     })();
   </script>
 
   <!-- Shredder Drop Zone -->
   <div
     id="sticker-trash-zone"
-    class="pointer-events-auto fixed bottom-6 right-6 transform translate-y-32 opacity-0 transition-all duration-150 bg-[#ff1e42] text-[#f7f3e8] border-2 border-[#09090b] shadow-[5px_5px_0px_0px_#09090b] px-4 py-3 font-mono font-black text-xs flex items-center gap-3 select-none z-40"
+    class="pointer-events-auto fixed bottom-6 right-6 transform translate-y-32 opacity-0 transition-all duration-150 bg-[#b80f2e] text-[#f7f3e8] border-2 border-[#09090b] shadow-[5px_5px_0px_0px_#09090b] px-4 py-3 font-mono font-black text-xs flex items-center gap-3 select-none z-40"
     data-active-text={isEn ? '[X] SHRED ACTIVE // RELEASE' : '[X] ÖĞÜTÜCÜ AKTİF // BIRAK'}
     data-default-text={isEn ? '[X] DROP HERE TO SHRED' : '[X] ÖĞÜTMEK İÇİN BIRAK'}
   >
@@ -282,12 +349,12 @@ const initialSlaps = isEn
 
           if (isOverlappingTrash()) {
             trashZone.classList.add('bg-[#09090b]', 'text-[#d7ff00]');
-            trashZone.classList.remove('bg-[#ff1e42]', 'text-[#f7f3e8]');
+            trashZone.classList.remove('bg-[#b80f2e]', 'text-[#f7f3e8]');
             if (trashIcon) trashIcon.style.transform = 'scale(1.25)';
             if (trashTitle) trashTitle.textContent = activeTrashText;
           } else {
             trashZone.classList.remove('bg-[#09090b]', 'text-[#d7ff00]');
-            trashZone.classList.add('bg-[#ff1e42]', 'text-[#f7f3e8]');
+            trashZone.classList.add('bg-[#b80f2e]', 'text-[#f7f3e8]');
             if (trashIcon) trashIcon.style.transform = 'scale(1)';
             if (trashTitle) trashTitle.textContent = defaultTrashText;
           }
@@ -301,26 +368,28 @@ const initialSlaps = isEn
 
         try {
           el.releasePointerCapture(pointerId);
-        } catch {
-          // Ignore if already released
+        } catch (err) {
+          void err;
         }
         pointerId = null;
 
         const id = el.getAttribute('data-id');
         if (isOverlappingTrash()) {
+          // Persist deletion immediately so fast View Transitions navigation never resurrects shredded slaps
+          if (id) {
+            const curState = loadSlapsState();
+            if (!curState.deleted.includes(id)) curState.deleted.push(id);
+            delete curState.positions[id];
+            saveSlapsState(curState);
+          }
+          syncRestoreButton();
+
           el.style.transition = 'transform 220ms steps(4), opacity 220ms linear';
           el.style.transform = 'scale(0.1) rotate(90deg)';
           el.style.opacity = '0';
           const timerId = window.setTimeout(() => {
             shredTimers.delete(timerId);
             el.remove();
-            if (id) {
-              const curState = loadSlapsState();
-              if (!curState.deleted.includes(id)) curState.deleted.push(id);
-              delete curState.positions[id];
-              saveSlapsState(curState);
-            }
-            syncRestoreButton();
           }, 220);
           shredTimers.add(timerId);
         } else {
@@ -348,8 +417,12 @@ const initialSlaps = isEn
             if (typeof localStorage !== 'undefined') {
               localStorage.removeItem(SLAP_STORAGE_KEY);
             }
-          } catch {}
-          window.location.reload();
+          } catch (err) {
+            void err;
+          }
+          void import('astro:transitions/client').then(({ navigate }) => {
+            navigate(window.location.href);
+          });
         },
         { signal }
       );

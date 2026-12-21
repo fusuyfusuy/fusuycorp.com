@@ -1,5 +1,6 @@
 @import "tailwindcss";
 @import "katex/dist/katex.min.css";
+@import "./worlds.css";
 
 @custom-variant dark (&:where(.dark, .dark *, [data-zine-mode="neg"], [data-zine-mode="neg"] *));
 

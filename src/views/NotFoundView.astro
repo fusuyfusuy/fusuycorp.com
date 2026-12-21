@@ -1,0 +1,138 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import WorldBand from '../components/WorldBand.astro';
+import { SITE } from '../config';
+import { useTranslations, type Locale } from '../i18n/utils';
+
+interface Props {
+  lang: Locale;
+}
+
+const { lang } = Astro.props;
+const isEn = lang === 'en';
+const t = useTranslations(lang);
+const base = isEn ? '/en' : '';
+const currentPath = isEn ? '/en/404' : '/404';
+---
+
+<BaseLayout
+  title={isEn ? `404 // Illegal Art Overflow — ${SITE.name}` : `404 // Geçersiz Sanat Taşması — ${SITE.name}`}
+  description={isEn ? 'The requested coordinate does not exist in this museum.' : 'Aradığınız koordinat bu müzede yok ya da hiç basılmadı.'}
+  currentPath={currentPath}
+  lang={lang}
+  noindex={true}
+  fullBleed={true}
+  pageWorld="win95-baroque"
+>
+  <WorldBand
+    world="win95-baroque"
+    lang={lang}
+    plaqueSubtitle="FUSUY_OS.EXE // 0x00000404"
+    class="py-12 sm:py-20 min-h-[72vh] flex items-center"
+  >
+    <div class="max-w-3xl mx-auto">
+      <!-- Baroque Gold Frame Holding a Windows 95 Crash Dialog -->
+      <div class="baroque-frame p-4 sm:p-6">
+        <div class="win95-window p-1" data-bright-surface="true">
+          <!-- Win95 Titlebar -->
+          <div class="win95-titlebar px-2.5 py-1.5 flex items-center justify-between text-xs font-bold select-none">
+            <div class="flex items-center gap-2">
+              <span class="inline-block w-3.5 h-3.5 bg-[#b91c1c] border border-white text-[9px] text-center leading-[12px] font-black">X</span>
+              <span>FUSUY_OS.EXE — {t('404.badge')} [HTTP_404]</span>
+            </div>
+            <div class="flex items-center gap-1" aria-hidden="true">
+              <span class="win95-btn w-4 h-4 text-[10px] text-center leading-[12px] font-black">_</span>
+              <span class="win95-btn w-4 h-4 text-[10px] text-center leading-[12px] font-black">□</span>
+              <span class="win95-btn w-4 h-4 text-[10px] text-center leading-[12px] font-black">×</span>
+            </div>
+          </div>
+
+          <!-- Dialog Body -->
+          <div class="p-5 sm:p-7 space-y-5">
+            <div class="flex items-start gap-4">
+              <!-- Classic Win95 Stop Icon SVG -->
+              <svg class="w-12 h-12 shrink-0" viewBox="0 0 48 48" aria-hidden="true">
+                <circle cx="24" cy="24" r="20" fill="#b91c1c" stroke="#000" stroke-width="2" />
+                <path d="M15 15 L33 33 M33 15 L15 33" stroke="#fff" stroke-width="5" stroke-linecap="square" />
+              </svg>
+              <div class="space-y-1.5">
+                <h1 class="text-2xl sm:text-4xl font-black uppercase tracking-tight leading-none text-black">
+                  {t('404.title')}
+                </h1>
+                <p class="text-xs sm:text-sm text-[#1a1a1a] leading-relaxed">
+                  {t('404.subtitle')}
+                </p>
+              </div>
+            </div>
+
+            <!-- Inset Console Path Box -->
+            <div class="win95-inset p-3 font-mono text-xs space-y-1.5 text-black">
+              <div class="flex items-center justify-between text-[10px] text-[#444444] border-b border-[#cccccc] pb-1">
+                <span class="font-bold">[#] {t('404.lostCoords')}:</span>
+                <span>STATIC_ROUTER.DLL</span>
+              </div>
+              <div class="flex items-center space-x-2 font-bold break-all">
+                <span class="text-[#b91c1c]">&gt;</span>
+                <span id="requested-path" class="text-[#000080] underline">/unknown</span>
+              </div>
+            </div>
+
+            <!-- Action Buttons (Single delegated TerminalOverlay click handler -> zero double-toggle) -->
+            <div class="space-y-2.5">
+              <div class="text-[11px] font-bold uppercase text-[#222222]">
+                {t('404.terminalPrompt')}
+              </div>
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                <a
+                  href={base || '/'}
+                  class="win95-btn flex items-center justify-between px-3.5 py-2.5 text-xs font-bold uppercase hover:bg-[#d7ff00]"
+                >
+                  <span>{t('404.returnHome')}</span>
+                  <span>→</span>
+                </a>
+                <a
+                  href={`${base}/sandboxes`}
+                  class="win95-btn flex items-center justify-between px-3.5 py-2.5 text-xs font-bold uppercase hover:bg-[#00f5ff]"
+                >
+                  <span>{t('404.exploreSandboxes')}</span>
+                  <span>→</span>
+                </a>
+                <a
+                  href={`${base}/viblog`}
+                  class="win95-btn flex items-center justify-between px-3.5 py-2.5 text-xs font-bold uppercase hover:bg-[#ffd60a]"
+                >
+                  <span>{t('404.readViblog')}</span>
+                  <span>→</span>
+                </a>
+                <button
+                  id="open-terminal-404-btn"
+                  type="button"
+                  data-open-terminal
+                  class="win95-btn flex items-center justify-between px-3.5 py-2.5 text-xs font-bold uppercase cursor-pointer hover:bg-[#39ff88]"
+                >
+                  <span>{t('404.openTerminal')}</span>
+                  <span>&gt;_</span>
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </WorldBand>
+
+  <script>
+    function hydrate404Path() {
+      const pathEl = document.getElementById('requested-path');
+      if (!pathEl || typeof window === 'undefined') return;
+      const raw = window.location.pathname + window.location.search + window.location.hash;
+      try {
+        pathEl.textContent = decodeURIComponent(raw);
+      } catch {
+        pathEl.textContent = raw;
+      }
+    }
+
+    document.addEventListener('astro:page-load', hydrate404Path);
+  </script>
+</BaseLayout>

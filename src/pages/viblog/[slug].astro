@@ -43,7 +43,9 @@ const postSchema = getBlogPostingSchema({
   articleAuthor={data.author}
   articleTags={data.tags}
   schema={postSchema}
+  pageWorld="risograph"
 >
+  <div data-world="risograph" class="-mx-3 sm:-mx-6 px-3 sm:px-6 py-6 sm:py-8 rounded-none border-b-4 border-[#1b4dff]">
   <!-- Breadcrumbs & Heading -->
   <div class="mb-6">
     <div class="flex items-center space-x-2 text-xs font-mono font-bold text-[var(--fg-muted)] mb-2">
@@ -107,18 +109,19 @@ const postSchema = getBlogPostingSchema({
     </div>
   </div>
 
-  <!-- Main Article Body -->
-  <article class="zine-card brutal-box p-6 sm:p-8 bg-[var(--bg-card)] text-[var(--fg-main)] border-2 border-[var(--border-color)] mb-10 h-entry">
+  <!-- Main Article Body (Frozen Prose Preserved Verbatim) -->
+  <article class="riso-cover-card p-6 sm:p-10 mb-10 h-entry">
+    <div class="riso-halftone-strip h-3 -mx-6 sm:-mx-10 -mt-6 sm:-mt-10 mb-6 border-b-2 border-[#1b4dff]"></div>
     <div class="viblog-prose e-content">
       <Content />
     </div>
   </article>
 
   <!-- Bootlegs Showcase Recommendation -->
-  <div class="zine-card brutal-box p-5 sm:p-6 bg-[#d7ff00] text-[#09090b] border-2 border-[var(--border-color)] mb-12">
+  <div class="zine-card brutal-box p-5 sm:p-6 bg-[#d7ff00] text-[#09090b] border-2 border-[var(--border-color)] mb-4">
     <div class="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
       <div>
-        <h3 class="text-lg font-black uppercase tracking-tight">KORSAN KASETLERİ KURCALA</h3>
+        <h2 class="text-lg font-black uppercase tracking-tight">KORSAN KASETLERİ KURCALA</h2>
         <p class="text-xs font-mono text-[#09090b]/85 mt-0.5">
           {SANDBOX_COUNT} yerel Canvas 2D, fizik ve WebAudio DSP kaseti tezgâhta bekliyor.
         </p>
@@ -127,5 +130,6 @@ const postSchema = getBlogPostingSchema({
         TÜM {SANDBOX_COUNT} KASET →
       </a>
     </div>
+  </div>
   </div>
 </BaseLayout>

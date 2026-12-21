@@ -5,8 +5,10 @@ import Footer from '../components/Footer.astro';
 import TerminalOverlay from '../components/TerminalOverlay.astro';
 import DraggableStickers from '../components/DraggableStickers.astro';
 import SchemaOrg from '../components/SchemaOrg.astro';
+import WorldSvgDefs from '../components/WorldSvgDefs.astro';
 import { ClientRouter } from 'astro:transitions';
 import { getLocaleFromPath, type Locale } from '../i18n/utils';
+import type { WorldId } from '../data/worlds';
 import { getWebSiteSchema, getOperatorSchema, getWebApplicationSchema } from '../utils/schema';
 import { getSandboxManifest, SANDBOX_COUNT } from '../sandboxes/registry';
 import '../styles/global.css';
@@ -23,6 +25,8 @@ interface Props {
   articleAuthor?: string;
   articleTags?: string[];
   schema?: Record<string, any> | Array<Record<string, any>>;
+  fullBleed?: boolean;
+  pageWorld?: WorldId;
 }
 
 const {
@@ -35,6 +39,8 @@ const {
   articleAuthor,
   articleTags,
   schema,
+  fullBleed = false,
+  pageWorld = 'punk-zine',
   title = lang === 'tr'
     ? `${SITE.name} // Korsan Matbaa & Ajan Fanzini`
     : `${SITE.name} // Pirate Press & Punk Agent Zine`,
@@ -132,7 +138,9 @@ const computedSchema = [...activeExtraSchemas, ...defaultSchemas];
           if (localStorage.getItem('fusuy_zine_mode') === 'neg') {
             document.documentElement.dataset.zineMode = 'neg';
           }
-        } catch (e) {}
+        } catch (err) {
+          void err;
+        }
       })();
     </script>
 
@@ -141,50 +149,79 @@ const computedSchema = [...activeExtraSchemas, ...defaultSchemas];
 
     <title>{title}</title>
   </head>
-  <body class="pattern-grid flex flex-col min-h-screen bg-[var(--bg-main)] text-[var(--fg-main)] selection:bg-[#09090b] selection:text-[#d7ff00]">
+  <body
+    data-page-world={pageWorld}
+    class="pattern-grid flex flex-col min-h-screen bg-[var(--bg-main)] text-[var(--fg-main)] selection:bg-[#09090b] selection:text-[#d7ff00]"
+  >
+    <!-- Shared Zero-Network SVG Filters for Colliding Art Worlds -->
+    <WorldSvgDefs />
+
     <!-- Global Quake Terminal CLI Overlay -->
     <TerminalOverlay lang={lang} />
 
-    <!-- Desktop-Only Slap Stickers (hidden <1024px to keep mobile thumbs clear) -->
+    <Header currentPath={currentPath} lang={lang} pageWorld={pageWorld} />
+
+    <!-- Desktop-Only Multi-Era Museum Slap Relics (mounted after Header so #header-restore-stickers-btn exists pre-paint) -->
     <DraggableStickers lang={lang} />
 
-    <Header currentPath={currentPath} lang={lang} />
-
-    <!-- Main Content Area (Tight top padding so Frame 1 hits above fold on 390x844 mobile) -->
-    <main class="flex-grow max-w-7xl w-full mx-auto px-3 sm:px-6 py-3 sm:py-6 z-10 relative">
+    <!-- Main Content Area -->
+    <main
+      class={
+        fullBleed
+          ? 'flex-grow w-full z-10 relative'
+          : 'flex-grow max-w-7xl w-full mx-auto px-3 sm:px-6 py-3 sm:py-6 z-10 relative'
+      }
+    >
       <slot />
     </main>
 
     <Footer lang={lang} />
 
     <script>
+      import { initWorldEngine, syncWorldChromeAfterSwap, teardownWorldEngine } from '../utils/worldEngine';
+
       const ZINE_MODE_KEY = 'fusuy_zine_mode';
       let zineLayoutAbort: AbortController | null = null;
 
+      function syncInvertButtons(isNeg: boolean) {
+        document.querySelectorAll<HTMLButtonElement>('[data-toggle-invert]').forEach((btn) => {
+          btn.setAttribute('aria-pressed', isNeg ? 'true' : 'false');
+        });
+      }
+
       function applyStoredZineMode() {
+        let isNeg = false;
         try {
-          if (localStorage.getItem(ZINE_MODE_KEY) === 'neg') {
-            document.documentElement.dataset.zineMode = 'neg';
-          } else {
-            delete document.documentElement.dataset.zineMode;
-          }
+          isNeg = localStorage.getItem(ZINE_MODE_KEY) === 'neg';
         } catch {
-          // Ignore storage access failures in private/sandboxed contexts
+          isNeg = false;
         }
+        if (isNeg) {
+          document.documentElement.dataset.zineMode = 'neg';
+        } else {
+          delete document.documentElement.dataset.zineMode;
+        }
+        syncInvertButtons(isNeg);
       }
 
       function toggleZineInvert() {
         const isNeg = document.documentElement.dataset.zineMode === 'neg';
         if (isNeg) {
           delete document.documentElement.dataset.zineMode;
+          syncInvertButtons(false);
           try {
             localStorage.removeItem(ZINE_MODE_KEY);
-          } catch {}
+          } catch {
+            // Ignore storage write failures
+          }
         } else {
           document.documentElement.dataset.zineMode = 'neg';
+          syncInvertButtons(true);
           try {
             localStorage.setItem(ZINE_MODE_KEY, 'neg');
-          } catch {}
+          } catch {
+            // Ignore storage write failures
+          }
         }
       }
 
@@ -194,6 +231,7 @@ const computedSchema = [...activeExtraSchemas, ...defaultSchemas];
         const { signal } = zineLayoutAbort;
 
         applyStoredZineMode();
+        initWorldEngine();
 
         window.addEventListener('punk:toggle-invert', toggleZineInvert, { signal });
 
@@ -210,8 +248,12 @@ const computedSchema = [...activeExtraSchemas, ...defaultSchemas];
         );
       }
 
-      document.addEventListener('astro:after-swap', applyStoredZineMode);
+      document.addEventListener('astro:after-swap', () => {
+        applyStoredZineMode();
+        syncWorldChromeAfterSwap();
+      });
       document.addEventListener('astro:before-swap', () => {
+        teardownWorldEngine();
         zineLayoutAbort?.abort();
         zineLayoutAbort = null;
       });

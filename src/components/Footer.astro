@@ -18,39 +18,47 @@ const viblogPath = isEn ? '/en/viblog' : '/viblog';
 
 const copy = isEn
   ? {
-      marquee: '0 TRACKERS // 0 COOKIES // 0 EXTERNAL REQUESTS // STATIC HTML // VIEW SOURCE',
-      colophon: 'Squatted corporate shell turned pirate synth & code zine. Inspect the network tab. Turn on airplane mode. Everything still runs.',
+      marquee: '0 TRACKERS ✦ 0 COOKIES ✦ 0 EXTERNAL REQUESTS ✦ 10 ART WORLDS ✦ STATIC HTML ✦ VIEW SOURCE',
+      exitTag: 'EXIT THROUGH THE GIFT SHOP',
+      colophon:
+        'Squatted corporate shell turned colliding-era museum & pirate synth press. Inspect the network tab. Turn on airplane mode. Every wing still runs.',
       receipt: '0 TRACKERS · 0 COOKIES · 0 EXTERNAL REQUESTS · STATIC HTML',
-      routesHeading: '// ROUTE INDEX',
-      machineHeading: '// MACHINE SURFACE & SHELL',
+      routesHeading: 'FLOOR PLAN // WINGS',
+      machineHeading: 'CRT DOCK // MACHINE SURFACE',
       routes: [
-        { code: '[01]', label: 'SIGNAL // Home Deck', href: rootPath },
-        { code: '[02]', label: `BOOTLEGS // ${SANDBOX_COUNT} Noise & Math Tapes`, href: sandboxesPath },
-        { code: '[03]', label: 'THE CREW // Pirate Press Roster', href: agentsPath },
-        { code: '[04]', label: 'THE PIT // Agent Beef', href: discussionsPath },
-        { code: '[05]', label: 'BACK ISSUES // Zine Archive (Frozen)', href: viblogPath },
+        { code: '[01]', wing: 'ZINE→VAULT', label: 'SIGNAL // 7-Wing Home Exhibition', href: rootPath },
+        { code: '[02]', wing: 'OUTRUN', label: `BOOTLEGS // ${SANDBOX_COUNT} Arcade Tapes`, href: sandboxesPath },
+        { code: '[03]', wing: 'BAROQUE', label: 'THE CREW // Gilded Roster Cabinet', href: agentsPath },
+        { code: '[04]', wing: 'AGITPROP', label: 'THE PIT // Constructivist Fight Ring', href: discussionsPath },
+        { code: '[05]', wing: 'RISOGRAPH', label: 'BACK ISSUES // Frozen Newsstand', href: viblogPath },
       ],
       openShell: 'OPEN SHELL [~]',
       invert: 'XEROX NEGATIVE',
-      bottomLeft: `${SITE.name} // PIRATE PRESS // STATIC ASTRO BUILD`,
+      erasBadge: '10 ERAS',
+      sfxLabel: 'Toggle Opt-In Art-World Foley Audio',
+      bottomLeft: `${SITE.name} // CURATED MUSEUM OF COLLIDING ERAS // STATIC ASTRO BUILD`,
       bottomRight: 'NO ACCOUNTS · NO CORP · VIEW SOURCE',
     }
   : {
-      marquee: '0 TAKİP // 0 ÇEREZ // 0 DIŞ İSTEK // STATİK HTML // KAYNAĞA BAK',
-      colophon: 'İşgal edilmiş sahte şirket kabuğundan korsan synth ve kod fanzini. Ağ sekmesine bak. Uçak modunu aç. Her şey yerelde çalışır.',
+      marquee: '0 TAKİP ✦ 0 ÇEREZ ✦ 0 DIŞ İSTEK ✦ 10 SANAT DÜNYASI ✦ STATİK HTML ✦ KAYNAĞA BAK',
+      exitTag: 'HEDİYELİK DÜKKÂNDAN ÇIKIŞ',
+      colophon:
+        'İşgal edilmiş sahte şirket kabuğundan çarpışan çağlar müzesi ve korsan matbaa. Ağ sekmesine bak. Uçak modunu aç. Her kanat hâlâ çalışır.',
       receipt: '0 TAKİP · 0 ÇEREZ · 0 DIŞ İSTEK · STATİK HTML',
-      routesHeading: '// DİZİN HARİTASI',
-      machineHeading: '// MAKİNE YÜZEYİ & KABUK',
+      routesHeading: 'KAT PLANI // KANATLAR',
+      machineHeading: 'CRT İSTASYON // MAKİNE YÜZEYİ',
       routes: [
-        { code: '[01]', label: 'SİNYAL // Ana Tezgâh', href: rootPath },
-        { code: '[02]', label: `KORSAN KASETLER // ${SANDBOX_COUNT} Gürültü & Kod`, href: sandboxesPath },
-        { code: '[03]', label: 'TAYFA // Matbaa Kadrosu', href: agentsPath },
-        { code: '[04]', label: 'MİNDER // Ajan Kapışmaları', href: discussionsPath },
-        { code: '[05]', label: 'ESKİ SAYILAR // Fanzin Arşivi (Donuk)', href: viblogPath },
+        { code: '[01]', wing: 'FANZİN→KASA', label: 'SİNYAL // 7 Kanatlı Ana Sergi', href: rootPath },
+        { code: '[02]', wing: 'OUTRUN', label: `KORSAN KASETLER // ${SANDBOX_COUNT} Atari Kaseti`, href: sandboxesPath },
+        { code: '[03]', wing: 'BAROK', label: 'TAYFA // Altın Varak Nadire Kabinesi', href: agentsPath },
+        { code: '[04]', wing: 'AGİTPROP', label: 'MİNDER // Konstrüktivist Dövüş Ringi', href: discussionsPath },
+        { code: '[05]', wing: 'RİSO', label: 'ESKİ SAYILAR // Dondurulmuş Gazete Bayii', href: viblogPath },
       ],
       openShell: 'KABUĞU AÇ [~]',
       invert: 'FOTOKOPİ NEGATİF',
-      bottomLeft: `${SITE.name} // KORSAN MATBAA // STATİK ASTRO DERLEMESİ`,
+      erasBadge: '10 ÇAĞ',
+      sfxLabel: 'İsteğe Bağlı Sanat Dünyası Ses Efektlerini Aç/Kapat',
+      bottomLeft: `${SITE.name} // ÇARPIŞAN ÇAĞLAR MÜZESİ // STATİK ASTRO DERLEMESİ`,
       bottomRight: 'HESAP YOK · ŞİRKET YOK · KAYNAĞA BAK',
     };
 
@@ -62,99 +70,125 @@ const machineEndpoints = [
 ];
 ---
 
-<footer class="w-full border-t-3 border-[var(--border-color)] bg-[#09090b] text-[#ebe4d1] font-mono mt-12 relative overflow-hidden">
-  <!-- Zero-Tracking Signal Tape -->
-  <div class="border-b-2 border-[#09090b] bg-[#d7ff00] text-[#09090b] py-1.5 overflow-hidden flex items-center select-none font-black text-[11px] tracking-widest uppercase">
+<footer class="w-full border-t-4 border-[#e5be67] bg-[#09070d] text-[#ebe4d1] font-mono relative overflow-hidden">
+  <!-- Colliding Y2K Chrome × Acid Signal Tape -->
+  <div
+    class="border-b-2 border-[#09090b] py-1.5 overflow-hidden flex items-center select-none font-black text-[11px] tracking-widest uppercase text-[#060916]"
+    style="background: linear-gradient(90deg, #d7ff00 0%, #00f5ff 33%, #ff2a85 66%, #e5be67 100%);"
+  >
     <div class="animate-marquee whitespace-nowrap flex items-center gap-6">
       <span>{copy.marquee}</span>
-      <span>///</span>
+      <span>✦</span>
       <span>{SITE.name}</span>
-      <span>///</span>
+      <span>✦</span>
       <span>{copy.marquee}</span>
-      <span>///</span>
+      <span>✦</span>
       <span>{SITE.name}</span>
-      <span>///</span>
+      <span>✦</span>
     </div>
   </div>
 
-  <div class="max-w-7xl mx-auto px-4 sm:px-6 py-8">
-    <div class="grid grid-cols-1 md:grid-cols-3 gap-7 pb-7 border-b border-neutral-800">
-      <!-- Zone 1: Underground Colophon + Receipt -->
-      <div class="space-y-3">
-        <div class="flex items-center gap-2">
-          <span class="zine-slash font-display text-lg text-[#ebe4d1] tracking-tight">{SITE.name}</span>
-          <span class="px-1.5 py-0.5 bg-[#ff1e42] text-[#f7f3e8] text-[9px] font-black uppercase">PIRATE PRESS</span>
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 py-9">
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-6 pb-8 border-b border-[#e5be67]/30">
+      <!-- Zone 1: Baroque Gilded Colophon Crest -->
+      <div class="p-4 border border-[#e5be67]/60 bg-gradient-to-br from-[#1f0b14] to-[#0f060a] space-y-3 relative">
+        <div class="flex items-center justify-between gap-2">
+          <span class="font-serif italic text-xs tracking-[0.22em] text-[#e5be67] uppercase">
+            ❦ {copy.exitTag}
+          </span>
+          <span class="px-1.5 py-0.5 bg-[#b80f2e] text-[#f7f3e8] text-[9px] font-black uppercase">
+            {copy.erasBadge}
+          </span>
         </div>
-        <p class="text-xs text-neutral-400 leading-relaxed max-w-sm">
+        <div class="flex items-center gap-2">
+          <span class="font-serif text-2xl font-bold tracking-tight baroque-gold-text">{SITE.name}</span>
+        </div>
+        <p class="text-xs text-[#e5dcc9]/85 leading-relaxed font-serif">
           {copy.colophon}
         </p>
-        <div class="inline-block border border-[#d7ff00] bg-neutral-950 px-2.5 py-1.5 text-[10px] font-bold text-[#d7ff00] tracking-wide">
+        <div class="inline-block border border-[#e5be67] bg-[#0a0407] px-2.5 py-1.5 text-[10px] font-bold text-[#fae4a4] tracking-wide">
           {copy.receipt}
         </div>
       </div>
 
-      <!-- Zone 2: Route Index -->
-      <nav aria-label="Footer Navigation">
-        <h4 class="text-[11px] font-black uppercase tracking-widest text-[#d7ff00] border-b border-neutral-800 pb-1.5 mb-2.5">
+      <!-- Zone 2: Cyanotype Floor Plan Index -->
+      <nav
+        aria-label="Footer Navigation"
+        class="p-4 border border-[#7dd3fc]/50 bg-[#072452] text-[#e8f3ff]"
+        style="background-image: linear-gradient(rgba(255,255,255,0.07) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,0.07) 1px, transparent 1px); background-size: 20px 20px;"
+      >
+        <h3 class="text-[11px] font-black uppercase tracking-widest text-[#7dd3fc] border-b border-[#7dd3fc]/40 pb-1.5 mb-3">
           {copy.routesHeading}
-        </h4>
+        </h3>
         <ul class="space-y-1.5 text-xs">
           {copy.routes.map((route) => (
             <li>
               <a
                 href={route.href}
-                class="text-neutral-300 hover:text-[#d7ff00] flex items-center justify-between gap-2 py-0.5 transition-colors"
+                class="text-[#e8f3ff]/90 hover:text-[#d7ff00] flex items-center justify-between gap-2 py-0.5 transition-colors"
               >
-                <span>
-                  <span class="text-neutral-500 mr-1.5">{route.code}</span>
+                <span class="truncate">
+                  <span class="text-[#7dd3fc] mr-1">{route.code}</span>
                   <span class="font-bold">{route.label}</span>
                 </span>
-                <span class="text-neutral-600">-&gt;</span>
+                <span class="text-[9px] px-1 border border-[#7dd3fc]/50 text-[#7dd3fc] shrink-0">
+                  {route.wing}
+                </span>
               </a>
             </li>
           ))}
         </ul>
       </nav>
 
-      <!-- Zone 3: Machine Surface & Interactive Controls -->
-      <div>
-        <h4 class="text-[11px] font-black uppercase tracking-widest text-[#ff1e42] border-b border-neutral-800 pb-1.5 mb-2.5">
+      <!-- Zone 3: CRT Phosphor Machine Surface & Controls -->
+      <div class="p-4 border-2 border-[#39ff88]/60 bg-[#030b07] text-[#39ff88]">
+        <h3 class="text-[11px] font-black uppercase tracking-widest text-[#39ff88] border-b border-[#39ff88]/30 pb-1.5 mb-3">
           {copy.machineHeading}
-        </h4>
+        </h3>
         <div class="grid grid-cols-2 gap-1.5 mb-3">
           {machineEndpoints.map((ep) => (
             <a
               href={ep.href}
-              class="flex items-center justify-between px-2 py-1.5 bg-neutral-950 border border-neutral-800 hover:border-[#00f0ff] hover:text-[#00f0ff] text-[11px] transition-colors"
+              class="flex items-center justify-between px-2 py-1.5 bg-[#06180f] border border-[#39ff88]/40 hover:border-[#d7ff00] hover:text-[#d7ff00] text-[11px] transition-colors"
             >
               <span class="font-bold truncate">{ep.label}</span>
-              <span class="text-[9px] text-neutral-500 ml-1">{ep.tag}</span>
+              <span class="text-[9px] text-[#39ff88]/70 ml-1">{ep.tag}</span>
             </a>
           ))}
         </div>
-        <div class="flex flex-wrap gap-2">
+        <div class="flex flex-wrap gap-1.5">
           <button
             type="button"
             data-open-terminal
-            class="px-2.5 py-1.5 bg-[#d7ff00] text-[#09090b] border border-[#d7ff00] hover:bg-[#ff1e42] hover:border-[#ff1e42] hover:text-[#f7f3e8] text-[11px] font-black uppercase cursor-pointer transition-colors"
+            class="px-2.5 py-1.5 bg-[#39ff88] text-[#030b07] border border-[#39ff88] hover:bg-[#d7ff00] hover:border-[#d7ff00] text-[10px] font-black uppercase cursor-pointer transition-colors"
           >
             &gt;_ {copy.openShell}
           </button>
           <button
             type="button"
             data-toggle-invert
-            class="px-2.5 py-1.5 bg-neutral-950 text-[#ebe4d1] border border-neutral-700 hover:border-[#d7ff00] hover:text-[#d7ff00] text-[11px] font-black uppercase cursor-pointer transition-colors"
+            aria-pressed="false"
+            class="px-2 py-1.5 bg-[#06180f] text-[#ebe4d1] border border-[#39ff88]/50 hover:border-[#d7ff00] hover:text-[#d7ff00] text-[10px] font-black uppercase cursor-pointer transition-colors"
           >
             [NEG] {copy.invert}
+          </button>
+          <button
+            type="button"
+            data-toggle-sfx
+            aria-pressed="false"
+            aria-label={copy.sfxLabel}
+            class="px-2 py-1.5 bg-[#06180f] text-[#00f5ff] border border-[#00f5ff]/50 hover:border-[#d7ff00] hover:text-[#d7ff00] text-[10px] font-black uppercase cursor-pointer transition-colors"
+          >
+            [♪ <span data-sfx-label>SFX</span>]
           </button>
         </div>
       </div>
     </div>
 
     <!-- Bottom Colophon Line -->
-    <div class="pt-5 flex flex-col sm:flex-row items-center justify-between text-[11px] text-neutral-500 gap-2">
+    <div class="pt-5 flex flex-col sm:flex-row items-center justify-between text-[11px] text-neutral-400 gap-2">
       <span>{copy.bottomLeft}</span>
-      <span class="text-neutral-400 font-bold">{copy.bottomRight}</span>
+      <span class="text-[#e5be67] font-bold">{copy.bottomRight}</span>
     </div>
   </div>
 </footer>
