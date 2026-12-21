@@ -7,6 +7,7 @@ import { resolveTheme } from '../themes/resolve';
 import SiteHeader from './SiteHeader.astro';
 import SiteFooter from './SiteFooter.astro';
 import DisplayProperties from './DisplayProperties.astro';
+import TerminalOverlay from './TerminalOverlay.astro';
 
 interface Props {
   locale: Locale;
@@ -71,5 +72,6 @@ document.write('<link id="theme-css" rel="stylesheet" href="'+${JSON.stringify(t
     </main>
     <SiteFooter locale={locale} />
     <DisplayProperties locale={locale} />
+    <TerminalOverlay locale={locale} />
   </body>
 </html>

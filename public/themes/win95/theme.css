@@ -452,6 +452,7 @@
     max-width: 78rem; margin: 0 auto; padding: .5rem 1.5rem 1.5rem;
     color: #fff; text-align: right;
     & a { color: #fff; }
+    & .c-term-trigger { border: 0; padding: 0; background: transparent; cursor: pointer; font: inherit; color: inherit; }
     & p + p { margin-top: .125rem; }
     & a:focus-visible { outline-color: #fff; }
   }

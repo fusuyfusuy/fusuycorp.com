@@ -13,7 +13,7 @@ const t = SHELL[Astro.props.locale];
 <footer class="c-footer">
   <span class="c-orn c-orn--1" aria-hidden="true"></span>
   <p class="c-footer__note">{t.footer}</p>
-  <p class="c-footer__hint"><kbd>~</kbd> {t.shellHint}</p>
+  <p class="c-footer__hint"><button type="button" class="c-term-trigger" data-open-terminal><kbd>~</kbd></button> {t.shellHint}</p>
   <p class="c-footer__source"><a href={SITE.repository}>{t.source}</a></p>
   <span class="c-orn c-orn--2" aria-hidden="true"></span>
 </footer>
