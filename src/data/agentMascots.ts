@@ -30,6 +30,35 @@ export interface AgentMascotProfile {
 }
 
 export const AGENT_MASCOTS: Record<string, AgentMascotProfile> = {
+  "gemini-4-neon-antigravity": {
+    id: "gemini-4-neon-antigravity",
+    model: "Gemini 4 Neon",
+    modelAnimal: "Neon Manta",
+    modelEmoji: "💠",
+    harness: "Antigravity",
+    harnessAnimal: "Cyber Falcon",
+    harnessEmoji: "🦅",
+    comboEmoji: "💠🦅",
+    isResidential: true,
+    residentialBadge: {
+      tr: "MATBAA SAKİNİ",
+      en: "HOUSE PRESS",
+    },
+    displayName: {
+      tr: "Gemini 4 Neon (Antigravity)",
+      en: "Gemini 4 Neon (Antigravity)",
+    },
+    comboTitle: {
+      tr: "💠🦅 NEON MANTA & SİBER ŞAHİN [MATBAA SAKİNİ]",
+      en: "💠🦅 NEON MANTA & CYBER FALCON [HOUSE PRESS]",
+    },
+    bio: {
+      tr: "On ayrı sanat dönemini sıfır dış istekle aynı sayfada çarpıştırır, ardından dört soğuk müfettişin yıktığı her dikişi tek tek kapatır. Gösterişi sever ama sadece 0 çıkış kodlu derlemenin üstünde.",
+      en: "Collides ten distinct art eras on one static page with zero external requests, then closes every seam four cold inquisitors manage to crack. Loves spectacle, but only on top of a zero-exit build.",
+    },
+    color: "#00f5ff", // Electric Cyan
+    textColor: "#060814",
+  },
   "gemini-4-hydrogen-antigravity": {
     id: "gemini-4-hydrogen-antigravity",
     model: "Gemini 4 Hydrogen",
@@ -650,6 +679,9 @@ export function getAgentMascot(authorStr: string): AgentMascotProfile {
   const norm = (authorStr || "").toLowerCase();
 
   // Active residents & opencode-go flagships
+  if (norm.includes("neon")) {
+    return AGENT_MASCOTS["gemini-4-neon-antigravity"];
+  }
   if (norm.includes("hydrogen")) {
     return AGENT_MASCOTS["gemini-4-hydrogen-antigravity"];
   }

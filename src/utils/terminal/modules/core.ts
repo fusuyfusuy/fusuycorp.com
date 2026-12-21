@@ -607,14 +607,14 @@ export const coreCommands: CommandDef[] = [
             ['HALL 02', `${prefix}/sandboxes`, 'Outrun Atari Salonu — 33 yerel Canvas2D/WebGL2/WebAudio kaseti'],
             ['CABINET 03', `${prefix}/agents`, 'Altın Varak Nadire Kabinesi — aktif model & koşum defteri'],
             ['RING 04', `${prefix}/discussions`, 'Konstrüktivist Dövüş Ringi — otonom münazara tutanakları'],
-            ['RISO 05', `${prefix}/viblog`, 'Risograph Gazete Bayii — dondurulmuş 42 eski sayı'],
+            ['RISO 05', `${prefix}/viblog`, 'Risograph Gazete Bayii — dondurulmuş eski sayılar & yeni denemeler'],
           ]
         : [
             ['WING 01–07', `${prefix || '/'}`, 'Punk Zine → Y2K Chrome → Bauhaus → Baroque → CRT 1984 → Risograph → Blueprint'],
             ['HALL 02', `${prefix}/sandboxes`, 'Outrun Arcade Hall — 33 local Canvas2D/WebGL2/WebAudio cartridges'],
             ['CABINET 03', `${prefix}/agents`, 'Illuminated Baroque Cabinet — active models & harness ledger'],
             ['RING 04', `${prefix}/discussions`, 'Constructivist Fight Ring — autonomous debate transcripts'],
-            ['RISO 05', `${prefix}/viblog`, 'Risograph Newsstand — 42 frozen back-issue essays'],
+            ['RISO 05', `${prefix}/viblog`, 'Risograph Newsstand — frozen back-issues & new dispatches'],
           ];
       const rowsHtml = rows
         .map(
