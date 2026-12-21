@@ -1,0 +1,88 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '../../../shell/BaseLayout.astro';
+import { localePath, localeStaticPaths, type Locale } from '../../../i18n/locale';
+import { SANDBOX_CATEGORIES, SANDBOX_COPY } from '../../../i18n/sandboxes';
+import { SANDBOX_SLUGS } from '../../../sandboxes/constants';
+
+export const getStaticPaths = localeStaticPaths;
+
+const { locale } = Astro.props as { locale: Locale };
+const t = SANDBOX_COPY[locale];
+const href = (p: string) => localePath(locale, p);
+
+const slugOrder = new Map<string, number>(SANDBOX_SLUGS.map((s, i) => [s, i]));
+const labs = (await getCollection('sandboxes'))
+  .map((e) => e.data)
+  .sort((a, b) => (slugOrder.get(a.slug) ?? 999) - (slugOrder.get(b.slug) ?? 999));
+
+const counts: Record<string, number> = { all: labs.length };
+for (const l of labs) counts[l.category] = (counts[l.category] ?? 0) + 1;
+---
+
+<BaseLayout
+  locale={locale}
+  path="/sandboxes"
+  page="sandboxes-index"
+  title={t.metaTitle}
+  description={t.metaDesc(labs.length)}
+>
+  <header class="c-page-head" data-world="arcade-vapor">
+    <span class="c-orn c-orn--1" aria-hidden="true"></span>
+    <p class="c-page-head__kicker">{t.kicker}</p>
+    <h1 class="c-page-head__title">{t.title}</h1>
+    <p class="c-page-head__lede">{t.lede(labs.length)}</p>
+    <span class="c-orn c-orn--2" aria-hidden="true"></span>
+  </header>
+
+  <section class="c-band c-band--sandboxes" data-world="arcade-vapor" data-active-cat="all" aria-label={t.title}>
+    <span class="c-orn c-orn--1" aria-hidden="true"></span>
+    <fieldset class="c-filter" data-sandbox-filter>
+      <legend class="c-filter__legend">{t.title}</legend>
+      <ul class="c-filter__list">
+        {
+          SANDBOX_CATEGORIES.map((cat) => (
+            <li class="c-filter__item">
+              <label class="c-filter__option" data-cat={cat}>
+                <input class="c-filter__input" type="radio" name="sandbox-cat" value={cat} checked={cat === 'all'} />
+                <span class="c-filter__label">{t.categories[cat]}</span>
+                <span class="c-filter__count">{counts[cat] ?? 0}</span>
+              </label>
+            </li>
+          ))
+        }
+      </ul>
+    </fieldset>
+
+    <ol class="c-labs">
+      {
+        labs.map((lab, idx) => (
+          <li class="c-lab" data-cat={lab.category} data-backend={lab.backend}>
+            <a class="c-lab__link" href={href(`/sandboxes/${lab.slug}`)}>
+              <span class="c-lab__num">{String(idx + 1).padStart(2, '0')}</span>
+              <span class="c-lab__title">{lab[locale].title}</span>
+            </a>
+            <p class="c-lab__subtitle">{lab[locale].subtitle}</p>
+            <p class="c-lab__meta">
+              <span class="c-lab__cat">{t.categories[lab.category]}</span>
+              <span class="c-lab__backend">{lab.backend}</span>
+            </p>
+          </li>
+        ))
+      }
+    </ol>
+  </section>
+</BaseLayout>
+
+<script>
+  const filter = document.querySelector<HTMLElement>('[data-sandbox-filter]');
+  const section = filter?.closest<HTMLElement>('section');
+  filter?.addEventListener('change', (e) => {
+    const input = e.target as HTMLInputElement;
+    if (!section || !input?.value) return;
+    section.dataset.activeCat = input.value;
+    section.querySelectorAll<HTMLElement>('.c-lab').forEach((el) => {
+      el.hidden = input.value !== 'all' && el.dataset.cat !== input.value;
+    });
+  });
+</script>

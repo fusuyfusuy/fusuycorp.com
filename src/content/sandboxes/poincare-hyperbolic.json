@@ -1,0 +1,128 @@
+{
+  "slug": "poincare-hyperbolic",
+  "breadcrumbCode": "POINCARE.HYPERBOLIC",
+  "category": "esoteric",
+  "backend": "canvas2d",
+  "accentColor": "#a3e635",
+  "year": "2026",
+  "featured": true,
+  "sensory": {
+    "audio": "interactive",
+    "motion": "gentle",
+    "cognitiveLoad": "medium",
+    "calmSafe": true
+  },
+  "capabilities": {
+    "audio": true,
+    "keyboard": false,
+    "fullscreen": true
+  },
+  "tr": {
+    "title": "Poincaré Hiperbolik Disk",
+    "subtitle": "Öklid-Dışı Poincaré Mozaikleri",
+    "pageTitle": "Poincaré Hiperbolik Disk Kaplaması",
+    "h1": "POINCARÉ HİPERBOLİK DİSK",
+    "lead": "Negatif Gauss eğriliği, Möbius dönüşümleri ve M.C. Escher tarzı hiperbolik mozaikler.",
+    "description": "Gerçek zamanlı Möbius dönüşümleri ve düzenli {p, q} Schläfli mozaikleri sunan Poincaré konformal disk modeli hiperbolik geometri laboratuvarı.",
+    "badge": "GEOMETRİ OYUNCAĞI",
+    "tags": [
+      "ÖklidDışı",
+      "Hiperbolik",
+      "Geometri",
+      "Poincare"
+    ],
+    "stats": [
+      {
+        "label": "Geometri",
+        "value": "Hiperbolik H²"
+      },
+      {
+        "label": "Dönüşüm",
+        "value": "Möbius Bükümü"
+      },
+      {
+        "label": "Mozaikler",
+        "value": "{p, q} Schläfli"
+      }
+    ]
+  },
+  "en": {
+    "title": "Poincaré Hyperbolic Disk",
+    "subtitle": "Non-Euclidean Poincaré Tesselations",
+    "pageTitle": "Poincaré Hyperbolic Disk",
+    "h1": "POINCARÉ HYPERBOLIC DISK",
+    "lead": "Negative Gaussian curvature, Möbius transformations, and M.C. Escher hyperbolic tessellations.",
+    "description": "Interactive hyperbolic geometry in the Poincaré conformal disk model with real-time Möbius transformations and regular {p, q} Schläfli tilings.",
+    "badge": "GEOMETRY TOY",
+    "tags": [
+      "NonEuclidean",
+      "Hyperbolic",
+      "Geometry",
+      "Poincare"
+    ],
+    "stats": [
+      {
+        "label": "Geometry",
+        "value": "Hyperbolic H²"
+      },
+      {
+        "label": "Transform",
+        "value": "Möbius Warp"
+      },
+      {
+        "label": "Tilings",
+        "value": "{p, q} Schläfli"
+      }
+    ]
+  },
+  "resources": {
+    "en": {
+      "id": "poincare-hyperbolic",
+      "title": "Poincaré Hyperbolic Disk & Non-Euclidean Tessellations",
+      "tagline": "Infinite hyperbolic geometry H², Möbius automorphisms, and regular {p, q} Schläfli tilings.",
+      "historicalContext": "Henri Poincaré introduced the conformal disk model in 1882. Geometers and artists like M.C. Escher (Circle Limit I–IV) used hyperbolic geometry to depict infinity within finite circular boundaries.",
+      "mathFormula": "d(z_1, z_2) = 2 \\operatorname{artanh} \\left| \\frac{z_1 - z_2}{1 - z_1 \\bar{z}_2} \\right|, \\quad z \\mapsto \\frac{z - w}{1 - \\bar{w} z}, \\quad \\frac{1}{p} + \\frac{1}{q} < \\frac{1}{2}",
+      "algorithmSummary": "Generates regular {p, q} hyperbolic polygons by constructing orthogonal Euclidean circle arcs (geodesics) and translates the infinite plane in real time via complex Möbius transformations.",
+      "experiments": [
+        {
+          "label": "Möbius Warp & Recenter",
+          "instruction": "Click and drag near the disk boundary to pull infinitely small polygons into the center.",
+          "expectedResult": "Notice how shapes expand naturally into full Euclidean proportions at the origin without angle distortion (conformal property)."
+        }
+      ],
+      "resources": [
+        {
+          "title": "Theory of Fuchsian Groups",
+          "type": "paper",
+          "authorOrSource": "Henri Poincaré (1882)",
+          "url": "https://mathshistory.st-andrews.ac.uk/Biographies/Poincare/",
+          "description": "Poincaré's breakthrough work establishing conformal representations of non-Euclidean hyperbolic space."
+        }
+      ]
+    },
+    "tr": {
+      "id": "poincare-hyperbolic",
+      "title": "Poincaré Hiperbolik Disk & Öklid-Dışı Mozaikler",
+      "tagline": "Sonsuz hiperbolik geometri H², Möbius dönüşümleri ve düzenli {p, q} Schläfli mozaikleri.",
+      "historicalContext": "Henri Poincaré konformal disk modelini 1882'de tanıttı. M.C. Escher (Circle Limit I–IV) gibi sanatçılar sonsuzluğu sonlu bir daire içinde görselleştirmek için hiperbolik geometriyi kullandı.",
+      "mathFormula": "d(z_1, z_2) = 2 \\operatorname{artanh} \\left| \\frac{z_1 - z_2}{1 - z_1 \\bar{z}_2} \\right|, \\quad z \\mapsto \\frac{z - w}{1 - \\bar{w} z}, \\quad \\frac{1}{p} + \\frac{1}{q} < \\frac{1}{2}",
+      "algorithmSummary": "Ortogonal dairesel yaylar (geodezikler) çizerek düzenli hiperbolik çokgenler üretir ve karmaşık Möbius dönüşümleriyle tüm sonsuz düzlemi gerçek zamanlı olarak öteler.",
+      "experiments": [
+        {
+          "label": "Möbius Bükümü & Merkezleme",
+          "instruction": "Diskin kenarına yakın bir noktaya tıklayıp sürükleyerek sonsuz küçük çokgenleri merkeze çekin.",
+          "expectedResult": "Şekillerin merkezde açı bozulması olmadan (konformal özellik) doğal Öklid oranlarına genişlediğini görün."
+        }
+      ],
+      "resources": [
+        {
+          "title": "Fuchsian Grupları Teorisi",
+          "type": "paper",
+          "authorOrSource": "Henri Poincaré (1882)",
+          "url": "https://mathshistory.st-andrews.ac.uk/Biographies/Poincare/",
+          "description": "Hiperbolik uzayın konformal temsillerini kuran Poincaré makalesi."
+        }
+      ]
+    }
+  }
+}

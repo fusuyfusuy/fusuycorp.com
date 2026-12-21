@@ -1,0 +1,128 @@
+{
+  "slug": "modem-telecom",
+  "breadcrumbCode": "MODEM.TELECOM",
+  "category": "audio",
+  "backend": "canvas2d",
+  "accentColor": "#00f0ff",
+  "year": "2026",
+  "featured": true,
+  "sensory": {
+    "audio": "synth",
+    "motion": "gentle",
+    "cognitiveLoad": "high",
+    "calmSafe": false
+  },
+  "capabilities": {
+    "audio": true,
+    "keyboard": true,
+    "fullscreen": true
+  },
+  "tr": {
+    "title": "V.90 56k Modem & QAM",
+    "subtitle": "Akustik El Sıkışma & Takımyıldızı",
+    "pageTitle": "Akustik FSK / V.34 Modem",
+    "h1": "AKUSTİK FSK // V.34 MODEM",
+    "lead": "Bell 202 frekans kaydırmalı anahtarlama (FSK) ve gerçek zamanlı spektrum sonifikasyonu.",
+    "description": "Tarihi ITU-T V.90 56k çevirmeli ağ sesli el sıkışma sentezleyicisi, Bell 202 FSK taşıyıcı metin iletimi ve QAM faz dağılım görselleştiricisi.",
+    "badge": "MODEM OYUNCAĞI",
+    "tags": [
+      "Telekom",
+      "FSK",
+      "QAM",
+      "WebAudio"
+    ],
+    "stats": [
+      {
+        "label": "El Sıkışma",
+        "value": "V.8 / V.34 DSP Sentezi"
+      },
+      {
+        "label": "Modülasyon",
+        "value": "16/64-QAM Takımyıldızı"
+      },
+      {
+        "label": "Taşıyıcı",
+        "value": "Bell 202 FSK (1200/2200Hz)"
+      }
+    ]
+  },
+  "en": {
+    "title": "V.90 56k Modem & QAM",
+    "subtitle": "Acoustic Handshake & Constellation",
+    "pageTitle": "Acoustic FSK / V.34 Modem",
+    "h1": "ACOUSTIC FSK // V.34 MODEM",
+    "lead": "Frequency-shift keying (FSK) modulation and acoustic telecommunication handshakes in Web Audio.",
+    "description": "Historical ITU-T V.90 56k dial-up audio handshake synthesizer, Bell 202 FSK carrier text transmitter, and QAM phase scatter visualizer.",
+    "badge": "MODEM TOY",
+    "tags": [
+      "Telecom",
+      "FSK",
+      "QAM",
+      "WebAudio"
+    ],
+    "stats": [
+      {
+        "label": "Handshake",
+        "value": "V.8 / V.34 DSP SFS"
+      },
+      {
+        "label": "Constellation",
+        "value": "16/64-QAM Phase Scope"
+      },
+      {
+        "label": "Carrier",
+        "value": "Bell 202 FSK (1200/2200Hz)"
+      }
+    ]
+  },
+  "resources": {
+    "en": {
+      "id": "modem-telecom",
+      "title": "V.90 56k Modem DSP & QAM Constellations",
+      "tagline": "Quadrature Amplitude Modulation, Bell 202 Frequency Shift Keying, and ITU-T handshakes.",
+      "historicalContext": "The ITU-T V.90 recommendation (1998) enabled asymmetric 56 kbps digital downstream transmission over analog twisted-pair copper telephone lines.",
+      "mathFormula": "s(t) = I(t) \\cos(2\\pi f_c t) - Q(t) \\sin(2\\pi f_c t)",
+      "algorithmSummary": "Synthesizes dual-tone DTMF, 2100Hz V.8 answer tone, V.32bis phase reversals, and scrambler equalizing noise via native WebAudio oscillators.",
+      "experiments": [
+        {
+          "label": "Bell 202 Text Transmission (slowed demo)",
+          "instruction": "Type 'HELLO WORLD' in the FSK input box and click '📡 TRANSMIT DATA (MODULATE)'.",
+          "expectedResult": "Hear the high-frequency chirp tones (1200Hz/2200Hz) as each 8-bit ASCII character is modulated in real-time at a slowed demo rate."
+        }
+      ],
+      "resources": [
+        {
+          "title": "ITU-T Recommendation V.90: 56,000 bit/s modems",
+          "type": "rfc",
+          "authorOrSource": "International Telecommunication Union (1998)",
+          "url": "https://www.itu.int/rec/T-REC-V.90/",
+          "description": "Official telecom specification for PCM and analog hybrid modems."
+        }
+      ]
+    },
+    "tr": {
+      "id": "modem-telecom",
+      "title": "V.90 56k Modem DSP & QAM Takımyıldızları",
+      "tagline": "Karesel Genlik Modülasyonu, Bell 202 Frekans Kaydırmalı Anahtarlama ve ITU-T el sıkışmaları.",
+      "historicalContext": "ITU-T V.90 tavsiyesi (1998), analog bakır telefon hatları üzerinden 56 kbps dijital veri iletimini sağladı.",
+      "mathFormula": "s(t) = I(t) \\cos(2\\pi f_c t) - Q(t) \\sin(2\\pi f_c t)",
+      "algorithmSummary": "Çift tonlu DTMF, 2100Hz V.8 yanıt tonu, V.32bis faz tersinmeleri ve ekolayzır gürültüsünü WebAudio ile sentezler.",
+      "experiments": [
+        {
+          "label": "Bell 202 Metin İletimi (yavaşlatılmış demo)",
+          "instruction": "FSK kutusuna 'MERHABA DUNYA' yazın ve '📡 VERİYİ İLET (MODÜLE ET)' düğmesine basın.",
+          "expectedResult": "Her 8-bitlik ASCII karakteri gerçek zamanlı modüle edilirken çıkan yüksek frekanslı cıvıltı tonlarını (1200Hz/2200Hz) yavaşlatılmış demo hızında dinleyin."
+        }
+      ],
+      "resources": [
+        {
+          "title": "ITU-T Recommendation V.90: 56,000 bit/s modems",
+          "type": "rfc",
+          "authorOrSource": "International Telecommunication Union (1998)",
+          "url": "https://www.itu.int/rec/T-REC-V.90/",
+          "description": "PCM ve analog melez modemler için resmi telekom standardı."
+        }
+      ]
+    }
+  }
+}

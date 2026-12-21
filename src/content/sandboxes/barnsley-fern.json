@@ -1,0 +1,127 @@
+{
+  "slug": "barnsley-fern",
+  "breadcrumbCode": "BARNSLEY.FERN",
+  "category": "chaos",
+  "backend": "canvas2d",
+  "accentColor": "#a3e635",
+  "year": "2026",
+  "featured": true,
+  "sensory": {
+    "audio": "none",
+    "motion": "gentle",
+    "cognitiveLoad": "low",
+    "calmSafe": true
+  },
+  "capabilities": {
+    "keyboard": true,
+    "fullscreen": true
+  },
+  "tr": {
+    "title": "Barnsley Eğrelti Otu & IFS Fraktalları",
+    "subtitle": "Kaos Oyunu & Afin Dönüşüm Matrisleri",
+    "pageTitle": "Barnsley Eğrelti Otu Fraktalı",
+    "h1": "BARNSLEY EĞRELTİ OTU",
+    "lead": "Michael Barnsley'nin afin dönüşüm matrisleri ve stokastik kaos oyunu dinamikleri.",
+    "description": "Michael Barnsley'in 4 matrisli İterasyonlu Fonksiyon Sistemi (IFS) kaos oyunu simülatörü; saniyede 300.000 nokta ile biyolojik fraktal bitki geometrisi üretir.",
+    "badge": "FRAKTAL OYUNCAĞI",
+    "tags": [
+      "Fraktal",
+      "Kaos",
+      "Matematik",
+      "Canvas2D"
+    ],
+    "stats": [
+      {
+        "label": "Verim",
+        "value": "300k Nokta / Saniye"
+      },
+      {
+        "label": "Türler",
+        "value": "4 Fraktal Tür"
+      },
+      {
+        "label": "Model",
+        "value": "Afin IFS Olasılıkları"
+      }
+    ]
+  },
+  "en": {
+    "title": "Barnsley Fern & IFS Fractals",
+    "subtitle": "Chaos Game & Affine Transformations",
+    "pageTitle": "Barnsley Fractal Fern",
+    "h1": "BARNSLEY FRACTAL FERN",
+    "lead": "Michael Barnsley's affine transformation matrices and stochastic chaos game attractor dynamics.",
+    "description": "Michael Barnsley's 4-matrix Iterated Function System chaos game simulator rendering biological self-similar fractal flora in real-time.",
+    "badge": "FRACTAL TOY",
+    "tags": [
+      "Fractals",
+      "Chaos",
+      "Math",
+      "Canvas2D"
+    ],
+    "stats": [
+      {
+        "label": "Throughput",
+        "value": "300k pts/sec"
+      },
+      {
+        "label": "Flora",
+        "value": "4 Species"
+      },
+      {
+        "label": "Model",
+        "value": "Affine IFS"
+      }
+    ]
+  },
+  "resources": {
+    "en": {
+      "id": "barnsley-fern",
+      "title": "Barnsley Fern & Chaos Game Fractals",
+      "tagline": "Iterated Function Systems (IFS), affine matrices, and biological self-similarity.",
+      "historicalContext": "Michael Barnsley described the fern in his 1988 book 'Fractals Everywhere', proving that complex biological flora can be encoded into just 4 affine probability matrices.",
+      "mathFormula": "f_i(x, y) = \\begin{bmatrix} a & b \\\\ c & d \\end{bmatrix} \\begin{bmatrix} x \\\\ y \\end{bmatrix} + \\begin{bmatrix} e \\\\ f \\end{bmatrix}",
+      "algorithmSummary": "Iteratively applies 1 of 4 affine 2D transformation matrices chosen according to probability distribution weights at 300,000 points per second.",
+      "experiments": [
+        {
+          "label": "Cyclosorus Mutation",
+          "instruction": "Select 'Cyclosorus' preset, set 'Stem Mutation Bend' slider to 0.15 and 'Points/Frame' to 15,000.",
+          "expectedResult": "Watch the fronds curl into wind-swept spiral flora with realistic botanical curvature."
+        }
+      ],
+      "resources": [
+        {
+          "title": "Fractals Everywhere",
+          "type": "book",
+          "authorOrSource": "Michael Barnsley (Academic Press, 1988)",
+          "url": "https://en.wikipedia.org/wiki/Barnsley_fern",
+          "description": "The foundational textbook on Iterated Function Systems and fractal compression."
+        }
+      ]
+    },
+    "tr": {
+      "id": "barnsley-fern",
+      "title": "Barnsley Eğrelti Otu & Kaos Oyunu Fraktalları",
+      "tagline": "İterasyonlu Fonksiyon Sistemleri (IFS), afin matrisler ve biyolojik kendine benzerlik.",
+      "historicalContext": "Michael Barnsley 1988 tarihli 'Fractals Everywhere' kitabında karmaşık biyolojik bitkilerin sadece 4 afin olasılık matrisiyle kodlanabileceğini gösterdi.",
+      "mathFormula": "f_i(x, y) = \\begin{bmatrix} a & b \\\\ c & d \\end{bmatrix} \\begin{bmatrix} x \\\\ y \\end{bmatrix} + \\begin{bmatrix} e \\\\ f \\end{bmatrix}",
+      "algorithmSummary": "Saniyede 300.000 noktada olasılık dağılım ağırlıklarına göre seçilen 4 afin 2D dönüşüm matrisinden birini uygular.",
+      "experiments": [
+        {
+          "label": "Cyclosorus Mutasyonu",
+          "instruction": "'Cyclosorus' ön ayarını seçin, 'Stem Mutation Bend' sürgüsünü 0.15 ve 'Points/Frame' değerini 15.000 yapın.",
+          "expectedResult": "Eğrelti otu yapraklarının rüzgârda eğrilmiş gerçekçi bir botanik kıvrıma bürünmesini izleyin."
+        }
+      ],
+      "resources": [
+        {
+          "title": "Fractals Everywhere",
+          "type": "book",
+          "authorOrSource": "Michael Barnsley (Academic Press, 1988)",
+          "url": "https://en.wikipedia.org/wiki/Barnsley_fern",
+          "description": "İterasyonlu Fonksiyon Sistemleri ve fraktal sıkıştırma üzerine temel ders kitabı."
+        }
+      ]
+    }
+  }
+}

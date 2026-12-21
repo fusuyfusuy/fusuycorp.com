@@ -1,0 +1,128 @@
+{
+  "slug": "rule110-automata",
+  "breadcrumbCode": "RULE-110.TURING",
+  "category": "automata",
+  "backend": "canvas2d",
+  "accentColor": "#ffe600",
+  "year": "2026",
+  "featured": true,
+  "sensory": {
+    "audio": "ambient",
+    "motion": "moderate",
+    "cognitiveLoad": "high",
+    "calmSafe": false
+  },
+  "capabilities": {
+    "audio": true,
+    "keyboard": true,
+    "fullscreen": true
+  },
+  "tr": {
+    "title": "Rule 110 Turing Çarpıştırıcı",
+    "subtitle": "Wolfram 1D Evrensel Otomata",
+    "pageTitle": "Kural 110 Turing Otomatası",
+    "h1": "KURAL 110 TURING OTOMATASI",
+    "lead": "Stephen Wolfram'ın 110 numaralı temel kuralı ve Turing-tam hesaplama parçacıkları.",
+    "description": "Stephen Wolfram'ın 256 temel kuralı, Rule 110 evrensel Turing hesaplaması, planör çarpışmaları ve eter arka plan filtresi.",
+    "badge": "TURING OYUNCAĞI",
+    "tags": [
+      "HücreselOtomata",
+      "Wolfram",
+      "TuringTam",
+      "Rule110"
+    ],
+    "stats": [
+      {
+        "label": "Kural Aralığı",
+        "value": "0 - 255"
+      },
+      {
+        "label": "Evrensellik",
+        "value": "Rule 110 Turing"
+      },
+      {
+        "label": "Görseller",
+        "value": "Eter Filtresi"
+      }
+    ]
+  },
+  "en": {
+    "title": "Rule 110 Turing Collider",
+    "subtitle": "Wolfram 1D Elementary Automata",
+    "pageTitle": "Rule 110 Turing Automaton",
+    "h1": "RULE 110 TURING AUTOMATON",
+    "lead": "Stephen Wolfram's Rule 110 elementary cellular automaton and universal computation particles.",
+    "description": "Stephen Wolfram's 256 elementary cellular automata with Rule 110 universal Turing computation, glider collisions, and background ether filtering.",
+    "badge": "TURING TOY",
+    "tags": [
+      "CellularAutomata",
+      "Wolfram",
+      "TuringComplete",
+      "Rule110"
+    ],
+    "stats": [
+      {
+        "label": "Rule Range",
+        "value": "0 - 255"
+      },
+      {
+        "label": "Universality",
+        "value": "Rule 110 Turing"
+      },
+      {
+        "label": "Visuals",
+        "value": "Ether Filter"
+      }
+    ]
+  },
+  "resources": {
+    "en": {
+      "id": "rule110-automata",
+      "title": "Rule 110 Turing Collider & Elementary Cellular Automata",
+      "tagline": "Wolfram 1D universal computation, glider collisions, and background ether filtering.",
+      "historicalContext": "In 2004, Matthew Cook proved Stephen Wolfram's 1985 conjecture that Rule 110 is Turing-complete, capable of universal computation via glider particle interactions.",
+      "mathFormula": "x_i^{t+1} = f(x_{i-1}^t, x_i^t, x_{i+1}^t) = (\\text{Rule} \\gg (4 x_{i-1} + 2 x_i + x_{i+1})) \\land 1",
+      "algorithmSummary": "Simulates 1D elementary cellular automata by shifting an 8-bit rule bitmask over 3-cell neighborhoods. Renders descending temporal history waterfall and provides an ether-filtering mode to isolate emergent computing gliders.",
+      "experiments": [
+        {
+          "label": "Glider Isolation via Ether Filter",
+          "instruction": "Select '01. Rule 110', click '✨ ETHER FILTER: ON', and watch gliders collide.",
+          "expectedResult": "The periodic 14-cell repeating background is visually cancelled out, illuminating only the mobile gliders and logical collisions."
+        }
+      ],
+      "resources": [
+        {
+          "title": "Universality in Elementary Cellular Automata",
+          "type": "paper",
+          "authorOrSource": "Matthew Cook (Complex Systems, 2004)",
+          "url": "https://www.complex-systems.com/abstracts/v15_i01_a01/",
+          "description": "The mathematical proof demonstrating Turing completeness in 1D Rule 110."
+        }
+      ]
+    },
+    "tr": {
+      "id": "rule110-automata",
+      "title": "Rule 110 Turing Çarpıştırıcı & 1D Otomata",
+      "tagline": "Wolfram 1D evrensel hesaplama, planör (glider) çarpışmaları ve eter filtresi.",
+      "historicalContext": "2004 yılında Matthew Cook, Stephen Wolfram'ın 1985 yılındaki hipotezini kanıtlayarak Rule 110'un planör parçacık etkileşimleriyle Turing-tam (evrensel) olduğunu ispatladı.",
+      "mathFormula": "x_i^{t+1} = f(x_{i-1}^t, x_i^t, x_{i+1}^t) = (\\text{Rule} \\gg (4 x_{i-1} + 2 x_i + x_{i+1})) \\land 1",
+      "algorithmSummary": "8-bitlik kural maskesini 3'lü komşuluklar üzerinde kaydırarak 1D hücresel otomatayı simüle eder. Geçmiş şelalesi akışı çizer ve periyodik arka planı filtreleyip planörleri aydınlatır.",
+      "experiments": [
+        {
+          "label": "Eter Filtresiyle Planör İzolasyonu",
+          "instruction": "'01. Rule 110' seçin, '✨ ETHER FILTER: ON' yapın ve planör çarpışmalarını izleyin.",
+          "expectedResult": "14 hücrelik periyodik arka plan dokusu görsel olarak sıfırlanır, sadece hareket eden planörler ve mantıksal çarpışmalar aydınlanır."
+        }
+      ],
+      "resources": [
+        {
+          "title": "Universality in Elementary Cellular Automata",
+          "type": "paper",
+          "authorOrSource": "Matthew Cook (Complex Systems, 2004)",
+          "url": "https://www.complex-systems.com/abstracts/v15_i01_a01/",
+          "description": "1D Rule 110'un Turing tamlığını gösteren matematiksel ispat."
+        }
+      ]
+    }
+  }
+}

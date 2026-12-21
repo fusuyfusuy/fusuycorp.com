@@ -1,0 +1,137 @@
+{
+  "slug": "gravity-nbody",
+  "breadcrumbCode": "NBODY.GRAVITY",
+  "category": "physics",
+  "backend": "canvas2d",
+  "accentColor": "#ffe600",
+  "year": "2026",
+  "featured": true,
+  "sensory": {
+    "audio": "none",
+    "motion": "rapid",
+    "cognitiveLoad": "medium",
+    "calmSafe": false
+  },
+  "capabilities": {
+    "keyboard": true,
+    "fullscreen": true
+  },
+  "tr": {
+    "title": "Relativistik N-Cisim Yerçekimi",
+    "subtitle": "Yörünge Mekaniği & 3-Cisim Koreografisi",
+    "pageTitle": "Rölativistik N-Cisim Çekimi",
+    "h1": "RÖLATİVİSTİK N-CİSİM ÇEKİMİ",
+    "lead": "Newton çekimi, genel görelilik düzeltmeleri ve kararlı 3-cisim koreografileri.",
+    "description": "Çiftler arası yerçekimi vektörlerini ve Plummer yumuşatmasını hesaplayan, kararlı sekiz şekli 3-cisim koreografisi ve kara delik yığılması sunan orbital simülatör.",
+    "badge": "YERÇEKİMİ OYUNCAĞI",
+    "tags": [
+      "Yerçekimi",
+      "Orbital",
+      "NBody",
+      "KaraDelik"
+    ],
+    "stats": [
+      {
+        "label": "Etkileşim",
+        "value": "İkili N(N-1)/2 Vektörleri"
+      },
+      {
+        "label": "Koreografi",
+        "value": "Kararlı 3-Cisim Sekiz Şekli"
+      },
+      {
+        "label": "Tekillik",
+        "value": "Kara Delik Yutumu"
+      }
+    ]
+  },
+  "en": {
+    "title": "Relativistic N-Body Gravity",
+    "subtitle": "Orbital Mechanics & Figure-8 Choreography",
+    "pageTitle": "Relativistic N-Body Gravity",
+    "h1": "RELATIVISTIC N-BODY GRAVITY",
+    "lead": "Newtonian gravity, relativistic softening, and stable figure-8 celestial choreographies.",
+    "description": "Gravitational orbital mechanics and chaotic N-body simulation featuring black hole accretion and stable 3-body choreography.",
+    "badge": "GRAVITY TOY",
+    "tags": [
+      "Gravity",
+      "Orbital",
+      "NBody",
+      "BlackHole"
+    ],
+    "stats": [
+      {
+        "label": "Forces",
+        "value": "Pairwise N(N-1)/2 Vectors"
+      },
+      {
+        "label": "Choreography",
+        "value": "Figure-8 Stable Orbit"
+      },
+      {
+        "label": "Singularity",
+        "value": "Black Hole Ingestion"
+      }
+    ]
+  },
+  "resources": {
+    "en": {
+      "id": "gravity-nbody",
+      "title": "Relativistic N-Body Gravity & Orbital Mechanics",
+      "tagline": "Pairwise gravitational summation, stable figure-8 choreography, and black hole accretion.",
+      "historicalContext": "Poincaré proved in 1887 that the general 3-body problem has no closed-form analytical solution, founding modern chaos theory. In 2000, Chenciner & Montgomery discovered the stable Figure-8 orbit.",
+      "mathFormula": "\\vec{a}_i = \\sum_{j \\ne i} \\frac{G m_j (\\vec{r}_j - \\vec{r}_i)}{(\\|\\vec{r}_j - \\vec{r}_i\\|^2 + \\epsilon^2)^{3/2}}",
+      "algorithmSummary": "Computes pairwise gravitational force vectors with Plummer softening ($\\epsilon$), tracking velocity vectors across sub-stepped leapfrog Euler timeframes.",
+      "experiments": [
+        {
+          "label": "Figure-8 Chaos Perturbation",
+          "instruction": "Load 'Figure-8 3-Body' and click with mouse to inject a small 4th asteroid.",
+          "expectedResult": "Watch the delicately balanced 3-body loop suddenly undergo chaotic resonance and eject celestial bodies into deep space."
+        },
+        {
+          "label": "Black-Hole Slingshot Assist",
+          "instruction": "Load the black-hole preset, then drag a slingshot vector from far away so it grazes the event horizon and release.",
+          "expectedResult": "The probe whips around the black hole on a hyperbolic bend, stealing orbital energy for a gravity assist."
+        }
+      ],
+      "resources": [
+        {
+          "title": "A Remarkable Periodic Solution of the Three-Body Problem in the Case of Equal Masses",
+          "type": "paper",
+          "authorOrSource": "Alain Chenciner & Richard Montgomery (Annals of Mathematics, 2000)",
+          "url": "https://arxiv.org/abs/math/0011268",
+          "description": "The mathematical proof and discovery of the stable zero-angular-momentum figure-8 choreography."
+        }
+      ]
+    },
+    "tr": {
+      "id": "gravity-nbody",
+      "title": "Relativistik N-Cisim Kütleçekimi & Yörüngeler",
+      "tagline": "Çiftler arası yerçekimi toplamı, kararlı sekiz şekli koreografisi ve kara delik yığılması.",
+      "historicalContext": "Poincaré 1887'de genel 3-cisim probleminin analitik kapalı form çözümü olmadığını kanıtlayarak modern kaosu kurdu. 2000'de Chenciner & Montgomery kararlı Sekiz Şekli yörüngesini keşfetti.",
+      "mathFormula": "\\vec{a}_i = \\sum_{j \\ne i} \\frac{G m_j (\\vec{r}_j - \\vec{r}_i)}{(\\|\\vec{r}_j - \\vec{r}_i\\|^2 + \\epsilon^2)^{3/2}}",
+      "algorithmSummary": "Plummer yumuşatmasıyla ikili kütleçekim kuvvetlerini hesaplar ve sıçramalı Euler adımlarıyla hız vektörlerini izler.",
+      "experiments": [
+        {
+          "label": "Sekiz Şekli Kaos Pertürbasyonu",
+          "instruction": "'Figure-8 3-Body' ön ayarını yükleyin ve küçük bir 4. asteroid eklemek için tıklayın.",
+          "expectedResult": "Hassas dengeli 3 cismin aniden kaotik rezonansa girip derin uzaya fırladığını görün."
+        },
+        {
+          "label": "Kara Delik Sapan Mankası",
+          "instruction": "Kara delik ön ayarını yükleyin, uzaktan olay ufkunu sıyıracak bir sapan vektörü çizip bırakın.",
+          "expectedResult": "Sonda kara deliğin çevresinde hiperbolik bir bükülmeyle savrulup kütleçekim sapanıyla enerji kazanır."
+        }
+      ],
+      "resources": [
+        {
+          "title": "A Remarkable Periodic Solution of the Three-Body Problem",
+          "type": "paper",
+          "authorOrSource": "Alain Chenciner & Richard Montgomery (2000)",
+          "url": "https://arxiv.org/abs/math/0011268",
+          "description": "Sıfır açısal momentumlu sekiz şekli koreografisinin matematiksel kanıtı."
+        }
+      ]
+    }
+  }
+}

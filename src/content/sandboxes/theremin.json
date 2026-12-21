@@ -1,0 +1,198 @@
+{
+  "slug": "theremin",
+  "breadcrumbCode": "THEREMIN.OPTICAL",
+  "category": "audio",
+  "backend": "canvas2d",
+  "accentColor": "#a855f7",
+  "year": "2026",
+  "featured": true,
+  "sensory": {
+    "audio": "synth",
+    "motion": "gentle",
+    "cognitiveLoad": "low",
+    "calmSafe": false
+  },
+  "capabilities": {
+    "audio": true,
+    "keyboard": true,
+    "fullscreen": true
+  },
+  "plusMode": {
+    "hasPlus": true,
+    "unlockThreshold": 300,
+    "badge": {
+      "tr": "SÜRPRİZ! BU DENEYİN BİR PLUS MODU VAR",
+      "en": "SURPRISE! THIS EXPERIMENT HAS A PLUS MODE"
+    },
+    "title": {
+      "tr": "4 REJİMLİ HETERODİN & FORMANT SENTEZ LABI",
+      "en": "4-REGIME HETERODYNE & FORMANT SYNTH LAB"
+    },
+    "description": {
+      "tr": "Clara Rockmore tüplü heterodin, koro ünlü formantı, siber FM kurşun ve alt-oktav drone sentez rejimleri.",
+      "en": "Clara Rockmore tube heterodyne, choir vowel formant, cyber FM lead, and sub-octave drone synthesis regimes."
+    },
+    "features": {
+      "tr": [
+        {
+          "title": "Tüplü Heterodin & Çarpım Tonu",
+          "desc": "Çift osilatörlü faz vurumu ve sıcak harmonik doygunluk."
+        },
+        {
+          "title": "Koro Ünlü Formantı",
+          "desc": "Y ekseni boyunca A-E-I-O-U çift bant geçiren formant taraması."
+        },
+        {
+          "title": "Siber FM & Alt-Oktav",
+          "desc": "Gerçek zamanlı FM modülasyon indeksi ve harmonik vibrato LFO."
+        }
+      ],
+      "en": [
+        {
+          "title": "Tube Heterodyne & Beat Tone",
+          "desc": "Dual-oscillator phase beat with warm harmonic saturation."
+        },
+        {
+          "title": "Choir Vowel Formant",
+          "desc": "Dual-bandpass A-E-I-O-U formant morphing along the vertical axis."
+        },
+        {
+          "title": "Cyber FM & Sub-Octave",
+          "desc": "Real-time FM modulation index and expressible vibrato LFO."
+        }
+      ]
+    }
+  },
+  "tr": {
+    "title": "Optik Delay Teremin",
+    "subtitle": "Sürekli Mikrotonal Frekans & Bant Yankısı",
+    "pageTitle": "Optik WebAudio Theremin",
+    "h1": "OPTİK WEBAUDIO THEREMİN",
+    "lead": "Leon Theremin'in 1920 enstrümanının WebAudio API ile modern optik yorumu.",
+    "description": "İmleç hareketlerini üstel frekanslara ve rezonans filtrelerine eşleyen, teyp yankı döngüsü ve neon dalga halkaları sunan gestural elektronik enstrüman.",
+    "badge": "TEREMİN OYUNCAĞI",
+    "tags": [
+      "Teremin",
+      "WebAudio",
+      "Mikrotonal",
+      "Delay"
+    ],
+    "stats": [
+      {
+        "label": "Ölçekler",
+        "value": "Kromatik / Hirajoshi / Pentatonik"
+      },
+      {
+        "label": "Filtre",
+        "value": "Rezonant Alçak Geçiren"
+      },
+      {
+        "label": "Gecikme",
+        "value": "Geri Beslemeli Bant Yankısı"
+      }
+    ]
+  },
+  "en": {
+    "title": "Optical Delay Theremin",
+    "subtitle": "Continuous Microtonal Pitch & Tape Echo",
+    "pageTitle": "Optical WebAudio Theremin",
+    "h1": "OPTICAL WEBAUDIO THEREMIN",
+    "lead": "Modern optical reinterpretation of Leon Theremin's 1920 instrument powered by Web Audio API.",
+    "description": "Continuous pitch and filter frequency synthesizer with pointer velocity feedback delay and haunting microtonal scales.",
+    "badge": "THEREMIN TOY",
+    "tags": [
+      "Theremin",
+      "WebAudio",
+      "Microtonal",
+      "Delay"
+    ],
+    "stats": [
+      {
+        "label": "Scales",
+        "value": "Chromatic / Hirajoshi / Pentatonic"
+      },
+      {
+        "label": "Filter",
+        "value": "Resonant Low-Pass"
+      },
+      {
+        "label": "Echo",
+        "value": "Feedback Tape Delay"
+      }
+    ]
+  },
+  "resources": {
+    "en": {
+      "id": "theremin",
+      "title": "Optical Delay Theremin & Microtonal Synthesis",
+      "tagline": "Continuous pitch heterodyning, low-pass filter resonance, and velocity tape delay.",
+      "historicalContext": "Leon Theremin invented the electronic theremin in 1920 as the world's first gestural electronic instrument played without physical contact.",
+      "mathFormula": "f(x) = f_{min} \\cdot \\left(\\frac{f_{max}}{f_{min}}\\right)^x, \\quad y(t) = x(t) + g \\cdot y(t - \\tau)",
+      "algorithmSummary": "Maps 2D pointer coordinates exponentially to oscillator frequencies and biquad filter cutoffs with WebAudio feedback delay lines.",
+      "experiments": [
+        {
+          "label": "Hirajoshi Tape Echo",
+          "instruction": "Select 'Hirajoshi (Japan)', set Delay to 75%, and move pointer in rapid circles.",
+          "expectedResult": "Generate haunting, evolving pentatonic ambient soundscapes with analog-style delay trails."
+        },
+        {
+          "label": "⚡ Choir Vowel Formant Sweep",
+          "instruction": "Activate Plus Mode, choose 'Choir Vowel Formant' in Plus DSP Regime, and sweep vertically while holding a pitch.",
+          "expectedResult": "Dual resonant bandpass filters morph smoothly across A-E-I-O-U vocal formants along the Y axis.",
+          "isPlus": true
+        },
+        {
+          "label": "⚡ Cyber FM Lead & Vibrato Modulation",
+          "instruction": "Select 'Cyber FM Lead' in Plus DSP Regime and raise the Plus Vibrato rate above 12 Hz.",
+          "expectedResult": "Carrier-modulator phase modulation paired with high-rate LFO vibrato produces metallic sci-fi leads and glassy sidebands.",
+          "isPlus": true
+        }
+      ],
+      "resources": [
+        {
+          "title": "The Design of the Theremin",
+          "type": "article",
+          "authorOrSource": "Robert Moog (Keyboard Magazine)",
+          "url": "https://en.wikipedia.org/wiki/Theremin",
+          "description": "Historical engineering analysis of LC oscillator beat-frequency heterodyning."
+        }
+      ]
+    },
+    "tr": {
+      "id": "theremin",
+      "title": "Optik Delay Teremin & Mikrotonal Sentez",
+      "tagline": "Sürekli frekans heterodinasyonu, alçak geçiren filtre rezonansı ve teyp yankısı.",
+      "historicalContext": "Leon Theremin 1920 yılında fiziksel temas olmadan çalınan dünyanın ilk jestsel elektronik müzik aleti olan teremini icat etti.",
+      "mathFormula": "f(x) = f_{min} \\cdot \\left(\\frac{f_{max}}{f_{min}}\\right)^x, \\quad y(t) = x(t) + g \\cdot y(t - \\tau)",
+      "algorithmSummary": "İmleç koordinatlarını üstel frekanslara ve WebAudio geri beslemeli gecikme hatlarına bağlar.",
+      "experiments": [
+        {
+          "label": "Hirajoshi Bant Yankısı",
+          "instruction": "'Hirajoshi (Japan)' ölçeğini seçin, Delay'i %75 yapın ve imleci hızlı dairesel hareket ettirin.",
+          "expectedResult": "Analog tarzı gecikme kuyruklarıyla büyüleyici bir ambient ses manzarası üretin."
+        },
+        {
+          "label": "⚡ Koro Ünlü Formantı Taraması",
+          "instruction": "Plus Modu etkinleştirip '⚡ PLUS DSP REJİMİ' içinden 'Koro Ünlü Formantı' seçin ve perdeyi sabit tutarken dikey eksende gezinin.",
+          "expectedResult": "Çift rezonanslı bant geçiren filtreler Y ekseni boyunca A-E-I-O-U vokal formantları arasında akıcı biçimde geçiş yapar.",
+          "isPlus": true
+        },
+        {
+          "label": "⚡ Siber FM Kurşun & Hızlı Vibrato",
+          "instruction": "Plus DSP Rejiminde 'Siber FM Kurşun' seçip Plus Vibrato hızını 12 Hz üzerine çıkarın.",
+          "expectedResult": "Taşıyıcı-modülatör faz modülasyonu yüksek hızlı LFO vibrato ile birleşerek metalik bilim-kurgu tonları ve yan bant harmonikleri üretir.",
+          "isPlus": true
+        }
+      ],
+      "resources": [
+        {
+          "title": "The Design of the Theremin",
+          "type": "article",
+          "authorOrSource": "Robert Moog (Keyboard Magazine)",
+          "url": "https://en.wikipedia.org/wiki/Theremin",
+          "description": "Tarihsel LC osilatör heterodinasyon mühendislik analizi."
+        }
+      ]
+    }
+  }
+}

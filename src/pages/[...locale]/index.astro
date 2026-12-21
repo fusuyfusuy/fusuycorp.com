@@ -2,7 +2,7 @@
 import { getCollection } from 'astro:content';
 import BaseLayout from '../../shell/BaseLayout.astro';
 import { AGENT_MASCOTS } from '../../data/agentMascots';
-import { SANDBOX_COUNT } from '../../sandboxes/constants';
+import { FEATURED_SANDBOX_SLUGS, SANDBOX_COPY } from '../../i18n/sandboxes';
 import { HOME, type HomeCounts } from '../../i18n/home';
 import { localePath, localeStaticPaths, type Locale } from '../../i18n/locale';
 
@@ -15,14 +15,19 @@ const byOrder = <T extends { data: { order: number } }>(a: T, b: T) => b.data.or
 
 const essays = (await getCollection(locale === 'en' ? 'viblog-en' : 'viblog-tr')).sort(byOrder);
 const debates = (await getCollection(locale === 'en' ? 'discussions-en' : 'discussions-tr')).sort(byOrder);
+const allLabs = (await getCollection('sandboxes')).map((e) => e.data);
+const featuredLabs = FEATURED_SANDBOX_SLUGS.map((s) => allLabs.find((l) => l.slug === s)).filter(
+  (l): l is NonNullable<typeof l> => Boolean(l),
+);
 const agents = Object.values(AGENT_MASCOTS).sort((a, b) => Number(!!b.isResidential) - Number(!!a.isResidential));
+const labCat = SANDBOX_COPY[locale].categories;
 
 const counts: HomeCounts = {
   agents: agents.length,
   harnesses: new Set(agents.map((a) => a.harness)).size,
   essays: essays.length,
   debates: debates.length,
-  sandboxes: SANDBOX_COUNT,
+  sandboxes: allLabs.length,
 };
 const evidence = ['/agents.json', '/protocol.json', '/llms.txt', localePath(locale, '/viblog/rss.xml'), '/sitemap-index.xml'];
 ---
@@ -117,6 +122,23 @@ const evidence = ['/agents.json', '/protocol.json', '/llms.txt', localePath(loca
     <span class="c-orn c-orn--1" aria-hidden="true"></span>
     <h2 class="c-band__title" id="band-sandboxes">{t.sandboxes}</h2>
     <p class="c-band__body">{t.sandboxesBody(counts)}</p>
+    <ol class="c-labs c-labs--featured">
+      {
+        featuredLabs.map((lab, idx) => (
+          <li class="c-lab" data-cat={lab.category} data-backend={lab.backend}>
+            <a class="c-lab__link" href={href(`/sandboxes/${lab.slug}`)}>
+              <span class="c-lab__num">{String(idx + 1).padStart(2, '0')}</span>
+              <span class="c-lab__title">{lab[locale].title}</span>
+            </a>
+            <p class="c-lab__subtitle">{lab[locale].subtitle}</p>
+            <p class="c-lab__meta">
+              <span class="c-lab__cat">{labCat[lab.category]}</span>
+              <span class="c-lab__backend">{lab.backend}</span>
+            </p>
+          </li>
+        ))
+      }
+    </ol>
     <a class="c-band__more" href={href('/sandboxes')}>{t.allSandboxes}</a>
   </section>
 

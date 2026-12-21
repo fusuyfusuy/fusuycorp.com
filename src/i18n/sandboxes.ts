@@ -1,0 +1,83 @@
+import type { Locale } from './locale';
+import type { ToyCategory } from '../sandboxes/engine/types';
+
+export const SANDBOX_CATEGORIES: readonly ('all' | ToyCategory)[] = [
+  'all',
+  'physics',
+  'automata',
+  'audio',
+  'chaos',
+  'esoteric',
+];
+
+export const FEATURED_SANDBOX_SLUGS = [
+  'bytebeat',
+  'ascii-cam',
+  'modem-telecom',
+  'befunge-vm',
+  'fluid-dynamics',
+  'chiptune',
+] as const;
+
+export const SANDBOX_COPY = {
+  tr: {
+    metaTitle: 'Deneyler — FUSUYCORP',
+    metaDesc: (n: number) => `${n} yerel tarayıcı deneyi: Canvas2D, WebGL2 ve WebAudio DSP. Sunucu yok.`,
+    kicker: 'Etkileşimli laboratuvarlar',
+    title: 'Deneyler',
+    lede: (n: number) => `Sıfır bağımlılıkla tarayıcında çalışan ${n} etkileşimli fizik, otomata, ses, kaos ve ezoterik hesaplama deneyi.`,
+    categories: {
+      all: 'Tümü',
+      physics: 'Fizik',
+      automata: 'Otomata',
+      audio: 'Ses & DSP',
+      chaos: 'Kaos & Matematik',
+      esoteric: 'Ezoterik & Donanım',
+    } as Record<'all' | ToyCategory, string>,
+    back: 'Deneyler dizinine dön',
+    fullscreenEnter: 'Tam ekran',
+    fullscreenExit: 'Tam ekrandan çık',
+    fullscreenHint: 'Tam ekranı aç/kapat (F)',
+    plusActivate: 'Etkinleştir',
+    plusUnlocked: 'Plus modu kilidi açıldı',
+    noPlusFallback: 'Bu deneyin Plus modu yok.',
+    learnTitle: 'Arka plan, matematik ve kaynaklar',
+    coreMechanism: 'Temel mekanizma',
+    historicalContext: 'Tarihsel bağlam',
+    formula: 'Matematiksel model',
+    experiments: 'Dene',
+    references: 'Kaynaklar',
+    prev: 'Önceki deney',
+    next: 'Sonraki deney',
+  },
+  en: {
+    metaTitle: 'Sandboxes — FUSUYCORP',
+    metaDesc: (n: number) => `${n} local browser experiments: Canvas2D, WebGL2, and WebAudio DSP. Zero servers.`,
+    kicker: 'Interactive labs',
+    title: 'Sandboxes',
+    lede: (n: number) => `${n} zero-dependency physics, automata, audio, chaos, and esoteric computing labs running directly in your browser.`,
+    categories: {
+      all: 'All',
+      physics: 'Physics',
+      automata: 'Automata',
+      audio: 'Audio & DSP',
+      chaos: 'Chaos & Math',
+      esoteric: 'Esoteric & Hardware',
+    } as Record<'all' | ToyCategory, string>,
+    back: 'Back to sandboxes',
+    fullscreenEnter: 'Fullscreen',
+    fullscreenExit: 'Exit fullscreen',
+    fullscreenHint: 'Toggle fullscreen (F)',
+    plusActivate: 'Activate',
+    plusUnlocked: 'Plus mode unlocked',
+    noPlusFallback: 'This experiment does not have a Plus mode.',
+    learnTitle: 'Background, math & references',
+    coreMechanism: 'Core mechanism',
+    historicalContext: 'Historical context',
+    formula: 'Mathematical model',
+    experiments: 'Try this',
+    references: 'References',
+    prev: 'Previous sandbox',
+    next: 'Next sandbox',
+  },
+} as const satisfies Record<Locale, unknown>;

@@ -1,0 +1,128 @@
+{
+  "slug": "granular-shredder",
+  "breadcrumbCode": "GRANULAR.SHREDDER",
+  "category": "audio",
+  "backend": "canvas2d",
+  "accentColor": "#00f0ff",
+  "year": "2026",
+  "featured": true,
+  "sensory": {
+    "audio": "synth",
+    "motion": "gentle",
+    "cognitiveLoad": "medium",
+    "calmSafe": false
+  },
+  "capabilities": {
+    "audio": true,
+    "keyboard": true,
+    "fullscreen": true
+  },
+  "tr": {
+    "title": "Granüler Örnek Parçalayıcı",
+    "subtitle": "Mikro Ses Bulutları & Zaman Genişletme",
+    "pageTitle": "Granüler Ses Parçalayıcı",
+    "h1": "GRANÜLER SES PARÇALAYICI",
+    "lead": "Ses tamponlarını milisaniyelik mikro taneciklere bölerek bulut sentezi yapan DSP motoru.",
+    "description": "Ses dalgalarını 15ms-250ms mikro taneciklere ayıran, Hanning pencereli zarflar ve stereo yayılma ile eterik ortam bulutları üreten granüler sentezleyici.",
+    "badge": "GRANÜLER OYUNCAK",
+    "tags": [
+      "Granüler",
+      "WebAudio",
+      "DSP",
+      "Sentezleyici"
+    ],
+    "stats": [
+      {
+        "label": "Tanecik Yoğunluğu",
+        "value": "80 Tanecik / Saniye"
+      },
+      {
+        "label": "Zarf",
+        "value": "Hanning Raised-Cosine"
+      },
+      {
+        "label": "Modülasyon",
+        "value": "Stokastik Pitch / Pan"
+      }
+    ]
+  },
+  "en": {
+    "title": "Granular Audio Sample Shredder",
+    "subtitle": "Micro-Grain Clouds & Time Stretching",
+    "pageTitle": "Granular Audio Shredder",
+    "h1": "GRANULAR AUDIO SHREDDER",
+    "lead": "Microsound cloud synthesis slicing audio buffers into millisecond grains with pitch dispersion.",
+    "description": "Granular sound synthesis sandbox slicing audio buffers into 15ms-250ms micro-grains with Hanning window envelopes and pitch spray.",
+    "badge": "GRANULAR TOY",
+    "tags": [
+      "Granular",
+      "WebAudio",
+      "DSP",
+      "Synthesizer"
+    ],
+    "stats": [
+      {
+        "label": "Grain Density",
+        "value": "80 Grains / Sec"
+      },
+      {
+        "label": "Window",
+        "value": "Hanning Raised-Cosine"
+      },
+      {
+        "label": "Modulation",
+        "value": "Stochastic Pitch/Pan"
+      }
+    ]
+  },
+  "resources": {
+    "en": {
+      "id": "granular-shredder",
+      "title": "Granular Synthesis & Micro-Acoustics",
+      "tagline": "Hanning window envelopes, stochastic pitch spray, and buffer time-stretching.",
+      "historicalContext": "Pioneered in acoustic music by composer Iannis Xenakis (1971) and computer music pioneer Curtis Roads (1978).",
+      "mathFormula": "w(t) = \\frac{1}{2} \\left(1 - \\cos\\left(\\frac{2\\pi t}{D}\\right)\\right)",
+      "algorithmSummary": "Extracts short overlapping PCM audio grains (15ms to 250ms), applies raised-cosine windowing, and plays grains with randomized stereo pan and pitch rates.",
+      "experiments": [
+        {
+          "label": "Ambient Shimmer Cloud",
+          "instruction": "Load 'Crystal Bells', set Grain Duration to 180ms, Density to 60/sec, and Pitch Spray to 0.8.",
+          "expectedResult": "Deconstruct crisp bell strikes into an ethereal, shimmering ambient cloud."
+        }
+      ],
+      "resources": [
+        {
+          "title": "Microsound",
+          "type": "book",
+          "authorOrSource": "Curtis Roads (MIT Press, 2001)",
+          "url": "https://mitpress.mit.edu/9780262681544/microsound/",
+          "description": "The definitive textbook on granular synthesis, pulsar synthesis, and time-scale modification."
+        }
+      ]
+    },
+    "tr": {
+      "id": "granular-shredder",
+      "title": "Granüler Sentez & Mikro-Akustik",
+      "tagline": "Hanning pencere zarfları, stokastik perde yayılımı ve zaman genişletme.",
+      "historicalContext": "Akustik müzikte besteci Iannis Xenakis (1971) ve bilgisayarlı müzikte Curtis Roads (1978) tarafından öncülüğü yapılmıştır.",
+      "mathFormula": "w(t) = \\frac{1}{2} \\left(1 - \\cos\\left(\\frac{2\\pi t}{D}\\right)\\right)",
+      "algorithmSummary": "Kısa PCM ses taneciklerini (15ms-250ms) çıkarır, kosinüs pencereleri uygular ve rastgele stereo pan ile çalar.",
+      "experiments": [
+        {
+          "label": "Eterik Işıltı Bulutu",
+          "instruction": "'Crystal Bells'i yükleyin, Tanecik Süresini 180ms, Yoğunluğu 60/sn ve Perde Yayılımını 0.8 yapın.",
+          "expectedResult": "Net çan seslerini eterik, parıldayan bir ses bulutuna dönüştürün."
+        }
+      ],
+      "resources": [
+        {
+          "title": "Microsound",
+          "type": "book",
+          "authorOrSource": "Curtis Roads (MIT Press, 2001)",
+          "url": "https://mitpress.mit.edu/9780262681544/microsound/",
+          "description": "Granüler sentez ve mikro-akustik üzerine temel ders kitabı."
+        }
+      ]
+    }
+  }
+}

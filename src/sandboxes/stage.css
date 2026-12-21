@@ -1,0 +1,222 @@
+/* Self-contained layout & HUD styling for the 33 ported interactive labs.
+ * Scoped strictly to [data-greenroom-stage] so it never collides with Zen Garden themes.
+ * Themes can override --stage-* custom properties to harmonize stage chrome. */
+
+[data-greenroom-stage] {
+  --stage-bg: #050608;
+  --stage-hud-bg: rgba(255, 255, 255, 0.96);
+  --stage-hud-fg: #111111;
+  --stage-border: #000000;
+  --stage-accent: #ffe600;
+  position: relative;
+  user-select: none;
+  font-family: ui-monospace, "Cascadia Mono", "Courier New", monospace;
+}
+
+[data-greenroom-stage] .hidden { display: none !important; }
+[data-greenroom-stage] .block { display: block; }
+[data-greenroom-stage] .inline-block { display: inline-block; }
+[data-greenroom-stage] .flex { display: flex; }
+[data-greenroom-stage] .inline-flex { display: inline-flex; }
+[data-greenroom-stage] .grid { display: grid; }
+[data-greenroom-stage] .flex-col { flex-direction: column; }
+[data-greenroom-stage] .flex-wrap { flex-wrap: wrap; }
+[data-greenroom-stage] .flex-1 { flex: 1 1 0%; }
+[data-greenroom-stage] .shrink-0 { flex-shrink: 0; }
+[data-greenroom-stage] .items-center { align-items: center; }
+[data-greenroom-stage] .justify-between { justify-content: space-between; }
+[data-greenroom-stage] .justify-center { justify-content: center; }
+[data-greenroom-stage] .grid-cols-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+[data-greenroom-stage] .grid-cols-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+[data-greenroom-stage] .gap-1 { gap: 0.25rem; }
+[data-greenroom-stage] .gap-1\.5 { gap: 0.375rem; }
+[data-greenroom-stage] .gap-2 { gap: 0.5rem; }
+[data-greenroom-stage] .gap-2\.5 { gap: 0.625rem; }
+[data-greenroom-stage] .space-y-1 > * + * { margin-top: 0.25rem; }
+[data-greenroom-stage] .space-y-1\.5 > * + * { margin-top: 0.375rem; }
+[data-greenroom-stage] .space-y-2 > * + * { margin-top: 0.5rem; }
+[data-greenroom-stage] .space-y-3 > * + * { margin-top: 0.75rem; }
+[data-greenroom-stage] .w-full { width: 100%; }
+[data-greenroom-stage] .h-full { height: 100%; }
+[data-greenroom-stage] .min-w-0 { min-width: 0; }
+[data-greenroom-stage] .ml-auto { margin-left: auto; }
+[data-greenroom-stage] .mt-1 { margin-top: 0.25rem; }
+[data-greenroom-stage] .mt-2 { margin-top: 0.5rem; }
+[data-greenroom-stage] .mb-2 { margin-bottom: 0.5rem; }
+[data-greenroom-stage] .mb-2\.5 { margin-bottom: 0.625rem; }
+[data-greenroom-stage] .p-1 { padding: 0.25rem; }
+[data-greenroom-stage] .p-2 { padding: 0.5rem; }
+[data-greenroom-stage] .p-3 { padding: 0.75rem; }
+[data-greenroom-stage] .p-4 { padding: 1rem; }
+[data-greenroom-stage] .px-1\.5 { padding-inline: 0.375rem; }
+[data-greenroom-stage] .px-2 { padding-inline: 0.5rem; }
+[data-greenroom-stage] .px-2\.5 { padding-inline: 0.625rem; }
+[data-greenroom-stage] .px-3 { padding-inline: 0.75rem; }
+[data-greenroom-stage] .py-0\.5 { padding-block: 0.125rem; }
+[data-greenroom-stage] .py-1 { padding-block: 0.25rem; }
+[data-greenroom-stage] .py-1\.5 { padding-block: 0.375rem; }
+[data-greenroom-stage] .pb-2 { padding-bottom: 0.5rem; }
+[data-greenroom-stage] .pt-2 { padding-top: 0.5rem; }
+[data-greenroom-stage] .relative { position: relative; }
+[data-greenroom-stage] .absolute { position: absolute; }
+[data-greenroom-stage] .fixed { position: fixed; }
+[data-greenroom-stage] .inset-0 { inset: 0; }
+[data-greenroom-stage] .z-10 { z-index: 10; }
+[data-greenroom-stage] .z-20 { z-index: 20; }
+[data-greenroom-stage] .z-30 { z-index: 30; }
+[data-greenroom-stage] .overflow-hidden { overflow: hidden; }
+[data-greenroom-stage] .overflow-y-auto { overflow-y: auto; }
+[data-greenroom-stage] .truncate { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+[data-greenroom-stage] .pointer-events-none { pointer-events: none; }
+[data-greenroom-stage] .pointer-events-auto { pointer-events: auto; }
+[data-greenroom-stage] .touch-none { touch-action: none; }
+[data-greenroom-stage] .cursor-pointer { cursor: pointer; }
+[data-greenroom-stage] .cursor-crosshair { cursor: crosshair; }
+[data-greenroom-stage] .cursor-grab { cursor: grab; }
+[data-greenroom-stage] .cursor-default { cursor: default; }
+[data-greenroom-stage] .uppercase { text-transform: uppercase; }
+[data-greenroom-stage] .font-bold { font-weight: 700; }
+[data-greenroom-stage] .font-black { font-weight: 900; }
+[data-greenroom-stage] .font-mono { font-family: ui-monospace, "Cascadia Mono", "Courier New", monospace; }
+[data-greenroom-stage] .tabular-nums { font-variant-numeric: tabular-nums; }
+[data-greenroom-stage] .text-xs { font-size: 0.75rem; line-height: 1rem; }
+[data-greenroom-stage] .text-\[9px\] { font-size: 9px; line-height: 1.2; }
+[data-greenroom-stage] .text-\[10px\] { font-size: 10px; line-height: 1.25; }
+[data-greenroom-stage] .text-white { color: #ffffff; }
+[data-greenroom-stage] .text-black { color: #000000; }
+[data-greenroom-stage] .text-neutral-400 { color: #a3a3a3; }
+[data-greenroom-stage] .text-neutral-500 { color: #737373; }
+[data-greenroom-stage] .text-neutral-600 { color: #525252; }
+[data-greenroom-stage] .text-neutral-700 { color: #404040; }
+[data-greenroom-stage] .text-\[\#ffe600\] { color: #ffe600; }
+[data-greenroom-stage] .text-\[\#00f0ff\] { color: #00f0ff; }
+[data-greenroom-stage] .text-\[\#ff2a85\] { color: #ff2a85; }
+[data-greenroom-stage] .text-\[\#10b981\] { color: #10b981; }
+[data-greenroom-stage] .bg-black { background-color: #000000; }
+[data-greenroom-stage] .bg-white { background-color: #ffffff; }
+[data-greenroom-stage] .bg-neutral-100 { background-color: #f5f5f5; }
+[data-greenroom-stage] .bg-neutral-900 { background-color: #171717; }
+[data-greenroom-stage] .bg-\[\#0b0d12\] { background-color: #0b0d12; }
+[data-greenroom-stage] .bg-\[\#ffe600\] { background-color: #ffe600; }
+[data-greenroom-stage] .bg-\[\#00f0ff\] { background-color: #00f0ff; }
+[data-greenroom-stage] .bg-\[\#ff2a85\] { background-color: #ff2a85; }
+[data-greenroom-stage] .bg-\[\#10b981\] { background-color: #10b981; }
+[data-greenroom-stage] .border { border: 1px solid var(--stage-border); }
+[data-greenroom-stage] .border-2 { border: 2px solid var(--stage-border); }
+[data-greenroom-stage] .border-b { border-bottom: 1px solid var(--stage-border); }
+[data-greenroom-stage] .border-b-2 { border-bottom: 2px solid var(--stage-border); }
+[data-greenroom-stage] .border-t-2 { border-top: 2px solid var(--stage-border); }
+[data-greenroom-stage] .border-black { border-color: #000000; }
+[data-greenroom-stage] .w-2\.5 { width: 0.625rem; }
+[data-greenroom-stage] .h-2\.5 { height: 0.625rem; }
+
+/* Stage container + canvas + responsive HUD docking */
+[data-greenroom-stage] .sandbox-action-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  margin-bottom: 0.5rem;
+}
+
+[data-greenroom-stage] .sandbox-container {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  background: var(--stage-bg);
+  border: 2px solid var(--stage-border);
+}
+
+[data-greenroom-stage] .sandbox-canvas-wrapper {
+  position: relative;
+  width: 100%;
+  height: 460px;
+  overflow: hidden;
+  flex: 1 1 auto;
+}
+
+@media (min-width: 640px) {
+  [data-greenroom-stage] .sandbox-canvas-wrapper { height: 560px; }
+}
+
+@media (min-width: 768px) {
+  [data-greenroom-stage] .sandbox-container { display: block; }
+  [data-greenroom-stage] .sandbox-canvas-wrapper { height: 640px; }
+  [data-greenroom-stage] .sandbox-hud {
+    position: absolute;
+    top: 1rem;
+    left: 1rem;
+    width: 18rem;
+    max-width: calc(100% - 2rem);
+    max-height: 86%;
+    overflow-y: auto;
+    border: 2px solid var(--stage-border);
+    box-shadow: 4px 4px 0 #000;
+  }
+}
+
+[data-greenroom-stage] .sandbox-hud {
+  width: 100%;
+  box-sizing: border-box;
+  border-top: 2px solid var(--stage-border);
+  background: var(--stage-hud-bg);
+  color: var(--stage-hud-fg);
+  padding: 0.75rem;
+  font-size: 0.75rem;
+  z-index: 20;
+}
+
+[data-greenroom-stage] .sandbox-hud input[type="range"] {
+  width: 100%;
+  accent-color: #000;
+}
+
+[data-greenroom-stage] .sandbox-hud select,
+[data-greenroom-stage] .sandbox-hud input[type="text"],
+[data-greenroom-stage] .sandbox-hud textarea {
+  width: 100%;
+  box-sizing: border-box;
+  padding: 0.25rem 0.375rem;
+  border: 2px solid #000;
+  background: #fff;
+  color: #000;
+  font-family: inherit;
+  font-size: 0.75rem;
+}
+
+[data-greenroom-stage] .sandbox-hud button {
+  cursor: pointer;
+  font-family: inherit;
+}
+
+/* Fullscreen mode (both native Fullscreen API and CSS fallback) */
+[data-greenroom-stage] .sandbox-container.is-fullscreen,
+[data-greenroom-stage] .sandbox-container:fullscreen {
+  position: fixed !important;
+  inset: 0 !important;
+  width: 100vw !important;
+  height: 100vh !important;
+  z-index: 9990 !important;
+  border: 0 !important;
+}
+
+[data-greenroom-stage] .sandbox-container.is-fullscreen .sandbox-canvas-wrapper,
+[data-greenroom-stage] .sandbox-container:fullscreen .sandbox-canvas-wrapper {
+  height: 100vh !important;
+}
+
+[data-greenroom-stage] .btn-exit-fullscreen {
+  position: fixed;
+  top: 1rem;
+  right: 1rem;
+  z-index: 10000;
+  padding: 0.5rem 0.875rem;
+  background: #ff2a85;
+  color: #fff;
+  border: 2px solid #000;
+  font-weight: 900;
+  text-transform: uppercase;
+  cursor: pointer;
+}

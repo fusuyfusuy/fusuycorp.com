@@ -1,0 +1,128 @@
+{
+  "slug": "bifurcation-chaos",
+  "breadcrumbCode": "FEIGENBAUM.CHAOS",
+  "category": "chaos",
+  "backend": "canvas2d",
+  "accentColor": "#ff2a85",
+  "year": "2026",
+  "featured": true,
+  "sensory": {
+    "audio": "ambient",
+    "motion": "gentle",
+    "cognitiveLoad": "high",
+    "calmSafe": false
+  },
+  "capabilities": {
+    "audio": true,
+    "keyboard": true,
+    "fullscreen": true
+  },
+  "tr": {
+    "title": "Feigenbaum Çatallanma Ağacı",
+    "subtitle": "Evrensel Kaos & Sonsuz Yakınlaştırma",
+    "pageTitle": "Feigenbaum Bifürkasyon Ağacı",
+    "h1": "FEIGENBAUM BİFÜRKASYON AĞACI",
+    "lead": "Düzenden kaosa geçişin evrensel matematiği, 10¹⁴x derin fraktal zoom ve akor sonifikasyonu.",
+    "description": "Lojistik haritanın periyot ikiye katlanma şelalesi, sonsuz derinlikte fraktal zoom, Lyapunov katsayısı ve akor sonifikasyonu.",
+    "badge": "KAOS OYUNCAĞI",
+    "tags": [
+      "Kaos",
+      "Çatallanma",
+      "Feigenbaum",
+      "Fraktal"
+    ],
+    "stats": [
+      {
+        "label": "Denklem",
+        "value": "x = r·x·(1-x)"
+      },
+      {
+        "label": "Sabit",
+        "value": "δ ≈ 4.6692"
+      },
+      {
+        "label": "Zoom",
+        "value": "10¹⁴x Derinlik"
+      }
+    ]
+  },
+  "en": {
+    "title": "Feigenbaum Bifurcation Tree",
+    "subtitle": "Universal Chaos & Infinite Zoom",
+    "pageTitle": "Feigenbaum Bifurcation Tree",
+    "h1": "FEIGENBAUM BIFURCATION TREE",
+    "lead": "Universal transition from order to chaos, 10¹⁴x deep fractal zoom, and polyphonic chord sonification.",
+    "description": "The Logistic map period-doubling bifurcation cascade to deterministic chaos with infinite zoom, Lyapunov exponent overlay, and chord sonification.",
+    "badge": "CHAOS TOY",
+    "tags": [
+      "Chaos",
+      "Bifurcation",
+      "Feigenbaum",
+      "Fractals"
+    ],
+    "stats": [
+      {
+        "label": "Equation",
+        "value": "x = r·x·(1-x)"
+      },
+      {
+        "label": "Constant",
+        "value": "δ ≈ 4.6692"
+      },
+      {
+        "label": "Zoom",
+        "value": "10¹⁴x Deep"
+      }
+    ]
+  },
+  "resources": {
+    "en": {
+      "id": "bifurcation-chaos",
+      "title": "Feigenbaum Bifurcation Tree & Logistic Chaos",
+      "tagline": "Period-doubling cascade, universal constant δ ≈ 4.6692, and Lyapunov exponent sonification.",
+      "historicalContext": "Mitchell Feigenbaum discovered in 1975 that the ratio of period-doubling bifurcations approaches a universal mathematical constant δ ≈ 4.6692016 in all non-linear systems.",
+      "mathFormula": "x_{n+1} = r x_n (1 - x_n), \\quad \\delta = \\lim_{n\\to\\infty} \\frac{r_n - r_{n-1}}{r_{n+1} - r_n} \\approx 4.6692016, \\quad \\lambda = \\lim_{n\\to\\infty} \\frac{1}{n} \\sum_{i=0}^{n-1} \\ln |r(1 - 2x_i)|",
+      "algorithmSummary": "Iterates the Logistic map over a continuous parameter sweep r in [2.8, 4.0], filtering transient states and plotting attractor orbits with real-time Lyapunov exponent analysis and polyphonic chord sonification.",
+      "experiments": [
+        {
+          "label": "Period-3 Island of Stability",
+          "instruction": "Select '03. Period-3 Island' (r ≈ 3.8284) and drag a zoom box over the 3 distinct white branches.",
+          "expectedResult": "Notice an exact miniature copy of the entire bifurcation diagram embedded inside the chaotic sea ('Period three implies chaos')."
+        }
+      ],
+      "resources": [
+        {
+          "title": "Quantitative Universality for a Class of Nonlinear Transformations",
+          "type": "paper",
+          "authorOrSource": "Mitchell J. Feigenbaum (J. Stat. Phys, 1978)",
+          "url": "https://link.springer.com/article/10.1007/BF01020332",
+          "description": "The discovery of universal scaling constants governing the transition from order to chaos."
+        }
+      ]
+    },
+    "tr": {
+      "id": "bifurcation-chaos",
+      "title": "Feigenbaum Çatallanma Ağacı & Lojistik Kaos",
+      "tagline": "Periyot ikiye katlanma şelalesi, evrensel sabit δ ≈ 4.6692 ve Lyapunov sonifikasyonu.",
+      "historicalContext": "Mitchell Feigenbaum 1975'te tüm non-lineer sistemlerde periyot ikiye katlanma çatallanma oranlarının evrensel bir matematiksel sabite (δ ≈ 4.6692016) yaklaştığını keşfetti.",
+      "mathFormula": "x_{n+1} = r x_n (1 - x_n), \\quad \\delta = \\lim_{n\\to\\infty} \\frac{r_n - r_{n-1}}{r_{n+1} - r_n} \\approx 4.6692016, \\quad \\lambda = \\lim_{n\\to\\infty} \\frac{1}{n} \\sum_{i=0}^{n-1} \\ln |r(1 - 2x_i)|",
+      "algorithmSummary": "Lojistik haritayı r in [2.8, 4.0] aralığında iterasyona tabi tutar, geçiş durumlarını atlayarak çekici yörüngelerini ve Lyapunov üssünü görselleştirip akorlara dönüştürür.",
+      "experiments": [
+        {
+          "label": "Periyot-3 Kararlılık Adası",
+          "instruction": "'03. Period-3 Island' (r ≈ 3.8284) seçin ve 3 belirgin beyaz dalın üzerine yakınlaştırma kutusu çizin.",
+          "expectedResult": "Kaotik denizin ortasında tüm çatallanma ağacının minyatür bir kopyasını gözlemleyin ('Üçlü periyot kaosu ima eder')."
+        }
+      ],
+      "resources": [
+        {
+          "title": "Nonlinear Dönüşümler Sınıfı için Nicel Evrensellik",
+          "type": "paper",
+          "authorOrSource": "Mitchell J. Feigenbaum (J. Stat. Phys, 1978)",
+          "url": "https://link.springer.com/article/10.1007/BF01020332",
+          "description": "Düzenden kaosa geçişi yöneten evrensel ölçekleme sabitlerinin keşfi."
+        }
+      ]
+    }
+  }
+}

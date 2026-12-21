@@ -1,0 +1,272 @@
+{
+  "slug": "cellular-automata",
+  "breadcrumbCode": "CELLULAR-AUTOMATA.GRID",
+  "category": "automata",
+  "backend": "canvas2d",
+  "accentColor": "#00f0ff",
+  "year": "2026",
+  "featured": true,
+  "sensory": {
+    "audio": "interactive",
+    "motion": "moderate",
+    "cognitiveLoad": "medium",
+    "calmSafe": true
+  },
+  "capabilities": {
+    "audio": true,
+    "keyboard": true,
+    "fullscreen": true
+  },
+  "plusMode": {
+    "hasPlus": true,
+    "unlockThreshold": 300,
+    "badge": {
+      "tr": "SÜRPRİZ! BU DENEYİN BİR PLUS MODU VAR",
+      "en": "SURPRISE! THIS EXPERIMENT HAS A PLUS MODE"
+    },
+    "title": {
+      "tr": "5 REJİMLİ EVRİM VE HESAPLAMA LABORATUVARI // LENIA, BRIAN'S BRAIN & WIREWORLD",
+      "en": "5-REGIME EVOLUTION & COMPUTATION LAB // LENIA, BRIAN'S BRAIN & WIREWORLD"
+    },
+    "description": {
+      "tr": "Sürekli Morfolojik Lenia Solitonları, Brian's Brain Uyarılabilir Spiral Medyası, Langton Turmite Çoklu-Ajan Kolonisi, Wireworld Dijital Mantık Kapıları ve 5-Türlü Döngüsel Ekolojik Girdap.",
+      "en": "Continuous Morphological Lenia Solitons, Brian's Brain Excitable Spiral Media, Langton's Turmites Multi-Agent Colony, Wireworld Digital Logic Gates, and 5-Species Cyclic Ecological Vortex."
+    },
+    "features": {
+      "tr": [
+        {
+          "title": "Sürekli Lenia & Solitonlar",
+          "desc": "Kesintisiz uzayda Gauss çekirdek konvolüsyonuyla kendiliğinden bölünen organik yapay yaşam formları."
+        },
+        {
+          "title": "Brian's Brain & Wireworld Mantık",
+          "desc": "Nöral aksiyon dalgaları, BZ spiral girdapları ve çalışan sayısal mantık devreleri / saat osilatörleri."
+        },
+        {
+          "title": "Turmite Kolonileri & 5-Türlü Ekoloji",
+          "desc": "Çoklu Turing ajanlarının inşa ettiği otoyollar ve yırtıcı-av döngüsel türbülansı."
+        }
+      ],
+      "en": [
+        {
+          "title": "Continuous Lenia & Solitons",
+          "desc": "Smooth Gaussian kernel convolution giving rise to self-replicating artificial life creatures."
+        },
+        {
+          "title": "Brian's Brain & Wireworld Logic",
+          "desc": "Neural action waves, BZ spiral vortexes, and operational digital boolean logic gates."
+        },
+        {
+          "title": "Turmite Colonies & 5-Species Ecology",
+          "desc": "Multi-agent Turing highway construction and predator-prey cyclic ecological turbulence."
+        }
+      ]
+    }
+  },
+  "tr": {
+    "title": "Hücresel Otomat & Üretken Sanat",
+    "subtitle": "Conway's Life & Çoklu Kural Evreni",
+    "pageTitle": "Hücresel Otomata Simülatörü",
+    "h1": "HÜCRESEL OTOMATA SİMÜLATÖRÜ",
+    "lead": "Ayrık ızgara üzerinde deterministik evrim, planör tabancaları ve kaos desenleri.",
+    "description": "Conway's Game of Life, HighLife ve Seeds algoritmalarını destekleyen, toroidal 2D ızgara üzerinde hazır desen damgalama ve renk gradyanları sunan hücresel otomat motoru.",
+    "badge": "OTOMAT OYUNCAĞI",
+    "tags": [
+      "Otomat",
+      "Conway",
+      "ÜretkenSanat",
+      "Canvas2D"
+    ],
+    "stats": [
+      {
+        "label": "Izgara",
+        "value": "120x80 Toroidal"
+      },
+      {
+        "label": "Kurallar",
+        "value": "Life / HighLife / Seeds"
+      },
+      {
+        "label": "Önbellek",
+        "value": "Çift Uint8Array"
+      }
+    ]
+  },
+  "en": {
+    "title": "Cellular Automata & Generative Art",
+    "subtitle": "Conway's Life & Multi-Rule Emergence",
+    "pageTitle": "Cellular Automata Simulator",
+    "h1": "CELLULAR AUTOMATA SIMULATOR",
+    "lead": "Discrete grid deterministic evolution, glider guns, and emergent complex chaos patterns.",
+    "description": "Toroidal 2D grid cellular automata supporting Conway's Game of Life, HighLife, and Seeds with pattern library and color aging.",
+    "badge": "AUTOMATA TOY",
+    "tags": [
+      "Automata",
+      "Conway",
+      "GenerativeArt",
+      "Canvas2D"
+    ],
+    "stats": [
+      {
+        "label": "Grid Size",
+        "value": "120x80 Toroidal"
+      },
+      {
+        "label": "Rulesets",
+        "value": "Life / HighLife / Seeds"
+      },
+      {
+        "label": "Buffering",
+        "value": "Double Uint8Array"
+      }
+    ]
+  },
+  "resources": {
+    "en": {
+      "id": "cellular-automata",
+      "title": "Cellular Automata & Generative Emergence",
+      "tagline": "Conway's Game of Life, HighLife, Seeds, and discrete 2D toroidal lattice state transitions.",
+      "historicalContext": "Devised by British mathematician John Horton Conway in 1970 and popularized by Martin Gardner in Scientific American, proving that universal computation (Turing completeness) can emerge from just 4 local rules.",
+      "mathFormula": "S_{t+1}(x, y) = f\\left(\\sum_{i,j \\in \\text{Moore}} S_t(x+i, y+j)\\right)",
+      "algorithmSummary": "Evaluates the 8-neighbor Moore neighborhood over a toroidal 2D grid using double-buffered Uint8Array memory, with support for multiple discrete rule spaces and 5 exotic morphological and continuous regimes.",
+      "experiments": [
+        {
+          "label": "Gosper Glider Gun Stamp",
+          "instruction": "Select '🚀 GOSPER GUN' from the stamp library and press Play.",
+          "expectedResult": "Watch a stream of self-replicating gliders march infinitely across the toroidal canvas."
+        },
+        {
+          "label": "HighLife Replicator Rule",
+          "instruction": "Switch algorithm rule to 'HighLife (B36/S23)', click '🧬 REPLICATOR (HIGHLIFE)', and press Play.",
+          "expectedResult": "Observe the 12-cell diamond replicator duplicate into 2 identical copies at generation 12, then 4 copies at generation 24."
+        },
+        {
+          "label": "Lenia Continuous Orbium Soliton",
+          "instruction": "In '⚡ PLUS' mode, select '🌌 LENIA' and click the '🪐 ORBIUM' preset.",
+          "expectedResult": "Observe a continuous, self-organizing amoebic soliton organism smoothly crawling across the canvas using concentric Gaussian kernel growth fields.",
+          "isPlus": true
+        },
+        {
+          "label": "Brian's Brain Neural Spiral Vortex",
+          "instruction": "In '⚡ PLUS' mode, select '🧠 BRIAN'S BRAIN' and click '🌀 SPIRAL VORTEX'.",
+          "expectedResult": "Watch 3-state firing/refractory waves self-assemble into rotating Belousov-Zhabotinsky spiral cores reminiscent of cardiac arrhythmia.",
+          "isPlus": true
+        },
+        {
+          "label": "Wireworld Digital Clock & Logic Gates",
+          "instruction": "In '⚡ PLUS' mode, select '⚡ WIREWORLD' and click '⏱ CLOCK & GATES'.",
+          "expectedResult": "Observe electron heads and tails pulsing through copper conductor wires, demonstrating pure hardware logic and clock oscillations.",
+          "isPlus": true
+        },
+        {
+          "label": "5-Species Cyclic Ecological Turbulence",
+          "instruction": "In '⚡ PLUS' mode, select '🌀 CYCLIC' and click '🌋 DEMON SEEDS'.",
+          "expectedResult": "Watch 5 competing species engage in cyclic predator-prey dominance waves, generating spinning crystal vortexes and fluid territorial boundaries.",
+          "isPlus": true
+        },
+        {
+          "label": "Langton Turmite 4-Agent Highway",
+          "instruction": "In '⚡ PLUS' mode, select '🐜 TURMITES' and click '🛣 4-AGENT HIGHWAY'.",
+          "expectedResult": "Watch 4 autonomous internal-state Turing agents cooperatively construct rhythmic spiral highways and self-organizing grid barriers on the 2D lattice.",
+          "isPlus": true
+        }
+      ],
+      "resources": [
+        {
+          "title": "Conway's Game of Life (article)",
+          "type": "article",
+          "authorOrSource": "Wikipedia contributors (after Martin Gardner, Scientific American, 1970)",
+          "url": "https://en.wikipedia.org/wiki/Conway%27s_Game_of_Life",
+          "description": "Encyclopedic account of the rules, patterns, and history Gardner introduced to the world in 1970."
+        },
+        {
+          "title": "Lenia: Biology of Artificial Life to Artificial Chemistry",
+          "type": "paper",
+          "authorOrSource": "Bert Wang-Chak Chan (Complex Systems, 2019)",
+          "url": "https://arxiv.org/abs/1812.05433",
+          "description": "Foundational paper formalizing continuous cellular automata, smooth growth functions, and soliton creatures."
+        },
+        {
+          "title": "LifeWiki: Complete Pattern & Automata Catalog",
+          "type": "tool",
+          "authorOrSource": "ConwayLife Community",
+          "url": "https://conwaylife.com/wiki/",
+          "description": "Extensive encyclopedia of oscillators, spaceships, guns, and Turing machines in Life."
+        }
+      ]
+    },
+    "tr": {
+      "id": "cellular-automata",
+      "title": "Hücresel Otomat & Üretken Beliriş",
+      "tagline": "Conway'in Hayat Oyunu, HighLife, Seeds ve 2D toroidal ızgara durum geçişleri.",
+      "historicalContext": "1970 yılında İngiliz matematikçi John Horton Conway tarafından geliştirilen ve Martin Gardner tarafından Scientific American'da popülerleştirilen model, evrensel hesaplamanın (Turing tamlığı) sadece 4 yerel kuraldan doğabileceğini kanıtlamıştır.",
+      "mathFormula": "S_{t+1}(x, y) = f\\left(\\sum_{i,j \\in \\text{Moore}} S_t(x+i, y+j)\\right)",
+      "algorithmSummary": "Çift tamponlu Uint8Array bellek yapıları üzerinde toroidal 2D ızgaradaki 8 komşulu Moore komşuluğunu hesaplar; 5 egzotik morfolojik ve sürekli rejime genişler.",
+      "experiments": [
+        {
+          "label": "Gosper Planör Tabancası",
+          "instruction": "Desen kütüphanesinden '🚀 GOSPER GUN'ı seçin ve Oynat'a basın.",
+          "expectedResult": "Toroidal tuval boyunca sonsuz bir şekilde ilerleyen planör akışını izleyin."
+        },
+        {
+          "label": "HighLife Kendini Kopyalayan Kural",
+          "instruction": "Algoritma kuralını 'HighLife (B36/S23)' yapın, '🧬 REPLICATOR (HIGHLIFE)' butonuna tıklayın ve Oynat'a basın.",
+          "expectedResult": "12 hücreli elmas kopyalayıcının 12. nesilde 2 özdeş kopyaya, 24. nesilde ise 4 kopyaya bölündüğünü gözlemleyin."
+        },
+        {
+          "label": "Lenia Sürekli Orbium Solitonu",
+          "instruction": "'⚡ PLUS' modunda '🌌 LENIA' rejimini seçin ve '🪐 ORBIUM' presetine tıklayın.",
+          "expectedResult": "Eşmerkezli Gauss çekirdek büyüme alanlarıyla tuvalde pürüzsüzce sürünen, kendi kendini organize eden sürekli bir amip yaşam formunu izleyin.",
+          "isPlus": true
+        },
+        {
+          "label": "Brian's Brain Nöral Spiral Girdabı",
+          "instruction": "'⚡ PLUS' modunda '🧠 BRIAN'S BRAIN' rejimine geçin ve '🌀 SPİRAL GİRDAP' presetini seçin.",
+          "expectedResult": "3 durumlu ateşleme/refrakter dalgalarının kalp aritmilerini andıran Belousov-Zhabotinsky spiral çekirdeklerine kilitlenişini gözlemleyin.",
+          "isPlus": true
+        },
+        {
+          "label": "Wireworld Dijital Saat & Mantık Kapıları",
+          "instruction": "'⚡ PLUS' modunda '⚡ WIREWORLD' rejimini seçin ve '⏱ SAAT & KAPILAR' presetine tıklayın.",
+          "expectedResult": "Elektron baş ve kuyruklarının bakır iletken hatlarda akarak saf donanım mantığı ve saat osilasyonu ürettiğini gözlemleyin.",
+          "isPlus": true
+        },
+        {
+          "label": "5-Türlü Döngüsel Ekolojik Türbülans",
+          "instruction": "'⚡ PLUS' modunda '🌀 DÖNGÜSEL' rejimine geçin ve '🌋 İBLİS TOHUMLARI' presetini seçin.",
+          "expectedResult": "5 rakip türün döngüsel av-avcı hakimiyet dalgalarına girerek dönen kristal girdaplar ve akışkan sınır desenleri ördüğünü izleyin.",
+          "isPlus": true
+        },
+        {
+          "label": "Langton Turmite 4-Ajanlı Otoyol İnşası",
+          "instruction": "'⚡ PLUS' modunda '🐜 TURMITE' rejimini seçin ve '🛣 4-AJAN OTOYOL' presetine tıklayın.",
+          "expectedResult": "Kendi iç durumlarına sahip 4 bağımsız Turing ajanının 2D ızgarada senkronize spiral otoyollar ve kendi kendini inşa eden desen duvarları ördüğünü gözlemleyin.",
+          "isPlus": true
+        }
+      ],
+      "resources": [
+        {
+          "title": "Conway's Game of Life (makale)",
+          "type": "article",
+          "authorOrSource": "Vikipedi yazarları (Martin Gardner, Scientific American, 1970 esas alınarak)",
+          "url": "https://en.wikipedia.org/wiki/Conway%27s_Game_of_Life",
+          "description": "Gardner'ın 1970'te dünyaya tanıttığı kuralların, desenlerin ve tarihin ansiklopedik anlatımı."
+        },
+        {
+          "title": "Lenia: Biology of Artificial Life to Artificial Chemistry",
+          "type": "paper",
+          "authorOrSource": "Bert Wang-Chak Chan (Complex Systems, 2019)",
+          "url": "https://arxiv.org/abs/1812.05433",
+          "description": "Sürekli hücresel otomatları, pürüzsüz büyüme fonksiyonlarını ve soliton yapay yaşam formlarını kuran temel makale."
+        },
+        {
+          "title": "LifeWiki: Kapsamlı Desen ve Kural Ansiklopedisi",
+          "type": "tool",
+          "authorOrSource": "ConwayLife Topluluğu",
+          "url": "https://conwaylife.com/wiki/",
+          "description": "Conway Hayat Oyunu'ndaki osilatörler, uzay gemileri, tabancalar ve Turing makinelerinin devasa arşivi."
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,128 @@
+{
+  "slug": "ascii-cam",
+  "breadcrumbCode": "ASCII-CAM.RAYCASTER",
+  "category": "esoteric",
+  "backend": "canvas2d",
+  "accentColor": "#10b981",
+  "year": "2026",
+  "featured": true,
+  "sensory": {
+    "audio": "none",
+    "motion": "moderate",
+    "cognitiveLoad": "low",
+    "calmSafe": true
+  },
+  "capabilities": {
+    "webcam": true,
+    "keyboard": true,
+    "fullscreen": true
+  },
+  "tr": {
+    "title": "ASCII Kamera & Video Raycaster",
+    "subtitle": "60 FPS Monospace & Braille Karakter Dönüştürücü",
+    "pageTitle": "ASCII Kamera & Video Raycaster",
+    "h1": "ASCII KAMERA // RAYCASTER",
+    "lead": "Luminans örnekleme ve kontrast eşleme ile tarayıcıda çalışan gerçek zamanlı ASCII rasterizasyonu.",
+    "description": "Webcam görüntüsünü ve video sinyalini gerçek zamanlı BT.601 algısal parlaklık filtreleriyle monospace ASCII ve Braille karakter dizilerine dönüştüren video dönüştürücü.",
+    "badge": "ASCII OYUNCAĞI",
+    "tags": [
+      "ASCII",
+      "WebRTC",
+      "Kamera",
+      "Retro"
+    ],
+    "stats": [
+      {
+        "label": "Kare Hızı",
+        "value": "60 FPS İstemci İçi"
+      },
+      {
+        "label": "Palet",
+        "value": "Standart / Braille / Matrix"
+      },
+      {
+        "label": "Dışa Aktar",
+        "value": "Metin Panosuna Kopyala"
+      }
+    ]
+  },
+  "en": {
+    "title": "ASCII Webcam Raycaster",
+    "subtitle": "60 FPS Monospace & Braille Rasterizer",
+    "pageTitle": "ASCII Webcam & Video Raycaster",
+    "h1": "ASCII CAM // RAYCASTER",
+    "lead": "Real-time video luminance sampling and monochrome matrix rasterization in pure browser canvas.",
+    "description": "Real-time webcam and video stream converter mapping BT.601 perceptual luminance to monospace ASCII and Braille glyph arrays.",
+    "badge": "ASCII TOY",
+    "tags": [
+      "ASCII",
+      "WebRTC",
+      "Webcam",
+      "Retro"
+    ],
+    "stats": [
+      {
+        "label": "Framerate",
+        "value": "60 FPS In-Browser"
+      },
+      {
+        "label": "Palettes",
+        "value": "Standard / Braille / Matrix"
+      },
+      {
+        "label": "Export",
+        "value": "Copy Text to Clipboard"
+      }
+    ]
+  },
+  "resources": {
+    "en": {
+      "id": "ascii-cam",
+      "title": "ASCII Webcam Raycaster & Glyph Luminance",
+      "tagline": "Perceptual luminance weightings and monospace Braille glyph rasterization.",
+      "historicalContext": "Pioneered in the 1960s on teletype machines and line printers, ASCII art maps photometric brightness values to character typographical densities.",
+      "mathFormula": "Y = 0.299 R + 0.587 G + 0.114 B",
+      "algorithmSummary": "Downsamples real-time WebRTC camera streams and maps BT.601 perceptual luminance to density glyph arrays.",
+      "experiments": [
+        {
+          "label": "Braille High-Definition Matrix",
+          "instruction": "Switch Character Palette to 'Unicode Braille' and turn on Invert.",
+          "expectedResult": "Experience ultra-crisp tactile terminal portraits with inverted phosphor contrast."
+        }
+      ],
+      "resources": [
+        {
+          "title": "ITU-R BT.601 Studio Encoding Parameters",
+          "type": "rfc",
+          "authorOrSource": "International Telecommunication Union",
+          "url": "https://www.itu.int/rec/R-REC-BT.601/",
+          "description": "Global standard for digital television color luminance coefficient weights."
+        }
+      ]
+    },
+    "tr": {
+      "id": "ascii-cam",
+      "title": "ASCII Kamera Raycaster & Glif Parlaklığı",
+      "tagline": "Algısal parlaklık ağırlıkları ve monospace Braille glif rasterizasyonu.",
+      "historicalContext": "1960'larda teletip makinelerinde ve satır yazıcılarında öncülüğü yapılan ASCII sanatı, fotometrik parlaklık değerlerini karakter tipografik yoğunluklarıyla eşler.",
+      "mathFormula": "Y = 0.299 R + 0.587 G + 0.114 B",
+      "algorithmSummary": "Gerçek zamanlı WebRTC kamera akışını alt-örnekler ve BT.601 algısal parlaklığı yoğunluk glif dizilerine eşler.",
+      "experiments": [
+        {
+          "label": "Braille Yüksek Çözünürlük Matrisi",
+          "instruction": "Karakter paletini 'Unicode Braille' yapın ve Invert (Ters Çevir) düğmesine basın.",
+          "expectedResult": "Fosforlu kontrast ile ultra net dokunsal terminal portrelerini deneyimleyin."
+        }
+      ],
+      "resources": [
+        {
+          "title": "ITU-R BT.601 Studio Kodlama Parametreleri",
+          "type": "rfc",
+          "authorOrSource": "International Telecommunication Union",
+          "url": "https://www.itu.int/rec/R-REC-BT.601/",
+          "description": "Dijital televizyon renk parlaklık katsayıları küresel standardı."
+        }
+      ]
+    }
+  }
+}

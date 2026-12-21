@@ -1,0 +1,218 @@
+{
+  "slug": "double-pendulum",
+  "breadcrumbCode": "DOUBLE-PENDULUM.CHAOS",
+  "category": "physics",
+  "backend": "canvas2d",
+  "accentColor": "#00f0ff",
+  "year": "2026",
+  "featured": true,
+  "sensory": {
+    "audio": "interactive",
+    "motion": "rapid",
+    "cognitiveLoad": "low",
+    "calmSafe": false
+  },
+  "capabilities": {
+    "audio": true,
+    "keyboard": true,
+    "fullscreen": true
+  },
+  "plusMode": {
+    "hasPlus": true,
+    "unlockThreshold": 300,
+    "badge": {
+      "tr": "SÜRPRİZ! BU DENEYİN BİR PLUS MODU VAR",
+      "en": "SURPRISE! THIS EXPERIMENT HAS A PLUS MODE"
+    },
+    "title": {
+      "tr": "4 REJİMLİ KAOS DİNAMİĞİ LABORATUVARI // RK4, LYAPUNOV & POINCARÉ",
+      "en": "4-REGIME CHAOS DYNAMICS LAB // RK4, LYAPUNOV & POINCARÉ"
+    },
+    "description": {
+      "tr": "100-Sarkaçlı Lyapunov Şerit Ayrışması, Gerçek Zamanlı Faz Uzayı Poincaré Portresi, Fraktal Flip-Zamanı Havza Haritası ve Harmonik WebAudio Kaos Sonifikasyonu.",
+      "en": "100-Pendulum Lyapunov Ribbon Divergence, Real-Time Phase Space Poincaré Portrait, Fractal Flip-Time Basin Map, and Harmonic WebAudio Chaos Sonification."
+    },
+    "features": {
+      "tr": [
+        {
+          "title": "100-Sarkaç Lyapunov Şeridi",
+          "desc": "10⁻⁵ radyanlık mikro farkla başlayan 100 eşlenik sarkacın faz uzayında kelebek etkisiyle üssel ayrışması."
+        },
+        {
+          "title": "Faz Portresi & Fraktal Havza",
+          "desc": "Canlı açı-hız (θ, ω) Poincaré yörünge haritası ve ters dönme sürelerine göre taranmış interaktif başlangıç havzası."
+        },
+        {
+          "title": "Harmonik Kaos Ses Sentezi",
+          "desc": "Açısal ivmeler ve döngüsel taklalarla tetiklenen pentatonik FM çan sesleri ve dinamik filtre rezonansı."
+        }
+      ],
+      "en": [
+        {
+          "title": "100-Pendulum Lyapunov Ribbon",
+          "desc": "Exponential phase divergence of 100 coupled pendulums initialized with 10⁻⁵ radian perturbations."
+        },
+        {
+          "title": "Phase Portrait & Fractal Basin",
+          "desc": "Live (θ, ω) Poincaré trajectory mapping and interactive flip-time initial condition basin explorer."
+        },
+        {
+          "title": "Harmonic Chaos Sonification",
+          "desc": "Angular acceleration and loop-driven pentatonic FM bell synthesis with dynamic filter resonance."
+        }
+      ]
+    }
+  },
+  "tr": {
+    "title": "Lagrange Çift Sarkaç",
+    "subtitle": "Kaos Teorisi & 4. Derece Runge-Kutta",
+    "pageTitle": "Çift Sarkaç Kaos Dinamiği",
+    "h1": "ÇİFT SARKAÇ KAOS DİNAMİĞİ",
+    "lead": "Başlangıç koşullarına aşırı duyarlı 4. Derece Runge-Kutta kaotik hareket dinamiği.",
+    "description": "Nonlinear diferansiyel hareket denklemlerini RK4 sayısal entegrasyonuyla çözen, 20 sarkaçlık divergent başlangıç farkı görselleştirmesi ve fosforlu ışık izleri sunan kaos simülasyonu.",
+    "badge": "KAOS OYUNCAĞI",
+    "tags": [
+      "Kaos",
+      "Fizik",
+      "RK4",
+      "Lagrange"
+    ],
+    "stats": [
+      {
+        "label": "Entegratör",
+        "value": "4. Derece Runge-Kutta"
+      },
+      {
+        "label": "Alt Adım",
+        "value": "8 Adım / Kare"
+      },
+      {
+        "label": "Sürü Modu",
+        "value": "20 Farklı Yörünge"
+      }
+    ]
+  },
+  "en": {
+    "title": "Lagrangian Double Pendulum",
+    "subtitle": "Chaos Theory & 4th-Order Runge-Kutta",
+    "pageTitle": "Double Pendulum Chaos Dynamics",
+    "h1": "DOUBLE PENDULUM CHAOS DYNAMICS",
+    "lead": "Extreme sensitivity to initial conditions simulated via 4th-order Runge-Kutta numerical integration.",
+    "description": "Nonlinear coupled motion simulation solved via RK4 sub-stepping with 20-pendulum divergence visualization and phosphorescent trails.",
+    "badge": "CHAOS TOY",
+    "tags": [
+      "Chaos",
+      "Physics",
+      "RK4",
+      "Lagrange"
+    ],
+    "stats": [
+      {
+        "label": "Integrator",
+        "value": "4th-Order Runge-Kutta"
+      },
+      {
+        "label": "Sub-Steps",
+        "value": "8 Sub-Steps / Frame"
+      },
+      {
+        "label": "Swarm",
+        "value": "20 Divergent Orbits"
+      }
+    ]
+  },
+  "resources": {
+    "en": {
+      "id": "double-pendulum",
+      "title": "Lagrangian Double Pendulum & Chaos Theory",
+      "tagline": "Lagrange's equations of motion, Runge-Kutta 4th Order sub-stepping, and the butterfly effect.",
+      "historicalContext": "A quintessential model in nonlinear dynamics and deterministic chaos, demonstrating extreme sensitivity to initial conditions (Lyapunov exponent).",
+      "mathFormula": "\\frac{d}{dt}\\left(\\frac{\\partial L}{\\partial \\dot{\\theta}_i}\\right) - \\frac{\\partial L}{\\partial \\theta_i} = 0",
+      "algorithmSummary": "Solves coupled nonlinear second-order differential equations via 4th-Order Runge-Kutta (RK4) integration with 10 sub-steps per frame.",
+      "experiments": [
+        {
+          "label": "100-Swarm Lyapunov Divergence Ribbon",
+          "instruction": "Switch to 100-LYAPUNOV regime and observe the ethereal glowing ribbon.",
+          "expectedResult": "100 coupled pendulums differing by only 0.00002 radians stretch exponentially into an organic phase-space ribbon."
+        },
+        {
+          "label": "Real-Time Phase Space Poincaré Portrait",
+          "instruction": "Observe the bottom-right phase canvas plotting (θ₁, ω₁) in cyan and (θ₂, ω₂) in pink.",
+          "expectedResult": "Complex toroidal attractors and stroboscopic trajectory loops reveal deterministic chaos geometry."
+        },
+        {
+          "label": "Fractal Flip-Time Basin Explorer",
+          "instruction": "Open the FRACTAL BASIN regime and click any coordinate on the 80x80 initial condition map.",
+          "expectedResult": "The pendulum launches instantly into the corresponding phase trajectory with matching flip time."
+        },
+        {
+          "label": "⚡ 100-Pendulum Lyapunov Divergence Ribbon",
+          "instruction": "Unlock Plus Mode and select '100-Pendulum Lyapunov Ribbon' in the Plus Chaos Regime selector.",
+          "expectedResult": "Watch 100 coupled pendulums separated by $\\Delta\\theta_0 = 2\\times 10^{-5}$ rad stay synchronized briefly before tearing apart exponentially into a neon phase ribbon.",
+          "isPlus": true
+        },
+        {
+          "label": "⚡ Harmonic Chaos Sonification",
+          "instruction": "Switch the Plus Chaos Regime to 'Harmonic Chaos Sonification' and enable HUD Audio.",
+          "expectedResult": "Angular velocities $(\\omega_1, \\omega_2)$ and sudden arm flips modulate dual WebAudio oscillators, turning deterministic chaos into reactive polyphonic timbre.",
+          "isPlus": true
+        }
+      ],
+      "resources": [
+        {
+          "title": "Classical Mechanics: Lagrangian Formulation",
+          "type": "book",
+          "authorOrSource": "Herbert Goldstein",
+          "url": "https://en.wikipedia.org/wiki/Double_pendulum",
+          "description": "Standard derivation of generalized coordinates and kinetic/potential Lagrangian mechanics."
+        }
+      ]
+    },
+    "tr": {
+      "id": "double-pendulum",
+      "title": "Lagrange Çift Sarkaç & Kaos Teorisi",
+      "tagline": "Lagrange hareket denklemleri, 4. Derece Runge-Kutta alt adımları ve kelebek etkisi.",
+      "historicalContext": "Nonlinear dinamik ve deterministik kaosun temel modellerinden biri olup, başlangıç koşullarına aşırı hassas bağımlılığı (Lyapunov üssü) gösterir.",
+      "mathFormula": "\\frac{d}{dt}\\left(\\frac{\\partial L}{\\partial \\dot{\\theta}_i}\\right) - \\frac{\\partial L}{\\partial \\theta_i} = 0",
+      "algorithmSummary": "Kare başına 10 alt adımlı 4. Derece Runge-Kutta (RK4) sayısal entegrasyonuyla bağlı diferansiyel denklemleri çözer.",
+      "experiments": [
+        {
+          "label": "100-Sarkaçlık Lyapunov Şerit Ayrışması",
+          "instruction": "100-LYAPUNOV rejimine geçin ve parlayan fosfor şeridi izleyin.",
+          "expectedResult": "Aralarında sadece 0.00002 radyan fark olan 100 eşlenik sarkacın faz uzayında üssel olarak ayrılarak organik bir şerit oluşturduğunu görün."
+        },
+        {
+          "label": "Canlı Faz Uzayı Poincaré Portresi",
+          "instruction": "Sağ alttaki faz tuvalinde (θ₁, ω₁) camgöbeği ve (θ₂, ω₂) pembe yörüngelerini inceleyin.",
+          "expectedResult": "Toroidal çekiciler ve stroboskopik kesitler deterministik kaosun geometrik faz yapısını açığa çıkarır."
+        },
+        {
+          "label": "Fraktal Flip-Zamanı Havza Haritası",
+          "instruction": "FRAKTAL HAVZA rejimini açın ve 80x80 başlangıç koşulu haritasında herhangi bir noktaya tıklayın.",
+          "expectedResult": "Sarkaç seçilen faz açılarından başlayarak anında kaotik yörüngesine girer."
+        },
+        {
+          "label": "⚡ 100-Sarkaç Lyapunov Şerit Ayrışması",
+          "instruction": "Plus Modu açın ve '⚡ PLUS KAOS REJİMİ' menüsünden '100-Sarkaç Lyapunov Şeridi' seçeneğini etkinleştirin.",
+          "expectedResult": "Aralarında yalnızca $\\Delta\\theta_0 = 2\\times 10^{-5}$ radyan fark olan 100 sarkacın kısa süre eşzamanlı salınıp ardından üssel olarak parlak bir faz şeridine ayrıştığını izleyin.",
+          "isPlus": true
+        },
+        {
+          "label": "⚡ Harmonik Kaos Sonifikasyonu",
+          "instruction": "Plus Kaos Rejimini 'Harmonik Kaos Sonifikasyonu' yapın ve HUD üzerinden sesi açın.",
+          "expectedResult": "Açısal hızlar $(\\omega_1, \\omega_2)$ ve ani kol ters dönmeleri çift WebAudio osilatörünü modüle ederek deterministik kaosu canlı polifonik tınılara dönüştürür.",
+          "isPlus": true
+        }
+      ],
+      "resources": [
+        {
+          "title": "Klasik Mekanik: Lagrange Formülasyonu",
+          "type": "book",
+          "authorOrSource": "Herbert Goldstein",
+          "url": "https://en.wikipedia.org/wiki/Double_pendulum",
+          "description": "Genelleştirilmiş koordinatların ve Lagrangian kinetik/potansiyel mekaniğin standart türetimi."
+        }
+      ]
+    }
+  }
+}

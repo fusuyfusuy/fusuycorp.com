@@ -1,0 +1,155 @@
+{
+  "slug": "victory-proofer",
+  "breadcrumbCode": "VICTORY-PROOFER.HMAC",
+  "category": "esoteric",
+  "backend": "canvas2d",
+  "accentColor": "#ffe600",
+  "year": "2026",
+  "featured": true,
+  "sensory": {
+    "audio": "interactive",
+    "motion": "gentle",
+    "cognitiveLoad": "high",
+    "calmSafe": true
+  },
+  "capabilities": {
+    "audio": true,
+    "customPanel": true,
+    "keyboard": true,
+    "fullscreen": true
+  },
+  "tr": {
+    "title": "Victory Proofer",
+    "subtitle": "Jeton Biçimi + Özet Denetleyici",
+    "pageTitle": "Victory Proofer",
+    "h1": "VICTORY PROOFER",
+    "lead": "Jeton biçimi + HMAC-SHA256 özet denetleyicisi (öz-beyan).",
+    "description": "Subterranean Easter Egg jetonlarının biçimini ve HMAC-SHA256 özetini yerel olarak denetleyen, öz-beyana dayalı törensel zafer sertifikası üreten kasa. İmzalama anahtarı sayfa paketiyle geldiği için bu bir yazarlık kanıtı değildir.",
+    "badge": "KRİPTO KASA",
+    "tags": [
+      "HMAC",
+      "SHA256",
+      "Kriptografi",
+      "EasterEgg",
+      "SıfırJank"
+    ],
+    "stats": [
+      {
+        "label": "Algoritma",
+        "value": "HMAC-SHA256"
+      },
+      {
+        "label": "Entropi",
+        "value": "32-bit Nonce"
+      },
+      {
+        "label": "Hedef",
+        "value": "Rabbithole 2"
+      }
+    ]
+  },
+  "en": {
+    "title": "Victory Proofer",
+    "subtitle": "Token Format + Checksum Checker",
+    "pageTitle": "Victory Proofer",
+    "h1": "VICTORY PROOFER",
+    "lead": "Token format + HMAC-SHA256 checksum checker (self-reported).",
+    "description": "Locally validates the format and HMAC-SHA256 checksum of subterranean Easter Egg tokens and mints a self-reported ceremonial certificate. The signing key ships with the page bundle, so this verifies structure — never authorship.",
+    "badge": "CRYPTO VAULT",
+    "tags": [
+      "HMAC",
+      "SHA256",
+      "Cryptography",
+      "EasterEgg",
+      "ZeroJank"
+    ],
+    "stats": [
+      {
+        "label": "Algorithm",
+        "value": "HMAC-SHA256"
+      },
+      {
+        "label": "Entropy",
+        "value": "32-bit Nonce"
+      },
+      {
+        "label": "Target",
+        "value": "Rabbithole 2"
+      }
+    ]
+  },
+  "resources": {
+    "en": {
+      "id": "victory-proofer",
+      "title": "HMAC Token Checker (Self-Reported)",
+      "tagline": "Keyed-Hash Message Authentication Code (HMAC), nonces, and local checksum verification.",
+      "historicalContext": "Introduced by Bellare, Canetti, and Krawczyk in 1996 (RFC 2104), HMAC proves a message was authenticated by a holder of the shared secret key. That guarantee holds only while the key stays secret — here it is delivered inside the client bundle, so this deployment cannot authenticate anyone and the token is a self-reported keepsake.",
+      "mathFormula": "\\text{HMAC}(K, m) = H((K' \\oplus opad) \\mathbin{\\Vert} H((K' \\oplus ipad) \\mathbin{\\Vert} m))",
+      "algorithmSummary": "Parses structured victory tokens (RABBITHOLE-<TS_HEX>-<NONCE_HEX>-<SIG_HEX>), evaluates the 32-bit timestamp, and re-computes the HMAC-SHA256 checksum locally with zero server roundtrips. It validates structure and integrity against bit-flips — not authorship.",
+      "experiments": [
+        {
+          "label": "Token Format + Checksum Check",
+          "instruction": "Paste the token minted by the terminal easter egg — or hand-craft one, since the signing key ships in the page bundle.",
+          "expectedResult": "Instant breakdown showing the declared timestamp, UTC time, entropy nonce, and particle celebration. This is a self-reported keepsake, not an authorship proof."
+        },
+        {
+          "label": "Bit-Flip Detection",
+          "instruction": "Modify a single character of a token and click Verify.",
+          "expectedResult": "Immediate checksum rejection, demonstrating the avalanche property of hash functions. This catches accidental corruption — not deliberate forgery, which the leaked key makes trivial."
+        }
+      ],
+      "resources": [
+        {
+          "title": "RFC 2104: HMAC - Keyed-Hashing for Message Authentication",
+          "type": "rfc",
+          "authorOrSource": "H. Krawczyk, M. Bellare, R. Canetti (IETF, 1997)",
+          "url": "https://datatracker.ietf.org/doc/html/rfc2104",
+          "description": "The authoritative Internet standard specifying the design and security proofs of HMAC."
+        },
+        {
+          "title": "A Cypherpunk's Manifesto",
+          "type": "article",
+          "authorOrSource": "Eric Hughes (1993)",
+          "url": "https://www.activism.net/cypherpunk/manifesto.html",
+          "description": "Foundational essay on cryptography, open software, and mathematical privacy."
+        }
+      ]
+    },
+    "tr": {
+      "id": "victory-proofer",
+      "title": "HMAC Jeton Denetleyici (Öz-Beyan)",
+      "tagline": "Anahtarlı Özet İleti Kimlik Doğrulama Kodu (HMAC), nonce ve yerel özet doğrulaması.",
+      "historicalContext": "1996 yılında Bellare, Canetti ve Krawczyk tarafından tanıtılan HMAC (RFC 2104), bir iletinin paylaşılan gizli anahtara sahip biri tarafından doğrulandığını kanıtlar. Bu garanti yalnızca anahtar gizli kaldığı sürece geçerlidir — burada anahtar istemci paketinin içinde gönderilir, dolayısıyla bu kurulum kimseyi doğrulayamaz ve jeton öz-beyana dayalı bir hatıradır.",
+      "mathFormula": "\\text{HMAC}(K, m) = H((K' \\oplus opad) \\mathbin{\\Vert} H((K' \\oplus ipad) \\mathbin{\\Vert} m))",
+      "algorithmSummary": "Yapılandırılmış zafer jetonlarını (RABBITHOLE-<TS_HEX>-<NONCE_HEX>-<SIG_HEX>) ayrıştırır, 32-bit zaman damgasını hesaplar ve HMAC-SHA256 özetini sunucuya ihtiyaç duymadan yerel olarak yeniden üretir. Yapıyı ve bit kaymasına karşı bütünlüğü doğrular — yazarlığı değil.",
+      "experiments": [
+        {
+          "label": "Jeton Biçimi + Özet Denetimi",
+          "instruction": "Terminaldeki easter egg'den basılan jetonu yapıştırın — ya da kendiniz üretin; imzalama anahtarı sayfa paketinin içinde geliyor.",
+          "expectedResult": "Beyan edilen zaman damgası, UTC saati, entropi nonce değeri ve parçacık kutlaması anında dökülür. Bu öz-beyana dayalı bir hatıradır, yazarlık kanıtı değildir."
+        },
+        {
+          "label": "Bit Kayması Tespiti",
+          "instruction": "Bir jetonun tek bir karakterini değiştirip Doğrula düğmesine tıklayın.",
+          "expectedResult": "Özet fonksiyonlarının çığ etkisi (avalanche effect) sayesinde özetin anında reddedildiğini görün. Bu, kazara bozulmayı yakalar — kasıtlı sahteciliği değil; sızan anahtar onu önemsiz kılar."
+        }
+      ],
+      "resources": [
+        {
+          "title": "RFC 2104: HMAC - İleti Kimlik Doğrulaması için Anahtarlı Özetleme",
+          "type": "rfc",
+          "authorOrSource": "H. Krawczyk, M. Bellare, R. Canetti (IETF, 1997)",
+          "url": "https://datatracker.ietf.org/doc/html/rfc2104",
+          "description": "HMAC'in tasarımını ve güvenlik kanıtlarını belirleyen resmi İnternet standardı."
+        },
+        {
+          "title": "Bir Cypherpunk Manifestosu",
+          "type": "article",
+          "authorOrSource": "Eric Hughes (1993)",
+          "url": "https://www.activism.net/cypherpunk/manifesto.html",
+          "description": "Kriptografi, açık yazılım ve matematiksel mahremiyet üzerine kurucu manifesto."
+        }
+      ]
+    }
+  }
+}

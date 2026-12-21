@@ -1,0 +1,127 @@
+{
+  "slug": "delaunay-voronoi",
+  "breadcrumbCode": "DELAUNAY.VORONOI",
+  "category": "chaos",
+  "backend": "canvas2d",
+  "accentColor": "#ffe600",
+  "year": "2026",
+  "featured": true,
+  "sensory": {
+    "audio": "none",
+    "motion": "gentle",
+    "cognitiveLoad": "medium",
+    "calmSafe": true
+  },
+  "capabilities": {
+    "keyboard": true,
+    "fullscreen": true
+  },
+  "tr": {
+    "title": "Delaunay & Voronoi Mozaikleme",
+    "subtitle": "İnteraktif İkili Geometrik Ağ",
+    "pageTitle": "Delaunay ve Voronoi İkili Ağı",
+    "h1": "DELAUNAY // VORONOİ AĞI",
+    "lead": "Boş çevre çember kriteriyle hesaplanan Bowyer-Watson Delaunay ve dual Voronoi poligonları.",
+    "description": "Boş çevreleyen çember kriterini kullanan Bowyer-Watson Delaunay üçgenlemesi ve ikili Dirichlet Voronoi hücre bölünmelerini 60 FPS'te hesaplayan geometri labı.",
+    "badge": "GEOMETRİ OYUNCAĞI",
+    "tags": [
+      "Geometri",
+      "Voronoi",
+      "Delaunay",
+      "Canvas2D"
+    ],
+    "stats": [
+      {
+        "label": "Algoritma",
+        "value": "Bowyer-Watson"
+      },
+      {
+        "label": "İkili Katman",
+        "value": "Delaunay & Voronoi"
+      },
+      {
+        "label": "Düzeltme",
+        "value": "Lloyd Merkezleme"
+      }
+    ]
+  },
+  "en": {
+    "title": "Delaunay & Voronoi Tessellation",
+    "subtitle": "Interactive Dual Geometric Mesh",
+    "pageTitle": "Delaunay & Voronoi Dual Mesh",
+    "h1": "DELAUNAY // VORONOI MESH",
+    "lead": "Empty circumcircle criterion computing Bowyer-Watson Delaunay triangulation and dual Voronoi cells.",
+    "description": "Computational geometry sandbox computing Bowyer-Watson Delaunay triangulations and dual Dirichlet Voronoi cell partitions at 60 FPS.",
+    "badge": "GEOMETRY TOY",
+    "tags": [
+      "Geometry",
+      "Voronoi",
+      "Delaunay",
+      "Canvas2D"
+    ],
+    "stats": [
+      {
+        "label": "Algorithm",
+        "value": "Bowyer-Watson"
+      },
+      {
+        "label": "Dual Layer",
+        "value": "Delaunay/Voronoi"
+      },
+      {
+        "label": "Relaxation",
+        "value": "Lloyd Centroids"
+      }
+    ]
+  },
+  "resources": {
+    "en": {
+      "id": "delaunay-voronoi",
+      "title": "Delaunay Triangulation & Voronoi Duals",
+      "tagline": "Computational geometry, Bowyer-Watson empty circumcircles, and Dirichlet partitions.",
+      "historicalContext": "Boris Delaunay defined the triangulation in 1934 (maximizing minimum angles), while Georgy Voronoy formalized the dual nearest-neighbor spatial tessellation in 1908.",
+      "mathFormula": "(x - x_c)^2 + (y - y_c)^2 < R^2 \\implies \\text{In Circumcircle}",
+      "algorithmSummary": "Implements the Bowyer-Watson incremental insertion algorithm with circumcircle tests, computing dual Voronoi edges by connecting triangle circumcenters.",
+      "experiments": [
+        {
+          "label": "Lloyd Centroid Relaxation",
+          "instruction": "Add 20 sites and repeatedly click 'Lloyd Step'.",
+          "expectedResult": "Watch irregularly shaped polygons smooth out into an optimal hexagonal honeycomb lattice."
+        }
+      ],
+      "resources": [
+        {
+          "title": "Sur la sphère vide (On the Empty Sphere)",
+          "type": "paper",
+          "authorOrSource": "Boris Delaunay (Bulletin de l'Académie des Sciences de l'URSS, 1934)",
+          "url": "https://en.wikipedia.org/wiki/Delaunay_triangulation",
+          "description": "The original mathematical paper defining the empty circumcircle property."
+        }
+      ]
+    },
+    "tr": {
+      "id": "delaunay-voronoi",
+      "title": "Delaunay Üçgenlemesi & Voronoi İkilleri",
+      "tagline": "Hesaplamalı geometri, Bowyer-Watson boş çevreleyen çemberler ve Dirichlet bölüntüleri.",
+      "historicalContext": "Boris Delaunay 1934'te üçgenlemeyi tanımlarken, Georgy Voronoy 1908'de en yakın komşu uzamsal mozaiklemesini formüle etmiştir.",
+      "mathFormula": "(x - x_c)^2 + (y - y_c)^2 < R^2 \\implies \\text{Çember İçinde}",
+      "algorithmSummary": "Bowyer-Watson artımlı ekleme algoritmasını çember testleriyle uygular ve üçgen merkezlerini birleştirerek Voronoi kenarlarını çizer.",
+      "experiments": [
+        {
+          "label": "Lloyd Merkez Düzeltmesi",
+          "instruction": "20 yeni nokta ekleyin ve art arda 'Lloyd Step'e basın.",
+          "expectedResult": "Düzensiz poligonların pürüzsüzleşip optimal bir altıgen bal peteği ağına dönüştüğünü görün."
+        }
+      ],
+      "resources": [
+        {
+          "title": "Sur la sphère vide (Boş Küre Üzerine)",
+          "type": "paper",
+          "authorOrSource": "Boris Delaunay (1934)",
+          "url": "https://en.wikipedia.org/wiki/Delaunay_triangulation",
+          "description": "Boş çevreleyen çember özelliğini tanımlayan orijinal matematik makalesi."
+        }
+      ]
+    }
+  }
+}

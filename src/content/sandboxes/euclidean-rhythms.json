@@ -1,0 +1,128 @@
+{
+  "slug": "euclidean-rhythms",
+  "breadcrumbCode": "EUCLIDEAN.RHYTHMS",
+  "category": "audio",
+  "backend": "canvas2d",
+  "accentColor": "#a3e635",
+  "year": "2026",
+  "featured": true,
+  "sensory": {
+    "audio": "synth",
+    "motion": "gentle",
+    "cognitiveLoad": "medium",
+    "calmSafe": true
+  },
+  "capabilities": {
+    "audio": true,
+    "keyboard": true,
+    "fullscreen": true
+  },
+  "tr": {
+    "title": "Öklid Poliritim Çarkı",
+    "subtitle": "Bjorklund Dağılım Algoritması ile Dünya Ritimleri",
+    "pageTitle": "Öklid Poliritim Çarkı",
+    "h1": "ÖKLİD POLİRİTİM ÇARKI",
+    "lead": "Antik Öklid algoritması E(k, n) ile üretilen geleneksel dünya poliritimleri.",
+    "description": "Nükleer fizik zamanlama algoritmasını geleneksel dünya müzik ritimlerine dönüştüren, 4 eşmerkezli poliritmik halka sekanslayıcısı ve WebAudio perküsyon sentezi.",
+    "badge": "RİTİM OYUNCAĞI",
+    "tags": [
+      "Ritim",
+      "Öklid",
+      "WebAudio",
+      "Poliritim"
+    ],
+    "stats": [
+      {
+        "label": "Halkalar",
+        "value": "4 Eşmerkezli Kanal"
+      },
+      {
+        "label": "Algoritma",
+        "value": "Bjorklund E(k,n)"
+      },
+      {
+        "label": "Sentez",
+        "value": "Analog Perküsyon"
+      }
+    ]
+  },
+  "en": {
+    "title": "Euclidean Polyrhythm Wheel",
+    "subtitle": "Bjorklund Distribution of World Rhythms",
+    "pageTitle": "Euclidean Polyrhythm Wheel",
+    "h1": "EUCLIDEAN POLYRHYTHM WHEEL",
+    "lead": "Ancient Euclidean algorithm E(k, n) distributing hit pulses evenly across polyrhythmic rings.",
+    "description": "Nuclear physics timing algorithm generating traditional world musical polyrhythms across 4 concentric tracks with WebAudio percussion.",
+    "badge": "RHYTHM TOY",
+    "tags": [
+      "Polyrhythm",
+      "Euclidean",
+      "WebAudio",
+      "MusicTheory"
+    ],
+    "stats": [
+      {
+        "label": "Tracks",
+        "value": "4 Concentric Rings"
+      },
+      {
+        "label": "Algorithm",
+        "value": "Bjorklund E(k,n)"
+      },
+      {
+        "label": "Synthesis",
+        "value": "Analog Drum Voices"
+      }
+    ]
+  },
+  "resources": {
+    "en": {
+      "id": "euclidean-rhythms",
+      "title": "Bjorklund's Euclidean Polyrhythms",
+      "tagline": "Nuclear physics timing algorithms generating world traditional musical rhythms.",
+      "historicalContext": "E. Bjorklund developed the algorithm in 2003 for neutron spallation timing at nuclear reactors. Godfried Toussaint discovered in 2005 that it generated almost all traditional world rhythms.",
+      "mathFormula": "E(k, n) = \\text{Bjorklund}(k \\text{ pulses}, n \\text{ steps})",
+      "algorithmSummary": "Evenly distributes `k` pulses over `n` time slots using repeated Euclidean remainder division.",
+      "experiments": [
+        {
+          "label": "Cuban Tresillo vs Bossa Nova",
+          "instruction": "Set KICK to E(3, 8) (3 Hits / 8 Steps) and SNARE to E(5, 16).",
+          "expectedResult": "Hear the polyrhythmic syncopation of Afro-Cuban and Brazilian samba grooves."
+        }
+      ],
+      "resources": [
+        {
+          "title": "The Euclidean Algorithm Generates Traditional Musical Rhythms",
+          "type": "paper",
+          "authorOrSource": "Godfried Toussaint (McGill University, 2005)",
+          "url": "https://cgm.cs.mcgill.ca/~godfried/publications/banff.pdf",
+          "description": "The seminal ethnomusicological paper connecting Euclid's algorithm to world music."
+        }
+      ]
+    },
+    "tr": {
+      "id": "euclidean-rhythms",
+      "title": "Bjorklund Öklid Poliritimleri",
+      "tagline": "Geleneksel dünya müzik ritimlerini üreten nükleer fizik zamanlama algoritmaları.",
+      "historicalContext": "E. Bjorklund bu algoritmayı 2003 yılında nükleer reaktörlerdeki nötron spallasyon zamanlaması için geliştirdi. Godfried Toussaint ise 2005'te bu algoritmanın neredeyse tüm geleneksel dünya ritimlerini ürettiğini keşfetti.",
+      "mathFormula": "E(k, n) = \\text{Bjorklund}(k \\text{ vuruş}, n \\text{ adım})",
+      "algorithmSummary": "k adet vuruşu n zaman dilimine tekrarlı Öklid kalan bölme algoritmasıyla eşit olarak dağıtır.",
+      "experiments": [
+        {
+          "label": "Küba Tresillo vs Bossa Nova",
+          "instruction": "KICK'i E(3, 8) (3 Vuruş / 8 Adım) ve SNARE'i E(5, 16) olarak ayarlayın.",
+          "expectedResult": "Afro-Küba ve Brezilya samba ritimlerinin poliritmik senkopunu dinleyin."
+        }
+      ],
+      "resources": [
+        {
+          "title": "The Euclidean Algorithm Generates Traditional Musical Rhythms",
+          "type": "paper",
+          "authorOrSource": "Godfried Toussaint (McGill University, 2005)",
+          "url": "https://cgm.cs.mcgill.ca/~godfried/publications/banff.pdf",
+          "description": "Öklid algoritmasını dünya müziğine bağlayan öncü etnomüzikoloji makalesi."
+        }
+      ]
+    }
+  }
+}

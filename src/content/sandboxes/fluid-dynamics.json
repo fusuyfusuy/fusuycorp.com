@@ -1,0 +1,199 @@
+{
+  "slug": "fluid-dynamics",
+  "breadcrumbCode": "FLUID-DYNAMICS.EULER",
+  "category": "physics",
+  "backend": "canvas2d",
+  "accentColor": "#ff2a85",
+  "year": "2026",
+  "featured": true,
+  "sensory": {
+    "audio": "none",
+    "motion": "gentle",
+    "cognitiveLoad": "low",
+    "calmSafe": true
+  },
+  "capabilities": {
+    "keyboard": true,
+    "fullscreen": true
+  },
+  "plusMode": {
+    "hasPlus": true,
+    "unlockThreshold": 300,
+    "badge": {
+      "tr": "SÜRPRİZ! BU DENEYİN BİR PLUS MODU VAR",
+      "en": "SURPRISE! THIS EXPERIMENT HAS A PLUS MODE"
+    },
+    "title": {
+      "tr": "HİPER-VİSKOZ GİRDAP FIRTINASI",
+      "en": "HYPER-VISCOUS VORTEX STORM"
+    },
+    "description": {
+      "tr": "128x128 ultra ince Euler ızgarası, 4-köşe boya fıskiyesi ve girdap sınırlama fiziği.",
+      "en": "128x128 ultra-dense Eulerian grid, 4-corner dye fountains, and vorticity confinement."
+    },
+    "features": {
+      "tr": [
+        {
+          "title": "128x128 Izgara",
+          "desc": "Standart ızgaranın 4 katı çözünürlük."
+        },
+        {
+          "title": "4-Renk Boya Fıskiyesi",
+          "desc": "Sürekli boya enjekte eden dinamik nozüller."
+        },
+        {
+          "title": "Girdap Sınırlama",
+          "desc": "Küçük ölçekli türbülansı koruyan fizik motoru."
+        }
+      ],
+      "en": [
+        {
+          "title": "128x128 Resolution",
+          "desc": "4x resolution of the standard grid."
+        },
+        {
+          "title": "4-Dye Fountains",
+          "desc": "Continuous multi-color pigment injectors."
+        },
+        {
+          "title": "Vorticity Confinement",
+          "desc": "Physics maintaining fine-scale swirl details."
+        }
+      ]
+    }
+  },
+  "tr": {
+    "title": "Euler Akışkanlar Dinamiği",
+    "subtitle": "Jos Stam Navier-Stokes Hız & Boya Simülasyonu",
+    "pageTitle": "Eulerian Akışkan Dinamiği",
+    "h1": "EULERİAN AKIŞKAN DİNAMİĞİ",
+    "lead": "Float32Array bellek tamponlarında Navier-Stokes momentum adveksiyonu ve difüzyon.",
+    "description": "Jos Stam'ın kararlı akışkanlar algoritması ile gerçek zamanlı 2D sıkıştırılamaz Navier-Stokes momentum denklemlerini çözen neon boya girdap mikseri.",
+    "badge": "AKIŞKAN OYUNCAĞI",
+    "tags": [
+      "Akışkanlar",
+      "NavierStokes",
+      "Fizik",
+      "JosStam"
+    ],
+    "stats": [
+      {
+        "label": "Izgara",
+        "value": "72x72 Euler"
+      },
+      {
+        "label": "Çözücü",
+        "value": "Yarı-Lagrangian Adveksiyon"
+      },
+      {
+        "label": "Hafıza",
+        "value": "Contiguous Float32Array"
+      }
+    ]
+  },
+  "en": {
+    "title": "Eulerian Fluid Dynamics",
+    "subtitle": "Jos Stam Navier-Stokes Velocity & Dye Solver",
+    "pageTitle": "Eulerian Fluid Dynamics",
+    "h1": "EULERIAN FLUID DYNAMICS",
+    "lead": "Navier-Stokes momentum conservation and dye diffusion calculated in typed Float32Array buffers.",
+    "description": "Real-time 2D incompressible Navier-Stokes fluid velocity grid simulation with semi-Lagrangian advection and neon dye mixing.",
+    "badge": "FLUID TOY",
+    "tags": [
+      "Fluids",
+      "NavierStokes",
+      "Physics",
+      "JosStam"
+    ],
+    "stats": [
+      {
+        "label": "Grid",
+        "value": "72x72 Eulerian"
+      },
+      {
+        "label": "Solver",
+        "value": "Semi-Lagrangian Advection"
+      },
+      {
+        "label": "Memory",
+        "value": "Contiguous Float32Array"
+      }
+    ]
+  },
+  "resources": {
+    "en": {
+      "id": "fluid-dynamics",
+      "title": "Eulerian Fluid Dynamics & Jos Stam Solver",
+      "tagline": "Incompressible Navier-Stokes momentum equations and Stable Fluids semi-Lagrangian advection.",
+      "historicalContext": "Published by Jos Stam at ACM SIGGRAPH 1999, 'Stable Fluids' revolutionized real-time computer graphics by introducing unconditionally stable semi-Lagrangian advection.",
+      "mathFormula": "\\frac{\\partial \\mathbf{u}}{\\partial t} = -(\\mathbf{u} \\cdot \\nabla)\\mathbf{u} + \\nu \\nabla^2 \\mathbf{u} - \\frac{1}{\\rho}\\nabla p + \\mathbf{f}, \\quad \\nabla \\cdot \\mathbf{u} = 0",
+      "algorithmSummary": "Solves velocity diffusion, semi-Lagrangian back-tracing advection, and Gauss-Seidel pressure Poisson projection on a 72x72 Eulerian grid.",
+      "experiments": [
+        {
+          "label": "Vortex Karman Street",
+          "instruction": "Set Viscosity low and drag continuous fast circular strokes in the center.",
+          "expectedResult": "Watch turbulent counter-rotating vortex eddies swirl and mix colored dye plumes."
+        },
+        {
+          "label": "Plus-Mode Dye Fountain Storm",
+          "instruction": "In '⚡ PLUS' mode, let the 4-corner rotating dye fountains run and drag slow spirals through the center.",
+          "expectedResult": "Four autonomous pigment nozzles orbit dye into the tank while your strokes fold it into long-lived vortex filaments.",
+          "isPlus": true
+        }
+      ],
+      "resources": [
+        {
+          "title": "Stable Fluids",
+          "type": "paper",
+          "authorOrSource": "Jos Stam (ACM SIGGRAPH 1999)",
+          "url": "https://www.dgp.toronto.edu/public_user/stam/reality/Research/pdf/ns.pdf",
+          "description": "The landmark paper that made real-time fluid simulation stable at any time step."
+        },
+        {
+          "title": "Real-Time Fluid Dynamics for Games",
+          "type": "article",
+          "authorOrSource": "Jos Stam (GDC 2003)",
+          "url": "https://www.dgp.toronto.edu/public_user/stam/reality/Research/pdf/GDC03.pdf",
+          "description": "Practical implementation guide with C code for grid-based fluid solvers."
+        }
+      ]
+    },
+    "tr": {
+      "id": "fluid-dynamics",
+      "title": "Euler Akışkanlar Dinamiği & Jos Stam Çözücüsü",
+      "tagline": "Sıkıştırılamaz Navier-Stokes momentum denklemleri ve kararlı yarı-Lagrangian adveksiyon.",
+      "historicalContext": "Jos Stam tarafından ACM SIGGRAPH 1999'da yayınlanan 'Stable Fluids' makalesi, koşulsuz kararlı yarı-Lagrangian adveksiyonu tanıtarak gerçek zamanlı bilgisayar grafiklerinde devrim yarattı.",
+      "mathFormula": "\\frac{\\partial \\mathbf{u}}{\\partial t} = -(\\mathbf{u} \\cdot \\nabla)\\mathbf{u} + \\nu \\nabla^2 \\mathbf{u} - \\frac{1}{\\rho}\\nabla p + \\mathbf{f}, \\quad \\nabla \\cdot \\mathbf{u} = 0",
+      "algorithmSummary": "72x72 Euler ızgarasında hız difüzyonunu, yarı-Lagrangian geriye izleme adveksiyonunu ve Gauss-Seidel basınç Poisson izdüşümünü çözer.",
+      "experiments": [
+        {
+          "label": "Karman Girdap Sokağı",
+          "instruction": "Viskoziteyi düşürün ve merkezde hızlı dairesel fırça darbeleri çekin.",
+          "expectedResult": "Zıt yönlü girdapların dönüp renkli boya dumanlarını karıştırdığını izleyin."
+        },
+        {
+          "label": "Plus-Modu Boya Fıskiye Fırtınası",
+          "instruction": "'⚡ PLUS' modunda 4 köşedeki döner boya fıskiyelerini çalıştırın ve merkezden yavaş spiraller çizin.",
+          "expectedResult": "Dört otonom pigment nozülü tanka boya basarken sizin darbeleriniz uzun ömürlü girdap lifleri oluşturur.",
+          "isPlus": true
+        }
+      ],
+      "resources": [
+        {
+          "title": "Stable Fluids",
+          "type": "paper",
+          "authorOrSource": "Jos Stam (ACM SIGGRAPH 1999)",
+          "url": "https://www.dgp.toronto.edu/public_user/stam/reality/Research/pdf/ns.pdf",
+          "description": "Gerçek zamanlı akışkan simülasyonunu her zaman adımında kararlı kılan dönüm noktası makale."
+        },
+        {
+          "title": "Real-Time Fluid Dynamics for Games (Oyunlar İçin Gerçek Zamanlı Akışkanlar)",
+          "type": "article",
+          "authorOrSource": "Jos Stam (GDC 2003)",
+          "url": "https://www.dgp.toronto.edu/public_user/stam/reality/Research/pdf/GDC03.pdf",
+          "description": "Izgara tabanlı akışkan çözücüler için C kaynak kodu içeren pratik uygulama rehberi."
+        }
+      ]
+    }
+  }
+}

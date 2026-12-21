@@ -1,0 +1,127 @@
+{
+  "slug": "sandpile",
+  "breadcrumbCode": "SANDPILE.ABELIAN",
+  "category": "automata",
+  "backend": "canvas2d",
+  "accentColor": "#ffe600",
+  "year": "2026",
+  "featured": true,
+  "sensory": {
+    "audio": "none",
+    "motion": "gentle",
+    "cognitiveLoad": "low",
+    "calmSafe": true
+  },
+  "capabilities": {
+    "keyboard": true,
+    "fullscreen": true
+  },
+  "tr": {
+    "title": "Abelian Kum Yığını Çığı",
+    "subtitle": "Öz-Örgütlü Kritiklik & Fraktal Çemberler",
+    "pageTitle": "Abelian Kum Yığını",
+    "h1": "ABELIAN KUM YIĞINI",
+    "lead": "Bak-Tang-Wiesenfeld öz-örgütlü kritiklik ve güç yasası fraktal çığ dağılımı.",
+    "description": "Bak-Tang-Wiesenfeld Abelian kum yığını modelini simüle eden, 1/f güç yasası çığ dağılımları ve kendiliğinden oluşan Apollonian fraktal çemberleri üreten fizik labı.",
+    "badge": "FRAKTAL OYUNCAĞI",
+    "tags": [
+      "KumYığını",
+      "Fraktal",
+      "Kritiklik",
+      "Matematik"
+    ],
+    "stats": [
+      {
+        "label": "Lattice",
+        "value": "140x140 Izgara"
+      },
+      {
+        "label": "Çığ Kapasitesi",
+        "value": "100.000+ Tane"
+      },
+      {
+        "label": "Model",
+        "value": "Bak-Tang-Wiesenfeld (SOC)"
+      }
+    ]
+  },
+  "en": {
+    "title": "Abelian Sandpile Avalanche",
+    "subtitle": "Self-Organized Criticality & Fractal Gaskets",
+    "pageTitle": "Abelian Sandpile Model",
+    "h1": "ABELIAN SANDPILE MODEL",
+    "lead": "Bak-Tang-Wiesenfeld self-organized criticality exhibiting power-law fractal avalanche distributions.",
+    "description": "Bak-Tang-Wiesenfeld Abelian sandpile model showing self-organized criticality (SOC) and spontaneous Apollonian fractal formation.",
+    "badge": "FRACTAL TOY",
+    "tags": [
+      "Sandpile",
+      "Fractal",
+      "Criticality",
+      "Math"
+    ],
+    "stats": [
+      {
+        "label": "Lattice",
+        "value": "140x140 Grid"
+      },
+      {
+        "label": "Avalanche Cap",
+        "value": "100k+ Grains"
+      },
+      {
+        "label": "Model",
+        "value": "Bak-Tang-Wiesenfeld (SOC)"
+      }
+    ]
+  },
+  "resources": {
+    "en": {
+      "id": "sandpile",
+      "title": "Bak-Tang-Wiesenfeld Abelian Sandpile",
+      "tagline": "Self-organized criticality, 1/f power-law avalanches, and Apollonian fractal gaskets.",
+      "historicalContext": "Introduced by physicists Per Bak, Chao Tang, and Kurt Wiesenfeld in 1987 as the foundational model of Self-Organized Criticality (SOC).",
+      "mathFormula": "z(x, y) \\ge 4 \\implies z(x,y) \\leftarrow z(x,y) - 4, \\quad z(\\text{neighbors}) \\leftarrow z(\\text{neighbors}) + 1",
+      "algorithmSummary": "Iteratively relaxes grid cells with 4 or more grains by distributing to 4 orthogonal neighbors until the lattice reaches a sub-critical equilibrium.",
+      "experiments": [
+        {
+          "label": "Apollonian Circle Emergence",
+          "instruction": "Select '⏳ DROP AT CENTER' and click '💥 +10K GRAINS' to observe toppling cascades.",
+          "expectedResult": "Observe the spontaneous formation of self-similar fractal circular patterns and Sierpinski triangles."
+        }
+      ],
+      "resources": [
+        {
+          "title": "Self-Organized Criticality: An Explanation of 1/f Noise",
+          "type": "paper",
+          "authorOrSource": "Per Bak, Chao Tang, Kurt Wiesenfeld (Physical Review Letters, 1987)",
+          "url": "https://journals.aps.org/prl/abstract/10.1103/PhysRevLett.59.381",
+          "description": "The landmark paper introducing self-organized criticality in statistical physics."
+        }
+      ]
+    },
+    "tr": {
+      "id": "sandpile",
+      "title": "Bak-Tang-Wiesenfeld Abelian Kum Yığını",
+      "tagline": "Öz-örgütlü kritiklik, 1/f güç yasası çığları ve Apollonian fraktal desenleri.",
+      "historicalContext": "Fizikçiler Per Bak, Chao Tang ve Kurt Wiesenfeld tarafından 1987'de Öz-Örgütlü Kritikliğin (SOC) temel modeli olarak ortaya atılmıştır.",
+      "mathFormula": "z(x, y) \\ge 4 \\implies z(x,y) \\leftarrow z(x,y) - 4, \\quad z(\\text{neighbors}) \\leftarrow z(\\text{neighbors}) + 1",
+      "algorithmSummary": "4 veya daha fazla kum tanesi olan hücreleri, ızgara alt kritik dengeye ulaşana kadar 4 dik komşuya dağıtarak rahatlatır.",
+      "experiments": [
+        {
+          "label": "Apollonian Çember Belirişi",
+          "instruction": "'⏳ MERKEZE DÖK' modunu seçin ve '💥 +10K GRAINS' düğmesine tıklayarak çığ dinamiklerini gözlemleyin.",
+          "expectedResult": "Kendiliğinden oluşan fraktal çembersel desenleri ve Sierpinski üçgenlerini izleyin."
+        }
+      ],
+      "resources": [
+        {
+          "title": "Self-Organized Criticality: An Explanation of 1/f Noise",
+          "type": "paper",
+          "authorOrSource": "Per Bak, Chao Tang, Kurt Wiesenfeld (Physical Review Letters, 1987)",
+          "url": "https://journals.aps.org/prl/abstract/10.1103/PhysRevLett.59.381",
+          "description": "İstatistiksel fizikte öz-örgütlü kritikliği tanıtan çığır açıcı makale."
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,163 @@
+---
+import { getCollection } from 'astro:content';
+import katex from 'katex';
+import 'katex/dist/katex.min.css';
+import BaseLayout from '../../../shell/BaseLayout.astro';
+import SandboxStage from '../../../components/SandboxStage.astro';
+import { SITE } from '../../../config';
+import { DEFAULT_LOCALE, LOCALES, localePath, type Locale } from '../../../i18n/locale';
+import { SANDBOX_COPY } from '../../../i18n/sandboxes';
+import { SANDBOX_SLUGS } from '../../../sandboxes/constants';
+import type { SandboxManifest } from '../../../sandboxes/engine/types';
+
+export async function getStaticPaths() {
+  const slugOrder = new Map<string, number>(SANDBOX_SLUGS.map((s, i) => [s, i]));
+  const all = (await getCollection('sandboxes'))
+    .map((e) => e.data)
+    .sort((a, b) => (slugOrder.get(a.slug) ?? 999) - (slugOrder.get(b.slug) ?? 999));
+
+  const paths = [];
+  for (const locale of LOCALES) {
+    for (let i = 0; i < all.length; i++) {
+      const lab = all[i];
+      paths.push({
+        params: {
+          locale: locale === DEFAULT_LOCALE ? undefined : locale,
+          slug: lab.slug,
+        },
+        props: {
+          locale,
+          lab,
+          prev: i > 0 ? all[i - 1] : null,
+          next: i < all.length - 1 ? all[i + 1] : null,
+        },
+      });
+    }
+  }
+  return paths;
+}
+
+const { locale, lab, prev, next } = Astro.props;
+const loc = locale as Locale;
+const t = SANDBOX_COPY[loc];
+const copy = lab[loc];
+const res = lab.resources[loc];
+const href = (p: string) => localePath(loc, p);
+
+let formulaHtml = '';
+if (res?.mathFormula) {
+  try {
+    formulaHtml = katex.renderToString(res.mathFormula, { displayMode: true, throwOnError: false });
+  } catch {
+    formulaHtml = '';
+  }
+}
+
+const schema = {
+  '@context': 'https://schema.org',
+  '@type': 'WebApplication',
+  name: copy.title,
+  description: copy.description,
+  applicationCategory: 'EducationalApplication',
+  operatingSystem: 'Web Browser',
+  url: `${SITE.origin}${href(`/sandboxes/${lab.slug}`)}`,
+};
+---
+
+<BaseLayout
+  locale={loc}
+  path={`/sandboxes/${lab.slug}`}
+  page="sandbox-stage"
+  title={`${copy.pageTitle} — ${SITE.name}`}
+  description={copy.description}
+  schema={schema}
+>
+  <article class="c-lab-page" data-world="arcade-vapor" data-cat={lab.category}>
+    <span class="c-orn c-orn--1" aria-hidden="true"></span>
+    <header class="c-lab-page__head">
+      <nav class="c-crumb" aria-label={t.back}>
+        <a class="c-crumb__link" href={href('/sandboxes')}>← {t.back}</a>
+      </nav>
+      <p class="c-lab-page__kicker">
+        <span class="c-lab-page__code">{lab.breadcrumbCode}</span>
+        <span class="c-lab-page__cat">{t.categories[lab.category as keyof typeof t.categories]}</span>
+        <span class="c-lab-page__backend">{lab.backend}</span>
+      </p>
+      <h1 class="c-lab-page__title">{copy.title}</h1>
+      <p class="c-lab-page__lead">{copy.lead}</p>
+      {copy.tags.length > 0 && (
+        <ul class="c-tags">
+          {copy.tags.map((tag: string) => (
+            <li class="c-tag">{tag}</li>
+          ))}
+        </ul>
+      )}
+    </header>
+
+    <section class="c-lab-page__stage" aria-label={copy.title}>
+      <SandboxStage manifest={lab as unknown as SandboxManifest} locale={loc} />
+    </section>
+
+    {res && (
+      <details class="c-learn">
+        <summary class="c-learn__summary">{t.learnTitle}</summary>
+        <div class="c-learn__body c-prose">
+          <h2>{t.coreMechanism}</h2>
+          <p>{res.algorithmSummary}</p>
+          {formulaHtml && (
+            <div class="c-learn__formula">
+              <h3>{t.formula}</h3>
+              <div set:html={formulaHtml} />
+            </div>
+          )}
+          <h2>{t.historicalContext}</h2>
+          <p>{res.historicalContext}</p>
+          {res.experiments.length > 0 && (
+            <>
+              <h2>{t.experiments}</h2>
+              <ol>
+                {res.experiments.map((ex: { label: string; instruction: string; expectedResult?: string }) => (
+                  <li>
+                    <strong>{ex.label}:</strong> {ex.instruction}
+                    {ex.expectedResult ? ` — ${ex.expectedResult}` : ''}
+                  </li>
+                ))}
+              </ol>
+            </>
+          )}
+          {res.resources.length > 0 && (
+            <>
+              <h2>{t.references}</h2>
+              <ul>
+                {res.resources.map((r: { title: string; authorOrSource?: string; url: string; description: string }) => (
+                  <li>
+                    <a href={r.url} rel="noopener noreferrer">
+                      {r.title}
+                    </a>
+                    {r.authorOrSource ? ` — ${r.authorOrSource}` : ''}: {r.description}
+                  </li>
+                ))}
+              </ul>
+            </>
+          )}
+        </div>
+      </details>
+    )}
+
+    <nav class="c-pager" aria-label={t.title}>
+      {prev && (
+        <a class="c-pager__link c-pager__link--prev" href={href(`/sandboxes/${prev.slug}`)}>
+          <span class="c-pager__label">{t.prev}</span>
+          <span class="c-pager__title">{prev[loc].title}</span>
+        </a>
+      )}
+      {next && (
+        <a class="c-pager__link c-pager__link--next" href={href(`/sandboxes/${next.slug}`)}>
+          <span class="c-pager__label">{t.next}</span>
+          <span class="c-pager__title">{next[loc].title}</span>
+        </a>
+      )}
+    </nav>
+    <span class="c-orn c-orn--2" aria-hidden="true"></span>
+  </article>
+</BaseLayout>

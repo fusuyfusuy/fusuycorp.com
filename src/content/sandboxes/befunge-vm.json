@@ -1,0 +1,129 @@
+{
+  "slug": "befunge-vm",
+  "breadcrumbCode": "BEFUNGE-93.VM",
+  "category": "esoteric",
+  "backend": "canvas2d",
+  "accentColor": "#00f0ff",
+  "year": "2026",
+  "featured": true,
+  "sensory": {
+    "audio": "interactive",
+    "motion": "gentle",
+    "cognitiveLoad": "high",
+    "calmSafe": false
+  },
+  "capabilities": {
+    "audio": true,
+    "customPanel": true,
+    "keyboard": true,
+    "fullscreen": true
+  },
+  "tr": {
+    "title": "Befunge-93 2D Mekânsal VM",
+    "subtitle": "Kendi Kodunu Değiştiren Izgara Bilgisayar",
+    "pageTitle": "Befunge-93 2D Sanal Makine",
+    "h1": "BEFUNGE-93 2D SANAL MAKİNE",
+    "lead": "Chris Pressey'nin 1993 2D torus ızgara komut göstericisi ve yığın mimarisi.",
+    "description": "80x25 toroidal ızgara üzerinde 4 yöne hareket eden komut imleci, yığıt metrikleri ve çalışma anında kendi kodunu değiştiren 'p'/'g' bellekli ezoterik sanal makine.",
+    "badge": "EZOTERİK OYUNCAK",
+    "tags": [
+      "Ezoterik",
+      "SanalMakine",
+      "Befunge",
+      "Hesaplama"
+    ],
+    "stats": [
+      {
+        "label": "Izgara Boyutu",
+        "value": "80x25 Torus"
+      },
+      {
+        "label": "Komut Seti",
+        "value": "Befunge-93"
+      },
+      {
+        "label": "Bellek",
+        "value": "Kendi Kodunu Değiştiren"
+      }
+    ]
+  },
+  "en": {
+    "title": "Befunge-93 2D Spatial VM",
+    "subtitle": "Self-Modifying Grid Computer",
+    "pageTitle": "Befunge-93 2D Virtual Machine",
+    "h1": "BEFUNGE-93 2D VM",
+    "lead": "Chris Pressey's 1993 2D toroidal instruction pointer grid and stack-based esoteric VM.",
+    "description": "A 2D esoteric programming virtual machine on an 80x25 toroidal grid with instruction pointer routing, stack metrics, and live self-modification.",
+    "badge": "ESOLANG TOY",
+    "tags": [
+      "Esolang",
+      "VirtualMachine",
+      "Befunge",
+      "Computing"
+    ],
+    "stats": [
+      {
+        "label": "Grid Size",
+        "value": "80x25 Torus"
+      },
+      {
+        "label": "Instruction Set",
+        "value": "Befunge-93"
+      },
+      {
+        "label": "Memory",
+        "value": "Self-Modifying"
+      }
+    ]
+  },
+  "resources": {
+    "en": {
+      "id": "befunge-vm",
+      "title": "Befunge-93 2D Self-Modifying Grid Virtual Machine",
+      "tagline": "Toroidal 2D spatial instruction matrix, self-modifying 'p'/'g' memory, and esoteric computation.",
+      "historicalContext": "Invented by Chris Pressey in 1993 with the explicit goal of creating a language as difficult to compile as possible by introducing a 2-dimensional instruction pointer and self-modifying code.",
+      "mathFormula": "\\text{IP}_{t+1} = (\\text{IP}_t + \\vec{v}) \\bmod (80, 25), \\quad \\text{Memory}(y, x) \\leftarrow v \\; \\text{via} \\; 'p'",
+      "algorithmSummary": "An 80x25 toroidal grid where the instruction pointer navigates four cardinal directions, pushing and popping from a LIFO stack, while using 'g' (get) and 'p' (put) to dynamically rewrite its own byte grid during execution.",
+      "experiments": [
+        {
+          "label": "Self-Replicating Quine",
+          "instruction": "Select '02. Quine' and press '▶ RUN' at 300 Hz.",
+          "expectedResult": "Watch the instruction pointer read its own grid coordinates using 'g' and echo its exact source code into the STDOUT tape."
+        }
+      ],
+      "resources": [
+        {
+          "title": "Befunge-93 Language Specification",
+          "type": "paper",
+          "authorOrSource": "Chris Pressey (Cat's Eye Technologies, 1993)",
+          "url": "https://catseye.tc/view/befunge-93/doc/Befunge-93.markdown",
+          "description": "Original specification and instruction set architecture for the 2D Befunge virtual machine."
+        }
+      ]
+    },
+    "tr": {
+      "id": "befunge-vm",
+      "title": "Befunge-93 2D Kendi Kodunu Değiştiren Sanal Makine",
+      "tagline": "Toroidal 2D komut matrisi, self-modifying 'p'/'g' bellek modeli ve ezoterik hesaplama.",
+      "historicalContext": "1993 yılında Chris Pressey tarafından, 2 boyutlu bir komut imleci ve kendi kendini değiştiren kod mekanikleriyle derlenmesi en zor dili tasarlamak amacıyla icat edildi.",
+      "mathFormula": "\\text{IP}_{t+1} = (\\text{IP}_t + \\vec{v}) \\bmod (80, 25), \\quad \\text{Bellek}(y, x) \\leftarrow v \\; \\text{('p' komutu ile)}",
+      "algorithmSummary": "Komut imlecinin 4 yönde gezindiği, yığıt (stack) üzerinde işlemler yaptığı ve 'g' (oku) ile 'p' (yaz) komutlarıyla çalışma anında kendi kaynak kodunu değiştirdiği 80x25 toroidal sanal makine.",
+      "experiments": [
+        {
+          "label": "Kendi Kodunu Basan Quine",
+          "instruction": "'02. Quine' seçin ve 300 Hz hızda '▶ RUN' butonuna basın.",
+          "expectedResult": "Komut imlecinin 'g' ile kendi ızgara koordinatlarını okuyup kaynak kodunu eksiksiz STDOUT çıkışına bastığını görün."
+        }
+      ],
+      "resources": [
+        {
+          "title": "Befunge-93 Dil Spesifikasyonu",
+          "type": "paper",
+          "authorOrSource": "Chris Pressey (Cat's Eye Technologies, 1993)",
+          "url": "https://catseye.tc/view/befunge-93/doc/Befunge-93.markdown",
+          "description": "Befunge sanal makinesinin orijinal mimari spesifikasyonu ve komut seti."
+        }
+      ]
+    }
+  }
+}

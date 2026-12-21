@@ -1,0 +1,137 @@
+{
+  "slug": "softbody-jelly",
+  "breadcrumbCode": "SOFTBODY.JELLY",
+  "category": "physics",
+  "backend": "canvas2d",
+  "accentColor": "#ffe600",
+  "year": "2026",
+  "featured": true,
+  "sensory": {
+    "audio": "none",
+    "motion": "gentle",
+    "cognitiveLoad": "low",
+    "calmSafe": true
+  },
+  "capabilities": {
+    "keyboard": true,
+    "fullscreen": true
+  },
+  "tr": {
+    "title": "Esnek Jöle & Yay Fiziği",
+    "subtitle": "Verlet Entegrasyonu & Hooke Elastik Ağı",
+    "pageTitle": "Yumuşak Doku Jöle Fiziği",
+    "h1": "YUMUŞAK DOKU // JÖLE FİZİĞİ",
+    "lead": "Verlet entegrasyonu, iç basınç ve Hooke yasası ile esnek kütle deformasyonu.",
+    "description": "Parçacık yay ağları ve sınır çarpışmaları içeren, fare ile tutulup fırlatılabilen FUSUY harfleri ve geometrik jöle kütleleri sunan 2D elastik fizik motoru.",
+    "badge": "JÖLE OYUNCAĞI",
+    "tags": [
+      "Verlet",
+      "ElastikFizik",
+      "Jöle",
+      "Yaylar"
+    ],
+    "stats": [
+      {
+        "label": "Entegratör",
+        "value": "Pozisyon Tabanlı Verlet"
+      },
+      {
+        "label": "Kısıtlar",
+        "value": "Hooke Yay Ağı"
+      },
+      {
+        "label": "Etkileşim",
+        "value": "Sürükle & Fırlat"
+      }
+    ]
+  },
+  "en": {
+    "title": "Soft-Body Jelly Mesh Physics",
+    "subtitle": "Verlet Integration & Hooke's Elastic Lattice",
+    "pageTitle": "Softbody Jelly Physics",
+    "h1": "SOFTBODY JELLY PHYSICS",
+    "lead": "Verlet numerical integration, volume preservation pressure, and Hooke's spring mass dynamics.",
+    "description": "Interactive 2D deformable soft-body elastic mesh physics simulation with Verlet numerical integration and grabbable flingable FUSUY letters.",
+    "badge": "JELLY TOY",
+    "tags": [
+      "Verlet",
+      "Softbody",
+      "Jelly",
+      "Springs"
+    ],
+    "stats": [
+      {
+        "label": "Integrator",
+        "value": "Position-Based Verlet"
+      },
+      {
+        "label": "Constraints",
+        "value": "Hooke's Spring Lattice"
+      },
+      {
+        "label": "Interaction",
+        "value": "Grab & Fling Mesh"
+      }
+    ]
+  },
+  "resources": {
+    "en": {
+      "id": "softbody-jelly",
+      "title": "Verlet Integration & Hooke's Elastic Lattice",
+      "tagline": "Deformable soft-body mesh physics, spring networks, and collision response.",
+      "historicalContext": "Loup Verlet introduced Verlet integration in 1967 for molecular dynamics. Thomas Jakobsen popularized it for video game ragdoll and soft-body physics in 2001.",
+      "mathFormula": "\\vec{x}_{t+\\Delta t} = 2\\vec{x}_t - \\vec{x}_{t-\\Delta t} + \\vec{a}\\Delta t^2, \\quad \\vec{F} = -k (\\|\\vec{x}_1 - \\vec{x}_2\\| - L_0) \\hat{u}",
+      "algorithmSummary": "Updates particle positions implicitly from velocity differences without explicit acceleration storage, relaxing spring distance constraints through multiple relaxation iterations.",
+      "experiments": [
+        {
+          "label": "FUSUY Jelly Trampoline",
+          "instruction": "Spawn 'FUSUY Letters', grab the top of the 'U', drag upward and release.",
+          "expectedResult": "Watch elastic oscillations propagate through the spring mesh with damping reflections off the floor."
+        },
+        {
+          "label": "Stiffness vs Damping Shootout",
+          "instruction": "Spawn 'Soft Wheel', set stiffness to FIRM with damping at 0.999, then hit FLING BURST. Repeat with SOFT stiffness and 0.950 damping.",
+          "expectedResult": "The firm wheel rings with long oscillation tails while the soft one slumps and settles almost immediately."
+        }
+      ],
+      "resources": [
+        {
+          "title": "Advanced Character Physics (Verlet Ragdolls)",
+          "type": "paper",
+          "authorOrSource": "Thomas Jakobsen (GDC 2001)",
+          "url": "https://web.archive.org/web/20070106173003/http://www.teknikus.dk/tj/gdc2001.htm",
+          "description": "The seminal game developer paper on position-based Verlet physics constraints."
+        }
+      ]
+    },
+    "tr": {
+      "id": "softbody-jelly",
+      "title": "Verlet Entegrasyonu & Hooke Elastik Ağı",
+      "tagline": "Deforme olabilen elastik jöle fiziği, yay ağları ve sınır çarpışmaları.",
+      "historicalContext": "Loup Verlet 1967'de moleküler dinamik için Verlet entegrasyonunu geliştirdi. Thomas Jakobsen 2001'de bunu video oyunları ve ragdoll fiziği için popülerleştirdi.",
+      "mathFormula": "\\vec{x}_{t+\\Delta t} = 2\\vec{x}_t - \\vec{x}_{t-\\Delta t} + \\vec{a}\\Delta t^2, \\quad \\vec{F} = -k (\\|\\vec{x}_1 - \\vec{x}_2\\| - L_0) \\hat{u}",
+      "algorithmSummary": "Hızları açıkça saklamadan parçacık konumlarını günceller ve yay mesafesi kısıtlarını çoklu gevşeme iterasyonlarıyla çözer.",
+      "experiments": [
+        {
+          "label": "FUSUY Jöle Trambolini",
+          "instruction": "'FUSUY Letters'ı yükleyin, 'U' harfinin üstünden tutup yukarı çekip bırakın.",
+          "expectedResult": "Yay ağından geçen elastik titreşimleri ve zeminden yansımaları izleyin."
+        },
+        {
+          "label": "Sertlik ve Sönümleme Düellosu",
+          "instruction": "'Soft Wheel' yükleyin, sertliği FIRM ve sönümlemeyi 0.999 yapıp FLING BURST'a basın. Ardından SOFT sertlik ve 0.950 sönümleme ile tekrarlayın.",
+          "expectedResult": "Sert tekerlek uzun salınım kuyruklarıyla çan gibi titrerken yumuşak olan çöküp hemen durulur."
+        }
+      ],
+      "resources": [
+        {
+          "title": "Advanced Character Physics (Verlet Ragdolls)",
+          "type": "paper",
+          "authorOrSource": "Thomas Jakobsen (GDC 2001)",
+          "url": "https://web.archive.org/web/20070106173003/http://www.teknikus.dk/tj/gdc2001.htm",
+          "description": "Pozisyon tabanlı Verlet fiziği üzerine temel oyun geliştirici makalesi."
+        }
+      ]
+    }
+  }
+}

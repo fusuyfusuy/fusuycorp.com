@@ -1,0 +1,127 @@
+{
+  "slug": "smoothlife",
+  "breadcrumbCode": "SMOOTHLIFE.CONTINUOUS",
+  "category": "automata",
+  "backend": "canvas2d",
+  "accentColor": "#00f0ff",
+  "year": "2026",
+  "featured": true,
+  "sensory": {
+    "audio": "none",
+    "motion": "gentle",
+    "cognitiveLoad": "low",
+    "calmSafe": true
+  },
+  "capabilities": {
+    "keyboard": true,
+    "fullscreen": true
+  },
+  "tr": {
+    "title": "SmoothLife Sürekli Otomat",
+    "subtitle": "Stephan Rafler Sürekli Uzay & Zaman Amip Simülasyonu",
+    "pageTitle": "SmoothLife Sürekli Otomata",
+    "h1": "SMOOTHLIFE SÜREKLİ OTOMATA",
+    "lead": "Rafler'ın sürekli uzay ve zaman genelleştirmesiyle amip benzeri organik yaşam formları.",
+    "description": "Conway's Life'ı sürekli uzay ve zamana taşıyan, eşmerkezli dairesel integrallerle canlı amip zarlarını ve kendi kendini onaran yüzücüleri simüle eden hücresel otomat.",
+    "badge": "AMİP OYUNCAĞI",
+    "tags": [
+      "SmoothLife",
+      "Amip",
+      "SürekliOtomat",
+      "Matematik"
+    ],
+    "stats": [
+      {
+        "label": "Uzay",
+        "value": "Sürekli 2D Alan"
+      },
+      {
+        "label": "İntegral",
+        "value": "Eşmerkezli Halkalar"
+      },
+      {
+        "label": "Dinamik",
+        "value": "Kendi Kendini Onaran"
+      }
+    ]
+  },
+  "en": {
+    "title": "SmoothLife Continuous Automata",
+    "subtitle": "Stephan Rafler Continuous Space & Time Amoeba",
+    "pageTitle": "SmoothLife Continuous CA",
+    "h1": "SMOOTHLIFE CONTINUOUS CA",
+    "lead": "Rafler's continuous space-time generalization of Conway's Life yielding organic amoeba structures.",
+    "description": "Stephan Rafler's continuous 2D cellular automata modeling organic amoeba-like membranes and self-organizing gliders via concentric integrals.",
+    "badge": "AMOEBA TOY",
+    "tags": [
+      "SmoothLife",
+      "Amoeba",
+      "Continuous",
+      "Math"
+    ],
+    "stats": [
+      {
+        "label": "Domain",
+        "value": "Continuous 2D Field"
+      },
+      {
+        "label": "Integrals",
+        "value": "Concentric Rings"
+      },
+      {
+        "label": "Dynamics",
+        "value": "Self-Healing Membranes"
+      }
+    ]
+  },
+  "resources": {
+    "en": {
+      "id": "smoothlife",
+      "title": "Stephan Rafler's SmoothLife",
+      "tagline": "Continuous space, continuous time, and continuous state generalization of Conway's Life.",
+      "historicalContext": "Formulated by German physicist Stephan Rafler in 2011, replacing discrete cellular grids with continuous circular spatial integrals and sigmoid transition functions.",
+      "mathFormula": "S(n, m) = \\sigma_2(n, \\sigma_1(m, 0.5, \\alpha_m)(b_1 - d_1) + d_1, \\dots, \\alpha_n)",
+      "algorithmSummary": "Calculates inner and outer concentric ring integrals at each pixel, computing differential state derivatives via smooth logistic functions.",
+      "experiments": [
+        {
+          "label": "Self-Repairing Glider Organism",
+          "instruction": "Select 'Smooth Glider' and right-click (or Alt+drag) a small hole through its center.",
+          "expectedResult": "Watch the elastic outer membrane dynamically heal itself and resume swimming forward."
+        }
+      ],
+      "resources": [
+        {
+          "title": "SmoothLife: A Continuous Cellular Automaton",
+          "type": "paper",
+          "authorOrSource": "Stephan Rafler (ArXiv:1111.1567, 2011)",
+          "url": "https://arxiv.org/abs/1111.1567",
+          "description": "The original mathematical paper formulating continuous cellular automata."
+        }
+      ]
+    },
+    "tr": {
+      "id": "smoothlife",
+      "title": "Stephan Rafler'ın SmoothLife Otomatı",
+      "tagline": "Conway'in Hayat Oyunu'nun sürekli uzay, sürekli zaman ve sürekli durum genellemesi.",
+      "historicalContext": "2011 yılında Alman fizikçi Stephan Rafler tarafından formüle edilmiş; ayrık ızgaralar yerine sürekli dairesel integraller ve sigmoid geçiş fonksiyonları kullanılmıştır.",
+      "mathFormula": "S(n, m) = \\sigma_2(n, \\sigma_1(m, 0.5, \\alpha_m)(b_1 - d_1) + d_1, \\dots, \\alpha_n)",
+      "algorithmSummary": "Her pikselde iç ve dış eşmerkezli halka integrallerini hesaplar ve diferansiyel durum türevlerini lojistik fonksiyonlarla bulur.",
+      "experiments": [
+        {
+          "label": "Kendi Kendini Onaran Amip",
+          "instruction": "'Smooth Glider'ı seçin ve merkezine sağ tıklayarak (veya Alt+sürükleme ile) küçük bir delik açın.",
+          "expectedResult": "Elastik dış zarın kendini dinamik olarak onarıp yüzmeye devam ettiğini görün."
+        }
+      ],
+      "resources": [
+        {
+          "title": "SmoothLife: A Continuous Cellular Automaton",
+          "type": "paper",
+          "authorOrSource": "Stephan Rafler (ArXiv, 2011)",
+          "url": "https://arxiv.org/abs/1111.1567",
+          "description": "Sürekli hücresel otomatları formüle eden orijinal matematiksel makale."
+        }
+      ]
+    }
+  }
+}

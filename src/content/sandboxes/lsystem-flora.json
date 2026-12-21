@@ -1,0 +1,131 @@
+{
+  "slug": "lsystem-flora",
+  "breadcrumbCode": "LSYSTEM.FLORA",
+  "category": "esoteric",
+  "backend": "canvas2d",
+  "accentColor": "#a3e635",
+  "year": "2026",
+  "featured": true,
+  "sensory": {
+    "audio": "interactive",
+    "motion": "gentle",
+    "cognitiveLoad": "low",
+    "calmSafe": true
+  },
+  "capabilities": {
+    "audio": true,
+    "customPanel": true,
+    "keyboard": false,
+    "fullscreen": true
+  },
+  "tr": {
+    "title": "L-Sistem Üretken Botaniği",
+    "subtitle": "Lindenmayer Fraktal Bitki & Rüzgâr",
+    "pageTitle": "L-System Botanik Flora Oluşturucu",
+    "h1": "L-SYSTEM BOTANİK FLORA",
+    "lead": "Aristid Lindenmayer'in paralel yeniden yazma kuralları ve botanik bitki fraktalları.",
+    "description": "Aksiyom yeniden yazım kurallarıyla fraktal bitkiler ve eğriler yetiştiren, rüzgâr fiziği ve harmonik Fibonacci çan sesleri içeren biyolojik gramer labı.",
+    "badge": "BOTANİK OYUNCAK",
+    "tags": [
+      "LSistem",
+      "Üretken",
+      "Fraktal",
+      "Botanik",
+      "Gramer"
+    ],
+    "stats": [
+      {
+        "label": "Gramer",
+        "value": "Biçimsel Yeniden Yazım"
+      },
+      {
+        "label": "Fizik",
+        "value": "Dinamik Rüzgâr"
+      },
+      {
+        "label": "Ses",
+        "value": "Fibonacci Çanları"
+      }
+    ]
+  },
+  "en": {
+    "title": "L-System Generative Flora",
+    "subtitle": "Lindenmayer Botany & Grammar",
+    "pageTitle": "L-System Botanical Flora",
+    "h1": "L-SYSTEM BOTANICAL FLORA",
+    "lead": "Aristid Lindenmayer's parallel rewriting grammars and biological fractal plant growth.",
+    "description": "Formal rewriting string grammars simulating fractal plants, dragon curves, and botanical growth with wind dynamics and harmonic Fibonacci chimes.",
+    "badge": "BOTANY TOY",
+    "tags": [
+      "LSystem",
+      "Generative",
+      "Fractals",
+      "Botany",
+      "Grammar"
+    ],
+    "stats": [
+      {
+        "label": "Grammar",
+        "value": "Formal Rewrite"
+      },
+      {
+        "label": "Physics",
+        "value": "Dynamic Wind"
+      },
+      {
+        "label": "Audio",
+        "value": "Fibonacci Chimes"
+      }
+    ]
+  },
+  "resources": {
+    "en": {
+      "id": "lsystem-flora",
+      "title": "Lindenmayer Botany & Generative Grammar",
+      "tagline": "Formal rewriting string grammars, recursive fractal botany, and harmonic Fibonacci wind chimes.",
+      "historicalContext": "Developed in 1968 by Hungarian theoretical biologist Aristid Lindenmayer to model the growth processes of plant cells, algae, and branching botanical architectures.",
+      "mathFormula": "G = (V, \\Sigma, \\omega, P), \\quad \\omega = X, \\quad P = \\{ X \\to F+[[X]-X]-F[-FX]+X, \\; F \\to FF \\}",
+      "algorithmSummary": "Recursively evaluates deterministic and stochastic parallel rewriting rules on string axioms. Interprets output strings using Turtle graphics with branch state stacks, coupled with trigonometric wind oscillations and WebAudio pentatonic chimes.",
+      "experiments": [
+        {
+          "label": "Wind Resonance Burst",
+          "instruction": "Select '01. Organic Plant', set Wind Intensity to 3.5, and increase Iterations to 6.",
+          "expectedResult": "The plant branches bend and sway with chaotic harmonic oscillations, triggering cascading pentatonic chimes at wind peaks."
+        }
+      ],
+      "resources": [
+        {
+          "title": "The Algorithmic Beauty of Plants",
+          "type": "book",
+          "authorOrSource": "Przemyslaw Prusinkiewicz & Aristid Lindenmayer (1990)",
+          "url": "https://algorithmicbotany.org/papers/abop/abop.pdf",
+          "description": "The definitive open-access treatise on computational botany and generative L-systems."
+        }
+      ]
+    },
+    "tr": {
+      "id": "lsystem-flora",
+      "title": "Lindenmayer Botaniği & Biçimsel Gramer",
+      "tagline": "Biçimsel yeniden yazım kuralları, özyinelemeli fraktal bitkiler ve harmonik Fibonacci rüzgâr çanları.",
+      "historicalContext": "1968'de Macar biyolog Aristid Lindenmayer tarafından bitki hücrelerinin, alglerin ve dallanma modellerinin büyümesini simüle etmek için geliştirildi.",
+      "mathFormula": "G = (V, \\Sigma, \\omega, P), \\quad \\omega = X, \\quad P = \\{ X \\to F+[[X]-X]-F[-FX]+X, \\; F \\to FF \\}",
+      "algorithmSummary": "Aksiyom dizgesi üzerinde paralel yeniden yazım kurallarını çalıştırır. Çıktı dizgesini Kaplumbağa grafikleri ve dal yığınları ile işler; rüzgâr salınımları ve pentatonik çan sesleriyle birleştirir.",
+      "experiments": [
+        {
+          "label": "Rüzgâr Rezonans Patlaması",
+          "instruction": "'01. Organik Bitki'yi seçin, Rüzgâr Şiddetini 3.5 yapın ve İterasyonu 6'ya çıkarın.",
+          "expectedResult": "Bitki dallarının kaotik harmonik salınımlarla büküldüğünü ve rüzgâr tepe noktalarında pentatonik çan sesleri çaldığını gözlemleyin."
+        }
+      ],
+      "resources": [
+        {
+          "title": "Bitkilerin Algoritmik Güzelliği",
+          "type": "book",
+          "authorOrSource": "Przemyslaw Prusinkiewicz & Aristid Lindenmayer (1990)",
+          "url": "https://algorithmicbotany.org/papers/abop/abop.pdf",
+          "description": "Hesaplamalı botanik ve üretken L-sistemleri üzerine açık erişimli başyapıt."
+        }
+      ]
+    }
+  }
+}

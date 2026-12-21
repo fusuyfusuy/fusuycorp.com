@@ -1,0 +1,245 @@
+{
+  "slug": "particle-physics",
+  "breadcrumbCode": "PARTICLE-PHYSICS.CANVAS",
+  "category": "physics",
+  "backend": "canvas2d",
+  "accentColor": "#ffe600",
+  "year": "2026",
+  "featured": true,
+  "sensory": {
+    "audio": "none",
+    "motion": "moderate",
+    "cognitiveLoad": "low",
+    "calmSafe": true
+  },
+  "capabilities": {
+    "keyboard": true,
+    "fullscreen": true
+  },
+  "plusMode": {
+    "hasPlus": true,
+    "unlockThreshold": 300,
+    "badge": {
+      "tr": "SÜRPRİZ! BU DENEYİN BİR PLUS MODU VAR",
+      "en": "SURPRISE! THIS EXPERIMENT HAS A PLUS MODE"
+    },
+    "title": {
+      "tr": "5 REJİMLİ BÜYÜK FİZİK LABORATUVARI // 10.000 PARÇACIK",
+      "en": "5-REGIME GRAND PHYSICS LABORATORY // 10,000 PARTICLES"
+    },
+    "description": {
+      "tr": "Süpernova Termal Haritası, Relativistik Kerr Kutup Jetleri, Pilot Dalga Kuantumu, Tokamak Manyetik Plazma Füzyonu ve 3 Cisimli Galaksi Çarpışması.",
+      "en": "Supernova Velocity Heatmap, Relativistic Kerr Polar Jets, Pilot-Wave Quantum Hydrodynamics, Tokamak Magnetic Pinch Fusion, and 3-Body Galaxy Merger."
+    },
+    "features": {
+      "tr": [
+        {
+          "title": "Kerr Kutup Jetleri & Süpernova",
+          "desc": "Olay ufkuna çekilen parçacıkların ışık hızında fışkırması ve 10k termal hız haritası."
+        },
+        {
+          "title": "Kuantum Pilot Dalgası",
+          "desc": "2D dalga PDE yüzeyinde kuantize Bessel halkaları ve çift yarık kırınımı."
+        },
+        {
+          "title": "Tokamak Plazma & Galaksi Çarpışması",
+          "desc": "Lorentz manyetik kıskacı, füzyon parlamaları ve 3 galaktik çekirdeğin kütleçekimsel gelgit kuyrukları."
+        }
+      ],
+      "en": [
+        {
+          "title": "Kerr Polar Jets & Supernova",
+          "desc": "Relativistic light-speed beam eruptions and 10k velocity heatmap tracing."
+        },
+        {
+          "title": "Pilot-Wave Hydrodynamics",
+          "desc": "2D wave PDE surface with quantized Bessel corrals and double-slit diffraction."
+        },
+        {
+          "title": "Tokamak Plasma & Galaxy Merger",
+          "desc": "Lorentz magnetic pinch fusion sparks and 3-body galactic tidal bridges."
+        }
+      ]
+    }
+  },
+  "tr": {
+    "title": "Parçacık Fiziği Laboratuvarı",
+    "subtitle": "Yerçekimi Kuyuları & Girdap Kuvvetleri",
+    "pageTitle": "Parçacık Fiziği Simülatörü",
+    "h1": "PARÇACIK FİZİĞİ SİMÜLATÖRÜ",
+    "lead": "Sıfır bağımlılıklı HTML5 2D Canvas vektör fiziği ve kinetik etkileşim motoru.",
+    "description": "3.000 parçacığı Newton-Euler entegrasyonu, çekim kuyuları, itici şok dalgaları ve girdap vektörleriyle gerçek zamanlı simüle eden 2D Canvas fizik laboratuvarı.",
+    "badge": "FİZİK OYUNCAĞI",
+    "tags": [
+      "Canvas2D",
+      "Fizik",
+      "Matematik",
+      "Euler"
+    ],
+    "stats": [
+      {
+        "label": "Parçacık",
+        "value": "3.000 Adet"
+      },
+      {
+        "label": "Kare Hızı",
+        "value": "60 FPS Saf Canvas"
+      },
+      {
+        "label": "Entegrasyon",
+        "value": "Newton-Euler"
+      }
+    ]
+  },
+  "en": {
+    "title": "Particle Physics Lab",
+    "subtitle": "Gravity Wells & Vortex Forces",
+    "pageTitle": "Particle Physics Simulator",
+    "h1": "PARTICLE PHYSICS SIMULATOR",
+    "lead": "Zero-dependency HTML5 2D Canvas vector mechanics running at full 60 FPS frame rate.",
+    "description": "2D Canvas vector kinetic playground with 3,000 particles, Newton-Euler integration, gravity wells, repulsors, and drag friction.",
+    "badge": "PHYSICS TOY",
+    "tags": [
+      "Canvas2D",
+      "Physics",
+      "Math",
+      "Euler"
+    ],
+    "stats": [
+      {
+        "label": "Particles",
+        "value": "3,000 Units"
+      },
+      {
+        "label": "Frame Rate",
+        "value": "60 FPS Raw Canvas"
+      },
+      {
+        "label": "Integration",
+        "value": "Newton-Euler"
+      }
+    ]
+  },
+  "resources": {
+    "en": {
+      "id": "particle-physics",
+      "title": "Particle Physics & Vector Kinetics",
+      "tagline": "Newtonian kinematics, Euler integration, and radial inverse-square gravity wells.",
+      "historicalContext": "Formulated in Isaac Newton's 'Philosophiae Naturalis Principia Mathematica' (1687), classical particle mechanics models discrete point masses subjected to net external force vectors.",
+      "mathFormula": "F = m · a = G · (m₁ · m₂) / r² - γ · v",
+      "algorithmSummary": "Simulates up to 10,000 discrete mass points with explicit Euler numerical integration. Forces include inverse-square gravity wells, rotational vortex cross-products, linear damping drag (γ is the per-frame drag coefficient in F = m·a = G·m₁·m₂/r² − γ·v), and 5 distinct relativistic/quantum/plasma regimes.",
+      "experiments": [
+        {
+          "label": "Orbit Vortex Balance",
+          "instruction": "Select '🌀 VORTEX' mode, click the 'COSMOS' preset, and hold down your mouse near the canvas center.",
+          "expectedResult": "Particles gain angular momentum and lock into a stable galactic accretion disk."
+        },
+        {
+          "label": "Kinetic Supernova Dispersal",
+          "instruction": "Select '💥 REPULSOR', set gravity strength to 3.5x, and click the 'SUPERNOVA' preset.",
+          "expectedResult": "Observe high-velocity outward particle shockwaves reflecting and dampening off the canvas boundary walls."
+        },
+        {
+          "label": "Relativistic Kerr Polar Jets",
+          "instruction": "In '⚡ PLUS' mode, select '🌌 KERR JETS', and click the '⚡ PULSAR' preset.",
+          "expectedResult": "Observe particles entering the ergosphere get frame-dragged and violently re-erupted along perpendicular polar jet axes at 0.99c.",
+          "isPlus": true
+        },
+        {
+          "label": "Quantum Corral Eigenstates",
+          "instruction": "In '⚡ PLUS' mode, switch to '🌊 PILOT WAVE', and select '⭕ CORRAL'.",
+          "expectedResult": "Watch bouncing droplet walkers surfing the 2D surface wave field self-organize into quantized Bessel-like rings inside the circular corral.",
+          "isPlus": true
+        },
+        {
+          "label": "Tokamak Magnetic Pinch & Fusion",
+          "instruction": "In '⚡ PLUS' mode, switch to '⚡ TOKAMAK', and click the '💥 FUSION' preset.",
+          "expectedResult": "Observe dual-species ions and electrons gyrating in helical Lorentz orbits, emitting micro-fusion radiant flashes upon collision.",
+          "isPlus": true
+        },
+        {
+          "label": "3-Body Galaxy Merger & Tidal Tails",
+          "instruction": "In '⚡ PLUS' mode, switch to '🌀 MERGER', and select '🌌 ANTENNAE' or '🎯 CARTWHEEL'.",
+          "expectedResult": "Watch three supermassive galactic cores gravitationally sling past each other, drawing 10,000 stellar particles into sweeping tidal bridges.",
+          "isPlus": true
+        }
+      ],
+      "resources": [
+        {
+          "title": "The Nature of Code: Particle Systems",
+          "type": "book",
+          "authorOrSource": "Daniel Shiffman",
+          "url": "https://natureofcode.com/particles/",
+          "description": "Foundational guide on programming force-driven particle systems and kinetic behaviors."
+        },
+        {
+          "title": "Integration Basics (Verlet vs Euler)",
+          "type": "article",
+          "authorOrSource": "Glenn Fiedler (Gaffer on Games)",
+          "url": "https://gafferongames.com/post/integration_basics/",
+          "description": "Deep dive on numerical stability and symplectic time integration in game physics."
+        }
+      ]
+    },
+    "tr": {
+      "id": "particle-physics",
+      "title": "Parçacık Fiziği & Vektör Kinetiği",
+      "tagline": "Newton kinetiği, Euler entegrasyonu ve radyal ters kare yerçekimi kuyuları.",
+      "historicalContext": "Isaac Newton'un 1687 tarihli 'Philosophiae Naturalis Principia Mathematica' eserinde formüle edilen klasik parçacık mekaniği, net dış kuvvet vektörlerine maruz kalan ayrık kütle noktalarını modeller.",
+      "mathFormula": "F = m · a = G · (m₁ · m₂) / r² - γ · v",
+      "algorithmSummary": "Açık Euler sayısal entegrasyonuyla 10.000'e kadar ayrık kütle noktasını simüle eder. Kuvvetler arasında ters kare kütleçekim kuyuları, dikey dönel girdap vektörleri, doğrusal sürtünme sönümlemesi (γ, F = m·a = G·m₁·m₂/r² − γ·v formülündeki kare başına sönümleme katsayısıdır) ve 5 ayrı rölativistik/kuantum/plazma rejimi yer alır.",
+      "experiments": [
+        {
+          "label": "Girdap Yörünge Dengesi",
+          "instruction": "'🌀 GİRDAP' modunu seçin, 'KOZMOS' presetine basın ve tuval merkezinde fareyi basılı tutun.",
+          "expectedResult": "Parçacıklar açısal momentum kazanarak galaktik bir yığılma sarmalına kilitlenir."
+        },
+        {
+          "label": "Kinetik Süpernova Dağılımı",
+          "instruction": "'💥 İTİCİ' modunu seçin, yerçekimi kuvvetini 3.5x yapın ve 'SÜPERNOVA' presetine tıklayın.",
+          "expectedResult": "Yüksek hızlı kinetik şok dalgalarının tuval sınırlarından yansıyarak sönümlenmesini izleyin."
+        },
+        {
+          "label": "Relativistik Kerr Kutup Jetleri",
+          "instruction": "'⚡ PLUS' modunda '🌌 KERR JETLERİ'ni seçin ve '⚡ PULSAR' presetine tıklayın.",
+          "expectedResult": "Ergosfere giren parçacıkların çerçeve sürüklenmesine uğrayıp dik kutup eksenlerinden 0.99c hızında fışkıran plazma jetlerine dönüştüğünü gözlemleyin.",
+          "isPlus": true
+        },
+        {
+          "label": "Kuantum Koral Özvektörleri",
+          "instruction": "'⚡ PLUS' modunda '🌊 PİLOT DALGA' rejimine geçin ve '⭕ KORAL' presetine tıklayın.",
+          "expectedResult": "2D hiperbolik dalga alanı üzerinde sörf yapan damlacıkların dairesel sınırda kuantize Bessel halkalarına kendiliğinden dizilişini izleyin.",
+          "isPlus": true
+        },
+        {
+          "label": "Tokamak Manyetik Kıskacı & Füzyon",
+          "instruction": "'⚡ PLUS' modunda '⚡ TOKAMAK' rejimine geçin ve '💥 FÜZYON' presetine tıklayın.",
+          "expectedResult": "Zıt yüklü iyon ve elektronların Lorentz sarmal yörüngelerinde dönerek çarpışmalarda mikro-füzyon ışınım parlamaları saçtığını gözlemleyin.",
+          "isPlus": true
+        },
+        {
+          "label": "3 Cisimli Galaksi Çarpışması & Gelgit Kuyrukları",
+          "instruction": "'⚡ PLUS' modunda '🌀 MERGER' rejimine geçin ve '🌌 ANTENNAE' veya '🎯 ÇARKIFELEK' presetini seçin.",
+          "expectedResult": "Üç süper kütleli galaktik çekirdeğin karşılıklı yerçekimsel sapan etkisiyle 10.000 yıldız parçacığını devasa gelgit köprülerine savuruşunu izleyin.",
+          "isPlus": true
+        }
+      ],
+      "resources": [
+        {
+          "title": "The Nature of Code: Parçacık Sistemleri",
+          "type": "book",
+          "authorOrSource": "Daniel Shiffman",
+          "url": "https://natureofcode.com/particles/",
+          "description": "Kuvvet güdümlü parçacık sistemleri ve kinetik davranışları programlama rehberi."
+        },
+        {
+          "title": "Sayısal Entegrasyon Temelleri (Verlet vs Euler)",
+          "type": "article",
+          "authorOrSource": "Glenn Fiedler (Gaffer on Games)",
+          "url": "https://gafferongames.com/post/integration_basics/",
+          "description": "Oyun fiziğinde sayısal kararlılık ve simplektik zaman entegrasyonu incelemesi."
+        }
+      ]
+    }
+  }
+}

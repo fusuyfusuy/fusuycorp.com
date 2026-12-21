@@ -1,0 +1,128 @@
+{
+  "slug": "audio-visualizer-3d",
+  "breadcrumbCode": "AUDIO-VISUALIZER.3D",
+  "category": "audio",
+  "backend": "canvas2d",
+  "accentColor": "#00f0ff",
+  "year": "2026",
+  "featured": true,
+  "sensory": {
+    "audio": "ambient",
+    "motion": "moderate",
+    "cognitiveLoad": "low",
+    "calmSafe": true
+  },
+  "capabilities": {
+    "audio": true,
+    "keyboard": true,
+    "fullscreen": true
+  },
+  "tr": {
+    "title": "3D Ses Şelalesi & Lissajous Skopu",
+    "subtitle": "3D FFT Spektrum Arazisi & Faz Analizörü",
+    "pageTitle": "3D FFT Spektrum Görselleştirici",
+    "h1": "3D FFT SPEKTRUM GÖRSELLEŞTİRİCİ",
+    "lead": "Web Audio AnalyserNode ve 3D izometrik perspektif ile frekans spektrumu şelalesi.",
+    "description": "Hızlı Fourier Dönüşümü (FFT) ile ses sinyalini frekans spektrumuna ayıran, 3D perspektifte akan şelale arazisi ve stereo Lissajous faz skopu.",
+    "badge": "3D-SES OYUNCAĞI",
+    "tags": [
+      "Ses3D",
+      "FFT",
+      "Lissajous",
+      "DSP"
+    ],
+    "stats": [
+      {
+        "label": "FFT Çözünürlüğü",
+        "value": "128 Bant"
+      },
+      {
+        "label": "Arazi",
+        "value": "3D Akan Şelale"
+      },
+      {
+        "label": "Skop",
+        "value": "Lissajous X/Y Fazı"
+      }
+    ]
+  },
+  "en": {
+    "title": "3D Audio Waterfall & Lissajous Scope",
+    "subtitle": "3D FFT Spectrum Terrain & Phase",
+    "pageTitle": "3D FFT Audio Spectrum",
+    "h1": "3D FFT SPECTRUM VISUALIZER",
+    "lead": "Real-time Web Audio AnalyserNode frequency waterfall rendered across an isometric 3D grid.",
+    "description": "Real-time 3D Fast Fourier Transform (FFT) waterfall spectrum terrain visualizer and stereo Lissajous phase oscilloscope with synth generators.",
+    "badge": "3D-AUDIO TOY",
+    "tags": [
+      "Audio3D",
+      "FFT",
+      "Lissajous",
+      "DSP"
+    ],
+    "stats": [
+      {
+        "label": "FFT Resolution",
+        "value": "128 Bins"
+      },
+      {
+        "label": "Terrain",
+        "value": "3D Waterfall"
+      },
+      {
+        "label": "Scope",
+        "value": "Lissajous X/Y"
+      }
+    ]
+  },
+  "resources": {
+    "en": {
+      "id": "audio-visualizer-3d",
+      "title": "3D WebAudio Waterfall & Lissajous Scope",
+      "tagline": "Fast Fourier Transform (FFT) waterfall spectrum terrain and X/Y phase correlation.",
+      "historicalContext": "FFT was popularized by Cooley and Tukey in 1965. Jules Antoine Lissajous demonstrated harmonic curve intersections using mirrors in 1857.",
+      "mathFormula": "X_k = \\sum_{n=0}^{N-1} x_n \\cdot e^{-i 2\\pi k n / N}, \\quad x(t) = A \\sin(a t + \\delta), \\; y(t) = B \\sin(b t)",
+      "algorithmSummary": "Extracts real-time 128-bin FFT frequency spectrum slices and time-domain oscilloscope buffers, projecting historical slices onto a 3D isometric scrolling terrain.",
+      "experiments": [
+        {
+          "label": "Lissajous Phase Ring",
+          "instruction": "Switch mode to 'Lissajous' and select 'Synthwave Arp'.",
+          "expectedResult": "Observe continuous geometric Lissajous phase loops breathing with the synth's stereo separation."
+        }
+      ],
+      "resources": [
+        {
+          "title": "An Algorithm for the Machine Calculation of Complex Fourier Series",
+          "type": "paper",
+          "authorOrSource": "James W. Cooley & John W. Tukey (1965)",
+          "url": "https://www.ams.org/journals/mcom/1965-19-090/S0025-5718-1965-0178586-1/",
+          "description": "The seminal paper establishing the Fast Fourier Transform (FFT) algorithm."
+        }
+      ]
+    },
+    "tr": {
+      "id": "audio-visualizer-3d",
+      "title": "3D WebAudio Şelale & Lissajous Skopu",
+      "tagline": "Hızlı Fourier Dönüşümü (FFT) şelale spektrum arazisi ve X/Y faz korelasyonu.",
+      "historicalContext": "FFT 1965'te Cooley ve Tukey tarafından popülerleştirildi. Jules Antoine Lissajous 1857'de aynalar kullanarak harmonik eğri kesişimlerini gösterdi.",
+      "mathFormula": "X_k = \\sum_{n=0}^{N-1} x_n \\cdot e^{-i 2\\pi k n / N}, \\quad x(t) = A \\sin(a t + \\delta), \\; y(t) = B \\sin(b t)",
+      "algorithmSummary": "Gerçek zamanlı 128-bant FFT frekans spektrumu dilimlerini çıkararak 3D izometrik kayan araziye yansıtır.",
+      "experiments": [
+        {
+          "label": "Lissajous Faz Halkası",
+          "instruction": "Modu 'Lissajous' yapın ve 'Synthwave Arp'ı seçin.",
+          "expectedResult": "Sentezleyicinin stereo ayrımıyla nefes alan geometrik Lissajous faz halkalarını gözlemleyin."
+        }
+      ],
+      "resources": [
+        {
+          "title": "An Algorithm for the Machine Calculation of Complex Fourier Series",
+          "type": "paper",
+          "authorOrSource": "James W. Cooley & John W. Tukey (1965)",
+          "url": "https://www.ams.org/journals/mcom/1965-19-090/S0025-5718-1965-0178586-1/",
+          "description": "Hızlı Fourier Dönüşümü (FFT) algoritmasını kuran çığır açıcı makale."
+        }
+      ]
+    }
+  }
+}

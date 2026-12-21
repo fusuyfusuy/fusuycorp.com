@@ -1,0 +1,138 @@
+{
+  "slug": "bytebeat",
+  "breadcrumbCode": "BYTEBEAT.ALGO",
+  "category": "audio",
+  "backend": "canvas2d",
+  "accentColor": "#ffe600",
+  "year": "2026",
+  "featured": true,
+  "sensory": {
+    "audio": "synth",
+    "motion": "gentle",
+    "cognitiveLoad": "high",
+    "calmSafe": false
+  },
+  "capabilities": {
+    "audio": true,
+    "customPanel": false,
+    "keyboard": true,
+    "fullscreen": true
+  },
+  "plusMode": {
+    "hasPlus": false,
+    "hasNoPlusNotice": true,
+    "unlockThreshold": 300,
+    "noPlusMessage": {
+      "tr": "ÜZGÜNÜZ, BU DENEYİN BİR PLUS MODU YOK!",
+      "en": "SORRY, THIS EXPERIMENT DOES NOT HAVE A PLUS MODE!"
+    }
+  },
+  "tr": {
+    "title": "Bytebeat Kod Sentezleyici",
+    "subtitle": "Tek Satır Matematik Formülü ile 8-Bit Müzik",
+    "pageTitle": "Bytebeat Matematiksel Müzik",
+    "h1": "BYTEBEAT MATEMATİKSEL MÜZİK",
+    "lead": "Viznut'un keşfettiği tek satırlık aritmetik C ifadeleriyle saf algoritmik ses üretimi.",
+    "description": "Tek satırlık C ve JavaScript bitwise aritmetik formüllerini gerçek zamanlı ses sinyaline dönüştüren, interaktif osiloskop ve spektrum analizörü içeren bytebeat motoru.",
+    "badge": "BYTEBEAT OYUNCAĞI",
+    "tags": [
+      "Bytebeat",
+      "WebAudio",
+      "Demoscene",
+      "Matematik"
+    ],
+    "stats": [
+      {
+        "label": "Örnekleme",
+        "value": "8kHz — 44.1kHz"
+      },
+      {
+        "label": "Görsel",
+        "value": "Canlı Osiloskop"
+      },
+      {
+        "label": "Derleme",
+        "value": "İstemci İçi JIT"
+      }
+    ]
+  },
+  "en": {
+    "title": "Bytebeat Code Synthesizer",
+    "subtitle": "One-Line Formula Algorithmic Music",
+    "pageTitle": "Bytebeat Code Music Synth",
+    "h1": "BYTEBEAT CODE MUSIC SYNTH",
+    "lead": "Viznut's generative one-liner arithmetic C expressions producing raw algorithmic 8-bit audio.",
+    "description": "One-line C/JS bitwise formula music generator compiling mathematical byte streams into real-time audio with live oscilloscope.",
+    "badge": "BYTEBEAT TOY",
+    "tags": [
+      "Bytebeat",
+      "WebAudio",
+      "Demoscene",
+      "Math"
+    ],
+    "stats": [
+      {
+        "label": "Sample Rate",
+        "value": "8kHz — 44.1kHz"
+      },
+      {
+        "label": "Visualizer",
+        "value": "Live Oscilloscope"
+      },
+      {
+        "label": "Compiler",
+        "value": "Client-side JIT"
+      }
+    ]
+  },
+  "resources": {
+    "en": {
+      "id": "bytebeat",
+      "title": "Algorithmic Bytebeat Synthesizer",
+      "tagline": "One-line formula procedural byte-stream audio generation in C and JavaScript.",
+      "historicalContext": "Discovered by Finnish demoscene hacker Ville-Matias Heikkilä (viznut) in 2011, proving complex 8-bit compositions could be generated from single arithmetic formulas.",
+      "mathFormula": "x(t) = ((t \\times 5 \\;\\&\\; t >> 7) \\mid (t \\times 3 \\;\\&\\; t >> 10)) \\pmod{256}",
+      "algorithmSummary": "Evaluates an integer clock variable `t` at sample rates (8,000Hz to 44,100Hz), wrapping the resulting 8-bit integer to normalized float ranges for real-time DAC playback.",
+      "experiments": [
+        {
+          "label": "Viznut DNB Rhythms",
+          "instruction": "Select 'Viznut DNB Beat' preset and lower sample rate to 8,000 Hz.",
+          "expectedResult": "Hear a crunching drum and bass breakbeat generated entirely from bitwise logic."
+        }
+      ],
+      "resources": [
+        {
+          "title": "Algorithmic Symphonies From One Line of C Code",
+          "type": "paper",
+          "authorOrSource": "Ville-Matias Heikkilä (viznut, 2011)",
+          "url": "https://canonical.org/~kragen/bytebeat/",
+          "description": "The original post that launched the worldwide bytebeat demoscene movement."
+        }
+      ]
+    },
+    "tr": {
+      "id": "bytebeat",
+      "title": "Algoritmik Bytebeat Sentezleyici",
+      "tagline": "C ve JavaScript ile tek satır formülle prosedürel 8-bit ses üretimi.",
+      "historicalContext": "2011 yılında Finlandiyalı demoscene korsanı Ville-Matias Heikkilä (viznut) tarafından keşfedilmiş ve tek satırlık aritmetik formüllerle karmaşık müzik parçalarının üretilebileceği kanıtlanmıştır.",
+      "mathFormula": "x(t) = ((t \\times 5 \\;\\&\\; t >> 7) \\mid (t \\times 3 \\;\\&\\; t >> 10)) \\pmod{256}",
+      "algorithmSummary": "Bir t saat değişkenini (8kHz-44.1kHz) hesaplar ve elde edilen 8-bit tam sayıyı normalize edilmiş kayan noktalı ses örneklerine dönüştürür.",
+      "experiments": [
+        {
+          "label": "Viznut DNB Ritimleri",
+          "instruction": "'Viznut DNB Beat' ön ayarını seçin ve örnekleme oranını 8.000 Hz'e düşürün.",
+          "expectedResult": "Tamamen bitwise mantığından üretilen çıtır bir drum & bass breakbeat dinleyin."
+        }
+      ],
+      "resources": [
+        {
+          "title": "Algorithmic Symphonies From One Line of C Code",
+          "type": "paper",
+          "authorOrSource": "Ville-Matias Heikkilä (viznut, 2011)",
+          "url": "https://canonical.org/~kragen/bytebeat/",
+          "description": "Tüm dünyadaki bytebeat demoscene akımını başlatan orijinal makale."
+        }
+      ]
+    }
+  }
+}

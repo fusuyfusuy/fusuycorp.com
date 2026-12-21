@@ -1,0 +1,141 @@
+{
+  "slug": "physarum",
+  "breadcrumbCode": "PHYSARUM.SLIME",
+  "category": "automata",
+  "backend": "canvas2d",
+  "accentColor": "#a3e635",
+  "year": "2026",
+  "featured": true,
+  "sensory": {
+    "audio": "none",
+    "motion": "moderate",
+    "cognitiveLoad": "medium",
+    "calmSafe": true
+  },
+  "capabilities": {
+    "keyboard": true,
+    "fullscreen": true
+  },
+  "tr": {
+    "title": "Physarum Cıvık Mantar Kolonisi",
+    "subtitle": "Biyolojik Taşıma Ağı & Kemotaksi Simülasyonu",
+    "pageTitle": "Physarum Slime Mold",
+    "h1": "PHYSARUM SLİME MOLD",
+    "lead": "Jeff Jones'un çoklu ajan kemotaksi modeliyle oluşan organik taşıma ağları.",
+    "description": "Tokyo tren ağını optimize eden tek hücreli Physarum polycephalum organizmasından esinlenen, 30.000 sensörlü ajanın besin arayışını modelleyen biyolojik simülasyon.",
+    "badge": "BİYOLOJİ OYUNCAĞI",
+    "tags": [
+      "Biyoloji",
+      "Physarum",
+      "Sürü",
+      "YapayYaşam"
+    ],
+    "stats": [
+      {
+        "label": "Koloni",
+        "value": "30.000 Ajan"
+      },
+      {
+        "label": "Harita",
+        "value": "Kimyasal İzi Difüzyonu"
+      },
+      {
+        "label": "Optimizasyon",
+        "value": "Steiner Ağ Modeli"
+      }
+    ]
+  },
+  "en": {
+    "title": "Physarum Slime Mold Colony",
+    "subtitle": "Chemotaxis & Transport Network Emergence",
+    "pageTitle": "Physarum Slime Mold",
+    "h1": "PHYSARUM SLIME MOLD",
+    "lead": "Jeff Jones' multi-agent chemotaxis model producing self-optimizing organic transport networks.",
+    "description": "Biological transport network emergence simulation modeling 30,000 chemo-attractant foraging agents inspired by Physarum polycephalum.",
+    "badge": "BIO TOY",
+    "tags": [
+      "Physarum",
+      "SlimeMold",
+      "Swarm",
+      "Emergence"
+    ],
+    "stats": [
+      {
+        "label": "Colony",
+        "value": "30,000 Agents"
+      },
+      {
+        "label": "Trail Map",
+        "value": "Chemo Diffuse / Decay"
+      },
+      {
+        "label": "Optimization",
+        "value": "Steiner Tree Routing"
+      }
+    ]
+  },
+  "resources": {
+    "en": {
+      "id": "physarum",
+      "title": "Physarum Polycephalum Slime Mold Colony",
+      "tagline": "Agent-based biological transport network emergence and chemotaxis computation.",
+      "historicalContext": "Modeled on the single-cell amoeboid organism *Physarum polycephalum*, which famously replicated the Tokyo rail network in a 2010 Science paper.",
+      "mathFormula": "\\text{Steer}(\\theta) = \\arg\\max_{\\phi \\in \\{-\\alpha, 0, \\alpha\\}} \\left( T(\\vec{x} + d \\cdot \\hat{u}_{\\theta + \\phi}) \\right)",
+      "algorithmSummary": "30,000 sensory agents sample 3 forward sensors in a chemical trail map, deposit chemo-attractants, and diffuse trails via 3x3 convolution.",
+      "experiments": [
+        {
+          "label": "Steiner Tree Rail Network",
+          "instruction": "Drop 4 food pellets in a square around the colony.",
+          "expectedResult": "Watch the agents dissolve chaotic trails and construct the shortest optimal Steiner highway network between all 4 food sources."
+        }
+      ],
+      "resources": [
+        {
+          "title": "Rules for Biologically Inspired Adaptive Network Design",
+          "type": "paper",
+          "authorOrSource": "Atsushi Tero, Seiji Takagi, et al. (Science, 2010)",
+          "url": "https://www.science.org/doi/10.1126/science.1177894",
+          "description": "How slime mold designs transport networks with efficiency equal to human engineers."
+        },
+        {
+          "title": "Characteristics of Pattern Formation in Physarum Model",
+          "type": "paper",
+          "authorOrSource": "Jeff Jones (Artificial Life, 2010)",
+          "url": "https://uwe-repository.worktribe.com/output/980579",
+          "description": "The foundational multi-agent algorithmic model for simulating slime mold emergence."
+        }
+      ]
+    },
+    "tr": {
+      "id": "physarum",
+      "title": "Physarum Polycephalum Cıvık Mantar Kolonisi",
+      "tagline": "Ajan tabanlı biyolojik taşıma ağı belirişi ve kemotaksi hesaplaması.",
+      "historicalContext": "2010 tarihli Science makalesinde Tokyo demiryolu ağını başarıyla kopyalayan tek hücreli Physarum polycephalum amip organizması modellenmiştir.",
+      "mathFormula": "\\text{Steer}(\\theta) = \\arg\\max_{\\phi \\in \\{-\\alpha, 0, \\alpha\\}} \\left( T(\\vec{x} + d \\cdot \\hat{u}_{\\theta + \\phi}) \\right)",
+      "algorithmSummary": "30.000 duyusal ajan, kimyasal iz haritasında 3 ileri sensörü örnekler, çekici maddeler bırakır ve izleri 3x3 konvolüsyonla yayar.",
+      "experiments": [
+        {
+          "label": "Steiner Raylı Ağ Modeli",
+          "instruction": "Koloninin etrafına kare şeklinde 4 besin peleti bırakın.",
+          "expectedResult": "Ajanların kaotik izleri silip 4 besin kaynağı arasında en kısa Steiner otoyol ağını kurduğunu görün."
+        }
+      ],
+      "resources": [
+        {
+          "title": "Rules for Biologically Inspired Adaptive Network Design",
+          "type": "paper",
+          "authorOrSource": "Atsushi Tero et al. (Science, 2010)",
+          "url": "https://www.science.org/doi/10.1126/science.1177894",
+          "description": "Cıvık mantarın insan mühendislerle aynı verimlilikte taşıma ağı tasarlaması üzerine araştırma."
+        },
+        {
+          "title": "Characteristics of Pattern Formation in Physarum Model (Physarum Modelinde Desen Oluşumu)",
+          "type": "paper",
+          "authorOrSource": "Jeff Jones (Artificial Life, 2010)",
+          "url": "https://uwe-repository.worktribe.com/output/980579",
+          "description": "Cıvık mantar belirişini modelleyen temel çoklu-ajan simülasyon algoritması."
+        }
+      ]
+    }
+  }
+}

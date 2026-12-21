@@ -1,0 +1,211 @@
+{
+  "slug": "reaction-diffusion",
+  "breadcrumbCode": "REACTION-DIFFUSION.TURING",
+  "category": "chaos",
+  "backend": "canvas2d",
+  "accentColor": "#ff2a85",
+  "year": "2026",
+  "featured": true,
+  "sensory": {
+    "audio": "none",
+    "motion": "gentle",
+    "cognitiveLoad": "low",
+    "calmSafe": true
+  },
+  "capabilities": {
+    "keyboard": true,
+    "fullscreen": true
+  },
+  "plusMode": {
+    "hasPlus": true,
+    "unlockThreshold": 300,
+    "badge": {
+      "tr": "SÜRPRİZ! BU DENEYİN BİR PLUS MODU VAR",
+      "en": "SURPRISE! THIS EXPERIMENT HAS A PLUS MODE"
+    },
+    "title": {
+      "tr": "ÇOK BOYUTLU TURING RENK MORFOGENEZİ",
+      "en": "MULTISCALE TURING COLOR MORPHOGENESIS"
+    },
+    "description": {
+      "tr": "8 egzotik kimyasal desen fazı, canlı spektrum gradyan eşleyici ve oto-mutasyon.",
+      "en": "8 exotic chemical phase regimes, live spectrum gradient mapper, and auto-mutation."
+    },
+    "features": {
+      "tr": [
+        {
+          "title": "8 Egzotik Faz",
+          "desc": "Spiraller, mitoz, dalgalar ve kristal labirentler."
+        },
+        {
+          "title": "Canlı Spektrum",
+          "desc": "Gerçek zamanlı renk paleti gradyan eşlemesi."
+        },
+        {
+          "title": "Oto-Kimyasal Mutasyon",
+          "desc": "Zamanla evrilen F ve K parametreleri."
+        }
+      ],
+      "en": [
+        {
+          "title": "8 Exotic Phases",
+          "desc": "Spirals, solitons, mitosis, and crystal mazes."
+        },
+        {
+          "title": "Live Spectrum",
+          "desc": "Real-time palette gradient heat mapping."
+        },
+        {
+          "title": "Auto-Mutation",
+          "desc": "Evolving continuous F and K morph parameters."
+        }
+      ]
+    }
+  },
+  "tr": {
+    "title": "Reaksiyon-Difüzyon Turing Desenleri",
+    "subtitle": "Gray-Scott Kimyasal Morfogenez",
+    "pageTitle": "Gray-Scott Kimyasal Morfogenez",
+    "h1": "GRAY-SCOTT KİMYASAL TEPKİME",
+    "lead": "Alan Turing'in 1952 morfogenez modeli ve doğrusal olmayan kimyasal reaksiyon-difüzyon.",
+    "description": "Alan Turing'in 1952 kimyasal morfogenez formülü üzerinden hayvan postlarındaki leopar benekleri, zebra çizgileri ve hücre bölünmesini simüle eden kimya labı.",
+    "badge": "TURİNG OYUNCAĞI",
+    "tags": [
+      "Turing",
+      "Morfogenez",
+      "Biyoloji",
+      "Canvas2D"
+    ],
+    "stats": [
+      {
+        "label": "Izgara",
+        "value": "160x120"
+      },
+      {
+        "label": "Kinetik",
+        "value": "Nonlinear u·v² Reaksiyon"
+      },
+      {
+        "label": "Desenler",
+        "value": "Benek / Çizgi / Mitoz"
+      }
+    ]
+  },
+  "en": {
+    "title": "Reaction-Diffusion Turing Patterns",
+    "subtitle": "Gray-Scott Chemical Morphogenesis",
+    "pageTitle": "Gray-Scott Morphogenesis",
+    "h1": "GRAY-SCOTT MORPHOGENESIS",
+    "lead": "Alan Turing's 1952 morphogenesis equations driving chemical reaction-diffusion spot and stripe patterns.",
+    "description": "Alan Turing's 1952 mathematical formulation for biological pattern formation simulating animal coat spots, zebra stripes, and mitosis.",
+    "badge": "TURING TOY",
+    "tags": [
+      "Turing",
+      "Morphogenesis",
+      "Biology",
+      "Canvas2D"
+    ],
+    "stats": [
+      {
+        "label": "Grid Size",
+        "value": "160x120"
+      },
+      {
+        "label": "Kinetics",
+        "value": "Nonlinear u·v²"
+      },
+      {
+        "label": "Patterns",
+        "value": "Spots/Stripes/Mitosis"
+      }
+    ]
+  },
+  "resources": {
+    "en": {
+      "id": "reaction-diffusion",
+      "title": "Gray-Scott Chemical Morphogenesis",
+      "tagline": "Turing pattern formation, autocatalysis, and biological spot/stripe emergence.",
+      "historicalContext": "Alan Turing published 'The Chemical Basis of Morphogenesis' in 1952, proposing that reaction and diffusion of two chemical morphogens explains animal coat patterns and organism development.",
+      "mathFormula": "\\frac{\\partial u}{\\partial t} = D_u \\nabla^2 u - u v^2 + F(1 - u), \\quad \\frac{\\partial v}{\\partial t} = D_v \\nabla^2 v + u v^2 - (F + k) v",
+      "algorithmSummary": "Computes discrete 2D 5-point Laplacian spatial convolutions and nonlinear cubic reaction kinetics ($u v^2$) across contiguous typed arrays.",
+      "experiments": [
+        {
+          "label": "Mitosis Cell Division",
+          "instruction": "Select 'Mitosis Division' preset and drag across the canvas.",
+          "expectedResult": "Watch individual chemical spots grow, elongate, pinch in the middle, and divide into daughter cells."
+        },
+        {
+          "label": "⚡ Spiral Waves with 3D Sobel Relief",
+          "instruction": "Unlock Plus Mode, select '⚡ SPIRALS', switch palette to '⚡ Live Prismatic Spectrum', and enable '⚡ 3D SOBEL RELIEF'.",
+          "expectedResult": "Rotating Belousov-Zhabotinsky-like chemical spirals emerge with real-time normal-mapped surface relief and shifting prismatic color bands.",
+          "isPlus": true
+        },
+        {
+          "label": "⚡ Auto-Mutating Morphogenesis Drift",
+          "instruction": "Enable '⚡ AUTO-MUTATE (F, k)' and set Mutation Speed near 1.2 while seeding '⚡ CRYSTAL' clusters.",
+          "expectedResult": "Continuous traversal across the Gray-Scott $(F, k)$ phase diagram smoothly morphs labyrinths into dividing spots, solitons, and crystalline networks.",
+          "isPlus": true
+        }
+      ],
+      "resources": [
+        {
+          "title": "The Chemical Basis of Morphogenesis",
+          "type": "paper",
+          "authorOrSource": "Alan M. Turing (Philosophical Transactions of the Royal Society, 1952)",
+          "url": "https://royalsocietypublishing.org/doi/10.1098/rstb.1952.0012",
+          "description": "Alan Turing's seminal paper introducing reaction-diffusion systems in biology."
+        },
+        {
+          "title": "Complex Patterns in a Simple System (Gray-Scott)",
+          "type": "paper",
+          "authorOrSource": "John E. Pearson (Science, 1993)",
+          "url": "https://www.science.org/doi/10.1126/science.261.5118.189",
+          "description": "Comprehensive classification of spot, stripe, and spiral chaos phase spaces."
+        }
+      ]
+    },
+    "tr": {
+      "id": "reaction-diffusion",
+      "title": "Gray-Scott Kimyasal Morfogenez",
+      "tagline": "Turing desen oluşumu, otokataliz ve biyolojik benek/çizgi belirişi.",
+      "historicalContext": "Alan Turing 1952'de iki kimyasal morfojenin reaksiyon ve difüzyonunun hayvan desenlerini ve organizma gelişimini açıkladığını öne sürmüştür.",
+      "mathFormula": "\\frac{\\partial u}{\\partial t} = D_u \\nabla^2 u - u v^2 + F(1 - u), \\quad \\frac{\\partial v}{\\partial t} = D_v \\nabla^2 v + u v^2 - (F + k) v",
+      "algorithmSummary": "Bitişik diziler üzerinde ayrık 2D 5-noktalı Laplace konvolüsyonlarını ve doğrusal olmayan kübik reaksiyon kinetiğini (u·v²) çözer.",
+      "experiments": [
+        {
+          "label": "Mitoz Hücre Bölünmesi",
+          "instruction": "'Mitosis Division' ön ayarını seçin ve tuval üzerinde fırça çekin.",
+          "expectedResult": "Tekil kimyasal beneklerin uzayıp ortadan boğumlanarak yavru hücrelere bölündüğünü görün."
+        },
+        {
+          "label": "⚡ 3D Sobel Kabartmalı Spiral Dalgalar",
+          "instruction": "Plus Modu açın, '⚡ SPİRAL DALGA' ön ayarını ve '⚡ Canlı Prizma Spektrumu' paletini seçip '⚡ 3D YÜZEY KABARTMASI'nı açık tutun.",
+          "expectedResult": "Dönen kimyasal spiral dalgalar gerçek zamanlı normal haritalı yüzey kabartması ve kayan prizma renk bantlarıyla canlanır.",
+          "isPlus": true
+        },
+        {
+          "label": "⚡ Oto-Kimyasal Morfogenez Sürüklenmesi",
+          "instruction": "'⚡ OTO-KİMYASAL MUTASYON'u açın, Mutasyon Hızını 1.2 civarına ayarlayın ve '⚡ KRİSTAL AĞ' kültürleri ekin.",
+          "expectedResult": "Gray-Scott $(F, k)$ faz diyagramı boyunca sürekli gezinme; labirentleri kendiliğinden bölünen beneklere, solitonlara ve kristal ağlara dönüştürür.",
+          "isPlus": true
+        }
+      ],
+      "resources": [
+        {
+          "title": "The Chemical Basis of Morphogenesis",
+          "type": "paper",
+          "authorOrSource": "Alan M. Turing (1952)",
+          "url": "https://royalsocietypublishing.org/doi/10.1098/rstb.1952.0012",
+          "description": "Alan Turing'in biyolojide reaksiyon-difüzyon sistemlerini kuran dönüm noktası makalesi."
+        },
+        {
+          "title": "Complex Patterns in a Simple System (Basit Bir Sistemde Karmaşık Desenler)",
+          "type": "paper",
+          "authorOrSource": "John E. Pearson (Science, 1993)",
+          "url": "https://www.science.org/doi/10.1126/science.261.5118.189",
+          "description": "Gray-Scott modelinde benek, çizgi ve spiral kaos faz uzaylarının sınıflandırılması."
+        }
+      ]
+    }
+  }
+}

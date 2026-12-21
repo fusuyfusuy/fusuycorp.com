@@ -163,4 +163,36 @@ section.c-band.c-protocol[data-world=receipt-vault]
   h3.c-protocol__sub  ul.c-files > li.c-files__item (a.c-files__link > code, span.c-files__desc)
 ```
 
-Sandboxes index and sandbox stage get added to this file in slice 5. Every theme must then cover all 9 page types.
+## Sandboxes index (`data-page="sandboxes-index"`)
+
+```
+header.c-page-head[data-world=arcade-vapor]
+section.c-band.c-band--sandboxes[data-world=arcade-vapor][data-active-cat="all"|cat]
+  .c-orn--1
+  fieldset.c-filter > legend.c-filter__legend
+    ul.c-filter__list > li.c-filter__item > label.c-filter__option[data-cat]
+      input.c-filter__input[type=radio] span.c-filter__label span.c-filter__count
+  ol.c-labs > li.c-lab[data-cat][data-backend]
+    a.c-lab__link > span.c-lab__num + span.c-lab__title
+    p.c-lab__subtitle
+    p.c-lab__meta > span.c-lab__cat + span.c-lab__backend
+```
+
+Home also uses `ol.c-labs.c-labs--featured` (6 featured labs) inside `section.c-band--sandboxes`.
+
+## Sandbox stage (`data-page="sandbox-stage"`)
+
+```
+article.c-lab-page[data-world=arcade-vapor][data-cat]
+  .c-orn--1
+  header.c-lab-page__head
+    nav.c-crumb  p.c-lab-page__kicker (code, cat, backend)
+    h1.c-lab-page__title  p.c-lab-page__lead  ul.c-tags?
+  section.c-lab-page__stage > div.c-stage[data-greenroom-stage]
+    .c-stage__bar (Plus Mode & Fullscreen buttons)
+    .c-stage__frame (canvas + docking HUD; layout in src/sandboxes/stage.css, overrides via --stage-*)
+  details.c-learn > summary.c-learn__summary + div.c-learn__body.c-prose
+  nav.c-pager  .c-orn--2
+```
+
+All 9 page types are now locked: `home`, `not-found`, `viblog-index`, `viblog-essay`, `discussions-index`, `discussion-detail`, `agents`, `sandboxes-index`, `sandbox-stage`. Every theme must style all 9.

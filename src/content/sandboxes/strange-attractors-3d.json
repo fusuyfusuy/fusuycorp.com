@@ -1,0 +1,130 @@
+{
+  "slug": "strange-attractors-3d",
+  "breadcrumbCode": "STRANGE-ATTRACTORS.3D",
+  "category": "chaos",
+  "backend": "canvas2d",
+  "accentColor": "#ff2a85",
+  "year": "2026",
+  "featured": true,
+  "sensory": {
+    "audio": "ambient",
+    "motion": "rapid",
+    "cognitiveLoad": "medium",
+    "calmSafe": false
+  },
+  "capabilities": {
+    "audio": true,
+    "keyboard": true,
+    "fullscreen": true
+  },
+  "tr": {
+    "title": "Garip Çekiciler 3D Faz Manifoldları",
+    "subtitle": "Kaotik Diferansiyel Faz Uzayları",
+    "pageTitle": "3D Strange Attractors",
+    "h1": "3D STRANGE ATTRACTORS",
+    "lead": "Kaotik diferansiyel denklem sistemleri, fraktal boyutlar ve faz uzayı sonifikasyonu.",
+    "description": "Aizawa, Lorenz, Thomas ve Rössler manifoldları içeren, parçacık hızlarını WebAudio frekanslarına eşleyen 3D kaotik faz uzayı görselleştiricisi.",
+    "badge": "KAOS OYUNCAĞI",
+    "tags": [
+      "Kaos",
+      "Çekiciler",
+      "3D",
+      "WebAudio",
+      "Matematik"
+    ],
+    "stats": [
+      {
+        "label": "Manifoldlar",
+        "value": "Aizawa / Lorenz / Thomas"
+      },
+      {
+        "label": "Entegratör",
+        "value": "2. Derece Runge-Kutta"
+      },
+      {
+        "label": "Ses",
+        "value": "Faz Hızı Sentezi"
+      }
+    ]
+  },
+  "en": {
+    "title": "Strange Attractors 3D Manifolds",
+    "subtitle": "Chaotic Differential Phase Spaces",
+    "pageTitle": "3D Strange Attractors",
+    "h1": "STRANGE ATTRACTORS 3D",
+    "lead": "Chaotic differential equations, fractal dimensions, and orbital phase-space sonification.",
+    "description": "Interactive continuous non-linear differential flow visualizer with Aizawa, Lorenz, Thomas, and Rössler manifolds and Lyapunov audio sonification.",
+    "badge": "CHAOS TOY",
+    "tags": [
+      "Chaos",
+      "Attractors",
+      "3D",
+      "WebAudio",
+      "Math"
+    ],
+    "stats": [
+      {
+        "label": "Manifolds",
+        "value": "Aizawa/Lorenz/Thomas"
+      },
+      {
+        "label": "Integration",
+        "value": "Runge-Kutta 2"
+      },
+      {
+        "label": "Audio",
+        "value": "Velocity Synth"
+      }
+    ]
+  },
+  "resources": {
+    "en": {
+      "id": "strange-attractors-3d",
+      "title": "Strange Attractors & Chaotic Phase Manifolds",
+      "tagline": "Deterministic chaos, continuous differential flow, and Lyapunov sonification in 3D phase space.",
+      "historicalContext": "Edward Lorenz discovered the butterfly attractor in 1963 while modeling atmospheric convection. Masaya Aizawa, René Thomas, and Otto Rössler expanded the catalog of bounded chaotic topological manifolds.",
+      "mathFormula": "\\dot{x} = (z-b)x - dy, \\quad \\dot{y} = dx + (z-b)y, \\quad \\dot{z} = c + az - \\frac{z^3}{3} - (x^2+y^2)(1+ez) + fz x^3",
+      "algorithmSummary": "Integrates continuous non-linear differential equations using 2nd-order Runge-Kutta (Midpoint method). Rotates in 3D orbital space and maps phase velocities directly into polyphonic WebAudio frequency modulation.",
+      "experiments": [
+        {
+          "label": "Aizawa Torus Collapse",
+          "instruction": "Select Aizawa Torus, set Speed to 2.0x, and rotate camera directly down the Z-axis.",
+          "expectedResult": "Observe particles funneling through the central quantum singularity before erupting into the outer toroidal shell."
+        }
+      ],
+      "resources": [
+        {
+          "title": "Deterministic Nonperiodic Flow",
+          "type": "paper",
+          "authorOrSource": "Edward N. Lorenz (1963)",
+          "url": "https://journals.ametsoc.org/view/journals/atsc/20/2/1520-0469_1963_020_0130_dnf_2_0_co_2.xml",
+          "description": "The foundational paper on the butterfly attractor and sensitive dependence on initial conditions."
+        }
+      ]
+    },
+    "tr": {
+      "id": "strange-attractors-3d",
+      "title": "Garip Çekiciler & Kaotik Faz Manifoldları",
+      "tagline": "3D faz uzayında deterministik kaos, sürekli diferansiyel akış ve Lyapunov sonifikasyonu.",
+      "historicalContext": "Edward Lorenz, atmosferik konveksiyonu modellerken 1963'te kelebek çekicisini keşfetti. Masaya Aizawa, René Thomas ve Otto Rössler sınırlı kaotik topolojik manifoldlar kataloğunu genişletti.",
+      "mathFormula": "\\dot{x} = (z-b)x - dy, \\quad \\dot{y} = dx + (z-b)y, \\quad \\dot{z} = c + az - \\frac{z^3}{3} - (x^2+y^2)(1+ez) + fz x^3",
+      "algorithmSummary": "Sürekli non-lineer diferansiyel denklemleri 2. derece Runge-Kutta (Midpoint) yöntemiyle çözer. Yörüngeyi 3D uzayda döndürür ve parçacık hızlarını WebAudio frekans modülasyonuna bağlar.",
+      "experiments": [
+        {
+          "label": "Aizawa Torusu Çökmesi",
+          "instruction": "Aizawa Torusu'nu seçin, Hızı 2.0x yapın ve kamerayı doğrudan Z-eksenine çevirin.",
+          "expectedResult": "Parçacıkların merkezi tekillikten geçerek dış toroid kabuğa fışkırdığı kaotik akışı gözlemleyin."
+        }
+      ],
+      "resources": [
+        {
+          "title": "Deterministic Nonperiodic Flow",
+          "type": "paper",
+          "authorOrSource": "Edward N. Lorenz (1963)",
+          "url": "https://journals.ametsoc.org/view/journals/atsc/20/2/1520-0469_1963_020_0130_dnf_2_0_co_2.xml",
+          "description": "Kelebek çekicisi ve başlangıç koşullarına hassas bağımlılık üzerine temel makale."
+        }
+      ]
+    }
+  }
+}

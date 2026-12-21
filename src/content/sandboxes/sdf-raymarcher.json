@@ -1,0 +1,143 @@
+{
+  "slug": "sdf-raymarcher",
+  "breadcrumbCode": "SDF-RAYMARCHER.WEBGL",
+  "category": "esoteric",
+  "backend": "webgl2",
+  "accentColor": "#ff2a85",
+  "year": "2026",
+  "featured": true,
+  "sensory": {
+    "audio": "none",
+    "motion": "moderate",
+    "cognitiveLoad": "medium",
+    "calmSafe": true
+  },
+  "capabilities": {
+    "keyboard": false,
+    "fullscreen": true
+  },
+  "tr": {
+    "title": "3D SDF Shader Raymarcher",
+    "subtitle": "İşaretsel Mesafe Fonksiyonları & WebGL Işın Yürütme",
+    "pageTitle": "3D SDF Raymarcher",
+    "h1": "3D SDF RAYMARCHER (WEBGL)",
+    "lead": "İmzalı mesafe alanları (SDF) ve ışın yürütme (Sphere Tracing) ile gerçek zamanlı 3D fraktallar.",
+    "description": "Sıfır 3D model ve poligon ile çalışan; tamamen matematiksel mesafe fonksiyonları (SDF) üzerinden küre yürütme ile hesaplanan 3D prosedürel WebGL shader labı.",
+    "badge": "3D-SDF OYUNCAĞI",
+    "tags": [
+      "Raymarching",
+      "SDF",
+      "WebGL",
+      "GLSL",
+      "3D"
+    ],
+    "stats": [
+      {
+        "label": "Render",
+        "value": "Prosedürel WebGL GLSL"
+      },
+      {
+        "label": "Primitifler",
+        "value": "Torus Düğümü / Mandlebulb"
+      },
+      {
+        "label": "Aydınlatma",
+        "value": "Fonksiyon Gradyan Normalleri"
+      }
+    ]
+  },
+  "en": {
+    "title": "3D SDF Shader Raymarcher",
+    "subtitle": "Signed Distance Functions & Sphere Tracing in WebGL",
+    "pageTitle": "3D SDF Raymarcher",
+    "h1": "3D SDF RAYMARCHER (WEBGL)",
+    "lead": "Signed distance fields and sphere tracing rendering real-time mathematical 3D geometry.",
+    "description": "Mathematical 3D procedural shader playground evaluating Signed Distance Functions (SDF) in WebGL with zero 3D models or polygons.",
+    "badge": "3D-SDF TOY",
+    "tags": [
+      "Raymarching",
+      "SDF",
+      "WebGL",
+      "GLSL",
+      "3D"
+    ],
+    "stats": [
+      {
+        "label": "Rendering",
+        "value": "Procedural WebGL GLSL"
+      },
+      {
+        "label": "Primitives",
+        "value": "Torus Knot / Mandelbulb"
+      },
+      {
+        "label": "Lighting",
+        "value": "Gradient Surface Normals"
+      }
+    ]
+  },
+  "resources": {
+    "en": {
+      "id": "sdf-raymarcher",
+      "title": "3D Signed Distance Functions & Sphere Tracing",
+      "tagline": "Volumetric raymarching, procedural CSG boolean operations, and GPU fragment shaders.",
+      "historicalContext": "John C. Hart introduced Sphere Tracing in 1989. Inigo Quilez popularized Signed Distance Functions for the demoscene and Shadertoy.",
+      "mathFormula": "t_{k+1} = t_k + d(\\vec{p}_0 + t_k \\vec{d}), \\quad \\vec{n} = \\text{normalize}(\\nabla d(\\vec{p}))",
+      "algorithmSummary": "Executes a single fullscreen fragment shader in WebGL, marching rays through 3D mathematical fields until distance to surface boundary < 0.001.",
+      "experiments": [
+        {
+          "label": "Infinite Brutalist Pillars",
+          "instruction": "Select 'Infinite Pillars' and drag mouse to tilt camera down the corridor.",
+          "expectedResult": "Fly through an infinite procedural architectural hall generated with modular spatial domain repetition."
+        }
+      ],
+      "resources": [
+        {
+          "title": "Sphere Tracing: A Geometric Method for the Visualization of Implicit Surfaces",
+          "type": "paper",
+          "authorOrSource": "John C. Hart (IEEE Visualization 1989)",
+          "url": "https://grail.cs.washington.edu/projects/implicit-surfaces/hart.pdf",
+          "description": "The seminal paper establishing raymarching with signed distance bounding spheres."
+        },
+        {
+          "title": "Distance Functions & 3D Modeling",
+          "type": "article",
+          "authorOrSource": "Inigo Quilez (Shadertoy Creator)",
+          "url": "https://iquilezles.org/articles/distfunctions/",
+          "description": "Comprehensive mathematical library of primitives, operations, and lighting techniques."
+        }
+      ]
+    },
+    "tr": {
+      "id": "sdf-raymarcher",
+      "title": "3D İşaretsel Mesafe Fonksiyonları & Küre Yürütme",
+      "tagline": "Hacimsel raymarching, prosedürel CSG boolean işlemleri ve GPU piksel gölgelendiricileri.",
+      "historicalContext": "John C. Hart 1989'da Sphere Tracing'i tanıttı. Inigo Quilez ise SDF'leri demoscene ve Shadertoy için popülerleştirdi.",
+      "mathFormula": "t_{k+1} = t_k + d(\\vec{p}_0 + t_k \\vec{d}), \\quad \\vec{n} = \\text{normalize}(\\nabla d(\\vec{p}))",
+      "algorithmSummary": "WebGL'de tek bir tam ekran fragment shader çalıştırarak yüzey mesafesi < 0.001 olana kadar ışın yürütür.",
+      "experiments": [
+        {
+          "label": "Sonsuz Brutalist Sütunlar",
+          "instruction": "'Infinite Pillars'ı seçin ve kamerayı koridorda aşağı doğru eğmek için fareyi sürükleyin.",
+          "expectedResult": "Uzamsal alan tekrarıyla üretilen sonsuz bir prosedürel koridorda uçun."
+        }
+      ],
+      "resources": [
+        {
+          "title": "Sphere Tracing: A Geometric Method for Implicit Surfaces",
+          "type": "paper",
+          "authorOrSource": "John C. Hart (IEEE Visualization 1989)",
+          "url": "https://grail.cs.washington.edu/projects/implicit-surfaces/hart.pdf",
+          "description": "İşaretsel mesafe küreleriyle ışın yürütmeyi kuran makale."
+        },
+        {
+          "title": "Distance Functions & 3D Modeling (Mesafe Fonksiyonları ve 3D Modelleme)",
+          "type": "article",
+          "authorOrSource": "Inigo Quilez (Shadertoy Yaratıcısı)",
+          "url": "https://iquilezles.org/articles/distfunctions/",
+          "description": "Temel geometriler, CSG boolean işlemleri ve aydınlatma tekniklerinin matematiksel kütüphanesi."
+        }
+      ]
+    }
+  }
+}

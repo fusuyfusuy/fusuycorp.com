@@ -1,0 +1,127 @@
+{
+  "slug": "langtons-ant",
+  "breadcrumbCode": "LANGTONS-ANT.TURING",
+  "category": "automata",
+  "backend": "canvas2d",
+  "accentColor": "#ff2a85",
+  "year": "2026",
+  "featured": true,
+  "sensory": {
+    "audio": "none",
+    "motion": "moderate",
+    "cognitiveLoad": "medium",
+    "calmSafe": true
+  },
+  "capabilities": {
+    "keyboard": true,
+    "fullscreen": true
+  },
+  "tr": {
+    "title": "Langton Karıncası Çoklu Evreni",
+    "subtitle": "2D Evrensel Turing Makinesi & Özel Kural Derleyicisi",
+    "pageTitle": "Langton Karıncası Otomatası",
+    "h1": "LANGTON KARINCASI OTOMATASI",
+    "lead": "Deterministik 2D Turing makinesi ve 104 adımlı periyodik otoyol evrimi.",
+    "description": "Keyfi kural dizilerini (RL, LLRR, LRRRRRLLR) destekleyen, 10.000 adım kaos ardından kendiliğinden otoyol inşa eden 2D evrensel Turing otomatı.",
+    "badge": "TURİNG OYUNCAĞI",
+    "tags": [
+      "Turing",
+      "Otomat",
+      "Langton",
+      "Matematik"
+    ],
+    "stats": [
+      {
+        "label": "Hesaplama",
+        "value": "Turing Bütünlüğü"
+      },
+      {
+        "label": "Kurallar",
+        "value": "Özel Kural Derleyici"
+      },
+      {
+        "label": "Hız",
+        "value": "500 Adım / Kare"
+      }
+    ]
+  },
+  "en": {
+    "title": "Langton's Ant Multiverse",
+    "subtitle": "2D Universal Turing Machine & Rule Compiler",
+    "pageTitle": "Langton's Ant Automaton",
+    "h1": "LANGTON'S ANT AUTOMATON",
+    "lead": "Deterministic 2D Turing machine building an emergent recurring 104-step highway pattern.",
+    "description": "2D universal Turing machine automaton simulation supporting generalized multi-state rule strings (RL, LLRR, LRRRRRLLR) and highway builders.",
+    "badge": "TURING TOY",
+    "tags": [
+      "Turing",
+      "Automata",
+      "Langton",
+      "Math"
+    ],
+    "stats": [
+      {
+        "label": "Computation",
+        "value": "Turing Complete"
+      },
+      {
+        "label": "Rules",
+        "value": "Custom String Parser"
+      },
+      {
+        "label": "Speed",
+        "value": "500 Steps / Frame"
+      }
+    ]
+  },
+  "resources": {
+    "en": {
+      "id": "langtons-ant",
+      "title": "Langton's Ant & Generalized 2D Turing Machines",
+      "tagline": "Deterministic cellular automata, the 10,000-step highway transition, and Turing universality.",
+      "historicalContext": "Invented by artificial life pioneer Chris Langton in 1986. In 2000, Gajardo et al. proved that Langton's Ant is Turing complete.",
+      "mathFormula": "\\text{State}_{t+1} = (\\text{State}_t + 1) \\bmod N, \\quad \\theta_{t+1} = \\theta_t \\pm 90^\\circ",
+      "algorithmSummary": "Executes state transition lookups based on arbitrary user-provided rule strings (e.g. `RL`, `LLRR`, `LRRL`), rotating ant direction and advancing cell states.",
+      "experiments": [
+        {
+          "label": "10k Step Highway Transition",
+          "instruction": "Set rule to 'RL', speed to 250x, and watch step count reach 10,000.",
+          "expectedResult": "After 10,000 steps of pure chaos, the ant suddenly builds an infinite repeating 104-step diagonal highway."
+        }
+      ],
+      "resources": [
+        {
+          "title": "Studying Artificial Life with Cellular Automata",
+          "type": "paper",
+          "authorOrSource": "Chris G. Langton (Physica D: Nonlinear Phenomena, 1986)",
+          "url": "https://www.sciencedirect.com/science/article/pii/016727898690237X",
+          "description": "The original paper introducing Langton's Ant."
+        }
+      ]
+    },
+    "tr": {
+      "id": "langtons-ant",
+      "title": "Langton Karıncası & Genelleştirilmiş 2D Turing Makineleri",
+      "tagline": "Deterministik hücresel otomat, 10.000 adım otoyol geçişi ve Turing evrenselliği.",
+      "historicalContext": "1986 yılında yapay yaşam öncüsü Chris Langton tarafından icat edildi. 2000 yılında Gajardo ve ekibi Langton Karıncası'nın Turing tam olduğunu kanıtladı.",
+      "mathFormula": "\\text{State}_{t+1} = (\\text{State}_t + 1) \\bmod N, \\quad \\theta_{t+1} = \\theta_t \\pm 90^\\circ",
+      "algorithmSummary": "Kullanıcı tarafından sağlanan kural dizilerine (örn: RL, LLRR) göre durum geçişlerini yürütür, yönü döndürür ve hücre durumlarını ilerletir.",
+      "experiments": [
+        {
+          "label": "10k Adım Otoyol Geçişi",
+          "instruction": "Kuralı 'RL', hızı 250x yapın ve adım sayacının 10.000'e ulaşmasını bekleyin.",
+          "expectedResult": "10.000 adımlık saf kaosun ardından karıncanın aniden 104 adımlı sonsuz bir köşegen otoyol inşa ettiğini görün."
+        }
+      ],
+      "resources": [
+        {
+          "title": "Studying Artificial Life with Cellular Automata",
+          "type": "paper",
+          "authorOrSource": "Chris G. Langton (Physica D, 1986)",
+          "url": "https://www.sciencedirect.com/science/article/pii/016727898690237X",
+          "description": "Langton Karıncası'nı tanıtan orijinal makale."
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,173 @@
+---
+import type { Locale } from '../i18n/locale';
+import { SANDBOX_COPY } from '../i18n/sandboxes';
+import type { SandboxManifest } from '../sandboxes/engine/types';
+import '../sandboxes/stage.css';
+
+interface Props {
+  manifest: SandboxManifest;
+  locale: Locale;
+}
+
+const { manifest, locale } = Astro.props;
+const t = SANDBOX_COPY[locale];
+const slug = manifest.slug;
+const plusCfg = manifest.plusMode;
+const isPlusAvailable = Boolean(plusCfg?.hasPlus);
+const hasNoPlusNotice = Boolean(!isPlusAvailable && plusCfg?.hasNoPlusNotice);
+const runtimeConfig = JSON.stringify({
+  slug: manifest.slug,
+  backend: manifest.backend,
+  accentColor: manifest.accentColor,
+  capabilities: manifest.capabilities,
+  plusMode: plusCfg
+    ? {
+        hasPlus: plusCfg.hasPlus,
+        hasNoPlusNotice: plusCfg.hasNoPlusNotice,
+        unlockThreshold: plusCfg.unlockThreshold,
+      }
+    : undefined,
+});
+---
+
+<div
+  class="c-stage"
+  data-greenroom-stage
+  data-sandbox-slug={slug}
+  data-sandbox-locale={locale}
+  data-sandbox-config={runtimeConfig}
+>
+  <div class="sandbox-action-bar c-stage__bar" data-greenroom-actionbar data-sandbox-id={slug}>
+    <div class="c-stage__plus">
+      {
+        isPlusAvailable && plusCfg && (
+          <>
+            <button
+              type="button"
+              id={`btn-plus-${slug}`}
+              data-greenroom-plus-btn
+              class="c-button c-stage__plus-btn btn-plus-mode hidden"
+              data-sandbox-id={slug}
+              aria-pressed="false"
+              style="display: none;"
+            >
+              <span>{plusCfg.badge?.[locale]}</span>
+              <span class="plus-status-indicator">{t.plusActivate}</span>
+            </button>
+            <span
+              id={`plus-unlock-toast-${slug}`}
+              data-greenroom-plus-toast
+              class="c-stage__toast hidden"
+              style="display: none;"
+            >
+              {t.plusUnlocked}
+            </span>
+          </>
+        )
+      }
+      {
+        hasNoPlusNotice && plusCfg && (
+          <span
+            id={`no-plus-toast-${slug}`}
+            data-greenroom-no-plus-toast
+            class="c-stage__toast hidden"
+            style="display: none;"
+          >
+            {plusCfg.noPlusMessage?.[locale] || t.noPlusFallback}
+          </span>
+        )
+      }
+    </div>
+
+    <div class="c-stage__actions">
+      <button
+        type="button"
+        id={`btn-fullscreen-${slug}`}
+        data-greenroom-fs-btn
+        class="c-button btn-fullscreen-toggle"
+        data-sandbox-id={slug}
+        title={t.fullscreenHint}
+        aria-label={t.fullscreenEnter}
+        aria-pressed="false"
+      >
+        {t.fullscreenEnter}
+      </button>
+    </div>
+  </div>
+
+  <button
+    type="button"
+    id={`btn-exit-fs-${slug}`}
+    data-greenroom-exit-fs-btn
+    class="btn-exit-fullscreen hidden"
+    data-sandbox-id={slug}
+    aria-label={t.fullscreenExit}
+  >
+    × {t.fullscreenExit} [ESC]
+  </button>
+
+  <div id={`${slug}-sandbox-container`} class="sandbox-container c-stage__frame" data-sandbox-container={slug} data-plus-active="false">
+    <div class="sandbox-canvas-wrapper">
+      <canvas id={`${slug}-canvas`} data-greenroom-canvas class="w-full h-full block touch-none cursor-crosshair"></canvas>
+      <div data-greenroom-stage-slot class="hidden"></div>
+    </div>
+    <aside
+      id={`${slug}-hud`}
+      data-greenroom-hud
+      class="sandbox-hud"
+      aria-label={`${manifest[locale].title} Controls`}
+    ></aside>
+  </div>
+</div>
+
+<script>
+  import { mountSandbox } from '../sandboxes/engine/runtime';
+  import { warnOnce, formatError } from '../sandboxes/engine/diagnostics';
+  import { getSandboxLoader } from '../sandboxes/loaders';
+  import type { Locale, MountedSandboxHandle, SandboxManifest } from '../sandboxes/engine/types';
+
+  interface StageEl extends HTMLElement {
+    __greenroomHandle?: MountedSandboxHandle;
+  }
+
+  function parseConfig(stage: HTMLElement, slug: string): SandboxManifest | undefined {
+    const raw = stage.dataset.sandboxConfig;
+    if (!raw) return undefined;
+    try {
+      return JSON.parse(raw) as SandboxManifest;
+    } catch (err) {
+      warnOnce(`stage-config-${slug}`, `Invalid data-sandbox-config for "${slug}"`, err);
+      return undefined;
+    }
+  }
+
+  async function bootStages() {
+    const stages = document.querySelectorAll<StageEl>('[data-greenroom-stage]');
+    for (const stage of stages) {
+      const slug = stage.dataset.sandboxSlug;
+      if (!slug) continue;
+      if (stage.__greenroomHandle && !stage.__greenroomHandle.isDisposed()) continue;
+
+      const locale: Locale = stage.dataset.sandboxLocale === 'en' ? 'en' : 'tr';
+      const loader = getSandboxLoader(slug);
+      if (!loader) {
+        warnOnce(`stage-missing-loader-${slug}`, `No loader registered for "${slug}"`);
+        continue;
+      }
+      try {
+        const mod = await loader();
+        if (!stage.isConnected) continue;
+        mountSandbox(stage, mod.default, { locale, manifest: parseConfig(stage, slug) });
+      } catch (err) {
+        warnOnce(`stage-boot-${slug}`, `Failed to load sandbox "${slug}"`, err);
+        const slot = stage.querySelector<HTMLElement>('[data-greenroom-stage-slot]');
+        if (slot) {
+          slot.classList.remove('hidden');
+          slot.textContent = `[SANDBOX ERROR // ${slug}]: ${formatError(err)}`;
+        }
+      }
+    }
+  }
+
+  void bootStages();
+</script>

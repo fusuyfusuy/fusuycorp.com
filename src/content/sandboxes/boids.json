@@ -1,0 +1,260 @@
+{
+  "slug": "boids",
+  "breadcrumbCode": "BOIDS.FLOCKING",
+  "category": "physics",
+  "backend": "canvas2d",
+  "accentColor": "#a3e635",
+  "year": "2026",
+  "featured": true,
+  "sensory": {
+    "audio": "interactive",
+    "motion": "moderate",
+    "cognitiveLoad": "low",
+    "calmSafe": true
+  },
+  "capabilities": {
+    "audio": true,
+    "keyboard": true,
+    "fullscreen": true
+  },
+  "plusMode": {
+    "hasPlus": true,
+    "unlockThreshold": 300,
+    "badge": {
+      "tr": "SÜRPRİZ! BU DENEYİN BİR PLUS MODU VAR",
+      "en": "SURPRISE! THIS EXPERIMENT HAS A PLUS MODE"
+    },
+    "title": {
+      "tr": "5 REJİMLİ SÜRÜ DİNAMİĞİ & EKOLOJİ LABORATUVARI // 600+ KUŞ",
+      "en": "5-REGIME FLOCKING DYNAMICS & ECOLOGY LAB // 600+ BOIDS"
+    },
+    "description": {
+      "tr": "Sığırcık Sürüsü Girdabı (k=7 Topolojik Mesafe), 3-Türlü Av-Avcı Savaşı, Derin Deniz Biyolüminesansı, Termal Atmosferik Rüzgarlar ve Çoklu-Biyom Koloni Rekabeti.",
+      "en": "Starling Murmuration Vortex (k=7 Topological Distance), 3-Species Apex Predator War, Abyssal Bioluminescence, Thermal Atmospheric Updrafts, and Multi-Biome Colony Competition."
+    },
+    "features": {
+      "tr": [
+        {
+          "title": "Topolojik Sığırcık Girdabı",
+          "desc": "Metrik yarıçap yerine en yakın 7 komşuyla haberleşen 3D pseudo-derinlikli devasa sığırcık burgusu."
+        },
+        {
+          "title": "3-Türlü Av-Avcı & Koruyucu Savunması",
+          "desc": "Avcı şahinlerin pike saldırıları, avların küresel panik kalkanı ve koruyucu doğan eskortları."
+        },
+        {
+          "title": "Biyolüminesans & Termal Rüzgar Akımları",
+          "desc": "Açısal ivmeyle parlayan deniz organizmaları ve termal bacalarda süzülen atmosferik planörler."
+        }
+      ],
+      "en": [
+        {
+          "title": "Topological Starling Murmuration",
+          "desc": "Dynamic 3D pseudo-depth starling ribbon banking interacting with k=7 topological nearest neighbors."
+        },
+        {
+          "title": "3-Species Apex Hawk War",
+          "desc": "Predatory diving strikes, defensive flash expansion spheres, and falcon guardian escort interceptors."
+        },
+        {
+          "title": "Bioluminescence & Thermal Wind Fields",
+          "desc": "Acceleration-luminescent abyssal marine swarms and atmospheric updraft soaring dynamics."
+        }
+      ]
+    }
+  },
+  "tr": {
+    "title": "Boids Sürü Zekâsı",
+    "subtitle": "Craig Reynolds Yapay Yaşam Simülasyonu",
+    "pageTitle": "Boids Sürü Algoritması",
+    "h1": "BOIDS SÜRÜ DİNAMİĞİ",
+    "lead": "Craig Reynolds'ın ACM SIGGRAPH 1987 sürü zekası algoritması ve yırtıcı kaçınma vektörleri.",
+    "description": "Ayrılma, Yönelme ve Bütünleşme otonom yönlendirme kuralları ve avcıdan kaçış mekaniği ile organik kuş sürüsü ve balık okulu simülasyonu.",
+    "badge": "SÜRÜ OYUNCAĞI",
+    "tags": [
+      "YapayYaşam",
+      "Boids",
+      "Sürü",
+      "Canvas2D"
+    ],
+    "stats": [
+      {
+        "label": "Ajanlar",
+        "value": "250 Boid"
+      },
+      {
+        "label": "Kuvvetler",
+        "value": "Ayrılma/Uyum/Bütünleşme"
+      },
+      {
+        "label": "Avcı",
+        "value": "Dinamik Kovalama"
+      }
+    ]
+  },
+  "en": {
+    "title": "Boids Swarm Intelligence",
+    "subtitle": "Craig Reynolds Artificial Life Flocking",
+    "pageTitle": "Boids Flocking Algorithm",
+    "h1": "BOIDS FLOCKING DYNAMICS",
+    "lead": "Craig Reynolds' ACM SIGGRAPH 1987 swarm intelligence artificial life algorithm and predator avoidance.",
+    "description": "Autonomous agent simulation demonstrating Separation, Alignment, and Cohesion steering behaviors with dynamic predator avoidance.",
+    "badge": "SWARM TOY",
+    "tags": [
+      "ArtificialLife",
+      "Boids",
+      "Flocking",
+      "Canvas2D"
+    ],
+    "stats": [
+      {
+        "label": "Agents",
+        "value": "250 Boids"
+      },
+      {
+        "label": "Behaviors",
+        "value": "Sep / Align / Coh"
+      },
+      {
+        "label": "Predator",
+        "value": "Dynamic Chase"
+      }
+    ]
+  },
+  "resources": {
+    "en": {
+      "id": "boids",
+      "title": "Craig Reynolds Boids Swarm Intelligence & Topological Ecology",
+      "tagline": "Autonomous steering behaviors, topological starling murmurations, 3-species predator-prey dynamics, and atmospheric updrafts.",
+      "historicalContext": "Introduced by computer graphics pioneer Craig Reynolds at ACM SIGGRAPH 1987 in 'Flocks, Herds, and Schools: A Distributed Behavioral Model'. Later refined by Andrea Cavagna's STARFLAG project (PNAS 2010), proving that starlings interact topographically with their 7 nearest neighbors rather than within a metric radius.",
+      "mathFormula": "\\vec{F}_{net} = w_s \\vec{F}_{sep} + w_a \\vec{F}_{ali} + w_c \\vec{F}_{coh} + w_w \\vec{F}_{wind} + \\vec{F}_{target}",
+      "algorithmSummary": "Each autonomous boid computes separation (repulsion from close neighbors), alignment (steer towards average heading), and cohesion (steer towards center of mass). Accelerated by a spatial hash grid with support for 5 exotic ecological and aerodynamic regimes.",
+      "experiments": [
+        {
+          "label": "Predator Hawk Panic Scattering",
+          "instruction": "Set Cursor Mode to '🦅 PREDATOR HAWK' and move mouse into the center of the dense flock.",
+          "expectedResult": "Observe the flock fracture into panicked micro-clusters performing rapid evasive flash expansion to escape the predator's kill radius."
+        },
+        {
+          "label": "Murmuration Schooling Ribbon",
+          "instruction": "Select '🕊 MURMURATION' preset and observe autonomous ribbon turns.",
+          "expectedResult": "Boids form a synchronized fluid ribbon resembling a school of fish or starling cloud with high spatial coherence."
+        },
+        {
+          "label": "Topological Starling Vortex (k=7 Neighbors)",
+          "instruction": "In '⚡ PLUS' mode, select '🕊️ STARLINGS' and click '🌪️ STARLING VORTEX'.",
+          "expectedResult": "Watch 600+ starlings interact topographically with exactly 7 nearest neighbors, producing dense 3D pseudo-depth banking and hypnotic ribbon vortices.",
+          "isPlus": true
+        },
+        {
+          "label": "3-Species Apex Hawk War & Shield Escort",
+          "instruction": "In '⚡ PLUS' mode, select '🦅 HAWK HUNT' and click '⚔️ 3-SPECIES WAR'.",
+          "expectedResult": "Observe apex hawks dive-bombing prey clusters while guardian falcons intercept threats and form escort shields around vulnerable swifts.",
+          "isPlus": true
+        },
+        {
+          "label": "Abyssal Bioluminescent Bloom",
+          "instruction": "In '⚡ PLUS' mode, select '✨ ABYSSAL' and click '🌊 ABYSSAL BLOOM'.",
+          "expectedResult": "Watch deep-sea marine organisms swim through viscous fluid, leaving phosphorescent trails and emitting bright luminescent flares during sudden angular turns.",
+          "isPlus": true
+        },
+        {
+          "label": "Thermal Atmospheric Updraft Soaring",
+          "instruction": "In '⚡ PLUS' mode, select '🌪️ THERMAL' and click '🌀 GLIDER SPIRAL'.",
+          "expectedResult": "Observe soaring gliders navigate continuous Perlin wind turbulence vector fields and circle upward inside convective thermal updraft chimneys.",
+          "isPlus": true
+        }
+      ],
+      "resources": [
+        {
+          "title": "Flocks, Herds, and Schools: A Distributed Behavioral Model",
+          "type": "paper",
+          "authorOrSource": "Craig W. Reynolds (ACM SIGGRAPH 1987)",
+          "url": "https://www.red3d.com/cwr/boids/",
+          "description": "The original seminal paper that established artificial life flocking algorithms."
+        },
+        {
+          "title": "Scale-free correlations in starling flocks",
+          "type": "paper",
+          "authorOrSource": "Andrea Cavagna et al. (PNAS 2010 / STARFLAG)",
+          "url": "https://www.pnas.org/doi/full/10.1073/pnas.1005766107",
+          "description": "Groundbreaking empirical physics study proving starling flocks interact topographically with k=7 neighbors."
+        },
+        {
+          "title": "Collective Memory and Self-Organization in Large Groups",
+          "type": "paper",
+          "authorOrSource": "Iain D. Couzin et al. (Journal of Theoretical Biology 2002)",
+          "url": "https://doi.org/10.1006/jtbi.2002.3065",
+          "description": "Pioneering mathematical model of collective animal behavior and swarm intelligence regimes."
+        }
+      ]
+    },
+    "tr": {
+      "id": "boids",
+      "title": "Craig Reynolds Boids Sürü Zekâsı & Topolojik Ekoloji",
+      "tagline": "Otonom yönlendirme davranışları, topolojik sığırcık burguları, 3-türlü av-avcı dinamikleri ve atmosferik termal akımlar.",
+      "historicalContext": "Bilgisayar grafiği öncüsü Craig Reynolds tarafından 1987 yılında ACM SIGGRAPH'ta sunulan 'Flocks, Herds, and Schools: A Distributed Behavioral Model' makalesiyle ortaya atılmıştır. Daha sonra Andrea Cavagna'nın STARFLAG projesi (PNAS 2010) ile sığırcıkların metrik bir yarıçap yerine topolojik olarak en yakın 7 komşuyla etkileşime girdiği kanıtlanmıştır.",
+      "mathFormula": "\\vec{F}_{net} = w_s \\vec{F}_{sep} + w_a \\vec{F}_{ali} + w_c \\vec{F}_{coh} + w_w \\vec{F}_{wind} + \\vec{F}_{target}",
+      "algorithmSummary": "Her otonom boid ayrılma (yakın komşulardan kaçınma), yönelme (ortalama rotaya hizalanma) ve bütünleşme (kütle merkezine yönelme) vektörlerini hesaplar. Uzamsal ızgara hızlandırması ve 5 egzotik ekolojik/aerodinamik rejim içerir.",
+      "experiments": [
+        {
+          "label": "Avcı Şahin Panik Dağılımı",
+          "instruction": "İmleç Modunu '🦅 AVCI ŞAHİN' olarak ayarlayın ve fareyi yoğun sürünün merkezine doğru hareket ettirin.",
+          "expectedResult": "Sürünün avcının ölüm yarıçapından kaçmak için ani kaçış patlaması (flash expansion) yaparak mikro panik kümelerine ayrıldığını gözlemleyin."
+        },
+        {
+          "label": "Sürü Akışkan Şerit Dinamiği",
+          "instruction": "'🕊 SIĞIRCIK SÜRÜSÜ' ön ayarını seçin ve otonom akışkan şerit kıvrımlarını izleyin.",
+          "expectedResult": "Kuşların yüksek uzamsal uyumla (coherence) bir balık sürüsü veya gökyüzü bulutu gibi senkronize döndüğünü görün."
+        },
+        {
+          "label": "Topolojik Sığırcık Girdabı (k=7 Komşu)",
+          "instruction": "'⚡ PLUS' modunda '🕊️ SIĞIRCIKLAR' seçin ve '🌪️ SIĞIRCIK GİRDABI' butonuna tıklayın.",
+          "expectedResult": "600+ sığırcığın tam olarak en yakın 7 komşuyla topolojik olarak etkileşime girip 3D pseudo-derinlikli büyüleyici burgular oluşturduğunu izleyin.",
+          "isPlus": true
+        },
+        {
+          "label": "3-Türlü Av-Avcı Savaşı & Koruyucu Kalkan",
+          "instruction": "'⚡ PLUS' modunda '🦅 AVCI AVI' seçin ve '⚔️ 3-TÜRLÜ SAVAŞ' butonuna tıklayın.",
+          "expectedResult": "Avcı şahinlerin av kümelerine dalış yaptığını, koruyucu doğanların ise avları korumak için eskort kalkanı örüp şahinleri engellediğini izleyin.",
+          "isPlus": true
+        },
+        {
+          "label": "Derin Deniz Biyolüminesans Patlaması",
+          "instruction": "'⚡ PLUS' modunda '✨ BİYOLÜMİNESANS' seçin ve '🌊 DERİN DENİZ ÇİÇEKLENMESİ' butonuna tıklayın.",
+          "expectedResult": "Akışkan sürtünmeli derin deniz canlılarının fosforlu izler bıraktığını ve ani açısal dönüşlerde parlak biyolüminesans ışık parlamaları yaydığını görün.",
+          "isPlus": true
+        },
+        {
+          "label": "Termal Atmosferik Rüzgar & Süzülme",
+          "instruction": "'⚡ PLUS' modunda '🌪️ TERMAL' seçin ve '🌀 PLANÖR SPİRALİ' butonuna tıklayın.",
+          "expectedResult": "Süzülen planör kuşların sürekli Perlin rüzgar türbülansı vektör alanını kullanarak yükselen termal bacalarda kanat çırpmadan yükseldiğini izleyin.",
+          "isPlus": true
+        }
+      ],
+      "resources": [
+        {
+          "title": "Flocks, Herds, and Schools: A Distributed Behavioral Model",
+          "type": "paper",
+          "authorOrSource": "Craig W. Reynolds (ACM SIGGRAPH 1987)",
+          "url": "https://www.red3d.com/cwr/boids/",
+          "description": "Yapay yaşam sürü algoritmalarını kuran orijinal makale."
+        },
+        {
+          "title": "Scale-free correlations in starling flocks",
+          "type": "paper",
+          "authorOrSource": "Andrea Cavagna ve ark. (PNAS 2010 / STARFLAG)",
+          "url": "https://www.pnas.org/doi/full/10.1073/pnas.1005766107",
+          "description": "Sığırcık sürülerinin k=7 komşuyla topolojik etkileşime girdiğini kanıtlayan çığır açıcı fizik çalışması."
+        },
+        {
+          "title": "Collective Memory and Self-Organization in Large Groups",
+          "type": "paper",
+          "authorOrSource": "Iain D. Couzin ve ark. (Journal of Theoretical Biology 2002)",
+          "url": "https://doi.org/10.1006/jtbi.2002.3065",
+          "description": "Kolektif hayvan davranışları ve sürü zekâsı rejimlerinin öncü matematiksel modeli."
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,128 @@
+{
+  "slug": "quantum-walk",
+  "breadcrumbCode": "QUANTUM-WALK.HADAMARD",
+  "category": "esoteric",
+  "backend": "canvas2d",
+  "accentColor": "#00f0ff",
+  "year": "2026",
+  "featured": true,
+  "sensory": {
+    "audio": "interactive",
+    "motion": "gentle",
+    "cognitiveLoad": "high",
+    "calmSafe": true
+  },
+  "capabilities": {
+    "audio": true,
+    "keyboard": false,
+    "fullscreen": true
+  },
+  "tr": {
+    "title": "Kuantum Yürüyüş & Süperpozisyon",
+    "subtitle": "Dalga Fonksiyonu Girişimi & Çökmesi",
+    "pageTitle": "1D Kuantum Yürüyüşü",
+    "h1": "1D KUANTUM YÜRÜYÜŞÜ",
+    "lead": "Kuantum para operatörü, üniter durum evrimi ve balistik kuantum yayılımı.",
+    "description": "Hadamard kuantum para operatörü, O(t) balistik yayılma hızı ve tıklamayla tek bir özdeğere çöken dalga fonksiyonu simülatörü.",
+    "badge": "KUANTUM OYUNCAĞI",
+    "tags": [
+      "Kuantum",
+      "Süperpozisyon",
+      "Girişim",
+      "Fizik"
+    ],
+    "stats": [
+      {
+        "label": "Izgara",
+        "value": "201 Hücre"
+      },
+      {
+        "label": "Operatör",
+        "value": "Hadamard Para"
+      },
+      {
+        "label": "Gözlem",
+        "value": "Dalga Çökmesi"
+      }
+    ]
+  },
+  "en": {
+    "title": "Quantum Walk & Superposition",
+    "subtitle": "Wavefunction Interference & Collapse",
+    "pageTitle": "1D Quantum Random Walk",
+    "h1": "1D QUANTUM RANDOM WALK",
+    "lead": "Hadamard coin operator, unitary state evolution, and ballistic quantum wave propagation.",
+    "description": "Discrete-time quantum random walk with Hadamard coin operator, ballistic O(t) speedup, and click-to-measure wavefunction collapse.",
+    "badge": "QUANTUM TOY",
+    "tags": [
+      "Quantum",
+      "Superposition",
+      "Interference",
+      "Physics"
+    ],
+    "stats": [
+      {
+        "label": "Lattice Size",
+        "value": "201 Sites"
+      },
+      {
+        "label": "Operator",
+        "value": "Hadamard Coin"
+      },
+      {
+        "label": "Observation",
+        "value": "Wave Collapse"
+      }
+    ]
+  },
+  "resources": {
+    "en": {
+      "id": "quantum-walk",
+      "title": "Quantum Random Walk & Wavefunction Superposition",
+      "tagline": "Hadamard coin operator, quantum interference peaks, and click-to-measure wavefunction collapse.",
+      "historicalContext": "Introduced by Aharonov, Davidovich, and Zagury in 1993, quantum walks demonstrate quadratic speedup over classical random walks and form the foundation for quantum search algorithms.",
+      "mathFormula": "\\hat{H} = \\frac{1}{\\sqrt{2}}\\begin{pmatrix}1 & 1 \\\\ 1 & -1\\end{pmatrix}, \\quad \\psi(x, t) = \\begin{pmatrix}\\alpha_x \\\\ \\beta_x\\end{pmatrix}, \\quad P(x) = |\\alpha_x|^2 + |\\beta_x|^2, \\quad \\sigma \\sim O(t)",
+      "algorithmSummary": "Maintains complex probability amplitudes for Left and Right chiral spins across a 201-site lattice. Applies unitary coin operations and spatial shift operators, producing constructive interference wavefronts.",
+      "experiments": [
+        {
+          "label": "Quantum Wavefront Observation",
+          "instruction": "Let the quantum walk evolve to t=40, then click anywhere on the canvas.",
+          "expectedResult": "The multi-peaked interference wave collapses instantly into a single classical particle position with a Geiger counter click."
+        }
+      ],
+      "resources": [
+        {
+          "title": "Quantum Random Walks",
+          "type": "paper",
+          "authorOrSource": "Y. Aharonov, L. Davidovich, & N. Zagury (Phys. Rev. A, 1993)",
+          "url": "https://journals.aps.org/pra/abstract/10.1103/PhysRevA.48.1687",
+          "description": "The seminal paper introducing discrete-time quantum random walks in quantum optics."
+        }
+      ]
+    },
+    "tr": {
+      "id": "quantum-walk",
+      "title": "Kuantum Rastgele Yürüyüş & Dalga Çökmesi",
+      "tagline": "Hadamard kuantum para atışı, girişim tepeleri ve tıkla-ölç dalga fonksiyonu çökmesi.",
+      "historicalContext": "1993'te Aharonov, Davidovich ve Zagury tarafından ortaya atılan kuantum yürüyüşler, klasik yürüyüşlere göre kuadratik hızlanma sağlayarak kuantum arama algoritmalarının temelini oluşturur.",
+      "mathFormula": "\\hat{H} = \\frac{1}{\\sqrt{2}}\\begin{pmatrix}1 & 1 \\\\ 1 & -1\\end{pmatrix}, \\quad \\psi(x, t) = \\begin{pmatrix}\\alpha_x \\\\ \\beta_x\\end{pmatrix}, \\quad P(x) = |\\alpha_x|^2 + |\\beta_x|^2, \\quad \\sigma \\sim O(t)",
+      "algorithmSummary": "201 hücreli ızgara üzerinde Sol ve Sağ spin genliklerini korur. Üniter para ve öteleme operatörlerini uygulayarak yapıcı girişim dalga cepheleri oluşturur.",
+      "experiments": [
+        {
+          "label": "Kuantum Dalga Cephesi Gözlemi",
+          "instruction": "Kuantum yürüyüşü t=40 adımına kadar çalıştırın, ardından tuvale tıklayın.",
+          "expectedResult": "Çok tepeli girişim dalgası, Geiger sayacı sesi eşliğinde anında tek bir klasik parçacık konumuna çöker."
+        }
+      ],
+      "resources": [
+        {
+          "title": "Quantum Random Walks",
+          "type": "paper",
+          "authorOrSource": "Y. Aharonov, L. Davidovich, & N. Zagury (Phys. Rev. A, 1993)",
+          "url": "https://journals.aps.org/pra/abstract/10.1103/PhysRevA.48.1687",
+          "description": "Ayrık-zamanlı kuantum rastgele yürüyüşleri tanımlayan öncü makale."
+        }
+      ]
+    }
+  }
+}

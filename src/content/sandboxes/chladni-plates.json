@@ -1,0 +1,128 @@
+{
+  "slug": "chladni-plates",
+  "breadcrumbCode": "CHLADNI.PLATES",
+  "category": "chaos",
+  "backend": "canvas2d",
+  "accentColor": "#00f0ff",
+  "year": "2026",
+  "featured": true,
+  "sensory": {
+    "audio": "ambient",
+    "motion": "gentle",
+    "cognitiveLoad": "low",
+    "calmSafe": true
+  },
+  "capabilities": {
+    "audio": true,
+    "keyboard": true,
+    "fullscreen": true
+  },
+  "tr": {
+    "title": "Akustik Chladni Plakaları",
+    "subtitle": "2D Harmonik Durgun Dalga Düğüm Çizgileri",
+    "pageTitle": "Chladni Akustik Rezonans Plakaları",
+    "h1": "CHLADNİ REZONANS PLAKALARI",
+    "lead": "Ernst Chladni'nin 1787 plakalarının 2D duran dalga denklemleri ve kum düğüm çizgileri.",
+    "description": "Ernst Chladni'nin 1787 tarihli titreşen metal levhalar üzerindeki akustik rezonans dalga simülasyonu ve senkronize WebAudio osilatör tonları.",
+    "badge": "SİMATİK OYUNCAĞI",
+    "tags": [
+      "Akustik",
+      "Simatik",
+      "Fizik",
+      "WebAudio"
+    ],
+    "stats": [
+      {
+        "label": "Kum Taneleri",
+        "value": "10.000 Birim"
+      },
+      {
+        "label": "Harmonikler",
+        "value": "N/M Özmodları"
+      },
+      {
+        "label": "Ses",
+        "value": "Senkronize Sinüs"
+      }
+    ]
+  },
+  "en": {
+    "title": "Acoustic Chladni Plates",
+    "subtitle": "2D Harmonic Nodal Line Cymatics",
+    "pageTitle": "Chladni Resonant Plates",
+    "h1": "CHLADNI RESONANT PLATES",
+    "lead": "Ernst Chladni's 1787 acoustic standing wave equations driving sand particles to nodal lines.",
+    "description": "Ernst Chladni's 1787 acoustic standing wave resonance simulation on vibrating metal plates with synchronized WebAudio oscillator tones.",
+    "badge": "CYMATIC TOY",
+    "tags": [
+      "Acoustics",
+      "Cymatics",
+      "Physics",
+      "WebAudio"
+    ],
+    "stats": [
+      {
+        "label": "Sand Grains",
+        "value": "10,000 Units"
+      },
+      {
+        "label": "Harmonics",
+        "value": "N/M Eigenmodes"
+      },
+      {
+        "label": "Audio",
+        "value": "Sine Sync"
+      }
+    ]
+  },
+  "resources": {
+    "en": {
+      "id": "chladni-plates",
+      "title": "Acoustic Chladni Plates Standing Waves",
+      "tagline": "Resonant 2D vibration eigenmodes, acoustic nodal lines, and sand migration.",
+      "historicalContext": "German physicist Ernst Chladni published 'Entdeckungen über die Theorie des Klanges' in 1787, founding modern acoustic science by bowing violin strings against sand-dusted metal plates.",
+      "mathFormula": "w(x, y) = a \\sin\\left(\\frac{n \\pi x}{L}\\right) \\sin\\left(\\frac{m \\pi y}{L}\\right) + b \\sin\\left(\\frac{m \\pi x}{L}\\right) \\sin\\left(\\frac{n \\pi y}{L}\\right)",
+      "algorithmSummary": "Computes 2D acoustic standing wave nodal displacement fields, steering 10,000 sand grains down vibration gradients toward stationary zero-amplitude nodal lines.",
+      "experiments": [
+        {
+          "label": "Harmonic Rose N=3, M=5",
+          "instruction": "Load preset 'N=3, M=5', turn on Audio, and click 'Scatter Sand'.",
+          "expectedResult": "Watch chaotic grains migrate into crisp symmetric 4-petal floral nodal rings while matching the synthesizer pitch."
+        }
+      ],
+      "resources": [
+        {
+          "title": "Discoveries in the Theory of Sound",
+          "type": "book",
+          "authorOrSource": "Ernst Chladni (1787)",
+          "url": "https://en.wikipedia.org/wiki/Ernst_Chladni",
+          "description": "Historical foundational treatise establishing cymatics and acoustic wave nodal lines."
+        }
+      ]
+    },
+    "tr": {
+      "id": "chladni-plates",
+      "title": "Akustik Chladni Plakaları Durgun Dalgaları",
+      "tagline": "Rezonant 2D titreşim özmodları, akustik düğüm çizgileri ve kum göçü.",
+      "historicalContext": "Alman fizikçi Ernst Chladni 1787'de kum dökülmüş metal levhalara keman yayı sürterek modern akustik bilimini kurdu.",
+      "mathFormula": "w(x, y) = a \\sin\\left(\\frac{n \\pi x}{L}\\right) \\sin\\left(\\frac{m \\pi y}{L}\\right) + b \\sin\\left(\\frac{m \\pi x}{L}\\right) \\sin\\left(\\frac{n \\pi y}{L}\\right)",
+      "algorithmSummary": "2D akustik durgun dalga düğüm yer değiştirme alanlarını hesaplayarak 10.000 kum tanesini titreşimsiz sıfır genlikli düğüm çizgilerine doğru yönlendirir.",
+      "experiments": [
+        {
+          "label": "Harmonik Gül N=3, M=5",
+          "instruction": "'N=3, M=5' ön ayarını yükleyin, Sesi açın ve 'Scatter Sand'e basın.",
+          "expectedResult": "Kaotik tanelerin sentetik ses tonuyla eşleşirken 4 yapraklı simetrik çiçek düğüm halkalarına göç ettiğini izleyin."
+        }
+      ],
+      "resources": [
+        {
+          "title": "Discoveries in the Theory of Sound",
+          "type": "book",
+          "authorOrSource": "Ernst Chladni (1787)",
+          "url": "https://en.wikipedia.org/wiki/Ernst_Chladni",
+          "description": "Simatik ve akustik dalga düğüm çizgilerini kuran tarihsel risale."
+        }
+      ]
+    }
+  }
+}
