@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>World mockups — review gallery</title>
+<style>
+  body { margin: 0; font: 15px/1.4 system-ui, sans-serif; background: #222; color: #eee; }
+  header { padding: 12px 20px; position: sticky; top: 0; background: #111; z-index: 2; }
+  section { padding: 20px; border-bottom: 1px solid #444; }
+  h2 { margin: 0 0 10px; font-size: 16px; }
+  .row { display: flex; gap: 16px; align-items: flex-start; }
+  iframe { border: 0; background: #fff; }
+  .d { width: 1440px; height: 900px; transform: scale(.6); transform-origin: 0 0; }
+  .dw { width: 864px; height: 540px; overflow: hidden; flex: none; }
+  .m { width: 390px; height: 540px; flex: none; }
+  a { color: #9cf; }
+</style>
+</head>
+<body>
+<header>Ten worlds. Left: desktop at 1440px scaled to 60%. Right: mobile at 390px. Click a name to open it full-size.</header>
+<main id="g"></main>
+<script>
+  const worlds = ["punk-zine","y2k-chrome","bauhaus","baroque","crt-teletext","risograph","receipt-vault","arcade-vapor","constructivist-pit","win95-baroque"];
+  document.getElementById("g").innerHTML = worlds.map(w => `
+    <section><h2><a href="${w}.html">${w}</a> · <a href="../worlds/${w}/brief.md">brief</a></h2>
+    <div class="row"><div class="dw"><iframe class="d" src="${w}.html" loading="lazy"></iframe></div>
+    <iframe class="m" src="${w}.html" loading="lazy"></iframe></div></section>`).join("");
+</script>
+</body>
+</html>

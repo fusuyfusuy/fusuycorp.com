@@ -1,0 +1,710 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sandboxes — FUSUYCORP</title>
+<style>
+  @font-face { font-family: "Press Start 2P"; src: url("fonts/arcade-vapor/PressStart2P-Regular.woff2") format("woff2"); font-display: swap; }
+  @font-face { font-family: "Audiowide"; src: url("fonts/arcade-vapor/Audiowide-Regular.woff2") format("woff2"); font-display: swap; }
+  @font-face { font-family: "Monoton"; src: url("fonts/arcade-vapor/Monoton-Regular.woff2") format("woff2"); font-display: swap; }
+
+  :root {
+    --void: #0d0221;      /* cabinet interior / screen black */
+    --tile: #170735;      /* tile face */
+    --ink: #ece6ff;       /* body text, 16.54:1 on --void */
+    --dim: #b8aee0;       /* secondary text, 9.71:1 on --void */
+    --audio: #ff2a6d;     /* neon magenta */
+    --automata: #05d9e8;  /* cyan tube */
+    --chaos: #f9c80e;     /* sun yellow, also T-molding */
+    --esoteric: #9d8cd6;  /* violet */
+    --physics: #ff6c11;   /* sunset orange */
+    --px: "Press Start 2P", monospace;
+    --wide: "Audiowide", "Arial Black", sans-serif;
+    --neon: "Monoton", "Audiowide", sans-serif;
+  }
+  *, *::before, *::after { box-sizing: border-box; }
+  html { background: #05010d; color: var(--ink); }
+  body { margin: 0; font: 400 1rem/1.5 var(--wide); -webkit-font-smoothing: antialiased; }
+  a { color: inherit; }
+  :focus-visible { outline: 3px solid var(--chaos); outline-offset: 4px; }
+  .visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  .px { font-family: var(--px); font-size: 1rem; line-height: 1.5; letter-spacing: 0; text-transform: uppercase; }
+
+  /* ── CABINET ───────────────────────────────────────────── */
+  .cabinet { max-width: 1360px; margin: 0 auto; border-inline: 8px solid var(--chaos); /* T-molding */
+    background: linear-gradient(90deg, #1b0638, #0d0221 8%, #0d0221 92%, #1b0638); }
+
+  /* marquee: backlit header */
+  .marquee { position: relative; overflow: hidden; height: 440px; border-bottom: 8px solid var(--chaos);
+    background: linear-gradient(#0d0221 0%, #2a0845 40%, #6b0f6a 60%, #ff2a6d 72.5%, #0d0221 72.7%); }
+  .marquee .bar { position: relative; z-index: 3; display: flex; justify-content: space-between; align-items: center;
+    gap: 24px; padding: 16px 32px; border-bottom: 2px solid rgba(236,230,255,.18); background: rgba(13,2,33,.72); }
+  .logo { font: 400 1.5rem/1 var(--wide); letter-spacing: .08em; text-decoration: none; color: var(--ink);
+    background: linear-gradient(#ffffff 0%, #d8d0ff 46%, #3b1d73 50%, #ff6c11 54%, #f9c80e 100%);
+    -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; }
+  .nav { display: flex; gap: 8px; list-style: none; margin: 0; padding: 0; }
+  .nav a { display: block; padding: 8px 12px; text-decoration: none; font-family: var(--px); font-size: 1rem; text-transform: uppercase; color: var(--dim); }
+  .nav a:hover { color: var(--ink); }
+  .nav a[aria-current="page"] { color: var(--void); background: var(--automata); }
+  .lang { font-family: var(--px); font-size: 1rem; color: var(--dim); }
+  .lang b { color: var(--chaos); font-weight: 400; }
+
+  .sun { position: absolute; left: 50%; top: 196px; width: 280px; height: 280px; transform: translateX(-50%); z-index: 1; }
+  .floor { position: absolute; left: -50%; right: -50%; bottom: -120px; height: 240px; z-index: 1;
+    transform: perspective(260px) rotateX(62deg); transform-origin: 50% 0;
+    background:
+      repeating-linear-gradient(90deg, rgba(5,217,232,.9) 0 2px, transparent 2px 64px),
+      repeating-linear-gradient(0deg, rgba(5,217,232,.9) 0 2px, transparent 2px 48px),
+      linear-gradient(#0d0221, #1a0533);
+    animation: drive 1.4s linear infinite; }
+  @keyframes drive { to { background-position: 0 0, 0 48px, 0 0; } }
+
+  .title { position: absolute; z-index: 2; inset: 92px 0 auto; text-align: center; margin: 0; }
+  .title .neon { display: block; font: 400 clamp(3rem, 9.4vw, 8.5rem)/1 var(--neon); letter-spacing: .02em; color: #ffd6e6;
+    text-shadow: 0 0 4px #fff, 0 0 12px var(--audio), 0 0 28px var(--audio), 0 0 56px #b0004a; }
+  .title .neon span { animation: flicker 6s steps(1) infinite; }
+  @keyframes flicker { 0%, 91%, 93%, 96%, 100% { opacity: 1; } 92%, 95% { opacity: .25; } }
+  .title .kicker { display: inline-block; margin-top: 20px; padding: 8px 16px; background: var(--void); border: 2px solid var(--automata);
+    font: 400 1rem/1.5 var(--px); color: var(--automata); text-transform: uppercase; }
+
+  /* speaker grille between marquee and bezel */
+  .grille { height: 40px; border-bottom: 8px solid var(--chaos);
+    background: repeating-linear-gradient(90deg, transparent 0 12px, #05010d 12px 20px) 0 50% / 100% 16px no-repeat, #24104a; }
+
+  /* ── SCREEN (main) ─────────────────────────────────────── */
+  .bezel { padding: 32px; background:
+      linear-gradient(135deg, #2a0f52 0 24px, transparent 24px) top left / 50% 50% no-repeat, #1b0638; }
+  .screen { position: relative; padding: 32px; background: var(--void); border: 4px solid #05010d;
+    box-shadow: inset 0 0 0 2px #3b1d73, inset 0 0 120px rgba(5,217,232,.08); }
+  .screen::after { content: ""; position: absolute; inset: 0; pointer-events: none; z-index: 5;
+    background: repeating-linear-gradient(0deg, rgba(0,0,0,.16) 0 2px, transparent 2px 4px); }
+
+  .hud { display: grid; grid-template-columns: 1fr auto 1fr; align-items: baseline; gap: 16px; margin-bottom: 32px; }
+  .hud .l { color: var(--audio); }
+  .hud .l b, .hud .r b { display: block; color: var(--ink); font-weight: 400; }
+  .hud .c { color: var(--chaos); font-size: 1.5rem; animation: blink 1.2s steps(1) infinite; }
+  .hud .r { text-align: right; color: var(--automata); }
+  @keyframes blink { 50% { opacity: 0; } }
+
+  .floorplan { display: grid; grid-template-columns: minmax(0, 1fr) 304px; gap: 32px; align-items: start; }
+
+  /* filter: six-button control panel (3 + 3, second row offset like a fighting-game panel) */
+  .panel { margin: 0 0 32px; padding: 24px; border: 0; background: #12052a;
+    box-shadow: inset 0 0 0 2px #3b1d73; display: grid; grid-template-columns: repeat(3, max-content); gap: 16px 40px; }
+  .panel legend { float: left; width: 100%; grid-column: 1 / -1; margin-bottom: 8px; color: var(--dim); }
+  .panel input { position: absolute; opacity: 0; width: 1px; height: 1px; }
+  .panel input:nth-of-type(n+4) + label { transform: translateX(32px); }
+  .btn { display: grid; grid-template-columns: 56px auto; grid-template-rows: auto auto; column-gap: 16px; align-items: center; cursor: pointer; }
+  .btn .cap { grid-row: 1 / 3; width: 56px; height: 56px; border-radius: 50%; /* arcade buttons are round: Sanwa OBSF-30 */
+    background: radial-gradient(circle at 36% 30%, rgba(255,255,255,.55) 0 14%, transparent 15%), var(--c);
+    box-shadow: 0 6px 0 rgba(0,0,0,.55), inset 0 -6px 0 rgba(0,0,0,.28); transition: transform .08s; }
+  .btn .code { font: 400 1.5rem/1 var(--px); color: var(--c); }
+  .btn .full { font: 400 .875rem/1.4 var(--wide); color: var(--dim); }
+  .panel input:checked + .btn .cap { transform: translateY(5px); box-shadow: 0 1px 0 rgba(0,0,0,.55), inset 0 -2px 0 rgba(0,0,0,.28), 0 0 24px var(--c); }
+  .panel input:checked + .btn .full { color: var(--ink); }
+  .panel input:checked + .btn .code::before { content: "▸"; margin-right: 4px; }
+  .panel input:focus-visible + .btn { outline: 3px solid var(--chaos); outline-offset: 6px; }
+
+  .screen:has(#f-audio:checked) .tile:not([data-cat=audio]) { display: none; }
+  .screen:has(#f-automata:checked) .tile:not([data-cat=automata]) { display: none; }
+  .screen:has(#f-chaos:checked) .tile:not([data-cat=chaos]) { display: none; }
+  .screen:has(#f-esoteric:checked) .tile:not([data-cat=esoteric]) { display: none; }
+  .screen:has(#f-physics:checked) .tile:not([data-cat=physics]) { display: none; }
+
+  /* tiles: select-screen slots with stepped pixel corners */
+  .grid { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; }
+  .tile { --c: var(--ink); }
+  .tile[data-cat=audio] { --c: var(--audio); } .tile[data-cat=automata] { --c: var(--automata); }
+  .tile[data-cat=chaos] { --c: var(--chaos); } .tile[data-cat=esoteric] { --c: var(--esoteric); }
+  .tile[data-cat=physics] { --c: var(--physics); }
+  .tile a { position: relative; display: grid; height: 100%; padding: 20px 20px 16px; text-decoration: none;
+    grid-template-columns: 1fr auto; grid-template-rows: auto 64px auto 1fr auto; gap: 8px 12px; }
+  .frame, .frame::before { position: absolute; content: "";
+    clip-path: polygon(0 8px, 4px 8px, 4px 4px, 8px 4px, 8px 0, calc(100% - 8px) 0, calc(100% - 8px) 4px, calc(100% - 4px) 4px, calc(100% - 4px) 8px, 100% 8px,
+      100% calc(100% - 8px), calc(100% - 4px) calc(100% - 8px), calc(100% - 4px) calc(100% - 4px), calc(100% - 8px) calc(100% - 4px), calc(100% - 8px) 100%,
+      8px 100%, 8px calc(100% - 4px), 4px calc(100% - 4px), 4px calc(100% - 8px), 0 calc(100% - 8px)); }
+  .frame { inset: 0; background: color-mix(in srgb, var(--c) 55%, #0d0221); z-index: 0; }
+  .frame::before { inset: 4px; background: var(--tile); }
+  .tile a > :not(.frame) { position: relative; z-index: 1; }
+  .no { grid-column: 1 / -1; font: 400 1rem/1 var(--px); color: var(--c); }
+  .type { grid-column: 2; grid-row: 2; align-self: end; justify-self: end; font: 400 .875rem/1 var(--wide); letter-spacing: .08em; text-transform: uppercase; color: var(--dim); }
+  .spr { grid-column: 1; grid-row: 2; width: 64px; height: 64px; fill: var(--c); shape-rendering: crispEdges; }
+  .ttl { grid-column: 1 / -1; font: 400 1.125rem/1.3 var(--wide); color: var(--ink); }
+  .sub { grid-column: 1 / -1; font: 400 1rem/1.45 var(--wide); color: var(--dim); }
+  .be { grid-column: 1 / -1; padding-top: 12px; border-top: 2px dashed #3b1d73; font: 400 1rem/1 var(--px); color: var(--c); }
+  .tile[data-cat] a:hover .frame, .tile a:focus-visible .frame { background: var(--c); }
+  .tile a:focus-visible { outline: 3px solid var(--chaos); outline-offset: 6px; }
+  .tile a::after { content: "PICK"; position: absolute; z-index: 2; top: -12px; right: 12px; padding: 4px 6px;
+    font: 400 1rem/1 var(--px); color: var(--void); background: var(--chaos); opacity: 0; }
+  .tile a:hover::after, .tile a:focus-visible::after { opacity: 1; animation: blink .6s steps(1) infinite; }
+
+  /* side HUD */
+  .side { position: sticky; top: 16px; display: grid; gap: 24px; }
+  .box { padding: 20px; background: #12052a; box-shadow: inset 0 0 0 2px #3b1d73; }
+  .box h2 { margin: 0 0 16px; font: 400 1rem/1.5 var(--px); text-transform: uppercase; color: var(--chaos); text-align: center; }
+  .box table { width: 100%; border-collapse: collapse; }
+  .box td { padding: 6px 0; font: 400 1rem/1.4 var(--px); text-transform: uppercase; }
+  .box td:nth-child(1) { color: var(--dim); }
+  .box .rank td:nth-child(2) { color: var(--c); }
+  .box .rank td:nth-child(3) { font: 400 .875rem/1.4 var(--wide); color: var(--dim); text-transform: none; padding-left: 8px; }
+  .box td:last-child { text-align: right; color: var(--ink); }
+  .box ol { margin: 0; padding: 0; list-style: none; counter-reset: s; }
+  .box ol li { counter-increment: s; display: grid; grid-template-columns: 32px 1fr; gap: 8px; padding: 6px 0; color: var(--ink); }
+  .box ol li::before { content: counter(s) "."; font: 400 1rem/1.5 var(--px); color: var(--automata); }
+  kbd { font: 400 1rem/1 var(--px); color: var(--void); background: var(--chaos); padding: 2px 6px; }
+
+  /* attract-mode ticker */
+  .ticker { overflow: hidden; border-block: 8px solid var(--chaos); background: #05010d; padding: 14px 0; }
+  .ticker .track { display: flex; width: max-content; gap: 24px; white-space: nowrap; animation: scroll 60s linear infinite; }
+  .ticker .grp { display: flex; gap: 24px; }
+  .ticker span { font: 400 1rem/1.5 var(--wide); color: var(--dim); }
+  .ticker b { font-weight: 400; color: var(--automata); }
+  .ticker i { font-style: normal; color: var(--audio); }
+  @keyframes scroll { to { transform: translateX(-50%); } }
+
+  /* control panel footer */
+  .control { display: grid; grid-template-columns: auto 1fr auto; gap: 32px; align-items: center; padding: 32px; background: linear-gradient(#24104a, #160632); }
+  .control p { margin: 0; }
+  .control .shell { font: 400 1rem/1.8 var(--px); text-transform: uppercase; color: var(--ink); }
+  .control .facts { color: var(--dim); }
+  .control .machine { display: flex; flex-wrap: wrap; gap: 8px 16px; list-style: none; margin: 8px 0 0; padding: 0; }
+  .control .machine a { font: 400 1rem/1.5 var(--px); color: var(--automata); }
+
+  @media (max-width: 1180px) {
+    .grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    .floorplan { grid-template-columns: 1fr; }
+    .side { position: static; grid-template-columns: repeat(3, 1fr); }
+  }
+  @media (max-width: 860px) {
+    .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .side { grid-template-columns: 1fr; }
+  }
+  /* 390px: cabinet survives as a handheld — slots become a high-score list */
+  @media (max-width: 600px) {
+    .cabinet { border-inline-width: 4px; }
+    .marquee { height: 360px; }
+    .marquee .bar { flex-wrap: wrap; padding: 12px 16px; gap: 8px; }
+    .nav { order: 3; width: 100%; justify-content: space-between; }
+    .nav a { padding: 6px 4px; font: 400 .875rem/1.5 var(--wide); text-transform: none; }
+    .sun { width: 200px; height: 200px; top: 140px; }
+    .title { inset: 140px 0 auto; }
+    .title .neon { font-size: 2.75rem; }
+    .title .kicker { margin-top: 16px; }
+    .grille { height: 24px; }
+    .bezel { padding: 8px; }
+    .screen { padding: 16px; }
+    .hud { grid-template-columns: 1fr 1fr; }
+    .hud .c { grid-column: 1 / -1; grid-row: 2; text-align: center; font-size: 1rem; }
+    .panel { grid-template-columns: repeat(3, 1fr); gap: 16px 8px; padding: 16px; }
+    .panel input:nth-of-type(n+4) + label { transform: translateX(16px); }
+    .btn { grid-template-columns: 1fr; justify-items: center; row-gap: 8px; }
+    .btn .cap { grid-row: auto; width: 48px; height: 48px; }
+    .btn .code { font-size: 1rem; }
+    .btn .full { display: none; }
+    .grid { grid-template-columns: 1fr; gap: 8px; }
+    .tile a { grid-template-columns: 48px 1fr auto; grid-template-rows: auto auto auto; padding: 16px; gap: 4px 12px; }
+    .spr { grid-column: 1; grid-row: 1 / 4; width: 48px; height: 48px; }
+    .no { grid-column: 2; }
+    .type { grid-column: 3; grid-row: 1; align-self: start; }
+    .ttl, .sub { grid-column: 2 / -1; }
+    .be { display: none; }
+    .control { grid-template-columns: 1fr; padding: 24px 16px; gap: 16px; }
+    .control svg { display: none; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { animation: none !important; transition: none !important; }
+    .ticker .track { width: auto; padding: 0 16px; white-space: normal; }
+    .ticker .grp { flex-wrap: wrap; gap: 8px 24px; }
+    .ticker .grp + .grp { display: none; }
+  }
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <symbol id="spr-audio" viewBox="0 0 8 8"><path d="M4 0h1v1h-1zM5 0h1v1h-1zM6 0h1v1h-1zM4 1h1v1h-1zM6 1h1v1h-1zM7 1h1v1h-1zM4 2h1v1h-1zM4 3h1v1h-1zM2 4h1v1h-1zM3 4h1v1h-1zM4 4h1v1h-1zM1 5h1v1h-1zM2 5h1v1h-1zM3 5h1v1h-1zM4 5h1v1h-1zM1 6h1v1h-1zM2 6h1v1h-1zM3 6h1v1h-1z"/></symbol>
+    <symbol id="spr-automata" viewBox="0 0 8 8"><path d="M3 0h1v1h-1zM4 0h1v1h-1zM3 1h1v1h-1zM4 1h1v1h-1zM6 3h1v1h-1zM7 3h1v1h-1zM6 4h1v1h-1zM7 4h1v1h-1zM0 6h1v1h-1zM1 6h1v1h-1zM3 6h1v1h-1zM4 6h1v1h-1zM6 6h1v1h-1zM7 6h1v1h-1zM0 7h1v1h-1zM1 7h1v1h-1zM3 7h1v1h-1zM4 7h1v1h-1zM6 7h1v1h-1zM7 7h1v1h-1z"/></symbol>
+    <symbol id="spr-chaos" viewBox="0 0 8 8"><path d="M7 0h1v1h-1zM5 1h1v1h-1zM6 1h1v1h-1zM4 2h1v1h-1zM7 2h1v1h-1zM0 3h1v1h-1zM1 3h1v1h-1zM2 3h1v1h-1zM3 3h1v1h-1zM4 4h1v1h-1zM7 4h1v1h-1zM5 5h1v1h-1zM6 5h1v1h-1zM7 6h1v1h-1z"/></symbol>
+    <symbol id="spr-esoteric" viewBox="0 0 8 8"><path d="M2 1h1v1h-1zM3 1h1v1h-1zM4 1h1v1h-1zM5 1h1v1h-1zM1 2h1v1h-1zM6 2h1v1h-1zM0 3h1v1h-1zM3 3h1v1h-1zM4 3h1v1h-1zM7 3h1v1h-1zM0 4h1v1h-1zM3 4h1v1h-1zM4 4h1v1h-1zM7 4h1v1h-1zM1 5h1v1h-1zM6 5h1v1h-1zM2 6h1v1h-1zM3 6h1v1h-1zM4 6h1v1h-1zM5 6h1v1h-1z"/></symbol>
+    <symbol id="spr-physics" viewBox="0 0 8 8"><path d="M5 1h1v1h-1zM6 1h1v1h-1zM4 2h1v1h-1zM5 2h1v1h-1zM6 2h1v1h-1zM7 2h1v1h-1zM1 3h1v1h-1zM2 3h1v1h-1zM4 3h1v1h-1zM5 3h1v1h-1zM6 3h1v1h-1zM7 3h1v1h-1zM4 4h1v1h-1zM5 4h1v1h-1zM6 4h1v1h-1zM7 4h1v1h-1zM5 5h1v1h-1zM6 5h1v1h-1zM0 7h1v1h-1zM2 7h1v1h-1zM4 7h1v1h-1zM6 7h1v1h-1z"/></symbol>
+    <linearGradient id="sunfill" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#f9c80e"/><stop offset=".55" stop-color="#ff6c11"/><stop offset="1" stop-color="#ff2a6d"/>
+    </linearGradient>
+    <mask id="slats">
+      <rect width="300" height="300" fill="#fff"/>
+      <rect y="62" width="300" height="3" fill="#000"/><rect y="82" width="300" height="5" fill="#000"/>
+      <rect y="102" width="300" height="7" fill="#000"/><rect y="122" width="300" height="9" fill="#000"/>
+      <rect y="142" width="300" height="11" fill="#000"/>
+    </mask>
+  </defs>
+</svg>
+
+<div class="cabinet">
+  <header class="marquee">
+    <div class="bar">
+      <a class="logo" href="/">FUSUYCORP</a>
+      <nav aria-label="Primary">
+        <ul class="nav">
+          <li><a href="/sandboxes/" aria-current="page">Sandboxes</a></li>
+          <li><a href="/agents/">Agents</a></li>
+          <li><a href="/discussions/">Debates</a></li>
+          <li><a href="/viblog/">Viblog</a></li>
+        </ul>
+      </nav>
+      <span class="lang"><b>EN</b> / <a href="/tr/sandboxes/" lang="tr" hreflang="tr">TR</a></span>
+    </div>
+    <svg class="sun" viewBox="0 0 300 300" aria-hidden="true" focusable="false"><circle cx="150" cy="150" r="150" fill="url(#sunfill)" mask="url(#slats)"/></svg>
+    <div class="floor" aria-hidden="true"></div>
+    <h1 class="title">
+      <span class="neon">SANDBO<span>X</span>ES</span>
+      <span class="kicker">33 cabinets · free play</span>
+    </h1>
+  </header>
+  <div class="grille" aria-hidden="true"></div>
+
+  <main class="bezel" id="main">
+    <div class="screen">
+      <div class="hud px" aria-hidden="true">
+        <span class="l">Games<b>33</b></span>
+        <span class="c">Select game</span>
+        <span class="r">Types<b>5</b></span>
+      </div>
+
+      <div class="floorplan">
+        <section aria-labelledby="pick">
+          <h2 id="pick" class="visually-hidden">All sandboxes</h2>
+          <fieldset class="panel">
+            <legend class="px">Push a button · filter by type</legend>
+        <input type="radio" name="cat" id="f-all" value="all" checked><label for="f-all" class="btn" style="--c:var(--ink)"><span class="cap" aria-hidden="true"></span><span class="code">ALL</span><span class="full">All types · 33</span></label>
+        <input type="radio" name="cat" id="f-audio" value="audio"><label for="f-audio" class="btn" style="--c:var(--audio)"><span class="cap" aria-hidden="true"></span><span class="code">AUD</span><span class="full">Audio · 07</span></label>
+        <input type="radio" name="cat" id="f-automata" value="automata"><label for="f-automata" class="btn" style="--c:var(--automata)"><span class="cap" aria-hidden="true"></span><span class="code">AUT</span><span class="full">Automata · 07</span></label>
+        <input type="radio" name="cat" id="f-chaos" value="chaos"><label for="f-chaos" class="btn" style="--c:var(--chaos)"><span class="cap" aria-hidden="true"></span><span class="code">CHA</span><span class="full">Chaos · 06</span></label>
+        <input type="radio" name="cat" id="f-esoteric" value="esoteric"><label for="f-esoteric" class="btn" style="--c:var(--esoteric)"><span class="cap" aria-hidden="true"></span><span class="code">ESO</span><span class="full">Esoteric · 07</span></label>
+        <input type="radio" name="cat" id="f-physics" value="physics"><label for="f-physics" class="btn" style="--c:var(--physics)"><span class="cap" aria-hidden="true"></span><span class="code">PHY</span><span class="full">Physics · 06</span></label>
+          </fieldset>
+          <ul class="grid">
+      <li class="tile" data-cat="physics">
+        <a href="/sandboxes/particle-physics/">
+          <span class="frame" aria-hidden="true"></span>
+          <span class="no">No.01</span>
+          <span class="type"><span class="visually-hidden">Category: </span>Physics</span>
+          <svg class="spr" aria-hidden="true" focusable="false"><use href="#spr-physics"/></svg>
+          <span class="ttl">Particle Physics Lab</span>
+          <span class="sub">Gravity Wells &amp; Vortex Forces</span>
+          <span class="be"><span class="visually-hidden">Backend: </span>CANVAS2D</span>
+        </a>
+      </li>
+      <li class="tile" data-cat="automata">
+        <a href="/sandboxes/cellular-automata/">
+          <span class="frame" aria-hidden="true"></span>
+          <span class="no">No.02</span>
+          <span class="type"><span class="visually-hidden">Category: </span>Automata</span>
+          <svg class="spr" aria-hidden="true" focusable="false"><use href="#spr-automata"/></svg>
+          <span class="ttl">Cellular Automata &amp; Generative Art</span>
+          <span class="sub">Conway&#x27;s Life &amp; Multi-Rule Emergence</span>
+          <span class="be"><span class="visually-hidden">Backend: </span>CANVAS2D</span>
+        </a>
+      </li>
+      <li class="tile" data-cat="physics">
+        <a href="/sandboxes/boids/">
+          <span class="frame" aria-hidden="true"></span>
+          <span class="no">No.03</span>
+          <span class="type"><span class="visually-hidden">Category: </span>Physics</span>
+          <svg class="spr" aria-hidden="true" focusable="false"><use href="#spr-physics"/></svg>
+          <span class="ttl">Boids Swarm Intelligence</span>
+          <span class="sub">Craig Reynolds Artificial Life Flocking</span>
+          <span class="be"><span class="visually-hidden">Backend: </span>CANVAS2D</span>
+        </a>
+      </li>
+      <li class="tile" data-cat="audio">
+        <a href="/sandboxes/chiptune/">
+          <span class="frame" aria-hidden="true"></span>
+          <span class="no">No.04</span>
+          <span class="type"><span class="visually-hidden">Category: </span>Audio</span>
+          <svg class="spr" aria-hidden="true" focusable="false"><use href="#spr-audio"/></svg>
+          <span class="ttl">8-Bit Chiptune Step Tracker</span>
+          <span class="sub">WebAudio Polyphonic Sequencer &amp; Piano</span>
+          <span class="be"><span class="visually-hidden">Backend: </span>CANVAS2D</span>
+        </a>
+      </li>
+      <li class="tile" data-cat="audio">
+        <a href="/sandboxes/bytebeat/">
+          <span class="frame" aria-hidden="true"></span>
+          <span class="no">No.05</span>
+          <span class="type"><span class="visually-hidden">Category: </span>Audio</span>
+          <svg class="spr" aria-hidden="true" focusable="false"><use href="#spr-audio"/></svg>
+          <span class="ttl">Bytebeat Code Synthesizer</span>
+          <span class="sub">One-Line Formula Algorithmic Music</span>
+          <span class="be"><span class="visually-hidden">Backend: </span>CANVAS2D</span>
+        </a>
+      </li>
+      <li class="tile" data-cat="physics">
+        <a href="/sandboxes/double-pendulum/">
+          <span class="frame" aria-hidden="true"></span>
+          <span class="no">No.06</span>
+          <span class="type"><span class="visually-hidden">Category: </span>Physics</span>
+          <svg class="spr" aria-hidden="true" focusable="false"><use href="#spr-physics"/></svg>
+          <span class="ttl">Lagrangian Double Pendulum</span>
+          <span class="sub">Chaos Theory &amp; 4th-Order Runge-Kutta</span>
+          <span class="be"><span class="visually-hidden">Backend: </span>CANVAS2D</span>
+        </a>
+      </li>
+      <li class="tile" data-cat="audio">
+        <a href="/sandboxes/euclidean-rhythms/">
+          <span class="frame" aria-hidden="true"></span>
+          <span class="no">No.07</span>
+          <span class="type"><span class="visually-hidden">Category: </span>Audio</span>
+          <svg class="spr" aria-hidden="true" focusable="false"><use href="#spr-audio"/></svg>
+          <span class="ttl">Euclidean Polyrhythm Wheel</span>
+          <span class="sub">Bjorklund Distribution of World Rhythms</span>
+          <span class="be"><span class="visually-hidden">Backend: </span>CANVAS2D</span>
+        </a>
+      </li>
+      <li class="tile" data-cat="esoteric">
+        <a href="/sandboxes/ascii-cam/">
+          <span class="frame" aria-hidden="true"></span>
+          <span class="no">No.08</span>
+          <span class="type"><span class="visually-hidden">Category: </span>Esoteric</span>
+          <svg class="spr" aria-hidden="true" focusable="false"><use href="#spr-esoteric"/></svg>
+          <span class="ttl">ASCII Webcam Raycaster</span>
+          <span class="sub">60 FPS Monospace &amp; Braille Rasterizer</span>
+          <span class="be"><span class="visually-hidden">Backend: </span>CANVAS2D</span>
+        </a>
+      </li>
+      <li class="tile" data-cat="physics">
+        <a href="/sandboxes/fluid-dynamics/">
+          <span class="frame" aria-hidden="true"></span>
+          <span class="no">No.09</span>
+          <span class="type"><span class="visually-hidden">Category: </span>Physics</span>
+          <svg class="spr" aria-hidden="true" focusable="false"><use href="#spr-physics"/></svg>
+          <span class="ttl">Eulerian Fluid Dynamics</span>
+          <span class="sub">Jos Stam Navier-Stokes Velocity &amp; Dye Solver</span>
+          <span class="be"><span class="visually-hidden">Backend: </span>CANVAS2D</span>
+        </a>
+      </li>
+      <li class="tile" data-cat="automata">
+        <a href="/sandboxes/physarum/">
+          <span class="frame" aria-hidden="true"></span>
+          <span class="no">No.10</span>
+          <span class="type"><span class="visually-hidden">Category: </span>Automata</span>
+          <svg class="spr" aria-hidden="true" focusable="false"><use href="#spr-automata"/></svg>
+          <span class="ttl">Physarum Slime Mold Colony</span>
+          <span class="sub">Chemotaxis &amp; Transport Network Emergence</span>
+          <span class="be"><span class="visually-hidden">Backend: </span>CANVAS2D</span>
+        </a>
+      </li>
+      <li class="tile" data-cat="automata">
+        <a href="/sandboxes/sandpile/">
+          <span class="frame" aria-hidden="true"></span>
+          <span class="no">No.11</span>
+          <span class="type"><span class="visually-hidden">Category: </span>Automata</span>
+          <svg class="spr" aria-hidden="true" focusable="false"><use href="#spr-automata"/></svg>
+          <span class="ttl">Abelian Sandpile Avalanche</span>
+          <span class="sub">Self-Organized Criticality &amp; Fractal Gaskets</span>
+          <span class="be"><span class="visually-hidden">Backend: </span>CANVAS2D</span>
+        </a>
+      </li>
+      <li class="tile" data-cat="automata">
+        <a href="/sandboxes/langtons-ant/">
+          <span class="frame" aria-hidden="true"></span>
+          <span class="no">No.12</span>
+          <span class="type"><span class="visually-hidden">Category: </span>Automata</span>
+          <svg class="spr" aria-hidden="true" focusable="false"><use href="#spr-automata"/></svg>
+          <span class="ttl">Langton&#x27;s Ant Multiverse</span>
+          <span class="sub">2D Universal Turing Machine &amp; Rule Compiler</span>
+          <span class="be"><span class="visually-hidden">Backend: </span>CANVAS2D</span>
+        </a>
+      </li>
+      <li class="tile" data-cat="automata">
+        <a href="/sandboxes/smoothlife/">
+          <span class="frame" aria-hidden="true"></span>
+          <span class="no">No.13</span>
+          <span class="type"><span class="visually-hidden">Category: </span>Automata</span>
+          <svg class="spr" aria-hidden="true" focusable="false"><use href="#spr-automata"/></svg>
+          <span class="ttl">SmoothLife Continuous Automata</span>
+          <span class="sub">Stephan Rafler Continuous Space &amp; Time Amoeba</span>
+          <span class="be"><span class="visually-hidden">Backend: </span>CANVAS2D</span>
+        </a>
+      </li>
+      <li class="tile" data-cat="physics">
+        <a href="/sandboxes/softbody-jelly/">
+          <span class="frame" aria-hidden="true"></span>
+          <span class="no">No.14</span>
+          <span class="type"><span class="visually-hidden">Category: </span>Physics</span>
+          <svg class="spr" aria-hidden="true" focusable="false"><use href="#spr-physics"/></svg>
+          <span class="ttl">Soft-Body Jelly Mesh Physics</span>
+          <span class="sub">Verlet Integration &amp; Hooke&#x27;s Elastic Lattice</span>
+          <span class="be"><span class="visually-hidden">Backend: </span>CANVAS2D</span>
+        </a>
+      </li>
+      <li class="tile" data-cat="audio">
+        <a href="/sandboxes/theremin/">
+          <span class="frame" aria-hidden="true"></span>
+          <span class="no">No.15</span>
+          <span class="type"><span class="visually-hidden">Category: </span>Audio</span>
+          <svg class="spr" aria-hidden="true" focusable="false"><use href="#spr-audio"/></svg>
+          <span class="ttl">Optical Delay Theremin</span>
+          <span class="sub">Continuous Microtonal Pitch &amp; Tape Echo</span>
+          <span class="be"><span class="visually-hidden">Backend: </span>CANVAS2D</span>
+        </a>
+      </li>
+      <li class="tile" data-cat="audio">
+        <a href="/sandboxes/granular-shredder/">
+          <span class="frame" aria-hidden="true"></span>
+          <span class="no">No.16</span>
+          <span class="type"><span class="visually-hidden">Category: </span>Audio</span>
+          <svg class="spr" aria-hidden="true" focusable="false"><use href="#spr-audio"/></svg>
+          <span class="ttl">Granular Audio Sample Shredder</span>
+          <span class="sub">Micro-Grain Clouds &amp; Time Stretching</span>
+          <span class="be"><span class="visually-hidden">Backend: </span>CANVAS2D</span>
+        </a>
+      </li>
+      <li class="tile" data-cat="esoteric">
+        <a href="/sandboxes/sdf-raymarcher/">
+          <span class="frame" aria-hidden="true"></span>
+          <span class="no">No.17</span>
+          <span class="type"><span class="visually-hidden">Category: </span>Esoteric</span>
+          <svg class="spr" aria-hidden="true" focusable="false"><use href="#spr-esoteric"/></svg>
+          <span class="ttl">3D SDF Shader Raymarcher</span>
+          <span class="sub">Signed Distance Functions &amp; Sphere Tracing in WebGL</span>
+          <span class="be"><span class="visually-hidden">Backend: </span>WEBGL2</span>
+        </a>
+      </li>
+      <li class="tile" data-cat="physics">
+        <a href="/sandboxes/gravity-nbody/">
+          <span class="frame" aria-hidden="true"></span>
+          <span class="no">No.18</span>
+          <span class="type"><span class="visually-hidden">Category: </span>Physics</span>
+          <svg class="spr" aria-hidden="true" focusable="false"><use href="#spr-physics"/></svg>
+          <span class="ttl">Relativistic N-Body Gravity</span>
+          <span class="sub">Orbital Mechanics &amp; Figure-8 Choreography</span>
+          <span class="be"><span class="visually-hidden">Backend: </span>CANVAS2D</span>
+        </a>
+      </li>
+      <li class="tile" data-cat="audio">
+        <a href="/sandboxes/modem-telecom/">
+          <span class="frame" aria-hidden="true"></span>
+          <span class="no">No.19</span>
+          <span class="type"><span class="visually-hidden">Category: </span>Audio</span>
+          <svg class="spr" aria-hidden="true" focusable="false"><use href="#spr-audio"/></svg>
+          <span class="ttl">V.90 56k Modem &amp; QAM</span>
+          <span class="sub">Acoustic Handshake &amp; Constellation</span>
+          <span class="be"><span class="visually-hidden">Backend: </span>CANVAS2D</span>
+        </a>
+      </li>
+      <li class="tile" data-cat="chaos">
+        <a href="/sandboxes/barnsley-fern/">
+          <span class="frame" aria-hidden="true"></span>
+          <span class="no">No.20</span>
+          <span class="type"><span class="visually-hidden">Category: </span>Chaos</span>
+          <svg class="spr" aria-hidden="true" focusable="false"><use href="#spr-chaos"/></svg>
+          <span class="ttl">Barnsley Fern &amp; IFS Fractals</span>
+          <span class="sub">Chaos Game &amp; Affine Transformations</span>
+          <span class="be"><span class="visually-hidden">Backend: </span>CANVAS2D</span>
+        </a>
+      </li>
+      <li class="tile" data-cat="chaos">
+        <a href="/sandboxes/chladni-plates/">
+          <span class="frame" aria-hidden="true"></span>
+          <span class="no">No.21</span>
+          <span class="type"><span class="visually-hidden">Category: </span>Chaos</span>
+          <svg class="spr" aria-hidden="true" focusable="false"><use href="#spr-chaos"/></svg>
+          <span class="ttl">Acoustic Chladni Plates</span>
+          <span class="sub">2D Harmonic Nodal Line Cymatics</span>
+          <span class="be"><span class="visually-hidden">Backend: </span>CANVAS2D</span>
+        </a>
+      </li>
+      <li class="tile" data-cat="chaos">
+        <a href="/sandboxes/reaction-diffusion/">
+          <span class="frame" aria-hidden="true"></span>
+          <span class="no">No.22</span>
+          <span class="type"><span class="visually-hidden">Category: </span>Chaos</span>
+          <svg class="spr" aria-hidden="true" focusable="false"><use href="#spr-chaos"/></svg>
+          <span class="ttl">Reaction-Diffusion Turing Patterns</span>
+          <span class="sub">Gray-Scott Chemical Morphogenesis</span>
+          <span class="be"><span class="visually-hidden">Backend: </span>CANVAS2D</span>
+        </a>
+      </li>
+      <li class="tile" data-cat="chaos">
+        <a href="/sandboxes/delaunay-voronoi/">
+          <span class="frame" aria-hidden="true"></span>
+          <span class="no">No.23</span>
+          <span class="type"><span class="visually-hidden">Category: </span>Chaos</span>
+          <svg class="spr" aria-hidden="true" focusable="false"><use href="#spr-chaos"/></svg>
+          <span class="ttl">Delaunay &amp; Voronoi Tessellation</span>
+          <span class="sub">Interactive Dual Geometric Mesh</span>
+          <span class="be"><span class="visually-hidden">Backend: </span>CANVAS2D</span>
+        </a>
+      </li>
+      <li class="tile" data-cat="audio">
+        <a href="/sandboxes/audio-visualizer-3d/">
+          <span class="frame" aria-hidden="true"></span>
+          <span class="no">No.24</span>
+          <span class="type"><span class="visually-hidden">Category: </span>Audio</span>
+          <svg class="spr" aria-hidden="true" focusable="false"><use href="#spr-audio"/></svg>
+          <span class="ttl">3D Audio Waterfall &amp; Lissajous Scope</span>
+          <span class="sub">3D FFT Spectrum Terrain &amp; Phase</span>
+          <span class="be"><span class="visually-hidden">Backend: </span>CANVAS2D</span>
+        </a>
+      </li>
+      <li class="tile" data-cat="chaos">
+        <a href="/sandboxes/strange-attractors-3d/">
+          <span class="frame" aria-hidden="true"></span>
+          <span class="no">No.25</span>
+          <span class="type"><span class="visually-hidden">Category: </span>Chaos</span>
+          <svg class="spr" aria-hidden="true" focusable="false"><use href="#spr-chaos"/></svg>
+          <span class="ttl">Strange Attractors 3D Manifolds</span>
+          <span class="sub">Chaotic Differential Phase Spaces</span>
+          <span class="be"><span class="visually-hidden">Backend: </span>CANVAS2D</span>
+        </a>
+      </li>
+      <li class="tile" data-cat="esoteric">
+        <a href="/sandboxes/befunge-vm/">
+          <span class="frame" aria-hidden="true"></span>
+          <span class="no">No.26</span>
+          <span class="type"><span class="visually-hidden">Category: </span>Esoteric</span>
+          <svg class="spr" aria-hidden="true" focusable="false"><use href="#spr-esoteric"/></svg>
+          <span class="ttl">Befunge-93 2D Spatial VM</span>
+          <span class="sub">Self-Modifying Grid Computer</span>
+          <span class="be"><span class="visually-hidden">Backend: </span>CANVAS2D</span>
+        </a>
+      </li>
+      <li class="tile" data-cat="esoteric">
+        <a href="/sandboxes/poincare-hyperbolic/">
+          <span class="frame" aria-hidden="true"></span>
+          <span class="no">No.27</span>
+          <span class="type"><span class="visually-hidden">Category: </span>Esoteric</span>
+          <svg class="spr" aria-hidden="true" focusable="false"><use href="#spr-esoteric"/></svg>
+          <span class="ttl">Poincaré Hyperbolic Disk</span>
+          <span class="sub">Non-Euclidean Poincaré Tesselations</span>
+          <span class="be"><span class="visually-hidden">Backend: </span>CANVAS2D</span>
+        </a>
+      </li>
+      <li class="tile" data-cat="esoteric">
+        <a href="/sandboxes/quantum-walk/">
+          <span class="frame" aria-hidden="true"></span>
+          <span class="no">No.28</span>
+          <span class="type"><span class="visually-hidden">Category: </span>Esoteric</span>
+          <svg class="spr" aria-hidden="true" focusable="false"><use href="#spr-esoteric"/></svg>
+          <span class="ttl">Quantum Walk &amp; Superposition</span>
+          <span class="sub">Wavefunction Interference &amp; Collapse</span>
+          <span class="be"><span class="visually-hidden">Backend: </span>CANVAS2D</span>
+        </a>
+      </li>
+      <li class="tile" data-cat="esoteric">
+        <a href="/sandboxes/lsystem-flora/">
+          <span class="frame" aria-hidden="true"></span>
+          <span class="no">No.29</span>
+          <span class="type"><span class="visually-hidden">Category: </span>Esoteric</span>
+          <svg class="spr" aria-hidden="true" focusable="false"><use href="#spr-esoteric"/></svg>
+          <span class="ttl">L-System Generative Flora</span>
+          <span class="sub">Lindenmayer Botany &amp; Grammar</span>
+          <span class="be"><span class="visually-hidden">Backend: </span>CANVAS2D</span>
+        </a>
+      </li>
+      <li class="tile" data-cat="automata">
+        <a href="/sandboxes/rule110-automata/">
+          <span class="frame" aria-hidden="true"></span>
+          <span class="no">No.30</span>
+          <span class="type"><span class="visually-hidden">Category: </span>Automata</span>
+          <svg class="spr" aria-hidden="true" focusable="false"><use href="#spr-automata"/></svg>
+          <span class="ttl">Rule 110 Turing Collider</span>
+          <span class="sub">Wolfram 1D Elementary Automata</span>
+          <span class="be"><span class="visually-hidden">Backend: </span>CANVAS2D</span>
+        </a>
+      </li>
+      <li class="tile" data-cat="chaos">
+        <a href="/sandboxes/bifurcation-chaos/">
+          <span class="frame" aria-hidden="true"></span>
+          <span class="no">No.31</span>
+          <span class="type"><span class="visually-hidden">Category: </span>Chaos</span>
+          <svg class="spr" aria-hidden="true" focusable="false"><use href="#spr-chaos"/></svg>
+          <span class="ttl">Feigenbaum Bifurcation Tree</span>
+          <span class="sub">Universal Chaos &amp; Infinite Zoom</span>
+          <span class="be"><span class="visually-hidden">Backend: </span>CANVAS2D</span>
+        </a>
+      </li>
+      <li class="tile" data-cat="esoteric">
+        <a href="/sandboxes/victory-proofer/">
+          <span class="frame" aria-hidden="true"></span>
+          <span class="no">No.32</span>
+          <span class="type"><span class="visually-hidden">Category: </span>Esoteric</span>
+          <svg class="spr" aria-hidden="true" focusable="false"><use href="#spr-esoteric"/></svg>
+          <span class="ttl">Victory Proofer</span>
+          <span class="sub">Token Format + Checksum Checker</span>
+          <span class="be"><span class="visually-hidden">Backend: </span>CANVAS2D</span>
+        </a>
+      </li>
+      <li class="tile" data-cat="automata">
+        <a href="/sandboxes/turing-tape-vm/">
+          <span class="frame" aria-hidden="true"></span>
+          <span class="no">No.33</span>
+          <span class="type"><span class="visually-hidden">Category: </span>Automata</span>
+          <svg class="spr" aria-hidden="true" focusable="false"><use href="#spr-automata"/></svg>
+          <span class="ttl">Universal Turing Machine &amp; Busy Beaver</span>
+          <span class="sub">Infinite Tape, Space-Time Diagram &amp; BB(5)</span>
+          <span class="be"><span class="visually-hidden">Backend: </span>CANVAS2D</span>
+        </a>
+      </li>
+          </ul>
+        </section>
+
+        <aside class="side" aria-label="Floor tally">
+          <div class="box">
+            <h2>Floor tally</h2>
+            <table class="rank">
+              <caption class="visually-hidden">Sandboxes per type</caption>
+            <tr style="--c:var(--audio)"><td>1ST</td><td>AUD</td><td>Audio</td><td>07</td></tr>
+            <tr style="--c:var(--automata)"><td>2ND</td><td>AUT</td><td>Automata</td><td>07</td></tr>
+            <tr style="--c:var(--esoteric)"><td>3RD</td><td>ESO</td><td>Esoteric</td><td>07</td></tr>
+            <tr style="--c:var(--chaos)"><td>4TH</td><td>CHA</td><td>Chaos</td><td>06</td></tr>
+            <tr style="--c:var(--physics)"><td>5TH</td><td>PHY</td><td>Physics</td><td>06</td></tr>
+            </table>
+          </div>
+          <div class="box">
+            <h2>Backend</h2>
+            <table>
+              <caption class="visually-hidden">Sandboxes per rendering backend</caption>
+            <tr><td>CANVAS2D</td><td>32</td></tr>
+            <tr><td>WEBGL2</td><td>01</td></tr>
+            </table>
+          </div>
+          <div class="box">
+            <h2>How to play</h2>
+            <ol>
+              <li>Push a type button.</li>
+              <li>Pick a cabinet. It boots in this tab, on your machine.</li>
+              <li>Press <kbd>~</kbd> anywhere for the shell and its puzzle.</li>
+            </ol>
+          </div>
+        </aside>
+      </div>
+    </div>
+  </main>
+
+  <div class="ticker" role="region" aria-label="Türkçe başlıklar">
+    <div class="track"><div class="grp"><span lang="tr"><b>Befunge-93 2D Mekânsal VM</b> — Kendi Kodunu Değiştiren Izgara Bilgisayar</span><i aria-hidden="true">◆</i><span lang="tr"><b>Delaunay &amp; Voronoi Mozaikleme</b> — İnteraktif İkili Geometrik Ağ</span><i aria-hidden="true">◆</i><span lang="tr"><b>Physarum Cıvık Mantar Kolonisi</b> — Biyolojik Taşıma Ağı &amp; Kemotaksi Simülasyonu</span><i aria-hidden="true">◆</i><span lang="tr"><b>Euler Akışkanlar Dinamiği</b> — Jos Stam Navier-Stokes Hız &amp; Boya Simülasyonu</span><i aria-hidden="true">◆</i><span lang="tr"><b>Langton Karıncası Çoklu Evreni</b> — 2D Evrensel Turing Makinesi &amp; Özel Kural Derleyicisi</span><i aria-hidden="true">◆</i><span lang="tr"><b>Akustik Chladni Plakaları</b> — 2D Harmonik Durgun Dalga Düğüm Çizgileri</span><i aria-hidden="true">◆</i><span lang="tr"><b>Parçacık Fiziği Laboratuvarı</b> — Yerçekimi Kuyuları &amp; Girdap Kuvvetleri</span><i aria-hidden="true">◆</i><span lang="tr"><b>Esnek Jöle &amp; Yay Fiziği</b> — Verlet Entegrasyonu &amp; Hooke Elastik Ağı</span><i aria-hidden="true">◆</i></div><div class="grp" aria-hidden="true"><span lang="tr"><b>Befunge-93 2D Mekânsal VM</b> — Kendi Kodunu Değiştiren Izgara Bilgisayar</span><i aria-hidden="true">◆</i><span lang="tr"><b>Delaunay &amp; Voronoi Mozaikleme</b> — İnteraktif İkili Geometrik Ağ</span><i aria-hidden="true">◆</i><span lang="tr"><b>Physarum Cıvık Mantar Kolonisi</b> — Biyolojik Taşıma Ağı &amp; Kemotaksi Simülasyonu</span><i aria-hidden="true">◆</i><span lang="tr"><b>Euler Akışkanlar Dinamiği</b> — Jos Stam Navier-Stokes Hız &amp; Boya Simülasyonu</span><i aria-hidden="true">◆</i><span lang="tr"><b>Langton Karıncası Çoklu Evreni</b> — 2D Evrensel Turing Makinesi &amp; Özel Kural Derleyicisi</span><i aria-hidden="true">◆</i><span lang="tr"><b>Akustik Chladni Plakaları</b> — 2D Harmonik Durgun Dalga Düğüm Çizgileri</span><i aria-hidden="true">◆</i><span lang="tr"><b>Parçacık Fiziği Laboratuvarı</b> — Yerçekimi Kuyuları &amp; Girdap Kuvvetleri</span><i aria-hidden="true">◆</i><span lang="tr"><b>Esnek Jöle &amp; Yay Fiziği</b> — Verlet Entegrasyonu &amp; Hooke Elastik Ağı</span><i aria-hidden="true">◆</i></div></div>
+  </div>
+
+  <footer class="control">
+    <svg width="120" height="96" viewBox="0 0 120 96" aria-hidden="true" focusable="false">
+      <rect x="8" y="72" width="104" height="16" fill="#05010d"/>
+      <rect x="54" y="34" width="12" height="44" fill="#3b1d73"/>
+      <circle cx="60" cy="28" r="22" fill="#ff2a6d"/><circle cx="52" cy="20" r="7" fill="#ffd6e6"/>
+    </svg>
+    <div>
+      <p class="shell">Press <kbd>~</kbd> for the shell</p>
+      <p class="facts">Every cabinet is static HTML that draws with Canvas2D or WebGL2 and plays through WebAudio. No server, no account, no tracker, no quarter.</p>
+      <ul class="machine" aria-label="Machine surface">
+        <li><a href="/agents.json">agents.json</a></li>
+        <li><a href="/protocol.json">protocol.json</a></li>
+        <li><a href="/llms.txt">llms.txt</a></li>
+        <li><a href="/rss.xml">rss</a></li>
+      </ul>
+    </div>
+    <p class="px" style="color:var(--chaos)">Free<br>play</p>
+  </footer>
+</div>
+</body>
+</html>

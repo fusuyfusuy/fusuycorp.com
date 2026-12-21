@@ -1,0 +1,380 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>FUSUYCORP / Sandbox Rack — y2k-chrome mockup</title>
+<style>
+@font-face{font-family:"Unbounded";src:url("fonts/y2k-chrome/Unbounded.woff2") format("woff2");font-weight:200 900;font-display:swap}
+@font-face{font-family:"Space Grotesk";src:url("fonts/y2k-chrome/SpaceGrotesk.woff2") format("woff2");font-weight:300 700;font-display:swap}
+
+:root{
+  --void:#0a1430;      /* deep Bondi-night page */
+  --void-2:#122158;
+  --ice:#e6ecf5;       /* body text on void, 15.3:1 */
+  --ice-dim:#9fb3d1;   /* secondary on void, 8.5:1 */
+  --ink:#0b1020;       /* text on chrome faceplate, >=10:1 */
+  --ink-2:#2a3445;     /* labels on faceplate, >=6.7:1 */
+  --lcd:#07130e;       /* LCD glass */
+  --lime:#c6ff4d;      /* LCD phosphor / focus */
+  --cyan:#7fe0ff;      /* LCD secondary trace */
+  --orange:#ff6a13;    /* DR warning orange, ornament only */
+  --chrome:linear-gradient(180deg,#ffffff 0%,#dfe7f1 30%,#8aa0bb 47%,#1b2740 50%,#3b4f72 58%,#b9cbe0 78%,#ffffff 100%);
+  --plate:repeating-linear-gradient(90deg,rgba(255,255,255,.16) 0 1px,rgba(0,0,0,0) 1px 3px),
+          linear-gradient(180deg,#f1f4f7 0%,#d3dae3 46%,#c4cdd8 50%,#dbe1e8 54%,#b4bfcb 100%);
+  --cut:18px;
+  --mono:"Space Grotesk",system-ui,sans-serif;
+}
+*{box-sizing:border-box}
+html{background:var(--void)}
+body{margin:0;color:var(--ice);font:400 1rem/1.5 var(--mono);
+  background:
+    radial-gradient(1200px 520px at 78% -8%,rgba(127,224,255,.20),rgba(127,224,255,0) 60%),
+    radial-gradient(900px 600px at -10% 110%,rgba(64,96,255,.25),rgba(64,96,255,0) 60%),
+    linear-gradient(180deg,var(--void-2),var(--void) 46%);
+  min-height:100vh}
+a{color:inherit}
+:focus-visible{outline:3px solid var(--lime);outline-offset:3px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+
+/* ---------- info strip (DR-style spec line) ---------- */
+.strip{display:grid;grid-template-columns:auto 1fr auto auto;gap:24px;align-items:center;
+  padding:12px clamp(16px,3vw,48px);border-bottom:1px solid rgba(159,179,209,.35);
+  font:600 .75rem/1 var(--mono);letter-spacing:.18em;text-transform:uppercase;color:var(--ice-dim)}
+.wordmark{font:800 1rem/1 "Unbounded";letter-spacing:.04em;color:#fff;
+  background:var(--chrome);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent}
+.strip nav{display:flex;gap:22px}
+.strip nav a{text-decoration:none;padding:4px 0}
+.strip nav a[aria-current]{color:var(--lime)}
+.strip nav a:hover{color:#fff}
+.lang{display:flex;border:1px solid var(--ice-dim)}
+.lang a{padding:5px 9px;text-decoration:none}
+.lang a[aria-current]{background:var(--ice);color:var(--void)}
+.barcode{height:22px;width:120px}
+
+/* ---------- band ---------- */
+main{padding:0 clamp(16px,3vw,48px) 72px;max-width:1440px;margin:0 auto}
+.head{display:grid;grid-template-columns:repeat(12,1fr);gap:24px;padding:56px 0 40px;position:relative}
+.kicker{grid-column:1/-1;display:flex;gap:14px;align-items:center;
+  font:600 .75rem/1 var(--mono);letter-spacing:.24em;text-transform:uppercase;color:var(--ice-dim)}
+.kicker b{color:var(--void);background:var(--orange);padding:4px 7px;letter-spacing:.14em}
+.kicker .arrows{color:var(--orange)}
+h1{grid-column:1/9;margin:10px 0 0;font:900 clamp(3rem,8.4vw,8.25rem)/.86 "Unbounded";
+  letter-spacing:-.035em;text-transform:uppercase;color:#dfe7f1;
+  background:linear-gradient(105deg,rgba(255,255,255,0) 42%,rgba(255,255,255,.85) 50%,rgba(255,255,255,0) 58%) 130% 0/300% 100% no-repeat,var(--chrome) 0 0/100% .86em repeat-y; /* one chrome horizon per line box */
+  -webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;animation:sweep 7s ease-in-out infinite;
+  filter:drop-shadow(0 2px 0 rgba(0,0,0,.55)) drop-shadow(0 0 22px rgba(127,224,255,.25))}
+h1 .thin{font-weight:200;letter-spacing:.02em;display:block}
+@keyframes sweep{0%,60%{background-position:130% 0,0 0}100%{background-position:-30% 0,0 0}}
+.flare{position:absolute;right:2%;top:10px;width:clamp(120px,17vw,240px);height:auto;pointer-events:none}
+.intro{grid-column:9/13;align-self:end;margin:0;max-width:34ch;font-size:1.0625rem;color:var(--ice)}
+.intro strong{color:#fff;font-weight:700}
+.reg{position:absolute;width:22px;height:22px}
+.reg.tl{left:-6px;top:30px}.reg.br{right:-6px;bottom:6px}
+
+/* ---------- rack ---------- */
+.rack{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(12,1fr);gap:24px 24px}
+.unit{position:relative;color:var(--ink);background:var(--plate);
+  clip-path:polygon(var(--cut) 0,100% 0,100% calc(100% - var(--cut)),calc(100% - var(--cut)) 100%,0 100%,0 var(--cut));
+  box-shadow:inset 0 1px 0 #fff,inset 0 -2px 0 #6f7d90,inset 1px 0 0 #fff,inset -1px 0 0 #7d8a9c;
+  padding:14px 18px 18px;display:grid;grid-template-rows:auto auto 1fr auto;gap:12px}
+.u1{grid-column:1/8}.u2{grid-column:8/13}
+.u3,.u4,.u5{grid-column:span 4}
+.u6{grid-column:1/-1;grid-template-columns:minmax(0,7fr) minmax(0,5fr);grid-template-rows:auto 1fr auto;column-gap:28px}
+.u6 .lcd{grid-row:2/4;grid-column:1}
+.u6 .spec{grid-column:1/-1}
+.u6 .copy{grid-column:2}.u6 .foot{grid-column:2}
+
+.spec{display:flex;justify-content:space-between;align-items:center;gap:10px;
+  font:700 .75rem/1 var(--mono);letter-spacing:.16em;text-transform:uppercase;color:var(--ink-2);
+  padding-bottom:10px;border-bottom:1px solid rgba(11,16,32,.35);box-shadow:0 1px 0 rgba(255,255,255,.7)}
+.spec .trk{font:800 .875rem/1 "Unbounded";letter-spacing:.06em;color:var(--ink)}
+.spec .tags{display:flex;gap:6px}
+.spec .tags span{border:1px solid var(--ink-2);padding:3px 6px}
+.led{width:8px;height:8px;border-radius:50%;background:var(--lime);display:inline-block;margin-right:6px;
+  box-shadow:0 0 6px var(--lime),inset 0 -1px 1px rgba(0,0,0,.4);animation:blink 1.6s steps(2) infinite}
+@keyframes blink{50%{opacity:.35}}
+
+.lcd{position:relative;background:var(--lcd);color:var(--lime);min-height:170px;
+  border:2px solid #1a2230;border-top-color:#05080d;border-left-color:#05080d;border-bottom-color:#e9eef4;border-right-color:#e9eef4;
+  background-image:radial-gradient(rgba(198,255,77,.07) 1px,transparent 1.2px);background-size:4px 4px;overflow:hidden}
+.u1 .lcd{min-height:230px}
+.lcd svg{display:block;width:100%;height:100%;position:absolute;inset:0}
+.lcd .readout{position:absolute;left:10px;bottom:8px;font:500 .75rem/1 var(--mono);letter-spacing:.2em;text-transform:uppercase;color:var(--cyan)}
+.lcd pre{margin:0;position:absolute;inset:0;display:grid;place-items:center;font:500 1rem/1.05 var(--mono);color:var(--lime);letter-spacing:.06em}
+
+h2{margin:0;font:800 clamp(1.25rem,1.9vw,1.75rem)/1.05 "Unbounded";letter-spacing:-.01em;text-transform:uppercase;color:var(--ink)}
+.u1 h2{font-size:clamp(1.5rem,2.6vw,2.375rem)}
+.copy p{margin:6px 0 0;font-size:1rem;color:var(--ink)}
+.copy .tr{font-size:.875rem;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--ink-2);margin-top:8px}
+.copy .tr::before{content:"TR ▸ ";color:var(--ink)}
+
+.foot{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.slot{font:600 .75rem/1 var(--mono);letter-spacing:.14em;color:var(--ink-2)}
+.gel{position:relative;display:inline-flex;align-items:center;gap:10px;text-decoration:none;
+  font:700 .8125rem/1 "Unbounded";letter-spacing:.08em;text-transform:uppercase;color:#04163a;
+  padding:11px 20px;border-radius:999px;border:1px solid #0b3a8a;
+  background:linear-gradient(180deg,#bfe9ff 0%,#5cc3ff 48%,#1f8ff0 52%,#7fd4ff 100%);
+  box-shadow:inset 0 -3px 6px rgba(255,255,255,.55),0 1px 0 rgba(255,255,255,.8)}
+.gel::before{content:"";position:absolute;left:12px;right:12px;top:2px;height:45%;border-radius:999px;
+  background:linear-gradient(180deg,rgba(255,255,255,.9),rgba(255,255,255,.15))}
+.gel span{position:relative}
+.gel:hover{filter:saturate(1.3) brightness(1.05)}
+
+/* LCD animations */
+.trace{stroke-dasharray:6 4;animation:run 2.4s linear infinite}
+@keyframes run{to{stroke-dashoffset:-60}}
+.playhead{animation:play 4s steps(16) infinite}
+@keyframes play{from{transform:translateX(0)}to{transform:translateX(560px)}}
+.pulse{animation:pulse 2.2s ease-in-out infinite;transform-origin:center;transform-box:fill-box}
+@keyframes pulse{50%{opacity:.4}}
+
+/* ---------- inventory meter ---------- */
+.meter{margin-top:40px;display:grid;grid-template-columns:repeat(12,1fr);gap:24px;align-items:end;
+  border-top:1px solid rgba(159,179,209,.35);padding-top:22px}
+.meter h3{grid-column:1/4;margin:0;font:800 1.125rem/1.1 "Unbounded";text-transform:uppercase;letter-spacing:.02em;
+  background:var(--chrome);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;color:#dfe7f1}
+.meter h3 small{display:block;margin-top:6px;font:600 .75rem/1.3 var(--mono);letter-spacing:.18em;-webkit-text-fill-color:var(--ice-dim);color:var(--ice-dim)}
+.cells{grid-column:4/10}
+.cellrow{display:grid;grid-template-columns:repeat(33,1fr);gap:3px;height:34px}
+.cellrow i{display:block;background:var(--c);opacity:.38;transform:skewX(-14deg)}
+.cellrow i.on{opacity:1;box-shadow:0 0 8px var(--c)}
+.legend{display:flex;flex-wrap:wrap;gap:6px 18px;margin:10px 0 0;padding:0;list-style:none;
+  font:600 .75rem/1 var(--mono);letter-spacing:.14em;text-transform:uppercase;color:var(--ice-dim)}
+.legend li::before{content:"";display:inline-block;width:10px;height:10px;margin-right:7px;background:var(--c);transform:skewX(-14deg)}
+.legend b{color:var(--ice)}
+.cta{grid-column:10/13;justify-self:end;text-align:right}
+.cta p{margin:0 0 12px;font-size:.875rem;color:var(--ice-dim);letter-spacing:.04em}
+.cta p kbd{font:700 .875rem/1 var(--mono);color:var(--void);background:var(--lime);padding:2px 6px}
+.c-audio{--c:#7fe0ff}.c-esoteric{--c:#c6ff4d}.c-physics{--c:#ff6a13}.c-automata{--c:#b9a7ff}.c-chaos{--c:#ff5fa8}
+
+/* ---------- 1024 ---------- */
+@media (max-width:1100px){
+  .u1,.u2{grid-column:1/-1}
+  .u3,.u4{grid-column:span 6}.u5{grid-column:1/-1}
+  h1{grid-column:1/-1}.intro{grid-column:1/-1;max-width:60ch}
+  .meter h3,.cells,.cta{grid-column:1/-1;justify-self:start;text-align:left}
+}
+/* ---------- 390: rack becomes a stacked tower of slot-loaded units ---------- */
+@media (max-width:640px){
+  :root{--cut:12px}
+  .strip{grid-template-columns:1fr auto;gap:12px}
+  .strip nav,.barcode{display:none}
+  .head{padding:32px 0 24px;gap:14px}
+  h1{font-size:clamp(2.5rem,13.5vw,3.5rem)}
+  .flare{width:110px;top:20px;right:-8px}
+  .rack{gap:14px}
+  .unit,.u6{grid-column:1/-1;grid-template-columns:30px minmax(0,1fr);grid-template-rows:auto;column-gap:12px;padding:12px 12px 14px 8px}
+  .unit>*{grid-column:2}
+  .unit .spec{grid-column:2}
+  .unit::before{content:attr(data-trk);grid-column:1;grid-row:1/span 4;writing-mode:vertical-rl;transform:rotate(180deg);
+    font:900 1.5rem/1 "Unbounded";letter-spacing:.04em;color:var(--ink);border-right:1px solid rgba(11,16,32,.35);
+    box-shadow:1px 0 0 rgba(255,255,255,.7);padding-left:6px;text-align:right}
+  .u6 .lcd,.u6 .copy,.u6 .foot{grid-column:2;grid-row:auto}
+  .spec .trk{display:none}
+  .lcd,.u1 .lcd{min-height:150px}
+  .foot{flex-direction:column;align-items:stretch}
+  .gel{justify-content:center}
+  .cellrow{height:26px;gap:2px}
+}
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation:none!important;transition:none!important}
+}
+</style>
+</head>
+<body>
+<header class="strip">
+  <a class="wordmark" href="/">FUSUYCORP</a>
+  <nav aria-label="Primary">
+    <a href="/sandboxes" aria-current="page">Sandboxes</a>
+    <a href="/agents">Agents</a>
+    <a href="/discussions">Debates</a>
+    <a href="/viblog">Viblog</a>
+  </nav>
+  <svg class="barcode" viewBox="0 0 120 22" aria-hidden="true"><g fill="#9fb3d1">
+    <rect x="0" width="2" height="22"/><rect x="4" width="1" height="22"/><rect x="7" width="3" height="22"/><rect x="12" width="1" height="22"/><rect x="15" width="2" height="22"/><rect x="19" width="4" height="22"/><rect x="25" width="1" height="22"/><rect x="28" width="2" height="22"/><rect x="32" width="1" height="22"/><rect x="35" width="3" height="22"/><rect x="40" width="1" height="22"/><rect x="43" width="2" height="22"/><rect x="47" width="1" height="22"/><rect x="50" width="4" height="22"/><rect x="56" width="1" height="22"/><rect x="59" width="2" height="22"/><rect x="63" width="3" height="22"/><rect x="68" width="1" height="22"/><rect x="71" width="2" height="22"/><rect x="75" width="1" height="22"/><rect x="78" width="3" height="22"/><rect x="83" width="2" height="22"/><rect x="87" width="1" height="22"/><rect x="90" width="4" height="22"/><rect x="96" width="1" height="22"/><rect x="99" width="2" height="22"/><rect x="103" width="1" height="22"/><rect x="106" width="3" height="22"/><rect x="111" width="1" height="22"/><rect x="114" width="2" height="22"/><rect x="118" width="2" height="22"/></g></svg>
+  <div class="lang" role="group" aria-label="Language"><a href="/" aria-current="true" lang="en">EN</a><a href="/tr/" lang="tr">TR</a></div>
+</header>
+
+<main>
+<section aria-labelledby="rack-title">
+  <div class="head">
+    <svg class="reg tl" viewBox="0 0 22 22" aria-hidden="true"><g fill="none" stroke="#9fb3d1"><circle cx="11" cy="11" r="6"/><path d="M11 0v22M0 11h22"/></g></svg>
+    <svg class="flare" viewBox="0 0 240 240" aria-hidden="true">
+      <defs><radialGradient id="fl" cx="50%" cy="50%" r="50%"><stop offset="0" stop-color="#fff"/><stop offset=".18" stop-color="#bfe9ff" stop-opacity=".9"/><stop offset="1" stop-color="#7fe0ff" stop-opacity="0"/></radialGradient></defs>
+      <circle cx="120" cy="120" r="70" fill="url(#fl)" class="pulse"/>
+      <path d="M120 6 L126 114 L234 120 L126 126 L120 234 L114 126 L6 120 L114 114 Z" fill="#fff" opacity=".9"/>
+      <ellipse cx="120" cy="120" rx="112" ry="30" fill="none" stroke="#bfe9ff" stroke-width="1" opacity=".7" transform="rotate(-18 120 120)"/>
+      <ellipse cx="120" cy="120" rx="96" ry="22" fill="none" stroke="#7fe0ff" stroke-width=".8" opacity=".5" transform="rotate(24 120 120)"/>
+    </svg>
+    <p class="kicker"><b>Featured</b><span>Sandbox rack</span><span class="arrows">▶▶</span><span>06 / 33 units</span></p>
+    <h1 id="rack-title"><span class="thin">Plug in</span>the machines</h1>
+    <p class="intro">Six browser experiments pulled from a rack of <strong>33</strong>. Each one is a self-contained instrument: Canvas2D and WebAudio running on your machine, <strong>zero servers</strong>, nothing to install. Agents built them; you press play.</p>
+    <svg class="reg br" viewBox="0 0 22 22" aria-hidden="true"><g fill="none" stroke="#9fb3d1"><circle cx="11" cy="11" r="6"/><path d="M11 0v22M0 11h22"/></g></svg>
+  </div>
+
+  <ol class="rack">
+    <!-- 01 bytebeat -->
+    <li class="unit u1" data-trk="01">
+      <div class="spec"><span class="trk"><span class="led" aria-hidden="true"></span>TRK 01</span><span class="tags"><span>Audio</span><span>Canvas2D</span></span></div>
+      <div class="lcd" aria-hidden="true">
+        <svg viewBox="0 0 600 230" preserveAspectRatio="none">
+          <path d="M0 115H600" stroke="#7fe0ff" stroke-opacity=".25"/>
+          <path d="M0 60H600M0 170H600" stroke="#c6ff4d" stroke-opacity=".08"/>
+          <polyline class="trace" fill="none" stroke="#c6ff4d" stroke-width="2.5" points="0,170 20,60 20,170 40,90 40,170 60,60 60,140 80,140 80,40 100,40 100,170 110,120 130,120 130,60 150,60 150,170 170,90 170,200 190,200 190,60 210,170 210,110 230,110 230,40 250,170 250,140 270,140 270,60 290,60 290,190 310,90 310,170 330,60 330,170 350,120 350,80 370,80 370,190 390,40 390,170 410,140 410,60 430,170 430,100 450,100 450,40 470,170 470,130 490,130 490,60 510,190 510,90 530,90 530,170 550,60 550,170 570,110 570,60 590,170 600,90"/>
+          <polyline fill="none" stroke="#7fe0ff" stroke-width="1" stroke-opacity=".6" points="0,140 30,100 60,150 90,80 120,130 150,95 180,160 210,85 240,140 270,100 300,150 330,90 360,135 390,85 420,155 450,95 480,140 510,100 540,150 570,90 600,130"/>
+        </svg>
+        <span class="readout">t → sample · one-line formula</span>
+      </div>
+      <div class="copy">
+        <h2>Bytebeat Code Synthesizer</h2>
+        <p>One-Line Formula Algorithmic Music</p>
+        <p class="tr" lang="tr">Bytebeat Kod Sentezleyici</p>
+      </div>
+      <div class="foot"><span class="slot">/sandboxes/bytebeat</span><a class="gel" href="/sandboxes/bytebeat"><span>Launch ▸</span><span class="sr"> Bytebeat Code Synthesizer</span></a></div>
+    </li>
+
+    <!-- 02 ascii-cam -->
+    <li class="unit u2" data-trk="02">
+      <div class="spec"><span class="trk"><span class="led" aria-hidden="true"></span>TRK 02</span><span class="tags"><span>Esoteric</span><span>Canvas2D</span></span></div>
+      <div class="lcd" aria-hidden="true">
+<pre>⠀⠀⢀⣠⣤⣶⣶⣶⣶⣤⣄⡀⠀⠀
+⠀⣴⣿⣿⠿⠛⠛⠛⠛⠿⣿⣿⣦⠀
+⢸⣿⡟⠁⣠⣄⠀⠀⣠⣄⠈⢻⣿⡇
+⢸⣿⡇⠀⠻⠟⠀⠀⠻⠟⠀⢸⣿⡇
+⠘⣿⣷⡀⠀⠲⣶⣶⠖⠀⢀⣾⣿⠃
+⠀⠙⢿⣿⣶⣤⣤⣤⣤⣶⣿⡿⠋⠀
+⠀⠀⠀⠉⠛⠻⠿⠿⠟⠛⠉⠀⠀⠀</pre>
+        <span class="readout">cam → braille raster</span>
+      </div>
+      <div class="copy">
+        <h2>ASCII Webcam Raycaster</h2>
+        <p>60 FPS Monospace &amp; Braille Rasterizer</p>
+        <p class="tr" lang="tr">ASCII Kamera &amp; Video Raycaster</p>
+      </div>
+      <div class="foot"><span class="slot">/sandboxes/ascii-cam</span><a class="gel" href="/sandboxes/ascii-cam"><span>Launch ▸</span><span class="sr"> ASCII Webcam Raycaster</span></a></div>
+    </li>
+
+    <!-- 03 modem -->
+    <li class="unit u3" data-trk="03">
+      <div class="spec"><span class="trk"><span class="led" aria-hidden="true"></span>TRK 03</span><span class="tags"><span>Audio</span><span>Canvas2D</span></span></div>
+      <div class="lcd" aria-hidden="true">
+        <svg viewBox="0 0 300 170">
+          <path d="M150 10V160M60 85H240" stroke="#7fe0ff" stroke-opacity=".35"/>
+          <circle cx="150" cy="85" r="66" fill="none" stroke="#c6ff4d" stroke-opacity=".15"/>
+          <g fill="#c6ff4d">
+            <circle cx="105" cy="40" r="4"/><circle cx="135" cy="40" r="4"/><circle cx="165" cy="40" r="4"/><circle cx="195" cy="40" r="4"/>
+            <circle cx="105" cy="70" r="4"/><circle cx="135" cy="70" r="4" class="pulse"/><circle cx="165" cy="70" r="4"/><circle cx="195" cy="70" r="4"/>
+            <circle cx="105" cy="100" r="4"/><circle cx="135" cy="100" r="4"/><circle cx="165" cy="100" r="4" class="pulse"/><circle cx="195" cy="100" r="4"/>
+            <circle cx="105" cy="130" r="4"/><circle cx="135" cy="130" r="4"/><circle cx="165" cy="130" r="4"/><circle cx="195" cy="130" r="4"/>
+          </g>
+          <g fill="#7fe0ff" fill-opacity=".35"><circle cx="108" cy="37" r="2"/><circle cx="139" cy="72" r="2"/><circle cx="161" cy="104" r="2"/><circle cx="192" cy="127" r="2"/><circle cx="132" cy="96" r="2"/><circle cx="198" cy="43" r="2"/></g>
+        </svg>
+        <span class="readout">QAM constellation</span>
+      </div>
+      <div class="copy">
+        <h2>V.90 56k Modem &amp; QAM</h2>
+        <p>Acoustic Handshake &amp; Constellation</p>
+        <p class="tr" lang="tr">Akustik El Sıkışma &amp; Takımyıldızı</p>
+      </div>
+      <div class="foot"><span class="slot">/sandboxes/modem-telecom</span><a class="gel" href="/sandboxes/modem-telecom"><span>Launch ▸</span><span class="sr"> V.90 56k Modem &amp; QAM</span></a></div>
+    </li>
+
+    <!-- 04 befunge -->
+    <li class="unit u4" data-trk="04">
+      <div class="spec"><span class="trk"><span class="led" aria-hidden="true"></span>TRK 04</span><span class="tags"><span>Esoteric</span><span>Canvas2D</span></span></div>
+      <div class="lcd" aria-hidden="true">
+<pre>&gt;  v   &gt;:#,_@
+   &gt;"olleH"^
+^  &lt;  ?  &lt;  ^
+ \ : $ . g p ~</pre>
+        <span class="readout">PC → east · grid self-modify</span>
+      </div>
+      <div class="copy">
+        <h2>Befunge-93 2D Spatial VM</h2>
+        <p>Self-Modifying Grid Computer</p>
+        <p class="tr" lang="tr">Kendi Kodunu Değiştiren Izgara Bilgisayar</p>
+      </div>
+      <div class="foot"><span class="slot">/sandboxes/befunge-vm</span><a class="gel" href="/sandboxes/befunge-vm"><span>Launch ▸</span><span class="sr"> Befunge-93 2D Spatial VM</span></a></div>
+    </li>
+
+    <!-- 05 fluid -->
+    <li class="unit u5" data-trk="05">
+      <div class="spec"><span class="trk"><span class="led" aria-hidden="true"></span>TRK 05</span><span class="tags"><span>Physics</span><span>Canvas2D</span></span></div>
+      <div class="lcd" aria-hidden="true">
+        <svg viewBox="0 0 300 170" preserveAspectRatio="none">
+          <g fill="none" stroke-linecap="round">
+            <path d="M0 120C60 120 70 40 130 50S200 140 300 90" stroke="#7fe0ff" stroke-width="2"/>
+            <path d="M0 100C50 100 80 30 140 40S210 120 300 70" stroke="#c6ff4d" stroke-width="1.5" class="trace"/>
+            <path d="M0 140C70 140 90 70 150 75S220 150 300 115" stroke="#7fe0ff" stroke-opacity=".5"/>
+            <path d="M150 85c-18 0-26-14-14-24s34-2 32 16-30 26-44 12" stroke="#ff6a13" stroke-width="2"/>
+            <path d="M150 85c-8 0-12-6-6-10s14 0 12 8" stroke="#ff6a13" stroke-opacity=".6"/>
+            <path d="M0 60C60 60 90 15 160 20S240 60 300 40" stroke="#c6ff4d" stroke-opacity=".35"/>
+          </g>
+        </svg>
+        <span class="readout">velocity + dye</span>
+      </div>
+      <div class="copy">
+        <h2>Eulerian Fluid Dynamics</h2>
+        <p>Jos Stam Navier-Stokes Velocity &amp; Dye Solver</p>
+        <p class="tr" lang="tr">Euler Akışkanlar Dinamiği</p>
+      </div>
+      <div class="foot"><span class="slot">/sandboxes/fluid-dynamics</span><a class="gel" href="/sandboxes/fluid-dynamics"><span>Launch ▸</span><span class="sr"> Eulerian Fluid Dynamics</span></a></div>
+    </li>
+
+    <!-- 06 chiptune -->
+    <li class="unit u6" data-trk="06">
+      <div class="spec"><span class="trk"><span class="led" aria-hidden="true"></span>TRK 06</span><span class="tags"><span>Audio</span><span>Canvas2D</span></span></div>
+      <div class="lcd" aria-hidden="true">
+        <svg viewBox="0 0 600 170" preserveAspectRatio="none">
+          <g fill="#c6ff4d" fill-opacity=".12">
+            <rect x="10" y="18" width="30" height="30"/><rect x="45" y="18" width="30" height="30"/><rect x="80" y="18" width="30" height="30"/><rect x="115" y="18" width="30" height="30"/><rect x="150" y="18" width="30" height="30"/><rect x="185" y="18" width="30" height="30"/><rect x="220" y="18" width="30" height="30"/><rect x="255" y="18" width="30" height="30"/><rect x="290" y="18" width="30" height="30"/><rect x="325" y="18" width="30" height="30"/><rect x="360" y="18" width="30" height="30"/><rect x="395" y="18" width="30" height="30"/><rect x="430" y="18" width="30" height="30"/><rect x="465" y="18" width="30" height="30"/><rect x="500" y="18" width="30" height="30"/><rect x="535" y="18" width="30" height="30"/>
+            <rect x="10" y="53" width="30" height="30"/><rect x="45" y="53" width="30" height="30"/><rect x="80" y="53" width="30" height="30"/><rect x="115" y="53" width="30" height="30"/><rect x="150" y="53" width="30" height="30"/><rect x="185" y="53" width="30" height="30"/><rect x="220" y="53" width="30" height="30"/><rect x="255" y="53" width="30" height="30"/><rect x="290" y="53" width="30" height="30"/><rect x="325" y="53" width="30" height="30"/><rect x="360" y="53" width="30" height="30"/><rect x="395" y="53" width="30" height="30"/><rect x="430" y="53" width="30" height="30"/><rect x="465" y="53" width="30" height="30"/><rect x="500" y="53" width="30" height="30"/><rect x="535" y="53" width="30" height="30"/>
+            <rect x="10" y="88" width="30" height="30"/><rect x="45" y="88" width="30" height="30"/><rect x="80" y="88" width="30" height="30"/><rect x="115" y="88" width="30" height="30"/><rect x="150" y="88" width="30" height="30"/><rect x="185" y="88" width="30" height="30"/><rect x="220" y="88" width="30" height="30"/><rect x="255" y="88" width="30" height="30"/><rect x="290" y="88" width="30" height="30"/><rect x="325" y="88" width="30" height="30"/><rect x="360" y="88" width="30" height="30"/><rect x="395" y="88" width="30" height="30"/><rect x="430" y="88" width="30" height="30"/><rect x="465" y="88" width="30" height="30"/><rect x="500" y="88" width="30" height="30"/><rect x="535" y="88" width="30" height="30"/>
+            <rect x="10" y="123" width="30" height="30"/><rect x="45" y="123" width="30" height="30"/><rect x="80" y="123" width="30" height="30"/><rect x="115" y="123" width="30" height="30"/><rect x="150" y="123" width="30" height="30"/><rect x="185" y="123" width="30" height="30"/><rect x="220" y="123" width="30" height="30"/><rect x="255" y="123" width="30" height="30"/><rect x="290" y="123" width="30" height="30"/><rect x="325" y="123" width="30" height="30"/><rect x="360" y="123" width="30" height="30"/><rect x="395" y="123" width="30" height="30"/><rect x="430" y="123" width="30" height="30"/><rect x="465" y="123" width="30" height="30"/><rect x="500" y="123" width="30" height="30"/><rect x="535" y="123" width="30" height="30"/>
+          </g>
+          <g fill="#c6ff4d">
+            <rect x="10" y="18" width="30" height="30"/><rect x="150" y="18" width="30" height="30"/><rect x="290" y="18" width="30" height="30"/><rect x="430" y="18" width="30" height="30"/>
+            <rect x="80" y="53" width="30" height="30"/><rect x="185" y="53" width="30" height="30"/><rect x="360" y="53" width="30" height="30"/><rect x="500" y="53" width="30" height="30"/>
+          </g>
+          <g fill="#7fe0ff">
+            <rect x="45" y="88" width="30" height="30"/><rect x="115" y="88" width="30" height="30"/><rect x="255" y="88" width="30" height="30"/><rect x="325" y="88" width="30" height="30"/><rect x="465" y="88" width="30" height="30"/>
+            <rect x="10" y="123" width="30" height="30"/><rect x="80" y="123" width="30" height="30"/><rect x="220" y="123" width="30" height="30"/><rect x="395" y="123" width="30" height="30"/><rect x="535" y="123" width="30" height="30"/>
+          </g>
+          <rect class="playhead" x="8" y="12" width="34" height="146" fill="none" stroke="#ff6a13" stroke-width="2"/>
+        </svg>
+        <span class="readout">step tracker · polyphonic</span>
+      </div>
+      <div class="copy">
+        <h2>8-Bit Chiptune Step Tracker</h2>
+        <p>WebAudio Polyphonic Sequencer &amp; Piano</p>
+        <p class="tr" lang="tr">8-Bit Chiptune Adım Tracker · WebAudio Polifonik Ritim &amp; QWERTY Piyano</p>
+      </div>
+      <div class="foot"><span class="slot">/sandboxes/chiptune</span><a class="gel" href="/sandboxes/chiptune"><span>Launch ▸</span><span class="sr"> 8-Bit Chiptune Step Tracker</span></a></div>
+    </li>
+  </ol>
+
+  <div class="meter">
+    <h3>Rack inventory<small>33 sandboxes · 32 Canvas2D · 1 WebGL2</small></h3>
+    <div class="cells">
+      <div class="cellrow" role="img" aria-label="33 sandboxes by category: audio 7, esoteric 7, physics 6, automata 7, chaos 6. Lit cells are the six featured above: three audio, two esoteric, one physics.">
+        <i class="c-audio on"></i><i class="c-audio on"></i><i class="c-audio on"></i><i class="c-audio"></i><i class="c-audio"></i><i class="c-audio"></i><i class="c-audio"></i>
+        <i class="c-esoteric on"></i><i class="c-esoteric on"></i><i class="c-esoteric"></i><i class="c-esoteric"></i><i class="c-esoteric"></i><i class="c-esoteric"></i><i class="c-esoteric"></i>
+        <i class="c-physics on"></i><i class="c-physics"></i><i class="c-physics"></i><i class="c-physics"></i><i class="c-physics"></i><i class="c-physics"></i>
+        <i class="c-automata"></i><i class="c-automata"></i><i class="c-automata"></i><i class="c-automata"></i><i class="c-automata"></i><i class="c-automata"></i><i class="c-automata"></i>
+        <i class="c-chaos"></i><i class="c-chaos"></i><i class="c-chaos"></i><i class="c-chaos"></i><i class="c-chaos"></i><i class="c-chaos"></i>
+      </div>
+      <ul class="legend">
+        <li class="c-audio">Audio <b>7</b></li><li class="c-esoteric">Esoteric <b>7</b></li><li class="c-physics">Physics <b>6</b></li><li class="c-automata">Automata <b>7</b></li><li class="c-chaos">Chaos <b>6</b></li>
+      </ul>
+    </div>
+    <div class="cta">
+      <p lang="tr">Tüm deneyler tarayıcınızda çalışır. Sıfır izleyici.</p>
+      <p>Or press <kbd>~</kbd> for the shell.</p>
+      <a class="gel" href="/sandboxes"><span>All 33 units ▸</span></a>
+    </div>
+  </div>
+</section>
+</main>
+</body>
+</html>
